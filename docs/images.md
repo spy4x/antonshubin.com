@@ -55,7 +55,7 @@ own repository, under `media/demo/` beside the recipe that remakes it (#521).
 (H.264), `poster.webp`, `poster-640.webp` and `captions.vtt` from
 raw.githubusercontent.com at that commit into `static/video/tools/<slug>/`,
 rewriting only the files that changed. A private repository (Ringmaster's
-spy4x/ringmaster-next) needs a token, sent only to raw.githubusercontent.com:
+spy4x/ringmaster) needs a token, sent only to raw.githubusercontent.com:
 `GITHUB_TOKEN=$(gh auth token) deno task pull:videos`. A clip is never recorded
 or edited here: change it in its repository, then move the pin and run the task.
 Seed's admin panel video (`admin-panel.*`, shown in "See it running") comes from
