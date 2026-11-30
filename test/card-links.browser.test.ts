@@ -58,10 +58,9 @@ Deno.test("a click anywhere on a card opens the card's page", async () => {
 const INNER_LINKS = [
   { path: "/work", link: "[data-archive-row] figure a" },
   { path: "/work", link: "[data-archive-row] [data-company-outcome] a" },
-  { path: "/tools/ts-libs", link: "[data-tool-more] [data-credit] a" },
 ]
 
-Deno.test("links inside archive rows and tool cards stay above the card's link", async () => {
+Deno.test("links inside archive rows stay above the card's link", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {

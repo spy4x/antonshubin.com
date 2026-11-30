@@ -15,7 +15,7 @@ import {
   trackedCalls,
   WAIT_MS,
 } from "./browser.ts"
-import { toolPageProblems } from "./tool-frame.ts"
+import { heroOverdraw, toolPageProblems } from "./tool-frame.ts"
 import { tools } from "../lib/tools.ts"
 
 Deno.test("the shared tool page check finds no axe violation, sideways scroll or extra h1 on a page without and with hero media", async () => {
@@ -33,6 +33,32 @@ Deno.test("the shared tool page check finds no axe violation, sideways scroll or
         problems.push(
           ...await toolPageProblems(page, site.origin, `/tools/${slug}`),
         )
+      }
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("no tool page draws its hero image wider than the file the browser picked, at 1024 and 1440px", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      const problems: string[] = []
+      for (const width of [1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        for (const t of tools) {
+          const path = `/tools/${t.slug}`
+          await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+          problems.push(...await heroOverdraw(page, `${path} at ${width}px`))
+        }
       }
       assertEquals(problems, [])
     } finally {
