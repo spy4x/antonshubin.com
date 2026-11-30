@@ -147,8 +147,9 @@ the brief before the pull request opens.
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
    captions and writes `cover.png` (1000×420), `cover.webp` and `cover-480.webp`
    for the banner, plus `cover-full.webp` and `cover-full-480.webp` (the whole
-   picture, at most 1000px a side) into `static/img/blog/<slug>/`, and prints
-   the `coverSize` line; open both and check every caption fits before
+   picture, at most 720px wide at WebP quality 60, so the post page's largest
+   paint stays inside the Lighthouse budget) into `static/img/blog/<slug>/`, and
+   prints the `coverSize` line; open both and check every caption fits before
    committing. Set `coverImage` to the PNG's site path, `coverSize` to the
    printed size, and `coverAlt` to one sentence naming the meme and quoting its
    captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size or

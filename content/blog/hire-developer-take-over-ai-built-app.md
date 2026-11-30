@@ -11,7 +11,7 @@ publishedAt: "2026-11-05"
 readTime: 9
 coverImage: "/img/blog/hire-developer-take-over-ai-built-app/cover.png"
 coverAlt: "The Distracted Boyfriend meme: a man labelled \"You\" turns to stare at a woman labelled \"Someone who promises to rewrite it\", while his girlfriend, labelled \"Someone who reads the code you have\", looks at him in disbelief."
-coverSize: "1000x667"
+coverSize: "720x480"
 topic: "founders"
 catalogSlug: "codebase-health-audit"
 ---
