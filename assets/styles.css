@@ -3,7 +3,7 @@
 
 /*
  * Visual system (#184). Semantic, dark-only tokens — see AGENTS.md "Visual
- * system" for the full rule set. Every colour on the site must come from one
+ * system" and docs/pages/visual-system.md for the full rule set. Every colour on the site must come from one
  * of these; never a raw Tailwind palette colour (slate-*, orange-*, etc.).
  * Tailwind v4 turns each `--color-*` custom property into utilities
  * automatically (`bg-ink`, `text-parchment`, `border-rule`, ...).

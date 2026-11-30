@@ -5,6 +5,8 @@ root holds the code structure, tasks and conventions.
 
 - [Design brief](design/brief.md): who the site is for, its job, voice, brand
   and the reference products every design role reads first.
+- [Pages](pages/): one doc per page and per shared part (navigation, site frame,
+  visual system, type), listed in `AGENTS.md` "Reference docs".
 - [Deploy](deploy.md): deploy to the cloudlab host, the Cloudflare purge,
   subscriber data, env files and the age key.
 - [Publishing a blog post](publishing.md): from idea to a live post, then the

@@ -4,7 +4,7 @@ Cache policy lives in `lib/cache-control.ts`'s `cacheControlFor()`, a pure
 function unit-tested in `lib/cache-control.test.ts`, applied to every response
 by `main.ts`'s cache middleware. `/sw.js` (the retired worker) sets its own
 header in `routes/sw.js.ts`. When adding or changing routes, add a new core page
-to `lib/pages.ts` (see "Site frame" in [AGENTS.md](../AGENTS.md)): its
+to `lib/pages.ts` (see [pages/site-frame.md](pages/site-frame.md)): its
 `CORE_PAGES` set and the sitemap both read that one list.
 
 Cache tiers:
@@ -27,11 +27,11 @@ already says `no-store`** (#183 follow-up, fixed alongside #184): Fresh's
 `staticFiles()` middleware stamps a plain `Cache-Control: no-store` on any
 static file it doesn't itself recognise as content-hashed — which, before this
 fix, silently meant `/fonts/*` (self-hosted under `assets/fonts/`, Vite
-content-hashes them into `/assets/*` — see "Visual system" in
-[AGENTS.md](../AGENTS.md)), `/img/*`, favicons and any unstamped `/_fresh/*` JS
-chunk never got their real tier, because `cacheControlFor()` checked "does the
-response already say no-store?" _before_ checking whether the path was a
-recognised asset/image/static file. `cacheControlFor()` now checks the
+content-hashes them into `/assets/*` — see [pages/type.md](pages/type.md)),
+`/img/*`, favicons and any unstamped `/_fresh/*` JS chunk never got their real
+tier, because `cacheControlFor()` checked "does the response already say
+no-store?" _before_ checking whether the path was a recognised
+asset/image/static file. `cacheControlFor()` now checks the
 asset/image/static-root-file tiers first; only a path that doesn't match any of
 them still respects an existing `no-store` (which is how a route's own
 deliberate one, like `routes/unsubscribe.tsx`'s, keeps winning).
