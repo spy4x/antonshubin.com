@@ -59,11 +59,12 @@ function watchProblems(page: Page, origin: string): string[] {
 }
 
 /**
- * Waits until every island on the page has hydrated (#652). Fresh hydrates
- * them all in one render, and the device switch enables its chips in an effect
- * after that render, so an enabled chip means every handler is attached. A
- * press before that does nothing on the switch and follows the video link to
- * youtube.com. On a timeout the error lists the page's problems, so a failure
+ * Waits until every island on the page has hydrated (#652). Fresh queues one
+ * hydration task per island, in page order, and the device switch enables its
+ * chips in an effect after its own render. The video island comes before the
+ * switch on this page, so an enabled chip means both islands' handlers are
+ * attached; moving the walkthrough above the video breaks that. A press before
+ * that does nothing on the switch and follows the video link to youtube.com. On a timeout the error lists the page's problems, so a failure
  * names its cause instead of a click's "element is not enabled".
  */
 async function waitForHydration(page: Page, problems: string[]) {
