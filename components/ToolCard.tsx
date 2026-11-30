@@ -3,29 +3,12 @@ import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../lib/analytics.ts"
 import { upperFirst } from "../lib/case-page.ts"
 
-const linkClass =
-  "text-parchment underline decoration-rule-strong underline-offset-4 hover:decoration-parchment"
-
-/** The Eirene credit, shown wherever a tool that carries one is listed. */
-function Credit({ tool }: { tool: Tool }) {
-  if (!tool.credit) return null
-  return (
-    <p data-credit class="relative z-10 mt-2 text-sm text-parchment">
-      {tool.credit.text} {tool.credit.links.map((l, i) => (
-        <span key={l.href}>
-          {i > 0 && " · "}
-          <a href={l.href} class={linkClass}>{l.label}</a>
-        </span>
-      ))}
-    </p>
-  )
-}
-
 /**
  * One tool in a tool page's "More tools" strip: the name linking its page,
- * the job line and the status. The name's link is stretched over the card
- * (#336); the credit's links sit above it. The `/tools` hub draws its own
- * cards (`components/tools/hub/`).
+ * the job line and the status, the same fields for every tool. The name's
+ * link is stretched over the card (#336). A tool's `credit` shows on its own
+ * page and on the `/tools` hub's card (`components/tools/hub/`), not here
+ * (#676).
  */
 export function ToolCard({ tool }: { tool: Tool }) {
   return (
@@ -46,7 +29,6 @@ export function ToolCard({ tool }: { tool: Tool }) {
         </a>
       </h3>
       <p data-tool-job class="mt-1 text-graphite">{upperFirst(tool.job)}.</p>
-      <Credit tool={tool} />
       <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-graphite">
         <StatusMark status={tool.status} />
       </div>
