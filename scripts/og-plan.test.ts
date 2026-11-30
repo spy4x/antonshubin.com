@@ -37,7 +37,11 @@ Deno.test("a file path or page path selects the same card", () => {
 })
 
 Deno.test("an exact file wins over a slug of the same name", () => {
-  assertEquals(files(selectCards(cards, ["tools"])), ["tools.png"])
+  const withTwin = [...cards, { file: "tools/work.png", html: "<h1>w</h1>" }]
+  assertEquals(files(selectCards(withTwin, ["work"])), ["work.png"])
+  assertEquals(files(selectCards(withTwin, ["tools/work"])), [
+    "tools/work.png",
+  ])
 })
 
 Deno.test("an argument that names no card throws instead of doing nothing", () => {
