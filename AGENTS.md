@@ -653,7 +653,9 @@ redesign issue). Tabular figures for prices, via
 for `code`, `pre` and `kbd`. The site ships Geist 400 and 600 only, and
 `--font-weight-medium` is 600, so `font-medium` and `font-semibold` both draw
 600. The writing column is `40.8em`, not `68ch`: Geist's zero is wider than
-Plex's, and `ch` measures the zero.
+Plex's, and `ch` measures the zero. Geist Mono sets about 12% wider than Plex
+Mono did, so code in a post's table is `0.8em` (the prose's is `0.9em`) to keep
+the #609 column widths.
 
 All three are self-hosted under `assets/fonts/` (Latin and Cyrillic subsets,
 from `@fontsource`'s pre-split files — their `unicode-range` values are copied

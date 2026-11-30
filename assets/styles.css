@@ -890,6 +890,10 @@ kbd {
  */
 .blog-content > .table-scroll code {
   overflow-wrap: normal;
+  /* Geist Mono sets about 12% wider than Plex Mono did, and a name in a cell
+     never splits, so a table's code is smaller than the prose's 0.9em and
+     keeps the column widths it had (#656). */
+  font-size: 0.8em;
 }
 
 /* A short value stays whole: lib/markdown.ts marks cells of 16 characters or fewer. */
