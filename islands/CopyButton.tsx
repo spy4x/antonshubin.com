@@ -1,4 +1,5 @@
 import { useSignal } from "@preact/signals"
+import { useEffect } from "preact/hooks"
 import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
 import {
   IconCheck as CheckIcon,
@@ -24,6 +25,12 @@ export default function CopyButton(
 ) {
   const copied = useSignal(false)
   const failed = useSignal(false)
+  // Disabled in the server HTML and until hydration (#671): before that the
+  // button has no click handler, so a press would silently do nothing.
+  const ready = useSignal(false)
+  useEffect(() => {
+    ready.value = true
+  }, [])
 
   const handleCopy = async () => {
     const el = document.getElementById(elementId)
@@ -55,6 +62,7 @@ export default function CopyButton(
   return (
     <button
       onClick={handleCopy}
+      disabled={!ready.value}
       class={`${className || ""} ${baseClass}`.trim()}
       aria-live="polite"
       {...analytics}
