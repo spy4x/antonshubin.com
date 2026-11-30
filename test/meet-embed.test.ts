@@ -242,38 +242,30 @@ function assertNoBookingBlock(html: string, path: string) {
 const SCHEMELESS_SCHEDULE_URL = "meet.example.com"
 
 Deno.test("/ renders 200, not 500, when SCHEDULE_URL has no scheme", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.set("SCHEDULE_URL", SCHEMELESS_SCHEDULE_URL)
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: SCHEMELESS_SCHEDULE_URL },
+  })
   try {
     const res = await site.get("/")
     assertEquals(res.status, 200)
     await res.body?.cancel()
   } finally {
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 Deno.test("home page ships no calendar, no iframe and no scheduler request before a submit", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.set("SCHEDULE_URL", SCHEDULER_ORIGIN)
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: SCHEDULER_ORIGIN } })
   try {
     const body = await site.html("/")
     assertBookingPlaceholder(body, "/", 0, SCHEDULER_ORIGIN)
   } finally {
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 Deno.test("home page keeps the collapsed success panel out of the tab order", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.set("SCHEDULE_URL", SCHEDULER_ORIGIN)
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: SCHEDULER_ORIGIN } })
   try {
     const body = await site.html("/")
     const wrapper = findDivByAttr(body, "data-lead-success")
@@ -291,15 +283,11 @@ Deno.test("home page keeps the collapsed success panel out of the tab order", as
     )
   } finally {
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 Deno.test("/book ships the calendar placeholder in #book, a preconnect and no iframe", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.set("SCHEDULE_URL", SCHEDULER_ORIGIN)
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: SCHEDULER_ORIGIN } })
   try {
     const body = await site.html("/book")
     // The one allowed reference: a preconnect, which opens a connection but
@@ -325,8 +313,6 @@ Deno.test("/book ships the calendar placeholder in #book, a preconnect and no if
     )
   } finally {
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
@@ -335,9 +321,7 @@ Deno.test("/book ships the calendar placeholder in #book, a preconnect and no if
 // routes/index.tsx) that render an empty href when unset too, but fixing
 // those is a separate, tracked follow-up, not part of this guard.
 Deno.test("lead form success panel renders no booking block when SCHEDULE_URL is unset", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.delete("SCHEDULE_URL")
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: "" } })
   try {
     const body = await site.html("/")
     const wrapper = findDivByAttr(body, "data-lead-success")
@@ -345,14 +329,11 @@ Deno.test("lead form success panel renders no booking block when SCHEDULE_URL is
     assertNoBookingBlock(wrapperHtml, "/ (LeadForm success panel)")
   } finally {
     await site.stop()
-    if (previous !== undefined) Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 Deno.test("/book renders no #book section, link or preconnect when SCHEDULE_URL is unset", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.delete("SCHEDULE_URL")
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: "" } })
   try {
     const body = await site.html("/book")
     assertNoBookingBlock(body, "/book")
@@ -370,7 +351,6 @@ Deno.test("/book renders no #book section, link or preconnect when SCHEDULE_URL 
     )
   } finally {
     await site.stop()
-    if (previous !== undefined) Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 

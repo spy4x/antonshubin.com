@@ -29,15 +29,13 @@ import { FOODRAZOR_POSTER } from "../lib/foodrazor-tour.ts"
 /** Registers a test that gets a running copy of the built site, served with a booking URL. */
 function siteTest(name: string, fn: (site: Site) => Promise<void>) {
   Deno.test(name, async () => {
-    const previous = Deno.env.get("SCHEDULE_URL")
-    Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-    const site = await startSite()
+    const site = await startSite({
+      env: { SCHEDULE_URL: "https://meet.example.com/book" },
+    })
     try {
       await fn(site)
     } finally {
       await site.stop()
-      if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-      else Deno.env.set("SCHEDULE_URL", previous)
     }
   })
 }

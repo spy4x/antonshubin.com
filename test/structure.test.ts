@@ -236,17 +236,17 @@ siteTest(
   },
 )
 
-// Doesn't use `siteTest`: `SCHEDULE_URL` has to be set before `startSite()`
-// spawns the server, since the server reads it once at process start. The
+// Doesn't use `siteTest`: the server reads `SCHEDULE_URL` once at process
+// start, so it is passed to the spawned server through `startSite()`. The
 // primary CTA (`data-primary-cta`) only renders when `SCHEDULE_URL` resolves
 // to a URL — issue #156 replaced the previous behaviour of rendering it
 // anyway with an empty `href`.
 Deno.test(
   "the home page puts reviews under the hero, the AI answer next and price last, in seven sections, with one primary call to action",
   async () => {
-    const previous = Deno.env.get("SCHEDULE_URL")
-    Deno.env.set("SCHEDULE_URL", "https://meet.example.com")
-    const site = await startSite()
+    const site = await startSite({
+      env: { SCHEDULE_URL: "https://meet.example.com" },
+    })
     try {
       const html = await site.html("/")
       const main = mainContent(html)
@@ -276,8 +276,6 @@ Deno.test(
       assertEquals(count(main, /data-primary-cta/g), 1)
     } finally {
       await site.stop()
-      if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-      else Deno.env.set("SCHEDULE_URL", previous)
     }
   },
 )
@@ -1097,9 +1095,9 @@ siteTest(
 Deno.test(
   "the home closing band holds the brief form and the page's one primary Book",
   async () => {
-    const previous = Deno.env.get("SCHEDULE_URL")
-    Deno.env.set("SCHEDULE_URL", "https://meet.example.com")
-    const site = await startSite()
+    const site = await startSite({
+      env: { SCHEDULE_URL: "https://meet.example.com" },
+    })
     try {
       const html = await site.html("/")
       const start = html.indexOf("<section data-closing-band")
@@ -1117,8 +1115,6 @@ Deno.test(
       assertEquals(count(html, /data-primary-cta/g), 1)
     } finally {
       await site.stop()
-      if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-      else Deno.env.set("SCHEDULE_URL", previous)
     }
   },
 )

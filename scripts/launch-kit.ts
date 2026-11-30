@@ -91,12 +91,12 @@ export function parseReadme(text: string): ReadmeSummary {
 export async function findReadmePath(
   repo: string,
   explicitPath?: string,
+  reposDir: string | undefined = Deno.env.get("LAUNCH_KIT_REPOS_DIR"),
 ): Promise<string> {
   const candidates: string[] = []
   if (explicitPath) {
     candidates.push(`${explicitPath.replace(/\/$/, "")}/README.md`)
   }
-  const reposDir = Deno.env.get("LAUNCH_KIT_REPOS_DIR")
   if (reposDir) {
     candidates.push(`${reposDir.replace(/\/$/, "")}/${repo}/README.md`)
   }
@@ -189,8 +189,8 @@ export async function findBlogSlug(
   repo: string,
   contentDir: string = CONTENT_DIR,
   candidateSlugs?: string[],
+  override: string | undefined = Deno.env.get("LAUNCH_KIT_BLOG_SLUG"),
 ): Promise<string> {
-  const override = Deno.env.get("LAUNCH_KIT_BLOG_SLUG")
   if (override) return override
 
   const slugs = candidateSlugs ?? await listBlogSlugs(contentDir)

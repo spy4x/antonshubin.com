@@ -69,9 +69,7 @@ function hasDeadHref(tag: string): boolean {
 }
 
 Deno.test("no page renders a dead <a href> when SCHEDULE_URL is unset", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
-  Deno.env.delete("SCHEDULE_URL")
-  const site = await startSite()
+  const site = await startSite({ env: { SCHEDULE_URL: "" } })
   try {
     const paths = await guardPaths(site)
     assert(paths.length > 0, "the guard's page set is empty")
@@ -86,6 +84,5 @@ Deno.test("no page renders a dead <a href> when SCHEDULE_URL is unset", async ()
     }
   } finally {
     await site.stop()
-    if (previous !== undefined) Deno.env.set("SCHEDULE_URL", previous)
   }
 })
