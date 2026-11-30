@@ -61,9 +61,9 @@ All tasks are defined in `deno.json`; this list mirrors it.
 
 ## Documentation
 
-- [AGENTS.md](AGENTS.md) — project structure, tasks, coding conventions, deploy
-  process and page design rules — the source of truth for anyone (human or
-  agent) working on this repo.
+- [AGENTS.md](AGENTS.md) — tasks, coding conventions, deploy process and the
+  rules every page keeps — the source of truth for anyone (human or agent)
+  working on this repo.
 - [docs/](docs/) — reference docs, indexed in [docs/README.md](docs/README.md):
   deploy, publishing, voice, tagged links (UTM), analytics, newsletter and
   outgoing mail, weekly numbers, video kit, AI crawlers (SEO), catalog, proof,

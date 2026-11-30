@@ -3,7 +3,7 @@
  * names another) on one or two production
  * builds. Not part of `deno task check` — it needs a built site, a real
  * Chromium and several seconds per sample, so it's a standalone `deno task
- * lcp` instead (see AGENTS.md "Visual system"). Used to prove the
+ * lcp` instead (see docs/testing.md "Measuring LCP"). Used to prove the
  * visual-system change (#184) didn't regress LCP.
  *
  * Two measurement modes, both mobile-viewport (390x844):
