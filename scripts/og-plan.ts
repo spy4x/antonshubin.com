@@ -101,3 +101,24 @@ export function nextHashes(
     Object.entries(next).sort(([a], [b]) => a.localeCompare(b)),
   )
 }
+
+/**
+ * A card's subtitle: the description's first sentence, or its first paragraph
+ * when that sentence is too long, capped at `maxChars` (#581). A sentence ends
+ * only at a `.`, `!` or `?` followed by a space or the end, so a name such as
+ * "Tasks.org" stays whole. A capped subtitle is cut at the last word boundary
+ * before the cap and ends in an ellipsis, never mid-word.
+ */
+export function ogSubtitle(text: string, maxChars = 160): string {
+  const firstParagraph = text.split(/\n\n+/)[0].replace(/\s+/g, " ").trim()
+  const firstSentence = firstParagraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ??
+    firstParagraph
+  const source = firstSentence.length <= maxChars
+    ? firstSentence
+    : firstParagraph
+  if (source.length <= maxChars) return source
+  const head = source.slice(0, maxChars - 1)
+  const space = head.lastIndexOf(" ")
+  const cut = space > 0 ? head.slice(0, space) : head
+  return `${cut.replace(/[\s,;:–—-]+$/, "")}…`
+}

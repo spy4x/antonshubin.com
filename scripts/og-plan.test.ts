@@ -4,6 +4,7 @@ import {
   hashHtml,
   nextHashes,
   type OgCard,
+  ogSubtitle,
   selectCards,
 } from "./og-plan.ts"
 
@@ -84,5 +85,30 @@ Deno.test("a full run drops hashes of cards that no longer exist", () => {
   assertEquals(
     nextHashes(recorded, hashes, [cards[0]], true),
     { "blog/my-post.png": "new", "work.png": "w" },
+  )
+})
+
+Deno.test("a subtitle keeps a dotted name whole", () => {
+  assertEquals(
+    ogSubtitle("A web UI for Tasks.org lists. It syncs over CalDAV."),
+    "A web UI for Tasks.org lists.",
+  )
+  assertEquals(
+    ogSubtitle("Notes from antonshubin.com and its blog"),
+    "Notes from antonshubin.com and its blog",
+  )
+})
+
+Deno.test("a capped subtitle ends at a word boundary, never mid-word", () => {
+  const long = "word ".repeat(40).trim()
+  const subtitle = ogSubtitle(long, 23)
+  assertEquals(subtitle, "word word word word…")
+  assertEquals(ogSubtitle("alpha beta, gamma delta", 14), "alpha beta…")
+})
+
+Deno.test("a short first sentence wins over a long paragraph", () => {
+  assertEquals(
+    ogSubtitle(`Short one. ${"more ".repeat(50)}`),
+    "Short one.",
   )
 })

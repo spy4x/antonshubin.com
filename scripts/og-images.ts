@@ -52,6 +52,7 @@ import {
   nextHashes,
   type OgCard,
   type OgHashes,
+  ogSubtitle,
   selectCards,
 } from "./og-plan.ts"
 
@@ -74,19 +75,6 @@ function escapeHtml(value: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-}
-
-/** First sentence of a (possibly multi-paragraph) description, capped so it fits the card. */
-function oneLine(text: string, maxChars = 160): string {
-  const firstParagraph = text.split(/\n\n+/)[0].replace(/\s+/g, " ").trim()
-  const firstSentence = firstParagraph.match(/^[^.!?]*[.!?]/)?.[0] ??
-    firstParagraph
-  const source = firstSentence.length <= maxChars
-    ? firstSentence
-    : firstParagraph
-  return source.length > maxChars
-    ? `${source.slice(0, maxChars - 1).trimEnd()}…`
-    : source
 }
 
 function cardHtml(title: string, subtitle: string): string {
@@ -266,7 +254,7 @@ function allCards(): OgCard[] {
   ): p is typeof p & { slug: string } => Boolean(p.slug))
   return [
     ...blogArticles.map((a) =>
-      card(`blog/${a.slug}.png`, a.title, oneLine(a.description))
+      card(`blog/${a.slug}.png`, a.title, ogSubtitle(a.description))
     ),
     // The case page's headline and meta description (#523): the name and
     // what it is, then the outcome.
@@ -274,7 +262,7 @@ function allCards(): OgCard[] {
       card(`projects/${p.slug}.png`, projectHeadline(p), caseDescription(p))
     ),
     ...tools.map((t) =>
-      card(`tools/${t.slug}.png`, `${t.name}: ${t.job}`, oneLine(t.summary))
+      card(`tools/${t.slug}.png`, `${t.name}: ${t.job}`, ogSubtitle(t.summary))
     ),
     card(
       "tools.png",
