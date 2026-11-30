@@ -3,8 +3,15 @@ import ToolHeroClip from "../../islands/ToolHeroClip.tsx"
 import { clipSources, type Tool, type ToolScreenshot } from "../../lib/tools.ts"
 import { heroStill } from "./tool-page.ts"
 
-/** The hero media's `sizes`: the right column from 1024px, the content width below. */
-export const HERO_SIZES = "(min-width: 1024px) 33rem, calc(100vw - 2rem)"
+/**
+ * The hero media's `sizes`. From 1024px it is the hero grid's right column:
+ * the content width (the viewport less the 88px rail and `main`'s 3rem
+ * padding each side, at most `max-w-6xl`, 72rem) less the 3rem column gap,
+ * times 1.15/2.15 (`ToolHero`'s `1fr 1.15fr`), rounded up: about 591px at
+ * 1440px and 423px at 1024px. Below 1024px, the content width.
+ */
+export const HERO_SIZES =
+  "(min-width: 1024px) calc((min(100vw - 184px, 72rem) - 3rem) * 0.535), calc(100vw - 2rem)"
 
 /**
  * The page's one eager, high-priority image: the hero still. The frame's
