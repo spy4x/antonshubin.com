@@ -7,7 +7,13 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage, WAIT_MS } from "./browser.ts"
+import {
+  launchChromium,
+  newPage,
+  WAIT_MS,
+  waitUntilReady,
+  watchProblems,
+} from "./browser.ts"
 import { blogArticles } from "../lib/data.ts"
 
 type Mode = "async-ok" | "legacy-ok" | "fails"
@@ -32,6 +38,17 @@ async function fakeClipboard(page: Page, mode: Mode) {
   }, mode)
 }
 
+/**
+ * What shows each page's Copy button works (#671). /pay's buttons are
+ * disabled until `CopyButton` hydrates; a post's code buttons stay `hidden`
+ * until `BlogImageEnhancer` un-hides them and attaches their handler.
+ */
+const readyWhen = (path: string) =>
+  path === "/pay"
+    ? `button[aria-label="Copy EVM address"]:enabled`
+    : ".blog-content [data-copy-code]"
+
+/** Opens `path` with the `mode` fakes and runs `run` once its Copy buttons work. */
 async function withPage(
   mode: Mode,
   path: string,
@@ -43,7 +60,9 @@ async function withPage(
     browser = await launchChromium()
     const page = await newPage(browser)
     await fakeClipboard(page, mode)
+    const problems = watchProblems(page, site.origin)
     await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+    await waitUntilReady(page, readyWhen(path), problems)
     await run(page)
   } finally {
     await browser?.close()
@@ -136,17 +155,13 @@ Deno.test("a post's code Copy button reads Copied on success and Copy failed whe
   const slug = "building-mcp-servers-with-deno"
   assert(blogArticles.some((a) => a.slug === slug), "sample post is gone")
   await withPage("async-ok", `/blog/${slug}`, async (page) => {
-    const button = page.locator("[data-copy-code]").first()
-    await button.waitFor({ state: "visible" })
-    await button.click()
+    await page.locator("[data-copy-code]").first().click()
     await page.waitForFunction(() =>
       document.querySelector("[data-copy-code]")?.textContent === "Copied"
     )
   })
   await withPage("fails", `/blog/${slug}`, async (page) => {
-    const button = page.locator("[data-copy-code]").first()
-    await button.waitFor({ state: "visible" })
-    await button.click()
+    await page.locator("[data-copy-code]").first().click()
     await page.waitForFunction(() =>
       document.querySelector("[data-copy-code]")?.textContent === "Copy failed"
     )
@@ -158,9 +173,7 @@ Deno.test("a post's code Copy button reads Copied when the clipboard API rejects
     "legacy-ok",
     "/blog/building-mcp-servers-with-deno",
     async (page) => {
-      const button = page.locator("[data-copy-code]").first()
-      await button.waitFor({ state: "visible" })
-      await button.click()
+      await page.locator("[data-copy-code]").first().click()
       await page.waitForFunction(() =>
         document.querySelector("[data-copy-code]")?.textContent === "Copied"
       )
@@ -191,9 +204,7 @@ Deno.test("a post's code Copy button copies a wrapped long line as written, with
       Math.round(lines) > sourceLines,
       `the first block shows ${lines} lines for ${sourceLines} in the source; nothing wrapped`,
     )
-    const button = page.locator("[data-copy-code]").first()
-    await button.waitFor({ state: "visible" })
-    await button.click()
+    await page.locator("[data-copy-code]").first().click()
     await page.waitForFunction(() =>
       document.querySelector("[data-copy-code]")?.textContent === "Copied"
     )

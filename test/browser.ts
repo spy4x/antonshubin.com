@@ -68,6 +68,55 @@ export function newPage(
  */
 export const WAIT_MS = 30_000
 
+/**
+ * Starts recording what can stop a page from hydrating: uncaught script
+ * errors, failed requests and responses of 400 or more from `origin`. Call it
+ * before `goto` and pass the list to {@link waitUntilReady}, so a hydration
+ * timeout names its cause.
+ */
+export function watchProblems(page: Page, origin: string): string[] {
+  const problems: string[] = []
+  page.on("pageerror", (error) => problems.push(`error: ${error.message}`))
+  page.on("requestfailed", (request) => {
+    problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`)
+  })
+  page.on("response", (response) => {
+    if (response.url().startsWith(origin) && response.status() >= 400) {
+      problems.push(`${response.status()}: ${response.url()}`)
+    }
+  })
+  return problems
+}
+
+/**
+ * Waits up to {@link WAIT_MS} until `selector` matches a visible element,
+ * which the caller picks to exist only once the island behind it has
+ * hydrated (an enabled control, a control the island un-hides).
+ * `waitUntil: "networkidle"` is not that signal: it means 500 ms without
+ * requests, not that the island's code has run (#652, #671). On a timeout the
+ * error lists the page's `problems` from {@link watchProblems}, so it tells a
+ * slow page from one whose scripts failed.
+ */
+export async function waitUntilReady(
+  page: Page,
+  selector: string,
+  problems: string[],
+): Promise<void> {
+  try {
+    await page.locator(selector).first().waitFor({
+      state: "visible",
+      timeout: WAIT_MS,
+    })
+  } catch (error) {
+    throw new Error(
+      `${selector} was not ready within ${WAIT_MS}ms; the page's problems: ${
+        problems.join("; ") || "none"
+      }`,
+      { cause: error },
+    )
+  }
+}
+
 /** One `umami.track()` call the page made: the event name and its data, if any. */
 export type TrackedCall = [string, Record<string, string>?]
 
