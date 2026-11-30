@@ -1,5 +1,6 @@
 // The budget logic of the Lighthouse check (scripts/lighthouse/runner.ts): what lighthouserc.json
-// asks for, and when a page's median verdict is settled. No imports, so the project's `deno check`
+// asks for, which of its pages to measure, when a page's median verdict is settled, and which
+// pages get their one retry and still fail. No imports, so the project's `deno check`
 // and `deno test` cover it while runner.ts, which imports Lighthouse from npm, runs outside the
 // project config.
 
@@ -102,6 +103,82 @@ export function needsAnotherRun(
   return budgets.some((b) =>
     verdict(done.map((r) => r[b.category] ?? null), b.minScore, runs) === `open`
   )
+}
+
+/**
+ * The pages to measure: the config's pages moved to `base` (run.sh's nginx on a free port, while
+ * lighthouserc.json names a fixed one), all of them, or only `paths` in the order given. A path
+ * the config does not list throws, naming the paths it does.
+ */
+export function selectUrls(
+  configUrls: string[],
+  base: string,
+  paths: string[],
+): string[] {
+  const known = configUrls.map((u) => {
+    const { pathname, search } = new URL(u)
+    return pathname + search
+  })
+  for (const path of paths) {
+    if (!known.includes(path)) {
+      throw new Error(
+        `${path} is not a page of lighthouserc.json; its pages: ${
+          known.join(` `)
+        }`,
+      )
+    }
+  }
+  return (paths.length > 0 ? [...new Set(paths)] : known).map((path) =>
+    new URL(path, base).href
+  )
+}
+
+/** One page's measurement: each run's scores by category id. */
+export interface PageRuns {
+  url: string
+  runs: Record<string, number | null>[]
+}
+
+/** The budgets a page's runs miss, by median verdict. */
+export function missedBudgets(
+  page: PageRuns,
+  budgets: Budget[],
+  runs: number,
+): Budget[] {
+  return budgets.filter((b) =>
+    verdict(page.runs.map((r) => r[b.category] ?? null), b.minScore, runs) !==
+      `pass`
+  )
+}
+
+/**
+ * The pages of the first pass to measure once more: those below some budget. Under a loaded CI
+ * host a page the diff never touched can drop just under the line, so a page gets one fresh
+ * measurement before it fails the step.
+ */
+export function pagesToRetry(
+  first: PageRuns[],
+  budgets: Budget[],
+  runs: number,
+): string[] {
+  return first.filter((p) => missedBudgets(p, budgets, runs).length > 0)
+    .map((p) => p.url)
+}
+
+/**
+ * The pages that fail the step: below budget in the first pass and again in their retry. A page
+ * whose retry is missing fails too, so a retry that never ran cannot pass a page.
+ */
+export function failedPages(
+  first: PageRuns[],
+  retried: PageRuns[],
+  budgets: Budget[],
+  runs: number,
+): string[] {
+  return pagesToRetry(first, budgets, runs).filter((url) => {
+    const again = retried.find((p) => p.url === url)
+    return !again || missedBudgets(again, budgets, runs).length > 0
+  })
 }
 
 /** The median of the scores done, a missing score counted as 0. */
