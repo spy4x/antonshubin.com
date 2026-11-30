@@ -113,7 +113,7 @@ export function CaseHero(
   const lead = (
     <p
       data-project-lead
-      class="font-heading text-xl text-parchment leading-snug text-balance"
+      class="text-xl text-parchment leading-snug text-balance"
     >
       {projectLead(project)}
     </p>

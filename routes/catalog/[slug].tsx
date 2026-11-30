@@ -162,7 +162,7 @@ export default define.page(function CatalogDetail(ctx) {
       <ol class="space-y-4 max-w-2xl" data-service-steps>
         {steps.map((step, i) => (
           <li key={step.title} class="grid grid-cols-[2rem_minmax(0,1fr)]">
-            <span class="font-heading text-lg text-graphite">{i + 1}</span>
+            <span class="text-lg text-graphite price">{i + 1}</span>
             <div>
               <h3 class="text-lg text-parchment">{step.title}</h3>
               <p class="mt-1 text-graphite">{step.desc}</p>
@@ -241,7 +241,7 @@ export default define.page(function CatalogDetail(ctx) {
           </div>
           <p
             data-service-lead
-            class="mt-4 max-md:mt-2 font-heading text-xl text-parchment leading-snug text-balance"
+            class="mt-4 max-md:mt-2 max-w-2xl text-xl text-parchment leading-snug text-balance"
           >
             {isMvp ? saasMvpLead() : item.outcome}
           </p>

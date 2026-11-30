@@ -79,7 +79,7 @@ export default define.page(function About(ctx) {
           </h1>
           <p
             data-about-lead
-            class="mt-4 max-w-2xl font-heading text-xl text-parchment leading-snug text-balance"
+            class="mt-4 max-w-2xl text-xl text-parchment leading-snug text-balance"
           >
             I'm Anton. I've built software since 2010 and worked with clients
             directly since 2013. Today I build greenfield SaaS, solo or with a

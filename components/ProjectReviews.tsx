@@ -62,7 +62,7 @@ export function PullQuote(
     <figure data-pull-quote class="border-l-2 border-rule-strong pl-5">
       <blockquote
         cite={review.sourceHref}
-        class="font-heading text-xl text-parchment leading-snug max-w-2xl"
+        class="text-xl text-parchment leading-snug max-w-2xl"
       >
         <p>“{review.excerpt}”</p>
       </blockquote>

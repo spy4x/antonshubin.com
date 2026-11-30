@@ -190,7 +190,7 @@ function HighlightCard(
         <MetaLine project={project} hiredAgain={hiredAgain} />
         <p
           data-project-lead
-          class="font-heading font-semibold text-lg text-parchment leading-snug"
+          class="text-lg text-parchment leading-snug"
         >
           {projectLead(project)}
         </p>
@@ -291,7 +291,7 @@ function RepeatClientsLead() {
   return (
     <p
       data-repeat-clients
-      class="font-heading text-xl text-parchment leading-snug text-balance max-w-3xl"
+      class="text-xl text-parchment leading-snug text-balance max-w-3xl"
     >
       {repeatClientsSegments().map((s, i) =>
         s.slug
