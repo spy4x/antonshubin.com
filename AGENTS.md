@@ -38,7 +38,8 @@ What this site adds to that flow:
 
 - The page's issue holds its job (what a visitor must believe and then do), the
   sample URLs to review, and its order against any feature issue on the same
-  route, whose layout bullets are input for the design roles, not decisions.
+  route. That feature issue keeps its content bullets; its layout bullets are
+  input for the design roles, not decisions.
 - The designer's brief frames the role as a senior product designer of modern
   developer portfolios and SaaS case-study pages.
 - Facts only Anton can supply go into a separate content issue; the page ships
@@ -172,8 +173,8 @@ The audit of what this repo still keeps locally is the table on issue #195 (a
 comment starting `<!-- agent -->`). Part 2 of #195 moves the components to
 `@spy4x/preact-*`, all ten packages pinned together, exactly (`Button`,
 `StatusMark`, the CI pill's badge and `cn` so far). Do not add a second local
-copy of anything they or `@spy4x/platform` hold. `toJsonLd` stays because
-`jsonLdText` escapes only `<`.
+copy of a component they hold. `toJsonLd` stays because `jsonLdText` escapes
+only `<`.
 
 ## Reference docs
 
