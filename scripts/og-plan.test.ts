@@ -104,6 +104,8 @@ Deno.test("a capped subtitle ends at a word boundary, never mid-word", () => {
   const subtitle = ogSubtitle(long, 23)
   assertEquals(subtitle, "word word word word…")
   assertEquals(ogSubtitle("alpha beta, gamma delta", 14), "alpha beta…")
+  // A space right at the cap still ends a word that fits.
+  assertEquals(ogSubtitle("aaaa bbbb cccc", 10), "aaaa bbbb…")
 })
 
 Deno.test("a short first sentence wins over a long paragraph", () => {

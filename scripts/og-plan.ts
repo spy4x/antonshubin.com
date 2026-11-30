@@ -118,7 +118,7 @@ export function ogSubtitle(text: string, maxChars = 160): string {
     : firstParagraph
   if (source.length <= maxChars) return source
   const head = source.slice(0, maxChars - 1)
-  const space = head.lastIndexOf(" ")
+  const space = source.slice(0, maxChars).lastIndexOf(" ")
   const cut = space > 0 ? head.slice(0, space) : head
   return `${cut.replace(/[\s,;:–—-]+$/, "")}…`
 }
