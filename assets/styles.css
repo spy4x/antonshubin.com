@@ -391,6 +391,23 @@ body {
   font-family: var(--font-sans);
 }
 
+/* The phone dock (the tab bar and the fade above it) is fixed, not the
+   library's sticky. axe-core's target-size rule leaves out fixed overlays but
+   not sticky ones, so a link that happens to sit under a sticky bar on first
+   load, peeking out past the window's foot, failed Lighthouse's accessibility
+   audit (#531, PR #749). The padding keeps the dock's place at the end of the
+   page, as the library draws it: the 1.5rem fade, the bar's 1px border and
+   4rem row, and the bottom inset. */
+@media (max-width: 767px) {
+  [data-e2e="rail-shell-dock"] {
+    position: fixed;
+    inset-inline: 0;
+  }
+  :has(> [data-e2e="rail-shell-dock"]) {
+    padding-bottom: calc(5.5rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* The footer's links (#293). One rule instead of a class string on each of
    its ~25 links: the footer is on every page, and its bytes compete with the
    home page's LCP image on a slow connection. */
