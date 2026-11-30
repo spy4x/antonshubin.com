@@ -1,0 +1,38 @@
+# Site frame
+
+The frame is what every page shares (#293). `components/Layout.tsx` renders the
+nav, which owns `<main>`, and puts the phone header and the page
+(`#main-content`) inside it; `components/Footer.tsx` goes in the `Rail`'s
+`footer` slot, after `<main>`, so it keeps its `contentinfo` landmark. The
+footer is plain server markup on Desk with five parts: identity (name, `ROLE`,
+`LOCATION` and `TIMEZONE_LABEL`, the NeatSoft invoices sentence) and four
+labelled lists, Site (`lib/nav.ts`'s `siteItems` plus Privacy), Contact,
+Elsewhere and For machines. At 390px the tab bar is a sticky dock after the page
+and the footer, so nothing needs bottom padding to clear it.
+
+- `lib/profiles.ts` is the only list of profile URLs. The footer's Elsewhere
+  group (`footerProfiles`), the `/book` side panel's email, Telegram and Upwork
+  links and the Person JSON-LD's `sameAs` (`sameAsUrls`) read it; `profile(id)`
+  throws on a typo. A new profile is one entry there.
+- `lib/pages.ts` is the only list of core pages: `CORE_PAGES`
+  (`lib/cache-control.ts`) and the sitemap's static entries read it through
+  `pagesFor(surface)`. An entry is in both unless its `notIn` says why not
+  (`/tools` has its own one-hour cache tier, `/pay` is not for search). A new
+  page is one entry there, not two edits.
+- `components/Breadcrumb.tsx` renders one "‹ Section" back link on a page two
+  levels deep, first in the content column, under the nav's word for the section
+  (`lib/nav.ts`'s `navLabel()`); the `BreadcrumbList` JSON-LD is unchanged.
+- `components/NotFound.tsx` is the one not-found page: `routes/_404.tsx` and the
+  `[slug]` routes of blog, work, catalog, tools and hackathons (which answer 404
+  themselves) render it. It has a title, one H1, buttons to Work, Tools and
+  Writing with the requested section's button first, and an email line.
+- `routes/privacy.tsx` says only what the code proves, plus Anton's own
+  retention rule and mail server (#301), in "How long things are kept". Change a
+  sentence only together with the code or the rule it describes.
+- The site-wide skip link is the `Rail`'s, worded "Skip to main content". It is
+  hidden by `routes/_app.tsx`'s inline critical CSS, whose unlayered `.sr-only`
+  rule would beat Tailwind's layered `focus:not-sr-only`. That rule is
+  `.sr-only:not(:focus)` for this reason; `test/frame.browser.test.ts` checks
+  the link shows when focused.
+
+`test/frame.test.ts` and `test/frame.browser.test.ts` guard all of this.
