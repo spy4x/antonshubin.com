@@ -10,7 +10,7 @@ tldr:
 intro: "Deno's team is joining Cloudflare, and the runtime's development ends after one more year of fixes. Seed, my SaaS starter, ran on Deno and Fresh, so I moved it to run on Deno, Node and Bun. This post is the honest account: what was hard, what wasn't, and the slowdown I shipped on the way."
 coverImage: "/img/blog/migrate-from-deno-to-node-and-bun/cover.png"
 coverAlt: "The \"They're the same picture\" meme from The Office: corporate asks to find the differences between \"Fresh 2: App, ctx.render, fsRoutes\" and \"My new layer: App, ctx.render, fsRoutes\", and Pam answers \"They're the same picture.\""
-coverSize: "894x1000"
+coverSize: "720x805"
 publishedAt: "2026-11-05"
 readTime: 11
 topic: "scars"

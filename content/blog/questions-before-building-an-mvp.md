@@ -10,7 +10,7 @@ tldr:
 intro: "Most founders arrive with a feature list and ask what it costs. I answer with questions first, and the answers often make the list shorter and the quote smaller. These are the questions, in the order I ask them, so you can ask them yourself before you pay anyone, me included."
 coverImage: "/img/blog/questions-before-building-an-mvp/cover.png"
 coverAlt: "The Distracted Boyfriend meme: a man labelled \"Founder\" turns to stare at a passing woman labelled \"Teams, roles and a phone app\" while his girlfriend, labelled \"The feature customers pay for\", glares at him."
-coverSize: "1000x667"
+coverSize: "720x480"
 publishedAt: "2026-11-15"
 readTime: 8
 topic: "founders"
