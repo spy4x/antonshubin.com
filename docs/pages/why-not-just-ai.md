@@ -13,9 +13,7 @@ while the agents work is #516) and `ClosingBand` with the ownership and bug-fix
 promises, since the last answer already gives the refund and the first
 milestone. `lib/why-not-just-ai.ts` holds the wording; promises come through
 `promise()`. The comparison table says "Checked on" `COMPARISON_CHECKED_ON`;
-bump it when a row changes. No sentence on the site says Anton reviews every
-change himself: a reviewer agent does, and he reviews the code and the agents'
-sessions weekly (`WEEKLY_AUDIT`). The footer's Site group alone lists it
+bump it when a row changes. The footer's Site group alone lists it
 (`lib/nav.ts`'s `WHY_NOT_JUST_AI`), not the rail or the More sheet. The home
 page's "Why not just use AI?" section links it with `HOME_AI_LINK_LABEL`. In the
 page body, `WHY_NOT_JUST_AI_PROMPT` and `WHY_NOT_JUST_AI_LINK_LABEL` link it

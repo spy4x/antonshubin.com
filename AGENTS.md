@@ -165,7 +165,9 @@ booking P.S. `test/blog.test.ts` checks every post page.
 What the site and its posts may claim is the global `owner-voice` skill,
 "Marketing", which says when a missing fact may be a flagged guess and what is
 never guessed. Stricter here: a number a post presents as measured comes from
-that measurement, never from a guess.
+that measurement, never from a guess. No sentence on the site says Anton reviews
+every change himself: a reviewer agent does, and he reviews the code and the
+agents' sessions weekly (`WEEKLY_AUDIT` in `lib/why-not-just-ai.ts`).
 
 ## Shared libraries
 
