@@ -2,7 +2,8 @@
 
 What every page of antonshubin.com is for, who reads it and how it should feel.
 The design roles (the global `design` skill) read this first; the tokens and
-components it names are described in `AGENTS.md` "Visual system".
+components it names are described in
+[docs/pages/visual-system.md](../pages/visual-system.md).
 
 ## Who the site is for
 
