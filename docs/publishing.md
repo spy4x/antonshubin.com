@@ -122,19 +122,22 @@ the brief before the pull request opens.
    give a long post real section headings. Every `##` and `###` gets an id from
    its text.
 6. Add any figures the post uses under `static/img/blog/<slug>/` as WebP, run
-   `deno task strip-metadata` on them, then run `deno task og` for the 1200×630
-   preview and commit the PNG (`deno task og` needs no build and leaves the
-   repo's `docs/social-preview.png` alone; that one is
-   `deno task social-preview`). The preview PNG stays the link and search image.
-   A post about something you can see (a tool, a UI, a chart) opens with a real
-   screenshot as the first thing in its Markdown, right under the TL;DR. Like
-   every post image it stays lazy: on a phone it sits below the first screen,
-   and loading it eagerly made this page's LCP about 180ms slower on the
-   throttled network (`deno task lcp --ab`, preact-components post). Every image
-   has an alt text that says what it shows and a caption (the Markdown title),
-   and sits next to the text that talks about it. Real screenshots only,
-   captured at 2x with the repo's Chromium (`test/browser.ts`'s
-   `launchChromium()`), never a mockup.
+   `deno task strip-metadata` on them, then run `deno task og <slug>` for the
+   1200×630 preview and commit `static/img/og/blog/<slug>.png` together with
+   `scripts/og-hashes.json`. It writes only that post's PNG, needs no build and
+   no `deno install` first, and leaves `docs/social-preview.png` alone (that one
+   is `deno task social-preview`). `deno task og` without a slug writes only the
+   cards whose title or description changed since `scripts/og-hashes.json`, so
+   run it after editing a title; a clean `git status` means nothing was stale.
+   The preview PNG stays the link and search image. A post about something you
+   can see (a tool, a UI, a chart) opens with a real screenshot as the first
+   thing in its Markdown, right under the TL;DR. Like every post image it stays
+   lazy: on a phone it sits below the first screen, and loading it eagerly made
+   this page's LCP about 180ms slower on the throttled network
+   (`deno task lcp --ab`, preact-components post). Every image has an alt text
+   that says what it shows and a caption (the Markdown title), and sits next to
+   the text that talks about it. Real screenshots only, captured at 2x with the
+   repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup.
 7. **A cover: a meme or an AI picture, never a plain screenshot or text card**
    (Anton, 1 November 2026: covers "make each blog post feel individual and
    live"). `/blog` shows the 1000×420 banner beside the post, the post page
