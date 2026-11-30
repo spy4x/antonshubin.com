@@ -284,8 +284,8 @@ async function findMyArticle(
  */
 export function devToApiKey(
   readDeployEnv: () => string = () => Deno.readTextFileSync(".env.deploy"),
+  fromEnv: string | undefined = Deno.env.get("DEVTO_API_KEY"),
 ): string | undefined {
-  const fromEnv = Deno.env.get("DEVTO_API_KEY")
   if (fromEnv) return fromEnv
   try {
     return envValue(readDeployEnv(), "DEVTO_API_KEY")
