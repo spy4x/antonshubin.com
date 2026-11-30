@@ -105,7 +105,7 @@ deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NT
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
 deno task optimize:screenshots  # compress portfolio screenshots
-deno task og                    # regenerate the 1200x630 OG link-preview PNGs
+deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else only those whose text changed
 deno task social-preview        # build, then regenerate docs/social-preview.png (1280x640, GitHub)
 deno task lcp                   # home page LCP, CPU + network modes, n=15 (needs a build; --ab for A/B, --path for another page)
 deno task lighthouse            # the Lighthouse budget on the pages in scripts/lighthouse/lighthouserc.json, median of three runs, a third only when two disagree (needs a build, nginx and Chromium; CI step lighthouse)
