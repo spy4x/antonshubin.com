@@ -305,3 +305,25 @@ page. Never retry a test on this error.
   clock), and the not-found page counts `not-found`. It, `lead-form` (brief
   events) and `meet-embed` (calendar and booking events) replace Umami with
   `test/browser.ts`'s `recordUmami()` and read the calls with `trackedCalls()`.
+
+## Measuring LCP
+
+`deno task lcp` (`scripts/lcp.ts`, not part of `deno task check` — it needs a
+production build and several seconds per sample) measures the home page's
+Largest Contentful Paint (or the page `--path /work/smartlite` names), mobile
+viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
+(CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
+service worker blocked so every sample is a genuine first load) — both by
+default, since a regression can show up in only one of them. Reports every
+sample plus the median, min and max.
+
+`--ab <dirA> <dirB>` compares two already-built site directories (each needs its
+own `deno task build` first) instead of only the current worktree — alternating
+samples between them with a _fresh_ Chromium instance and a fresh server process
+per sample, not two long-lived servers measured back-to-back, so a slow run
+doesn't make whichever build was measured second look artificially better or
+worse (confirmed necessary: measuring the same commit twice in separate batches
+gave different medians before this mode existed). This is the reliable way to
+compare a branch against `origin/main`: clone or `git worktree add` a copy of
+`main`, build it, then `deno task lcp --ab <main copy> <this worktree> --n 15`,
+adding `--path <page>` for a page other than `/`.
