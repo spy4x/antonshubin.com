@@ -3,6 +3,7 @@
 // mail relay.
 import { catalogItem } from "./catalog.ts"
 import { isEmptyBrief } from "./brief-prefill.ts"
+import { leadSource } from "./lead-source.ts"
 import { parseBareAddress } from "@spy4x/email/address"
 import { type Lead, type LeadMailDeps, notifyOwner } from "./lead-mail.ts"
 
@@ -49,11 +50,9 @@ export function validateLead(
   }
   const body = payload as Record<string, unknown>
 
-  // Honeypot: _website must be empty (bots fill it)
-  if (
-    body._website && typeof body._website === "string" &&
-    body._website.trim() !== ""
-  ) {
+  // Honeypot: the form always sends _website, empty or blank; a bot fills it
+  // or, posting only the visible fields, leaves it out (#733).
+  if (typeof body._website !== "string" || body._website.trim() !== "") {
     return { ok: false, error: "Invalid request" }
   }
 
@@ -81,6 +80,7 @@ export function validateLead(
   ) {
     return { ok: false, error: "Tech stack description is required" }
   }
+  const source = leadSource(body.source, body.sourceOther)
   return {
     ok: true,
     data: {
@@ -88,6 +88,7 @@ export function validateLead(
       email,
       techStack: body.techStack.trim(),
       ...(service ? { service } : {}),
+      ...(source ? { source } : {}),
     },
   }
 }

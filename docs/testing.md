@@ -2,11 +2,11 @@
 
 ## Continuous integration
 
-`.woodpecker/woodpecker.yml` runs on every push to main and every pull request
-not marked `[WIP]` what `deno task check` runs, split into steps that run side
-by side; a failing test fails the build. There is no deploy step in CI —
-deploying stays a manual, post-merge action (see "Deploy" in
-[AGENTS.md](../AGENTS.md)).
+`.woodpecker/woodpecker.yml` runs on every pull request not marked `[WIP]` what
+`deno task check` runs, split into steps that run side by side; a failing test
+fails the build. A push to main and the nightly run use it too (below). There is
+no deploy step in CI — deploying stays a manual, post-merge action (see "Deploy"
+in [AGENTS.md](../AGENTS.md)).
 
 A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml`
 instead: one step with install, fmt, lint, type check, build and the unit tests,
@@ -21,7 +21,9 @@ them.
   binary in `.ci/bin/`. The workspace carries both, `node_modules` and `_fresh/`
   to every later step, so nothing after it installs or builds again.
 - `unit` (same image): fmt, lint, type check and `deno task test:unit`, minus
-  `scripts/video-cut.test.ts`.
+  `scripts/video-cut.test.ts`, two test files at a time (`--parallel`,
+  `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
+  too, so a slow `unit` delays it.
 - `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
   `scripts/browser-shard.ts` splits every `test/**/*.browser.test.ts` into four
   shards of about equal CI time, by the seconds in its `SECONDS` table, and
@@ -34,16 +36,30 @@ them.
 - `lighthouse` (the Playwright image): the Lighthouse budget on the shared
   build, alone after the browser shards, since a busy CPU lowers the performance
   score; split into shards side by side, pages fell below 95. It installs nginx,
-  the one package the pipeline installs.
+  the one package the pipeline installs. `scripts/lighthouse/runner.ts` runs
+  Lighthouse under Deno in the image's Chromium, launched once, and stops a page
+  after two runs when they settle every category's median of three
+  (`scripts/lighthouse/verdict.ts`).
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
 
-A separate `weekly-numbers` step runs only on the Sunday `cron` event and only
-runs `deno task weekly-numbers`; every other step's `when: *push_or_pr` (push,
-pull_request and pull_request_metadata) keeps it from running on that same cron
-trigger. See `docs/weekly-numbers.md` for the env vars it needs and the one-time
-Woodpecker cron setup.
+A push to main runs `build` and `unit` only: the merged commit's pull request
+already ran the rest, and a run after the merge cannot stop it (#720). The
+browser shards, `video-cut` and `lighthouse` run on pull requests and in the
+nightly run instead.
+
+The nightly run is a Woodpecker cron named `nightly` on branch `main`, schedule
+`0 2 * * *` (02:00 UTC), created once in the repository's settings, **Crons**,
+as in Seed. It runs every step above; when one fails, `notify-nightly` pushes
+the pipeline's link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token`
+secrets, which must be allowed on the `cron` event. A red nightly run blocks
+nothing.
+
+A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
+and only runs `deno task weekly-numbers`; every other step names the `nightly`
+cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
+vars it needs and the one-time Woodpecker cron setup.
 
 ## Rendered-page tests
 
@@ -273,6 +289,17 @@ page. Never retry a test on this error.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.
+- Tool page layout (#675), measured as box edges:
+  `test/tool-frame.browser.test.ts` (every tool page's top line is one line at
+  1440px, 12px above the `<h1>`, clear of the hero media),
+  `test/tools/zond.browser.test.ts` (at 390px no curl line breaks inside a word,
+  and the diagram is the one-column version with labels at least 12px tall),
+  `test/tools/caldav-tasks-web.browser.test.ts` (the task file follows the chips
+  at 390px with the note after it; both "What was tested" tables put the status
+  at one x), `test/tools/ts-libs.browser.test.ts` ("Run the example" wraps
+  inside its box with the copied text unchanged; the package focus ring stays
+  clear of the name) and `test/tools/dotfiles.browser.test.ts` (the Source
+  column starts where its header does).
 - `test/analytics.browser.test.ts` (#318): `post-read` counts once, only when
   the end of a post has been on screen and 15 s have passed (Playwright's fake
   clock), and the not-found page counts `not-found`. It, `lead-form` (brief
