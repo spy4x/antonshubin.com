@@ -46,8 +46,10 @@ export function newsletterLogFile(): string {
 
 /** The subscriber list as a store. Cheap to build: every store on one path
  * shares the package's in-process queue and the lock file. */
-export function subscriberStore(): FileSubscriberStore {
-  return createFileSubscriberStore({ path: subscribersFile() })
+export function subscriberStore(
+  path: string = subscribersFile(),
+): FileSubscriberStore {
+  return createFileSubscriberStore({ path })
 }
 
 /** The newsletter's sent log. */
@@ -65,8 +67,9 @@ let cached: { secret: string; crypto: SubscriptionCrypto } | undefined
  * before #405 working, since `@spy4x/server` refuses them by default (#624).
  * Keep it while any such mail can still be acted on.
  */
-export function subscriptionCrypto(): SubscriptionCrypto {
-  const secret = getUnsubscribeSecret()
+export function subscriptionCrypto(
+  secret: string = getUnsubscribeSecret(),
+): SubscriptionCrypto {
   if (cached?.secret !== secret) {
     cached = {
       secret,
@@ -135,14 +138,16 @@ const CONFIRM_LIMITER: RateLimiter = {
  * {@link CONFIRM_MAILS_PER_RECIPIENT} confirmation mails an hour (#428), and the
  * site at most {@link CONFIRM_MAILS_PER_SITE} (#733). A request over either gets
  * the same answer and no mail. Throws when `UNSUBSCRIBE_SECRET` is unusable;
- * each route turns that into the answer it gave before.
+ * each route turns that into the answer it gave before. `config` replaces the
+ * list file and the secret the env names, for a test.
  */
 export function flowDeps(
   sendMail: (mail: SubscriberMail) => Promise<MailOutcome>,
+  config: { path?: string; secret?: string } = {},
 ): FlowDeps {
   return {
-    crypto: subscriptionCrypto(),
-    store: subscriberStore(),
+    crypto: subscriptionCrypto(config.secret),
+    store: subscriberStore(config.path),
     links: { confirm: confirmUrl, unsubscribe: unsubscribeUrl },
     sendMail,
     limits: { recipient: CONFIRM_LIMITER },

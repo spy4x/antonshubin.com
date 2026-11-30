@@ -148,11 +148,21 @@ export interface UmamiSource {
   get(path: string, params: Record<string, string | number>): Promise<unknown>
 }
 
+/** Where the report reads its settings: the process env by default. A test
+ * passes a `Map` instead, so it never changes the env of the files that run
+ * beside it. */
+export interface EnvReader {
+  get(name: string): string | undefined
+}
+
 /** Builds the run's Umami source from env, or undefined when a setting is missing. */
-export function umamiSource(now = Date.now()): UmamiSource | undefined {
-  const apiUrl = Deno.env.get("UMAMI_API_URL")
-  const token = Deno.env.get("UMAMI_API_TOKEN")
-  const siteId = Deno.env.get("UMAMI_ID")
+export function umamiSource(
+  now = Date.now(),
+  env: EnvReader = Deno.env,
+): UmamiSource | undefined {
+  const apiUrl = env.get("UMAMI_API_URL")
+  const token = env.get("UMAMI_API_TOKEN")
+  const siteId = env.get("UMAMI_ID")
   if (!apiUrl || !token || !siteId) return undefined
   const base = `${apiUrl.replace(/\/$/, "")}/api/websites/${siteId}`
   const cache = new Map<string, Promise<unknown>>()
@@ -633,10 +643,12 @@ export function buildNtfySummary(sections: Section[]): string {
 }
 
 /** Stargazer counts for each `owner/repo` in `GITHUB_REPOS`. */
-export async function fetchGithubStarsSection(): Promise<Section> {
+export async function fetchGithubStarsSection(
+  env: EnvReader = Deno.env,
+): Promise<Section> {
   const title = "GitHub stars"
   const headers = ["repo", "stars"]
-  const repos = parseRepoList(Deno.env.get("GITHUB_REPOS"))
+  const repos = parseRepoList(env.get("GITHUB_REPOS"))
   if (repos.length === 0) {
     return {
       title,
@@ -665,11 +677,13 @@ export async function fetchGithubStarsSection(): Promise<Section> {
 }
 
 /** Subscriber and view counts for `YOUTUBE_CHANNEL_ID`. */
-export async function fetchYoutubeSection(): Promise<Section> {
+export async function fetchYoutubeSection(
+  env: EnvReader = Deno.env,
+): Promise<Section> {
   const title = "YouTube"
   const headers = ["metric", "value"]
-  const apiKey = Deno.env.get("YOUTUBE_API_KEY")
-  const channelId = Deno.env.get("YOUTUBE_CHANNEL_ID")
+  const apiKey = env.get("YOUTUBE_API_KEY")
+  const channelId = env.get("YOUTUBE_CHANNEL_ID")
   if (!apiKey || !channelId) {
     return {
       title,
@@ -705,10 +719,13 @@ export async function fetchYoutubeSection(): Promise<Section> {
 }
 
 /** Sends `message` to the configured NTFY topic. Fails open: never throws. */
-export async function sendNtfy(message: string): Promise<void> {
-  const url = Deno.env.get("NTFY_URL")
-  const topic = Deno.env.get("NTFY_TOPIC")
-  const token = Deno.env.get("NTFY_TOKEN")
+export async function sendNtfy(
+  message: string,
+  env: EnvReader = Deno.env,
+): Promise<void> {
+  const url = env.get("NTFY_URL")
+  const topic = env.get("NTFY_TOPIC")
+  const token = env.get("NTFY_TOKEN")
   if (!url || !topic) {
     console.warn("  ⚠ NTFY_URL or NTFY_TOPIC not set — skipped the push")
     return

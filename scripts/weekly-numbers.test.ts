@@ -119,22 +119,12 @@ Deno.test("buildNtfySummary sends visitors, conversions and the conversion rate,
 })
 
 // --- fail-open when a data source's env vars are absent ---
-// Each of these deletes the relevant env vars (restoring them afterwards so
-// no other test in this file sees a changed environment), then asserts the
+// Each of these hands the section an empty env (a `Map`, never the process
+// env, which the test files running beside this one share), then asserts the
 // section skips WITHOUT calling fetch — proving it never attempts, and
 // never throws, rather than attempting and swallowing a real error.
 
-function withEnvCleared<T>(names: string[], fn: () => Promise<T>): Promise<T> {
-  const previous = new Map(names.map((n) => [n, Deno.env.get(n)]))
-  for (const n of names) Deno.env.delete(n)
-  return fn().finally(() => {
-    for (const n of names) {
-      const v = previous.get(n)
-      if (v === undefined) Deno.env.delete(n)
-      else Deno.env.set(n, v)
-    }
-  })
-}
+const NO_ENV = new Map<string, string>()
 
 async function withFetchSpy<T>(
   fn: () => Promise<T>,
@@ -155,10 +145,7 @@ async function withFetchSpy<T>(
 
 Deno.test("fetchUmamiStatsSection skips without a network call when env vars are missing", async () => {
   const { result, calls } = await withFetchSpy(() =>
-    withEnvCleared(
-      ["UMAMI_API_URL", "UMAMI_API_TOKEN", "UMAMI_ID"],
-      fetchUmamiStatsSection,
-    )
+    fetchUmamiStatsSection(umamiSource(NOW, NO_ENV))
   )
   assertEquals(calls, 0)
   assertStringIncludes(result.warning ?? "", "not set — skipped")
@@ -167,7 +154,7 @@ Deno.test("fetchUmamiStatsSection skips without a network call when env vars are
 
 Deno.test("fetchGithubStarsSection skips without a network call when GITHUB_REPOS is unset", async () => {
   const { result, calls } = await withFetchSpy(() =>
-    withEnvCleared(["GITHUB_REPOS"], fetchGithubStarsSection)
+    fetchGithubStarsSection(NO_ENV)
   )
   assertEquals(calls, 0)
   assertStringIncludes(result.warning ?? "", "GITHUB_REPOS not set — skipped")
@@ -175,45 +162,33 @@ Deno.test("fetchGithubStarsSection skips without a network call when GITHUB_REPO
 
 Deno.test("fetchYoutubeSection skips without a network call when its env vars are missing", async () => {
   const { result, calls } = await withFetchSpy(() =>
-    withEnvCleared(
-      ["YOUTUBE_API_KEY", "YOUTUBE_CHANNEL_ID"],
-      fetchYoutubeSection,
-    )
+    fetchYoutubeSection(NO_ENV)
   )
   assertEquals(calls, 0)
   assertStringIncludes(result.warning ?? "", "not set — skipped")
 })
 
 Deno.test("sendNtfy skips without a network call when NTFY_URL or NTFY_TOPIC is missing", async () => {
-  const { calls } = await withFetchSpy(() =>
-    withEnvCleared(["NTFY_URL", "NTFY_TOPIC"], () => sendNtfy("test message"))
-  )
+  const { calls } = await withFetchSpy(() => sendNtfy("test message", NO_ENV))
   assertEquals(calls, 0)
 })
 
 Deno.test("sendNtfy signs the push with NTFY_TOKEN, because the topic refuses anonymous ones", async () => {
-  const env = {
+  const env = new Map(Object.entries({
     NTFY_URL: "https://ntfy.example.com/",
     NTFY_TOPIC: "topic",
     NTFY_TOKEN: "placeholder",
-  }
-  const before = Object.keys(env).map((name) =>
-    [name, Deno.env.get(name)] as const
-  )
+  }))
   const original = globalThis.fetch
   let auth: string | null = null
   globalThis.fetch = ((_url: string, init?: RequestInit) => {
     auth = new Headers(init?.headers).get("Authorization")
     return Promise.resolve(new Response("{}"))
   }) as typeof fetch
-  Object.entries(env).forEach(([name, value]) => Deno.env.set(name, value))
   try {
-    await sendNtfy("test message")
+    await sendNtfy("test message", env)
   } finally {
     globalThis.fetch = original
-    before.forEach(([name, value]) =>
-      value === undefined ? Deno.env.delete(name) : Deno.env.set(name, value)
-    )
   }
   assertEquals(auth, "Bearer placeholder")
 })
@@ -234,15 +209,11 @@ async function withUmamiStub<T>(
 ): Promise<
   { result: T; urls: URL[]; signals: (AbortSignal | null | undefined)[] }
 > {
-  const env: Record<string, string> = {
+  const env = new Map(Object.entries({
     UMAMI_API_URL: "https://umami.example.com/umami/",
     UMAMI_API_TOKEN: "placeholder-token",
     UMAMI_ID: "site-id",
-  }
-  const previous = new Map(
-    Object.keys(env).map((n) => [n, Deno.env.get(n)]),
-  )
-  for (const [n, v] of Object.entries(env)) Deno.env.set(n, v)
+  }))
   const original = globalThis.fetch
   const urls: URL[] = []
   const signals: (AbortSignal | null | undefined)[] = []
@@ -253,7 +224,7 @@ async function withUmamiStub<T>(
     return Promise.resolve(Response.json(answer(url)))
   }) as typeof fetch
   try {
-    const source = umamiSource(NOW)
+    const source = umamiSource(NOW, env)
     if (!source) {
       throw new Error(
         "umamiSource() returned undefined with every env var set",
@@ -262,10 +233,6 @@ async function withUmamiStub<T>(
     return { result: await fn(source), urls, signals }
   } finally {
     globalThis.fetch = original
-    for (const [n, v] of previous) {
-      if (v === undefined) Deno.env.delete(n)
-      else Deno.env.set(n, v)
-    }
   }
 }
 
@@ -479,21 +446,19 @@ Deno.test("fetchUmamiTopPagesSection asks for the path metric and keeps the top 
 
 Deno.test("an Umami section that fails reports a warning instead of throwing", async () => {
   const original = globalThis.fetch
-  const env = ["UMAMI_API_URL", "UMAMI_API_TOKEN", "UMAMI_ID"]
-  const previous = new Map(env.map((n) => [n, Deno.env.get(n)]))
-  for (const n of env) Deno.env.set(n, "https://umami.example.com")
+  const env = new Map(
+    ["UMAMI_API_URL", "UMAMI_API_TOKEN", "UMAMI_ID"].map((
+      n,
+    ) => [n, "https://umami.example.com"]),
+  )
   globalThis.fetch =
     (() => Promise.resolve(new Response("", { status: 500 }))) as typeof fetch
   try {
-    const section = await fetchUmamiGoalsSection(umamiSource(NOW))
+    const section = await fetchUmamiGoalsSection(umamiSource(NOW, env))
     assertStringIncludes(section.warning ?? "", "Umami fetch failed: 500")
     assertEquals(section.rows, [])
   } finally {
     globalThis.fetch = original
-    for (const [n, v] of previous) {
-      if (v === undefined) Deno.env.delete(n)
-      else Deno.env.set(n, v)
-    }
   }
 })
 

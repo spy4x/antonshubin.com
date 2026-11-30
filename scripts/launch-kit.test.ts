@@ -126,19 +126,16 @@ Deno.test("findReadmePath returns the later candidate when the first is absent",
   const reposDir = `${tempDir}/repos`
   await Deno.mkdir(`${reposDir}/${repo}`, { recursive: true })
   await Deno.writeTextFile(`${reposDir}/${repo}/README.md`, "# some-repo\n")
-  const prevReposDir = Deno.env.get("LAUNCH_KIT_REPOS_DIR")
-  Deno.env.set("LAUNCH_KIT_REPOS_DIR", reposDir)
   try {
     // The explicit path (checked first) does not exist, so this only passes
     // if the loop keeps going to the LAUNCH_KIT_REPOS_DIR candidate.
     const result = await findReadmePath(
       repo,
       `${tempDir}/missing-explicit-path`,
+      reposDir,
     )
     assertEquals(result, `${reposDir}/${repo}/README.md`)
   } finally {
-    if (prevReposDir === undefined) Deno.env.delete("LAUNCH_KIT_REPOS_DIR")
-    else Deno.env.set("LAUNCH_KIT_REPOS_DIR", prevReposDir)
     await Deno.remove(tempDir, { recursive: true })
   }
 })
@@ -162,26 +159,25 @@ Deno.test("selectBlogSlug's by-name match also follows sorted order when more th
 
 Deno.test("findBlogSlug returns the override and never consults the directory", async () => {
   const tempDir = await Deno.makeTempDir()
-  const prevOverride = Deno.env.get("LAUNCH_KIT_BLOG_SLUG")
   try {
-    Deno.env.set("LAUNCH_KIT_BLOG_SLUG", "some-override-slug")
     // The directory does not exist, so if findBlogSlug consulted it at all
     // — via Deno.readDir or otherwise — this would reject with NotFound
     // instead of returning the override.
-    const result = await findBlogSlug("whatever-repo", `${tempDir}/missing`)
+    const result = await findBlogSlug(
+      "whatever-repo",
+      `${tempDir}/missing`,
+      undefined,
+      "some-override-slug",
+    )
     assertEquals(result, "some-override-slug")
   } finally {
-    if (prevOverride === undefined) Deno.env.delete("LAUNCH_KIT_BLOG_SLUG")
-    else Deno.env.set("LAUNCH_KIT_BLOG_SLUG", prevOverride)
     await Deno.remove(tempDir, { recursive: true })
   }
 })
 
 Deno.test("findBlogSlug prefers a by-name match over a post that merely mentions the repo", async () => {
   const tempDir = await Deno.makeTempDir()
-  const prevOverride = Deno.env.get("LAUNCH_KIT_BLOG_SLUG")
   try {
-    Deno.env.delete("LAUNCH_KIT_BLOG_SLUG")
     await Deno.writeTextFile(
       `${tempDir}/widget-launch.md`,
       "A post named after widget.\n",
@@ -190,20 +186,18 @@ Deno.test("findBlogSlug prefers a by-name match over a post that merely mentions
       `${tempDir}/unrelated-notes.md`,
       "This post just mentions widget in passing.\n",
     )
-    const result = await findBlogSlug("widget", tempDir)
+    // "" stands for no override: `undefined` would make the default read
+    // the env.
+    const result = await findBlogSlug("widget", tempDir, undefined, "")
     assertEquals(result, "widget-launch")
   } finally {
-    if (prevOverride === undefined) Deno.env.delete("LAUNCH_KIT_BLOG_SLUG")
-    else Deno.env.set("LAUNCH_KIT_BLOG_SLUG", prevOverride)
     await Deno.remove(tempDir, { recursive: true })
   }
 })
 
 Deno.test("findBlogSlug scans the injected candidate list, sorted, not the directory or the given order", async () => {
   const tempDir = await Deno.makeTempDir()
-  const prevOverride = Deno.env.get("LAUNCH_KIT_BLOG_SLUG")
   try {
-    Deno.env.delete("LAUNCH_KIT_BLOG_SLUG")
     // Three posts, none matching "gadget" by name, all mentioning it as a
     // whole word. The injected candidate list names only two of them, and in
     // reverse-of-sorted order, so three different implementation bugs each
@@ -229,11 +223,9 @@ Deno.test("findBlogSlug scans the injected candidate list, sorted, not the direc
     const result = await findBlogSlug("gadget", tempDir, [
       "zzz-gadget-notes",
       "mmm-gadget-notes",
-    ])
+    ], "")
     assertEquals(result, "mmm-gadget-notes")
   } finally {
-    if (prevOverride === undefined) Deno.env.delete("LAUNCH_KIT_BLOG_SLUG")
-    else Deno.env.set("LAUNCH_KIT_BLOG_SLUG", prevOverride)
     await Deno.remove(tempDir, { recursive: true })
   }
 })

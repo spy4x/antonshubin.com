@@ -138,19 +138,13 @@ Deno.test("a rerun on a log written before #405 mails only the audience member i
 
 Deno.test("the site's links: the confirmation mail points at /subscribe/confirm and confirms, the welcome points at /unsubscribe and unsubscribes", async () => {
   const dir = await Deno.makeTempDir()
-  const saved = {
-    SUBSCRIBERS_FILE: Deno.env.get("SUBSCRIBERS_FILE"),
-    UNSUBSCRIBE_SECRET: Deno.env.get("UNSUBSCRIBE_SECRET"),
-  }
   try {
     const list = `${dir}/subscribers.json`
-    Deno.env.set("SUBSCRIBERS_FILE", list)
-    Deno.env.set("UNSUBSCRIBE_SECRET", SECRET)
     const mails: SubscriberMail[] = []
     const deps = flowDeps((mail) => {
       mails.push(mail)
       return Promise.resolve({ ok: true })
-    })
+    }, { path: list, secret: SECRET })
     const tokenOf = (link: string, path: string) => {
       const prefix = `${BASE_URL}${path}?token=`
       assertEquals(link.startsWith(prefix), true, link)
@@ -183,10 +177,6 @@ Deno.test("the site's links: the confirmation mail points at /subscribe/confirm 
     assertEquals((await unsubscribe(leaveToken, deps)).state, "done")
     assertEquals(JSON.parse(await Deno.readTextFile(list)), [])
   } finally {
-    for (const [name, value] of Object.entries(saved)) {
-      if (value === undefined) Deno.env.delete(name)
-      else Deno.env.set(name, value)
-    }
     await Deno.remove(dir, { recursive: true })
   }
 })
