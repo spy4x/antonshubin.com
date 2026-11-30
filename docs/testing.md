@@ -205,9 +205,9 @@ page. Never retry a test on this error.
   renders in a monospace font; the accent colour is painted as a background only
   by the primary button and the Book action (scans computed `background-color`
   on representative pages against a live-resolved `bg-accent` probe, so a token
-  edit can't desync the check from `assets/styles.css`); Literata and IBM Plex
-  Sans show up in `document.fonts` and every font request is same-origin, with
-  no CSP violation. Since #365 it also scans every sitemap page plus `/pay`, a
+  edit can't desync the check from `assets/styles.css`); Literata and Geist show
+  up in `document.fonts` and every font request is same-origin, with no CSP
+  violation. Since #365 it also scans every sitemap page plus `/pay`, a
   not-found URL, `/unsubscribe` and `/subscribe/confirm` at 1440px for the
   accent (and its hover shade) as text, border, outline, underline, ring or SVG
   fill or stroke outside `[data-primary-book]`, checks sample links, form
