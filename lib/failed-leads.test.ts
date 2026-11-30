@@ -71,16 +71,8 @@ Deno.test("at the size cap a failed lead leaves the file unchanged and logs one 
 })
 
 Deno.test("the size cap defaults to 10 MB and LEADS_FAILED_MAX_BYTES overrides it", () => {
-  const before = Deno.env.get("LEADS_FAILED_MAX_BYTES")
-  try {
-    Deno.env.delete("LEADS_FAILED_MAX_BYTES")
-    assertEquals(failedLeadsMaxBytes(), 10 * 1024 * 1024)
-    Deno.env.set("LEADS_FAILED_MAX_BYTES", "2048")
-    assertEquals(failedLeadsMaxBytes(), 2048)
-    Deno.env.set("LEADS_FAILED_MAX_BYTES", "nonsense")
-    assertEquals(failedLeadsMaxBytes(), 10 * 1024 * 1024)
-  } finally {
-    if (before === undefined) Deno.env.delete("LEADS_FAILED_MAX_BYTES")
-    else Deno.env.set("LEADS_FAILED_MAX_BYTES", before)
-  }
+  // "" stands for unset: `undefined` would make the default read the env.
+  assertEquals(failedLeadsMaxBytes(""), 10 * 1024 * 1024)
+  assertEquals(failedLeadsMaxBytes("2048"), 2048)
+  assertEquals(failedLeadsMaxBytes("nonsense"), 10 * 1024 * 1024)
 })
