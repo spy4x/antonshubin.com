@@ -39,7 +39,19 @@ them.
   the one package the pipeline installs. `scripts/lighthouse/runner.ts` runs
   Lighthouse under Deno in the image's Chromium, launched once, and stops a page
   after two runs when they settle every category's median of three
-  (`scripts/lighthouse/verdict.ts`).
+  (`scripts/lighthouse/verdict.ts`). A page below budget is measured once more,
+  fresh, after the full pass, and fails the step only if it fails again: under a
+  loaded CI host a page nobody touched can drop just under 95. The site and
+  nginx run on free ports, so two runs on one machine do not collide.
+
+To measure a few pages, build, then name their paths:
+`deno task lighthouse /tools/seed /about`. Each path must be one of
+`scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
+
+The check does not cover the desktop form factor, and it cannot judge the audits
+that depend on production headers, such as `is-crawlable` and
+`http-status-code`: a local server sends none of the live site's headers.
+Neither has its own run yet.
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
