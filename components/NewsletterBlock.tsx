@@ -3,9 +3,9 @@ import { NEWSLETTER_HEADING, NEWSLETTER_LINE } from "../lib/blog.ts"
 
 /**
  * The newsletter ask itself: the topics as the promise, the form and the RSS
- * link. Inside `NewsletterBlock` on `/blog`, and inside the author box of a
- * post whose one ask is the newsletter (#390). A successful signup counts as
- * `newsletter-signup`.
+ * link. Inside `NewsletterBlock` on `/blog`, and inside the closing band of
+ * every post, under the author, as its one ask (#639). A successful signup
+ * counts as `newsletter-signup`.
  */
 export function NewsletterAsk() {
   return (
