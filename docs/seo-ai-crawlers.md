@@ -97,6 +97,12 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 - AI-friendly XML comments describing the site and its purpose
 - All blog posts, projects, catalog items included; `/blog`'s `lastmod` is the
   newest current post's date, and an archived post has priority 0.3 (#274)
+- Every other URL's `lastmod` is the day of the newest commit that changed its
+  route module or the `routes/` and `lib/` modules it imports, transitively (not
+  components, islands, assets or `_app`). The image has no `.git`, so
+  `deno task deploy` writes the gitignored `lib/sitemap-lastmod.json`
+  (`scripts/sitemap-lastmod.ts`) before its rsync (#495). CI and local builds
+  have no file, so they date only the posts and `/blog`
 - Catalog pages (#271): `/catalog` is "Services" in the breadcrumb and carries
   an `OfferCatalog` that lists the four `Service` nodes by `@id`; each
   `/catalog/<slug>` page has one `Service` (`serviceType` from the item's
@@ -111,7 +117,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 
 Five entities in a `@graph` array (six on `/about`):
 
-- **Person** — Name, job title, description, knowsAbout (skills), `worksFor` a
+- **Person** — Name, `url` `/about` (the profile page; every post's `author.url`
+  is the same, #495), job title, description, knowsAbout (skills), `worksFor` a
   `Role` node (`roleName: "Co-Founder and CEO"`) pointing at NeatSoft, so the
   role — not just the org — is machine-readable (#193)
 - **Organization** — NeatSoft entity linked to Anton as founder, with its UEN

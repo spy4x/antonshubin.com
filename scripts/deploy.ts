@@ -10,6 +10,7 @@
  *   deno task deploy           # production → antonshubin.com
  *
  * Steps:
+ *  0. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
  *  2. Rsync env files separately (blocked by .dockerignore from step 1)
  *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash> docker compose up -d --build
@@ -29,6 +30,7 @@
 
 import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
+import { LASTMOD_FILE, writeSitemapLastmods } from "./sitemap-lastmod.ts"
 
 // Cloud server (23.88.101.28). antonshubin.com used to run on the home server
 // as well; it was consolidated onto cloud, where Umami also lives — which is
@@ -103,6 +105,15 @@ try {
   // which static/ files changed. Unknown is fine: step 4 then purges /sw.js only.
   const previousBuildId = await liveBuildId(TARGET.domain)
 
+  // The sitemap's lastmod dates, from git history the image lacks (#495).
+  // Gitignored, carried by the rsync below, removed after it. Fails open: with
+  // no file the sitemap dates only the posts and /blog.
+  try {
+    console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
+  } catch (error) {
+    console.warn(`  sitemap lastmod skipped: ${error}`)
+  }
+
   // Step 1: source code (exclude env files via dockerignore filter).
   // `/data/` is excluded explicitly, not only through .dockerignore: rsync
   // never deletes an excluded path, even with --delete, and the subscriber
@@ -111,6 +122,7 @@ try {
   const r1 = await run(
     `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
   )
+  await Deno.remove(LASTMOD_FILE).catch(() => {})
   if (r1.code !== 0) {
     throw new Error(r1.stderr)
   }
