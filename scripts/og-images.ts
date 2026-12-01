@@ -157,7 +157,7 @@ function socialHtml(shotBase64: string, fonts: string): string {
   html, body {
     width: ${SOCIAL_WIDTH}px; height: ${SOCIAL_HEIGHT}px; background: ${BG}; overflow: hidden;
   }
-  body { position: relative; font-family: "IBM Plex Sans", sans-serif; }
+  body { position: relative; font-family: "Geist", sans-serif; }
   .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 470px;
     display: flex; flex-direction: column; justify-content: center; }
   .bar { width: 64px; height: 6px; background: ${ACCENT}; margin-bottom: 36px; }
@@ -209,7 +209,7 @@ async function socialPreview(browser: Browser): Promise<number> {
   }
   const fonts = (await Promise.all([
     fontFace("Literata", "literata-latin-600-normal.woff2", 600),
-    fontFace("IBM Plex Sans", "ibm-plex-sans-latin-400-normal.woff2", 400),
+    fontFace("Geist", "geist-latin-400-normal.woff2", 400),
   ])).join("\n")
   const page = await newPage(browser, {
     viewport: { width: SOCIAL_WIDTH, height: SOCIAL_HEIGHT },

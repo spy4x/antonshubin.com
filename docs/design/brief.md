@@ -36,9 +36,9 @@ style for posts: `docs/voice.md`.
 ## Brand
 
 A dark desk lit by one lamp. Four dark surfaces (Ink, Desk, Paper, Lamp),
-Parchment and Graphite text, hairline rules, Literata 600 headings and IBM Plex
-Sans for everything else. The brand hue is the one Accent, orange `#f97316` with
-Ink text, and it fills only Book buttons in the page body. Status colours (Sage,
+Parchment and Graphite text, hairline rules, Literata 600 headings and Geist for
+everything else. The brand hue is the one Accent, orange `#f97316` with Ink
+text, and it fills only Book buttons in the page body. Status colours (Sage,
 Mist, Brick) always come with a shape and a word (`StatusMark`).
 
 The shell is the house rail from `@spy4x/preact-system` in its labels variant,

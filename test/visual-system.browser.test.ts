@@ -173,7 +173,7 @@ Deno.test("the accent colour is a background only on Book buttons in the page bo
   }
 })
 
-Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184)", async () => {
+Deno.test("Literata and Geist load from self with no CSP violation (#184, #656)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -187,7 +187,7 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
     })
     try {
       await page.goto(site.origin, { waitUntil: "networkidle" })
-      // The home page's H1 (Literata 600) and body text (Plex Sans 400) use
+      // The home page's H1 (Literata 600) and body text (Geist 400) use
       // both families in their actual rendered text, which is what triggers
       // the browser to load them — document.fonts.ready only waits for
       // *triggered* loads to settle, it doesn't force an unused @font-face
@@ -215,8 +215,9 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         f.family.includes("Literata") && f.style === "normal" &&
         (f.weight === "600" || f.weight === "600 600")
       )
-      const plexSans400 = faces.find((f) =>
-        f.family.includes("IBM Plex Sans") && f.style === "normal" &&
+      // Exactly "Geist", not "Geist Mono" or a "Geist Fallback" face.
+      const geist400 = faces.find((f) =>
+        f.family.replaceAll('"', "") === "Geist" && f.style === "normal" &&
         (f.weight === "400" || f.weight === "400 400" ||
           f.weight === "normal")
       )
@@ -225,10 +226,8 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         `no Literata 600 normal face registered, got: ${JSON.stringify(faces)}`,
       )
       assert(
-        plexSans400,
-        `no IBM Plex Sans 400 normal face registered, got: ${
-          JSON.stringify(faces)
-        }`,
+        geist400,
+        `no Geist 400 normal face registered, got: ${JSON.stringify(faces)}`,
       )
       assertEquals(
         literata600.status,
@@ -236,9 +235,9 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         `Literata 600 must actually load (status "loaded"), got "${literata600.status}"`,
       )
       assertEquals(
-        plexSans400.status,
+        geist400.status,
         "loaded",
-        `IBM Plex Sans 400 must actually load (status "loaded"), got "${plexSans400.status}"`,
+        `Geist 400 must actually load (status "loaded"), got "${geist400.status}"`,
       )
 
       // Every font request must be same-origin: font-src 'self' in

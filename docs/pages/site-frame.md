@@ -7,8 +7,11 @@ nav, which owns `<main>`, and puts the phone header and the page
 footer is plain server markup on Desk with five parts: identity (name, `ROLE`,
 `LOCATION` and `TIMEZONE_LABEL`, the NeatSoft invoices sentence) and four
 labelled lists, Site (`lib/nav.ts`'s `siteItems` plus Privacy), Contact,
-Elsewhere and For machines. At 390px the tab bar is a sticky dock after the page
-and the footer, so nothing needs bottom padding to clear it.
+Elsewhere and For machines. Below 768px the tab bar is docked at the window's
+foot. `assets/styles.css` makes its dock (the bar and the fade above it)
+`position: fixed` instead of the library's sticky, because axe's target-size
+rule (and so Lighthouse) counts a sticky bar's links as covering the links under
+it, and pads the shell by the dock's height so the footer still clears it.
 
 - `lib/profiles.ts` is the only list of profile URLs. The footer's Elsewhere
   group (`footerProfiles`), the `/book` side panel's email, Telegram and Upwork

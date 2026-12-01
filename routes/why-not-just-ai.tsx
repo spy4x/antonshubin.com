@@ -317,7 +317,7 @@ export default define.page(function WhyNotJustAi() {
                         Read the post
                       </a>
                     </dt>
-                    <dd class="font-heading text-3xl text-parchment price">
+                    <dd class="text-3xl font-semibold text-parchment price">
                       {f.value}
                     </dd>
                   </div>

@@ -62,7 +62,7 @@ KB to the built stylesheet. Tailwind never scans the library, so
 `assets/styles.css` lists the classes of the modules the site uses in
 `@source inline(...)` lines; `test/library-classes.test.tsx` fails when a class
 a library component renders has no rule. `--font-weight-medium` is 600, since
-Plex Sans has no 500 file.
+the site ships no Geist 500 file.
 
 ## Status marks
 
