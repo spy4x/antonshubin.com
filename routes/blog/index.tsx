@@ -116,7 +116,7 @@ export default define.page(function Blog(ctx) {
         }}
       />
       <Breadcrumb items={getBreadcrumb(head.value.canonical, "Writing")} />
-      <div class="max-w-3xl mx-auto py-4 sm:py-8">
+      <div class="max-w-2xl mx-auto py-4 sm:py-8">
         <h1 class="post-title text-parchment">Writing</h1>
         <div data-who-writes class="mt-4 flex items-start gap-3">
           <img

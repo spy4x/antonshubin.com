@@ -134,7 +134,7 @@ export default define.page(function Hackathons(ctx) {
       <Breadcrumb
         items={getBreadcrumb(head.value.canonical, head.value.title)}
       />
-      <div class="max-w-4xl mx-auto px-2 sm:px-4 py-8 sm:py-12">
+      <div class="max-w-6xl mx-auto px-2 sm:px-4 py-8 sm:py-12">
         {/* Hero section — marketing-driven */}
         <div class="mb-12">
           <h1 class="text-3xl sm:text-4xl font-bold text-parchment mb-3">

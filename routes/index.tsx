@@ -290,7 +290,7 @@ export default define.page(function Home(ctx) {
             }),
           }}
         >
-          <div class="max-w-3xl space-y-4 text-graphite leading-relaxed">
+          <div class="max-w-2xl space-y-4 text-graphite leading-relaxed">
             <p data-home-ai>{HOME_AI_ANSWER}</p>
             <p data-home-team>
               {HOME_TEAM_LINE}{" "}
@@ -428,7 +428,7 @@ export default define.page(function Home(ctx) {
               </li>
             ))}
           </ul>
-          <p class="mt-4 max-w-3xl text-sm text-graphite">
+          <p class="mt-4 max-w-2xl text-sm text-graphite">
             {PRICING_RULE}{" "}
             A price that says "from" gets a quote for your scope before any work
             starts.

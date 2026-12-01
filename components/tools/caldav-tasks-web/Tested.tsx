@@ -65,7 +65,7 @@ function Table(
  */
 export function Tested() {
   return (
-    <section aria-labelledby="tested" class="max-w-3xl">
+    <section aria-labelledby="tested" class="max-w-2xl">
       <h2 id="tested" class="text-2xl sm:text-3xl text-parchment">
         What was tested
       </h2>

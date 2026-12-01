@@ -155,7 +155,7 @@ export function SeedRunning() {
           </figure>
         </li>
       </ul>
-      <p data-seed-demo-note class="mt-4 max-w-3xl text-sm text-graphite">
+      <p data-seed-demo-note class="mt-4 max-w-2xl text-sm text-graphite">
         {DEMO_NOTE}
       </p>
     </section>

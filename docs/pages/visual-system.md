@@ -12,7 +12,11 @@ filled-button colour, and Sage, Mist and Brick are status colours (ready/live,
 beta/info, risk/error). Every class in `routes/`, `components/` and `islands/`
 uses these tokens (`bg-ink`, `text-parchment`, and so on) — a raw Tailwind
 palette colour (`slate-*`, `gray-*`, `orange-*`) showing up again is a
-regression, not a style choice.
+regression, not a style choice. Page and section containers take one of two
+widths (#657), reading `max-w-2xl` for running prose and wide `max-w-6xl` for
+grids, tables and maps (`test/container-widths.test.ts`); `:root` sets
+`color-scheme: dark`, and one `prefers-reduced-motion: reduce` rule in
+`assets/styles.css` stops every animation and transition.
 
 ## Buttons
 

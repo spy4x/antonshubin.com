@@ -168,11 +168,11 @@ function PackageItem({ pkg, open }: { pkg: TsLibsPackage; open: boolean }) {
  */
 export function PackagePicker() {
   return (
-    <section aria-labelledby="pick" class="max-w-3xl">
+    <section aria-labelledby="pick" class="max-w-6xl">
       <h2 id="pick" class="text-2xl sm:text-3xl text-parchment">
         Pick a package
       </h2>
-      <p class="mt-3 text-graphite">
+      <p class="mt-3 max-w-2xl text-graphite">
         {tsLibsPackages.length}{" "}
         packages on JSR, each installed on its own. Each opens to an example
         from its own README.
@@ -218,7 +218,7 @@ export interface TsLibsUse {
 /** "Where I use it": each line links the import list that proves it. */
 export function WhereIUseIt({ uses }: { uses: TsLibsUse[] }) {
   return (
-    <section aria-labelledby="use" class="max-w-3xl">
+    <section aria-labelledby="use" class="max-w-2xl">
       <h2 id="use" class="text-2xl sm:text-3xl text-parchment">
         Where I use it
       </h2>

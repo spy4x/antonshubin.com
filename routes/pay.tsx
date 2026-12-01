@@ -25,7 +25,7 @@ export default define.page(function Pay() {
   return (
     <Layout currentPath="/pay">
       <SEOHead />
-      <div class="max-w-5xl mx-auto px-4 py-12">
+      <div class="max-w-6xl mx-auto px-4 py-12">
         <h1 class="text-3xl sm:text-4xl font-bold text-parchment text-center mb-2">
           Choose Your Payment Method
         </h1>

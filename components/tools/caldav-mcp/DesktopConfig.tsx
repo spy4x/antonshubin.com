@@ -13,11 +13,11 @@ const FILE = "claude_desktop_config.json"
  */
 export function DesktopConfig() {
   return (
-    <section aria-labelledby="mcp-desktop" data-mcp-config class="max-w-4xl">
+    <section aria-labelledby="mcp-desktop" data-mcp-config class="max-w-6xl">
       <h2 id="mcp-desktop" class="text-2xl sm:text-3xl text-parchment">
         Add it to Claude Desktop
       </h2>
-      <p class="mt-3 text-graphite [&_code]:whitespace-nowrap">
+      <p class="mt-3 max-w-2xl text-graphite [&_code]:whitespace-nowrap">
         Install Deno, then add this to Claude Desktop's{" "}
         <code>{FILE}</code>. Replace <code>cal.example.com</code> in{" "}
         <code>--allow-net</code> with the host of your <code>CALDAV_URL</code>.
@@ -38,7 +38,7 @@ export function DesktopConfig() {
           class="overflow-x-auto p-4 text-sm text-parchment"
         ><code id="mcp-desktop-config">{DESKTOP_CONFIG}</code></pre>
       </div>
-      <p class="mt-4 text-graphite">
+      <p class="mt-4 max-w-2xl text-graphite">
         Restart Claude Desktop and ask "Which calendars do I have?". OpenCode,
         OpenWebUI and Cursor are in the{" "}
         <a

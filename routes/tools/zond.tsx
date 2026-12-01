@@ -78,7 +78,7 @@ function ProblemPicture() {
             class="mx-auto block h-auto w-full max-w-[800px] max-sm:max-w-[400px]"
           />
         </picture>
-        <figcaption class="mx-auto mt-4 max-w-3xl text-graphite leading-relaxed">
+        <figcaption class="mx-auto mt-4 max-w-2xl text-graphite leading-relaxed">
           Put an SSO proxy such as Authelia or Authentik in front of your
           services, and an outside monitor like Gatus sees a <code>302</code>
           {" "}
@@ -142,7 +142,7 @@ function QuickStartBlocks() {
   return (
     <section aria-labelledby="quick-start">
       <h2 id="quick-start" class="text-2xl text-parchment">Quick start</h2>
-      <p class="mt-3 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
         Add zond to the Compose file that runs your services, so it shares their
         network:
       </p>

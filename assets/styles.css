@@ -97,6 +97,27 @@
   --color-surface-card: var(--color-paper);
 }
 
+/* The site is dark only, so native controls (scrollbars, form fields, the
+   date picker) draw dark too. The stylesheet blocks render, so no
+   <meta name="color-scheme"> is needed for the first paint. */
+:root {
+  color-scheme: dark;
+}
+
+/* A visitor who asked for less motion gets none: animations and transitions
+   finish at once, and anchor jumps do not scroll smoothly. Islands that call
+   scrollIntoView() check the same media query (islands/HomeVideo.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* The rail's column, tab bar and sheet (everything the library's `Rail` draws
    beside the page) are Desk, with Paper under the pointer, so Lamp stays the
    current entry's fill. The page column (<main> and the footer under it)
@@ -484,8 +505,9 @@ h4,
  * column one, the note in a 240px column two — reserved *inside* the
  * wrapper's own box rather than positioned absolutely into the page's
  * margin. An absolutely-positioned note needs empty page width beyond the
- * text column to sit in, which today's centered `max-w-4xl` container only
- * has from about 1490px, causing horizontal scroll below that; a grid
+ * text column to sit in, which the page column does not reliably have (when
+ * #186 chose this, a centered 896px container had it only from about 1490px,
+ * causing horizontal scroll below that); a grid
  * column is bounded by the wrapper itself, so it can never overflow the
  * page, at the cost of narrowing the claim's own column instead of using
  * space beside it. Chosen so it works inside today's page containers
