@@ -69,6 +69,17 @@ Deno.test("parseComponentTag rejects anything but one self-closing tag on its li
   }
 })
 
+Deno.test("readComponentTag rejects a prop named after an Object.prototype member", () => {
+  for (
+    const name of ["constructor", "toString", "hasOwnProperty", "__proto__"]
+  ) {
+    const line = `<Gauge level={5} ${name}={1} />`
+    const err = assertThrows(() => readComponentTag(line, "p", FIXTURES))
+    assertStringIncludes(String(err), "content/blog/p.md: <Gauge>: ", line)
+    assertStringIncludes(String(err), `prop "${name}"`, line)
+  }
+})
+
 Deno.test("readComponentTag names the post, the tag and the reason for an unknown tag", () => {
   const err = assertThrows(() =>
     readComponentTag("<Gaueg level={1} />", "my-post", FIXTURES)
@@ -128,7 +139,43 @@ Deno.test("renderBlogPost returns the body as HTML chunks around each component,
   assert(middle.html.endsWith("<p>Between.</p>\n"))
   assert(after.kind === "html" && after.html === "<p>After.</p>\n")
   // `html` keeps the whole body for callers that want one string.
-  assertStringIncludes(html, "<!--post-component:1-->")
+  assertEquals(html.match(/<!--post-component:[^>]*-->/g)?.length, 2)
+})
+
+Deno.test("a component tag after a closed raw HTML element renders", async () => {
+  const md = [
+    "<details>",
+    "<summary>More</summary>",
+    "",
+    "Hidden text.",
+    "",
+    "</details>",
+    "",
+    "<br>",
+    "",
+    "<Gauge level={1} />",
+  ].join("\n")
+  const { segments } = await renderBlogPost(md, { components: FIXTURES })
+  assertEquals(segments.map((s) => s.kind), ["html", "component"])
+})
+
+Deno.test("the placeholder text written in a post stays text: no error, no extra component", async () => {
+  const md = [
+    "<!--post-component:0-->",
+    "",
+    "<Gauge level={1} />",
+    "",
+    "<!--post-component:1-->",
+    "",
+    "`<!--post-component:0-->`",
+  ].join("\n")
+  const { segments } = await renderBlogPost(md, { components: FIXTURES })
+  assertEquals(segments.map((s) => s.kind), ["html", "component", "html"])
+  const [before, , after] = segments
+  assert(before.kind === "html" && after.kind === "html")
+  assertStringIncludes(before.html, "<!--post-component:0-->")
+  assertStringIncludes(after.html, "<!--post-component:1-->")
+  assertStringIncludes(after.html, "&lt;!--post-component:0--&gt;")
 })
 
 Deno.test("a post without a component is one HTML segment equal to its html", async () => {
@@ -145,6 +192,22 @@ Deno.test("renderBlogPost throws on a bad tag, a nested tag or a repeated anchor
     ["<Gauge level={-1} />", "level must be non-negative"],
     ["- item\n\n  <Gauge level={1} />", "top level of the post"],
     ["> <Gauge level={1} />", "top level of the post"],
+    [
+      "<details>\n<summary>More</summary>\n\n<Gauge level={1} />\n\n</details>",
+      "inside the raw HTML element <details>",
+    ],
+    [
+      '<div class="box">\n\n<p>\n\n<Gauge level={1} />\n\n</p>\n\n</div>',
+      "inside the raw HTML element <p>",
+    ],
+    [
+      "<details>\n<summary>x</summary>\n<Gauge level={1} />\n</details>",
+      "<Gauge>: a component must sit at the top level of the post, not inside the raw HTML element <details>",
+    ],
+    [
+      "Text.\n\n<div>\n  <Gauge level={1} />\n</div>",
+      "not inside the raw HTML element <div>",
+    ],
     ["<Gauge level={1} />\n\n<Gauge level={1} />", 'anchor "gauge-1"'],
     ["## Gauge 1\n\n<Gauge level={1} />", 'anchor "gauge-1"'],
   ]
@@ -288,6 +351,19 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
       slug,
     )
   }
+})
+
+Deno.test("toDevToMarkdown fails on a component tag inside a raw HTML block", () => {
+  assertThrows(
+    () =>
+      toDevToMarkdown(
+        "<details>\n<summary>x</summary>\n<Gauge level={1} />\n</details>\n",
+        "https://antonshubin.com/blog/x",
+        FIXTURES,
+      ),
+    Error,
+    "content/blog/x.md: <Gauge>: a component must sit at the top level",
+  )
 })
 
 Deno.test("toDevToMarkdown names the post from its URL when a tag is bad", () => {

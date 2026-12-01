@@ -11,7 +11,7 @@ import {
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
-import type { Browser, Page } from "playwright"
+import type { Browser, Locator, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -19,6 +19,8 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
 } from "./browser.ts"
 
 // @axe-core/playwright types its page with its own playwright-core, a minor
@@ -725,6 +727,62 @@ Deno.test("the launch check opens on the post's example, gives each verdict from
       ])
     } finally {
       await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+/**
+ * Clicks `button` until the lightbox opens: `BlogImageEnhancer` attaches its
+ * click handlers in an effect, a moment after the dialog hydrates. Three
+ * tries, each with a third of {@link WAIT_MS}.
+ */
+async function openLightbox(page: Page, button: Locator) {
+  for (let attempt = 1;; attempt++) {
+    await button.click()
+    try {
+      await page.locator("dialog[open]").waitFor({ timeout: WAIT_MS / 3 })
+      return
+    } catch (error) {
+      if (attempt === 3) throw error
+    }
+  }
+}
+
+Deno.test("an image after a component opens the lightbox like one before it (#546)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const problems = watchProblems(page, site.origin)
+    await page.goto(`${site.origin}/blog/${TRAIL}`, { waitUntil: "load" })
+    await waitUntilHydrated(page, "dialog.lightbox", problems)
+    // A post with components has one `.blog-content` box per HTML chunk.
+    const boxes = page.locator(".blog-content")
+    assert((await boxes.count()) > 2, "the post is not split around components")
+    for (const box of [boxes.first(), boxes.last()]) {
+      const button = box.locator("[data-lightbox]").last()
+      const alt = await button.locator("img").getAttribute("alt")
+      // A lazy image has no size, and so no visible button, until it is near
+      // the viewport.
+      await button.evaluate((el) => el.scrollIntoView())
+      await openLightbox(page, button)
+      assertEquals(
+        await page.locator("dialog[open]").getAttribute("aria-label"),
+        alt,
+      )
+      await page.keyboard.press("Escape")
+      await page.locator("dialog[open]").waitFor({
+        state: "detached",
+        timeout: WAIT_MS,
+      })
+      assert(
+        await button.evaluate((el) => el === document.activeElement),
+        "closing the lightbox left focus off its image",
+      )
     }
   } finally {
     await browser?.close()
