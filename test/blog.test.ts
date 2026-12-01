@@ -401,6 +401,8 @@ siteTest(
     // Counts the posts whose Markdown was read for an update note, so the
     // check cannot pass on nothing; a post without a note is fine (#586).
     let read = 0
+    let notes = 0
+    let expectedNotes = 0
     for (const slug of slugs) {
       const article = blogArticles.find((a) => a.slug === slug)!
       const html = await site.html(`/blog/${slug}`)
@@ -422,7 +424,11 @@ siteTest(
       const markdown = await Deno.readTextFile(`content/blog/${slug}.md`)
       const body = markdown.replace(/^---[\s\S]*?---\s*/, "")
       read++
+      // A second reading of the raw file, so a broken detection cannot
+      // skip every note unseen.
+      if (/^---\n[\s\S]*?\n---\s*>/.test(markdown)) expectedNotes++
       if (!body.startsWith(">")) continue
+      notes++
       const afterBox = html.slice(
         html.indexOf("</section>", html.indexOf("data-tldr")),
       )
@@ -434,6 +440,7 @@ siteTest(
     }
     assert(read > 0, "no post was read")
     assertEquals(read, blogArticles.length, "posts read for an update note")
+    assertEquals(notes, expectedNotes, "posts whose update note was checked")
   },
 )
 
