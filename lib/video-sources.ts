@@ -42,9 +42,9 @@ export const VIDEO_SOURCES: readonly VideoSource[] = [
   demo("caldav-mcp", "54b014cd5306aa11824f085a7cd07141d55cb259"),
   demo("caldav-tasks-web", "1a8c7f84f0db43628f0d9c8a9b17ea7dad7e9109"),
   demo("preact-components", "3a58c15a05d1aa6c293587b77d7bea1213b2772d"),
-  demo("rostok", "50faaadc6f637b111c6c543339f8dd3d2d0551ee"),
+  demo("rostok", "344ce8b16c1e6671b6bdc1b2fac560600ec67953"),
   demo("ts-libs", "d58a2176f21c78a366aa13dfd837aefe5405362b"),
-  demo("dotfiles", "52ce0645c4db964421c4e9e4efac257253599096"),
+  demo("dotfiles", "166af7060f46fc9027ef7eb8d8762aede0c1e8d7"),
   demo("seed", "3a14e887ed99f2a269a5b9554d884fa537a16278"),
   // A private repository: pull it with GITHUB_TOKEN set (scripts/pull-videos.ts).
   demo("ringmaster", "d024b9244965ab0b28b71c5e92706cd5fc830120"),
