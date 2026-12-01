@@ -146,6 +146,67 @@ Deno.test("the card states take one tab stop, and the arrow keys move the choice
   }
 })
 
+for (const width of [390, 1440]) {
+  Deno.test(`every config line reads in full beside its marker, with no sideways scroll, at ${width}px (#765)`, async () => {
+    const site = await startSite()
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      const page = await newPage(browser, { viewport: { width, height: 900 } })
+      try {
+        await page.goto(`${site.origin}/tools/oko`, { waitUntil: "load" })
+        const found = await page.locator("#oko-config-entry").evaluate(
+          (code) => {
+            const pre = code.closest("pre")!
+            const lines = [...code.querySelectorAll("[data-line]")]
+            const covered = lines.flatMap((line) => {
+              const box = line.getBoundingClientRect()
+              const marker = getComputedStyle(line, "::after")
+              // The marker is the line's last grid column, at its right edge.
+              const markerLeft = box.right - parseFloat(marker.width)
+              const markerTop = box.top + parseFloat(marker.marginTop)
+              const range = document.createRange()
+              range.selectNodeContents(line)
+              const text = [...range.getClientRects()]
+              const right = Math.max(...text.map((r) => r.right))
+              const problems: string[] = []
+              if (marker.content !== `"${line.getAttribute("data-line")}"`) {
+                problems.push(`${line.textContent}: marker ${marker.content}`)
+              }
+              if (right > markerLeft) {
+                problems.push(`${line.textContent}: text runs under its marker`)
+              }
+              // The marker sits on the line's first row of text.
+              if (Math.abs(markerTop - text[0].top) > 6) {
+                problems.push(`${line.textContent}: marker off its line`)
+              }
+              return problems
+            })
+            return {
+              lines: lines.length,
+              covered,
+              scroll: [pre.scrollWidth, pre.clientWidth],
+            }
+          },
+        )
+        assertEquals(found.lines, 8)
+        assertEquals(found.covered, [])
+        assert(
+          found.scroll[0] <= found.scroll[1],
+          `the sample scrolls sideways: ${found.scroll[0]}px in ${
+            found.scroll[1]
+          }px`,
+        )
+      } finally {
+        await page.close()
+      }
+    } finally {
+      await browser?.close()
+      await site.stop()
+    }
+  })
+}
+
 Deno.test("hovering a config line, or focusing it from the keyboard, outlines its marker on the card", async () => {
   const site = await startSite()
   let browser: Browser | undefined
