@@ -19,7 +19,7 @@ import { head } from "../lib/head.ts"
 import {
   HOME_AI_ANSWER,
   HOME_AI_LINK_LABEL,
-  HOME_CAPACITY,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -137,7 +137,7 @@ function HomeSection(
 /**
  * The home page (#269, #529, #615). Judgement first, proof before price, the
  * ask after both: the hero (the two-line heading, a one-sentence lead, Book
- * and the brief, the video, the proof and capacity lines, the three promises,
+ * and the brief, the video, the proof and contact lines, the three promises,
  * the Upwork line), then client reviews, "Why not just use AI?", client work,
  * how a project runs, services and prices, and the closing band with the
  * brief form. Book appears twice: in the hero and in the band.
@@ -222,7 +222,7 @@ export default define.page(function Home(ctx) {
                 ))}
               </p>
             </WithNote>
-            <p data-home-capacity>{HOME_CAPACITY}</p>
+            <p data-home-direct>{HOME_DIRECT}</p>
             <p data-home-promises>
               {heroPromises.join(" · ")}.{" "}
               <a

@@ -14,7 +14,7 @@ import {
 } from "./html.ts"
 import {
   HOME_AI_ANSWER,
-  HOME_CAPACITY,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -321,14 +321,14 @@ siteTest(
 )
 
 siteTest(
-  "the home hero shows the Upwork proof line and the two-client limit instead of a fact card",
+  "the home hero shows the Upwork proof line and the direct-contact line instead of a fact card",
   async (site) => {
     const html = await site.html("/")
     const start = html.indexOf('data-home-section="hero"')
     const hero = html.slice(start, html.indexOf("</section>", start))
     const text = visibleText(hero)
     assert(text.includes(homeProofLine()), text)
-    assert(text.includes(HOME_CAPACITY), text)
+    assert(text.includes(HOME_DIRECT), text)
     assert(!text.includes("At a glance"), "the fact card is back")
   },
 )
