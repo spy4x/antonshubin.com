@@ -535,22 +535,20 @@ Deno.test("devToApiKey reads the key from .env.deploy when the environment has n
   }
 })
 
-Deno.test("publishOnDevTo sends the key from .env.deploy when the environment has none", async () => {
+Deno.test("publishOnDevTo with no key given sends the one devToApiKey finds", async () => {
+  // Never Deno.chdir to point the reader at a temporary .env.deploy: every
+  // test file that `deno test --parallel` runs at once shares the working
+  // directory.
   const previous = Deno.env.get("DEVTO_API_KEY")
-  Deno.env.delete("DEVTO_API_KEY")
-  const originalCwd = Deno.cwd()
-  const dir = await Deno.makeTempDir()
+  Deno.env.set("DEVTO_API_KEY", "from-env")
   const stub = stubDevTo()
   try {
-    await Deno.writeTextFile(`${dir}/.env.deploy`, "DEVTO_API_KEY=dummy-key\n")
-    Deno.chdir(dir)
     await publishOnDevTo("title", "slug", "body")
-    assertEquals(stub.calls.map((c) => c.apiKey), ["dummy-key", "dummy-key"])
+    assertEquals(stub.calls.map((c) => c.apiKey), ["from-env", "from-env"])
   } finally {
-    Deno.chdir(originalCwd)
     stub.restore()
-    await Deno.remove(dir, { recursive: true })
-    if (previous !== undefined) Deno.env.set("DEVTO_API_KEY", previous)
+    if (previous === undefined) Deno.env.delete("DEVTO_API_KEY")
+    else Deno.env.set("DEVTO_API_KEY", previous)
   }
 })
 
