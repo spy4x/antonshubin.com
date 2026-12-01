@@ -149,17 +149,18 @@ the brief before the pull request opens.
    new number or claim).
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
    captions and writes `cover.png` (1000×420), `cover.webp` and `cover-480.webp`
-   for the banner, plus `cover-full.webp` and `cover-full-480.webp` (the whole
-   picture, at most 720px wide at WebP quality 60, so the post page's largest
-   paint stays inside the Lighthouse budget) into `static/img/blog/<slug>/`, and
-   prints the `coverSize` line; open both and check every caption fits before
-   committing. Set `coverImage` to the PNG's site path, `coverSize` to the
-   printed size, and `coverAlt` to one sentence naming the meme and quoting its
-   captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size or
-   WebP sibling, a path outside `/img/` or a non-PNG, and
-   `lib/blog-posts.test.ts` on a cover that is not 1000×420. The body gets the
-   same kind of picture, about one per `##` section (Anton, 1 November 2026:
-   posts should be fun, with memes "into articles, bodies themselves"):
+   for the banner, plus `cover-full.webp` (the whole picture, at most 720px wide
+   at WebP quality 60, so the post page's largest paint stays inside the
+   Lighthouse budget) and, when that is wider than 480px, `cover-full-480.webp`
+   into `static/img/blog/<slug>/`, and prints the `coverSize` line; open both
+   and check every caption fits before committing. Set `coverImage` to the PNG's
+   site path, `coverSize` to the printed size, and `coverAlt` to one sentence
+   naming the meme and quoting its captions. `lib/blog-posts.ts` fails on a
+   missing cover, alt text, size or WebP sibling, a path outside `/img/` or a
+   non-PNG, and `lib/blog-posts.test.ts` on a cover that is not 1000×420. The
+   body gets the same kind of picture, about one per `##` section (Anton, 1
+   November 2026: posts should be fun, with memes "into articles, bodies
+   themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
