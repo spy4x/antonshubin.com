@@ -25,6 +25,7 @@ import {
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
 import {
+  type CatalogItem,
   catalogItems,
   catalogOffers,
   catalogRedirects,
@@ -217,22 +218,81 @@ const PRICE_PAGES: Record<string, string[]> = {
   "/saas-architecture-guide": [],
 }
 
+/** The amounts of one catalog item, as {@link dollarAmounts} reads them. */
+function itemAmounts(item: CatalogItem): string[] {
+  return item.prices.map((p) =>
+    formatPrice({ ...p, from: false, period: undefined })
+  )
+}
+
+/**
+ * The catalog item named last before `index` in `text`, by its title or short
+ * title, ignoring case. Every price card and price line on the site puts the
+ * item's name before its price (#586).
+ */
+function itemNamedBefore(text: string, index: number) {
+  const before = text.slice(0, index).toLowerCase()
+  let found: { item: CatalogItem; at: number } | undefined
+  for (const item of catalogItems) {
+    for (const name of [item.title, item.shortTitle]) {
+      const at = before.lastIndexOf(name.toLowerCase())
+      if (at >= 0 && (!found || at > found.at)) found = { item, at }
+    }
+  }
+  return found?.item
+}
+
 siteTest(
-  "every price shown on a page equals lib/catalog.ts",
+  "every price shown on a page is the price of the catalog item named before it",
   async (site) => {
     for (const [path, notPrices] of Object.entries(PRICE_PAGES)) {
-      const amounts = dollarAmounts(visibleText(await site.html(path)))
-      assert(
-        amounts.some((a) => catalogAmounts.has(a)),
-        `${path} is listed as a price page but shows no catalog price`,
-      )
-      for (const amount of amounts) {
+      const text = visibleText(await site.html(path))
+      const amounts = [...text.matchAll(/\$\d+(?:,\d{3})*K?/g)]
+        .filter((m) => !notPrices.includes(m[0]))
+      assert(amounts.length > 0, `${path} is listed but shows no price`)
+      for (const m of amounts) {
+        const item = itemNamedBefore(text, m.index)
+        assert(item, `${path} shows ${m[0]} before naming a catalog item`)
         assert(
-          catalogAmounts.has(amount) || notPrices.includes(amount),
-          `${path} shows ${amount}, which is not a price in lib/catalog.ts`,
+          itemAmounts(item).includes(m[0]),
+          `${path} shows ${
+            m[0]
+          } for ${item.shortTitle}, whose price in lib/catalog.ts is ${
+            itemAmounts(item).join(" and ")
+          }`,
         )
       }
     }
+  },
+)
+
+siteTest(
+  "every price in a post's sentence that links a catalog item is that item's price",
+  async (site) => {
+    let linking = 0
+    for (const article of blogArticles) {
+      const html = await site.html(`/blog/${article.slug}`)
+      // A paragraph, list item or table cell of the post's own text.
+      for (
+        const block of html.match(/<(p|li|td)\b[^>]*>[\s\S]*?<\/\1>/g) ?? []
+      ) {
+        const slugs = [...block.matchAll(/href="\/catalog\/([a-z0-9-]+)/g)]
+          .map((m) => m[1])
+        if (slugs.length === 0) continue
+        linking++
+        const prices = catalogItems.filter((i) => slugs.includes(i.slug))
+          .flatMap(itemAmounts)
+        for (const amount of dollarAmounts(visibleText(block))) {
+          assert(
+            prices.includes(amount),
+            `/blog/${article.slug} states ${amount} beside a link to /catalog/${
+              slugs.join(", /catalog/")
+            }, whose price in lib/catalog.ts is ${prices.join(" and ")}`,
+          )
+        }
+      }
+    }
+    assert(linking > 0, "no post text links a catalog item")
   },
 )
 
