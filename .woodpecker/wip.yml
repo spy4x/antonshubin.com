@@ -21,7 +21,8 @@ steps:
     image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
-      - deno install --frozen
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"
       - deno fmt --check .
       - deno lint .
       - deno check

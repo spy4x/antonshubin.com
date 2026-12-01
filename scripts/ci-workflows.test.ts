@@ -78,3 +78,15 @@ Deno.test("the unit step runs test files two at a time", () => {
   assert(run.includes(" DENO_JOBS=2"), "unit sets no DENO_JOBS=2")
   assert(run.includes("deno task test:unit --parallel"), "unit runs serially")
 })
+
+Deno.test("every deno install in CI retries a dropped download", () => {
+  const installs = [full, wip].flatMap((w) =>
+    Object.values(w.steps).flatMap((s) =>
+      s.commands.filter((c) => c.includes("deno install"))
+    )
+  )
+  assert(installs.length >= 3)
+  for (const command of installs) {
+    assertEquals(command.split("deno install --frozen").length - 1, 3, command)
+  }
+})
