@@ -133,8 +133,8 @@ The detail is in `docs/pages/visual-system.md` and `docs/pages/type.md`.
   library sets without `!`. Never call `cn()` (tailwind-merge) from code an
   island imports.
 - A status is a `StatusMark`: a shape plus a word, never colour alone.
-- Use `font-semibold` for anything meant to look bold: Plex Sans has no 500
-  file. Fonts are self-hosted under `assets/fonts/`, never `static/fonts/`.
+- Use `font-semibold` for anything meant to look bold: the site ships no Geist
+  500 file. Fonts are self-hosted under `assets/fonts/`, never `static/fonts/`.
 - No `<link rel="preload">` for any font: measured, it made the home page's LCP
   worse.
 
