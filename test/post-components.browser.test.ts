@@ -768,7 +768,11 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
     browser = await launchChromium()
     const page = await newPage(browser)
     const problems = watchProblems(page, site.origin)
-    await page.goto(`${site.origin}/blog/${TRAIL}`, { waitUntil: "load" })
+    // The DOM, not `load`, as in openPost(): the island's wait follows.
+    await page.goto(`${site.origin}/blog/${TRAIL}`, {
+      waitUntil: "domcontentloaded",
+      timeout: WAIT_MS,
+    })
     await waitUntilHydrated(page, "dialog.lightbox", problems)
     // A post with components has one `.blog-content` box per HTML chunk.
     const boxes = page.locator(".blog-content")
