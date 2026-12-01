@@ -170,7 +170,8 @@ const SPACE = /\s*/y
  * Reads one self-closing tag, `<Name prop={json} other="text" />`, from a
  * single line. Throws with the reason when the line is anything else: a tag
  * that does not close itself, an unquoted value, invalid JSON, a repeated
- * prop or text after the tag.
+ * prop, a prop named after an `Object.prototype` member or text after the
+ * tag.
  */
 export function parseComponentTag(line: string): ParsedTag {
   const open = /^ {0,3}<([A-Z][A-Za-z0-9]*)/.exec(line)
@@ -194,6 +195,11 @@ export function parseComponentTag(line: string): ParsedTag {
     NAME.lastIndex = i
     const name = spaced ? NAME.exec(line)?.[0] : undefined
     if (!name) throw new Error(`unexpected "${line.slice(i, i + 12)}"`)
+    // A strict schema lets these names through, and `__proto__` would
+    // replace the props object's prototype instead of adding a prop (#546).
+    if (name in Object.prototype) {
+      throw new Error(`prop "${name}" is a built-in object name; rename it`)
+    }
     i += name.length
     if (line[i] !== "=") {
       throw new Error(`prop "${name}" needs a value: {json} or "text"`)

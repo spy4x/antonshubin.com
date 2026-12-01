@@ -61,8 +61,58 @@ let componentError: Error | undefined
  */
 export const SHORT_CELL = 16
 
-/** Stands for the component at index `n` in the rendered HTML. */
-const PLACEHOLDER = /<!--post-component:(\d+)-->\n?/
+/**
+ * A random key per render, so the placeholder comment that stands for the
+ * component at index `n` is one a post's own raw HTML cannot contain (#546).
+ */
+let placeholderKey = ""
+
+/** The placeholder for the component at index `n` in this render's HTML. */
+function placeholder(n: number): string {
+  return `<!--post-component:${placeholderKey}:${n}-->\n`
+}
+
+/** Elements that never take a closing tag, so they never stay open. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+])
+
+/**
+ * The innermost element the post's top-level raw HTML blocks so far leave
+ * open, or `undefined`. A blank line ends a raw HTML block, so Markdown and
+ * a component tag can sit between `<details>` and `</details>` (#546).
+ */
+function openHtmlElement(tokens: Tokens.Generic[]): string | undefined {
+  const open: string[] = []
+  for (const token of tokens) {
+    if (token.type !== "html") continue
+    const text = (token.raw as string).replace(/<!--[\s\S]*?-->/g, "")
+    for (
+      const [, close, name, self] of text.matchAll(
+        /<(\/?)([A-Za-z][A-Za-z0-9-]*)\b[^>]*?(\/?)>/g,
+      )
+    ) {
+      const lower = name.toLowerCase()
+      if (self || VOID_ELEMENTS.has(lower)) continue
+      const at = open.lastIndexOf(lower)
+      if (!close) open.push(lower)
+      else if (at >= 0) open.length = at
+    }
+  }
+  return open.at(-1)
+}
 
 /** A component tag, read by the tokenizer below. */
 interface ComponentToken extends Tokens.Generic {
@@ -228,6 +278,12 @@ blogMarked.use({
             `content/blog/${componentSlug}.md: <${use.tag}>: a component must sit at the top level of the post, not inside a list or a quote`,
           )
         }
+        const element = openHtmlElement(tokens)
+        if (element) {
+          throw new Error(
+            `content/blog/${componentSlug}.md: <${use.tag}>: a component must sit at the top level of the post, not inside the raw HTML element <${element}>; close it above the tag`,
+          )
+        }
         return { type: "postComponent", raw, use } as ComponentToken
       } catch (err) {
         componentError ??= err as Error
@@ -238,7 +294,7 @@ blogMarked.use({
       const { use } = token as Partial<ComponentToken>
       if (!use) return ""
       componentUses.push(use)
-      return `<!--post-component:${componentUses.length - 1}-->\n`
+      return placeholder(componentUses.length - 1)
     },
   }],
   /**
@@ -551,6 +607,10 @@ export function renderBlogPost(
   componentRegistry = components
   componentUses = []
   componentError = undefined
+  placeholderKey = Array.from(
+    crypto.getRandomValues(new Uint32Array(2)),
+    (n) => n.toString(36),
+  ).join("")
   try {
     const raw = blogMarked.parse(markdown, { async: false }) as string
     if (componentError) throw componentError
@@ -565,7 +625,9 @@ export function renderBlogPost(
       }
       ids.add(use.anchor)
     }
-    const parts = html.split(PLACEHOLDER)
+    const parts = html.split(
+      new RegExp(`<!--post-component:${placeholderKey}:(\\d+)-->\\n?`),
+    )
     const segments: PostSegment[] = []
     parts.forEach((part, i) => {
       if (i % 2 === 0) {
@@ -579,6 +641,7 @@ export function renderBlogPost(
     return Promise.resolve({ html, headings, segments })
   } finally {
     headings = []
+    componentSlug = ""
     componentUses = []
     componentError = undefined
     componentRegistry = POST_COMPONENTS
@@ -619,6 +682,7 @@ export function toDevToMarkdown(
       return `${fallback}\n\nTry it on antonshubin.com: <${link}>\n\n`
     }).join("")
   } finally {
+    componentSlug = ""
     componentError = undefined
     componentRegistry = POST_COMPONENTS
   }
