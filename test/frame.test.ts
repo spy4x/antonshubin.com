@@ -95,7 +95,7 @@ siteTest(
       "footer lacks /book",
     )
     const text = visibleText(footer)
-    assert(text.includes("Da Nang, Vietnam (UTC+7)"), text)
+    assert(text.includes("Singapore (UTC+8)"), text)
     assert(text.includes(ROLE), text)
     assert(text.includes("NeatSoft PTE LTD"), text)
   },

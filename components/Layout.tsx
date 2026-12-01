@@ -28,8 +28,8 @@ export function Layout({ children, currentPath }: LayoutProps) {
         /* Phone header (#185): scrolls away with the page; the desktop rail
           carries the portrait from 768px up. On the right a quiet Contact
           link (#529) replaces the role, which repeated the home H1 and
-          wrapped onto two lines; the time zone is in the footer as "Da Nang,
-          Vietnam (UTC+7)". Neither link is ever current (#561): on a phone
+          wrapped onto two lines; the time zone is in the footer as "Singapore
+          (UTC+8)". Neither link is ever current (#561): on a phone
           the tab bar's More is the one mark. Their aria-current is a fixed
           "false" rather than absent, because Fresh's renderer marks a link
           with none itself (every link to `/` as the current section). */

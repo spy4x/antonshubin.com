@@ -159,7 +159,7 @@ export const handler = define.handlers({
 - **YouTube (Live):** https://www.youtube.com/@anton-shubin-live
 - **Upwork:** https://www.upwork.com/freelancers/ashubin
 - **Location:** ${LOCATION}
-- **Time zone:** ICT (${TIMEZONE_LABEL})
+- **Time zone:** ${TIMEZONE_LABEL}
 
 ## About
 
