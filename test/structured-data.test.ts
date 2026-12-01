@@ -535,6 +535,22 @@ siteTest(
 )
 
 siteTest(
+  "a post's author links to /about, the page with the ProfilePage",
+  async (site) => {
+    const page = "/blog/building-mcp-servers-with-deno"
+    const posting = allNodes(await site.html(page)).find(([n]) =>
+      typesOf(n).includes("BlogPosting")
+    )?.[0]
+    assert(posting, `${page}: no BlogPosting`)
+    const author = posting["author"]
+    assert(isNode(author), `${page}: no author`)
+    const url = String(author["url"])
+    assertMatch(url, ABSOLUTE_URL, `${page}: author.url ${url}`)
+    assertEquals(new URL(url).pathname, "/about", `${page}: author.url`)
+  },
+)
+
+siteTest(
   "link-preview tags are complete and point at a real 1200x630 PNG",
   async (site) => {
     const root = new URL("../static", import.meta.url).pathname
