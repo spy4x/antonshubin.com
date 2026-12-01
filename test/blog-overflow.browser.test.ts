@@ -31,7 +31,7 @@ async function axeViolations(page: Page): Promise<string[]> {
   )
 }
 
-Deno.test("no blog post or its Read next rows run past the screen at 390px", async () => {
+Deno.test("no blog post or its Read next rows run past the screen at 390px, and no short hyphenated inline code breaks at its hyphen", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -47,18 +47,48 @@ Deno.test("no blog post or its Read next rows run past the screen at 390px", asy
       viewport: { width: 390, height: 844 },
     })
     const wide: string[] = []
+    const broken: string[] = []
+    let hyphenatedSeen = 0
     for (const path of posts) {
       await page.goto(`${site.origin}${path}`, { waitUntil: "load" })
-      const { scrollWidth, clientWidth, rows } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-        rows: [...document.querySelectorAll("[data-read-next] li")].map((
-          li,
-        ) => li.getBoundingClientRect().right),
-      }))
+      const { scrollWidth, clientWidth, rows, hyphenated, split } = await page
+        .evaluate(() => {
+          // #765: a code name under 30 characters fits a 390px column, so
+          // more than one line means it broke at its hyphen. Lines are the
+          // text's own boxes: an inline-block chip has one box however it wraps.
+          // A table's code is left out: its column may be narrower than the
+          // name, and the #609 test below guards how it wraps there.
+          const short = [
+            ...document.querySelectorAll(".blog-content :not(pre) > code"),
+          ].filter((el) => {
+            const text = el.textContent ?? ""
+            return text.includes("-") && text.length < 30 &&
+              !el.closest("table")
+          })
+          const lines = (el: Element) => {
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            return new Set(
+              [...range.getClientRects()].map((r) => Math.round(r.top)),
+            ).size
+          }
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            rows: [...document.querySelectorAll("[data-read-next] li")].map((
+              li,
+            ) => li.getBoundingClientRect().right),
+            hyphenated: short.length,
+            split: short.filter((el) => lines(el) > 1).map((el) =>
+              el.textContent
+            ),
+          }
+        })
       if (scrollWidth > clientWidth) {
         wide.push(`${path} (page ${scrollWidth}px)`)
       }
+      hyphenatedSeen += hyphenated
+      for (const code of split) broken.push(`${path}: ${code}`)
       rowsSeen += rows.length
       for (const right of rows) {
         if (right > clientWidth) {
@@ -74,6 +104,8 @@ Deno.test("no blog post or its Read next rows run past the screen at 390px", asy
       wide.length === 0,
       `these posts run past a 390px screen: ${wide.join(", ")}`,
     )
+    assert(hyphenatedSeen > 0, "no hyphenated inline code found in any post")
+    assertEquals(broken, [], "inline code broken across lines")
   } finally {
     await browser?.close()
     await site.stop()
@@ -148,10 +180,17 @@ Deno.test("prose tables wrap to fit the column at 390 and 1440px, without splitt
               ...document.querySelectorAll(`.blog-content > .table-scroll`),
             ].map((el) => [el.scrollWidth, el.clientWidth]),
             split: [...document.querySelectorAll(`.table-scroll td code`)]
-              .filter((el) =>
-                !/[\s-]/.test(el.textContent ?? ``) &&
-                el.getClientRects().length > 1
-              )
+              .filter((el) => {
+                if (/[\s-]/.test(el.textContent ?? ``)) return false
+                // The text's own line boxes: an inline-block chip (#765)
+                // has one box however many lines it wraps to.
+                const range = document.createRange()
+                range.selectNodeContents(el)
+                const tops = [...range.getClientRects()].map((r) =>
+                  Math.round(r.top)
+                )
+                return new Set(tops).size > 1
+              })
               .map((el) => el.textContent),
           }))
           const where = `${path} at ${width}px`

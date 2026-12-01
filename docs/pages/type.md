@@ -20,6 +20,16 @@ Plex's, and `ch` measures the zero. Geist Mono sets about 12% wider than Plex
 Mono did, so code in a post's table is `0.8em` (the prose's is `0.9em`) to keep
 the #609 column widths.
 
+**No word with "rn" at 14px on a line a visitor reads to decide.** On a 1x
+screen Geist's "rn" at 14px reads "m" ("earned" as "eamed"), and letter spacing
+up to 0.06em did not part it in Graphite (#765). Such a line uses `text-caption`
+(15px, the `--text-caption` token): the home proof line and the /why-not-just-ai
+figure captions. Inline code in a post is an inline-block chip, so it moves
+whole to the next line instead of breaking at its hyphen. The blog's chart SVGs
+name Geist first, then Arial, Helvetica, Liberation Sans and DejaVu Sans (the
+fallback faces' own local fonts, since an image cannot use the site's
+`@font-face` rules); `test/blog-svg-fonts.test.ts` fails on any that names Plex.
+
 All three are self-hosted under `assets/fonts/` (Latin and Cyrillic subsets,
 from `@fontsource`'s pre-split files — their `unicode-range` values are copied
 verbatim; OFL licence files sit alongside the `.woff2` files), referenced from

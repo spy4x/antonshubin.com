@@ -915,3 +915,70 @@ Deno.test("the page asks for dark native controls and drops transitions under re
     await site.stop()
   }
 })
+
+Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring, not Chromium's own outline (#765)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/deno-fmt-lint-ci-and-ai-agents`, {
+      waitUntil: "load",
+    })
+    const link = page.locator(".blog-content p a").first()
+    // Back and forth with the keyboard, so the focus is keyboard focus.
+    await link.focus()
+    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press("Tab")
+    assert(await link.evaluate((el) => el.matches(":focus-visible")))
+    assertEquals(await link.evaluate(focusRing), [
+      "solid",
+      "2px",
+      "rgb(239, 235, 226)",
+      "2px",
+    ])
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its last word (#765)', async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/about`, { waitUntil: "load" })
+    const { word, icon } = await page.locator("[data-costs-arrow]").evaluate(
+      (el) => {
+        const text = [...el.childNodes].find((n) =>
+          n.nodeType === Node.TEXT_NODE && n.textContent?.trim()
+        )
+        const svg = el.querySelector("svg")
+        if (!text || !svg) return { word: null, icon: null }
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const rects = [...range.getClientRects()]
+        const last = rects[rects.length - 1]
+        const box = svg.getBoundingClientRect()
+        return {
+          word: { top: last.top, bottom: last.bottom },
+          icon: { top: box.top, bottom: box.bottom },
+        }
+      },
+    )
+    assert(word && icon, "the costs word or its arrow is missing")
+    assert(
+      icon.top >= word.top - 1 && icon.bottom <= word.bottom + 1,
+      `the arrow (${icon.top}–${icon.bottom}) is off the line of "costs" (${word.top}–${word.bottom})`,
+    )
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})

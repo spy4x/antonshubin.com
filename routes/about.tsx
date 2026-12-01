@@ -93,8 +93,12 @@ export default define.page(function About(ctx) {
               {...eventAttrs("cta", { place: "top", target: "/catalog" })}
               class={LINK}
             >
-              What it costs
-              <ArrowRightIcon class="inline w-3.5 h-3.5 ml-1" />
+              What it{" "}
+              {/* The arrow never wraps alone onto its own line (#765). */}
+              <span data-costs-arrow class="whitespace-nowrap">
+                costs
+                <ArrowRightIcon class="inline w-3.5 h-3.5 ml-1" />
+              </span>
             </a>
           </p>
         </header>
