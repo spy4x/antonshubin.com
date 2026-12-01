@@ -6,7 +6,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import axeCore from "axe-core"
 import type { Page } from "playwright"
-import { COPY_BUTTONS_READY, waitUntilReady, watchProblems } from "./browser.ts"
 import { count, pageBody, visibleText } from "./html.ts"
 import { heroStill } from "../components/tool-frame/tool-page.ts"
 import type { Tool } from "../lib/tools.ts"
@@ -209,6 +208,11 @@ export async function toolPageProblems(
   origin: string,
   path: string,
 ): Promise<string[]> {
+  // Loaded here, not at the top: the unit tests import this file without the
+  // permissions Playwright needs.
+  const { COPY_BUTTONS_READY, waitUntilReady, watchProblems } = await import(
+    "./browser.ts"
+  )
   const problems: string[] = []
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport)
