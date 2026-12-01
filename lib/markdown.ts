@@ -114,6 +114,27 @@ function openHtmlElement(tokens: Tokens.Generic[]): string | undefined {
   return open.at(-1)
 }
 
+/**
+ * Records an error for a component tag line inside a raw HTML block. Without
+ * a blank line between them, `<details>` and the tag below it are one block,
+ * which the tokenizer never sees and which would reach the page raw (#546).
+ */
+function checkRawHtmlTag(token: Tokens.Generic) {
+  if (token.type !== "html") return
+  const lines = (token.raw as string).split("\n")
+  const at = lines.findIndex((line, i) => i > 0 && TAG_START.test(line))
+  if (at < 0) return
+  const tag = /<([A-Za-z0-9]*)/.exec(lines[at])![1]
+  const element = openHtmlElement([
+    { type: "html", raw: lines.slice(0, at).join("\n") },
+  ])
+  componentError ??= new Error(
+    `content/blog/${componentSlug}.md: <${tag}>: a component must sit at the top level of the post, not inside the raw HTML element <${
+      element ?? "html"
+    }>; close it above the tag and leave a blank line`,
+  )
+}
+
 /** A component tag, read by the tokenizer below. */
 interface ComponentToken extends Tokens.Generic {
   type: "postComponent"
@@ -316,6 +337,7 @@ blogMarked.use({
    * inside it.
    */
   walkTokens(token) {
+    checkRawHtmlTag(token)
     const item = token as Tokens.Generic & Partial<Tokens.ListItem>
     if (item.type !== "list_item" || !item.task || !item.tokens) return
     const first = item.tokens[0] as Tokens.Generic
@@ -672,6 +694,7 @@ export function toDevToMarkdown(
   try {
     componentError = undefined
     const tokens = blogMarked.lexer(body)
+    blogMarked.walkTokens(tokens, checkRawHtmlTag)
     if (componentError) throw componentError
     return tokens.map((token) => {
       if (token.type !== "postComponent") return token.raw

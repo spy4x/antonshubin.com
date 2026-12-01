@@ -200,6 +200,14 @@ Deno.test("renderBlogPost throws on a bad tag, a nested tag or a repeated anchor
       '<div class="box">\n\n<p>\n\n<Gauge level={1} />\n\n</p>\n\n</div>',
       "inside the raw HTML element <p>",
     ],
+    [
+      "<details>\n<summary>x</summary>\n<Gauge level={1} />\n</details>",
+      "<Gauge>: a component must sit at the top level of the post, not inside the raw HTML element <details>",
+    ],
+    [
+      "Text.\n\n<div>\n  <Gauge level={1} />\n</div>",
+      "not inside the raw HTML element <div>",
+    ],
     ["<Gauge level={1} />\n\n<Gauge level={1} />", 'anchor "gauge-1"'],
     ["## Gauge 1\n\n<Gauge level={1} />", 'anchor "gauge-1"'],
   ]
@@ -343,6 +351,19 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
       slug,
     )
   }
+})
+
+Deno.test("toDevToMarkdown fails on a component tag inside a raw HTML block", () => {
+  assertThrows(
+    () =>
+      toDevToMarkdown(
+        "<details>\n<summary>x</summary>\n<Gauge level={1} />\n</details>\n",
+        "https://antonshubin.com/blog/x",
+        FIXTURES,
+      ),
+    Error,
+    "content/blog/x.md: <Gauge>: a component must sit at the top level",
+  )
 })
 
 Deno.test("toDevToMarkdown names the post from its URL when a tag is bad", () => {
