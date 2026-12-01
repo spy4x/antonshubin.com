@@ -2,26 +2,26 @@
   viewBox="0 0 640 340" role="img"
   aria-label="Merged pull requests per day, 20 June to 19 October 2026. MiniMax M3 months average 3.2 a day with one spike of 63 on 19 September; Claude Code from 20 September averages 61.5 a day, peaking at 161.">
   <rect width="640" height="340" rx="12" fill="#25211d" />
-  <text x="24" y="38" font-family="IBM Plex Sans, Arial, Helvetica, sans-serif"
+  <text x="24" y="38" font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
     font-size="19" fill="#efebe2"
     font-weight="600">Merged pull requests per day</text>
-  <text x="24" y="60" font-family="IBM Plex Sans, Arial, Helvetica, sans-serif"
+  <text x="24" y="60" font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
     font-size="14"
     fill="#bcb7af">My GitHub account, 20 June to 19 October 2026</text>
   <line x1="48" y1="224.6" x2="616" y2="224.6" stroke="#413c38"
     stroke-width="1" />
   <text x="40" y="228.57142857142858"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af" text-anchor="end">50</text>
   <line x1="48" y1="173.1" x2="616" y2="173.1" stroke="#413c38"
     stroke-width="1" />
   <text x="40" y="177.14285714285717"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af" text-anchor="end">100</text>
   <line x1="48" y1="121.7" x2="616" y2="121.7" stroke="#413c38"
     stroke-width="1" />
   <text x="40" y="125.71428571428572"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af" text-anchor="end">150</text>
   <rect x="62.0" y="275.0" width="3.7" height="1.0" fill="#8a837a" />
   <rect x="75.9" y="272.9" width="3.7" height="3.1" fill="#8a837a" />
@@ -96,25 +96,25 @@
     stroke-dasharray="3 3" />
   <line x1="48" y1="276" x2="616" y2="276" stroke="#413c38" stroke-width="1" />
   <text x="99.2" y="294"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af">Jul</text>
   <text x="243.5" y="294"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af">Aug</text>
   <text x="387.9" y="294"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af">Sep</text>
   <text x="527.5" y="294"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#bcb7af">Oct</text>
   <text x="469.9" y="76"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="12"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="12"
     fill="#efebe2" text-anchor="end">Claude Code from 20 Sep</text>
   <rect x="24" y="306" width="12" height="12" fill="#8a837a" />
-  <text x="42" y="317" font-family="IBM Plex Sans, Arial, Helvetica, sans-serif"
+  <text x="42" y="317" font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
     font-size="13" fill="#bcb7af">MiniMax M3 months: 3.2 a day</text>
   <rect x="300" y="306" width="12" height="12" fill="#cf7a1f" />
   <text x="318" y="317"
-    font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="13"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" font-size="13"
     fill="#bcb7af">Claude Code: 61.5 a day</text>
 </svg>
