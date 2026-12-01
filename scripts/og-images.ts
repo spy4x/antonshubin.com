@@ -20,13 +20,13 @@
  * already committed. Renders through the Chromium already pinned for the
  * browser-driven tests (`test/browser.ts`'s `launchChromium()`, version
  * pinned in `deno.json`) instead of adding a new image-rendering dependency
- * (AGENTS.md "own the small, keep the huge" — reuse before adding).
+ * (the global agent rules, "Deps: own the small, keep the huge": reuse
+ * before adding).
  *
  * Source data only, never the committed cover SVGs: each PNG is built from
  * the post/project title and a one-line description already in
  * `lib/data.ts` or the post's front matter, so regenerating after a title
- * edit (see AGENTS.md's note in this file's own docs section) is this one
- * command.
+ * edit is this one command.
  */
 import { launchChromium, newPage } from "../test/browser.ts"
 import { blogArticles, projects } from "../lib/data.ts"
