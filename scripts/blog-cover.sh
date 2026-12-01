@@ -4,22 +4,29 @@
 # (the post page, at most 720px wide) and, when that is wider than 480px,
 # cover-full-480.webp, then centred on a 1000x420 canvas over a blurred copy
 # of itself as cover.png (Dev.to, newsletter), cover.webp and cover-480.webp
-# (the /blog list), all in static/img/blog/<slug>/. Prints the post's
-# coverSize line. Arguments and captions as in blog-meme.sh:
+# (the /blog list), all in static/img/blog/<slug>/. A 1000x420 picture with
+# no captions is kept as cover.png itself, so a rerun adds no loss. Prints the
+# post's coverSize line. Arguments and captions as in blog-meme.sh:
 #
 #   scripts/blog-cover.sh <slug> <image> ["x y w h CAPTION [dark]"]...
 set -euo pipefail
 
 slug=$1
+src=$2
 shift
 dir="static/img/blog/$slug"
 "$(dirname "$0")/blog-meme.sh" "$slug" cover-full "$@" >/dev/null
 full="$dir/cover-full.webp"
 
-magick \( "$full" -resize 1000x420^ -gravity center -extent 1000x420 \
-  -blur 0x18 -fill black -colorize 45% \) \
-  \( "$full" -resize 1000x420 \) -gravity center -compose over \
-  -composite -strip "$dir/cover.png"
+size=$(magick identify -format '%wx%h' "$src[0]")
+if [ $# -eq 1 ] && [ "$size" = 1000x420 ]; then
+  magick "$src[0]" -strip "$dir/cover.png"
+else
+  magick \( "$full" -resize 1000x420^ -gravity center -extent 1000x420 \
+    -blur 0x18 -fill black -colorize 45% \) \
+    \( "$full" -resize 1000x420 \) -gravity center -compose over \
+    -composite -strip "$dir/cover.png"
+fi
 magick "$dir/cover.png" -quality 80 -strip "$dir/cover.webp"
 magick "$dir/cover.png" -resize 480x -quality 80 -strip "$dir/cover-480.webp"
 # The full cover is the post page's largest paint: at most 720px wide and
