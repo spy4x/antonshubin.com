@@ -6,7 +6,13 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
-import { launchChromium, newPage } from "../browser.ts"
+import {
+  COPY_BUTTONS_READY,
+  launchChromium,
+  newPage,
+  waitUntilReady,
+  watchProblems,
+} from "../browser.ts"
 import { axeViolations, toolPageProblems } from "../tool-frame.ts"
 
 Deno.test("the Seed page has no axe violation (label-in-name included), sideways scroll or extra h1, with the next commands closed or open", async () => {
@@ -20,11 +26,13 @@ Deno.test("the Seed page has no axe violation (label-in-name included), sideways
     const page = await newPage(browser)
     try {
       const problems = await toolPageProblems(page, site.origin, "/tools/seed")
+      const loadProblems = watchProblems(page, site.origin)
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`${site.origin}/tools/seed`, {
           waitUntil: "networkidle",
         })
+        await waitUntilReady(page, COPY_BUTTONS_READY, loadProblems)
         await page.getByText("The next commands", { exact: true }).click()
         const at = `/tools/seed at ${width}px, next commands open`
         const overflow = await page.evaluate(() =>

@@ -5,7 +5,13 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Route } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage, WAIT_MS } from "./browser.ts"
+import {
+  launchChromium,
+  newPage,
+  WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
+} from "./browser.ts"
 
 Deno.test("the newsletter form posts its empty honeypot field with the address and shows the confirm note", async () => {
   const site = await startSite()
@@ -23,8 +29,11 @@ Deno.test("the newsletter form posts its empty honeypot field with the address a
           body: JSON.stringify({ ok: true }),
         })
       })
-      // `networkidle` waits out the island's script, so submit runs its fetch.
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+      // Wait for the island's handler, so submit runs its fetch instead of
+      // the browser's own form post.
+      await waitUntilHydrated(page, "[data-newsletter-ask] form", problems)
       const form = page.locator("[data-newsletter-ask] form")
       await form.getByLabel("Email address").fill("reader@example.com")
       await form.getByRole("button", { name: "Subscribe" }).click()

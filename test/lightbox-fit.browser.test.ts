@@ -6,7 +6,12 @@
 import { assert } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import {
+  launchChromium,
+  newPage,
+  waitUntilHydrated,
+  watchProblems,
+} from "./browser.ts"
 
 const VIEWPORTS = [
   { width: 375, height: 812 },
@@ -73,10 +78,17 @@ Deno.test("the lightbox fits every screenshot in the viewport with its controls 
     browser = await launchChromium()
     for (const viewport of VIEWPORTS) {
       const page = await newPage(browser, { viewport })
+      const problems = watchProblems(page, site.origin)
       for (const slug of PROJECTS) {
         await page.goto(`${site.origin}/work/${slug}`, {
           waitUntil: "networkidle",
         })
+        // A press before the gallery hydrates opens nothing.
+        await waitUntilHydrated(
+          page,
+          "[data-gallery-strip] figure button",
+          problems,
+        )
         const strip = page.locator("[data-gallery-strip]").first()
         const slides = await strip.locator("figure button").count()
         assert(slides > 0, `${slug} has no gallery slides`)

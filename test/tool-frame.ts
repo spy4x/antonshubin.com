@@ -6,6 +6,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import axeCore from "axe-core"
 import type { Page } from "playwright"
+import { COPY_BUTTONS_READY, waitUntilReady, watchProblems } from "./browser.ts"
 import { count, pageBody, visibleText } from "./html.ts"
 import { heroStill } from "../components/tool-frame/tool-page.ts"
 import type { Tool } from "../lib/tools.ts"
@@ -211,7 +212,10 @@ export async function toolPageProblems(
   const problems: string[] = []
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport)
+    const loadProblems = watchProblems(page, origin)
     await page.goto(`${origin}${path}`, { waitUntil: "networkidle" })
+    // axe's contrast rule skips the copy buttons while they are disabled.
+    await waitUntilReady(page, COPY_BUTTONS_READY, loadProblems)
     const at = `${path} at ${viewport.width}px`
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth -

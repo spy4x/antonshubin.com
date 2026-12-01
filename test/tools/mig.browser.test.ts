@@ -11,6 +11,8 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
 } from "../browser.ts"
 import { toolPageProblems } from "../tool-frame.ts"
 
@@ -49,7 +51,10 @@ Deno.test("Load my calendar here requests nothing from the scheduler until press
         return route.fulfill({ status: 204 })
       })
       await recordUmami(page)
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools/mig`, { waitUntil: "networkidle" })
+      // Before hydration the button is a plain link to /book.
+      await waitUntilHydrated(page, "[data-mig-try=button]", problems)
       assertEquals(scheduler, [], "a scheduler request before the press")
       assertEquals(await page.locator("iframe").count(), 0)
 

@@ -72,26 +72,40 @@ export const WAIT_MS = 30_000
  * Starts recording what can stop a page from hydrating: uncaught script
  * errors, failed requests and responses of 400 or more from `origin`. Call it
  * before `goto` and pass the list to {@link waitUntilReady}, so a hydration
- * timeout names its cause.
+ * timeout names its cause. The listeners go on a page once; a later call for
+ * the same page empties and returns the same list, so it holds only what
+ * happened since that call, never an earlier load's problems.
  */
 export function watchProblems(page: Page, origin: string): string[] {
-  const problems: string[] = []
+  const watched = watchedPages.get(page)
+  if (watched) {
+    watched.origin = origin
+    watched.problems.length = 0
+    return watched.problems
+  }
+  const state = { origin, problems: [] as string[] }
+  watchedPages.set(page, state)
+  const { problems } = state
   page.on("pageerror", (error) => problems.push(`error: ${error.message}`))
   page.on("requestfailed", (request) => {
     problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`)
   })
   page.on("response", (response) => {
-    if (response.url().startsWith(origin) && response.status() >= 400) {
+    if (response.url().startsWith(state.origin) && response.status() >= 400) {
       problems.push(`${response.status()}: ${response.url()}`)
     }
   })
   return problems
 }
 
+/** Each page {@link watchProblems} listens on, with its origin and list. */
+const watchedPages = new WeakMap<Page, { origin: string; problems: string[] }>()
+
 /**
- * Waits up to {@link WAIT_MS} until `selector` matches a visible element,
- * which the caller picks to exist only once the island behind it has
- * hydrated (an enabled control, a control the island un-hides).
+ * Waits up to {@link WAIT_MS} until `selector` matches a visible element (or,
+ * with `state: "attached"`, any element, for a control the page keeps
+ * visually hidden), which the caller picks to exist only once the island
+ * behind it has hydrated (an enabled control, a control the island un-hides).
  * `waitUntil: "networkidle"` is not that signal: it means 500 ms without
  * requests, not that the island's code has run (#652, #671). On a timeout the
  * error lists the page's `problems` from {@link watchProblems}, so it tells a
@@ -101,21 +115,70 @@ export async function waitUntilReady(
   page: Page,
   selector: string,
   problems: string[],
+  state: "visible" | "attached" = "visible",
 ): Promise<void> {
   try {
-    await page.locator(selector).first().waitFor({
-      state: "visible",
-      timeout: WAIT_MS,
-    })
+    await page.locator(selector).first().waitFor({ state, timeout: WAIT_MS })
   } catch (error) {
-    throw new Error(
-      `${selector} was not ready within ${WAIT_MS}ms; the page's problems: ${
-        problems.join("; ") || "none"
-      }`,
-      { cause: error },
-    )
+    throw notReady(selector, problems, error)
   }
 }
+
+/**
+ * Waits up to {@link WAIT_MS} until the first element `selector` matches has
+ * an event handler from its island, for a control whose markup does not
+ * change when it hydrates (a form, a link the island turns into a button).
+ * Preact keeps an element's handlers in its `l` property; should a Preact
+ * release rename it, this times out instead of passing early. On a timeout
+ * the error lists the page's `problems`, as {@link waitUntilReady} does.
+ */
+export async function waitUntilHydrated(
+  page: Page,
+  selector: string,
+  problems: string[],
+): Promise<void> {
+  try {
+    await page.waitForFunction(
+      (selector) => {
+        const el = document.querySelector(selector) as
+          | (Element & { l?: Record<string, unknown> })
+          | null
+        return el?.l !== undefined && Object.keys(el.l).length > 0
+      },
+      selector,
+      { timeout: WAIT_MS },
+    )
+  } catch (error) {
+    throw notReady(selector, problems, error)
+  }
+}
+
+/** The error {@link waitUntilReady} and {@link waitUntilHydrated} throw. */
+function notReady(selector: string, problems: string[], cause: unknown) {
+  return new Error(
+    `${selector} was not ready within ${WAIT_MS}ms; the page's problems: ${
+      problems.join("; ") || "none"
+    }`,
+    { cause },
+  )
+}
+
+/**
+ * Matches `<body>` once no copy button on the page is disabled: `CopyButton`
+ * renders disabled and enables itself after it hydrates, and is the site's
+ * only button with `aria-live`. Wait for it with {@link waitUntilReady}
+ * before an axe run, since axe's contrast rule skips disabled controls. A
+ * page without copy buttons matches at once.
+ */
+export const COPY_BUTTONS_READY =
+  `body:not(:has(button[aria-live="polite"]:disabled))`
+
+/**
+ * Matches once the library's `ScreenTour` has hydrated: it then takes every
+ * panel but the selected one out of the Tab order, which the server markup
+ * does not. The panel is hidden, so wait for it with `state: "attached"`.
+ */
+export const SCREEN_TOUR_READY = `[role="tabpanel"][tabindex="-1"]`
 
 /** One `umami.track()` call the page made: the event name and its data, if any. */
 export type TrackedCall = [string, Record<string, string>?]
