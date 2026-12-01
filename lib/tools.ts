@@ -1317,18 +1317,24 @@ export const tools: Tool[] = [
     screenshots: [
       {
         src: "/img/tools/toread-today/1.webp",
+        srcset:
+          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 2206w",
         alt: "Screenshot 1 of 3",
         width: 2206,
         height: 1800,
       },
       {
         src: "/img/tools/toread-today/2.webp",
+        srcset:
+          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 2204w",
         alt: "Screenshot 2 of 3",
         width: 2204,
         height: 1800,
       },
       {
         src: "/img/tools/toread-today/3.webp",
+        srcset:
+          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 2206w",
         alt: "Screenshot 3 of 3",
         width: 2206,
         height: 1800,
