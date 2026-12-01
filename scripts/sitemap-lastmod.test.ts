@@ -2,7 +2,6 @@ import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import {
   type DenoInfo,
   newestCommitDate,
-  output,
   ownSources,
   routeModule,
 } from "./sitemap-lastmod.ts"
@@ -64,41 +63,18 @@ Deno.test("a path is served by its own file, its index, or its section's [slug]"
 })
 
 Deno.test("a page is dated by the newest commit that changed its sources", async () => {
-  const dir = await Deno.makeTempDir()
-  try {
-    // Commit dates go in the commit command itself: `output` keeps the env.
-    const git = (args: string[]) =>
-      output("git", [
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@example.com",
-        "-c",
-        "commit.gpgsign=false",
-        "-c",
-        "core.hooksPath=/dev/null",
-        ...args,
-      ], dir)
-    await git(["init", "-q"])
-    for (
-      const [file, date] of [
-        ["a.ts", "2026-01-02"],
-        ["b.ts", "2026-03-04"],
-        ["c.ts", "2026-05-06"],
-      ]
-    ) {
-      await Deno.writeTextFile(`${dir}/${file}`, file)
-      await git(["add", file])
-      // --date sets the author date; the committer date is what %cs reads.
-      Deno.env.set("GIT_COMMITTER_DATE", `${date}T12:00:00Z`)
-      await git(["commit", "-q", "-m", file, `--date=${date}T12:00:00Z`])
-    }
-    Deno.env.delete("GIT_COMMITTER_DATE")
-    assertEquals(await newestCommitDate(["a.ts", "b.ts"], dir), "2026-03-04")
-    assertEquals(await newestCommitDate(["a.ts"], dir), "2026-01-02")
-    assertEquals(await newestCommitDate(["missing.ts"], dir), undefined)
-  } finally {
-    Deno.env.delete("GIT_COMMITTER_DATE")
-    await Deno.remove(dir, { recursive: true })
+  const calls: [string, string[], string][] = []
+  const run = (cmd: string, args: string[], cwd: string) => {
+    calls.push([cmd, args, cwd])
+    return Promise.resolve("2026-03-04\n")
   }
+  assertEquals(
+    await newestCommitDate(["a.ts", "b.ts"], "/repo", run),
+    "2026-03-04",
+  )
+  assertEquals(calls, [
+    ["git", ["log", "-1", "--format=%cs", "--", "a.ts", "b.ts"], "/repo"],
+  ])
+  const none = () => Promise.resolve("\n")
+  assertEquals(await newestCommitDate(["missing.ts"], "/repo", none), undefined)
 })

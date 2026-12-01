@@ -91,12 +91,16 @@ export async function output(cmd: string, args: string[], cwd: string) {
   return new TextDecoder().decode(o.stdout)
 }
 
-/** The day (`YYYY-MM-DD`) of the newest commit that changed any of `files`. */
+/**
+ * The day (`YYYY-MM-DD`) of the newest commit that changed any of `files`.
+ * `run` is replaceable so a test needs no git binary (CI's image has none).
+ */
 export async function newestCommitDate(
   files: string[],
   cwd: string,
+  run: typeof output = output,
 ): Promise<string | undefined> {
-  const date = await output(
+  const date = await run(
     "git",
     ["log", "-1", "--format=%cs", "--", ...files],
     cwd,
