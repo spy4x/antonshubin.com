@@ -226,7 +226,8 @@ export default define.page(function BlogPost(ctx) {
               "@type": "Person",
               "@id": `${SITE}/#person`,
               "name": "Anton Shubin",
-              "url": SITE,
+              // /about carries the site's only ProfilePage (#495).
+              "url": `${SITE}/about`,
             },
             "publisher": { "@id": `${SITE}/#person` },
           }),
