@@ -1,7 +1,8 @@
 // Small, dependency-free helpers for asserting on rendered HTML. Regex and
-// string work only — no HTML-parser dependency, per AGENTS.md's "own the
-// small" rule. These are intentionally rough: good enough to guard structure
-// and short phrases in test/rendered.test.ts, not a general HTML parser.
+// string work only — no HTML-parser dependency, per the global agent rules,
+// "Deps: own the small, keep the huge". These are intentionally rough: good
+// enough to guard structure and short phrases in test/rendered.test.ts, not a
+// general HTML parser.
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: "&",

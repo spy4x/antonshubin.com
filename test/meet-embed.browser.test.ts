@@ -30,9 +30,9 @@
 // so a test built on that signal wouldn't actually prove the cleanup ran.
 // Proving it directly would need mounting/unmounting the island through
 // Preact's own render API outside the app (no DOM testing library is in
-// this repo's dependency budget — see AGENTS.md "No third-party deps
-// without justification" — and adding one for a single lifecycle assertion
-// isn't worth it). The cleanup function itself is one line
+// this repo's dependency budget — see the global agent rules, "Deps: own
+// the small, keep the huge" — and adding one for a single lifecycle
+// assertion isn't worth it). The cleanup function itself is one line
 // (`globalThis.removeEventListener("message", onMessage)`, mirroring the
 // `addEventListener` two lines above it) — low-risk enough to leave
 // covered by code review rather than a test that would need new
