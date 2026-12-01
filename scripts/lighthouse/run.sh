@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# The Lighthouse check of the site (`deno task lighthouse`): every page in lighthouserc.json must
+# The Lighthouse check of the site (`deno task lighthouse [path...]`): every page in
+# lighthouserc.json, or only the paths given (`deno task lighthouse /tools/seed /about`), must
 # score, in Lighthouse mobile, at least 95 for performance and 100 for accessibility, best
 # practices and SEO, the median of three runs ("Design gate" in the global agent rules). Starts the
-# built site (`deno task build` first) on port 48420, nginx with gzip in front of it on 48421
-# (nginx.conf), and runner.ts, which drives Lighthouse in one Chromium and skips a page's third
-# run when the first two already settle every median (verdict.ts). The Umami script is blocked
-# during the runs: its `/umami` proxy exists only in production, and its 404 would cost best
-# practices. Each run's report lands in .lighthouseci/reports/.
-# CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the repository root.
-# Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright installed.
+# built site (`deno task build` first) and nginx with gzip in front of it (nginx.conf), each on a
+# free port, so two runs on one machine never answer each other, then runner.ts, which drives
+# Lighthouse in one Chromium, skips a page's third run when the first two already settle every
+# median, and measures a page below budget once more before failing it (verdict.ts). The Umami
+# script is blocked during the runs: its `/umami` proxy exists only in production, and its 404
+# would cost best practices. Each run's report lands in .lighthouseci/reports/.
+# CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
+# repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
+# installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
 set -euo pipefail
 
-HERE=scripts/lighthouse
+ROOT=$PWD
+HERE=$ROOT/scripts/lighthouse
 [ -f _fresh/server.js ] || { echo "no build: run deno task build first"; exit 1; }
 
 if [ -z "${CHROME_PATH:-}" ]; then
@@ -22,18 +26,34 @@ fi
 export CHROME_PATH
 
 SCRATCH=$(mktemp -d)
-PIDS=()
+# Each server runs under `timeout`, which leads its own process group: cleanup signals the whole
+# group, so the real server (and nginx's worker) stops, not only `timeout`. The runner shares this
+# script's group, so it gets its own TERM, and stops its Chrome itself; the profile folder in the
+# scratch folder names any Chrome left over, which gets a KILL.
+SERVER_GROUPS=()
+RUNNER=
 cleanup() {
   set +e
-  for pid in "${PIDS[@]}"; do
-    # `deno serve` does not exit on SIGTERM when it has open connections: stop it for good.
-    kill -TERM "$pid" 2>/dev/null
-    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
-    kill -KILL "$pid" 2>/dev/null
+  for group in "${SERVER_GROUPS[@]}"; do kill -TERM -- "-$group" 2>/dev/null; done
+  [ -n "$RUNNER" ] && kill -TERM "$RUNNER" 2>/dev/null
+  for _ in $(seq 1 25); do
+    alive=
+    for group in "${SERVER_GROUPS[@]}"; do kill -0 -- "-$group" 2>/dev/null && alive=1; done
+    [ -n "$RUNNER" ] && kill -0 "$RUNNER" 2>/dev/null && alive=1
+    [ -z "$alive" ] && break
+    sleep 0.2
   done
-  find "$SCRATCH" -delete
+  # `deno serve` does not exit on SIGTERM when it has open connections: stop it for good.
+  for group in "${SERVER_GROUPS[@]}"; do kill -KILL -- "-$group" 2>/dev/null; done
+  [ -n "$RUNNER" ] && kill -KILL "$RUNNER" 2>/dev/null
+  pkill -KILL -f -- "--user-data-dir=$SCRATCH/chrome" 2>/dev/null
+  SERVER_GROUPS=()
+  RUNNER=
+  find "$SCRATCH" -delete 2>/dev/null
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 wait_for() { # <name> <pid> <url>
   for _ in $(seq 1 120); do
@@ -46,19 +66,37 @@ wait_for() { # <name> <pid> <url>
   return 1
 }
 
-timeout 900 deno serve -A --port 48420 --host 127.0.0.1 _fresh/server.js >"$SCRATCH/site.log" 2>&1 &
-PIDS+=($!)
-wait_for site "${PIDS[-1]}" http://127.0.0.1:48420/
+# Two free ports from the OS, both held until both are known, so they differ. Another process can
+# take one before the servers bind it; then that server fails to start and wait_for says so.
+read -r SITE_PORT NGINX_PORT < <(deno eval --no-config \
+  'const [a, b] = [0, 0].map(() => Deno.listen({ hostname: "127.0.0.1", port: 0 }))
+   console.log(a.addr.port, b.addr.port); a.close(); b.close()')
+[ -n "${NGINX_PORT:-}" ] || { echo "no free ports"; exit 1; }
+echo "site on 127.0.0.1:$SITE_PORT, nginx on 127.0.0.1:$NGINX_PORT"
 
-timeout 900 nginx -p "$SCRATCH" -e stderr -c "$PWD/$HERE/nginx.conf" -g 'daemon off;' \
+timeout 900 deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fresh/server.js \
+  >"$SCRATCH/site.log" 2>&1 &
+SERVER_GROUPS+=($!)
+wait_for site "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$SITE_PORT/"
+
+sed -e "s/@NGINX_PORT@/$NGINX_PORT/" -e "s/@SITE_PORT@/$SITE_PORT/" "$HERE/nginx.conf" \
+  >"$SCRATCH/nginx.conf"
+timeout 900 nginx -p "$SCRATCH" -e stderr -c "$SCRATCH/nginx.conf" -g 'daemon off;' \
   >"$SCRATCH/nginx.log" 2>&1 &
-PIDS+=($!)
-wait_for nginx "${PIDS[-1]}" http://127.0.0.1:48421/
+SERVER_GROUPS+=($!)
+wait_for nginx "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$NGINX_PORT/"
 
 # Run from the scratch folder, outside deno.json, deno.lock and node_modules: a tool for this check
 # only, pinned in runner.ts, with the repository's minimum dependency age. The packages stay in
-# the Deno cache: no node_modules folder.
-ROOT=$PWD
-(cd "$SCRATCH" && deno run -A --no-config --no-lock --node-modules-dir=none \
-  --minimum-dependency-age=1440 "$ROOT/$HERE/runner.ts" \
-  "$ROOT/$HERE/lighthouserc.json" "$ROOT/.lighthouseci/reports")
+# the Deno cache: no node_modules folder. In the background, so a signal to this script runs the
+# traps at once instead of after Lighthouse finishes.
+cd "$SCRATCH"
+deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
+  "$HERE/runner.ts" "$HERE/lighthouserc.json" "$ROOT/.lighthouseci/reports" \
+  "http://127.0.0.1:$NGINX_PORT" "$SCRATCH/chrome" "$@" &
+RUNNER=$!
+status=0
+wait "$RUNNER" || status=$?
+RUNNER=
+cd "$ROOT"
+exit "$status"
