@@ -31,6 +31,13 @@
   /* The site ships Geist 400 and 600 only, so `font-medium` (the library's
      components use it) draws 600 instead of a synthesized 500. */
   --font-weight-medium: 600;
+
+  /* Geist at 14px sets "rn" so close on a 1x screen that it reads "m"
+     ("earned" as "eamed", #765); letter spacing up to 0.06em did not part it
+     in every colour. `text-caption`, one step up at 15px, does: the home
+     proof line and the /why-not-just-ai figure captions use it. */
+  --text-caption: 0.9375rem;
+  --text-caption--line-height: 1.5;
 }
 
 /*
@@ -102,6 +109,19 @@
    <meta name="color-scheme"> is needed for the first paint. */
 :root {
   color-scheme: dark;
+}
+
+/* Every link the keyboard reaches gets the site's 2px Parchment ring instead
+   of Chromium's 1px auto outline (#765). An outline, not Button's box-shadow
+   ring, so a link that wraps is ringed on each of its lines. In the base
+   layer, so a component's own focus classes (Button's ring, `outline-hidden`)
+   still win. */
+@layer base {
+  a:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 /* A visitor who asked for less motion gets none: animations and transitions
@@ -833,6 +853,11 @@ kbd {
   border-radius: 0.25rem;
   background: var(--color-lamp);
   color: var(--color-parchment);
+  /* An atom on its line (#765): a chip moves whole to the next line instead
+     of breaking at its hyphen, and one longer than the line still wraps
+     inside itself, so the page never scrolls sideways. */
+  display: inline-block;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
 

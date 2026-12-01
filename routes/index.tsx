@@ -212,8 +212,14 @@ export default define.page(function Home(ctx) {
 
           <div data-home-proof class="space-y-2 text-sm text-graphite">
             <WithNote id="upwork-profile" class="note-stack">
-              <p data-home-proof-line class="text-parchment">
-                {homeProofLine()}
+              <p data-home-proof-line class="text-caption text-parchment">
+                {/* One figure never breaks across lines (#765). */}
+                {homeProofLine().split(" · ").map((part, i) => (
+                  <span key={part}>
+                    {i > 0 && " · "}
+                    <span class="whitespace-nowrap">{part}</span>
+                  </span>
+                ))}
               </p>
             </WithNote>
             <p data-home-capacity>{HOME_CAPACITY}</p>

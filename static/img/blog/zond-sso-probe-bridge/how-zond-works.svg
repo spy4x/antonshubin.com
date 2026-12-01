@@ -12,7 +12,8 @@
     </marker>
   </defs>
   <rect width="600" height="520" rx="12" fill="#25211d" />
-  <g font-family="IBM Plex Sans, Arial, Helvetica, sans-serif">
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
     <rect x="10" y="160" width="580" height="350" rx="14" fill="none"
       stroke="#857f79" stroke-width="2" stroke-dasharray="8 6" />
     <text x="30" y="492" font-size="16"
@@ -51,7 +52,7 @@
     <text x="300" y="414" font-size="21" font-weight="600" fill="#efebe2"
       text-anchor="middle">metube</text>
     <text x="300" y="440" font-size="15" fill="#bcb7af" text-anchor="middle"
-      font-family="IBM Plex Mono, Menlo, Consolas, monospace">hl-metube:8081</text>
+      font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">hl-metube:8081</text>
 
     <line x1="150" y1="96" x2="150" y2="205" stroke="#bcb7af" stroke-width="2"
       marker-end="url(#a-grey)" />
@@ -62,15 +63,15 @@
     <line x1="410" y1="96" x2="410" y2="205" stroke="#8ec5ec"
       stroke-width="2.5" marker-end="url(#a-mist)" />
     <text x="400" y="128" font-size="14" fill="#8ec5ec" text-anchor="end"
-      font-family="IBM Plex Mono, Menlo, Consolas, monospace">GET /health/metube</text>
+      font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">GET /health/metube</text>
     <text x="400" y="148" font-size="14" fill="#8ec5ec"
       text-anchor="end">public URL, no SSO</text>
     <line x1="450" y1="205" x2="450" y2="101" stroke="#8ec5ec"
       stroke-width="2.5" marker-end="url(#a-mist)" />
     <text x="462" y="128" font-size="14" fill="#8ec5ec"
-      font-family="IBM Plex Mono, Menlo, Consolas, monospace">200 ok</text>
+      font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">200 ok</text>
     <text x="462" y="148" font-size="14" fill="#8ec5ec"
-      font-family="IBM Plex Mono, Menlo, Consolas, monospace">503 unreachable</text>
+      font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">503 unreachable</text>
 
     <path d="M450 290C450 340 370 330 350 375" fill="none" stroke="#8ec5ec"
       stroke-width="2.5" marker-end="url(#a-mist)" />
