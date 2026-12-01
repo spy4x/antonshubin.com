@@ -39,18 +39,24 @@ const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 /** Every client project page: each is on the case frame (#523). */
 const CASE_PAGES = projects.freelance.map((p) => p.slug!)
 
-/** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
-async function axeViolations(page: Page): Promise<string[]> {
+const WCAG_TAGS = ["wcag2a", "wcag2aa"]
+
+/**
+ * Rule ids and offending markup of every axe-core violation on the loaded
+ * page, for the WCAG 2 A/AA rules unless `tags` names others.
+ */
+async function axeViolations(
+  page: Page,
+  tags: string[] = WCAG_TAGS,
+): Promise<string[]> {
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
-  const results = await page.evaluate(async () => {
+  const results = await page.evaluate(async (values) => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe
-    return await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
-    })
-  }) as { violations: { id: string; nodes: { html: string }[] }[] }
+    return await axe.run(document, { runOnly: { type: "tag", values } })
+  }, tags) as { violations: { id: string; nodes: { html: string }[] }[] }
   return results.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 160)}`)
   )
@@ -383,6 +389,48 @@ Deno.test("/about has no horizontal scroll and no axe violations at 390 and 1440
           `${where} scrolls sideways: ${scrollWidth}px wide`,
         )
         assertEquals(await axeViolations(page), [], where)
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async () => {
+  // #586: the WCAG tags miss rules such as empty-table-header, caught by
+  // hand on #577. Code, a contents list, images, wide tables, a calculator.
+  const slugs = [
+    "building-mcp-servers-with-deno",
+    "zond-sso-probe-bridge",
+    "ship-it-today",
+    "opus-5-5-vs-sonnet-5-agent-costs",
+    "preact-component-library-without-shadcn",
+    "how-much-does-a-saas-mvp-cost",
+  ]
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const page: Page = await newPage(browser, { viewport })
+      try {
+        const problems = watchProblems(page, site.origin)
+        for (const slug of slugs) {
+          await page.goto(`${site.origin}/blog/${slug}`, {
+            waitUntil: "networkidle",
+          })
+          await waitUntilReady(page, COPY_BUTTONS_READY, problems)
+          assertEquals(
+            await axeViolations(page, [...WCAG_TAGS, "best-practice"]),
+            [],
+            `/blog/${slug} at ${viewport.width}px`,
+          )
+        }
       } finally {
         await page.close()
       }

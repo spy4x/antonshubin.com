@@ -20,6 +20,7 @@ import {
   trackedCalls,
   WAIT_MS,
   waitUntilHydrated,
+  waitUntilReady,
   watchProblems,
 } from "./browser.ts"
 
@@ -36,10 +37,19 @@ const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 
-/** Loads a post and waits until the figure with `id` has hydrated. */
+/**
+ * Loads a post and waits until the figure with `id` has hydrated. It waits
+ * for the DOM, not the `load` event: the Trail post's images kept `load`
+ * past the timeout under CPU load (#586), and the figure's `data-live` is
+ * the signal that its island ran. A timeout names the page's problems.
+ */
 async function openPost(page: Page, origin: string, slug: string, id: string) {
-  await page.goto(`${origin}/blog/${slug}`, { waitUntil: "load" })
-  await page.locator(`#${id}[data-live="true"]`).waitFor({ timeout: WAIT_MS })
+  const problems = watchProblems(page, origin)
+  await page.goto(`${origin}/blog/${slug}`, {
+    waitUntil: "domcontentloaded",
+    timeout: WAIT_MS,
+  })
+  await waitUntilReady(page, `#${id}[data-live="true"]`, problems)
 }
 
 /**
@@ -758,7 +768,11 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
     browser = await launchChromium()
     const page = await newPage(browser)
     const problems = watchProblems(page, site.origin)
-    await page.goto(`${site.origin}/blog/${TRAIL}`, { waitUntil: "load" })
+    // The DOM, not `load`, as in openPost(): the island's wait follows.
+    await page.goto(`${site.origin}/blog/${TRAIL}`, {
+      waitUntil: "domcontentloaded",
+      timeout: WAIT_MS,
+    })
     await waitUntilHydrated(page, "dialog.lightbox", problems)
     // A post with components has one `.blog-content` box per HTML chunk.
     const boxes = page.locator(".blog-content")

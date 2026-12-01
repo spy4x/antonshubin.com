@@ -28,6 +28,8 @@ key.txt
 # Local private files
 node_modules/
 # npm + other dependencies
+vite.config.ts.timestamp-*.mjs
+# Vite's bundled config, written while `deno task build` or `dev` runs
 .playwright-mcp/
 todos.md
 vendor/
