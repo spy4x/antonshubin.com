@@ -194,7 +194,7 @@ export default define.page(function Infrastructure() {
           <h2 id="map-heading" class="text-2xl sm:text-3xl text-parchment">
             How the pieces connect
           </h2>
-          <p class="mt-2 text-graphite max-w-3xl">
+          <p class="mt-2 text-graphite max-w-2xl">
             {MAP_CAPTION}{" "}
             Every box is a link, and every arrow is a fact I can point to.
           </p>
@@ -211,7 +211,7 @@ export default define.page(function Infrastructure() {
           <h2 id="cloud-heading" class="text-2xl sm:text-3xl text-parchment">
             Your cloud is fine too
           </h2>
-          <p class="mt-2 text-graphite max-w-3xl">
+          <p class="mt-2 text-graphite max-w-2xl">
             There is no universal template. The recommendation follows the
             workload, the team, compliance, recovery and budget.
           </p>

@@ -70,7 +70,7 @@ export function ToolHero(
       data-tool-own-media={media === undefined ? undefined : ""}
       class={hasMedia
         ? "grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center"
-        : "grid gap-y-8 max-w-3xl"}
+        : "grid gap-y-8 max-w-2xl"}
     >
       {
         /* The top line is the grid's first row. Beside media it spans both

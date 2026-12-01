@@ -65,7 +65,7 @@ function WhatYouGet() {
         aria-label="The project folder"
         class="mt-4 overflow-x-auto rounded-lg border border-rule bg-paper p-5 text-sm leading-relaxed text-parchment"
       ><code>{TREE}</code></pre>
-      <p class="mt-4 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-4 max-w-2xl text-graphite leading-relaxed">
         Every <code>.env</code> mutation is auto-encrypted to{" "}
         <code>.env.age</code>{" "}
         once a key exists (<code>rostok env setup</code>), so secrets are safe

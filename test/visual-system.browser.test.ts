@@ -872,3 +872,46 @@ Deno.test("a post's email field and Subscribe show the same 2px Parchment focus 
     await site.stop()
   }
 })
+
+Deno.test("the page asks for dark native controls and drops transitions under reduced motion (#657)", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, { reducedMotion: "no-preference" })
+    await page.goto(`${site.origin}/`, { waitUntil: "load" })
+    const scheme = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).colorScheme
+    )
+    assertEquals(scheme, "dark")
+
+    // The Book button's colour transition (the library's `transition-colors`)
+    // has no `motion-reduce:` variant of its own, so only the site-wide rule
+    // can shorten it. Elements that opt out themselves would prove nothing.
+    const seconds = (duration: string) =>
+      Math.max(
+        ...duration.split(",").map((d) => {
+          const v = parseFloat(d)
+          return d.trim().endsWith("ms") ? v / 1000 : v
+        }),
+      )
+    const duration = () =>
+      page.locator("main [data-primary-book]").first().evaluate((el) =>
+        getComputedStyle(el).transitionDuration
+      )
+    const before = await duration()
+    assert(seconds(before) >= 0.1, `Book's transition was only ${before}`)
+
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const after = await duration()
+    assert(
+      seconds(after) <= 0.001,
+      `under reduced motion the transition still lasts ${after}`,
+    )
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})

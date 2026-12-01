@@ -147,7 +147,7 @@ export default define.page(function SaasArchGuide() {
       <Breadcrumb
         items={getBreadcrumb(head.value.canonical, "SaaS Architecture Guide")}
       />
-      <div class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+      <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
         <h1 class="text-3xl sm:text-4xl font-bold text-parchment mb-4">
           SaaS Architecture Guide
         </h1>

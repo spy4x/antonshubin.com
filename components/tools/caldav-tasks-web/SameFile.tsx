@@ -51,13 +51,13 @@ export function SameFile() {
     <section
       aria-labelledby="same-file"
       data-same-file
-      class="max-w-5xl"
+      class="max-w-6xl"
     >
       <style>{SWITCH_CSS}</style>
       <h2 id="same-file" class="text-2xl sm:text-3xl text-parchment">
         Same file, two apps
       </h2>
-      <p class="mt-3 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
         The server only relays. Your tasks stay on your CalDAV server, and the
         app writes them back in the form Tasks.org wrote them, so nothing the
         phone stored is lost when you edit in the browser.
@@ -130,7 +130,7 @@ export function SameFile() {
           ))}
         </div>
       </div>
-      <p class="mt-5 text-graphite">
+      <p class="mt-5 max-w-2xl text-graphite">
         An edit in the browser leaves the rest of the text as it was.{" "}
         <a
           href={COMPATIBILITY}

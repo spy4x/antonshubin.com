@@ -67,7 +67,7 @@ export default define.page(function Catalog() {
       <div class="max-w-6xl mx-auto">
         <Breadcrumb items={getBreadcrumb(CANONICAL, "Services")} />
 
-        <header class="mb-10 max-w-3xl">
+        <header class="mb-10 max-w-2xl">
           <h1 class="text-3xl sm:text-4xl text-parchment">Services</h1>
           <p class="mt-4 text-lg text-graphite">
             Four ways to work with me, each with its price. Where a price says

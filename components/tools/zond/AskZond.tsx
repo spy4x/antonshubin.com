@@ -195,7 +195,7 @@ export function AskZond() {
     <section aria-labelledby="ask-zond" data-zond-sim>
       <style>{CSS}</style>
       <h2 id="ask-zond" class="text-2xl text-parchment">Ask zond</h2>
-      <p class="mt-3 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
         Set what each service answers, pick what your monitor asks, and read
         zond's reply.
       </p>

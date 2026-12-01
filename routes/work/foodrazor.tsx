@@ -59,7 +59,7 @@ export default define.page(function FoodRazorPage(ctx) {
       project={project}
       currentPath={ctx.url.pathname}
       hero={
-        <section aria-label="Video" class="max-w-4xl">
+        <section aria-label="Video" class="max-w-6xl">
           <CaseYouTube
             item={ITEM}
             videoId={youTubeId(project.videoURL)}
