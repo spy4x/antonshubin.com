@@ -141,7 +141,8 @@ text". These also turn up in Anton's own posts and stay out of new drafts:
 - Bullet lists where every item starts with the same verb pattern and says
   nothing specific.
 - Sign-offs such as "Trust me, it's worth it!" and "Good luck!".
-- Emoji (the site's `test/no-emoji.test.ts` fails on them anyway).
+- Emoji (the site's `test/no-emoji.test.ts` fails on them anyway, outside quoted
+  code samples).
 
 ## Channel texts
 

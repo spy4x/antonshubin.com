@@ -234,7 +234,8 @@ page. Never retry a test on this error.
   `test/no-emoji.test.ts` (not browser-driven — a plain `startSite()` +
   `visibleText()` check, like `test/rendered.test.ts`) walks every page in
   `/sitemap.xml` plus `/pay` for `\p{Extended_Pictographic}` characters,
-  excluding `©`/`®`/`™` and plain digits.
+  excluding `©`/`®`/`™`, plain digits and `<pre>` code samples, which quote
+  files as they are.
 - `test/notes.browser.test.ts` (#186): the margin note next to a project page's
   outcome line (`/work/foodrazor`) sits beside its claim with no horizontal
   scroll at 1100, 1280 and 1440px (the page's `scrollWidth` stays within the

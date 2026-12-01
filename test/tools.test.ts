@@ -883,6 +883,19 @@ siteTest(
   },
 )
 
+// #757: a code sample wrote oko's icon as a JSON escape, and the page showed
+// the escape text instead of the emoji.
+siteTest(
+  "no tool page shows a JSON escape of an emoji as text",
+  async (site) => {
+    for (const t of tools) {
+      const text = visibleText(await site.html(`/tools/${t.slug}`))
+      const escape = text.match(/\\u[dD][89abAB][0-9a-fA-F]{2}/)
+      assert(!escape, `${t.slug} shows "${escape?.[0]}"`)
+    }
+  },
+)
+
 siteTest(
   "the hub names each install line's copy button after its tool",
   async (site) => {

@@ -53,15 +53,14 @@ const MARKERS = [
 
 /**
  * The Audiobooks entry from oko's docs/configuration.md, line by line, with
- * the field each line feeds. The icon is written as its JSON escape: the
- * site renders no emoji (test/no-emoji.test.ts), and the escape is the same
- * value to oko.
+ * the field each line feeds. The icon is the emoji itself, as on the card:
+ * test/no-emoji.test.ts allows emoji inside a code sample.
  */
 const LINES: { text: string; field?: number }[] = [
   { text: "{" },
   { text: '  "name": "Audiobooks",', field: 1 },
   { text: '  "url": "https://books.${DOMAIN}",', field: 2 },
-  { text: '  "icon": "\\ud83d\\udcda",', field: 3 },
+  { text: '  "icon": "📚",', field: 3 },
   {
     text: '  "description": "Audiobook and podcast library with streaming",',
     field: 4,
