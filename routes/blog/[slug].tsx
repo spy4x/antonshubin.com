@@ -383,11 +383,12 @@ export default define.page(function BlogPost(ctx) {
               class="post-image"
               data-lightbox
               aria-label={`View larger image: ${article.coverAlt}`}
-              // The column's width, or less where the 28rem height cap would
-              // bind; the image's ratio then gives its height before it loads.
+              // The column's width, or less where the 28rem height cap or the
+              // file's own width would bind (never drawn wider than the file,
+              // #604); the image's ratio then gives its height before it loads.
               style={{
-                width:
-                  `min(100%, calc(28rem * ${coverWidth} / ${coverHeight}))`,
+                width: `min(100%, ${coverWidth}px, ` +
+                  `calc(28rem * ${coverWidth} / ${coverHeight}))`,
               }}
             >
               <img

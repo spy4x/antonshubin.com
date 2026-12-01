@@ -229,6 +229,20 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
   }
 })
 
+Deno.test("a cover 480px wide or less is kept without its cover-full-480 copy", () => {
+  const dir = coverDir({
+    narrow: ALL_COVER_FILES.filter((f) => f !== "cover-full-480.webp"),
+  })
+  try {
+    const raw = WITH_COVER("/img/blog/narrow/cover.png")
+      .replace('"500x375"', '"480x360"')
+    const post = parseBlogArticle("a-post", raw, dir)
+    assertEquals(post.coverSize.width, 480)
+  } finally {
+    Deno.removeSync(dir, { recursive: true })
+  }
+})
+
 Deno.test("every post's cover is a 1000x420 PNG", () => {
   for (const { slug, coverImage } of blogArticles) {
     const png = Deno.readFileSync(`static${coverImage}`)

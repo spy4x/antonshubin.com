@@ -235,8 +235,8 @@ export function chaptersDraft(ctx: VideoKitContext): string {
  * The companion post's first draft. Its front matter has every field
  * `lib/blog-posts.ts` requires of a `content/blog/*.md` file; `tldr`,
  * `publishedAt`, `readTime`, `topic`, `coverImage` (until the cover files
- * exist), `coverAlt` and `coverSize` are placeholders that fail that parser, naming the
- * file, until the author fills them in.
+ * exist), `coverAlt` and `coverSize` are placeholders that fail that parser,
+ * naming the file, until the author fills them in.
  */
 export function blogDraft(ctx: VideoKitContext): string {
   return `---
