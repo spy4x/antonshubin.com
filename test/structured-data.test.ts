@@ -535,8 +535,16 @@ siteTest(
 )
 
 siteTest(
-  "a post's author links to /about, the page with the ProfilePage",
+  "the Person and a post's author link to /about, the page with the ProfilePage",
   async (site) => {
+    // The site-wide Person node from components/SEOHead.tsx, on every page.
+    const person = allNodes(await site.html("/")).find(([n]) =>
+      n["@id"] === "https://antonshubin.com/#person" &&
+      typesOf(n).includes("Person")
+    )?.[0]
+    assert(person, "/: no #person node")
+    assertEquals(person["url"], "https://antonshubin.com/about", "Person url")
+
     const page = "/blog/building-mcp-servers-with-deno"
     const posting = allNodes(await site.html(page)).find(([n]) =>
       typesOf(n).includes("BlogPosting")
