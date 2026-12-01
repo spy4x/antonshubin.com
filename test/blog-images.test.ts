@@ -21,16 +21,6 @@ const SOURCES = [
   "docs",
   "assets",
 ]
-/**
- * Unreferenced files kept on purpose, each with its reason. Delete an entry
- * together with its file.
- */
-const KEEP: Record<string, string> = {
-  "/img/blog/opus-5-5-vs-sonnet-5-agent-costs/cover.svg":
-    "PR #767 edits it; delete it once that PR has merged",
-  "/img/blog/opus-5-5-vs-sonnet-5-agent-costs/per-call-price.svg":
-    "PR #767 edits it; delete it once that PR has merged",
-}
 const TEXT = /\.(ts|tsx|md|json|css|sh|html|ya?ml)$/
 const SITE_PATH = /\/img\/blog\/[^\s"'`()<>\[\]]+/g
 
@@ -76,15 +66,6 @@ Deno.test("every file under static/img/blog is referenced", async () => {
   assert(images.length > 100, `found only ${images.length} blog images`)
   const used = new Set([...await namedPaths(), ...conventionPaths()])
   const paths = images.map((file) => file.slice("static".length))
-  const unused = paths.filter((path) => !used.has(path) && !KEEP[path]).sort()
+  const unused = paths.filter((path) => !used.has(path)).sort()
   assertEquals(unused, [], "delete these files or reference them")
-})
-
-Deno.test("every kept blog image still exists and is still unused", async () => {
-  const images = new Set(
-    (await files("static/img/blog")).map((file) => file.slice("static".length)),
-  )
-  const used = new Set([...await namedPaths(), ...conventionPaths()])
-  const stale = Object.keys(KEEP).filter((p) => !images.has(p) || used.has(p))
-  assertEquals(stale, [], "remove these entries from KEEP")
 })
