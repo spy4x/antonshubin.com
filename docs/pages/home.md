@@ -8,15 +8,15 @@ of it. The hero holds a two-line `<h1>` (`lib/home.ts`'s `HOME_H1_NAME` small,
 sitemap comment and both llms files read too; the meta description is the lead
 when it fits 155 characters, else `HOME_SHORT_DESCRIPTION`), Book and "Send a
 written brief", the video, then the proof line (`homeProofLine()`, with the
-`upwork-profile` note), the capacity line (`HOME_CAPACITY`), the three promises
-with "How these work" and the Upwork line. The video is `islands/HomeVideo.tsx`,
-a click-to-load facade for `HOME_VIDEO_ID` (a placeholder short until #619;
-`HOME_VIDEO_LABEL` and `HOME_VIDEO_CAPTION` change with it): a link to the short
-on youtube.com, upgraded after hydration to a `youtube-nocookie.com` player with
-focus moved into it, scrolled into view (#622) and the `video` event, and "Watch
-on YouTube" always under it. From 1024px it takes the right column over both
-hero rows, 9:16 and 300px wide, and its poster
-(`static/img/home/video-poster.webp`) is the page's one eager,
+`upwork-profile` note), the direct-contact line (`HOME_DIRECT`), the three
+promises with "How these work" and the Upwork line. The video is
+`islands/HomeVideo.tsx`, a click-to-load facade for `HOME_VIDEO_ID` (a
+placeholder short until #619; `HOME_VIDEO_LABEL` and `HOME_VIDEO_CAPTION` change
+with it): a link to the short on youtube.com, upgraded after hydration to a
+`youtube-nocookie.com` player with focus moved into it, scrolled into view
+(#622) and the `video` event, and "Watch on YouTube" always under it. From
+1024px it takes the right column over both hero rows, 9:16 and 300px wide, and
+its poster (`static/img/home/video-poster.webp`) is the page's one eager,
 `fetchpriority="high"` image, held as a blank pixel until a `min-width: 1024px`
 `<source>` matches; at 390px it is a row after the actions with a lazy 96px
 thumbnail, so the H1 stays the first screen's largest paint. A poster that fails
