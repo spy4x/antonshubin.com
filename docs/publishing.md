@@ -284,8 +284,8 @@ it printed.
 A post can embed a component the reader can try (#537), such as a calculator.
 
 **Embedding one.** Write its tag alone on a line, at the top level of the post
-(not inside a list or a quote), with props as JSON literals in braces or text in
-double quotes:
+(not inside a list, a quote or a raw HTML element such as `<details>`), with
+props as JSON literals in braces or text in double quotes:
 
 ```markdown
 <RunsCalculator saving={15} label="My run" marks={[10, 32]} />
@@ -296,13 +296,14 @@ and Dev.to, search engines and readers without JavaScript see only the prose and
 the fallback. The default props must show the case the prose describes. The post
 renders the component in a box whose `id` is the entry's anchor, so
 `/blog/<slug>#<anchor>` links to it. An unknown tag, a prop that fails the
-schema, a tag that is not alone on its line or an anchor used twice on the page
-fails the render, and `lib/post-components.test.ts` renders every post in
-`content/blog/`, so `deno task check` fails naming the post, the tag and the
-reason. A tag inside a code block is code and stays as written. `deno fmt` wraps
-a tag longer than 80 columns onto several lines, which then fails the render, so
-put `<!-- deno-fmt-ignore -->` on the line above a long tag (the Trail-code
-post's `RunsCalculator` does).
+schema or is named after a built-in object member (`constructor`, `__proto__`),
+a tag that is not alone on its line or not at the top level, or an anchor used
+twice on the page fails the render, and `lib/post-components.test.ts` renders
+every post in `content/blog/`, so `deno task check` fails naming the post, the
+tag and the reason. A tag inside a code block is code and stays as written.
+`deno fmt` wraps a tag longer than 80 columns onto several lines, which then
+fails the render, so put `<!-- deno-fmt-ignore -->` on the line above a long tag
+(the Trail-code post's `RunsCalculator` does).
 
 **Adding one.** Write the component in `islands/` (or `components/` when it
 needs no JavaScript), then add an entry to `POST_COMPONENTS` in
