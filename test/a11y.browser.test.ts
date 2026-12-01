@@ -19,11 +19,15 @@ import axeCore from "axe-core"
 import type { Browser, Locator, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import {
+  COPY_BUTTONS_READY,
   launchChromium,
   newPage,
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
 import { tools } from "../lib/tools.ts"
 import { projects } from "../lib/data.ts"
@@ -64,14 +68,16 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
     browser = await launchChromium()
     const page: Page = await newPage(browser)
     try {
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/work/calltrack`, {
         waitUntil: "networkidle",
       })
 
       // The counter numbers the strip's own six slides (#562).
-      const firstThumb = page.locator(
-        'button:has(img[alt="Screenshot 2 of 7"])',
-      )
+      const firstThumbSelector = 'button:has(img[alt="Screenshot 2 of 7"])'
+      // A press before the gallery hydrates opens nothing.
+      await waitUntilHydrated(page, firstThumbSelector, problems)
+      const firstThumb = page.locator(firstThumbSelector)
       const secondThumb = page.locator(
         'button:has(img[alt="Screenshot 3 of 7"])',
       )
@@ -506,11 +512,14 @@ Deno.test("the tools hub and every tool page have no horizontal scroll and no ax
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const page: Page = await newPage(browser, { viewport })
       try {
+        const problems = watchProblems(page, site.origin)
         for (const path of paths) {
           const where = `${path} at ${viewport.width}px`
           await page.goto(`${site.origin}${path}`, {
             waitUntil: "networkidle",
           })
+          // axe skips the copy buttons while they are disabled.
+          await waitUntilReady(page, COPY_BUTTONS_READY, problems)
           const scrollWidth = await page.evaluate(() =>
             document.documentElement.scrollWidth
           )

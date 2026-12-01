@@ -8,7 +8,13 @@ import { AxeBuilder } from "@axe-core/playwright"
 import axeCore from "axe-core"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import {
+  COPY_BUTTONS_READY,
+  launchChromium,
+  newPage,
+  waitUntilReady,
+  watchProblems,
+} from "./browser.ts"
 import { projects } from "../lib/data.ts"
 
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
@@ -257,10 +263,13 @@ Deno.test("no link under the phone tab bar is too small a tap target on first lo
             "Emulation.setSafeAreaInsetsOverride" as never,
             { insets: { bottom: inset } } as never,
           )
+          const problems = watchProblems(page, site.origin)
           for (const path of ["/", "/book", "/tools", "/about"]) {
             await page.goto(`${site.origin}${path}`, {
               waitUntil: "networkidle",
             })
+            // axe skips the copy buttons on /tools while they are disabled.
+            await waitUntilReady(page, COPY_BUTTONS_READY, problems)
             const { violations } = await new AxeBuilder({
               page: page as unknown as AxePage,
             }).withRules(["target-size"]).analyze()

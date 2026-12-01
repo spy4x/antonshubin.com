@@ -13,9 +13,14 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
 } from "./browser.ts"
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
 import { HOME_VIDEO_ID } from "../lib/home.ts"
+
+/** The hero video's play link, a plain link to YouTube until it hydrates. */
+const VIDEO_PLAY = "[data-home-video-play]"
 
 /** RFC 2606 host, so Book renders. */
 const SCHEDULE_URL = "https://meet.example.com/book"
@@ -150,7 +155,9 @@ for (
         youtube.push(route.request().url())
         return route.abort()
       })
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+      await waitUntilHydrated(page, VIDEO_PLAY, problems)
       assertEquals(youtube, [], "YouTube was asked before the press")
       const play = page.locator("[data-home-video-play]")
       if (press === "click") await play.click({ timeout: WAIT_MS })
@@ -287,8 +294,10 @@ Deno.test("after a tap at 390x844 the whole home video player is on screen, abov
       viewport: { width: 390, height: 844 },
     })
     await page.route(/youtube|ytimg/, (route) => route.abort())
+    const problems = watchProblems(page, site.origin)
     await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
-    await page.locator("[data-home-video-play]").click({ timeout: WAIT_MS })
+    await waitUntilHydrated(page, VIDEO_PLAY, problems)
+    await page.locator(VIDEO_PLAY).click({ timeout: WAIT_MS })
     await page.locator("[data-home-video] iframe").waitFor({ timeout: WAIT_MS })
     // The scroll is smooth here, so this waits for it to end inside the fold.
     await page.waitForFunction(
@@ -336,8 +345,10 @@ for (
         }
       })
       await page.route(/youtube|ytimg/, (route) => route.abort())
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
-      await page.locator("[data-home-video-play]").click({ timeout: WAIT_MS })
+      await waitUntilHydrated(page, VIDEO_PLAY, problems)
+      await page.locator(VIDEO_PLAY).click({ timeout: WAIT_MS })
       await page.locator("[data-home-video] iframe").waitFor({
         timeout: WAIT_MS,
       })

@@ -79,7 +79,13 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import axeCore from "axe-core"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import {
+  COPY_BUTTONS_READY,
+  launchChromium,
+  newPage,
+  waitUntilReady,
+  watchProblems,
+} from "./browser.ts"
 
 interface AxeNode {
   target: string[]
@@ -142,7 +148,10 @@ async function assertNoContrastViolations(
   origin: string,
   path: string,
 ): Promise<void> {
+  const problems = watchProblems(page, origin)
   await page.goto(`${origin}${path}`, { waitUntil: "networkidle" })
+  // The rule skips disabled controls, and copy buttons start disabled.
+  await waitUntilReady(page, COPY_BUTTONS_READY, problems)
   const { violations, gradientIncomplete } = await colorContrastResult(
     page,
     "html",

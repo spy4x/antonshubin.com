@@ -167,6 +167,8 @@ Deno.test("Light repaints the preview's frame and not the page, and axe finds no
     })
     try {
       await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+      // axe's contrast rule skips the search while its fieldset is disabled.
+      await liveTrigger(page)
       const colours = () =>
         page.evaluate(() => ({
           frame: getComputedStyle(

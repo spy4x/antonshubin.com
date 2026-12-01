@@ -11,13 +11,21 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import {
+  COPY_BUTTONS_READY,
   launchChromium,
   newPage,
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  waitUntilReady,
+  watchProblems,
 } from "../browser.ts"
 import { axeViolations, toolPageProblems } from "../tool-frame.ts"
+
+/** The mig card's play link and the spotlight's, which their islands take over. */
+const MIG_PLAY = 'li[data-tool="mig"] a[aria-label^="Play video"]'
+const SPOTLIGHT_PLAY = '[data-hub-spotlight] a[aria-label^="Play video"]'
 
 /** Lighthouse's mobile viewport (a Moto G Power). */
 const PHONE_LIGHTHOUSE = { width: 412, height: 823 }
@@ -33,9 +41,11 @@ Deno.test("the hub has no axe violation, sideways scroll or extra h1, with the a
     const page = await newPage(browser)
     try {
       const problems = await toolPageProblems(page, site.origin, "/tools")
+      const loadProblems = watchProblems(page, site.origin)
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`${site.origin}/tools`, { waitUntil: "networkidle" })
+        await waitUntilReady(page, COPY_BUTTONS_READY, loadProblems)
         await page.getByText("Archived (2)", { exact: true }).click()
         const at = `/tools at ${width}px, archive open`
         const overflow = await page.evaluate(() =>
@@ -183,7 +193,10 @@ Deno.test("a hub card's clip and the spotlight's play from the keyboard in a loo
         if (r.url().includes("/demo.")) videos.push(r.url())
       })
       await recordUmami(page)
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools`, { waitUntil: "networkidle" })
+      await waitUntilHydrated(page, MIG_PLAY, problems)
+      await waitUntilHydrated(page, SPOTLIGHT_PLAY, problems)
       await page.evaluate(() =>
         globalThis.scrollTo(0, document.body.scrollHeight)
       )
@@ -243,9 +256,11 @@ Deno.test("starting a second clip on the hub pauses the first where it was", asy
       viewport: { width: 1440, height: 900 },
     })
     try {
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools`, { waitUntil: "networkidle" })
-      await page.locator('li[data-tool="mig"] a[aria-label^="Play video"]')
-        .click()
+      await waitUntilHydrated(page, MIG_PLAY, problems)
+      await waitUntilHydrated(page, SPOTLIGHT_PLAY, problems)
+      await page.locator(MIG_PLAY).click()
       const mig = page.locator('li[data-tool="mig"] video')
       await mig.waitFor({ timeout: WAIT_MS })
       await page.waitForFunction(

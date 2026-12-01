@@ -19,6 +19,8 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
 } from "./browser.ts"
 import { catalogItem } from "../lib/catalog.ts"
 
@@ -27,6 +29,16 @@ const FOCUS_TIMEOUT_MS = WAIT_MS
 // keeps recording past the point where a scroll jump would show up.
 const SCROLL_SAMPLE_WINDOW_MS = 700
 const SUBMIT_SELECTOR = '[data-lead-form] button[type="submit"]'
+
+/**
+ * Opens `url` and waits until the lead form's island handles a submit:
+ * before that, a submit is the browser's own form post.
+ */
+async function openLeadForm(page: Page, url: string): Promise<void> {
+  const problems = watchProblems(page, new URL(url).origin)
+  await page.goto(url, { waitUntil: "networkidle" })
+  await waitUntilHydrated(page, "[data-lead-form] form", problems)
+}
 
 /**
  * True if the element matched by `selector` has the `inert` IDL property set,
@@ -123,13 +135,11 @@ Deno.test("lead form announces success, swaps inert panels, and does not scroll"
           }),
       )
 
-      // "load" alone can beat the LeadForm island's hydration bundle, which
-      // is still an in-flight <script type="module"> request at that point;
-      // clicking submit before that script runs falls through to the plain
-      // HTML form submission instead of the fetch handler, and the test hangs
-      // waiting for a focus move that never happens. `networkidle` waits out
-      // that script load first.
-      await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+      // A submit before the LeadForm island hydrates falls through to the
+      // plain HTML form submission instead of the fetch handler, and the test
+      // hangs waiting for a focus move that never happens. `networkidle` is
+      // not enough on a busy machine; `openLeadForm` waits for the handler.
+      await openLeadForm(page, `${site.origin}/`)
 
       assertEquals(
         await isInert(page, "[data-lead-form]"),
@@ -255,9 +265,7 @@ Deno.test("on the booking page a brief carries its ?service= slug and its succes
         })
       })
       const slug = "codebase-health-audit"
-      await page.goto(`${site.origin}/book?service=${slug}`, {
-        waitUntil: "networkidle",
-      })
+      await openLeadForm(page, `${site.origin}/book?service=${slug}`)
       const about = `About: ${catalogItem(slug).shortTitle}`
       assert(
         (await page.inputValue("#lead-stack")).startsWith(about),
@@ -313,7 +321,7 @@ Deno.test("the home page loads the calendar's script and mounts it only after a 
           calendarScripts.push(req.url())
         }
       })
-      await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+      await openLeadForm(page, `${site.origin}/`)
       assertEquals(
         calendarScripts,
         [],
@@ -358,9 +366,9 @@ Deno.test("the booking page's brief refuses to send only the prefilled About lin
           body: JSON.stringify({ ok: true }),
         })
       })
-      await page.goto(
+      await openLeadForm(
+        page,
         `${site.origin}/book?service=codebase-health-audit`,
-        { waitUntil: "networkidle" },
       )
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
@@ -408,9 +416,7 @@ Deno.test("a brief counts as sent only once the server accepts it, with its serv
           body: JSON.stringify(answer === 200 ? { ok: true } : { error: "x" }),
         }))
       const slug = "codebase-health-audit"
-      await page.goto(`${site.origin}/book?service=${slug}`, {
-        waitUntil: "networkidle",
-      })
+      await openLeadForm(page, `${site.origin}/book?service=${slug}`)
       // The submit button's click is not an event any more.
       assertEquals(
         await page.getAttribute(SUBMIT_SELECTOR, "data-umami-event"),
@@ -476,9 +482,9 @@ Deno.test("a brief the form refuses counts as invalid and never as sent", async 
       })
       // Only the prefilled About line: the browser lets it through, and the
       // form's own check refuses it.
-      await page.goto(
+      await openLeadForm(
+        page,
         `${site.origin}/book?service=codebase-health-audit`,
-        { waitUntil: "networkidle" },
       )
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
@@ -534,7 +540,7 @@ async function briefErrorFor(
   const page = await newPage(browser)
   try {
     await page.route("**/api/lead", answer)
-    await page.goto(`${origin}/`, { waitUntil: "networkidle" })
+    await openLeadForm(page, `${origin}/`)
     await page.fill("#lead-name", fields.name)
     await page.fill("#lead-email", fields.email)
     await page.fill("#lead-stack", fields.stack)
@@ -633,7 +639,7 @@ Deno.test("a brief posts what a bot typed into the off-screen website field, and
           body: JSON.stringify({ ok: true }),
         })
       })
-      await page.goto(`${site.origin}/book`, { waitUntil: "networkidle" })
+      await openLeadForm(page, `${site.origin}/book`)
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
       await page.locator("#lead-stack").pressSequentially("Deno + Fresh")
@@ -647,7 +653,7 @@ Deno.test("a brief posts what a bot typed into the off-screen website field, and
       assertEquals(posted.length, 1)
       assertEquals(posted[0]._website, "https://spam.example.com")
 
-      await page.goto(`${site.origin}/book`, { waitUntil: "networkidle" })
+      await openLeadForm(page, `${site.origin}/book`)
       await submitBrief(page)
       assertEquals(posted[1]._website, "")
     } finally {

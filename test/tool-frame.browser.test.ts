@@ -14,9 +14,18 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
 import { heroOverdraw, toolPageProblems } from "./tool-frame.ts"
 import { tools } from "../lib/tools.ts"
+
+/**
+ * An image ToolZoom has made zoomable. The library marks it in the same
+ * effect that attaches the click and Enter listeners, so before hydration a
+ * press does nothing.
+ */
+const ZOOM_READY = "img[data-lightbox-zoom]"
 
 Deno.test("the shared tool page check finds no axe violation, sideways scroll or extra h1 on a page without and with hero media", async () => {
   const site = await startSite({
@@ -80,9 +89,11 @@ Deno.test("pressing a tool page's hero screenshot opens it full size and sends z
     })
     try {
       await recordUmami(page)
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools/toread-today`, {
         waitUntil: "networkidle",
       })
+      await waitUntilReady(page, `[data-tool-media] ${ZOOM_READY}`, problems)
       const still = page.locator("[data-tool-media] img")
       await still.click({ timeout: WAIT_MS })
       const dialog = page.locator("dialog[open]")
@@ -117,9 +128,11 @@ Deno.test("a screenshot below the hero opens full size from the keyboard", async
       // An image inside a link (Seed's "See it running" cards) keeps its
       // link, so the first zoomable image is the first one outside a link.
       for (const slug of ["toread-today", "seed"]) {
+        const problems = watchProblems(page, site.origin)
         await page.goto(`${site.origin}/tools/${slug}`, {
           waitUntil: "networkidle",
         })
+        await waitUntilReady(page, `[data-tool-middle] ${ZOOM_READY}`, problems)
         const shot = page.locator("[data-tool-middle] img:not(a img)").first()
         const alt = await shot.getAttribute("alt")
         await shot.waitFor({ timeout: WAIT_MS })

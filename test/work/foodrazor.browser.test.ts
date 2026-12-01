@@ -11,7 +11,8 @@ import {
   launchChromium,
   recordUmami,
   trackedCalls,
-  WAIT_MS,
+  waitUntilReady,
+  watchProblems,
 } from "../browser.ts"
 
 // @axe-core/playwright types its page with its own playwright-core.
@@ -40,48 +41,15 @@ async function stubYouTube(page: Page): Promise<string[]> {
 }
 
 /**
- * Collects what can stop the page from hydrating: uncaught script errors,
- * requests that failed and site responses of 400 or more. Call it before
- * `goto`, and pass the list to {@link waitForHydration}.
- */
-function watchProblems(page: Page, origin: string): string[] {
-  const problems: string[] = []
-  page.on("pageerror", (error) => problems.push(`error: ${error.message}`))
-  page.on("requestfailed", (request) => {
-    problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`)
-  })
-  page.on("response", (response) => {
-    if (response.url().startsWith(origin) && response.status() >= 400) {
-      problems.push(`${response.status()}: ${response.url()}`)
-    }
-  })
-  return problems
-}
-
-/**
- * Waits until every island on the page has hydrated (#652). Fresh queues one
+ * Matches once every island on the page has hydrated (#652). Fresh queues one
  * hydration task per island, in page order, and the device switch enables its
  * chips in an effect after its own render. The video island comes before the
  * switch on this page, so an enabled chip means both islands' handlers are
  * attached; moving the walkthrough above the video breaks that. A press before
- * that does nothing on the switch and follows the video link to youtube.com. On a timeout the error lists the page's problems, so a failure
- * names its cause instead of a click's "element is not enabled".
+ * that does nothing on the switch and follows the video link to youtube.com.
+ * The radio is visually hidden, so wait for it with `state: "attached"`.
  */
-async function waitForHydration(page: Page, problems: string[]) {
-  try {
-    await page.locator("#foodrazor-device-desktop:enabled").waitFor({
-      state: "attached",
-      timeout: WAIT_MS,
-    })
-  } catch (error) {
-    throw new Error(
-      `the page did not hydrate within ${WAIT_MS}ms; its problems: ${
-        problems.join("; ") || "none"
-      }`,
-      { cause: error },
-    )
-  }
-}
+const HYDRATED = "#foodrazor-device-desktop:enabled"
 
 Deno.test("/work/foodrazor has no axe violations and no sideways scroll at 390 and 1440px", async () => {
   const site = await startSite({
@@ -139,7 +107,7 @@ Deno.test("the FoodRazor video asks YouTube for nothing until pressed, then play
       })
       const problems = watchProblems(page, site.origin)
       await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
-      await waitForHydration(page, problems)
+      await waitUntilReady(page, HYDRATED, problems, "attached")
       assertEquals(asked, [], "asked YouTube before the press")
       const play = page.getByRole("link", {
         name: "Play video: FoodRazor video overview",
@@ -195,7 +163,7 @@ Deno.test("the device switch shows the desktop walkthrough, loads its screens on
       })
       const problems = watchProblems(page, site.origin)
       await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
-      await waitForHydration(page, problems)
+      await waitUntilReady(page, HYDRATED, problems, "attached")
       assertEquals(desktopShots, [], "desktop screens loaded before the pick")
       // The radios are visually hidden inside their chips: press the chip.
       const desktop = page.locator("label:has(#foodrazor-device-desktop)")
