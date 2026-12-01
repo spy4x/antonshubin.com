@@ -97,7 +97,7 @@ siteTest(
     const person = nodes(await site.html("/about"))
       .find((n) => n["@type"] === "Person")
     assert(person, "no Person node")
-    assertEquals(person.homeLocation?.name, "Da Nang, Vietnam")
+    assertEquals(person.homeLocation?.name, "Singapore")
     assert(
       person.sameAs?.includes("https://www.youtube.com/@anton-shubin-live"),
       "sameAs lacks the vlog channel",
