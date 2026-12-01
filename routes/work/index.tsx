@@ -291,7 +291,7 @@ function RepeatClientsLead() {
   return (
     <p
       data-repeat-clients
-      class="text-xl text-parchment leading-snug text-balance max-w-2xl"
+      class="text-xl text-parchment leading-snug text-pretty max-w-2xl"
     >
       {repeatClientsSegments().map((s, i) =>
         s.slug

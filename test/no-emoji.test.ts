@@ -12,6 +12,10 @@
 // guard cares about (a footer "© 2026" isn't an emoji regression), so
 // they're excluded explicitly rather than narrowing the Unicode range, which
 // would risk missing a real emoji that happens to share a block.
+//
+// A code sample (`<pre>`) is exempt: it quotes a file as it is, and oko's
+// config.json carries its card icon as an emoji (#757). Its JSON escape
+// instead showed as escape text on /tools/oko.
 import { assert } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
@@ -26,6 +30,11 @@ const EMOJI_PATTERN = /\p{Extended_Pictographic}/gu
 function findEmoji(text: string): string[] {
   const matches = text.match(EMOJI_PATTERN) ?? []
   return matches.filter((ch) => !ALLOWED.has(ch) && !/[0-9#*]/.test(ch))
+}
+
+/** The page without its `<pre>` code samples (see the note at the top). */
+function withoutCodeSamples(html: string): string {
+  return html.replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ")
 }
 
 async function sitemapPaths(site: { html(path: string): Promise<string> }) {
@@ -48,7 +57,7 @@ Deno.test("no emoji renders on any page in the sitemap (#184)", async (t) => {
     for (const path of paths) {
       await t.step(path, async () => {
         const html = await site.html(path)
-        const text = visibleText(html)
+        const text = visibleText(withoutCodeSamples(html))
         const found = findEmoji(text)
         assert(
           found.length === 0,

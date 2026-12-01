@@ -27,8 +27,8 @@ services:
     volumes: ["./oko:/config:ro,z"]`
 
 /**
- * The README's config.json, verbatim but for the icon, written as its JSON
- * escape (the site renders no emoji; oko reads the same value).
+ * The README's config.json, verbatim. Its emoji sits in a code sample, which
+ * test/no-emoji.test.ts allows.
  */
 const CONFIG = `{
   "title": "Jane Doe's servers",
@@ -39,7 +39,7 @@ const CONFIG = `{
         {
           "name": "Photos",
           "url": "https://photos.\${DOMAIN}",
-          "icon": "\\ud83d\\udcf7",
+          "icon": "📷",
           "endpoint": "home_photos",
           "gatus_host": "uptime"
         }

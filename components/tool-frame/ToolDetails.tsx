@@ -147,8 +147,9 @@ export function ToolStory({ data }: { data: ToolPageData }) {
  * the right, sticky; under both, "Use it if", "Skip it if" and "The story
  * behind it" in three columns. With nothing beside the card, the fit lists
  * and the story take its left column instead; with none of those either, the
- * card stands alone at the reading measure (42rem). On a phone everything stacks
- * after the page's middle: `beside`, the facts card, then the fit lists.
+ * card stands alone, as wide as beside a column (20rem) from 1024px. On a
+ * phone everything stacks after the page's middle: `beside`, the facts card,
+ * then the fit lists.
  */
 export function ToolDetails(
   { data, beside }: {
@@ -186,14 +187,16 @@ export function ToolDetails(
       data.posts.length,
   )
   // Nothing to put beside the card (an archived tool): the card alone, in
-  // the page's reading measure, so no empty column shows at 1440px.
+  // the page's reading measure, so no empty column shows at 1440px, and from
+  // 1024px no wider than the 20rem it has beside a column, so its two short
+  // rows don't stretch across 42rem (#757).
   if (!hasLeft && !hasFit) {
     return (
       <div
         data-tool-details
         data-fact-card
         data-fact-card-alone
-        class="mt-16 max-w-2xl"
+        class="mt-16 max-w-2xl lg:max-w-80"
       >
         <ToolFacts data={data} />
       </div>

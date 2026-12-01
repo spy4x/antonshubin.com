@@ -371,3 +371,45 @@ Deno.test("on every tool page the top line is one line at 1440px, sits 12px abov
     await site.stop()
   }
 })
+
+// #757: a job line that wraps pushed its card's status mark below the other
+// two, and an archived tool's lone facts card stretched two short rows across
+// the reading measure.
+Deno.test("at 1440px the three More tools status marks share one top, and a lone facts card is narrower than its column", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    try {
+      const problems: string[] = []
+      for (const { slug } of tools) {
+        await page.goto(`${site.origin}/tools/${slug}`)
+        const tops = await page.$$eval(
+          "[data-tool-more] [data-tool-status]",
+          (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)),
+        )
+        if (tops.length !== 3 || new Set(tops).size !== 1) {
+          problems.push(`${slug}: More tools marks at ${tops.join(", ")}`)
+        }
+      }
+      await page.goto(`${site.origin}/tools/toread-today`)
+      const lone = await page.$eval("[data-fact-card-alone]", (e) => ({
+        card: e.getBoundingClientRect().width,
+        column: e.parentElement!.getBoundingClientRect().width,
+      }))
+      assert(
+        lone.card < lone.column / 2,
+        `lone facts card ${lone.card}px in a ${lone.column}px column`,
+      )
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
