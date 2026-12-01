@@ -29,7 +29,7 @@ const EXPECTED_PROJECT_REDIRECTS: Record<string, string> = {
   "/projects/sajari": "/work/sajari",
   "/projects/code-review": "/work/code-review",
   // My own projects moved to /tools (#273); todoapp-caldav is now caldav-tasks-web.
-  "/projects/financy": "/tools/financy",
+  "/projects/financy": "/tools/pursekin",
   "/projects/air-quality-sensor": "/tools/air-quality-sensor",
   "/projects/toread-today": "/tools/toread-today",
   "/projects/todoapp-caldav": "/tools/caldav-tasks-web",
@@ -44,7 +44,7 @@ const EXPECTED_PROJECT_REDIRECTS: Record<string, string> = {
 
 /** Every old `/work/<slug>` URL of an own project that moved to /tools (#273). */
 const EXPECTED_WORK_REDIRECTS: Record<string, string> = {
-  "/work/financy": "/tools/financy",
+  "/work/financy": "/tools/pursekin",
   "/work/air-quality-sensor": "/tools/air-quality-sensor",
   "/work/toread-today": "/tools/toread-today",
   "/work/todoapp-caldav": "/tools/caldav-tasks-web",
@@ -155,6 +155,12 @@ Deno.test("the old /tools/template URL redirects to /tools/seed in one hop, with
   assertEquals(redirectTarget("/tools/template"), "/tools/seed")
   assertEquals(redirectTarget("/tools/template/"), "/tools/seed")
   assertEquals(redirectTarget("/tools/seed"), undefined)
+})
+
+Deno.test("the old /tools/financy URL redirects to /tools/pursekin in one hop, with and without a trailing slash", () => {
+  assertEquals(redirectTarget("/tools/financy"), "/tools/pursekin")
+  assertEquals(redirectTarget("/tools/financy/"), "/tools/pursekin")
+  assertEquals(redirectTarget("/tools/pursekin"), undefined)
 })
 
 Deno.test("redirects the retired CalDAV slug to the post that absorbed it", () => {

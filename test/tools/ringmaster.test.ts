@@ -40,7 +40,7 @@ Deno.test("the Ringmaster page wears the tool frame with its clip, no GitHub lin
     const picks = [...more.matchAll(/href="\/tools\/([^"]+)"/g)].map((m) =>
       m[1]
     )
-    assertEquals(picks, ["dotfiles", "seed", "financy"])
+    assertEquals(picks, ["dotfiles", "seed", "pursekin"])
   } finally {
     await site.stop()
   }
@@ -72,10 +72,10 @@ Deno.test("the Ringmaster band says it cannot be installed yet and links the Fra
   }
 })
 
-Deno.test("the Ringmaster and Financy facts cards say each is built on Seed, linked to its page", async () => {
+Deno.test("the Ringmaster and Pursekin facts cards say each is built on Seed, linked to its page", async () => {
   const site = await startSite()
   try {
-    for (const slug of ["ringmaster", "financy"]) {
+    for (const slug of ["ringmaster", "pursekin"]) {
       const page = pageBody(await site.html(`/tools/${slug}`))
       const facts = slice(page, "data-fact-card", "data-tool-fit-row")
       assert(

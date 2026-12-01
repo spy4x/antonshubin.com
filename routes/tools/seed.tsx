@@ -20,7 +20,7 @@ export default define.page(async function SeedPage(ctx) {
       data={data}
       currentPath={ctx.url.pathname}
       hero={{ children: <SeedStart tool={tool} /> }}
-      more={["ringmaster", "financy", "preact-components"]}
+      more={["ringmaster", "pursekin", "preact-components"]}
     >
       <SeedRunning />
       <ShowcaseFeatures

@@ -255,7 +255,10 @@ the hub should move: the share of hub visits with a `cta` to a tool page or a
   AI-agent setup" cards; `place: hero` on "Read the global agent rules".
 - `cta` (`place: band`, `target: /how-i-work`): "How I work" in the band.
 
-### financy
+### pursekin
+
+The page answered at `/tools/financy` until 2026-12-01; its earlier visits are
+recorded under that path.
 
 None yet.
 
