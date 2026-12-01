@@ -19,6 +19,8 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
 
 // @axe-core/playwright types its page with its own playwright-core, a minor
@@ -34,10 +36,19 @@ const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 
-/** Loads a post and waits until the figure with `id` has hydrated. */
+/**
+ * Loads a post and waits until the figure with `id` has hydrated. It waits
+ * for the DOM, not the `load` event: the Trail post's images kept `load`
+ * past the timeout under CPU load (#586), and the figure's `data-live` is
+ * the signal that its island ran. A timeout names the page's problems.
+ */
 async function openPost(page: Page, origin: string, slug: string, id: string) {
-  await page.goto(`${origin}/blog/${slug}`, { waitUntil: "load" })
-  await page.locator(`#${id}[data-live="true"]`).waitFor({ timeout: WAIT_MS })
+  const problems = watchProblems(page, origin)
+  await page.goto(`${origin}/blog/${slug}`, {
+    waitUntil: "domcontentloaded",
+    timeout: WAIT_MS,
+  })
+  await waitUntilReady(page, `#${id}[data-live="true"]`, problems)
 }
 
 /**
