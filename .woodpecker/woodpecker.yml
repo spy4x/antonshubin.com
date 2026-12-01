@@ -40,7 +40,8 @@ steps:
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
       - mkdir -p .ci/bin && cp "$(command -v deno)" .ci/bin/deno
-      - deno install --frozen
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"
       - deno task build
     when: &every_event
       - event: [push, pull_request, pull_request_metadata]
@@ -171,7 +172,8 @@ steps:
   weekly-numbers:
     image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
     commands:
-      - deno install --frozen
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"
       - deno task weekly-numbers
     environment:
       UMAMI_API_URL:

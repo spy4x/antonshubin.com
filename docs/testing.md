@@ -16,10 +16,11 @@ Removing `[WIP]` from the title starts the full workflow without a push. The top
 of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
 them.
 
-- `build` (`denoland/deno:2.9.0`): `deno install --frozen` and
-  `deno task build`, with `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno
-  binary in `.ci/bin/`. The workspace carries both, `node_modules` and `_fresh/`
-  to every later step, so nothing after it installs or builds again.
+- `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
+  because a dropped npm download fails it) and `deno task build`, with
+  `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
+  workspace carries both, `node_modules` and `_fresh/` to every later step, so
+  nothing after it installs or builds again.
 - `unit` (same image): fmt, lint, type check and `deno task test:unit`, minus
   `scripts/video-cut.test.ts`, two test files at a time (`--parallel`,
   `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
