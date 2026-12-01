@@ -334,6 +334,52 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
   }
 })
 
+Deno.test("a post's cover is drawn as wide as the column, its file or the 28rem height cap allows, whichever is least", async () => {
+  // #604: zond's 580px cover was drawn 775px wide at 1440px, and the
+  // mental-health post's 300px cover 358px at 390px, so both looked soft.
+  const covers = [
+    // A wide 580x282 meme: the column binds at 390px, the file at 1440px.
+    { slug: "zond-sso-probe-bridge", width: 580, height: 282 },
+    // A narrow 300x300 picture: its file binds at both widths.
+    {
+      slug: "how-to-keep-sane-while-developing-saas-alone-part-1-mental-health",
+      width: 300,
+      height: 300,
+    },
+  ]
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 1440]) {
+      const page = await newPage(browser, { viewport: { width, height: 900 } })
+      for (const cover of covers) {
+        await page.goto(`${site.origin}/blog/${cover.slug}`, {
+          waitUntil: "domcontentloaded",
+        })
+        const figure = page.locator("[data-post-cover]")
+        const [drawn, column] = await Promise.all([
+          figure.locator("img").boundingBox(),
+          figure.boundingBox(),
+        ])
+        assert(drawn && column, `${cover.slug}: the cover has no box`)
+        const capped = 28 * 16 * cover.width / cover.height
+        const expected = Math.min(column.width, cover.width, capped)
+        assert(
+          Math.abs(drawn.width - expected) < 1,
+          `${cover.slug} at ${width}px: the cover is ${drawn.width}px wide, ` +
+            `expected ${expected}px (column ${column.width}px, file ` +
+            `${cover.width}px)`,
+        )
+      }
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("at 1440px Tab reaches On this page before the post's links, and the side column stays on the right", async () => {
   // #584: the side column sits beside the post's top, so the keyboard
   // reaches it before the article's own links, not after "Read next".
