@@ -78,6 +78,8 @@ deno task env:status            # key presence + which env/age files exist
 deno task publish:blog          # after deploy: live check, Dev.to publish, IndexNow, links, newsletter send
 deno task launch-kit            # draft a repo launch's Reddit/HN/LinkedIn/Dev.to/YouTube posts
 deno task video-kit             # transcript → titles, description, chapters, blog draft
+deno task video-cut             # the video kit's cut step: prepare, then render (docs/video-kit.md)
+deno task links                 # print a page's tagged (UTM) URL for every channel
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
@@ -87,6 +89,7 @@ deno task social-preview        # build, then regenerate docs/social-preview.png
 deno task lcp                   # home page LCP, CPU + network modes, n=15 (needs a build; --ab for A/B, --path for another page)
 deno task lighthouse            # the Lighthouse budget on the pages in scripts/lighthouse/lighthouserc.json, median of three runs, a third only when two disagree (needs a build, nginx and Chromium; CI step lighthouse; paths as arguments measure only those pages)
 deno task strip-metadata        # strip EXIF/XMP/text chunks from every image under static/ and assets/
+deno task reshoot:caldav        # retake every caldav-tasks-web screenshot
 ```
 
 A red test fails `deno task check` and blocks the merge like a red lint.

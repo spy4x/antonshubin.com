@@ -6,7 +6,7 @@ WORKDIR /app
 COPY deno.json deno.lock ./
 
 # Cache dependencies
-RUN deno install
+RUN deno install --frozen
 
 # Build id: the deploy commit hash, passed by compose.yml from
 # scripts/deploy.ts. Fresh versions assets with one id in the server HTML
