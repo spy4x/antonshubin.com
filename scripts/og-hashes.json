@@ -1,5 +1,5 @@
 {
-  "about.png": "c3e0f7a01626dd764765402752d69f70a11a76ab53d9265cf122bed73138cc53",
+  "about.png": "0f04a4b092e196017122b65a00d5e233f2e15ba6a0f692f06277fe605e4a4c33",
   "blog/ai-agent-merged-a-strangers-pull-request.png": "779f39f2a9cee88e8cbebbaf9a93e757ece4c5ed987f9a8726773cc44d7618cf",
   "blog/ai-coding-agent-setup.png": "e2e89c0a1d0917dbbe03c8633ab1992f69ca97869cc41b50dd8dc3b6fbb28994",
   "blog/building-mcp-servers-with-deno.png": "a47eef64eeb826540708d97bb2c4dda7248aadef583dbdc193b3c66e0b6dbe5b",
@@ -56,10 +56,10 @@
   "tools/caldav-mcp.png": "ec80e7eb0eaee366f81a01465360ab8ba2e910d612353dc046aa6dd65380d4b8",
   "tools/caldav-tasks-web.png": "8a9b50f417a6e7e83468c21f770546a6967271d270659fee77764ca7df807b85",
   "tools/dotfiles.png": "606e560f19b6cab6b6f2a7937847f3dee72790e1a91c5200605c8d46d9bdca21",
-  "tools/financy.png": "cb48d1d80d48b2cfe04340f9d06ae6fed5a103ee4c3334fe36b8ec1173c48830",
   "tools/mig.png": "6b0c73734d858de71c8d4724fd55f4bdfdba0f56b89afc74ac792e30d5e83cc3",
   "tools/oko.png": "197648af68c8ba94b4b9eebbef62f905cc17e63d59031f47663d05ed84a5f9a7",
   "tools/preact-components.png": "7f707c12c9cbea3b7fa29c310dd5195fd9e5da29820de3ce763ef8e5835b2273",
+  "tools/pursekin.png": "411e3901621214b9df3ba979b4a1de68df8d5d2d55b6a458f81977462d196c46",
   "tools/ringmaster.png": "07191e96cd6bfe0fa945bbbe903c6190dc10f72a864dc3042ff1ef0263623d16",
   "tools/rostok.png": "6667e16c1c682435049721842786f150d3feead37c3132cbf5ffd72a6067a2e3",
   "tools/seed.png": "853e2911369608384be23ff8f71157042c2135977dd05bd043f724ade7612a05",

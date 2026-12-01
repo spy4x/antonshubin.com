@@ -45,7 +45,7 @@ const STORY_POST = "from-office-job-to-freelance-to-my-startups"
 /** Anton's vlog channel, from `lib/profiles.ts` next to the work channel. */
 const VLOG_URL = profile("youtube-vlog").href
 
-const financy = tool("financy")
+const pursekin = tool("pursekin")
 
 /**
  * The About page (#294): the project page's frame. The H1 and lead line, then
@@ -254,14 +254,14 @@ export default define.page(function About(ctx) {
                 </a>
                 , among them the finance tracker{" "}
                 <a
-                  href={`/tools/${financy.slug}`}
+                  href={`/tools/${pursekin.slug}`}
                   {...eventAttrs("cta", {
                     place: "body",
-                    target: `/tools/${financy.slug}`,
+                    target: `/tools/${pursekin.slug}`,
                   })}
                   class={LINK}
                 >
-                  {financy.name}
+                  {pursekin.name}
                 </a>
                 .
               </p>

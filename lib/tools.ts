@@ -896,8 +896,8 @@ export const tools: Tool[] = [
     programmingLanguage: "C++",
   },
   {
-    slug: "financy",
-    name: "Financy",
+    slug: "pursekin",
+    name: "Pursekin",
     job: "finance tracker for a person or a family, in any mix of currencies",
     summary:
       "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Being rebuilt on Seed, the SaaS starter, and not ready for use yet. AGPL-3.0, to run on your own server; a paid cloud comes later.",
@@ -905,21 +905,21 @@ export const tools: Tool[] = [
     status: "wip",
     group: "products",
     catalogSlug: "zero-to-production-saas-mvp",
-    repo: "spy4x/financy",
+    repo: "spy4x/pursekin",
     programmingLanguage: "TypeScript",
     ci: { provider: "woodpecker", repoId: 1 },
     builtOn: "seed",
     headline: "Every currency, one total, for the whole household.",
     lede:
-      "Financy is an open-source finance tracker for a person or a family, in any mix of currencies, being rebuilt in public on Seed. It is not ready to use yet; financy.dev shows what works today.",
-    pageTitle: "Financy: a finance tracker built on Seed",
-    live: { label: "Follow it on financy.dev", href: "https://financy.dev" },
+      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies, being rebuilt in public on Seed. It is not ready to use yet; pursekin.com shows what works today.",
+    pageTitle: "Pursekin: a finance tracker built on Seed",
+    live: { label: "Follow it on pursekin.com", href: "https://pursekin.com" },
     hero: {
-      src: "/img/tools/financy/financy-dev.webp",
+      src: "/img/tools/pursekin/pursekin-home.webp",
       srcset:
-        "/img/tools/financy/financy-dev-640.webp 640w, /img/tools/financy/financy-dev.webp 1280w",
+        "/img/tools/pursekin/pursekin-home-640.webp 640w, /img/tools/pursekin/pursekin-home.webp 1280w",
       alt:
-        "The financy.dev home page in the dark theme: the line Financy is a free, open-source (AGPL-3.0) finance tracker for a person or a family, in any mix of currencies, Get notified and Follow the build on GitHub buttons, and a card Where the rebuild stands with what works today and what is being built now.",
+        "The Pursekin home page in the dark theme, taken while it was still called Financy: the line Financy is a free, open-source (AGPL-3.0) finance tracker for a person or a family, in any mix of currencies, Get notified and Follow the build on GitHub buttons, and a card Where the rebuild stands with what works today and what is being built now.",
       width: 1280,
       height: 800,
     },
@@ -971,8 +971,8 @@ export const tools: Tool[] = [
       "You share a budget with a partner or family and want each person to have their own role.",
     ],
     dontUseIf: [
-      "You need something to use today: Financy is not ready yet.",
-      "You want it connected to your bank: Financy has no bank connection.",
+      "You need something to use today: Pursekin is not ready yet.",
+      "You want it connected to your bank: Pursekin has no bank connection.",
     ],
   },
   {
@@ -1369,7 +1369,7 @@ export const movedSlugs: Readonly<Record<string, string>> = {
   "caldav-mcp": "caldav-mcp",
   "rostok": "rostok",
   "air-quality-sensor": "air-quality-sensor",
-  "financy": "financy",
+  "financy": "pursekin",
   "template": "seed",
   "todoapp-caldav": "caldav-tasks-web",
   "toread-today": "toread-today",

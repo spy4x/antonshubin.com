@@ -49,7 +49,7 @@ export default define.page(async function RingmasterPage(ctx) {
           </a>
         ),
       }}
-      more={["dotfiles", "seed", "financy"]}
+      more={["dotfiles", "seed", "pursekin"]}
     >
       <DefaultMiddle data={data} />
     </ToolFrame>
