@@ -12,7 +12,8 @@
     </marker>
   </defs>
   <rect width="600" height="520" rx="12" fill="#25211d" />
-  <g font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
     <rect x="10" y="160" width="580" height="350" rx="14" fill="none"
       stroke="#857f79" stroke-width="2" stroke-dasharray="8 6" />
     <text x="30" y="492" font-size="16"
