@@ -58,11 +58,13 @@ The library's components are coloured by the `:root` block under `@theme` in
 `--color-accent-900`, ...) points at a site token, so `@theme` stays the only
 place a colour is written. The selection tokens (`--color-selected*`) are Lamp
 and Parchment, never the accent, and the focus ring (`--color-ring`) is
-Parchment. `vite.config.ts` splices the library's `preset.css`'s "Colour atoms"
-section into the stylesheet (in reference mode); its `tokens.css` is not
-imported: since 2.0.0 it sits in a layer under `@theme` and no longer overrides
-the site, but the site maps every token it reads anyway, and the file added 10.6
-KB to the built stylesheet. Tailwind never scans the library, so
+Parchment. A focused link with no focus classes of its own gets a 2px
+`--color-ring` outline from one base-layer rule (#765), drawn on each line a
+wrapping link spans. `vite.config.ts` splices the library's `preset.css`'s
+"Colour atoms" section into the stylesheet (in reference mode); its `tokens.css`
+is not imported: since 2.0.0 it sits in a layer under `@theme` and no longer
+overrides the site, but the site maps every token it reads anyway, and the file
+added 10.6 KB to the built stylesheet. Tailwind never scans the library, so
 `assets/styles.css` lists the classes of the modules the site uses in
 `@source inline(...)` lines; `test/library-classes.test.tsx` fails when a class
 a library component renders has no rule. `--font-weight-medium` is 600, since

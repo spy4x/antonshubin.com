@@ -145,7 +145,7 @@ export const PAGE_CSS = [
   // stays out of what Copy takes (textContent) and out of the way of the text.
   `#oko-config-entry{white-space:pre-wrap;overflow-wrap:anywhere}`,
   `#oko-config-entry [data-line]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-left:4ch;text-indent:-4ch}`,
-  `#oko-config-entry [data-line]::after{content:attr(data-line);display:flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;margin-top:.125rem;border-radius:9999px;background:var(--color-parchment);color:var(--color-ink);font:600 .75rem/1 var(--font-sans);text-indent:0}`,
+  `#oko-config-entry [data-line]::after{content:attr(data-line) / "";display:flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;margin-top:.125rem;border-radius:9999px;background:var(--color-parchment);color:var(--color-ink);font:600 .75rem/1 var(--font-sans);text-indent:0}`,
   `#${ROOT} [data-line]:is(:hover,:focus-visible){background:var(--color-lamp)}`,
   MARKERS.map((m) =>
     `#${ROOT}:has([data-line="${m.n}"]:is(:hover,:focus-visible)) [data-oko-marker="${m.n}"]`

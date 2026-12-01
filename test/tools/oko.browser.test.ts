@@ -170,7 +170,12 @@ for (const width of [390, 1440]) {
               const text = [...range.getClientRects()]
               const right = Math.max(...text.map((r) => r.right))
               const problems: string[] = []
-              if (marker.content !== `"${line.getAttribute("data-line")}"`) {
+              // The number, then the empty text a screen reader reads instead.
+              if (
+                !marker.content.startsWith(
+                  `"${line.getAttribute("data-line")}"`,
+                )
+              ) {
                 problems.push(`${line.textContent}: marker ${marker.content}`)
               }
               if (right > markerLeft) {
@@ -232,6 +237,27 @@ Deno.test("hovering a config line, or focusing it from the keyboard, outlines it
       await page.keyboard.press("Shift+Tab")
       await page.keyboard.press("Tab")
       assertEquals(await outline(), "solid", "focus")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a screen reader does not read the config lines' marker numbers (#765)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.goto(`${site.origin}/tools/oko`)
+      const tree = await page.locator("#oko-config-entry").ariaSnapshot()
+      assert(!/,\s*\d+\s/.test(tree), `marker numbers in: ${tree}`)
     } finally {
       await page.close()
     }
