@@ -2,7 +2,7 @@
 // header, contents list, archive, author box, "Read next", feed, redirects
 // and structured data, read from the built site. See docs/testing.md
 // "Rendered-page tests".
-import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import { type Site, startSite } from "./harness.ts"
 import { count, jsonLd, visibleText } from "./html.ts"
 import { blogArticles } from "../lib/data.ts"
@@ -191,10 +191,24 @@ function buttons(html: string): string[] {
     .filter((tag) => tag.startsWith("<button") || tag.includes("rounded-lg!"))
 }
 
-/** Everything a reader meets after a post's article: the band, "Read next" and the side column. */
+/**
+ * Everything a reader meets after a post's article: the band, "Read next" and
+ * the side column. Throws when the band or the footer is missing, so a check
+ * on the slice can never pass on an empty string (#646).
+ */
 function afterArticle(html: string): string {
-  return html.slice(html.indexOf("data-closing-band"), html.indexOf("<footer"))
+  const start = html.indexOf("data-closing-band")
+  const end = html.indexOf("<footer", start)
+  if (start === -1 || end === -1) {
+    throw new Error("no closing band followed by a footer on the post page")
+  }
+  return html.slice(start, end)
 }
+
+Deno.test("afterArticle fails on a page without the closing band", () => {
+  assertThrows(() => afterArticle("<main><p>Post</p></main><footer>"))
+  assert(afterArticle("<section data-closing-band>x</section><footer>"))
+})
 
 siteTest(
   "after the article every post has exactly one button, the newsletter form's, under the author and right under the heading that names the band",
@@ -283,23 +297,65 @@ function articleBody(html: string): string {
   return start === -1 || end < start ? "" : html.slice(start, end)
 }
 
+/**
+ * The post's text blocks in order: paragraphs, list items and quotes (#698).
+ * An outer block swallows the ones nested in it, so a quote's paragraph or a
+ * loose list item's paragraph counts once.
+ */
+function textBlocks(body: string): string[] {
+  return [...body.matchAll(/<(p|li|blockquote)\b[^>]*>[\s\S]*?<\/\1>/g)]
+    .map((m) => m[0])
+}
+
+/** Whether `html` links to a priced page, relative or on the site's host. */
+function linksPricedPage(html: string): boolean {
+  return /href="(?:https:\/\/antonshubin\.com)?\/(?:catalog|book)[/?#"]/
+    .test(html)
+}
+
+/** The last two text blocks of a post body that link to a priced page. */
+function pitchesAtEnd(body: string): string[] {
+  return textBlocks(body).slice(-2).filter(linksPricedPage)
+}
+
+Deno.test("a post ending on a list item that links /catalog is a pitch", () => {
+  const body = `<p>Intro.</p><ul><li>One.</li>` +
+    `<li>Hire me: <a href="/catalog/audit">audit</a>.</li></ul>`
+  assertEquals(pitchesAtEnd(body).length, 1)
+})
+
+Deno.test("a post ending on a bare quote that links /book is a pitch", () => {
+  const body = `<p>Intro.</p><p>More.</p>` +
+    `<blockquote><a href="/book">Talk</a></blockquote>`
+  assertEquals(pitchesAtEnd(body).length, 1)
+})
+
+Deno.test("a post ending on https://antonshubin.com/book is a pitch", () => {
+  const body = `<p>Intro.</p><p>More.</p>` +
+    `<p><a href="https://antonshubin.com/book">Talk</a></p>`
+  assertEquals(pitchesAtEnd(body).length, 1)
+})
+
+Deno.test("a post ending on an unpriced link is no pitch", () => {
+  const body = `<p><a href="/book">Talk</a></p><p>One.</p>` +
+    `<p><a href="https://antonshubin.com/blog/x">Two</a> and /book.</p>`
+  assertEquals(pitchesAtEnd(body), [])
+})
+
 siteTest(
-  "no post's own last two paragraphs link to a priced page (/catalog or /book)",
+  "no post's own last two text blocks (paragraph, list item, quote) link to a priced page (/catalog or /book)",
   async (site) => {
     const pitches: string[] = []
     for (const article of blogArticles) {
       const body = articleBody(await site.html(`/blog/${article.slug}`))
       assert(body, `${article.slug}: no article body found`)
-      const paragraphs = [...body.matchAll(/<p\b[^>]*>[\s\S]*?<\/p>/g)]
-        .map((m) => m[0])
+      const blocks = textBlocks(body)
       assert(
-        paragraphs.length >= 2,
-        `${article.slug}: ${paragraphs.length} paragraphs, expected two or more`,
+        blocks.length >= 2,
+        `${article.slug}: ${blocks.length} text blocks, expected two or more`,
       )
-      for (const p of paragraphs.slice(-2)) {
-        if (/href="\/(?:catalog|book)[/?#"]/.test(p)) {
-          pitches.push(`${article.slug}: ${visibleText(p)}`)
-        }
+      for (const p of pitchesAtEnd(body)) {
+        pitches.push(`${article.slug}: ${visibleText(p)}`)
       }
     }
     assertEquals(pitches, [])
