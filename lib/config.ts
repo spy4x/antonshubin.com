@@ -8,8 +8,9 @@ export const SCHEDULE_URL = Deno.env.get("SCHEDULE_URL") || ""
 /** Shown after `LOCATION` in the footer (#293); Singapore is UTC+8. */
 export const TIMEZONE_LABEL = "UTC+8"
 /**
- * Anton's public location (#294; owner-voice skill, "Where I live"): the About page, the Person JSON-LD's
- * `homeLocation` and both llms files read it, so a move changes one line.
+ * Anton's public location (#294; owner-voice skill, "Where I live"): the
+ * About page, the Person JSON-LD's `homeLocation` and both llms files read
+ * it, so a move changes one line.
  * Change `TIMEZONE_LABEL` with it.
  */
 export const LOCATION = "Singapore"
