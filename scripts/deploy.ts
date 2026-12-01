@@ -30,7 +30,9 @@
 
 import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
-import { LASTMOD_FILE, writeSitemapLastmods } from "./sitemap-lastmod.ts"
+
+/** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
+const LASTMOD_FILE = "lib/sitemap-lastmod.json"
 
 // Cloud server (23.88.101.28). antonshubin.com used to run on the home server
 // as well; it was consolidated onto cloud, where Umami also lives — which is
@@ -107,8 +109,10 @@ try {
 
   // The sitemap's lastmod dates, from git history the image lacks (#495).
   // Gitignored, carried by the rsync below, removed after it. Fails open: with
-  // no file the sitemap dates only the posts and /blog.
+  // no file the sitemap dates only the posts and /blog. Imported here, not at
+  // the top, so a module that fails to load is caught too.
   try {
+    const { writeSitemapLastmods } = await import("./sitemap-lastmod.ts")
     console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
   } catch (error) {
     console.warn(`  sitemap lastmod skipped: ${error}`)
