@@ -1,5 +1,5 @@
 import { useSignal } from "@preact/signals"
-import { useEffect } from "preact/hooks"
+import { useEffect, useRef } from "preact/hooks"
 import { Explorable } from "@spy4x/preact-ui/explorable"
 import Button from "../components/Button.tsx"
 import { trackPostTry } from "../lib/analytics.ts"
@@ -12,15 +12,17 @@ import {
 
 /**
  * The Seed founders post's checklist. The reader ticks what their product
- * needs; the result says how many of those parts Seed already ships and lists
- * the ones it doesn't. It opens with the post's own case ticked. The
- * checkboxes sit in a fieldset that stays disabled until the island runs.
+ * needs; the result says how many of those parts Seed already ships, how many
+ * working days they take from scratch, and lists the ones it doesn't. It
+ * opens with the post's own case ticked. The checkboxes sit in a fieldset that
+ * stays disabled until the island runs.
  * Nothing the reader ticks is sent, stored or put in the URL: the only event
  * is one `post-try`.
  */
 export default function SaasPlumbingChecklist({ post }: { post: string }) {
   const ticked = useSignal<ReadonlySet<string>>(DEFAULT_TICKS)
   const live = useSignal(false)
+  const fields = useRef<HTMLFieldSetElement>(null)
   useEffect(() => {
     live.value = true
   }, [])
@@ -39,10 +41,11 @@ export default function SaasPlumbingChecklist({ post }: { post: string }) {
       title="What does your product need?"
       lead="Tick every part your product needs, the plumbing and your own feature."
       noScriptNote="Turn on JavaScript to tick the boxes. The lists above say which parts Seed ships."
-      caption="Every part marked as in Seed is in its README today. Your ticks stay in this page."
+      caption="Every part marked as in Seed is in its README today. The days are my estimates. Your ticks stay in this page."
     >
       <div class="flex flex-col gap-6">
         <fieldset
+          ref={fields}
           disabled={!live.value}
           class="m-0 flex min-w-0 flex-col border-0 p-0 noscript:opacity-50"
         >
@@ -81,7 +84,10 @@ export default function SaasPlumbingChecklist({ post }: { post: string }) {
             <Button
               class="min-h-11 px-4"
               disabled={!live.value || ticked.value.size === 0}
-              onClick={() => (ticked.value = new Set())}
+              onClick={() => {
+                ticked.value = new Set()
+                fields.current?.querySelector("input")?.focus()
+              }}
             >
               Clear answers
             </Button>

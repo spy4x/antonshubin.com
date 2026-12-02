@@ -1,14 +1,20 @@
 // Browser guards for the site's frame (#293): the skip link shows when it is
 // focused, and the frame (footer, back link, 404, /privacy) has no axe
-// violations and no sideways scroll at 390 and 1440px, and no link half under
-// the phone tab bar's top edge is too small a tap target (#531). Needs a built
+// violations and no sideways scroll at 390 and 1440px, and no link under the
+// phone tab bar is too small a tap target (#531). Needs a built
 // site and Chromium; see docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import axeCore from "axe-core"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import {
+  COPY_BUTTONS_READY,
+  launchChromium,
+  newPage,
+  waitUntilReady,
+  watchProblems,
+} from "./browser.ts"
 import { projects } from "../lib/data.ts"
 
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
@@ -125,7 +131,7 @@ Deno.test("the home page, a nested page, /privacy and the 404 have no axe violat
   }
 })
 
-Deno.test("at 390px the last footer line clears the tab bar", async () => {
+Deno.test("at 390px the footer and its last line clear the tab bar", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -150,17 +156,23 @@ Deno.test("at 390px the last footer line clears the tab bar", async () => {
         steady = now === height ? steady + 1 : 0
         height = now
       }
-      const gap = await page.evaluate(() => {
+      const { gap, under } = await page.evaluate(() => {
         const last = document.querySelector("footer > p:last-child")!
           .getBoundingClientRect()
         const bar = document.querySelector('[data-e2e="rail-shell-tabbar"]')!
           .getBoundingClientRect()
-        return bar.top - last.bottom
+        const dock = document.querySelector('[data-e2e="rail-shell-dock"]')!
+          .getBoundingClientRect()
+        const footer = document.querySelector("footer")!.getBoundingClientRect()
+        return { gap: bar.top - last.bottom, under: footer.bottom - dock.top }
       })
       assert(
         gap >= 0,
         `the tab bar covers the footer's last line by ${-gap}px`,
       )
+      // The dock is fixed (assets/styles.css), so the shell's padding must
+      // keep its place: at the end of the page the whole footer sits above it.
+      assert(under <= 0.5, `the dock covers the footer's foot by ${under}px`)
     } finally {
       await page.close()
     }
@@ -217,16 +229,20 @@ Deno.test("the back link sits at the same top offset on a tool page as on a case
 // version ahead of the site's; the methods it calls are the same.
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]["page"]
 
-const PHONES = [{ width: 390, height: 844 }, { width: 412, height: 915 }]
+/** Two phones, and Lighthouse's mobile window (412×823), where /about's Upwork link sits under the bar (PR #749). */
+const PHONES = [
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 412, height: 823 },
+]
 /** An iPhone's bottom safe-area inset, as test/safe-area.browser.test.ts emulates it. */
 const INSET_BOTTOM = 34
 
-Deno.test("no link half under the phone tab bar's top edge is too small a tap target on first load, at 390 and 412px, with and without a bottom inset", async () => {
+Deno.test("no link under the phone tab bar is too small a tap target on first load, on three phone windows, with and without a bottom inset", async () => {
   // Without a calendar: /book then leads with the brief, which puts its email
-  // link at the bar's edge on a 412×915 screen (#531). A link that peeks out
-  // under the bar's foot, past the window's foot, still fails axe's rule with
-  // no inset; that case stays open (#531), so a violation whose link ends past
-  // the window's foot is left out, and every other one fails the test.
+  // link at the bar's edge on a 412×915 screen (#531). A link under the bar,
+  // even one that peeks out past the window's foot, must pass axe's rule: the
+  // bar's box is fixed (assets/styles.css), so axe treats it as an overlay.
   const site = await startSite({ env: { SCHEDULE_URL: "" } })
   let browser: Browser | undefined
   try {
@@ -247,34 +263,20 @@ Deno.test("no link half under the phone tab bar's top edge is too small a tap ta
             "Emulation.setSafeAreaInsetsOverride" as never,
             { insets: { bottom: inset } } as never,
           )
+          const problems = watchProblems(page, site.origin)
           for (const path of ["/", "/book", "/tools", "/about"]) {
             await page.goto(`${site.origin}${path}`, {
               waitUntil: "networkidle",
             })
+            // axe skips the copy buttons on /tools while they are disabled.
+            await waitUntilReady(page, COPY_BUTTONS_READY, problems)
             const { violations } = await new AxeBuilder({
               page: page as unknown as AxePage,
             }).withRules(["target-size"]).analyze()
-            const tooSmall: string[] = []
-            for (const node of violations.flatMap((v) => v.nodes)) {
-              const html = node.html.slice(0, 120)
-              const [selector, ...nested] = node.target
-              // A target inside a frame or a shadow root has no selector in
-              // the top document: report it rather than guess where it ends.
-              if (nested.length > 0 || typeof selector !== "string") {
-                tooSmall.push(`${html} (outside the top document)`)
-                continue
-              }
-              const bottom = await page.evaluate(
-                (s) =>
-                  document.querySelector(s)?.getBoundingClientRect().bottom,
-                selector,
-              )
-              if (bottom === undefined) {
-                tooSmall.push(`${html} (no element for ${selector})`)
-              } else if (bottom <= viewport.height) tooSmall.push(html)
-            }
             assertEquals(
-              tooSmall,
+              violations.flatMap((v) => v.nodes).map((n) =>
+                n.html.slice(0, 120)
+              ),
               [],
               `${path} at ${viewport.width}×${viewport.height}, ${inset}px inset`,
             )

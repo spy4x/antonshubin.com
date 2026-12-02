@@ -11,7 +11,7 @@ import {
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
-import type { Browser, Page } from "playwright"
+import type { Browser, Locator, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -19,6 +19,9 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
 
 // @axe-core/playwright types its page with its own playwright-core, a minor
@@ -32,11 +35,37 @@ const DENO = "migrate-from-deno-to-node-and-bun"
 const HIRE = "hire-developer-take-over-ai-built-app"
 const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
+const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 
-/** Loads a post and waits until the figure with `id` has hydrated. */
+/**
+ * Loads a post and waits until the figure with `id` has hydrated. It waits
+ * for the DOM, not the `load` event: the Trail post's images kept `load`
+ * past the timeout under CPU load (#586), and the figure's `data-live` is
+ * the signal that its island ran. A timeout names the page's problems.
+ */
 async function openPost(page: Page, origin: string, slug: string, id: string) {
-  await page.goto(`${origin}/blog/${slug}`, { waitUntil: "load" })
-  await page.locator(`#${id}[data-live="true"]`).waitFor({ timeout: WAIT_MS })
+  const problems = watchProblems(page, origin)
+  await page.goto(`${origin}/blog/${slug}`, {
+    waitUntil: "domcontentloaded",
+    timeout: WAIT_MS,
+  })
+  await waitUntilReady(page, `#${id}[data-live="true"]`, problems)
+}
+
+/**
+ * #610: Clear answers disables itself, so it must hand focus to the figure's
+ * first control instead of dropping it to the page.
+ */
+async function assertFirstControlFocused(
+  page: Page,
+  id: string,
+  role: "checkbox" | "radio",
+) {
+  const first = page.locator(`#${id}`).getByRole(role).first()
+  assert(
+    await first.evaluate((el) => el === document.activeElement),
+    `Clear answers left focus off the first ${role} of #${id}`,
+  )
 }
 
 Deno.test("the server renders each component disabled, with the post's own numbers", async () => {
@@ -145,6 +174,11 @@ Deno.test("the cached-share slider and the framework checklist react to the keyb
       )
       const clear = page.getByRole("button", { name: "Clear answers" })
       await clear.click()
+      await assertFirstControlFocused(
+        page,
+        "decision-framework-figure",
+        "checkbox",
+      )
       assertEquals(await box.isChecked(), false)
       assert(
         !((await result.textContent()) ?? "").includes("Your ticks match"),
@@ -214,6 +248,11 @@ Deno.test("the proposal checklist scores ticks from the keyboard and sends no ti
         "Red flags: 2 of 9. Green flags: 3 of 5.",
       )
       await page.getByRole("button", { name: "Clear answers" }).click()
+      await assertFirstControlFocused(
+        page,
+        "proposal-checklist-figure",
+        "checkbox",
+      )
       assertEquals(
         await verdict.textContent(),
         "Tick what you see in the proposal you received.",
@@ -286,6 +325,11 @@ Deno.test("the developer quiz answers from the keyboard, gives each verdict and 
         "Answered 3 of 8.",
       )
       await page.getByRole("button", { name: "Clear answers" }).click()
+      await assertFirstControlFocused(
+        page,
+        "developer-need-quiz-figure",
+        "radio",
+      )
       assertEquals(
         await title.textContent(),
         "Answer a question to see where you stand.",
@@ -341,6 +385,7 @@ Deno.test("the Deno ties checklist starts with Seed's ticks and follows the keyb
         "Never used: the data lives in Postgres and Valkey.",
       )
       await page.getByRole("button", { name: "Clear answers" }).click()
+      await assertFirstControlFocused(page, "deno-ties-figure", "checkbox")
       assertEquals(await kv.isChecked(), false)
       assertStringIncludes(
         (await result.textContent()) ?? "",
@@ -417,6 +462,107 @@ Deno.test("the MVP cost calculator follows the keyboard and sends no pick", asyn
   }
 })
 
+Deno.test("the MVP post's extras table fits a phone and the calculator's result stays in view while you tick", async () => {
+  // #642: at 390px the extras table showed clipped text, and a tick in the
+  // calculator changed a result that sat below the window and the tab bar.
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 1440]) {
+      const page = await newPage(browser, {
+        viewport: { width, height: 844 },
+      })
+      try {
+        await openPost(page, site.origin, MVP, "mvp-cost-figure")
+        const where = `at ${width}px`
+        const table = await page.evaluate(() => {
+          const box = [
+            ...document.querySelectorAll(".blog-content > .table-scroll"),
+          ].find((el) => el.textContent?.includes("Working days"))
+          if (!box) return undefined
+          return {
+            box: [box.scrollWidth, box.clientWidth],
+            clipped: [...box.querySelectorAll("th, td")]
+              .filter((c) => c.scrollWidth > c.clientWidth)
+              .map((c) => c.textContent),
+            page: document.documentElement.scrollWidth > innerWidth,
+          }
+        })
+        assert(table, "no extras table with a Working days column")
+        assert(
+          table.box[0] <= table.box[1],
+          `the extras table is ${table.box[0]}px in a ${
+            table.box[1]
+          }px box ${where}`,
+        )
+        assertEquals(table.clipped, [], `clipped cells ${where}`)
+        assert(!table.page, `${MVP} scrolls sideways ${where}`)
+
+        const estimate = page.locator("#mvp-cost-figure [data-estimate]")
+        const before = await estimate.textContent()
+        const first = page.locator("#mvp-cost-figure").getByRole("checkbox")
+          .first()
+        await first.focus()
+        await first.evaluate((el) => el.scrollIntoView({ block: "center" }))
+        await page.keyboard.press("Space")
+        assert(
+          (await estimate.textContent()) !== before,
+          `the first extra did not change the result ${where}`,
+        )
+        // Visible means in the window and not under the phone's tab bar.
+        const seen = await estimate.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          )
+          return r.top >= 0 && r.bottom <= innerHeight && el.contains(hit)
+        })
+        assert(seen, `the result is out of sight after the first tick ${where}`)
+        // The whole result block clears the dock, its fade included.
+        const overlap = await page.evaluate(() => {
+          const dock = document.querySelector("[data-e2e=rail-shell-dock]")
+          const result = document.querySelector(
+            "#mvp-cost-figure [data-result]",
+          )
+          if (!dock || !result || !dock.getClientRects().length) return 0
+          const top = dock.getBoundingClientRect().top
+          if (top >= innerHeight) return 0
+          return Math.max(0, result.getBoundingClientRect().bottom - top)
+        })
+        assertEquals(overlap, 0, `the result runs under the dock ${where}`)
+
+        // Tabbing down the extras keeps the focused one clear of the result.
+        const boxes = page.locator("#mvp-cost-figure").getByRole("checkbox")
+        const count = await boxes.count()
+        for (let i = 1; i < count; i++) await page.keyboard.press("Tab")
+        const last = boxes.last()
+        assert(
+          await last.evaluate((el) => el === document.activeElement),
+          `Tab did not reach the last extra ${where}`,
+        )
+        const [focused, result] = await Promise.all([
+          last.boundingBox(),
+          page.locator("#mvp-cost-figure [data-result]").boundingBox(),
+        ])
+        assert(focused && result, "the last extra or the result has no box")
+        assert(
+          focused.y + focused.height <= result.y,
+          `the focused extra ends at ${
+            focused.y + focused.height
+          }px, under the result at ${result.y}px ${where}`,
+        )
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("every component box has no axe violation at 390 and 1440px", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -441,6 +587,7 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
             [HIRE, "proposal-checklist-figure"],
             [MVP, "mvp-cost-figure"],
             [NEED, "developer-need-quiz-figure"],
+            [LAUNCH, "launch-check-figure"],
           ]
         ) {
           await openPost(page, site.origin, slug, id)
@@ -510,6 +657,11 @@ Deno.test("the Seed plumbing checklist opens on the post's case, follows the key
         "Not in Seed: an Android or desktop app, your product's own feature.",
       )
       await page.getByRole("button", { name: "Clear answers" }).click()
+      await assertFirstControlFocused(
+        page,
+        "plumbing-checklist-figure",
+        "checkbox",
+      )
       assertStringIncludes(
         (await result.textContent()) ?? "",
         "Tick what your product needs.",
@@ -525,6 +677,126 @@ Deno.test("the Seed plumbing checklist opens on the post's case, follows the key
       ])
     } finally {
       await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the launch check opens on the post's example, gives each verdict from the keyboard and sends no tick", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    const html = await site.html(`/blog/${LAUNCH}`)
+    assertStringIncludes(html, "Fix first. Nothing stops the launch")
+    assert(
+      /id="launch-check-figure"[^>]*data-live="false"/.test(html),
+      "the checklist is live before any script ran",
+    )
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, LAUNCH, "launch-check-figure")
+      const verdict = page.locator("#launch-check-figure [data-verdict]")
+      const toggle = async (name: string) => {
+        await page.getByRole("checkbox", { name }).focus()
+        await page.keyboard.press("Space")
+      }
+      await toggle("Sign-up and the AI feature have a rate limit")
+      await toggle("You have restored a backup once")
+      await toggle("Someone gets an alert when the app goes down")
+      assertStringIncludes((await verdict.textContent()) ?? "", "Launch.")
+      await toggle("The payment webhook checks its signature")
+      assertStringIncludes(
+        (await verdict.textContent()) ?? "",
+        "Don't launch yet.",
+      )
+      assertStringIncludes(
+        (await page.locator("#launch-check-figure [data-failed]")
+          .textContent()) ?? "",
+        "The payment webhook checks its signature",
+      )
+      await page.getByRole("button", { name: "Clear answers" }).click()
+      await assertFirstControlFocused(page, "launch-check-figure", "checkbox")
+      assertStringIncludes(
+        (await verdict.textContent()) ?? "",
+        "Don't launch yet.",
+      )
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > globalThis.innerWidth
+      )
+      assert(!overflow, `${LAUNCH} scrolls sideways at 390px`)
+      assertEquals(new URL(page.url()).search, "")
+      assertEquals(new URL(page.url()).hash, "")
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: LAUNCH, part: "LaunchCheck" }],
+      ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+/**
+ * Clicks `button` until the lightbox opens: `BlogImageEnhancer` attaches its
+ * click handlers in an effect, a moment after the dialog hydrates. Three
+ * tries, each with a third of {@link WAIT_MS}.
+ */
+async function openLightbox(page: Page, button: Locator) {
+  for (let attempt = 1;; attempt++) {
+    await button.click()
+    try {
+      await page.locator("dialog[open]").waitFor({ timeout: WAIT_MS / 3 })
+      return
+    } catch (error) {
+      if (attempt === 3) throw error
+    }
+  }
+}
+
+Deno.test("an image after a component opens the lightbox like one before it (#546)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const problems = watchProblems(page, site.origin)
+    // The DOM, not `load`, as in openPost(): the island's wait follows.
+    await page.goto(`${site.origin}/blog/${TRAIL}`, {
+      waitUntil: "domcontentloaded",
+      timeout: WAIT_MS,
+    })
+    await waitUntilHydrated(page, "dialog.lightbox", problems)
+    // A post with components has one `.blog-content` box per HTML chunk.
+    const boxes = page.locator(".blog-content")
+    assert((await boxes.count()) > 2, "the post is not split around components")
+    for (const box of [boxes.first(), boxes.last()]) {
+      const button = box.locator("[data-lightbox]").last()
+      const alt = await button.locator("img").getAttribute("alt")
+      // A lazy image has no size, and so no visible button, until it is near
+      // the viewport.
+      await button.evaluate((el) => el.scrollIntoView())
+      await openLightbox(page, button)
+      assertEquals(
+        await page.locator("dialog[open]").getAttribute("aria-label"),
+        alt,
+      )
+      await page.keyboard.press("Escape")
+      await page.locator("dialog[open]").waitFor({
+        state: "detached",
+        timeout: WAIT_MS,
+      })
+      assert(
+        await button.evaluate((el) => el === document.activeElement),
+        "closing the lightbox left focus off its image",
+      )
     }
   } finally {
     await browser?.close()

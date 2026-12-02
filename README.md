@@ -33,8 +33,9 @@ All tasks are defined in `deno.json`; this list mirrors it.
 | Command                          | Description                                                                |
 | -------------------------------- | -------------------------------------------------------------------------- |
 | `deno task check`                | fmt --check + lint + type check + test + test:browser                      |
-| `deno task test`                 | Build, then run `deno test`                                                |
-| `deno task test:browser`         | Playwright lead-form, a11y, contrast, CSP and retired-service-worker tests |
+| `deno task test`                 | Build, then run `deno task test:unit`                                      |
+| `deno task test:unit`            | `deno test` without the browser tests; needs a build                       |
+| `deno task test:browser`         | All `test/**/*.browser.test.ts` files (Playwright); needs a build+Chromium |
 | `deno task dev`                  | Dev server (Vite, HMR)                                                     |
 | `deno task build`                | Production build (Vite)                                                    |
 | `deno task start`                | Run the production server                                                  |
@@ -60,9 +61,9 @@ All tasks are defined in `deno.json`; this list mirrors it.
 
 ## Documentation
 
-- [AGENTS.md](AGENTS.md) — project structure, tasks, coding conventions, deploy
-  process and page design rules — the source of truth for anyone (human or
-  agent) working on this repo.
+- [AGENTS.md](AGENTS.md) — tasks, coding conventions, deploy process and the
+  rules every page keeps — the source of truth for anyone (human or agent)
+  working on this repo.
 - [docs/](docs/) — reference docs, indexed in [docs/README.md](docs/README.md):
   deploy, publishing, voice, tagged links (UTM), analytics, newsletter and
   outgoing mail, weekly numbers, video kit, AI crawlers (SEO), catalog, proof,

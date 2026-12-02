@@ -126,7 +126,8 @@ export function postIntro(article: BlogArticle): string {
 /**
  * The WebP copies of a cover PNG, which sit beside it: `full` is 1000×420 and
  * `small` 480×202, the banner for `/blog`; `whole` (at most 1000px on a side)
- * and `wholeSmall` (480px wide) are the picture alone, for the post page.
+ * and `wholeSmall` (480px wide, only for a `whole` wider than that) are the
+ * picture alone, for the post page.
  */
 export function coverWebp(coverImage: string): {
   full: string
@@ -292,19 +293,24 @@ export function parseBlogArticle(
       `${where}: "coverImage" must be a /img/... path to a .png file`,
     )
   }
-  for (const path of [coverImage, ...Object.values(coverWebp(coverImage))]) {
-    if (!isFile(`${staticDir}${path}`)) {
-      throw new Error(
-        `${where}: cover ${path} is not a file under ${staticDir}/`,
-      )
-    }
-  }
   const coverAlt = text("coverAlt", true)!
   const size = COVER_SIZE.exec(text("coverSize", true)!)
   if (!size) {
     throw new Error(`${where}: "coverSize" must be "<width>x<height>"`)
   }
   const coverSize = { width: Number(size[1]), height: Number(size[2]) }
+  const { wholeSmall, ...webp } = coverWebp(coverImage)
+  // A cover 480px wide or less is its own small copy: the post page and
+  // scripts/blog-cover.sh skip `wholeSmall` then (#604).
+  const coverFiles = [coverImage, ...Object.values(webp)]
+  if (coverSize.width > 480) coverFiles.push(wholeSmall)
+  for (const path of coverFiles) {
+    if (!isFile(`${staticDir}${path}`)) {
+      throw new Error(
+        `${where}: cover ${path} is not a file under ${staticDir}/`,
+      )
+    }
+  }
 
   const publishedAt = date("publishedAt", true)!
   const intro = text("intro", false)

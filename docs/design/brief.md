@@ -2,7 +2,8 @@
 
 What every page of antonshubin.com is for, who reads it and how it should feel.
 The design roles (the global `design` skill) read this first; the tokens and
-components it names are described in `AGENTS.md` "Visual system".
+components it names are described in
+[docs/pages/visual-system.md](../pages/visual-system.md).
 
 ## Who the site is for
 
@@ -35,9 +36,9 @@ style for posts: `docs/voice.md`.
 ## Brand
 
 A dark desk lit by one lamp. Four dark surfaces (Ink, Desk, Paper, Lamp),
-Parchment and Graphite text, hairline rules, Literata 600 headings and IBM Plex
-Sans for everything else. The brand hue is the one Accent, orange `#f97316` with
-Ink text, and it fills only Book buttons in the page body. Status colours (Sage,
+Parchment and Graphite text, hairline rules, Literata 600 headings and Geist for
+everything else. The brand hue is the one Accent, orange `#f97316` with Ink
+text, and it fills only Book buttons in the page body. Status colours (Sage,
 Mist, Brick) always come with a shape and a word (`StatusMark`).
 
 The shell is the house rail from `@spy4x/preact-system` in its labels variant,

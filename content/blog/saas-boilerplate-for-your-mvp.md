@@ -1,7 +1,7 @@
 ---
 title: "What your SaaS needs before its first feature, and why you shouldn't pay for it twice"
 seoTitle: "Should you use a SaaS boilerplate for your MVP?"
-description: "Should you use a SaaS boilerplate for your MVP? If it has accounts, teams or payments, usually yes. The plumbing every SaaS needs, what Seed covers, and when to skip one."
+description: "Should your MVP use a SaaS boilerplate? With accounts, teams or payments, usually yes. What every SaaS needs, what Seed covers, and when to skip one."
 tldr:
   - "Every SaaS needs the same plumbing before its first feature: sign-in, teams and roles, billing, emails, an admin area, backups and monitoring. Your users see none of it."
   - "When I built that plumbing for my first starter, 52 of its 134 commits went to setup, and groups, billing and offline never shipped."
@@ -121,8 +121,12 @@ If you'd rather have me build your MVP on it, that's my
 ### Tick what your product needs
 
 The checklist counts how many of the parts you tick Seed already ships, and
-names the ones it doesn't. With the plumbing from the top of this post and your
-own feature ticked, Seed ships six of the seven. The seventh is yours.
+names the ones it doesn't. It also adds up the working days one senior developer
+needs to build those parts from an empty folder. The days are my own rough
+estimates, not a quote: all ten parts come to about 53 working days, roughly ten
+weeks. With the plumbing from the top of this post and your own feature ticked,
+Seed ships six of the seven, about 33 working days you don't pay for. The
+seventh is yours.
 
 <SaasPlumbingChecklist />
 
@@ -157,9 +161,10 @@ between a managed cloud and servers of my own is in
 ## What's being built on it now
 
 My own products. [Ringmaster](/tools/ringmaster), which runs AI coding agents on
-GitHub issues, and [Financy](/tools/financy), a finance tracker, are both being
-rebuilt on Seed. This site will be rebuilt on it too. No client project on Seed
-is public yet, so I won't pretend one is.
+GitHub issues, and [Pursekin](/tools/pursekin) (called Financy until
+2026-12-01), a finance tracker, are both being rebuilt on Seed. This site will
+be rebuilt on it too. No client project on Seed is public yet, so I won't
+pretend one is.
 
 That makes me Seed's first and most demanding user. When something in it annoys
 me, I feel it before you do.

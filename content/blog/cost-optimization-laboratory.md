@@ -1,6 +1,7 @@
 ---
 title: "Cost-Disciplined SaaS Infrastructure: Managed Cloud, Dedicated, or Hybrid?"
-description: "A founder-readable framework for choosing managed cloud, dedicated, or hybrid SaaS infrastructure based on workload, team, compliance, recovery, and total cost."
+seoTitle: "SaaS Infrastructure: Managed Cloud, Dedicated, or Hybrid?"
+description: "A founder-readable framework for choosing managed cloud, dedicated or hybrid SaaS infrastructure by workload, team, compliance, recovery and total cost."
 tldr:
   - "Choose managed cloud, dedicated or hybrid infrastructure from the workload, the team, recovery needs, compliance and budget, not from fashion."
   - "Compare total cost of ownership, not the hosting invoice: infrastructure, engineering time, operations, failure risk and migration cost."
@@ -11,7 +12,7 @@ updatedAt: "2026-08-20"
 readTime: 9
 coverImage: "/img/blog/cost-optimization-laboratory/cover.png"
 coverAlt: "The \"Is this a pigeon?\" meme: a \"Founder\" points at a butterfly labelled \"The hosting invoice\" and asks \"Is this the total cost?\""
-coverSize: "1000x898"
+coverSize: "720x647"
 topic: "founders"
 catalogSlug: "strategy-call"
 ---

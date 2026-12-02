@@ -28,6 +28,12 @@ key.txt
 # Local private files
 node_modules/
 # npm + other dependencies
+vite.config.ts.timestamp-*.mjs
+# Vite's bundled config, written while `deno task build` or `dev` runs
 .playwright-mcp/
 todos.md
 vendor/
+.ci/
+# CI: the Deno cache and binary the build step shares with later steps (.woodpecker/woodpecker.yml)
+lib/sitemap-lastmod.json
+# Written by `deno task deploy` from git history (scripts/sitemap-lastmod.ts, #495)

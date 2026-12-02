@@ -1,6 +1,6 @@
 ---
 title: "Fixed price or hourly: how I decide for your project"
-description: "I work fixed price when the scope is fixed and hourly when the work is open-ended. When each fits, how a scope change is quoted, and which promises hold either way."
+description: "I work fixed price when the scope is fixed and hourly when it is open-ended. When each fits, how a scope change is quoted, which promises hold either way."
 tldr:
   - "I work fixed price when the scope is fixed, and hourly for staff augmentation, code reviews, or when the work is open-ended."
   - "If the scope changes after we start, you get a quote for the change before I start on it. No surprise costs."
@@ -9,7 +9,7 @@ tldr:
 intro: "Fixed price or hourly is one of the first questions when you hire a developer. My answer is one sentence, and this post explains it: how to tell which side your project is on, what happens when the scope changes, and which promises hold whichever way you pay."
 coverImage: "/img/blog/fixed-price-or-hourly/cover.png"
 coverAlt: "The pricing question on my How I work page: \"Do you work fixed price or hourly, and what happens when the scope changes?\" with its answer and a link to how hourly billing works with AI."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 readTime: 5
 topic: "founders"

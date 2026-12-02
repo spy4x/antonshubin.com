@@ -1,7 +1,7 @@
 ---
 title: "What a code audit checks in an AI-built app: my checklist, run on my own repo"
 seoTitle: "Code audit for an AI-built app: a worked example"
-description: "The checklist my code audit follows, run on mig, an open-source scheduler that coding agents work on: a scanner's 11 alerts triaged, a lost cancellation, a flaky test, and the fix order."
+description: "My code audit checklist, run on mig, an open-source scheduler agents work on: 11 scanner alerts triaged, a lost cancellation, a flaky test, the fix order."
 tldr:
   - "I ran my audit checklist on mig, my open-source scheduler that coding agents work on, and show every finding with its file and line."
   - "The scanner raised 11 advisories. None needs an urgent fix: six are build-time only, and the booking form can't trigger the other five."
@@ -10,7 +10,7 @@ tldr:
 intro: "If you built your app with Lovable, Cursor or Claude Code, you may wonder what a code audit would actually look at. Instead of describing it, I ran my checklist on one of my own open-source repositories and wrote down what it found, line by line."
 coverImage: "/img/blog/code-audit-ai-built-app/cover.png"
 coverAlt: "The mutate function of mig's bookings store on GitHub, in the dark theme, with the comment that says it hands the caller a clone."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 readTime: 9
 topic: "founders"

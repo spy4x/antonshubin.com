@@ -127,7 +127,7 @@ export function ToolReference() {
           </code>
         ))}
       </p>
-      <p aria-live="polite" data-mode-note class="mt-2 max-w-3xl text-graphite">
+      <p aria-live="polite" data-mode-note class="mt-2 max-w-2xl text-graphite">
         {MODES.map((m) => (
           <span key={m.value} data-when={m.value}>{m.note}</span>
         ))}

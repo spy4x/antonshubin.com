@@ -190,7 +190,7 @@ function HighlightCard(
         <MetaLine project={project} hiredAgain={hiredAgain} />
         <p
           data-project-lead
-          class="font-heading font-semibold text-lg text-parchment leading-snug"
+          class="text-lg text-parchment leading-snug"
         >
           {projectLead(project)}
         </p>
@@ -291,7 +291,7 @@ function RepeatClientsLead() {
   return (
     <p
       data-repeat-clients
-      class="font-heading text-xl text-parchment leading-snug text-balance max-w-3xl"
+      class="text-xl text-parchment leading-snug text-pretty max-w-2xl"
     >
       {repeatClientsSegments().map((s, i) =>
         s.slug
@@ -332,7 +332,7 @@ export default define.page(function Work(ctx) {
   if (all.length === 0) {
     return (
       <Layout currentPath={ctx.url.pathname}>
-        <div class="max-w-4xl mx-auto px-2 sm:px-4 py-8 sm:py-12 text-center">
+        <div class="max-w-2xl mx-auto px-2 sm:px-4 py-8 sm:py-12 text-center">
           <SEOHead />
           <Breadcrumb items={breadcrumb} />
           <h1 class="text-3xl text-parchment mb-4">Client work</h1>

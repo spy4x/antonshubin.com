@@ -94,7 +94,7 @@ export default define.page(async function ToolsIndex(ctx) {
             </a>
           }
         >
-          <p class="mb-6 font-heading text-xl text-parchment">
+          <p class="mb-6 text-xl text-parchment">
             Need something like this for your team? That's my day job.
           </p>
         </ClosingBand>

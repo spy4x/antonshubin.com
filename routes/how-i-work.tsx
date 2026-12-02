@@ -28,7 +28,6 @@ import {
 } from "../lib/catalog.ts"
 import { faqs } from "../lib/faqs.ts"
 import {
-  CAPACITY_LINE,
   GOOD_FIT,
   HOW_I_WORK_NAME,
   HOW_I_WORK_SUBTITLE,
@@ -189,9 +188,8 @@ export default define.page(function HowIWork() {
                   </ul>
                 </div>
               </div>
-              <p data-capacity class="mt-6 text-graphite">{CAPACITY_LINE}</p>
               <WithNote id="upwork-profile" class="note-stack">
-                <p data-proof-line class="mt-4 text-parchment">
+                <p data-proof-line class="mt-6 text-parchment">
                   {repeatClientsLine()} {proof("job-success")}{" "}
                   Job Success on Upwork.
                 </p>

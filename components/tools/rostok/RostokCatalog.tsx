@@ -112,7 +112,7 @@ export function RostokCatalog() {
   return (
     <section aria-labelledby="catalog" data-rostok-catalog>
       <h2 id="catalog" class="text-2xl text-parchment">The catalog</h2>
-      <p class="mt-3 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
         {total}{" "}
         stacks. Each is an ordinary Docker Compose file you can read and change.
       </p>

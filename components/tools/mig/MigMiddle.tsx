@@ -97,7 +97,7 @@ export function ComposeQuickStart({ version }: { version: string }) {
 export function TryItHere({ scheduleUrl }: { scheduleUrl: string }) {
   if (!scheduleUrl) return null
   return (
-    <section aria-labelledby="try" data-mig-try-section class="max-w-3xl">
+    <section aria-labelledby="try" data-mig-try-section class="max-w-6xl">
       <h2 id="try" class="text-2xl sm:text-3xl text-parchment">Try it here</h2>
       <p class="mt-4 text-parchment">
         This is my real booking page, the same one the Book buttons on this site
@@ -187,7 +187,7 @@ export function WhyMig({ tool }: { tool: Tool }) {
 /** "Embed it": the README's iframe snippet and what the frame tells its host page. */
 export function EmbedIt() {
   return (
-    <section aria-labelledby="embed" class="max-w-3xl">
+    <section aria-labelledby="embed" class="max-w-6xl">
       <h2 id="embed" class="text-2xl sm:text-3xl text-parchment">Embed it</h2>
       <div class="mt-4">
         <CodeBox
@@ -197,7 +197,7 @@ export function EmbedIt() {
           code={EMBED_SNIPPET}
         />
       </div>
-      <p class="mt-4 text-graphite">
+      <p class="mt-4 max-w-2xl text-graphite">
         The frame posts its height as its content changes and a message once
         when a visitor books, so the host page can resize the iframe and count
         booked calls.

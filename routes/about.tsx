@@ -45,7 +45,7 @@ const STORY_POST = "from-office-job-to-freelance-to-my-startups"
 /** Anton's vlog channel, from `lib/profiles.ts` next to the work channel. */
 const VLOG_URL = profile("youtube-vlog").href
 
-const financy = tool("financy")
+const pursekin = tool("pursekin")
 
 /**
  * The About page (#294): the project page's frame. The H1 and lead line, then
@@ -79,7 +79,7 @@ export default define.page(function About(ctx) {
           </h1>
           <p
             data-about-lead
-            class="mt-4 max-w-2xl font-heading text-xl text-parchment leading-snug text-balance"
+            class="mt-4 max-w-2xl text-xl text-parchment leading-snug text-balance"
           >
             I'm Anton. I've built software since 2010 and worked with clients
             directly since 2013. Today I build greenfield SaaS, solo or with a
@@ -93,8 +93,12 @@ export default define.page(function About(ctx) {
               {...eventAttrs("cta", { place: "top", target: "/catalog" })}
               class={LINK}
             >
-              What it costs
-              <ArrowRightIcon class="inline w-3.5 h-3.5 ml-1" />
+              What it{" "}
+              {/* The arrow never wraps alone onto its own line (#765). */}
+              <span data-costs-arrow class="whitespace-nowrap">
+                costs
+                <ArrowRightIcon class="inline w-3.5 h-3.5 ml-1" />
+              </span>
             </a>
           </p>
         </header>
@@ -254,14 +258,14 @@ export default define.page(function About(ctx) {
                 </a>
                 , among them the finance tracker{" "}
                 <a
-                  href={`/tools/${financy.slug}`}
+                  href={`/tools/${pursekin.slug}`}
                   {...eventAttrs("cta", {
                     place: "body",
-                    target: `/tools/${financy.slug}`,
+                    target: `/tools/${pursekin.slug}`,
                   })}
                   class={LINK}
                 >
-                  {financy.name}
+                  {pursekin.name}
                 </a>
                 .
               </p>

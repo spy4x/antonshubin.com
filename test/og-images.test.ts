@@ -10,7 +10,7 @@ const OG_ROOT = new URL("../static/img/og/", import.meta.url)
 
 const WIDTH = 1200
 const HEIGHT = 630
-// Soft ceiling above the "aim under ~80KB each" in AGENTS.md/#193 — catches
+// Soft ceiling above #193's "aim under ~80KB each" — catches
 // a regen that stops compressing well, without being brittle to the exact
 // byte count Chromium's PNG encoder happens to produce.
 const MAX_BYTES = 150_000

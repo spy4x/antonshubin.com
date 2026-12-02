@@ -9,8 +9,11 @@ import {
   launchChromium,
   newPage,
   recordUmami,
+  SCREEN_TOUR_READY,
   trackedCalls,
   WAIT_MS,
+  waitUntilReady,
+  watchProblems,
 } from "../browser.ts"
 import { casePageProblems, SCHEDULE } from "./browser.ts"
 
@@ -27,9 +30,11 @@ Deno.test("Corecircle's screens move with the arrow keys, Home and End, and send
       const page = await newPage(browser, { viewport: { width, height: 900 } })
       try {
         await recordUmami(page)
+        const problems = watchProblems(page, site.origin)
         await page.goto(`${site.origin}/work/corecircle`, {
           waitUntil: "networkidle",
         })
+        await waitUntilReady(page, SCREEN_TOUR_READY, problems, "attached")
         const tabs = page.getByRole("tablist", { name: "Corecircle screens" })
           .getByRole("tab")
         const selected = () =>

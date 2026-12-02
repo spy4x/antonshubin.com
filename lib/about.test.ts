@@ -11,7 +11,7 @@ import { META_DESCRIPTION_MAX } from "./home.ts"
 import { bannedWordsIn, moneyAmountIn } from "../test/about-words.ts"
 
 Deno.test("the about meta description fits a search result", () => {
-  const text = aboutDescription("Da Nang, Vietnam")
+  const text = aboutDescription("Singapore")
   assert(
     text.length <= META_DESCRIPTION_MAX,
     `${text.length} characters, expected <= ${META_DESCRIPTION_MAX}: "${text}"`,

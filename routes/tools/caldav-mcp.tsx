@@ -16,7 +16,7 @@ import { IconChevronRight } from "@spy4x/preact-icons"
 /** "Answers an assistant can use": the `query_todos` answer, closed by default. */
 function AnswerShape() {
   return (
-    <details data-mcp-answer class="group max-w-4xl">
+    <details data-mcp-answer class="group max-w-2xl">
       <summary class="flex cursor-pointer list-none items-center gap-2 text-xl text-parchment [&::-webkit-details-marker]:hidden">
         <IconChevronRight class="size-5 shrink-0 text-graphite transition-transform group-open:rotate-90" />
         Answers an assistant can use

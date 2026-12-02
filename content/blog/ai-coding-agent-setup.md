@@ -1,7 +1,7 @@
 ---
 title: "My AI coding agent setup: one rules file, a worktree per task, and a reviewer that breaks the code"
 seoTitle: "My AI coding agent setup, rules and reviewer"
-description: "How I run several AI coding agents at once: one public rules source for three harnesses, a git worktree per task, and a reviewer that breaks the code to test the tests."
+description: "How I run several AI coding agents at once: one rules source for three harnesses, a worktree per task, and a reviewer that breaks code to test the tests."
 tldr:
   - "My agents' rules, skills and agents live once, in the public spy4x/dotfiles repo. One command renders them into Claude Code, OpenCode and DSH."
   - "Every task runs in its own git worktree, and parallel tasks never touch the same files, so agents can't overwrite each other's work."
@@ -10,7 +10,7 @@ tldr:
 intro: "I run several AI coding agents at once, and I don't review their pull requests before they land. This post shows the setup that makes that safe enough: where the rules live, how parallel tasks stay apart, and what the reviewer agent checks. It's for founders who want to know how I work, and for developers who run agents themselves."
 coverImage: "/img/blog/ai-coding-agent-setup/cover.png"
 coverAlt: "A terminal split in three columns: the same reviewer agent rendered as Claude Code's reviewer.md, OpenCode's reviewer.md and DSH's agent.cordis.yml."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-14"
 readTime: 10

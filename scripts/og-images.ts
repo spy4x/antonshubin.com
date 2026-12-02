@@ -8,21 +8,25 @@
  * landscape default for the site (#193).
  *
  * Run with:
- *   deno task og              # the cards; no build needed
+ *   deno task og              # only the cards whose text changed; no build
+ *   deno task og <slug>...    # only the named cards (slug, page or file)
  *   deno task social-preview  # docs/social-preview.png (#291); builds first
+ *
+ * Which cards a run renders is `scripts/og-plan.ts`; the HTML hash of every
+ * committed card is recorded in `scripts/og-hashes.json`.
  *
  * Dev-machine only. The production Docker build (`denoland/deno:2.9.0`, no
  * Chromium) never runs this script — it only serves the PNGs this script
  * already committed. Renders through the Chromium already pinned for the
  * browser-driven tests (`test/browser.ts`'s `launchChromium()`, version
  * pinned in `deno.json`) instead of adding a new image-rendering dependency
- * (AGENTS.md "own the small, keep the huge" — reuse before adding).
+ * (the global agent rules, "Deps: own the small, keep the huge": reuse
+ * before adding).
  *
  * Source data only, never the committed cover SVGs: each PNG is built from
  * the post/project title and a one-line description already in
  * `lib/data.ts` or the post's front matter, so regenerating after a title
- * edit (see AGENTS.md's note in this file's own docs section) is this one
- * command.
+ * edit is this one command.
  */
 import { launchChromium, newPage } from "../test/browser.ts"
 import { blogArticles, projects } from "../lib/data.ts"
@@ -42,6 +46,15 @@ import type { Browser } from "playwright"
 import { fromFileUrl } from "@std/path"
 import { stripFile } from "./strip-metadata.ts"
 import { startSite } from "../test/harness.ts"
+import {
+  changedCards,
+  hashHtml,
+  nextHashes,
+  type OgCard,
+  type OgHashes,
+  ogSubtitle,
+  selectCards,
+} from "./og-plan.ts"
 
 const WIDTH = 1200
 const HEIGHT = 630
@@ -55,25 +68,13 @@ const ACCENT = "#f97316"
 
 const ROOT = new URL("../", import.meta.url)
 const OG_DIR = new URL("static/img/og/", ROOT)
+const HASHES_FILE = new URL("scripts/og-hashes.json", ROOT)
 
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-}
-
-/** First sentence of a (possibly multi-paragraph) description, capped so it fits the card. */
-function oneLine(text: string, maxChars = 160): string {
-  const firstParagraph = text.split(/\n\n+/)[0].replace(/\s+/g, " ").trim()
-  const firstSentence = firstParagraph.match(/^[^.!?]*[.!?]/)?.[0] ??
-    firstParagraph
-  const source = firstSentence.length <= maxChars
-    ? firstSentence
-    : firstParagraph
-  return source.length > maxChars
-    ? `${source.slice(0, maxChars - 1).trimEnd()}…`
-    : source
 }
 
 function cardHtml(title: string, subtitle: string): string {
@@ -156,7 +157,7 @@ function socialHtml(shotBase64: string, fonts: string): string {
   html, body {
     width: ${SOCIAL_WIDTH}px; height: ${SOCIAL_HEIGHT}px; background: ${BG}; overflow: hidden;
   }
-  body { position: relative; font-family: "IBM Plex Sans", sans-serif; }
+  body { position: relative; font-family: "Geist", sans-serif; }
   .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 470px;
     display: flex; flex-direction: column; justify-content: center; }
   .bar { width: 64px; height: 6px; background: ${ACCENT}; margin-bottom: 36px; }
@@ -208,7 +209,7 @@ async function socialPreview(browser: Browser): Promise<number> {
   }
   const fonts = (await Promise.all([
     fontFace("Literata", "literata-latin-600-normal.woff2", 600),
-    fontFace("IBM Plex Sans", "ibm-plex-sans-latin-400-normal.woff2", 400),
+    fontFace("Geist", "geist-latin-400-normal.woff2", 400),
   ])).join("\n")
   const page = await newPage(browser, {
     viewport: { width: SOCIAL_WIDTH, height: SOCIAL_HEIGHT },
@@ -242,122 +243,117 @@ async function mainSocial() {
   }
 }
 
-async function main() {
-  const browser = await launchChromium()
-  let count = 0
-  try {
-    for (const article of blogArticles) {
-      const html = cardHtml(article.title, oneLine(article.description))
-      const outUrl = new URL(`blog/${article.slug}.png`, OG_DIR)
-      const bytes = await render(browser, html, outUrl)
-      console.log(`blog/${article.slug}.png  ${fmtBytes(bytes)}`)
-      count++
-    }
-
-    const allProjects = projects.freelance.filter((
-      p,
-    ): p is typeof p & { slug: string } => Boolean(p.slug))
-    for (const project of allProjects) {
-      // The case page's headline and meta description (#523): the name
-      // and what it is, then the outcome.
-      const html = cardHtml(
-        projectHeadline(project),
-        caseDescription(project),
-      )
-      const outUrl = new URL(`projects/${project.slug}.png`, OG_DIR)
-      const bytes = await render(browser, html, outUrl)
-      console.log(`projects/${project.slug}.png  ${fmtBytes(bytes)}`)
-      count++
-    }
-
-    for (const t of tools) {
-      const html = cardHtml(`${t.name}: ${t.job}`, oneLine(t.summary))
-      const outUrl = new URL(`tools/${t.slug}.png`, OG_DIR)
-      const bytes = await render(browser, html, outUrl)
-      console.log(`tools/${t.slug}.png  ${fmtBytes(bytes)}`)
-      count++
-    }
-
-    const toolsHubBytes = await render(
-      browser,
-      cardHtml(
-        "Tools I build and run myself",
-        "Open-source tools, each with its status and install.",
-      ),
-      new URL("tools.png", OG_DIR),
-    )
-    console.log(`tools.png  ${fmtBytes(toolsHubBytes)}`)
-    count++
-
+/** Every card the site serves, in a stable order. */
+function allCards(): OgCard[] {
+  const card = (file: string, title: string, subtitle: string): OgCard => ({
+    file,
+    html: cardHtml(title, subtitle),
+  })
+  const allProjects = projects.freelance.filter((
+    p,
+  ): p is typeof p & { slug: string } => Boolean(p.slug))
+  return [
+    ...blogArticles.map((a) =>
+      card(`blog/${a.slug}.png`, a.title, ogSubtitle(a.description))
+    ),
+    // The case page's headline and meta description (#523): the name and
+    // what it is, then the outcome.
+    ...allProjects.map((p) =>
+      card(`projects/${p.slug}.png`, projectHeadline(p), caseDescription(p))
+    ),
+    ...tools.map((t) =>
+      card(`tools/${t.slug}.png`, `${t.name}: ${t.job}`, ogSubtitle(t.summary))
+    ),
+    card(
+      "tools.png",
+      "Tools I build and run myself",
+      "Open-source tools, each with its status and install.",
+    ),
     // /work (#270): the page's own title and meta description.
-    const workBytes = await render(
-      browser,
-      cardHtml(
-        "Client work and case studies",
-        metaDescription(workDescription(ROLE)),
-      ),
-      new URL("work.png", OG_DIR),
-    )
-    console.log(`work.png  ${fmtBytes(workBytes)}`)
-    count++
-
+    card(
+      "work.png",
+      "Client work and case studies",
+      metaDescription(workDescription(ROLE)),
+    ),
     // /about (#294): the page's name and meta description.
-    const aboutBytes = await render(
-      browser,
-      cardHtml(ABOUT_NAME, aboutDescription(LOCATION)),
-      new URL("about.png", OG_DIR),
-    )
-    console.log(`about.png  ${fmtBytes(aboutBytes)}`)
-    count++
-
+    card("about.png", ABOUT_NAME, aboutDescription(LOCATION)),
     // /how-i-work (#275): the page's name and its description.
-    const howIWorkBytes = await render(
-      browser,
-      cardHtml(HOW_I_WORK_NAME, metaDescription(howIWorkDescription())),
-      new URL("how-i-work.png", OG_DIR),
-    )
-    console.log(`how-i-work.png  ${fmtBytes(howIWorkBytes)}`)
-    count++
-
+    card(
+      "how-i-work.png",
+      HOW_I_WORK_NAME,
+      metaDescription(howIWorkDescription()),
+    ),
     // /why-not-just-ai (#486): the page's question and its description.
-    const whyNotJustAiBytes = await render(
-      browser,
-      cardHtml(
-        WHY_NOT_JUST_AI_H1,
-        metaDescription(WHY_NOT_JUST_AI_DESCRIPTION),
-      ),
-      new URL("why-not-just-ai.png", OG_DIR),
-    )
-    console.log(`why-not-just-ai.png  ${fmtBytes(whyNotJustAiBytes)}`)
-    count++
-
+    card(
+      "why-not-just-ai.png",
+      WHY_NOT_JUST_AI_H1,
+      metaDescription(WHY_NOT_JUST_AI_DESCRIPTION),
+    ),
     // /infrastructure (#295): the page's own title and description.
-    const infraBytes = await render(
-      browser,
-      cardHtml(
-        "How I run production",
-        "Docker Compose behind Traefik, Authelia sign-in, restic backups, Gatus checks and self-hosted CI, with the live services linked.",
-      ),
-      new URL("infrastructure.png", OG_DIR),
-    )
-    console.log(`infrastructure.png  ${fmtBytes(infraBytes)}`)
-    count++
+    card(
+      "infrastructure.png",
+      "How I run production",
+      "Docker Compose behind Traefik, Authelia sign-in, restic backups, Gatus checks and self-hosted CI, with the live services linked.",
+    ),
+    card("default.png", "Anton Shubin", ROLE),
+  ]
+}
 
-    const defaultHtml = cardHtml("Anton Shubin", ROLE)
-    const defaultBytes = await render(
-      browser,
-      defaultHtml,
-      new URL("default.png", OG_DIR),
-    )
-    console.log(`default.png  ${fmtBytes(defaultBytes)}`)
-    count++
-  } finally {
-    await browser.close()
+async function readHashes(): Promise<OgHashes> {
+  try {
+    return JSON.parse(await Deno.readTextFile(HASHES_FILE))
+  } catch (error) {
+    if (error instanceof Deno.errors.NotFound) return {}
+    throw error
   }
-  console.log(`\nGenerated ${count} OG images under static/img/og/.`)
+}
+
+function fileExists(file: string): boolean {
+  try {
+    return Deno.statSync(new URL(file, OG_DIR)).isFile
+  } catch {
+    return false
+  }
+}
+
+/**
+ * `deno task og [name...]`: the named cards, or else only the cards whose
+ * HTML changed since `scripts/og-hashes.json` (or whose PNG is missing).
+ */
+async function main(args: string[]) {
+  const cards = allCards()
+  const hashes: OgHashes = Object.fromEntries(
+    await Promise.all(cards.map(async (c) => [c.file, await hashHtml(c.html)])),
+  )
+  const recorded = await readHashes()
+  const todo = args.length > 0
+    ? selectCards(cards, args)
+    : changedCards(cards, hashes, recorded, fileExists)
+
+  if (todo.length > 0) {
+    const browser = await launchChromium()
+    try {
+      for (const c of todo) {
+        const bytes = await render(browser, c.html, new URL(c.file, OG_DIR))
+        console.log(`${c.file}  ${fmtBytes(bytes)}`)
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+
+  const next = nextHashes(recorded, hashes, todo, args.length === 0)
+  if (JSON.stringify(next) !== JSON.stringify(recorded)) {
+    await Deno.writeTextFile(HASHES_FILE, `${JSON.stringify(next, null, 2)}\n`)
+  }
+  console.log(
+    todo.length > 0
+      ? `\nWrote ${todo.length} of ${cards.length} OG images under static/img/og/.`
+      : `\nAll ${cards.length} OG images under static/img/og/ are up to date.`,
+  )
 }
 
 if (import.meta.main) {
   if (Deno.args.includes("--social")) await mainSocial()
-  else await main()
+  else await main(Deno.args)
 }

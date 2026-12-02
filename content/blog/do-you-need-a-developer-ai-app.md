@@ -9,7 +9,7 @@ tldr:
 intro: "I sell developer time, and this post tells you when you don't need to buy any. Whether an AI-built app needs a developer is a fair question, and the honest answer is often \"not yet\". This is the long answer, for anyone who has built something with Lovable, Bolt, Claude Code or Codex, with a quiz at the end that tells you where you stand."
 coverImage: "/img/blog/do-you-need-a-developer-ai-app/cover.png"
 coverAlt: "The Two Buttons meme: a sweating man labelled \"Founder with a working demo\" can't choose between two red buttons, \"Keep prompting\" and \"Hire a developer\"."
-coverSize: "1000x378"
+coverSize: "720x272"
 publishedAt: "2026-11-15"
 readTime: 11
 topic: "founders"
@@ -173,7 +173,9 @@ go through this list:
    offline. That short list is what a reviewer should look at first.
 
 If all seven pass, you've already closed the holes that cost the most, and you
-did it without a developer.
+did it without a developer. For the security side in more depth, with a
+checklist that ends in a verdict, see
+[is my AI-built app safe to launch?](/blog/is-my-ai-built-app-safe-to-launch).
 
 ![The Surprised Pikachu meme: Pikachu stares with his mouth open. Captions: "Signs in as a second test user" and "Sees the first user's invoices"](/img/blog/do-you-need-a-developer-ai-app/pikachu.webp "Ten minutes, two accounts, one surprise")
 

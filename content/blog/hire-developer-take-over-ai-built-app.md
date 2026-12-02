@@ -11,7 +11,7 @@ publishedAt: "2026-11-05"
 readTime: 9
 coverImage: "/img/blog/hire-developer-take-over-ai-built-app/cover.png"
 coverAlt: "The Distracted Boyfriend meme: a man labelled \"You\" turns to stare at a woman labelled \"Someone who promises to rewrite it\", while his girlfriend, labelled \"Someone who reads the code you have\", looks at him in disbelief."
-coverSize: "1000x667"
+coverSize: "720x480"
 topic: "founders"
 catalogSlug: "codebase-health-audit"
 ---
@@ -47,6 +47,10 @@ AI-built apps tend to break in the same few places:
   your server hearing it from Stripe.
 - **No safety net.** No staging copy, no backups you have restored once, no
   tests.
+
+You can check most of these yourself before you hire anyone:
+[is my AI-built app safe to launch?](/blog/is-my-ai-built-app-safe-to-launch)
+walks through them in about 15 minutes.
 
 So the person you want reads first, judges second and writes third. They keep
 what works, which is most of it. A developer whose first idea is "let's rewrite
@@ -96,7 +100,7 @@ Here is what should make you close a proposal before the second paragraph:
   great. A video instead of a written answer means you can't skim it, compare it
   or forward it to a technical friend.
 
-![The Is This a Pigeon meme: a man points at a butterfly labelled "Dear", then an unfilled client-name placeholder, and asks, "Is this a proposal written for me?"](/img/blog/hire-developer-take-over-ai-built-app/placeholder.webp "Bespoke, hand-crafted, copy-pasted")
+![The Is This a Pigeon meme: a man points at a butterfly labelled with one greeting, "Dear" followed by a client-name placeholder nobody filled in, and asks, "Is this a proposal written for me?"](/img/blog/hire-developer-take-over-ai-built-app/placeholder.webp "Bespoke, hand-crafted, copy-pasted")
 
 ## What do green flags look like?
 

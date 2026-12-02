@@ -21,9 +21,9 @@ export const MORE_TOOLS: Record<string, [string, string, string]> = {
   "preact-components": ["ts-libs", "seed", "caldav-tasks-web"],
   dotfiles: ["rostok", "caldav-mcp", "ts-libs"],
   "air-quality-sensor": ["oko", "zond", "rostok"],
-  financy: ["seed", "ringmaster", "preact-components"],
-  ringmaster: ["dotfiles", "seed", "financy"],
-  seed: ["preact-components", "ts-libs", "financy"],
+  pursekin: ["seed", "ringmaster", "preact-components"],
+  ringmaster: ["dotfiles", "seed", "pursekin"],
+  seed: ["preact-components", "ts-libs", "pursekin"],
   "caldav-tasks-web": ["caldav-mcp", "mig", "preact-components"],
   "toread-today": ["preact-components", "ts-libs", "caldav-tasks-web"],
 }
@@ -49,6 +49,7 @@ export function ToolMore(
           href="/tools"
           {...eventAttrs("cta", { place: "body", target: "/tools" })}
           class={FACT_LINK}
+          aria-current="false"
         >
           All tools
         </a>

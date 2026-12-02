@@ -14,10 +14,15 @@ import {
   newPage,
   recordUmami,
   trackedCalls,
+  waitUntilHydrated,
+  watchProblems,
 } from "./browser.ts"
 import { blogArticles } from "../lib/data.ts"
 import { ANALYTICS_OPT_OUT_KEY } from "../lib/analytics.ts"
 import { POST_READ_MIN_MS } from "../islands/PostRead.tsx"
+
+/** The privacy page's opt-out toggle, which does nothing until it hydrates. */
+const OPT_OUT_BUTTON = "[data-analytics-opt-out] button"
 
 Deno.test("a post counts as read once, only after its end was on screen and 15 s passed", async () => {
   const slug = blogArticles[0].slug
@@ -155,7 +160,9 @@ Deno.test("the privacy page's button switches Umami off for this browser and bac
           ANALYTICS_OPT_OUT_KEY,
         )
       const box = page.locator("[data-analytics-opt-out]")
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/privacy`, { waitUntil: "networkidle" })
+      await waitUntilHydrated(page, OPT_OUT_BUTTON, problems)
       assertEquals(await stored(), null)
 
       await box.getByRole("button", { name: "Stop counting my visits" })
@@ -166,6 +173,7 @@ Deno.test("the privacy page's button switches Umami off for this browser and bac
 
       // The choice survives a reload, and the button offers the way back.
       await page.reload({ waitUntil: "networkidle" })
+      await waitUntilHydrated(page, OPT_OUT_BUTTON, problems)
       await box.getByRole("button", { name: "Count my visits again" }).click()
       await box.getByText("Visits from this browser are counted.").waitFor()
       assertEquals(await stored(), null)

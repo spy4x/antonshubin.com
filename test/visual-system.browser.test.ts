@@ -173,7 +173,7 @@ Deno.test("the accent colour is a background only on Book buttons in the page bo
   }
 })
 
-Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184)", async () => {
+Deno.test("Literata and Geist load from self with no CSP violation (#184, #656)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -187,7 +187,7 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
     })
     try {
       await page.goto(site.origin, { waitUntil: "networkidle" })
-      // The home page's H1 (Literata 600) and body text (Plex Sans 400) use
+      // The home page's H1 (Literata 600) and body text (Geist 400) use
       // both families in their actual rendered text, which is what triggers
       // the browser to load them — document.fonts.ready only waits for
       // *triggered* loads to settle, it doesn't force an unused @font-face
@@ -215,8 +215,9 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         f.family.includes("Literata") && f.style === "normal" &&
         (f.weight === "600" || f.weight === "600 600")
       )
-      const plexSans400 = faces.find((f) =>
-        f.family.includes("IBM Plex Sans") && f.style === "normal" &&
+      // Exactly "Geist", not "Geist Mono" or a "Geist Fallback" face.
+      const geist400 = faces.find((f) =>
+        f.family.replaceAll('"', "") === "Geist" && f.style === "normal" &&
         (f.weight === "400" || f.weight === "400 400" ||
           f.weight === "normal")
       )
@@ -225,10 +226,8 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         `no Literata 600 normal face registered, got: ${JSON.stringify(faces)}`,
       )
       assert(
-        plexSans400,
-        `no IBM Plex Sans 400 normal face registered, got: ${
-          JSON.stringify(faces)
-        }`,
+        geist400,
+        `no Geist 400 normal face registered, got: ${JSON.stringify(faces)}`,
       )
       assertEquals(
         literata600.status,
@@ -236,9 +235,9 @@ Deno.test("Literata and IBM Plex Sans load from self with no CSP violation (#184
         `Literata 600 must actually load (status "loaded"), got "${literata600.status}"`,
       )
       assertEquals(
-        plexSans400.status,
+        geist400.status,
         "loaded",
-        `IBM Plex Sans 400 must actually load (status "loaded"), got "${plexSans400.status}"`,
+        `Geist 400 must actually load (status "loaded"), got "${geist400.status}"`,
       )
 
       // Every font request must be same-origin: font-src 'self' in
@@ -798,3 +797,188 @@ for (const width of [390, 412]) {
     }
   })
 }
+
+/** The focus ring properties of the focused element, read after a Tab. */
+function focusRing(el: Element): string[] {
+  const s = getComputedStyle(el)
+  return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset]
+}
+
+// #645: the newsletter heading names the form, so it sits right above it.
+for (const width of [390, 1440]) {
+  Deno.test(`a post's band shows the author, then the newsletter heading right above the email field, at ${width}px (#645)`, async () => {
+    const site = await startSite()
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      const page = await newPage(browser, { viewport: { width, height: 900 } })
+      await page.goto(`${site.origin}/blog/ship-it-today`, {
+        waitUntil: "networkidle",
+      })
+      await page.evaluate(() => document.fonts.ready)
+      const box = await page.evaluate(() => {
+        const band = document.querySelector("[data-closing-band]")!
+        const rect = (sel: string) =>
+          band.querySelector(sel)!.getBoundingClientRect()
+        return {
+          author: rect("[data-author-box]").bottom,
+          headingTop: rect("h2").top,
+          headingBottom: rect("h2").bottom,
+          ask: rect("[data-newsletter-ask]").top,
+          field: rect('input[type="email"]').top,
+        }
+      })
+      assert(
+        box.author <= box.headingTop,
+        `the author ends at ${box.author}px, the heading starts at ${box.headingTop}px`,
+      )
+      assert(
+        box.headingBottom <= box.ask && box.ask <= box.field,
+        `heading ends ${box.headingBottom}px, ask starts ${box.ask}px, field ${box.field}px`,
+      )
+    } finally {
+      await browser?.close()
+      await site.stop()
+    }
+  })
+}
+
+Deno.test("a post's email field and Subscribe show the same 2px Parchment focus ring (#645)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/ship-it-today`, {
+      waitUntil: "networkidle",
+    })
+    const field = page.locator('[data-closing-band] input[type="email"]')
+    const button = page.locator('[data-closing-band] button[type="submit"]')
+    // Tab from the field to Subscribe and back, so both are keyboard focus.
+    await field.focus()
+    await page.keyboard.press("Tab")
+    assert(await button.evaluate((el) => el.matches(":focus-visible")))
+    const buttonRing = await button.evaluate(focusRing)
+    await page.keyboard.press("Shift+Tab")
+    assert(await field.evaluate((el) => el.matches(":focus-visible")))
+    const fieldRing = await field.evaluate(focusRing)
+    // The site's ring: 2px Parchment, 2px off the edge.
+    assertEquals(buttonRing, ["solid", "2px", "rgb(239, 235, 226)", "2px"])
+    assertEquals(fieldRing, buttonRing)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the page asks for dark native controls and drops transitions under reduced motion (#657)", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, { reducedMotion: "no-preference" })
+    await page.goto(`${site.origin}/`, { waitUntil: "load" })
+    const scheme = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).colorScheme
+    )
+    assertEquals(scheme, "dark")
+
+    // The Book button's colour transition (the library's `transition-colors`)
+    // has no `motion-reduce:` variant of its own, so only the site-wide rule
+    // can shorten it. Elements that opt out themselves would prove nothing.
+    const seconds = (duration: string) =>
+      Math.max(
+        ...duration.split(",").map((d) => {
+          const v = parseFloat(d)
+          return d.trim().endsWith("ms") ? v / 1000 : v
+        }),
+      )
+    const duration = () =>
+      page.locator("main [data-primary-book]").first().evaluate((el) =>
+        getComputedStyle(el).transitionDuration
+      )
+    const before = await duration()
+    assert(seconds(before) >= 0.1, `Book's transition was only ${before}`)
+
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const after = await duration()
+    assert(
+      seconds(after) <= 0.001,
+      `under reduced motion the transition still lasts ${after}`,
+    )
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring, not Chromium's own outline (#765)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/deno-fmt-lint-ci-and-ai-agents`, {
+      waitUntil: "load",
+    })
+    const link = page.locator(".blog-content p a").first()
+    // Back and forth with the keyboard, so the focus is keyboard focus.
+    await link.focus()
+    await page.keyboard.press("Shift+Tab")
+    await page.keyboard.press("Tab")
+    assert(await link.evaluate((el) => el.matches(":focus-visible")))
+    assertEquals(await link.evaluate(focusRing), [
+      "solid",
+      "2px",
+      "rgb(239, 235, 226)",
+      "2px",
+    ])
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its last word (#765)', async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/about`, { waitUntil: "load" })
+    const { word, icon } = await page.locator("[data-costs-arrow]").evaluate(
+      (el) => {
+        const text = [...el.childNodes].find((n) =>
+          n.nodeType === Node.TEXT_NODE && n.textContent?.trim()
+        )
+        const svg = el.querySelector("svg")
+        if (!text || !svg) return { word: null, icon: null }
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        const rects = [...range.getClientRects()]
+        const last = rects[rects.length - 1]
+        const box = svg.getBoundingClientRect()
+        return {
+          word: { top: last.top, bottom: last.bottom },
+          icon: { top: box.top, bottom: box.bottom },
+        }
+      },
+    )
+    assert(word && icon, "the costs word or its arrow is missing")
+    assert(
+      icon.top >= word.top - 1 && icon.bottom <= word.bottom + 1,
+      `the arrow (${icon.top}–${icon.bottom}) is off the line of "costs" (${word.top}–${word.bottom})`,
+    )
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})

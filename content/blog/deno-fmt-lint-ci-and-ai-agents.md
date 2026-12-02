@@ -1,7 +1,7 @@
 ---
 title: "Code formatting and linting in 2026: deno fmt, deno lint, a CI gate, and AI agents held to it"
 seoTitle: "Code formatting and linting in 2026: my setup"
-description: "My formatting and linting setup: deno fmt and deno lint, a CI step that blocks the merge, AI agents held to the same check, and what to pick on Node or Bun."
+description: "My formatting and linting setup: deno fmt and deno lint, a CI step that blocks the merge, AI agents held to the same check, what to pick on Node or Bun."
 tldr:
   - "On Deno, deno fmt and deno lint replace Prettier and ESLint: no packages, a few lines in deno.json."
   - "deno fmt reads .editorconfig for indentation, line width and line endings; deno.json wins, and quote_type is ignored."
@@ -10,7 +10,7 @@ tldr:
 intro: "In 2022 I wrote about Prettier. My TypeScript projects run on Deno now, and formatting needs no extra package, so here is the setup I use in them today: the config, the CI step that blocks a merge, and the rules that hold my AI agents to the same check."
 coverImage: "/img/blog/deno-fmt-lint-ci-and-ai-agents/cover.png"
 coverAlt: "Step logs of a Woodpecker CI run: deno fmt --check printed Checked 128 files, deno lint printed Checked 52 files, and deno task test follows."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-15"
 readTime: 8

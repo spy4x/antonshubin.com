@@ -1,6 +1,6 @@
 ---
 title: "Setting Up Your Own CI/CD Server with Drone CI"
-description: "Running your own CI/CD with Drone CI on a $10 VPS. Docker Compose setup, pipeline config, GitHub integration — skip vendor lock-in, keep your builds private."
+description: "Your own CI/CD with Drone CI on a $10 VPS. Docker Compose setup, pipeline config, GitHub integration. No vendor lock-in, and your builds stay private."
 tldr:
   - "Drone CI is an open-source CI/CD server you can run yourself with one Docker Compose file and a GitHub OAuth app."
   - "Pipelines are YAML files in your repository, and a push to GitHub starts a build."
@@ -9,7 +9,7 @@ publishedAt: "2023-02-12"
 readTime: 5
 coverImage: "/img/blog/setting-up-your-own-ci-cd-server-with-drone-ci/cover.png"
 coverAlt: "An illustration of robot arms hovering over a glowing platform with a green check mark."
-coverSize: "1000x930"
+coverSize: "720x670"
 topic: "self-hosting"
 archived: true
 archiveNote: "I now run Woodpecker CI, a community fork of Drone; my Infrastructure page shows it."

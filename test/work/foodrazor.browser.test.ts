@@ -7,7 +7,13 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
-import { launchChromium, recordUmami, trackedCalls } from "../browser.ts"
+import {
+  launchChromium,
+  recordUmami,
+  trackedCalls,
+  waitUntilReady,
+  watchProblems,
+} from "../browser.ts"
 
 // @axe-core/playwright types its page with its own playwright-core.
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]["page"]
@@ -33,6 +39,17 @@ async function stubYouTube(page: Page): Promise<string[]> {
   })
   return asked
 }
+
+/**
+ * Matches once every island on the page has hydrated (#652). Fresh queues one
+ * hydration task per island, in page order, and the device switch enables its
+ * chips in an effect after its own render. The video island comes before the
+ * switch on this page, so an enabled chip means both islands' handlers are
+ * attached; moving the walkthrough above the video breaks that. A press before
+ * that does nothing on the switch and follows the video link to youtube.com.
+ * The radio is visually hidden, so wait for it with `state: "attached"`.
+ */
+const HYDRATED = "#foodrazor-device-desktop:enabled"
 
 Deno.test("/work/foodrazor has no axe violations and no sideways scroll at 390 and 1440px", async () => {
   const site = await startSite({
@@ -88,7 +105,9 @@ Deno.test("the FoodRazor video asks YouTube for nothing until pressed, then play
       page.on("console", (m) => {
         if (/Content Security Policy/i.test(m.text())) blocked.push(m.text())
       })
+      const problems = watchProblems(page, site.origin)
       await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
+      await waitUntilReady(page, HYDRATED, problems, "attached")
       assertEquals(asked, [], "asked YouTube before the press")
       const play = page.getByRole("link", {
         name: "Play video: FoodRazor video overview",
@@ -142,7 +161,9 @@ Deno.test("the device switch shows the desktop walkthrough, loads its screens on
           desktopShots.push(r.url())
         }
       })
+      const problems = watchProblems(page, site.origin)
       await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
+      await waitUntilReady(page, HYDRATED, problems, "attached")
       assertEquals(desktopShots, [], "desktop screens loaded before the pick")
       // The radios are visually hidden inside their chips: press the chip.
       const desktop = page.locator("label:has(#foodrazor-device-desktop)")

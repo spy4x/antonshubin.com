@@ -2,24 +2,77 @@
 
 ## Continuous integration
 
-`.woodpecker.yml` runs on every `push` and `pull_request`: it starts a
-`denoland/deno:2.9.0` container, runs `deno install`, then `deno task check`
-(fmt, lint, type check and `deno test` — a failing test fails the build). There
-is no deploy step in CI — deploying stays a manual, post-merge action (see
-"Deploy" in [AGENTS.md](../AGENTS.md)).
+`.woodpecker/woodpecker.yml` runs on every pull request not marked `[WIP]` what
+`deno task check` runs, split into steps that run side by side; a failing test
+fails the build. A push to main and the nightly run use it too (below). There is
+no deploy step in CI — deploying stays a manual, post-merge action (see "Deploy"
+in [AGENTS.md](../AGENTS.md)).
 
-The `check` step also installs Chromium before `deno task check` runs:
-`deno run -A npm:playwright@1.63.0 install --with-deps chromium` — the base
-image has none of the OS libraries a headless Chromium needs. That's for the
-five browser-driven tests under "Browser-driven tests" below. The version must
-match `deno.json`'s `"playwright"` pin exactly, or the install downloads a
-different Chromium build than the one the tests launch.
+A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml`
+instead: one step with install, fmt, lint, type check, build and the unit tests,
+no browser, video-cut or Lighthouse step. It reports `ci/woodpecker/pr/wip`,
+which branch protection does not require, so a `[WIP]` commit cannot merge.
+Removing `[WIP]` from the title starts the full workflow without a push. The top
+of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
+them.
 
-A separate `weekly-numbers` step runs only on the Sunday `cron` event and only
-runs `deno task weekly-numbers`, never `deno task check`; the `check` step's
-`when: event: [push, pull_request]` keeps it from running on that same cron
-trigger. See `docs/weekly-numbers.md` for the env vars it needs and the one-time
-Woodpecker cron setup.
+- `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
+  because a dropped npm download fails it) and `deno task build`, with
+  `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
+  workspace carries both, `node_modules` and `_fresh/` to every later step, so
+  nothing after it installs or builds again.
+- `unit` (same image): fmt, lint, type check and `deno task test:unit`, minus
+  `scripts/video-cut.test.ts`, two test files at a time (`--parallel`,
+  `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
+  too, so a slow `unit` delays it.
+- `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
+  `scripts/browser-shard.ts` splits every `test/**/*.browser.test.ts` into four
+  shards of about equal CI time, by the seconds in its `SECONDS` table, and
+  `scripts/browser-shard.test.ts` fails unless the shards cover every file
+  exactly once. The image holds the Chromium build that Playwright version
+  launches, with its libraries and fonts, so no step downloads a browser. Its
+  tag must match `deno.json`'s `"playwright"` pin exactly.
+- `video-cut` (`jrottenberg/ffmpeg:7.1-ubuntu2404`): the one test that needs
+  ffmpeg, ffprobe, libass and a font.
+- `lighthouse` (the Playwright image): the Lighthouse budget on the shared
+  build, alone after the browser shards, since a busy CPU lowers the performance
+  score; split into shards side by side, pages fell below 95. It installs nginx,
+  the one package the pipeline installs. `scripts/lighthouse/runner.ts` runs
+  Lighthouse under Deno in the image's Chromium, launched once, and stops a page
+  after two runs when they settle every category's median of three
+  (`scripts/lighthouse/verdict.ts`). A page below budget is measured once more,
+  fresh, after the full pass, and fails the step only if it fails again: under a
+  loaded CI host a page nobody touched can drop just under 95. The site and
+  nginx run on free ports, so two runs on one machine do not collide.
+
+To measure a few pages, build, then name their paths:
+`deno task lighthouse /tools/seed /about`. Each path must be one of
+`scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
+
+The check does not cover the desktop form factor, and it cannot judge the audits
+that depend on production headers, such as `is-crawlable` and
+`http-status-code`: a local server sends none of the live site's headers.
+Neither has its own run yet.
+
+When a browser test gets much slower or faster, update its line in
+`scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
+
+A push to main runs `build` and `unit` only: the merged commit's pull request
+already ran the rest, and a run after the merge cannot stop it (#720). The
+browser shards, `video-cut` and `lighthouse` run on pull requests and in the
+nightly run instead.
+
+The nightly run is a Woodpecker cron named `nightly` on branch `main`, schedule
+`0 2 * * *` (02:00 UTC), created once in the repository's settings, **Crons**,
+as in Seed. It runs every step above; when one fails, `notify-nightly` pushes
+the pipeline's link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token`
+secrets, which must be allowed on the `cron` event. A red nightly run blocks
+nothing.
+
+A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
+and only runs `deno task weekly-numbers`; every other step names the `nightly`
+cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
+vars it needs and the one-time Woodpecker cron setup.
 
 ## Rendered-page tests
 
@@ -31,14 +84,14 @@ server on a free port and returns `{ get, html, stop }` — `get` uses
 `jsonLd()` and `count()` for asserting on structure and short phrases, never
 prose — the copy changes often, and a test that pins a paragraph breaks for the
 wrong reason. `test/structure.test.ts` guards site structure (catalog, nav,
-redirects, prices, labels). `test/head-lengths.test.ts` (#494) fails when a
-non-blog sitemap page's `<title>` is over 60 characters before " — Anton Shubin"
-or its meta description over 155. `test/label-in-name.test.ts` (#236) fails when
-an `aria-label`led button or link's visible text is not part of its name, on
-every sitemap page plus `/pay`, and pins that each `/pay` copy button names its
-field. `test/a11y.test.ts` (#160) guards nav `aria-current` and icon-only
-accessible names, from server-rendered HTML only — it doesn't cover the two
-lightboxes' buttons, which only exist after client JS opens them (see
+redirects, prices, labels). `test/head-lengths.test.ts` (#494, #669) fails when
+any sitemap page's `<title>`, a blog post's too, is over 60 characters before "
+— Anton Shubin" or its meta description over 155. `test/label-in-name.test.ts`
+(#236) fails when an `aria-label`led button or link's visible text is not part
+of its name, on every sitemap page plus `/pay`, and pins that each `/pay` copy
+button names its field. `test/a11y.test.ts` (#160) guards nav `aria-current` and
+icon-only accessible names, from server-rendered HTML only — it doesn't cover
+the two lightboxes' buttons, which only exist after client JS opens them (see
 "Browser-driven tests"). The library `Rail` sets `aria-current` on its entries
 from the path `components/Nav.tsx` hands it: "page" on the page, "true" on its
 section, so a nested route passes its own path. Contact is the page on `/book`
@@ -47,23 +100,25 @@ An entry that is not current carries `aria-current="false"`, so Fresh's renderer
 leaves the rail's links to `/` (the portrait and the More sheet's Home row)
 alone; Fresh would otherwise mark every link to `/` as the current section on
 every page. The phone header's two links are never current and carry a fixed
-`aria-current="false"` for the same reason. `test/a11y.test.ts` checks all three
-home links. `test/nav.test.ts` checks Contact on every page (the rail's bottom
-slot, the More sheet and the phone header), one current mark per screen size on
-every page, the tab bar's order, the More sheet's links and the portrait's top
-slot. `test/html.ts` slices the rail's parts (`railColumn`, `railTop`, `tabBar`,
-`moreSheet`) and the page (`pageBody` stops at the footer, `mainContent` at the
-phone dock), because the footer follows `<main>` in the same column and the dock
-follows both. `lib/markdown.test.ts` (#160) tests `lib/markdown.ts` directly, no
-server needed. `test/bot-filter.test.ts` (#179) boots the site with placeholder
+`aria-current="false"` for the same reason, as do the footer's links and the
+page's links to `/` or to its own section (#692). `test/a11y.test.ts` checks all
+three home links. `test/nav.test.ts` checks Contact on every page (the rail's
+bottom slot, the More sheet and the phone header), one current mark per screen
+size on every page, no current mark in the page or the footer, the tab bar's
+order, the More sheet's links and the portrait's top slot. `test/html.ts` slices
+the rail's parts (`railColumn`, `railTop`, `tabBar`, `moreSheet`) and the page
+(`pageBody` stops at the footer, `mainContent` at the phone dock), because the
+footer follows `<main>` in the same column and the dock follows both.
+`lib/markdown.test.ts` (#160) tests `lib/markdown.ts` directly, no server
+needed. `test/bot-filter.test.ts` (#179) boots the site with placeholder
 `UMAMI_URL`/`UMAMI_ID` and checks that known crawlers get no Umami script or
 preconnect links while browsers do. `routes/_app.tsx` makes that decision at
 render time with `lib/bots.ts`'s `isBot()`; nothing rewrites HTML after it is
 rendered.
 
-`deno task test` is `deno task build && deno test ...` — the site builds once
-per `deno task check` run, before any test starts. `startSite()` never builds
-itself; it throws a clear error naming the missing file and task if
+`deno task test` is `deno task build && deno task test:unit` — the site builds
+once per `deno task check` run, before any test starts. `startSite()` never
+builds itself; it throws a clear error naming the missing file and task if
 `_fresh/server.js` doesn't exist, so running `deno test` directly without a
 prior build fails loudly instead of skipping silently. `deno task test`'s
 permissions are narrow
@@ -71,10 +126,12 @@ permissions are narrow
 and apply to every file it runs. The one outbound host is for
 `test/tools/ts-libs.test.ts`, which reads the ts-libs READMEs at a pinned tag to
 prove the page still quotes them; any other test that looks network-shaped stubs
-`globalThis.fetch` itself. The browser-driven tests below need `-A`, so they're
-excluded via `--ignore` and run separately, also via `deno task test:browser`,
-which doesn't build either — it relies on running after `deno task test` inside
-`check`, and fails loudly (not silently) on its own before a build.
+`globalThis.fetch` itself. The browser-driven tests below need `-A`, so
+`test:unit` ignores every `*.browser.test.ts` and they run separately, via
+`deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
+process), which doesn't build either — it relies on running after
+`deno task test` inside `check`, and fails loudly (not silently) on its own
+before a build.
 
 **How to add a guard.** Call `startSite()`, fetch with `site.html()`/
 `site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`, then
@@ -87,10 +144,10 @@ Some behaviour only exists after client JS runs — hydration, focus, a
 `<dialog>`. `test/browser.ts`'s `launchChromium()` launches Chromium for every
 file below and fails loudly, naming the install command, if none is found.
 Playwright's version must match exactly across `deno.json`'s import map,
-`.woodpecker.yml`'s install command and `test/browser.ts`'s `PLAYWRIGHT_VERSION`
-— a mismatch downloads a different Chromium build than the one launched. Every
-one calls `startSite()` and run under `deno task test:browser` with `-A`, not
-the narrow `deno task test`.
+`.woodpecker/woodpecker.yml`'s Playwright image tag and `test/browser.ts`'s
+`PLAYWRIGHT_VERSION` — on a mismatch the image holds a different Chromium build
+than the one launched. Every one calls `startSite()` and run under
+`deno task test:browser` with `-A`, not the narrow `deno task test`.
 
 Two rules keep them stable on a busy machine (#219). Open a page with
 `test/browser.ts`'s `newPage(browser, options)`, never `browser.newPage()`: it
@@ -161,9 +218,9 @@ page. Never retry a test on this error.
   renders in a monospace font; the accent colour is painted as a background only
   by the primary button and the Book action (scans computed `background-color`
   on representative pages against a live-resolved `bg-accent` probe, so a token
-  edit can't desync the check from `assets/styles.css`); Literata and IBM Plex
-  Sans show up in `document.fonts` and every font request is same-origin, with
-  no CSP violation. Since #365 it also scans every sitemap page plus `/pay`, a
+  edit can't desync the check from `assets/styles.css`); Literata and Geist show
+  up in `document.fonts` and every font request is same-origin, with no CSP
+  violation. Since #365 it also scans every sitemap page plus `/pay`, a
   not-found URL, `/unsubscribe` and `/subscribe/confirm` at 1440px for the
   accent (and its hover shade) as text, border, outline, underline, ring or SVG
   fill or stroke outside `[data-primary-book]`, checks sample links, form
@@ -177,7 +234,8 @@ page. Never retry a test on this error.
   `test/no-emoji.test.ts` (not browser-driven — a plain `startSite()` +
   `visibleText()` check, like `test/rendered.test.ts`) walks every page in
   `/sitemap.xml` plus `/pay` for `\p{Extended_Pictographic}` characters,
-  excluding `©`/`®`/`™` and plain digits.
+  excluding `©`/`®`/`™`, plain digits and `<pre>` code samples, which quote
+  files as they are.
 - `test/notes.browser.test.ts` (#186): the margin note next to a project page's
   outcome line (`/work/foodrazor`) sits beside its claim with no horizontal
   scroll at 1100, 1280 and 1440px (the page's `scrollWidth` stays within the
@@ -206,10 +264,19 @@ page. Never retry a test on this error.
   the old Previous/Next cards were clipped by an ancestor, so only each row's
   own box shows such an overflow. It also runs every axe-core WCAG 2 A/AA rule
   plus a horizontal-scroll check on `/blog` and three sample posts at 390 and
-  1440px, and checks that the post image lightbox, on a phone turned sideways,
-  keeps its close button clear of a 47px safe-area inset, closes on a tap beside
-  the image and returns focus to the image button. It blocks service workers,
-  like every test that opens pages through `newPage()`.
+  1440px. At both widths, the tables of the Deno migration and Seed posts fit
+  the column without sideways scroll, and no code name without a space or hyphen
+  in a cell splits across lines (#609). On the Opus post, the short value "Sep
+  20–21" stays on one line at both widths: `lib/markdown.ts` marks body cells of
+  `SHORT_CELL` characters or fewer `nowrap`. At 390 and 1440px no post's code
+  block (`.blog-content pre`) is wider than its box (#596: code wraps rather
+  than scrolls), a long unbroken token written into a block at 390px breaks
+  inside it, and on the Woodpecker post each wrapped code line continues 2ch
+  past its own indent, never at column 0. It checks that the post image
+  lightbox, on a phone turned sideways, keeps its close button clear of a 47px
+  safe-area inset, closes on a tap beside the image and returns focus to the
+  image button. It blocks service workers, like every test that opens pages
+  through `newPage()`.
 - `test/post-components.browser.test.ts` (#537): a post's interactive components
   render disabled with the post's own numbers, then hydrate and follow the
   keyboard (the runs calculator on the Trail-code post, the cached share slider
@@ -236,8 +303,41 @@ page. Never retry a test on this error.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.
+- Tool page layout (#675), measured as box edges:
+  `test/tool-frame.browser.test.ts` (every tool page's top line is one line at
+  1440px, 12px above the `<h1>`, clear of the hero media),
+  `test/tools/zond.browser.test.ts` (at 390px no curl line breaks inside a word,
+  and the diagram is the one-column version with labels at least 12px tall),
+  `test/tools/caldav-tasks-web.browser.test.ts` (the task file follows the chips
+  at 390px with the note after it; both "What was tested" tables put the status
+  at one x), `test/tools/ts-libs.browser.test.ts` ("Run the example" wraps
+  inside its box with the copied text unchanged; the package focus ring stays
+  clear of the name) and `test/tools/dotfiles.browser.test.ts` (the Source
+  column starts where its header does).
 - `test/analytics.browser.test.ts` (#318): `post-read` counts once, only when
   the end of a post has been on screen and 15 s have passed (Playwright's fake
   clock), and the not-found page counts `not-found`. It, `lead-form` (brief
   events) and `meet-embed` (calendar and booking events) replace Umami with
   `test/browser.ts`'s `recordUmami()` and read the calls with `trackedCalls()`.
+
+## Measuring LCP
+
+`deno task lcp` (`scripts/lcp.ts`, not part of `deno task check` — it needs a
+production build and several seconds per sample) measures the home page's
+Largest Contentful Paint (or the page `--path /work/smartlite` names), mobile
+viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
+(CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
+service worker blocked so every sample is a genuine first load) — both by
+default, since a regression can show up in only one of them. Reports every
+sample plus the median, min and max.
+
+`--ab <dirA> <dirB>` compares two already-built site directories (each needs its
+own `deno task build` first) instead of only the current worktree — alternating
+samples between them with a _fresh_ Chromium instance and a fresh server process
+per sample, not two long-lived servers measured back-to-back, so a slow run
+doesn't make whichever build was measured second look artificially better or
+worse (confirmed necessary: measuring the same commit twice in separate batches
+gave different medians before this mode existed). This is the reliable way to
+compare a branch against `origin/main`: clone or `git worktree add` a copy of
+`main`, build it, then `deno task lcp --ab <main copy> <this worktree> --n 15`,
+adding `--path <page>` for a page other than `/`.

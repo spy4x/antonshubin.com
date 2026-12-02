@@ -9,7 +9,10 @@ import {
   launchChromium,
   newPage,
   recordUmami,
+  SCREEN_TOUR_READY,
   trackedCalls,
+  waitUntilReady,
+  watchProblems,
 } from "../browser.ts"
 import { toolPageProblems } from "../tool-frame.ts"
 
@@ -44,9 +47,11 @@ Deno.test("SmartLite's tour moves with the arrow keys, Home and End, and sends c
       const page = await newPage(browser, { viewport: { width, height: 900 } })
       try {
         await recordUmami(page)
+        const problems = watchProblems(page, site.origin)
         await page.goto(`${site.origin}/work/smartlite`, {
           waitUntil: "networkidle",
         })
+        await waitUntilReady(page, SCREEN_TOUR_READY, problems, "attached")
         const tabs = page.getByRole("tablist", {
           name: "What an operator sees",
         })

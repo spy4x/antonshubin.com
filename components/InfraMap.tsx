@@ -92,10 +92,11 @@ function Lane({ lane }: { lane: InfraLane }) {
               )}
               <li
                 data-infra-node={n.id}
-                class="relative bg-paper border border-rule rounded-lg px-3 py-1.5 lg:px-4 lg:py-3 lg:flex-1 lg:min-w-0 lg:max-w-52"
+                class="relative bg-paper border border-rule rounded-lg px-3 py-1.5 lg:py-3 lg:flex-1 lg:min-w-0 lg:max-w-52"
               >
                 <a
                   href={n.href}
+                  aria-current="false"
                   {...(n.external
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}

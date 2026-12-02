@@ -14,7 +14,7 @@ import {
 } from "./html.ts"
 import {
   HOME_AI_ANSWER,
-  HOME_CAPACITY,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -25,6 +25,7 @@ import {
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
 import {
+  type CatalogItem,
   catalogItems,
   catalogOffers,
   catalogRedirects,
@@ -217,36 +218,95 @@ const PRICE_PAGES: Record<string, string[]> = {
   "/saas-architecture-guide": [],
 }
 
+/** The amounts of one catalog item, as {@link dollarAmounts} reads them. */
+function itemAmounts(item: CatalogItem): string[] {
+  return item.prices.map((p) =>
+    formatPrice({ ...p, from: false, period: undefined })
+  )
+}
+
+/**
+ * The catalog item named last before `index` in `text`, by its title or short
+ * title, ignoring case. Every price card and price line on the site puts the
+ * item's name before its price (#586).
+ */
+function itemNamedBefore(text: string, index: number) {
+  const before = text.slice(0, index).toLowerCase()
+  let found: { item: CatalogItem; at: number } | undefined
+  for (const item of catalogItems) {
+    for (const name of [item.title, item.shortTitle]) {
+      const at = before.lastIndexOf(name.toLowerCase())
+      if (at >= 0 && (!found || at > found.at)) found = { item, at }
+    }
+  }
+  return found?.item
+}
+
 siteTest(
-  "every price shown on a page equals lib/catalog.ts",
+  "every price shown on a page is the price of the catalog item named before it",
   async (site) => {
     for (const [path, notPrices] of Object.entries(PRICE_PAGES)) {
-      const amounts = dollarAmounts(visibleText(await site.html(path)))
-      assert(
-        amounts.some((a) => catalogAmounts.has(a)),
-        `${path} is listed as a price page but shows no catalog price`,
-      )
-      for (const amount of amounts) {
+      const text = visibleText(await site.html(path))
+      const amounts = [...text.matchAll(/\$\d+(?:,\d{3})*K?/g)]
+        .filter((m) => !notPrices.includes(m[0]))
+      assert(amounts.length > 0, `${path} is listed but shows no price`)
+      for (const m of amounts) {
+        const item = itemNamedBefore(text, m.index)
+        assert(item, `${path} shows ${m[0]} before naming a catalog item`)
         assert(
-          catalogAmounts.has(amount) || notPrices.includes(amount),
-          `${path} shows ${amount}, which is not a price in lib/catalog.ts`,
+          itemAmounts(item).includes(m[0]),
+          `${path} shows ${
+            m[0]
+          } for ${item.shortTitle}, whose price in lib/catalog.ts is ${
+            itemAmounts(item).join(" and ")
+          }`,
         )
       }
     }
   },
 )
 
-// Doesn't use `siteTest`: `SCHEDULE_URL` has to be set before `startSite()`
-// spawns the server, since the server reads it once at process start. The
+siteTest(
+  "every price in a post's sentence that links a catalog item is that item's price",
+  async (site) => {
+    let linking = 0
+    for (const article of blogArticles) {
+      const html = await site.html(`/blog/${article.slug}`)
+      // A paragraph, list item or table cell of the post's own text.
+      for (
+        const block of html.match(/<(p|li|td)\b[^>]*>[\s\S]*?<\/\1>/g) ?? []
+      ) {
+        const slugs = [...block.matchAll(/href="\/catalog\/([a-z0-9-]+)/g)]
+          .map((m) => m[1])
+        if (slugs.length === 0) continue
+        linking++
+        const prices = catalogItems.filter((i) => slugs.includes(i.slug))
+          .flatMap(itemAmounts)
+        for (const amount of dollarAmounts(visibleText(block))) {
+          assert(
+            prices.includes(amount),
+            `/blog/${article.slug} states ${amount} beside a link to /catalog/${
+              slugs.join(", /catalog/")
+            }, whose price in lib/catalog.ts is ${prices.join(" and ")}`,
+          )
+        }
+      }
+    }
+    assert(linking > 0, "no post text links a catalog item")
+  },
+)
+
+// Doesn't use `siteTest`: the server reads `SCHEDULE_URL` once at process
+// start, so it is passed to the spawned server through `startSite()`. The
 // primary CTA (`data-primary-cta`) only renders when `SCHEDULE_URL` resolves
 // to a URL — issue #156 replaced the previous behaviour of rendering it
 // anyway with an empty `href`.
 Deno.test(
   "the home page puts reviews under the hero, the AI answer next and price last, in seven sections, with one primary call to action",
   async () => {
-    const previous = Deno.env.get("SCHEDULE_URL")
-    Deno.env.set("SCHEDULE_URL", "https://meet.example.com")
-    const site = await startSite()
+    const site = await startSite({
+      env: { SCHEDULE_URL: "https://meet.example.com" },
+    })
     try {
       const html = await site.html("/")
       const main = mainContent(html)
@@ -276,8 +336,6 @@ Deno.test(
       assertEquals(count(main, /data-primary-cta/g), 1)
     } finally {
       await site.stop()
-      if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-      else Deno.env.set("SCHEDULE_URL", previous)
     }
   },
 )
@@ -323,14 +381,14 @@ siteTest(
 )
 
 siteTest(
-  "the home hero shows the Upwork proof line and the two-client limit instead of a fact card",
+  "the home hero shows the Upwork proof line and the direct-contact line instead of a fact card",
   async (site) => {
     const html = await site.html("/")
     const start = html.indexOf('data-home-section="hero"')
     const hero = html.slice(start, html.indexOf("</section>", start))
     const text = visibleText(hero)
     assert(text.includes(homeProofLine()), text)
-    assert(text.includes(HOME_CAPACITY), text)
+    assert(text.includes(HOME_DIRECT), text)
     assert(!text.includes("At a glance"), "the fact card is back")
   },
 )
@@ -927,9 +985,14 @@ siteTest(
     // back to printing the bare string ("target", "search", ...)
     // would otherwise slip through unnoticed, since the names read as
     // plausible words rather than obviously broken markup.
+    // The brief form's "Where did you find me?" options say "search
+    // engine" on purpose (#729), so they are left out.
     const iconNames = catalogItems.map((i) => i.icon)
     for (const path of ["/", "/catalog"]) {
-      const html = await site.html(path)
+      const html = (await site.html(path)).replace(
+        /<select\b[\s\S]*?<\/select>/g,
+        "",
+      )
       const text = visibleText(html).toLowerCase()
       for (const name of iconNames) {
         assert(
@@ -1092,9 +1155,9 @@ siteTest(
 Deno.test(
   "the home closing band holds the brief form and the page's one primary Book",
   async () => {
-    const previous = Deno.env.get("SCHEDULE_URL")
-    Deno.env.set("SCHEDULE_URL", "https://meet.example.com")
-    const site = await startSite()
+    const site = await startSite({
+      env: { SCHEDULE_URL: "https://meet.example.com" },
+    })
     try {
       const html = await site.html("/")
       const start = html.indexOf("<section data-closing-band")
@@ -1112,8 +1175,6 @@ Deno.test(
       assertEquals(count(html, /data-primary-cta/g), 1)
     } finally {
       await site.stop()
-      if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-      else Deno.env.set("SCHEDULE_URL", previous)
     }
   },
 )

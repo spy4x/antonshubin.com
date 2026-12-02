@@ -31,9 +31,8 @@ export const HOME_LEAD =
 export const HOME_INTRO =
   `I'm a senior full-stack engineer and tech lead. ${HOME_LEAD}`
 
-/** The hero's capacity line, a plain fact (Anton's two-client limit). */
-export const HOME_CAPACITY =
-  "I work with at most two clients at a time, so you always talk to me."
+/** The hero's line that the client deals with Anton himself. */
+export const HOME_DIRECT = "You always talk to me directly."
 
 /** The hero's proof line: the Upwork figures from `lib/proof.ts`. */
 export function homeProofLine(): string {

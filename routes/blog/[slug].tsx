@@ -103,14 +103,15 @@ const QUIET_LINK =
 /**
  * The author box at the end of every post (#191, #274, #390), built on the
  * shared closing band (#270): who wrote the post and the #249 positioning
- * line, the newsletter form, then one line that invites a reply by email.
+ * line, then the newsletter heading right above its form (#645), then one
+ * line that invites a reply by email.
  * A post never ends in a sales pitch (AGENTS.md "Blog posts"): no Book, no
  * priced service link.
  */
 function AuthorBox({ article }: { article: BlogArticle }) {
   return (
     <ClosingBand
-      heading={NEWSLETTER_HEADING}
+      label={NEWSLETTER_HEADING}
       promiseIds={[]}
       book={false}
       after={
@@ -144,6 +145,7 @@ function AuthorBox({ article }: { article: BlogArticle }) {
         </div>
         <p class="mt-4 text-graphite">{AUTHOR_LINE}</p>
       </div>
+      <h2 class="text-2xl text-parchment mb-4">{NEWSLETTER_HEADING}</h2>
       <NewsletterAsk />
     </ClosingBand>
   )
@@ -224,7 +226,8 @@ export default define.page(function BlogPost(ctx) {
               "@type": "Person",
               "@id": `${SITE}/#person`,
               "name": "Anton Shubin",
-              "url": SITE,
+              // /about carries the site's only ProfilePage (#495).
+              "url": `${SITE}/about`,
             },
             "publisher": { "@id": `${SITE}/#person` },
           }),
@@ -233,6 +236,22 @@ export default define.page(function BlogPost(ctx) {
       <div
         class={`post-layout py-4 sm:py-8 ${hasToc ? "post-layout--aside" : ""}`}
       >
+        {
+          /* The side column comes first in the markup, so Tab reaches "On this
+             page" before the post's links (#584); CSS puts it on the right. */
+        }
+        {hasToc && (
+          <aside class="post-aside" aria-label="About this post">
+            <div class="post-aside-inner">
+              <nav aria-label="On this page">
+                <p class="text-sm font-semibold text-parchment">
+                  On this page
+                </p>
+                <PostToc items={tocItems} />
+              </nav>
+            </div>
+          </aside>
+        )}
         <article class="post-column">
           <Breadcrumb
             items={getBreadcrumb(head.value.canonical, article.title)}
@@ -241,6 +260,7 @@ export default define.page(function BlogPost(ctx) {
             <p class="text-sm text-graphite">
               <a
                 href={`/blog#${postTopic.id}`}
+                aria-current="false"
                 class="hover:text-parchment underline-offset-4 hover:underline"
               >
                 {postTopic.title}
@@ -262,6 +282,7 @@ export default define.page(function BlogPost(ctx) {
               />
               <a
                 href="/"
+                aria-current="false"
                 class="text-parchment font-semibold hover:underline underline-offset-4"
               >
                 Anton Shubin
@@ -362,11 +383,12 @@ export default define.page(function BlogPost(ctx) {
               class="post-image"
               data-lightbox
               aria-label={`View larger image: ${article.coverAlt}`}
-              // The column's width, or less where the 28rem height cap would
-              // bind; the image's ratio then gives its height before it loads.
+              // The column's width, or less where the 28rem height cap or the
+              // file's own width would bind (never drawn wider than the file,
+              // #604); the image's ratio then gives its height before it loads.
               style={{
-                width:
-                  `min(100%, calc(28rem * ${coverWidth} / ${coverHeight}))`,
+                width: `min(100%, ${coverWidth}px, ` +
+                  `calc(28rem * ${coverWidth} / ${coverHeight}))`,
               }}
             >
               <img
@@ -473,19 +495,6 @@ export default define.page(function BlogPost(ctx) {
             </section>
           )}
         </article>
-
-        {hasToc && (
-          <aside class="post-aside" aria-label="About this post">
-            <div class="post-aside-inner">
-              <nav aria-label="On this page">
-                <p class="text-sm font-semibold text-parchment">
-                  On this page
-                </p>
-                <PostToc items={tocItems} />
-              </nav>
-            </div>
-          </aside>
-        )}
       </div>
     </Layout>
   )

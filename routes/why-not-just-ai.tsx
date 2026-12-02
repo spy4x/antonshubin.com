@@ -311,13 +311,13 @@ export default define.page(function WhyNotJustAi() {
               <dl class="mt-8 grid gap-6 sm:grid-cols-2" data-ai-figures>
                 {AI_FIGURES.map((f) => (
                   <div key={f.value} class="flex flex-col-reverse">
-                    <dt class="mt-1 text-sm text-graphite leading-relaxed">
+                    <dt class="mt-1 text-caption text-graphite leading-relaxed">
                       {f.caption}{" "}
                       <a href={f.href} {...linkEvent(f.href)} class={FACT_LINK}>
                         Read the post
                       </a>
                     </dt>
-                    <dd class="font-heading text-3xl text-parchment price">
+                    <dd class="text-3xl font-semibold text-parchment price">
                       {f.value}
                     </dd>
                   </div>

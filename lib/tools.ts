@@ -896,8 +896,8 @@ export const tools: Tool[] = [
     programmingLanguage: "C++",
   },
   {
-    slug: "financy",
-    name: "Financy",
+    slug: "pursekin",
+    name: "Pursekin",
     job: "finance tracker for a person or a family, in any mix of currencies",
     summary:
       "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Being rebuilt on Seed, the SaaS starter, and not ready for use yet. AGPL-3.0, to run on your own server; a paid cloud comes later.",
@@ -905,21 +905,21 @@ export const tools: Tool[] = [
     status: "wip",
     group: "products",
     catalogSlug: "zero-to-production-saas-mvp",
-    repo: "spy4x/financy",
+    repo: "spy4x/pursekin",
     programmingLanguage: "TypeScript",
     ci: { provider: "woodpecker", repoId: 1 },
     builtOn: "seed",
     headline: "Every currency, one total, for the whole household.",
     lede:
-      "Financy is an open-source finance tracker for a person or a family, in any mix of currencies, being rebuilt in public on Seed. It is not ready to use yet; financy.dev shows what works today.",
-    pageTitle: "Financy: a finance tracker built on Seed",
-    live: { label: "Follow it on financy.dev", href: "https://financy.dev" },
+      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies, being rebuilt in public on Seed. It is not ready to use yet; pursekin.com shows what works today.",
+    pageTitle: "Pursekin: a finance tracker built on Seed",
+    live: { label: "Follow it on pursekin.com", href: "https://pursekin.com" },
     hero: {
-      src: "/img/tools/financy/financy-dev.webp",
+      src: "/img/tools/pursekin/pursekin-home.webp",
       srcset:
-        "/img/tools/financy/financy-dev-640.webp 640w, /img/tools/financy/financy-dev.webp 1280w",
+        "/img/tools/pursekin/pursekin-home-640.webp 640w, /img/tools/pursekin/pursekin-home.webp 1280w",
       alt:
-        "The financy.dev home page in the dark theme: the line Financy is a free, open-source (AGPL-3.0) finance tracker for a person or a family, in any mix of currencies, Get notified and Follow the build on GitHub buttons, and a card Where the rebuild stands with what works today and what is being built now.",
+        "The Pursekin home page in the dark theme, taken while it was still called Financy: the line Financy is a free, open-source (AGPL-3.0) finance tracker for a person or a family, in any mix of currencies, Get notified and Follow the build on GitHub buttons, and a card Where the rebuild stands with what works today and what is being built now.",
       width: 1280,
       height: 800,
     },
@@ -971,8 +971,8 @@ export const tools: Tool[] = [
       "You share a budget with a partner or family and want each person to have their own role.",
     ],
     dontUseIf: [
-      "You need something to use today: Financy is not ready yet.",
-      "You want it connected to your bank: Financy has no bank connection.",
+      "You need something to use today: Pursekin is not ready yet.",
+      "You want it connected to your bank: Pursekin has no bank connection.",
     ],
   },
   {
@@ -1283,19 +1283,19 @@ export const tools: Tool[] = [
     },
     clip: {
       title:
-        "caldav-tasks-web: quick add, subtasks, a repeating task, complete and undo",
+        "caldav-tasks-web: quick add, subtasks, keyboard reorder, a repeating task, complete and undo",
       caption:
-        "1\u00a0min 2\u00a0s, with captions and music: demo tasks on a local Radicale, with a quick add, subtasks, a repeating task, and a task completed and undone.",
+        "46\u00a0s, with captions and music: demo tasks on a local Radicale, with a quick add, subtasks reordered from the keyboard, a repeating task, a task completed and undone, and the shortcut list.",
       poster: {
         src: "/video/tools/caldav-tasks-web/poster.webp",
         srcset:
           "/video/tools/caldav-tasks-web/poster-640.webp 640w, /video/tools/caldav-tasks-web/poster.webp 1280w",
         alt:
-          "The Today view of caldav-tasks-web on Wednesday, 21 October 2026: the Add a task box above two flagged overdue tasks, Fix the gate in Home and Call the plumber in Errands.",
+          "The Today view of caldav-tasks-web on Tuesday, 17 November 2026: the Add a task box above two flagged overdue tasks, Fix the gate in Home and Call the plumber in Errands.",
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT1M2S", uploadDate: "2026-10-21" },
+      video: { duration: "PT46S", uploadDate: "2026-11-20" },
     },
   },
   {
@@ -1317,18 +1317,24 @@ export const tools: Tool[] = [
     screenshots: [
       {
         src: "/img/tools/toread-today/1.webp",
+        srcset:
+          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 2206w",
         alt: "Screenshot 1 of 3",
         width: 2206,
         height: 1800,
       },
       {
         src: "/img/tools/toread-today/2.webp",
+        srcset:
+          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 2204w",
         alt: "Screenshot 2 of 3",
         width: 2204,
         height: 1800,
       },
       {
         src: "/img/tools/toread-today/3.webp",
+        srcset:
+          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 2206w",
         alt: "Screenshot 3 of 3",
         width: 2206,
         height: 1800,
@@ -1363,7 +1369,7 @@ export const movedSlugs: Readonly<Record<string, string>> = {
   "caldav-mcp": "caldav-mcp",
   "rostok": "rostok",
   "air-quality-sensor": "air-quality-sensor",
-  "financy": "financy",
+  "financy": "pursekin",
   "template": "seed",
   "todoapp-caldav": "caldav-tasks-web",
   "toread-today": "toread-today",

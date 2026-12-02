@@ -13,7 +13,8 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 
 /** Every `.tsx` file under `dir`, recursively. No `@std/fs` dependency for a
- * three-line walk — see AGENTS.md's "own the small" rule. */
+ * three-line walk — see the global agent rules,
+ * "Deps: own the small, keep the huge". */
 async function tsxFiles(dir: string): Promise<string[]> {
   const files: string[] = []
   for await (const entry of Deno.readDir(dir)) {

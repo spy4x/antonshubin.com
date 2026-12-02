@@ -14,9 +14,18 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
-import { toolPageProblems } from "./tool-frame.ts"
+import { heroOverdraw, toolPageProblems } from "./tool-frame.ts"
 import { tools } from "../lib/tools.ts"
+
+/**
+ * An image ToolZoom has made zoomable. The library marks it in the same
+ * effect that attaches the click and Enter listeners, so before hydration a
+ * press does nothing.
+ */
+const ZOOM_READY = "img[data-lightbox-zoom]"
 
 Deno.test("the shared tool page check finds no axe violation, sideways scroll or extra h1 on a page without and with hero media", async () => {
   const site = await startSite({
@@ -44,6 +53,32 @@ Deno.test("the shared tool page check finds no axe violation, sideways scroll or
   }
 })
 
+Deno.test("no tool page draws its hero image wider than the file the browser picked, at 1024 and 1440px", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      const problems: string[] = []
+      for (const width of [1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        for (const t of tools) {
+          const path = `/tools/${t.slug}`
+          await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+          problems.push(...await heroOverdraw(page, `${path} at ${width}px`))
+        }
+      }
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("pressing a tool page's hero screenshot opens it full size and sends zoom with the tool's slug", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -54,9 +89,11 @@ Deno.test("pressing a tool page's hero screenshot opens it full size and sends z
     })
     try {
       await recordUmami(page)
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools/toread-today`, {
         waitUntil: "networkidle",
       })
+      await waitUntilReady(page, `[data-tool-media] ${ZOOM_READY}`, problems)
       const still = page.locator("[data-tool-media] img")
       await still.click({ timeout: WAIT_MS })
       const dialog = page.locator("dialog[open]")
@@ -91,9 +128,11 @@ Deno.test("a screenshot below the hero opens full size from the keyboard", async
       // An image inside a link (Seed's "See it running" cards) keeps its
       // link, so the first zoomable image is the first one outside a link.
       for (const slug of ["toread-today", "seed"]) {
+        const problems = watchProblems(page, site.origin)
         await page.goto(`${site.origin}/tools/${slug}`, {
           waitUntil: "networkidle",
         })
+        await waitUntilReady(page, `[data-tool-middle] ${ZOOM_READY}`, problems)
         const shot = page.locator("[data-tool-middle] img:not(a img)").first()
         const alt = await shot.getAttribute("alt")
         await shot.waitFor({ timeout: WAIT_MS })
@@ -288,6 +327,97 @@ Deno.test("every boxed block of copyable code on the hub and every tool page hol
       }
       assert(boxes >= 15, `only ${boxes} boxed code blocks found`)
       assertEquals(problems, [], "copy buttons outside their code box")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("on every tool page the top line is one line at 1440px, sits 12px above the h1 at 390 and 1440px, and never overlaps the hero media", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      const problems: string[] = []
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 })
+        for (const { slug } of tools) {
+          await page.goto(`${site.origin}/tools/${slug}`)
+          const r = await page.evaluate(() => {
+            const box = (s: string) =>
+              document.querySelector(s)?.getBoundingClientRect()
+            const top = box("[data-tool-eyebrow]")!
+            const line = parseFloat(
+              getComputedStyle(document.querySelector("[data-tool-eyebrow]")!)
+                .lineHeight,
+            )
+            const media = box("[data-tool-media]")
+            return {
+              lines: top.height / line,
+              gap: box("[data-tool-hero] h1")!.top - top.bottom,
+              mediaGap: media ? media.top - top.bottom : null,
+            }
+          })
+          const at = `${width} ${slug}`
+          if (width === 1440 && r.lines > 1.5) {
+            problems.push(`${at}: top line is ${r.lines.toFixed(1)} lines`)
+          }
+          if (Math.abs(r.gap - 12) > 1) {
+            problems.push(`${at}: ${r.gap}px from the top line to the h1`)
+          }
+          if (r.mediaGap !== null && r.mediaGap < 0) {
+            problems.push(`${at}: media overlaps the top line`)
+          }
+        }
+      }
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+// #757: a job line that wraps pushed its card's status mark below the other
+// two, and an archived tool's lone facts card stretched two short rows across
+// the reading measure.
+Deno.test("at 1440px the three More tools status marks share one top, and a lone facts card is narrower than its column", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    try {
+      const problems: string[] = []
+      for (const { slug } of tools) {
+        await page.goto(`${site.origin}/tools/${slug}`)
+        const tops = await page.$$eval(
+          "[data-tool-more] [data-tool-status]",
+          (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)),
+        )
+        if (tops.length !== 3 || new Set(tops).size !== 1) {
+          problems.push(`${slug}: More tools marks at ${tops.join(", ")}`)
+        }
+      }
+      await page.goto(`${site.origin}/tools/toread-today`)
+      const lone = await page.$eval("[data-fact-card-alone]", (e) => ({
+        card: e.getBoundingClientRect().width,
+        column: e.parentElement!.getBoundingClientRect().width,
+      }))
+      assert(
+        lone.card < lone.column / 2,
+        `lone facts card ${lone.card}px in a ${lone.column}px column`,
+      )
+      assertEquals(problems, [])
     } finally {
       await page.close()
     }

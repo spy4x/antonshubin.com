@@ -53,8 +53,87 @@ let componentUses: PostComponentUse[] = []
 /** The first bad component tag this render met. */
 let componentError: Error | undefined
 
-/** Stands for the component at index `n` in the rendered HTML. */
-const PLACEHOLDER = /<!--post-component:(\d+)-->\n?/
+/**
+ * The longest table cell text, in characters, kept on one line (#609). The
+ * longest short values in the posts are 15 and 16: "12.7 to 13.1 MB",
+ * "prettier --check". The shortest prose cells are 19 and up ("Passed first
+ * review"), and those wrap.
+ */
+export const SHORT_CELL = 16
+
+/**
+ * A random key per render, so the placeholder comment that stands for the
+ * component at index `n` is one a post's own raw HTML cannot contain (#546).
+ */
+let placeholderKey = ""
+
+/** The placeholder for the component at index `n` in this render's HTML. */
+function placeholder(n: number): string {
+  return `<!--post-component:${placeholderKey}:${n}-->\n`
+}
+
+/** Elements that never take a closing tag, so they never stay open. */
+const VOID_ELEMENTS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+])
+
+/**
+ * The innermost element the post's top-level raw HTML blocks so far leave
+ * open, or `undefined`. A blank line ends a raw HTML block, so Markdown and
+ * a component tag can sit between `<details>` and `</details>` (#546).
+ */
+function openHtmlElement(tokens: Tokens.Generic[]): string | undefined {
+  const open: string[] = []
+  for (const token of tokens) {
+    if (token.type !== "html") continue
+    const text = (token.raw as string).replace(/<!--[\s\S]*?-->/g, "")
+    for (
+      const [, close, name, self] of text.matchAll(
+        /<(\/?)([A-Za-z][A-Za-z0-9-]*)\b[^>]*?(\/?)>/g,
+      )
+    ) {
+      const lower = name.toLowerCase()
+      if (self || VOID_ELEMENTS.has(lower)) continue
+      const at = open.lastIndexOf(lower)
+      if (!close) open.push(lower)
+      else if (at >= 0) open.length = at
+    }
+  }
+  return open.at(-1)
+}
+
+/**
+ * Records an error for a component tag line inside a raw HTML block. Without
+ * a blank line between them, `<details>` and the tag below it are one block,
+ * which the tokenizer never sees and which would reach the page raw (#546).
+ */
+function checkRawHtmlTag(token: Tokens.Generic) {
+  if (token.type !== "html") return
+  const lines = (token.raw as string).split("\n")
+  const at = lines.findIndex((line, i) => i > 0 && TAG_START.test(line))
+  if (at < 0) return
+  const tag = /<([A-Za-z0-9]*)/.exec(lines[at])![1]
+  const element = openHtmlElement([
+    { type: "html", raw: lines.slice(0, at).join("\n") },
+  ])
+  componentError ??= new Error(
+    `content/blog/${componentSlug}.md: <${tag}>: a component must sit at the top level of the post, not inside the raw HTML element <${
+      element ?? "html"
+    }>; close it above the tag and leave a blank line`,
+  )
+}
 
 /** A component tag, read by the tokenizer below. */
 interface ComponentToken extends Tokens.Generic {
@@ -220,6 +299,12 @@ blogMarked.use({
             `content/blog/${componentSlug}.md: <${use.tag}>: a component must sit at the top level of the post, not inside a list or a quote`,
           )
         }
+        const element = openHtmlElement(tokens)
+        if (element) {
+          throw new Error(
+            `content/blog/${componentSlug}.md: <${use.tag}>: a component must sit at the top level of the post, not inside the raw HTML element <${element}>; close it above the tag`,
+          )
+        }
         return { type: "postComponent", raw, use } as ComponentToken
       } catch (err) {
         componentError ??= err as Error
@@ -230,7 +315,7 @@ blogMarked.use({
       const { use } = token as Partial<ComponentToken>
       if (!use) return ""
       componentUses.push(use)
-      return `<!--post-component:${componentUses.length - 1}-->\n`
+      return placeholder(componentUses.length - 1)
     },
   }],
   /**
@@ -252,6 +337,7 @@ blogMarked.use({
    * inside it.
    */
   walkTokens(token) {
+    checkRawHtmlTag(token)
     const item = token as Tokens.Generic & Partial<Tokens.ListItem>
     if (item.type !== "list_item" || !item.task || !item.tokens) return
     const first = item.tokens[0] as Tokens.Generic
@@ -308,6 +394,22 @@ blogMarked.use({
       }">${Renderer.prototype.table.call(this, token)}</div>\n`
     },
     /**
+     * A short cell gets `class="nowrap"` (#609). Cells wrap so a prose table
+     * fits a phone, but the browser then shrinks a column of short values to
+     * its longest word and splits "Sep 20–21" or "about 49 MB" across lines.
+     * The length is of the cell's text, not its HTML, so a link or code
+     * counts only its visible characters.
+     */
+    tablecell(token) {
+      const html = Renderer.prototype.tablecell.call(this, token)
+      const text = decodeEntities(
+        this.parser.parseInline(token.tokens, this.parser.textRenderer),
+      ).trim()
+      return token.header || text.length > SHORT_CELL
+        ? html
+        : html.replace(/^<td/, `<td class="nowrap"`)
+    },
+    /**
      * A fenced code block (#274, UX 4): a header row with the language and a
      * Copy button (hidden until `islands/BlogImageEnhancer.tsx` wires it up,
      * since it does nothing without JS), then the code, escaped. There is no
@@ -327,7 +429,7 @@ blogMarked.use({
         }</span>`
         : "<span></span>"
       return `<div class="code-block" role="group" aria-label="${label}"><div class="code-head">${langTag}<button type="button" class="code-copy" data-copy-code aria-label="Copy code" hidden>Copy</button></div><pre tabindex="0"><code${codeClass}>${
-        escapeEncode(text)
+        text.split("\n").map(codeLine).join("\n")
       }\n</code></pre></div>\n`
     },
     /**
@@ -449,17 +551,28 @@ function addOutboundEvents(html: string): string {
 }
 
 /**
- * A `<pre>` wider than its container scrolls horizontally, but marked never
- * puts it in the tab order, so a keyboard user can't reach the scrolled part
- * at all (axe: scrollable-region-focusable). Every `<pre>` marked emits gets
- * `tabindex="0"` uniformly: whether a given block actually overflows depends
- * on the reader's own viewport width, which isn't known at render time, and
- * a `<pre>` that doesn't overflow being one extra (harmless) tab stop is a
- * smaller cost than a keyboard user hitting one they can't reach. A `<pre>`
- * written out literally inside a code span (rare, but possible) is never
- * matched here either, for the same reason as the link hint above: marked
- * escapes it to `&lt;pre&gt;` in that context, so no literal `<pre>`
- * substring exists there.
+ * One source line of a code block, escaped, in its own `.code-line` span
+ * (#596): the leading tabs and spaces in a `.code-indent` span, the rest in a
+ * `.code-text` span. The browser draws the indent, so tabs keep their width,
+ * and a line too long for the box wraps to 2ch past that indent instead of
+ * column 0, so wrapped YAML keeps its visible structure. The spans add no
+ * characters, so the code's `textContent`, which Copy reads, stays the source.
+ */
+export function codeLine(line: string): string {
+  const lead = /^[ \t]*/.exec(line)![0]
+  const text = line.slice(lead.length)
+  return `<span class="code-line">${
+    lead ? `<span class="code-indent">${lead}</span>` : ``
+  }${text ? `<span class="code-text">${escapeEncode(text)}</span>` : ``}</span>`
+}
+
+/**
+ * Every `<pre>` marked emits gets `tabindex="0"`, so a keyboard user can
+ * reach each code block and see its focus ring. Code wraps instead of
+ * scrolling sideways (`.blog-content pre` in `assets/styles.css`), so this is
+ * about reaching the block, not a hidden part of it. A `<pre>` written out
+ * literally inside a code span is never matched: marked escapes it to
+ * `&lt;pre&gt;` there, so no literal `<pre>` substring exists.
  */
 function addPreTabIndex(html: string): string {
   return html.replace(/<pre>/g, '<pre tabindex="0">')
@@ -516,6 +629,10 @@ export function renderBlogPost(
   componentRegistry = components
   componentUses = []
   componentError = undefined
+  placeholderKey = Array.from(
+    crypto.getRandomValues(new Uint32Array(2)),
+    (n) => n.toString(36),
+  ).join("")
   try {
     const raw = blogMarked.parse(markdown, { async: false }) as string
     if (componentError) throw componentError
@@ -530,7 +647,9 @@ export function renderBlogPost(
       }
       ids.add(use.anchor)
     }
-    const parts = html.split(PLACEHOLDER)
+    const parts = html.split(
+      new RegExp(`<!--post-component:${placeholderKey}:(\\d+)-->\\n?`),
+    )
     const segments: PostSegment[] = []
     parts.forEach((part, i) => {
       if (i % 2 === 0) {
@@ -544,6 +663,7 @@ export function renderBlogPost(
     return Promise.resolve({ html, headings, segments })
   } finally {
     headings = []
+    componentSlug = ""
     componentUses = []
     componentError = undefined
     componentRegistry = POST_COMPONENTS
@@ -574,6 +694,7 @@ export function toDevToMarkdown(
   try {
     componentError = undefined
     const tokens = blogMarked.lexer(body)
+    blogMarked.walkTokens(tokens, checkRawHtmlTag)
     if (componentError) throw componentError
     return tokens.map((token) => {
       if (token.type !== "postComponent") return token.raw
@@ -584,6 +705,7 @@ export function toDevToMarkdown(
       return `${fallback}\n\nTry it on antonshubin.com: <${link}>\n\n`
     }).join("")
   } finally {
+    componentSlug = ""
     componentError = undefined
     componentRegistry = POST_COMPONENTS
   }

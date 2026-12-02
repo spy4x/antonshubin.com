@@ -25,10 +25,12 @@ const RETIRED_PROJECT_SLUGS: Record<string, string> = {
 
 /**
  * Old `/tools` slug -> the tool's slug now. The SaaS starter answered at
- * `/tools/template` until it was renamed Seed and moved to spy4x/seed.
+ * `/tools/template` until it was renamed Seed and moved to spy4x/seed; the
+ * finance tracker answered at `/tools/financy` until it was renamed Pursekin.
  */
 const RETIRED_TOOL_SLUGS: Record<string, string> = {
   "template": "seed",
+  "financy": "pursekin",
 }
 
 /** The booking page's path before #190 renamed it `/book`. */

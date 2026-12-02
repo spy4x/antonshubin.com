@@ -30,9 +30,9 @@
 // so a test built on that signal wouldn't actually prove the cleanup ran.
 // Proving it directly would need mounting/unmounting the island through
 // Preact's own render API outside the app (no DOM testing library is in
-// this repo's dependency budget — see AGENTS.md "No third-party deps
-// without justification" — and adding one for a single lifecycle assertion
-// isn't worth it). The cleanup function itself is one line
+// this repo's dependency budget — see the global agent rules, "Deps: own
+// the small, keep the huge" — and adding one for a single lifecycle
+// assertion isn't worth it). The cleanup function itself is one line
 // (`globalThis.removeEventListener("message", onMessage)`, mirroring the
 // `addEventListener` two lines above it) — low-risk enough to leave
 // covered by code review rather than a test that would need new
@@ -46,6 +46,8 @@ import {
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  watchProblems,
 } from "./browser.ts"
 import { EMBED_TIMEOUT_MS } from "../islands/MeetEmbed.tsx"
 
@@ -669,7 +671,10 @@ Deno.test("a booking from the calendar in the home page's success panel counts t
           contentType: "application/json",
           body: JSON.stringify({ ok: true }),
         }))
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+      // Before hydration the submit is the browser's own form post.
+      await waitUntilHydrated(page, "[data-lead-form] form", problems)
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
       await page.fill("#lead-stack", "Deno + Fresh, looking for a review")

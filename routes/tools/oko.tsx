@@ -27,8 +27,8 @@ services:
     volumes: ["./oko:/config:ro,z"]`
 
 /**
- * The README's config.json, verbatim but for the icon, written as its JSON
- * escape (the site renders no emoji; oko reads the same value).
+ * The README's config.json, verbatim. Its emoji sits in a code sample, which
+ * test/no-emoji.test.ts allows.
  */
 const CONFIG = `{
   "title": "Jane Doe's servers",
@@ -39,7 +39,7 @@ const CONFIG = `{
         {
           "name": "Photos",
           "url": "https://photos.\${DOMAIN}",
-          "icon": "\\ud83d\\udcf7",
+          "icon": "📷",
           "endpoint": "home_photos",
           "gatus_host": "uptime"
         }
@@ -67,11 +67,11 @@ export default define.page(async function OkoPage(ctx) {
         <h2 id="quick-start" class="text-2xl sm:text-3xl text-parchment">
           Quick start
         </h2>
-        <div class="mt-6 grid max-w-3xl gap-6">
+        <div class="mt-6 grid max-w-6xl gap-6">
           <CodeBlock id="oko-compose" file="compose.yml" code={COMPOSE} />
           <CodeBlock id="oko-config" file="oko/config.json" code={CONFIG} />
         </div>
-        <p class="mt-4 text-graphite">
+        <p class="mt-4 max-w-2xl text-graphite">
           Save the second block as <code>oko/config.json</code>, run{" "}
           <code>docker compose up -d</code> and open{" "}
           <code>http://localhost:8080</code>. <code>endpoint</code>{" "}

@@ -146,8 +146,10 @@ export function ToolStory({ data }: { data: ToolPageData }) {
  * {@link ToolStanding}) on the left and the facts card in a 20rem column on
  * the right, sticky; under both, "Use it if", "Skip it if" and "The story
  * behind it" in three columns. With nothing beside the card, the fit lists
- * and the story take its left column instead. On a phone everything stacks
- * after the page's middle: `beside`, the facts card, then the fit lists.
+ * and the story take its left column instead; with none of those either, the
+ * card stands alone, as wide as beside a column (20rem) from 1024px. On a
+ * phone everything stacks after the page's middle: `beside`, the facts card,
+ * then the fit lists.
  */
 export function ToolDetails(
   { data, beside }: {
@@ -180,6 +182,26 @@ export function ToolDetails(
   )
   const row =
     "grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
+  const hasFit = Boolean(
+    data.tool.useIf?.length || data.tool.dontUseIf?.length ||
+      data.posts.length,
+  )
+  // Nothing to put beside the card (an archived tool): the card alone, in
+  // the page's reading measure, so no empty column shows at 1440px, and from
+  // 1024px no wider than the 20rem it has beside a column, so its two short
+  // rows don't stretch across 42rem (#757).
+  if (!hasLeft && !hasFit) {
+    return (
+      <div
+        data-tool-details
+        data-fact-card
+        data-fact-card-alone
+        class="mt-16 max-w-2xl lg:max-w-80"
+      >
+        <ToolFacts data={data} />
+      </div>
+    )
+  }
   // The sticky card stays inside its own grid: in a grid that also holds the
   // fit row, it would slide down over "The story" while scrolling.
   if (!hasLeft) {

@@ -19,7 +19,7 @@ import { head } from "../lib/head.ts"
 import {
   HOME_AI_ANSWER,
   HOME_AI_LINK_LABEL,
-  HOME_CAPACITY,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -137,7 +137,7 @@ function HomeSection(
 /**
  * The home page (#269, #529, #615). Judgement first, proof before price, the
  * ask after both: the hero (the two-line heading, a one-sentence lead, Book
- * and the brief, the video, the proof and capacity lines, the three promises,
+ * and the brief, the video, the proof and contact lines, the three promises,
  * the Upwork line), then client reviews, "Why not just use AI?", client work,
  * how a project runs, services and prices, and the closing band with the
  * brief form. Book appears twice: in the hero and in the band.
@@ -212,11 +212,17 @@ export default define.page(function Home(ctx) {
 
           <div data-home-proof class="space-y-2 text-sm text-graphite">
             <WithNote id="upwork-profile" class="note-stack">
-              <p data-home-proof-line class="text-parchment">
-                {homeProofLine()}
+              <p data-home-proof-line class="text-caption text-parchment">
+                {/* One figure never breaks across lines (#765). */}
+                {homeProofLine().split(" · ").map((part, i) => (
+                  <span key={part}>
+                    {i > 0 && " · "}
+                    <span class="whitespace-nowrap">{part}</span>
+                  </span>
+                ))}
               </p>
             </WithNote>
-            <p data-home-capacity>{HOME_CAPACITY}</p>
+            <p data-home-direct>{HOME_DIRECT}</p>
             <p data-home-promises>
               {heroPromises.join(" · ")}.{" "}
               <a
@@ -290,7 +296,7 @@ export default define.page(function Home(ctx) {
             }),
           }}
         >
-          <div class="max-w-3xl space-y-4 text-graphite leading-relaxed">
+          <div class="max-w-2xl space-y-4 text-graphite leading-relaxed">
             <p data-home-ai>{HOME_AI_ANSWER}</p>
             <p data-home-team>
               {HOME_TEAM_LINE}{" "}
@@ -428,7 +434,7 @@ export default define.page(function Home(ctx) {
               </li>
             ))}
           </ul>
-          <p class="mt-4 max-w-3xl text-sm text-graphite">
+          <p class="mt-4 max-w-2xl text-sm text-graphite">
             {PRICING_RULE}{" "}
             A price that says "from" gets a quote for your scope before any work
             starts.

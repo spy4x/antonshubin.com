@@ -1,5 +1,5 @@
 import { useSignal } from "@preact/signals"
-import { useEffect } from "preact/hooks"
+import { useEffect, useRef } from "preact/hooks"
 import { Explorable } from "@spy4x/preact-ui/explorable"
 import { IconExclamationCircle } from "@spy4x/preact-icons"
 import Button from "../components/Button.tsx"
@@ -23,6 +23,7 @@ import {
 export default function FrameworkChecklist({ post }: { post: string }) {
   const ticked = useSignal<ReadonlySet<string>>(new Set())
   const live = useSignal(false)
+  const fields = useRef<HTMLFieldSetElement>(null)
   useEffect(() => {
     live.value = true
   }, [])
@@ -39,12 +40,13 @@ export default function FrameworkChecklist({ post }: { post: string }) {
       id="decision-framework-figure"
       live={live.value}
       title="Try the framework on your product"
-      lead="Tick what is true for your product. Each can be correct."
+      lead="Tick what is true for your product. Each can be correct. Your result is below the list."
       noScriptNote="Turn on JavaScript to tick the boxes. The five steps above are the same checklist."
       caption="This reflects only this article's general framework, not advice on your system. Your answers stay in this page."
     >
       <div class="flex flex-col gap-6">
         <fieldset
+          ref={fields}
           disabled={!live.value}
           class="m-0 flex min-w-0 flex-col gap-5 border-0 p-0 noscript:opacity-50"
         >
@@ -103,7 +105,10 @@ export default function FrameworkChecklist({ post }: { post: string }) {
             <Button
               class="min-h-11 px-4"
               disabled={!live.value || ticked.value.size === 0}
-              onClick={() => (ticked.value = new Set())}
+              onClick={() => {
+                ticked.value = new Set()
+                fields.current?.querySelector("input")?.focus()
+              }}
             >
               Clear answers
             </Button>

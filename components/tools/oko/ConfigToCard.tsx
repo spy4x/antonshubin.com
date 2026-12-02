@@ -1,3 +1,4 @@
+import { Fragment } from "preact"
 import { RadioChips } from "@spy4x/preact-ui/radio-chips"
 import { eventAttrs } from "../../../lib/analytics.ts"
 import { CodeBlock } from "./CodeBlock.tsx"
@@ -53,15 +54,14 @@ const MARKERS = [
 
 /**
  * The Audiobooks entry from oko's docs/configuration.md, line by line, with
- * the field each line feeds. The icon is written as its JSON escape: the
- * site renders no emoji (test/no-emoji.test.ts), and the escape is the same
- * value to oko.
+ * the field each line feeds. The icon is the emoji itself, as on the card:
+ * test/no-emoji.test.ts allows emoji inside a code sample.
  */
 const LINES: { text: string; field?: number }[] = [
   { text: "{" },
   { text: '  "name": "Audiobooks",', field: 1 },
   { text: '  "url": "https://books.${DOMAIN}",', field: 2 },
-  { text: '  "icon": "\\ud83d\\udcda",', field: 3 },
+  { text: '  "icon": "📚",', field: 3 },
   {
     text: '  "description": "Audiobook and podcast library with streaming",',
     field: 4,
@@ -127,7 +127,7 @@ const ROOT = "oko-config-to-card"
  * /tools/oko only, never the stylesheet every page loads: the state swap
  * (every picture and note hidden, then the chosen one shown, Up until another
  * is chosen) and the outline a marker gets while its JSON line is hovered or
- * focused.
+ * focused, and each config line's wrap and number marker.
  */
 const LATER = STATES.filter((s) => s.value !== FIRST_STATE)
 export const PAGE_CSS = [
@@ -140,6 +140,12 @@ export const PAGE_CSS = [
       `#${ROOT}:has(#oko-state-${s.value}:checked) [data-oko-state=${s.value}]`
     ),
   ].join(",") + "{display:block}",
+  // A long line wraps, its marker kept beside its first row, so every line
+  // reads in full at 390px (#765). The marker is the line's `::after`: it
+  // stays out of what Copy takes (textContent) and out of the way of the text.
+  `#oko-config-entry{white-space:pre-wrap;overflow-wrap:anywhere}`,
+  `#oko-config-entry [data-line]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-left:4ch;text-indent:-4ch}`,
+  `#oko-config-entry [data-line]::after{content:attr(data-line) / "";display:flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;margin-top:.125rem;border-radius:9999px;background:var(--color-parchment);color:var(--color-ink);font:600 .75rem/1 var(--font-sans);text-indent:0}`,
   `#${ROOT} [data-line]:is(:hover,:focus-visible){background:var(--color-lamp)}`,
   MARKERS.map((m) =>
     `#${ROOT}:has([data-line="${m.n}"]:is(:hover,:focus-visible)) [data-oko-marker="${m.n}"]`
@@ -219,15 +225,6 @@ export function ConfigToCard() {
           <CodeBlock
             id="oko-config-entry"
             file="config.json (one service)"
-            aside={
-              <div aria-hidden="true" class="shrink-0 py-3 pr-4">
-                {LINES.map((l, i) => (
-                  <div key={i} class="flex h-6 items-center">
-                    {l.field && <Marker n={l.field} />}
-                  </div>
-                ))}
-              </div>
-            }
           >
             {LINES.map((l, i) => (
               <span
@@ -236,7 +233,13 @@ export function ConfigToCard() {
                 tabIndex={l.field ? 0 : undefined}
                 class="block"
               >
-                {l.text}
+                {/* A wrapped URL breaks after a slash, never mid-name. */}
+                {l.text.split(/(?<=\/)/).map((part, j) => (
+                  <Fragment key={j}>
+                    {j > 0 && <wbr />}
+                    {part}
+                  </Fragment>
+                ))}
                 {"\n"}
               </span>
             ))}

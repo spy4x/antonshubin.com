@@ -2,7 +2,9 @@
   viewBox="0 0 360 440" role="img"
   aria-label="Three parts, top to bottom. The AI assistant, such as Claude, Cursor, OpenCode or Open WebUI, picks a tool from what you typed and sends a tool call over stdio or HTTPS, then gets the answer back. caldav-mcp, the MCP server, checks who is asking when it is reached over HTTP, offers 13 tools or fewer, checks every argument and holds the calendar login. It sends CalDAV requests with that login to the CalDAV server and gets its answer back. The CalDAV server stores the events and tasks; in your SaaS, that box is your own API.">
   <rect width="360" height="440" rx="12" fill="#25211d" />
-  <g font-family="IBM Plex Sans, Arial, Helvetica, sans-serif" font-size="15">
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15">
     <rect x="12" y="12" width="336" height="84" rx="8" fill="#2f2a26"
       stroke="#857f79" />
     <text x="28" y="38" fill="#efebe2" font-weight="600">AI assistant</text>

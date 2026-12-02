@@ -19,11 +19,15 @@ import axeCore from "axe-core"
 import type { Browser, Locator, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import {
+  COPY_BUTTONS_READY,
   launchChromium,
   newPage,
   recordUmami,
   trackedCalls,
   WAIT_MS,
+  waitUntilHydrated,
+  waitUntilReady,
+  watchProblems,
 } from "./browser.ts"
 import { tools } from "../lib/tools.ts"
 import { projects } from "../lib/data.ts"
@@ -35,18 +39,24 @@ const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 /** Every client project page: each is on the case frame (#523). */
 const CASE_PAGES = projects.freelance.map((p) => p.slug!)
 
-/** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
-async function axeViolations(page: Page): Promise<string[]> {
+const WCAG_TAGS = ["wcag2a", "wcag2aa"]
+
+/**
+ * Rule ids and offending markup of every axe-core violation on the loaded
+ * page, for the WCAG 2 A/AA rules unless `tags` names others.
+ */
+async function axeViolations(
+  page: Page,
+  tags: string[] = WCAG_TAGS,
+): Promise<string[]> {
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
-  const results = await page.evaluate(async () => {
+  const results = await page.evaluate(async (values) => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe
-    return await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
-    })
-  }) as { violations: { id: string; nodes: { html: string }[] }[] }
+    return await axe.run(document, { runOnly: { type: "tag", values } })
+  }, tags) as { violations: { id: string; nodes: { html: string }[] }[] }
   return results.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 160)}`)
   )
@@ -64,14 +74,16 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
     browser = await launchChromium()
     const page: Page = await newPage(browser)
     try {
+      const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/work/calltrack`, {
         waitUntil: "networkidle",
       })
 
       // The counter numbers the strip's own six slides (#562).
-      const firstThumb = page.locator(
-        'button:has(img[alt="Screenshot 2 of 7"])',
-      )
+      const firstThumbSelector = 'button:has(img[alt="Screenshot 2 of 7"])'
+      // A press before the gallery hydrates opens nothing.
+      await waitUntilHydrated(page, firstThumbSelector, problems)
+      const firstThumb = page.locator(firstThumbSelector)
       const secondThumb = page.locator(
         'button:has(img[alt="Screenshot 3 of 7"])',
       )
@@ -387,6 +399,48 @@ Deno.test("/about has no horizontal scroll and no axe violations at 390 and 1440
   }
 })
 
+Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async () => {
+  // #586: the WCAG tags miss rules such as empty-table-header, caught by
+  // hand on #577. Code, a contents list, images, wide tables, a calculator.
+  const slugs = [
+    "building-mcp-servers-with-deno",
+    "zond-sso-probe-bridge",
+    "ship-it-today",
+    "opus-5-5-vs-sonnet-5-agent-costs",
+    "preact-component-library-without-shadcn",
+    "how-much-does-a-saas-mvp-cost",
+  ]
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const page: Page = await newPage(browser, { viewport })
+      try {
+        const problems = watchProblems(page, site.origin)
+        for (const slug of slugs) {
+          await page.goto(`${site.origin}/blog/${slug}`, {
+            waitUntil: "networkidle",
+          })
+          await waitUntilReady(page, COPY_BUTTONS_READY, problems)
+          assertEquals(
+            await axeViolations(page, [...WCAG_TAGS, "best-practice"]),
+            [],
+            `/blog/${slug} at ${viewport.width}px`,
+          )
+        }
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 /**
  * axe's target-size rule only sees what is on screen at each scroll step, so
  * a footer link can slip past it. Measure every footer link directly.
@@ -506,11 +560,14 @@ Deno.test("the tools hub and every tool page have no horizontal scroll and no ax
     for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
       const page: Page = await newPage(browser, { viewport })
       try {
+        const problems = watchProblems(page, site.origin)
         for (const path of paths) {
           const where = `${path} at ${viewport.width}px`
           await page.goto(`${site.origin}${path}`, {
             waitUntil: "networkidle",
           })
+          // axe skips the copy buttons while they are disabled.
+          await waitUntilReady(page, COPY_BUTTONS_READY, problems)
           const scrollWidth = await page.evaluate(() =>
             document.documentElement.scrollWidth
           )

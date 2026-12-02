@@ -195,7 +195,7 @@ export function AskZond() {
     <section aria-labelledby="ask-zond" data-zond-sim>
       <style>{CSS}</style>
       <h2 id="ask-zond" class="text-2xl text-parchment">Ask zond</h2>
-      <p class="mt-3 max-w-3xl text-graphite leading-relaxed">
+      <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
         Set what each service answers, pick what your monitor asks, and read
         zond's reply.
       </p>
@@ -266,8 +266,10 @@ export function AskZond() {
             {REQUESTS.map((q) => (
               <span key={q.id} data-resp={q.id} class="block">
                 <code class="block whitespace-pre-wrap break-words leading-relaxed text-parchment">
+                  {/* A narrow box breaks before the path, never inside a word. */}
                   <span class="text-graphite">
-                    $ curl -i https://zond.example.com{q.path}
+                    $ curl -i https://zond.example.com<wbr />
+                    {q.path}
                   </span>
                   {"\n"}
                   {q.id === "all" ? <AllTargets /> : q.id === "jellyfin"

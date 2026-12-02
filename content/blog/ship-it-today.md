@@ -1,5 +1,6 @@
 ---
 title: "Why you have to ship your idea today and with shittiest code possible"
+seoTitle: "Ship your idea today, with the shittiest code possible"
 description: "Or why so many developers abandon their attempts to release a product"
 tldr:
   - "Build something small that solves a real itch, ideally your own, and check that other people have it too."
@@ -9,7 +10,7 @@ publishedAt: "2022-04-27"
 readTime: 5
 coverImage: "/img/blog/ship-it-today/cover.png"
 coverAlt: "A drawing of a cartoon dog in a burning wooden boat named S.S. Shipit."
-coverSize: "960x678"
+coverSize: "720x509"
 topic: "founders"
 archived: true
 archiveNote: "I still ship this way: the tools on my Tools page each went out small and early."

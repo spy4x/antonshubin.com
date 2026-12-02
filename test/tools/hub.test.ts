@@ -26,7 +26,7 @@ const ORDER = [
   "caldav-mcp",
   "ts-libs",
   "zond",
-  "financy",
+  "pursekin",
   "ringmaster",
   "caldav-tasks-web",
   "air-quality-sensor",

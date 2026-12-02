@@ -28,7 +28,7 @@ export function DefaultMiddle({ data }: { data: ToolPageData }) {
         </p>
       )}
       {!tool.features && (about || tool.packages) && (
-        <section aria-labelledby="what" class="max-w-3xl">
+        <section aria-labelledby="what" class="max-w-2xl">
           <h2 id="what" class="text-2xl text-parchment">What it is</h2>
           {about && <p class="mt-3 text-graphite leading-relaxed">{about}</p>}
           {tool.packages && (
@@ -86,7 +86,7 @@ export function DefaultMiddle({ data }: { data: ToolPageData }) {
         </section>
       )}
       {(tool.fits?.length ?? 0) > 0 && (
-        <section aria-labelledby="fits" class="max-w-3xl">
+        <section aria-labelledby="fits" class="max-w-2xl">
           <h2 id="fits" class="text-2xl text-parchment">
             How it fits with my other repos
           </h2>
@@ -116,7 +116,7 @@ export function DefaultMiddle({ data }: { data: ToolPageData }) {
         </section>
       )}
       {tool.standing && tool.usedFor && (
-        <section aria-labelledby="standing" class="max-w-3xl">
+        <section aria-labelledby="standing" class="max-w-2xl">
           <h2 id="standing" class="text-2xl text-parchment">
             Where it stands
           </h2>

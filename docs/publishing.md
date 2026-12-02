@@ -32,13 +32,11 @@ Anton's goals, not whether it is interesting.
   fit this reader, which decides which channel texts in step 4 are worth
   writing.
 - **Psychologist.** What makes this reader start, keep reading and trust the
-  author? Open with the reader's problem or a concrete result, not with
-  background, then say what the post is and who it is for, as
-  [voice.md](voice.md) "How a post opens" describes. Show proof through
-  specifics: code, screenshots, what went wrong, and numbers under AGENTS.md
-  "Content rule" only. Answer the reader's likely doubt before they raise it. No
-  fake urgency, invented scarcity, flattery or other manipulation: trust is the
-  point, and one trick costs it.
+  author? Open as [voice.md](voice.md) "How a post opens" describes. Show proof
+  through specifics: code, screenshots, what went wrong, and numbers under
+  AGENTS.md "Content rule" only. Answer the reader's likely doubt before they
+  raise it. No fake urgency, invented scarcity, flattery or other manipulation:
+  trust is the point, and one trick costs it.
 - **Personal-brand adviser.** Does the post make Anton look like what he sells:
   a senior full-stack engineer and tech lead who ships, owns outcomes and
   explains plainly? Does it add to a theme he wants to be known for, so posts
@@ -53,16 +51,15 @@ request body, and the reviewer checks the draft against it. The repository is
 public, and so is everything a post produces. The ai-memory files are for
 understanding the goals, never a source to quote: the brief, the post, the
 channel texts and the newsletter never copy a number or a private detail from
-them. A figure comes from Anton in the session (AGENTS.md "Content rule") or,
-for Upwork figures, from `lib/proof.ts` through `proof(id)`. Where the harness
-has them, the `marketing-seo` and `psychologist` agents can read the finished
-draft against the brief before the pull request opens.
+them. A figure follows AGENTS.md "Content rule" or, for Upwork figures, comes
+from `lib/proof.ts` through `proof(id)`. Where the harness has them, the
+`marketing-seo` and `psychologist` agents can read the finished draft against
+the brief before the pull request opens.
 
 ## 1. Draft
 
-1. Read [voice.md](voice.md) first, and AGENTS.md "Content rule": no client,
-   number, prize, testimonial or guarantee unless Anton gave it as fact in the
-   session.
+1. Read [voice.md](voice.md) first, and AGENTS.md "Content rule" on what a post
+   may claim.
 2. Write `content/blog/<slug>.md`. Its front matter is the only place the post's
    metadata is written (#191): `lib/blog-posts.ts` reads every file in
    `content/blog/` and `lib/data.ts` re-exports the list as `blogArticles`, so
@@ -71,7 +68,7 @@ draft against the brief before the pull request opens.
    ```markdown
    ---
    title: "The post's title"
-   description: "One or two sentences; the first 150 characters carry the point"
+   description: "One or two sentences, at most 155 characters (test/head-lengths.test.ts)"
    tldr: # required; two to four lines, each at most 200 characters
      - "The one result the reader takes away."
      - "The next thing they can act on."
@@ -85,7 +82,7 @@ draft against the brief before the pull request opens.
    topic: "ai-mcp" # founders, developers, ai-mcp, self-hosting or scars
    relatedTool: "mig" # optional; a lib/tools.ts slug
    catalogSlug: "strategy-call" # optional; a lib/catalog.ts slug
-   seoTitle: "Short title" # optional; <title> only, for a title over 55 characters
+   seoTitle: "Short title" # at most 60 characters; needed for a title over 60
    youtubeVideoId: "abc123" # optional; its /blog row then says "Video"
    utmCampaign: "short-campaign" # optional; defaults to the slug (docs/utm.md)
    ---
@@ -125,19 +122,22 @@ draft against the brief before the pull request opens.
    give a long post real section headings. Every `##` and `###` gets an id from
    its text.
 6. Add any figures the post uses under `static/img/blog/<slug>/` as WebP, run
-   `deno task strip-metadata` on them, then run `deno task og` for the 1200×630
-   preview and commit the PNG (`deno task og` needs no build and leaves the
-   repo's `docs/social-preview.png` alone; that one is
-   `deno task social-preview`). The preview PNG stays the link and search image.
-   A post about something you can see (a tool, a UI, a chart) opens with a real
-   screenshot as the first thing in its Markdown, right under the TL;DR. Like
-   every post image it stays lazy: on a phone it sits below the first screen,
-   and loading it eagerly made this page's LCP about 180ms slower on the
-   throttled network (`deno task lcp --ab`, preact-components post). Every image
-   has an alt text that says what it shows and a caption (the Markdown title),
-   and sits next to the text that talks about it. Real screenshots only,
-   captured at 2x with the repo's Chromium (`test/browser.ts`'s
-   `launchChromium()`), never a mockup.
+   `deno task strip-metadata` on them, then run `deno task og <slug>` for the
+   1200×630 preview and commit `static/img/og/blog/<slug>.png` together with
+   `scripts/og-hashes.json`. It writes only that post's PNG, needs no build and
+   no `deno install` first, and leaves `docs/social-preview.png` alone (that one
+   is `deno task social-preview`). `deno task og` without a slug writes only the
+   cards whose title or description changed since `scripts/og-hashes.json`, so
+   run it after editing a title; a clean `git status` means nothing was stale.
+   The preview PNG stays the link and search image. A post about something you
+   can see (a tool, a UI, a chart) opens with a real screenshot as the first
+   thing in its Markdown, right under the TL;DR. Like every post image it stays
+   lazy: on a phone it sits below the first screen, and loading it eagerly made
+   this page's LCP about 180ms slower on the throttled network
+   (`deno task lcp --ab`, preact-components post). Every image has an alt text
+   that says what it shows and a caption (the Markdown title), and sits next to
+   the text that talks about it. Real screenshots only, captured at 2x with the
+   repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup.
 7. **A cover: a meme or an AI picture, never a plain screenshot or text card**
    (Anton, 1 November 2026: covers "make each blog post feel individual and
    live"). `/blog` shows the 1000×420 banner beside the post, the post page
@@ -149,16 +149,18 @@ draft against the brief before the pull request opens.
    new number or claim).
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
    captions and writes `cover.png` (1000×420), `cover.webp` and `cover-480.webp`
-   for the banner, plus `cover-full.webp` and `cover-full-480.webp` (the whole
-   picture, at most 1000px a side) into `static/img/blog/<slug>/`, and prints
-   the `coverSize` line; open both and check every caption fits before
-   committing. Set `coverImage` to the PNG's site path, `coverSize` to the
-   printed size, and `coverAlt` to one sentence naming the meme and quoting its
-   captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size or
-   WebP sibling, a path outside `/img/` or a non-PNG, and
-   `lib/blog-posts.test.ts` on a cover that is not 1000×420. The body gets the
-   same kind of picture, about one per `##` section (Anton, 1 November 2026:
-   posts should be fun, with memes "into articles, bodies themselves"):
+   for the banner, plus `cover-full.webp` (the whole picture, at most 720px wide
+   at WebP quality 60, so the post page's largest paint stays inside the
+   Lighthouse budget) and, when that is wider than 480px, `cover-full-480.webp`
+   into `static/img/blog/<slug>/`, and prints the `coverSize` line; open both
+   and check every caption fits before committing. Set `coverImage` to the PNG's
+   site path, `coverSize` to the printed size, and `coverAlt` to one sentence
+   naming the meme and quoting its captions. `lib/blog-posts.ts` fails on a
+   missing cover, alt text, size or WebP sibling, a path outside `/img/` or a
+   non-PNG, and `lib/blog-posts.test.ts` on a cover that is not 1000×420. The
+   body gets the same kind of picture, about one per `##` section (Anton, 1
+   November 2026: posts should be fun, with memes "into articles, bodies
+   themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
@@ -283,8 +285,8 @@ it printed.
 A post can embed a component the reader can try (#537), such as a calculator.
 
 **Embedding one.** Write its tag alone on a line, at the top level of the post
-(not inside a list or a quote), with props as JSON literals in braces or text in
-double quotes:
+(not inside a list, a quote or a raw HTML element such as `<details>`), with
+props as JSON literals in braces or text in double quotes:
 
 ```markdown
 <RunsCalculator saving={15} label="My run" marks={[10, 32]} />
@@ -295,13 +297,14 @@ and Dev.to, search engines and readers without JavaScript see only the prose and
 the fallback. The default props must show the case the prose describes. The post
 renders the component in a box whose `id` is the entry's anchor, so
 `/blog/<slug>#<anchor>` links to it. An unknown tag, a prop that fails the
-schema, a tag that is not alone on its line or an anchor used twice on the page
-fails the render, and `lib/post-components.test.ts` renders every post in
-`content/blog/`, so `deno task check` fails naming the post, the tag and the
-reason. A tag inside a code block is code and stays as written. `deno fmt` wraps
-a tag longer than 80 columns onto several lines, which then fails the render, so
-put `<!-- deno-fmt-ignore -->` on the line above a long tag (the Trail-code
-post's `RunsCalculator` does).
+schema or is named after a built-in object member (`constructor`, `__proto__`),
+a tag that is not alone on its line or not at the top level, or an anchor used
+twice on the page fails the render, and `lib/post-components.test.ts` renders
+every post in `content/blog/`, so `deno task check` fails naming the post, the
+tag and the reason. A tag inside a code block is code and stays as written.
+`deno fmt` wraps a tag longer than 80 columns onto several lines, which then
+fails the render, so put `<!-- deno-fmt-ignore -->` on the line above a long tag
+(the Trail-code post's `RunsCalculator` does).
 
 **Adding one.** Write the component in `islands/` (or `components/` when it
 needs no JavaScript), then add an entry to `POST_COMPONENTS` in
@@ -320,15 +323,16 @@ Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 (the cost laboratory post), `DenoTiesChecklist` (the post on moving off Deno),
 `DeveloperNeedQuiz` (the post on whether you need a developer),
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
-SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post)
-and `SaasPlumbingChecklist` (the Seed post for founders). Each sits in the
-library's `Explorable` frame. `TaskCostChart` is a server component with no
-island; it reads the post's dated data file, `content/blog/data/<slug>.json`,
-through `lib/task-cost.ts`, which also writes its summary sentence and its
-Dev.to table, so no number in the chart is typed by hand. The arithmetic of the
-other eight lives in `lib/post-math.ts`, `lib/framework-checklist.ts`,
-`lib/deno-ties.ts`, `lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`,
-`lib/mvp-cost.ts` and `lib/saas-plumbing.ts`, next to their fallbacks.
+SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
+`SaasPlumbingChecklist` (the Seed post for founders) and `LaunchCheck` (the post
+on whether an AI-built app is safe to launch). Each sits in the library's
+`Explorable` frame. `TaskCostChart` is a server component with no island; it
+reads the post's dated data file, `content/blog/data/<slug>.json`, through
+`lib/task-cost.ts`, which also writes its summary sentence and its Dev.to table,
+so no number in the chart is typed by hand. The arithmetic of the other nine
+lives in `lib/post-math.ts`, `lib/framework-checklist.ts`, `lib/deno-ties.ts`,
+`lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`,
+`lib/saas-plumbing.ts` and `lib/launch-check.ts`, next to their fallbacks.
 
 On the reader's first input the component calls
 `trackPostTry(post, "<TagName>")` from `lib/analytics.ts`, which sends one

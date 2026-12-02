@@ -17,7 +17,7 @@ import CaseScreenTour from "../../islands/CaseScreenTour.tsx"
 /** The review that tells the story, word for word. */
 const STORY_REVIEW = "corecircle-1"
 
-const QUOTE = "font-heading text-lg text-parchment leading-snug"
+const QUOTE = "text-lg text-parchment leading-snug"
 
 /**
  * "When the app broke for its users" (#523): the client's review as the

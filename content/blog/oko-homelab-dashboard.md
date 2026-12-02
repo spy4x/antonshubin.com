@@ -1,7 +1,7 @@
 ---
 title: "oko: a homelab dashboard that takes its status from Gatus"
 seoTitle: "oko: a homelab dashboard with Gatus status"
-description: "oko is a small self-hosted dashboard: one JSON file lists your services, and each card shows its status and 30-day uptime from Gatus. How it compares with Homepage, Homarr and Dashy."
+description: "oko is a small self-hosted dashboard: one JSON file lists your services, each card shows its Gatus status and 30-day uptime. How it compares with Homepage."
 tldr:
   - "oko is a homelab dashboard: you list services in one JSON file, and each card shows whether Gatus sees it up and its 30-day uptime."
   - "It never checks a service itself. When Gatus has no answer, the card says unknown, never green."
@@ -10,7 +10,7 @@ tldr:
 intro: "I keep one page with every service I self-host, and it should tell the truth about what is up. This post is for people who already run Gatus: what oko does, what it leaves out on purpose, and how to run it."
 coverImage: "/img/blog/oko-homelab-dashboard/cover.png"
 coverAlt: "The top of the oko demo dashboard: a search box with the hint to press slash to focus, the Home section at 5/5 healthy, and cards for Audiobooks, Git service and Photo library with their uptime."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 readTime: 7
 topic: "self-hosting"

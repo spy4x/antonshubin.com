@@ -25,8 +25,10 @@ export const FAILED_LEADS_DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 
 /** The size limit: `LEADS_FAILED_MAX_BYTES` when it is a positive integer,
  * else {@link FAILED_LEADS_DEFAULT_MAX_BYTES}. */
-export function failedLeadsMaxBytes(): number {
-  const value = Number(Deno.env.get("LEADS_FAILED_MAX_BYTES"))
+export function failedLeadsMaxBytes(
+  raw: string | undefined = Deno.env.get("LEADS_FAILED_MAX_BYTES"),
+): number {
+  const value = Number(raw)
   return Number.isSafeInteger(value) && value > 0
     ? value
     : FAILED_LEADS_DEFAULT_MAX_BYTES

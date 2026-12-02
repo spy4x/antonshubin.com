@@ -1,7 +1,7 @@
 ---
 title: "Claude Code vs MiniMax M3: 30 days against 3 months, in merged pull requests"
 seoTitle: "Claude Code vs MiniMax M3: 30 days of real numbers"
-description: "I counted my GitHub output for three months on MiniMax M3 and my first 30 days on Claude Code: 19 times more merged pull requests a day. Here is what that number hides, what actually shipped, and how to count your own."
+description: "Three months on MiniMax M3, then 30 days on Claude Code: 19 times more merged PRs a day. What that number hides, what shipped, and how to count your own."
 tldr:
   - "My first 30 days on Claude Code merged 1,845 pull requests, 61.5 a day. The three months on MiniMax M3 before it merged 295, 3.2 a day: about 19 times fewer."
   - "Much of the jump is not the model alone. My agents worked 6.3 times as many hours, and I stopped reviewing every pull request myself."
@@ -12,7 +12,7 @@ publishedAt: "2026-10-20"
 readTime: 9
 coverImage: "/img/blog/claude-code-vs-minimax-m3-30-days/cover.png"
 coverAlt: "The Distracted Boyfriend meme: \"Me\" turns to look at \"Claude Code\" while \"MiniMax M3\" stares at him in disbelief."
-coverSize: "1000x667"
+coverSize: "720x480"
 topic: "ai-mcp"
 ---
 
@@ -190,7 +190,7 @@ better count of shipped work than pull requests.
 
 Subscription money only:
 
-|                         | M3 months | Claude Code month |
+| Cost                    | M3 months | Claude Code month |
 | ----------------------- | --------: | ----------------: |
 | Subscription            |   3 × $50 |          1 × $200 |
 | Per merged pull request |     $0.51 |             $0.11 |

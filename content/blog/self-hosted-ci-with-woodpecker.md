@@ -1,7 +1,7 @@
 ---
 title: "Self-hosted CI with Woodpecker: server, pipelines, secrets and releases"
 seoTitle: "Self-hosted CI with Woodpecker: my real setup"
-description: "How I run self-hosted CI with Woodpecker: one server and agent in Docker Compose, a pipeline file per repo, scoped secrets, browser tests and image releases on a tag."
+description: "My self-hosted CI with Woodpecker: server and agent in Docker Compose, a pipeline file per repo, scoped secrets, browser tests and image releases on a tag."
 tldr:
   - "A Woodpecker server and agent in Docker Compose run CI for this site and my open-source tools; each repository keeps its pipeline in .woodpecker.yml."
   - "Give each secret to the steps that need it, for the events that need it, and write shell variables as $$NAME, or Woodpecker blanks them before the shell runs."
@@ -10,7 +10,7 @@ tldr:
 intro: "My Drone CI post from 2023 still gets read, and it no longer describes what I run. This is the current setup: the Woodpecker server and agent, the pipeline files of my public repositories, how secrets reach a step and how a tag turns into a published image. It is for developers who want CI on their own server and want to see real files, mistakes included."
 coverImage: "/img/blog/self-hosted-ci-with-woodpecker/cover.png"
 coverAlt: "The Woodpecker pipeline list of the public mig repository in the dark theme: a green pipeline success badge and three passed pipelines, a v2.2.0 tag, a push to main and a pull request."
-coverSize: "1000x420"
+coverSize: "720x302"
 publishedAt: "2026-10-30"
 readTime: 10
 topic: "self-hosting"

@@ -5,17 +5,15 @@ import { eventAttrs } from "../../../lib/analytics.ts"
 /**
  * A file of oko's quick start or config, with its name and a Copy button
  * (`tool-install-copy`) named after the file. `id` must be unique on the page: the button copies
- * the text of the element with that id. `aside` sits beside the code, outside
- * what is copied (the field markers of "From config to card").
+ * the text of the element with that id.
  */
 export function CodeBlock(
-  { id, file, code, aside, children }: {
+  { id, file, code, children }: {
     id: string
     /** The file name in the block's header; the Copy button is "Copy <file>". */
     file: string
     /** The text, copied as is; ignored when `children` draws it line by line. */
     code?: string
-    aside?: ComponentChildren
     children?: ComponentChildren
   },
 ) {
@@ -36,13 +34,10 @@ export function CodeBlock(
           analytics={eventAttrs("tool-install-copy", { item: "oko" })}
         />
       </div>
-      <div class="flex">
-        <pre
-          tabIndex={0}
-          class="min-w-0 flex-1 overflow-x-auto px-4 py-3 text-sm leading-6 text-parchment focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-parchment"
-        ><code id={id}>{children ?? code}</code></pre>
-        {aside}
-      </div>
+      <pre
+        tabIndex={0}
+        class="min-w-0 overflow-x-auto px-4 py-3 text-sm leading-6 text-parchment focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-parchment"
+      ><code id={id}>{children ?? code}</code></pre>
     </div>
   )
 }

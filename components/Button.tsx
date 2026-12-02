@@ -37,12 +37,12 @@ export const LIBRARY_VARIANT = {
 } as const
 
 /**
- * What the site adds to the library's classes, per variant. Plex Sans, not
+ * What the site adds to the library's classes, per variant. Geist, not
  * the inherited font; the radius the site's buttons always had, marked
  * important because the library appends a caller's classes after its own
  * `rounded-md` instead of merging them (no call site sets a radius of its
  * own). The library's `font-medium` already renders 600 here, since
- * `--font-weight-medium` is 600 (Plex Sans ships no 500). The size is the
+ * `--font-weight-medium` is 600 (the site ships no Geist 500). The size is the
  * library's `none`, so the call site's own padding, gap and text size decide.
  */
 export const SITE_VARIANT: Record<ButtonVariant, string> = {
@@ -95,12 +95,15 @@ export default function Button(
     class: join(SITE_VARIANT[variant], className),
   }
   if (href !== undefined) {
+    // A button is never "you are here" (#561, #692): without this, Fresh's
+    // renderer marks one to `/` or to the page's section current.
     return (
       <LibraryButton
         {...(rest as Omit<AnchorProps, "href" | keyof SharedProps>)}
         {...marker}
         {...look}
         href={href}
+        aria-current="false"
       />
     )
   }

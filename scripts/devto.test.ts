@@ -513,44 +513,39 @@ Deno.test("buildDevToPayload sends no main_image for a post without a cover", ()
 })
 
 Deno.test("devToApiKey reads the key from .env.deploy when the environment has none", () => {
-  const previous = Deno.env.get("DEVTO_API_KEY")
-  Deno.env.delete("DEVTO_API_KEY")
-  try {
-    assertEquals(
-      devToApiKey(() => "# comment\nDEVTO_API_KEY=from-file\n"),
-      "from-file",
-    )
-    assertEquals(devToApiKey(() => "DEVTO_API_KEY=\n"), undefined)
-    assertEquals(
-      devToApiKey(() => {
-        throw new Deno.errors.NotFound()
-      }),
-      undefined,
-    )
-    Deno.env.set("DEVTO_API_KEY", "from-env")
-    assertEquals(devToApiKey(() => "DEVTO_API_KEY=from-file\n"), "from-env")
-  } finally {
-    if (previous === undefined) Deno.env.delete("DEVTO_API_KEY")
-    else Deno.env.set("DEVTO_API_KEY", previous)
-  }
+  // "" stands for an environment without the key: `undefined` would make the
+  // default read the real env, which the test files beside this one share.
+  assertEquals(
+    devToApiKey(() => "# comment\nDEVTO_API_KEY=from-file\n", ""),
+    "from-file",
+  )
+  assertEquals(devToApiKey(() => "DEVTO_API_KEY=\n", ""), undefined)
+  assertEquals(
+    devToApiKey(() => {
+      throw new Deno.errors.NotFound()
+    }, ""),
+    undefined,
+  )
+  assertEquals(
+    devToApiKey(() => "DEVTO_API_KEY=from-file\n", "from-env"),
+    "from-env",
+  )
 })
 
 Deno.test("publishOnDevTo sends the key from .env.deploy when the environment has none", async () => {
-  const previous = Deno.env.get("DEVTO_API_KEY")
-  Deno.env.delete("DEVTO_API_KEY")
-  const originalCwd = Deno.cwd()
   const dir = await Deno.makeTempDir()
   const stub = stubDevTo()
   try {
-    await Deno.writeTextFile(`${dir}/.env.deploy`, "DEVTO_API_KEY=dummy-key\n")
-    Deno.chdir(dir)
-    await publishOnDevTo("title", "slug", "body")
+    // An absolute path, not `Deno.chdir`: the working directory is shared by
+    // every test file in the process.
+    const file = `${dir}/.env.deploy`
+    await Deno.writeTextFile(file, "DEVTO_API_KEY=dummy-key\n")
+    const key = devToApiKey(() => Deno.readTextFileSync(file), "")
+    await publishOnDevTo("title", "slug", "body", undefined, undefined, key)
     assertEquals(stub.calls.map((c) => c.apiKey), ["dummy-key", "dummy-key"])
   } finally {
-    Deno.chdir(originalCwd)
     stub.restore()
     await Deno.remove(dir, { recursive: true })
-    if (previous !== undefined) Deno.env.set("DEVTO_API_KEY", previous)
   }
 })
 

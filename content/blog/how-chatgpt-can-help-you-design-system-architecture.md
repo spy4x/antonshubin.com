@@ -1,5 +1,6 @@
 ---
 title: "How ChatGPT Can Help You Design System Architecture for Your Applications"
+seoTitle: "How ChatGPT Can Help You Design System Architecture"
 description: "ChatGPT as your architecture copilot: generate system diagrams, compare databases, spot security gaps before they ship. Real prompts that work."
 tldr:
   - "Describe your planned architecture to ChatGPT in detail and ask for pros and cons; it spotted scaling and data sync problems in my browser extension design."
@@ -9,7 +10,7 @@ publishedAt: "2023-04-18"
 readTime: 5
 coverImage: "/img/blog/how-chatgpt-can-help-you-design-system-architecture/cover.png"
 coverAlt: "A drawing of a robot standing at a whiteboard of connected boxes, with thought bubbles full of more diagrams above its head."
-coverSize: "1000x1000"
+coverSize: "720x720"
 topic: "ai-mcp"
 youtubeVideoId: "Ri3TLTKvSYQ"
 ---
