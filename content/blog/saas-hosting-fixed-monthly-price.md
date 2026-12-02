@@ -59,20 +59,20 @@ viral on Hacker News with your invoice" is not a billing plan.
 
 ## What does a fixed-price server cost?
 
-Here are the public prices of Hetzner, the provider I use myself, on 16 November
+Here are the public prices of Hetzner, the provider I use myself, on 2 December
 2026, before VAT, at the cheapest locations:
 
-| Server                                                       | What you get                                             | Price          |
-| ------------------------------------------------------------ | -------------------------------------------------------- | -------------- |
-| [Cloud, CPX02][hetzner-plans] (the smallest)                 | 1 virtual CPU, 1 GB of memory, 20 GB of disk             | from €5.49/mo  |
-| [Cloud, CPX22][hetzner-plans]                                | 2 virtual CPUs, 4 GB of memory, 80 GB of disk            | from €16.99/mo |
-| [Dedicated, AX41][hetzner-ax] (a whole machine, yours alone) | 6 cores, 64 GB of memory, two 512 GB disks, no setup fee | €59.00/mo      |
+| Server                                                       | What you get                                              | Price          |
+| ------------------------------------------------------------ | --------------------------------------------------------- | -------------- |
+| [Cloud, CPX02][hetzner-plans] (the smallest)                 | 1 virtual CPU, 1 GB of memory, 20 GB of disk              | from €5.49/mo  |
+| [Cloud, CPX22][hetzner-plans]                                | 2 virtual CPUs, 4 GB of memory, 80 GB of disk             | from €16.99/mo |
+| [Dedicated, AX42][hetzner-ax] (a whole machine, yours alone) | 8 cores, 64 GB of memory, two 512 GB disks, plus €49 once | from €99.00/mo |
 
 Two lines on those pages matter more than the prices. For cloud servers: "Your
 server's bill will never exceed its monthly price cap." Cloud servers in the EU
 include at least 20 TB of traffic a month, and each extra TB costs €1, so even a
-bad attack adds tens or hundreds of euros, not thousands. For dedicated servers:
-"Traffic usage is unlimited and free of charge."
+bad attack adds tens or hundreds of euros, not thousands. For dedicated servers
+on the standard connection: "Traffic usage is unlimited and free of charge."
 
 In my [MVP cost post](/blog/how-much-does-a-saas-mvp-cost), my rule of thumb for
 an early product, with a staging copy and backups, is €20 to €50 a month. Then
