@@ -1,6 +1,6 @@
 ---
 title: "Hosting a small SaaS for a fixed monthly price"
-description: "Host a SaaS for a fixed monthly price and no bot can send you a five-figure bill. When usage billing is safe, why an alert is not a cap, and what a server costs you."
+description: "Host a SaaS for a fixed monthly price and no bot can send you a five-figure bill. When usage billing is safe, and what a server costs you."
 tldr:
   - "A server with a fixed monthly price can't send a five-figure surprise: a bot or a bug can slow it down, but the worst extra on the bill is a small traffic charge."
   - "Billing per request is fine with a cap that stops the spending. A budget alert that emails you is not a cap."
@@ -10,7 +10,7 @@ intro: "Right after \"what will it cost to build?\", founders ask me whether the
 coverImage: "/img/blog/saas-hosting-fixed-monthly-price/cover.png"
 coverAlt: "The Panik Kalm Panik meme in three rows. \"Your app goes viral\": the bald head panics. \"Hosting scales automatically\": it is calm. \"So does the bill\": it panics again."
 coverSize: "640x881"
-publishedAt: "2026-11-17"
+publishedAt: "2026-12-02"
 readTime: 8
 topic: "founders"
 catalogSlug: "cto-advisory-retainer"
