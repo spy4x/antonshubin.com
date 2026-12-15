@@ -35,9 +35,9 @@ beats `?new`, what offline-first adds, and where Seed does not do that part yet.
 On 16 October I wrote down what annoyed me in Seed's app, and it became
 [an issue](https://github.com/spy4x/template/issues/453). One item:
 
-> Always make "Add/New <Entity>" button to open the entity's editor (in "create"
-> mode), not a dialog with only one field "name". [...] it must always be THE
-> SAME COMPONENT.
+> Always make "Add/New &lt;Entity&gt;" button to open the entity's editor (in
+> "create" mode), not a dialog with only one field "name". [...] it must always
+> be THE SAME COMPONENT.
 
 Here is what it was about. "New group" opened a dialog with one field (trimmed
 from

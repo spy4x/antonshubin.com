@@ -12,6 +12,9 @@ that was booked, and a post that was read to the end. Issue #318 set this up.
   link's token is a working credential, a confirmation link's token holds the
   address, and Umami stores the full query string of every page view.
 - **Crawlers.** `lib/bots.ts`'s `isBot()` decides at render time.
+- **Any host but `antonshubin.com`.** The script tag carries
+  `data-domains="antonshubin.com"`, so a copy of the build on staging, a preview
+  or a local run sends nothing even with the real website id (#419).
 - **A browser that opted out.** The button on `/privacy`
   (`islands/AnalyticsOptOut.tsx`) sets `umami.disabled` in local storage, and
   Umami's tracker sends no page view or event while that key holds a value.
