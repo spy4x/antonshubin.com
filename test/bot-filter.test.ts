@@ -93,6 +93,13 @@ Deno.test("browsers get the Umami script and preconnect links", async () => {
           1,
           `${name} is missing the Umami website id on ${path}`,
         )
+        // #419: a copy of the build on another host must not report into the
+        // live numbers, so the tracker only counts views on the real domain.
+        assertEquals(
+          count(html, /<script[^>]*data-domains="antonshubin\.com"/g),
+          1,
+          `${name} gets a Umami script without data-domains on ${path}`,
+        )
         assertEquals(
           count(html, /<link[^>]*href="https:\/\/stats\.example\.com"/g),
           2,
