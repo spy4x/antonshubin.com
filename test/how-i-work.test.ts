@@ -85,10 +85,7 @@ siteTest(
     // The timeline is vertical at every width here, and uses no accent colour.
     assert(timeline.includes('data-promise-layout="stack"'), "not stacked")
     assert(!/lg:grid-cols-5/.test(timeline), "five columns in a narrow column")
-    assert(
-      !/accent/.test(timeline.replace(/hover:text-accent/g, "")),
-      "accent",
-    )
+    assert(!/accent/.test(timeline), "accent")
     // Two promises lead to the catalog item they sell.
     assert(
       timeline.includes('href="/catalog/zero-to-production-saas-mvp"'),
