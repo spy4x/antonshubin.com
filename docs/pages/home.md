@@ -35,6 +35,7 @@ hero and in the band. Reuse these rather than making a copy:
 - `components/FactCard.tsx`: the fact card's box plus `Fact` rows, used by the
   project page's card and the price and answer cards.
 - `components/PromiseTimeline.tsx`: the five promises as a timeline (`variant`
-  `compact` or `full`, `headingLevel` 2 or 3), no icons, no accent.
+  `compact` or `full`, `headingLevel` 2 or 3), no icons, no accent. In `compact`
+  only each title links to `/how-i-work#<id>`.
 - `components/ClosingBand.tsx`: the band that ends a page (its `children` slot
   holds the home page's brief form).
