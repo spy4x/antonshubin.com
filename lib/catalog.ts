@@ -178,7 +178,7 @@ export const catalogItems: CatalogItem[] = [
       "An app built with Lovable or Cursor on Supabase, checked for security gaps before launch, with a list of what to fix first.",
       "Technical due diligence before an acquisition, to assess code quality and security",
       "A performance audit for a SaaS platform with slow response times and frequent outages",
-      "A team that ships with AI coding agents, checked for what the agents let through, with the rules and checks that would have caught it. Setting up that AI development workflow is part of the Fractional CTO item.",
+      "A team that ships with AI coding agents, checked for what the agents let through, with the rules and checks of an AI development workflow that would have caught it.",
     ],
   },
   {
@@ -294,7 +294,7 @@ export const catalogItems: CatalogItem[] = [
         id: "ai-development-workflow",
         title: "AI development workflow for your team",
         desc:
-          "I set up the way I build on your own repositories. Written issues go to AI coding agents, a separate reviewer agent checks every change before it merges, and a daily budget caps what the agents spend. Every week I go through the agents' sessions with your team: where they got stuck, what it cost and which rule or check to fix. My own projects run this way, and in November 2026 that came to over 2,000 merged pull requests.",
+          "I set up the way I build on your own repositories. Written issues go to AI coding agents, a separate reviewer agent checks every change before it merges, and a daily budget caps what the agents spend. Every week I go through the agents' sessions with your team to see where they got stuck and what it cost, then fix the rule or the check behind it. My own repositories run this way: in November 2026 they merged over 1,800 pull requests.",
       },
     ],
     tech: [

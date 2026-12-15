@@ -84,7 +84,7 @@ export const handler = define.handlers({
     const catalogList = catalogItems
       .map((i) => {
         const covers = i.alsoCovers
-          ? ` Also built under this item: ${
+          ? ` Also part of this service: ${
             i.alsoCovers.map((c) => `${c.title} (/catalog/${i.slug}#${c.id})`)
               .join(", ")
           }.`
