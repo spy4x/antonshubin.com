@@ -111,9 +111,10 @@ own, and deletes only that file when its photo is not the one kept. Two uploads
 can no longer delete each other's bytes.
 
 What I added is not the idea, and not the table below either: an agent wrote
-both. My part is the rule that asks for it: before the first review, the pull
-request lists every decision branch of the change, each next to the test that
-covers it. Here it is for the upload:
+both. My part is the instruction that asks for it. This one is not in the public
+rules: it sits in the brief of the agent that works through my backlog, and it
+says that before the first review, the pull request lists every decision branch
+of the change, each next to the test that covers it. Here it is for the upload:
 
 ![The pull request's table of decision branches and failure paths, ten rows, each pairing a path with the name of its test](/img/blog/what-a-developer-adds-to-ai/table.webp "Ten paths, ten answers, no row without a test")
 
