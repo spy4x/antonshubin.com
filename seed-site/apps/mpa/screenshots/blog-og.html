@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- Seed's own site: see docs/start-a-product.md -->
+<!--
+  The link-preview card of one of Seed's own posts, 1200×630. blog-og.ts opens it with the
+  words in the query string (lang, title, seoTitle, footer, cover) and photographs it: the words on
+  the left 600 px, the post's cover centre-cropped on the right 600 px, mirrored for Arabic. The
+  title is never cut: it shrinks, or gives way to the shorter seoTitle, until it fits; a title
+  that fits nowhere sets data-overflow, and blog-og.ts fails instead of writing the card. Self-contained: its fonts come from
+  the pinned geist package that capture.ts unpacks, and nothing loads from outside.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Seed blog card</title>
+    <style>
+    @font-face {
+      font-family: "Geist";
+      src: url("/fonts/geist-sans.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("/fonts/geist-mono.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    :root {
+      --bg: #0a0a0c;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --accent: #a78bfa;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    html,
+    body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+    }
+    body {
+      position: relative;
+      background: var(--bg);
+      color: var(--text);
+      /* Geist has no CJK or Arabic letters: those come from the machine's Noto fonts. */
+      font-family: "Geist", "Noto Sans", "Noto Sans CJK SC", "Noto Sans Arabic", sans-serif;
+    }
+    /* Logical sides: an Arabic card (dir=rtl) mirrors, the words on the right, the cover left. */
+    .cover {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 600px;
+    }
+    .cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* The canvas fades into the cover over its inner 120 px, so the two halves meet softly. */
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 120px;
+      background: linear-gradient(to right, var(--bg), transparent);
+    }
+    [dir="rtl"] .cover::before {
+      background: linear-gradient(to left, var(--bg), transparent);
+    }
+    .copy {
+      position: absolute;
+      inset-block: 64px 56px;
+      inset-inline-start: 64px;
+      width: 512px;
+      display: flex;
+      flex-direction: column;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Geist Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 {
+      margin-top: 40px;
+      font-size: 60px;
+      line-height: 1.1;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    /* Arabic letters join, so no negative spacing, and they need taller lines. */
+    :lang(ar) h1 {
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+    /* Chinese and Japanese break only at the <wbr> the script puts between words. */
+    :lang(zh) h1,
+    :lang(ja) h1,
+    :lang(ko) h1 {
+      word-break: keep-all;
+    }
+    footer {
+      margin-top: auto;
+      font-family: "Geist Mono", monospace;
+      font-size: 22px;
+      color: var(--muted);
+    }
+    </style>
+  </head>
+  <body>
+    <div class="cover"><img alt=""></div>
+    <div class="copy">
+      <p class="eyebrow">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 29V15" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M16 17C16 10 11 6 4 6c0 7 5 11 12 11Z" fill="#4ade80" />
+          <path d="M16 14c0-6 4.5-10 12-10 0 6.5-4.5 10-12 10Z" fill="#a78bfa" />
+        </svg>
+        Seed blog
+      </p>
+      <h1></h1>
+      <footer></footer>
+    </div>
+    <script>
+    const query = new URLSearchParams(location.search)
+    const lang = query.get("lang") ?? "en"
+    document.documentElement.lang = lang
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"
+    const title = document.querySelector("h1")
+    document.querySelector("footer").textContent = query.get("footer") ?? ""
+    const image = document.querySelector(".cover img")
+    // Chinese and Japanese write no spaces: a <wbr> goes between two words where one side is
+    // CJK, and `word-break: keep-all` forbids a break anywhere else, so "命令" stays whole.
+    const cjk = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u
+    const show = (text) => {
+      title.replaceChildren()
+      if (!/^(zh|ja|ko)\b/.test(lang)) return title.append(text)
+      const words = [...new Intl.Segmenter(lang, { granularity: "word" }).segment(text)]
+      words.forEach(({ segment }, i) => {
+        const before = words[i - 1]?.segment.at(-1) ?? ""
+        if (i > 0 && (cjk.test(before) || cjk.test(segment[0]))) {
+          title.append(document.createElement("wbr"))
+        }
+        title.append(segment)
+      })
+    }
+    // The title fits when it takes at most `max` lines and no word runs past the column.
+    const fits = (max) => {
+      const lines = Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight))
+      return lines <= max && title.scrollWidth <= title.clientWidth
+    }
+    // Never cut a title: the title at 60, 48 and 40 px in 3 lines, then the post's shorter
+    // seoTitle the same way, then the shorter of the two at 34 and 30 px in 4 lines.
+    const fit = () => {
+      const full = query.get("title") ?? ""
+      const seo = query.get("seoTitle") ?? ""
+      const texts = seo && [...seo].length < [...full].length ? [full, seo] : [full]
+      const tries = [
+        ...texts.flatMap((text) => [60, 48, 40].map((size) => [text, size, 3])),
+        ...[34, 30].map((size) => [texts.at(-1), size, 4]),
+      ]
+      for (const [text, size, max] of tries) {
+        show(text)
+        title.style.fontSize = `${size}px`
+        if (fits(max)) return document.body.setAttribute("data-ready", "")
+      }
+      document.body.setAttribute("data-overflow", "")
+    }
+    image.onload = () => document.fonts.ready.then(fit)
+    image.onerror = () => document.body.setAttribute("data-error", query.get("cover") ?? "")
+    image.src = query.get("cover") ?? ""
+    </script>
+  </body>
+</html>
