@@ -46,6 +46,16 @@ brief that asks for new screenshots of a project names every screenshot in that
 project's folder, not only the ones the issue mentions, so the environment is
 built once.
 
+## Pictures in posts
+
+On a 390px phone a post's column is narrower than the screen, so a full-width
+screenshot shrinks until its text is unreadable (#585). Ask for a tight crop of
+the part that matters, or a second, narrower picture for that part, and check
+that its labels are at least 14px tall once scaled to a 390px screen. The post
+page gives every WebP and PNG picture in the body its file's `width` and
+`height` (`lib/post-image-sizes.ts`), so the page keeps its space before the
+file loads; SVG pictures do not get them yet (#866).
+
 ## Videos
 
 A tool page's demo clip (#454) is a copy of the one canonical clip in the tool's
