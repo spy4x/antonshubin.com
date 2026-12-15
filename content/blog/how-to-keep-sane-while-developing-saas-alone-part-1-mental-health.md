@@ -19,9 +19,9 @@ archiveNote: "Part 2 was never written."
 
 ## What is it about?
 
-In one of my <a href="ship-it-today" target="_blank">previous blog posts</a>, I
-shared my opinion on why you should be brave and publish your project straight
-away. Today we'll talk about how to keep sane while doing it.
+In one of my [previous blog posts](/blog/ship-it-today), I shared my opinion on
+why you should be brave and publish your project straight away. Today we'll talk
+about how to keep sane while doing it.
 
 Developing a SaaS startup solo can be a challenging and stressful endeavor. It's
 important to prioritize your mental health and maintain a positive mindset to

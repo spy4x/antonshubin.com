@@ -62,6 +62,7 @@ export function ProjectFactCard({ project }: { project: Project }) {
     <a
       href={live}
       target="_blank"
+      rel="noopener noreferrer"
       {...eventAttrs("outbound", { to: "live", item: project.slug })}
       class={cn(LINK, "break-words")}
     >
@@ -78,7 +79,12 @@ export function ProjectFactCard({ project }: { project: Project }) {
           <Fact term="Client">
             {project.madeForURL
               ? (
-                <a href={project.madeForURL} target="_blank" class={LINK}>
+                <a
+                  href={project.madeForURL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={LINK}
+                >
                   {project.madeForName}
                   <ExternalLinkIcon class="inline w-3.5 h-3.5 ml-1" />
                   <NewTabHint />
