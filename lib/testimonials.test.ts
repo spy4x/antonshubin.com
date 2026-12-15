@@ -16,6 +16,7 @@ import {
   visibleTestimonials,
 } from "./testimonials.ts"
 import { UPWORK_URL } from "./config.ts"
+import { projects } from "./data.ts"
 
 const base: Omit<Testimonial, "sourceHref" | "permission"> = {
   id: "example-1",
@@ -130,6 +131,27 @@ Deno.test("a project with no Upwork portfolio item links its review to the profi
 Deno.test("a project with an Upwork portfolio item links its review there", () => {
   assertEquals(reviewHref("roley"), UPWORK_PORTFOLIO.roley)
   assert(UPWORK_PORTFOLIO.roley !== UPWORK_URL)
+})
+
+Deno.test("each Upwork portfolio link is the one Anton gave in #249", () => {
+  const profile = "https://www.upwork.com/freelancers/~01bad246d7ab0effef?p="
+  assertEquals(UPWORK_PORTFOLIO, {
+    roley: `${profile}2080176994458406912`,
+    corecircle: `${profile}1515677899159715840`,
+    connectful: `${profile}1515676722783272960`,
+    foodrazor: `${profile}1239899293513781248`,
+    gopingu: `${profile}1155029502958256128`,
+    "code-review": `${profile}890131185757290496`,
+    microwork: `${profile}759040243289653248`,
+    calltrack: `${profile}819239609646198784`,
+    sajari: `${profile}699306326780440576`,
+  })
+})
+
+Deno.test("every Upwork portfolio key is a client project's slug", () => {
+  const slugs = new Set(projects.freelance.map((p) => p.slug))
+  const unknown = Object.keys(UPWORK_PORTFOLIO).filter((s) => !slugs.has(s))
+  assertEquals(unknown, [])
 })
 
 Deno.test("the home page shows three reviews, each from a different client", () => {
