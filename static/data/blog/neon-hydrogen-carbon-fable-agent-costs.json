@@ -1,0 +1,5292 @@
+{
+  "title": "Six coding models on ten real GitHub issues, 2026-12-15",
+  "post": "https://antonshubin.com/blog/neon-hydrogen-carbon-fable-agent-costs",
+  "measuredOn": "2026-12-15",
+  "notes": [
+    "One trajectory per task and model, implementer effort medium, up to two fix rounds.",
+    "Costs are USD at the API list prices below, for every token the agent and any subagent it spawned used.",
+    "neutral prices the same tokens at $4 input, $20 output, $0.20 cached read and $4 cache write for every model.",
+    "carbonHigh and fableHigh are the two blind judges, Gemini 4 Carbon at high effort and Claude Fable 5.2 at high effort.",
+    "comparative ranks run 1 (best) to 6 among the six Round-1 diffs of a task; wrongBehaviours counts the defects each judge named there."
+  ],
+  "apiPriceScheduleUsdPerMTokens": {
+    "asOf": "2026-12-15",
+    "unit": "USD per 1,000,000 tokens",
+    "models": {
+      "hydrogen": {
+        "modelId": "gemini-4-hydrogen-medium",
+        "input": 1.5,
+        "cacheRead": 0.075,
+        "cacheWrite5m": null,
+        "cacheWrite1h": null,
+        "output": 7.5
+      },
+      "neon": {
+        "modelId": "gemini-4-neon-medium",
+        "input": 3,
+        "cacheRead": 0.15,
+        "cacheWrite5m": null,
+        "cacheWrite1h": null,
+        "output": 15
+      },
+      "carbon": {
+        "modelId": "gemini-4-carbon-medium",
+        "input": 4,
+        "cacheRead": 0.2,
+        "cacheWrite5m": null,
+        "cacheWrite1h": null,
+        "output": 20
+      },
+      "opus": {
+        "modelId": "claude-opus-5-5",
+        "input": 4,
+        "cacheRead": 0.2,
+        "cacheWrite5m": 5,
+        "cacheWrite1h": 8,
+        "output": 20
+      },
+      "fable": {
+        "modelId": "claude-fable-5-2",
+        "input": 8,
+        "cacheRead": 0.2,
+        "cacheWrite5m": 10,
+        "cacheWrite1h": 16,
+        "output": 40
+      },
+      "astra": {
+        "modelId": "gpt-6.3-astra",
+        "input": 8,
+        "cacheRead": 0.4,
+        "cacheWrite5m": 10,
+        "cacheWrite1h": null,
+        "output": 40,
+        "longContextOver272k": {
+          "input": 16,
+          "cacheRead": 0.8,
+          "output": 60
+        }
+      },
+      "neutralFrontierReference": {
+        "description": "Equal-rate token-volume benchmark ($4 in / $20 out / $0.20 cache read, no cache-write multiplier)",
+        "input": 4,
+        "cacheRead": 0.2,
+        "cacheWrite5m": 4,
+        "cacheWrite1h": 4,
+        "output": 20
+      }
+    }
+  },
+  "judgeCostUsd": {
+    "carbonHigh": 83.31,
+    "fableHigh": 115.56
+  },
+  "judgeAgreement": {
+    "round1": {
+      "agreeRate": 0.7667,
+      "cohensKappa": 0.4897
+    },
+    "allRounds": {
+      "agreeRate": 0.8333,
+      "cohensKappa": 0.5562
+    }
+  },
+  "pairwiseSixWay": {
+    "neon_vs_hydrogen": {
+      "pair": "neon_vs_hydrogen",
+      "carbonJudge": {
+        "winsA": 6,
+        "winsB": 4,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "fableJudge": {
+        "winsA": 8,
+        "winsB": 2,
+        "ties": 0,
+        "signTestP": 0.1094
+      },
+      "combinedPanel": {
+        "winsA": 7,
+        "winsB": 2,
+        "ties": 1,
+        "signTestP": 0.1797
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "neon_vs_opus": {
+      "pair": "neon_vs_opus",
+      "carbonJudge": {
+        "winsA": 6,
+        "winsB": 4,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "fableJudge": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "combinedPanel": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 3,
+        "allInDualGateOf10": 4
+      }
+    },
+    "carbon_vs_fable": {
+      "pair": "carbon_vs_fable",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 5,
+        "ties": 1,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "astra_vs_opus": {
+      "pair": "astra_vs_opus",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 1
+      }
+    },
+    "astra_vs_fable": {
+      "pair": "astra_vs_fable",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "combinedPanel": {
+        "winsA": 6,
+        "winsB": 4,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 3
+      }
+    },
+    "astra_vs_neon": {
+      "pair": "astra_vs_neon",
+      "carbonJudge": {
+        "winsA": 3,
+        "winsB": 7,
+        "ties": 0,
+        "signTestP": 0.3438
+      },
+      "fableJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "astra_vs_carbon": {
+      "pair": "astra_vs_carbon",
+      "carbonJudge": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "fableJudge": {
+        "winsA": 6,
+        "winsB": 4,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 5,
+        "ties": 1,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 9,
+        "allInDualGateOf10": 8
+      }
+    },
+    "astra_vs_hydrogen": {
+      "pair": "astra_vs_hydrogen",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 6,
+        "winsB": 4,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 3,
+        "ties": 3,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "carbon_vs_opus": {
+      "pair": "carbon_vs_opus",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "combinedPanel": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "carbon_vs_neon": {
+      "pair": "carbon_vs_neon",
+      "carbonJudge": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "fableJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "combinedPanel": {
+        "winsA": 4,
+        "winsB": 6,
+        "ties": 0,
+        "signTestP": 0.7539
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 0,
+        "allInDualGateOf10": 0
+      }
+    },
+    "fable_vs_opus": {
+      "pair": "fable_vs_opus",
+      "carbonJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "fableJudge": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "combinedPanel": {
+        "winsA": 5,
+        "winsB": 5,
+        "ties": 0,
+        "signTestP": 1
+      },
+      "costTasksCheaperOnA": {
+        "round1Of10": 3,
+        "allInDualGateOf10": 2
+      }
+    }
+  },
+  "trajectories": [
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 22,
+          "toolCalls": 31,
+          "subagentCount": 0,
+          "durationSec": 334.3,
+          "peakPromptTokens": 103355,
+          "tokens": {
+            "inputTokens": 117391,
+            "cacheReadTokens": 1528332,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 24338,
+            "thinkingTokens": 19149
+          },
+          "costUsd": {
+            "input": 0.1761,
+            "cacheRead": 0.1146,
+            "cacheWrite": 0,
+            "output": 0.1825,
+            "total": 0.4732,
+            "parentOnly": 0.4732,
+            "subagents": 0,
+            "neutral": 1.262
+          },
+          "addedLines": 100,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 7
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.4732
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.4732
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.4732
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 4,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 20,
+          "toolCalls": 29,
+          "subagentCount": 0,
+          "durationSec": 335.1,
+          "peakPromptTokens": 89604,
+          "tokens": {
+            "inputTokens": 106015,
+            "cacheReadTokens": 1268765,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 19085,
+            "thinkingTokens": 13402
+          },
+          "costUsd": {
+            "input": 0.318,
+            "cacheRead": 0.1903,
+            "cacheWrite": 0,
+            "output": 0.2863,
+            "total": 0.7946,
+            "parentOnly": 0.7946,
+            "subagents": 0,
+            "neutral": 1.0595
+          },
+          "addedLines": 168,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7946
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7946
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7946
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 3,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 32,
+          "toolCalls": 53,
+          "subagentCount": 0,
+          "durationSec": 819.9,
+          "peakPromptTokens": 166258,
+          "tokens": {
+            "inputTokens": 176537,
+            "cacheReadTokens": 3590877,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 61233,
+            "thinkingTokens": 49117
+          },
+          "costUsd": {
+            "input": 0.7061,
+            "cacheRead": 0.7182,
+            "cacheWrite": 0,
+            "output": 1.2247,
+            "total": 2.649,
+            "parentOnly": 2.649,
+            "subagents": 0,
+            "neutral": 2.649
+          },
+          "addedLines": 187,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 8
+        },
+        {
+          "round": 2,
+          "calls": 16,
+          "toolCalls": 21,
+          "subagentCount": 0,
+          "durationSec": 234.7,
+          "peakPromptTokens": 85208,
+          "tokens": {
+            "inputTokens": 121507,
+            "cacheReadTokens": 930672,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 12510,
+            "thinkingTokens": 8473
+          },
+          "costUsd": {
+            "input": 0.486,
+            "cacheRead": 0.1861,
+            "cacheWrite": 0,
+            "output": 0.2502,
+            "total": 0.9224,
+            "parentOnly": 0.9224,
+            "subagents": 0,
+            "neutral": 0.9224
+          },
+          "addedLines": 235,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 10,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 3.5713
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 3.5713
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.649
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 2,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 34,
+          "toolCalls": 40,
+          "subagentCount": 0,
+          "durationSec": 886.5,
+          "peakPromptTokens": 67193,
+          "tokens": {
+            "inputTokens": 70,
+            "cacheReadTokens": 1499883,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 92639,
+            "outputTokens": 21975,
+            "thinkingTokens": 5864
+          },
+          "costUsd": {
+            "input": 0.0003,
+            "cacheRead": 0.3,
+            "cacheWrite": 0.7411,
+            "output": 0.4395,
+            "total": 1.4809,
+            "parentOnly": 1.4809,
+            "subagents": 0,
+            "neutral": 1.1103
+          },
+          "addedLines": 75,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 6
+        },
+        {
+          "round": 2,
+          "calls": 12,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 120.8,
+          "peakPromptTokens": 58814,
+          "tokens": {
+            "inputTokens": 24,
+            "cacheReadTokens": 576140,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 47002,
+            "outputTokens": 6598,
+            "thinkingTokens": 1535
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.1152,
+            "cacheWrite": 0.376,
+            "output": 0.132,
+            "total": 0.6233,
+            "parentOnly": 0.6233,
+            "subagents": 0,
+            "neutral": 0.4353
+          },
+          "addedLines": 157,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9.5,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.1042
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.1042
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.1042
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 3,
+        "carbonHighWrongBehaviours": 3,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 9,
+          "toolCalls": 8,
+          "subagentCount": 0,
+          "durationSec": 187.3,
+          "peakPromptTokens": 63719,
+          "tokens": {
+            "inputTokens": 16,
+            "cacheReadTokens": 374248,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 51791,
+            "outputTokens": 7646,
+            "thinkingTokens": 2927
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0748,
+            "cacheWrite": 0.8287,
+            "output": 0.3058,
+            "total": 1.2095,
+            "parentOnly": 1.2095,
+            "subagents": 0,
+            "neutral": 0.435
+          },
+          "addedLines": 127,
+          "deletedLines": 8,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 6,
+          "fableHighQuality": 6
+        },
+        {
+          "round": 2,
+          "calls": 11,
+          "toolCalls": 10,
+          "subagentCount": 0,
+          "durationSec": 148.5,
+          "peakPromptTokens": 65478,
+          "tokens": {
+            "inputTokens": 22,
+            "cacheReadTokens": 549937,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 53550,
+            "outputTokens": 8510,
+            "thinkingTokens": 3917
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.11,
+            "cacheWrite": 0.8568,
+            "output": 0.3404,
+            "total": 1.3074,
+            "parentOnly": 1.3074,
+            "subagents": 0,
+            "neutral": 0.4945
+          },
+          "addedLines": 185,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.5168
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.5168
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.5168
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 5,
+        "carbonHighQuality": 5,
+        "fableHighQuality": 4.5,
+        "carbonHighWrongBehaviours": 3,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T01",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 193,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 32,
+          "toolCalls": 22,
+          "subagentCount": 1,
+          "durationSec": 305.2,
+          "peakPromptTokens": 57270,
+          "tokens": {
+            "inputTokens": 99679,
+            "cacheReadTokens": 1393054,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 4413,
+            "thinkingTokens": 222
+          },
+          "costUsd": {
+            "input": 0.7974,
+            "cacheRead": 0.5572,
+            "cacheWrite": 0,
+            "output": 0.1765,
+            "total": 1.5312,
+            "parentOnly": 1.1129,
+            "subagents": 0.4183,
+            "neutral": 0.7656
+          },
+          "addedLines": 69,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5312
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5312
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5312
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 1,
+        "carbonHighQuality": 4,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 28,
+          "toolCalls": 49,
+          "subagentCount": 0,
+          "durationSec": 282.7,
+          "peakPromptTokens": 84148,
+          "tokens": {
+            "inputTokens": 113726,
+            "cacheReadTokens": 1584688,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 14045,
+            "thinkingTokens": 7089
+          },
+          "costUsd": {
+            "input": 0.1706,
+            "cacheRead": 0.1189,
+            "cacheWrite": 0,
+            "output": 0.1053,
+            "total": 0.3948,
+            "parentOnly": 0.3948,
+            "subagents": 0,
+            "neutral": 1.0527
+          },
+          "addedLines": 145,
+          "deletedLines": 5,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3948
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3948
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3948
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 3,
+        "carbonHighQuality": 9.5,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 25,
+          "toolCalls": 37,
+          "subagentCount": 0,
+          "durationSec": 213.6,
+          "peakPromptTokens": 95864,
+          "tokens": {
+            "inputTokens": 101016,
+            "cacheReadTokens": 1703824,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 13465,
+            "thinkingTokens": 7406
+          },
+          "costUsd": {
+            "input": 0.303,
+            "cacheRead": 0.2556,
+            "cacheWrite": 0,
+            "output": 0.202,
+            "total": 0.7606,
+            "parentOnly": 0.7606,
+            "subagents": 0,
+            "neutral": 1.0141
+          },
+          "addedLines": 129,
+          "deletedLines": 11,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7606
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7606
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7606
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 8.8,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 45,
+          "toolCalls": 121,
+          "subagentCount": 1,
+          "durationSec": 883.4,
+          "peakPromptTokens": 319178,
+          "tokens": {
+            "inputTokens": 520713,
+            "cacheReadTokens": 6355511,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 75722,
+            "thinkingTokens": 26291
+          },
+          "costUsd": {
+            "input": 1.2849,
+            "cacheRead": 1.0486,
+            "cacheWrite": 0,
+            "output": 1.0405,
+            "total": 3.374,
+            "parentOnly": 2.4774,
+            "subagents": 0.8966,
+            "neutral": 4.8684
+          },
+          "addedLines": 605,
+          "deletedLines": 5,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 3,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 2,
+          "calls": 21,
+          "toolCalls": 25,
+          "subagentCount": 0,
+          "durationSec": 256.9,
+          "peakPromptTokens": 81644,
+          "tokens": {
+            "inputTokens": 87694,
+            "cacheReadTokens": 1280378,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 10426,
+            "thinkingTokens": 2785
+          },
+          "costUsd": {
+            "input": 0.3508,
+            "cacheRead": 0.2561,
+            "cacheWrite": 0,
+            "output": 0.2085,
+            "total": 0.8154,
+            "parentOnly": 0.8154,
+            "subagents": 0,
+            "neutral": 0.8154
+          },
+          "addedLines": 374,
+          "deletedLines": 5,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.1894
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.1894
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.1894
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 2,
+        "fableHighQuality": 2,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 22,
+          "toolCalls": 21,
+          "subagentCount": 0,
+          "durationSec": 335.5,
+          "peakPromptTokens": 66538,
+          "tokens": {
+            "inputTokens": 44,
+            "cacheReadTokens": 1243329,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 54726,
+            "outputTokens": 7753,
+            "thinkingTokens": 998
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.2487,
+            "cacheWrite": 0.4378,
+            "output": 0.1551,
+            "total": 0.8417,
+            "parentOnly": 0.8417,
+            "subagents": 0,
+            "neutral": 0.6228
+          },
+          "addedLines": 74,
+          "deletedLines": 14,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 8,
+          "fableHighQuality": 8.5
+        },
+        {
+          "round": 2,
+          "calls": 8,
+          "toolCalls": 7,
+          "subagentCount": 0,
+          "durationSec": 105.5,
+          "peakPromptTokens": 52497,
+          "tokens": {
+            "inputTokens": 14,
+            "cacheReadTokens": 310645,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 40685,
+            "outputTokens": 2345,
+            "thinkingTokens": 55
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0621,
+            "cacheWrite": 0.3255,
+            "output": 0.0469,
+            "total": 0.4346,
+            "parentOnly": 0.4346,
+            "subagents": 0,
+            "neutral": 0.2718
+          },
+          "addedLines": 116,
+          "deletedLines": 14,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2763
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2763
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.8417
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 4,
+        "carbonHighQuality": 7.6,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 12,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 174.7,
+          "peakPromptTokens": 64550,
+          "tokens": {
+            "inputTokens": 20,
+            "cacheReadTokens": 512996,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 52622,
+            "outputTokens": 5273,
+            "thinkingTokens": 591
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1026,
+            "cacheWrite": 0.842,
+            "output": 0.2109,
+            "total": 1.1556,
+            "parentOnly": 1.1556,
+            "subagents": 0,
+            "neutral": 0.4186
+          },
+          "addedLines": 103,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1556
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1556
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1556
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 1,
+        "carbonHighQuality": 8.2,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T02",
+      "repo": "spy4x/mig",
+      "issue": 179,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 35,
+          "toolCalls": 24,
+          "subagentCount": 1,
+          "durationSec": 341.3,
+          "peakPromptTokens": 62352,
+          "tokens": {
+            "inputTokens": 111499,
+            "cacheReadTokens": 1714289,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 4532,
+            "thinkingTokens": 96
+          },
+          "costUsd": {
+            "input": 0.892,
+            "cacheRead": 0.6857,
+            "cacheWrite": 0,
+            "output": 0.1813,
+            "total": 1.759,
+            "parentOnly": 1.258,
+            "subagents": 0.501,
+            "neutral": 0.8795
+          },
+          "addedLines": 67,
+          "deletedLines": 25,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 2,
+          "calls": 14,
+          "toolCalls": 13,
+          "subagentCount": 0,
+          "durationSec": 129.8,
+          "peakPromptTokens": 51669,
+          "tokens": {
+            "inputTokens": 51815,
+            "cacheReadTokens": 597861,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 1561,
+            "thinkingTokens": 58
+          },
+          "costUsd": {
+            "input": 0.4145,
+            "cacheRead": 0.2391,
+            "cacheWrite": 0,
+            "output": 0.0624,
+            "total": 0.7161,
+            "parentOnly": 0.7161,
+            "subagents": 0,
+            "neutral": 0.3581
+          },
+          "addedLines": 69,
+          "deletedLines": 25,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 3,
+          "calls": 14,
+          "toolCalls": 10,
+          "subagentCount": 0,
+          "durationSec": 272,
+          "peakPromptTokens": 48838,
+          "tokens": {
+            "inputTokens": 49097,
+            "cacheReadTokens": 586963,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 1830,
+            "thinkingTokens": 55
+          },
+          "costUsd": {
+            "input": 0.3928,
+            "cacheRead": 0.2348,
+            "cacheWrite": 0,
+            "output": 0.0732,
+            "total": 0.7008,
+            "parentOnly": 0.7008,
+            "subagents": 0,
+            "neutral": 0.3504
+          },
+          "addedLines": 82,
+          "deletedLines": 29,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 3,
+        "costUsd": 3.1759
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 3,
+        "costUsd": 3.1759
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 3,
+        "costUsd": 3.1759
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 5,
+        "carbonHighQuality": 5.5,
+        "fableHighQuality": 4.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 22,
+          "toolCalls": 35,
+          "subagentCount": 0,
+          "durationSec": 298.2,
+          "peakPromptTokens": 95686,
+          "tokens": {
+            "inputTokens": 206127,
+            "cacheReadTokens": 1340929,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 25371,
+            "thinkingTokens": 15018
+          },
+          "costUsd": {
+            "input": 0.3092,
+            "cacheRead": 0.1006,
+            "cacheWrite": 0,
+            "output": 0.1903,
+            "total": 0.6,
+            "parentOnly": 0.6,
+            "subagents": 0,
+            "neutral": 1.6001
+          },
+          "addedLines": 411,
+          "deletedLines": 119,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 4,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 6,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 46,
+          "toolCalls": 70,
+          "subagentCount": 0,
+          "durationSec": 702.1,
+          "peakPromptTokens": 143457,
+          "tokens": {
+            "inputTokens": 190622,
+            "cacheReadTokens": 4371147,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 43094,
+            "thinkingTokens": 23790
+          },
+          "costUsd": {
+            "input": 0.5719,
+            "cacheRead": 0.6557,
+            "cacheWrite": 0,
+            "output": 0.6464,
+            "total": 1.8739,
+            "parentOnly": 1.8739,
+            "subagents": 0,
+            "neutral": 2.4986
+          },
+          "addedLines": 776,
+          "deletedLines": 25,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.8739
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.8739
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.8739
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 3,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 25,
+          "toolCalls": 46,
+          "subagentCount": 0,
+          "durationSec": 897.9,
+          "peakPromptTokens": 151182,
+          "tokens": {
+            "inputTokens": 153262,
+            "cacheReadTokens": 2316545,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 51549,
+            "thinkingTokens": 39523
+          },
+          "costUsd": {
+            "input": 0.613,
+            "cacheRead": 0.4633,
+            "cacheWrite": 0,
+            "output": 1.031,
+            "total": 2.1073,
+            "parentOnly": 2.1073,
+            "subagents": 0,
+            "neutral": 2.1073
+          },
+          "addedLines": 490,
+          "deletedLines": 0,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 2,
+          "fableHighQuality": 2
+        },
+        {
+          "round": 2,
+          "calls": 34,
+          "toolCalls": 47,
+          "subagentCount": 0,
+          "durationSec": 717.2,
+          "peakPromptTokens": 158995,
+          "tokens": {
+            "inputTokens": 171584,
+            "cacheReadTokens": 3854856,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 42084,
+            "thinkingTokens": 32182
+          },
+          "costUsd": {
+            "input": 0.6863,
+            "cacheRead": 0.771,
+            "cacheWrite": 0,
+            "output": 0.8417,
+            "total": 2.299,
+            "parentOnly": 2.299,
+            "subagents": 0,
+            "neutral": 2.299
+          },
+          "addedLines": 678,
+          "deletedLines": 37,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.4063
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.4063
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.4063
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 1,
+        "fableHighQuality": 1.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 5
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 27,
+          "toolCalls": 29,
+          "subagentCount": 0,
+          "durationSec": 901.9,
+          "peakPromptTokens": 72357,
+          "tokens": {
+            "inputTokens": 54,
+            "cacheReadTokens": 1276071,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 103414,
+            "outputTokens": 239,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.2552,
+            "cacheWrite": 0.8273,
+            "output": 0.0048,
+            "total": 1.0875,
+            "parentOnly": 1.0875,
+            "subagents": 0,
+            "neutral": 0.6739
+          },
+          "addedLines": 309,
+          "deletedLines": 38,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 8
+        },
+        {
+          "round": 2,
+          "calls": 10,
+          "toolCalls": 9,
+          "subagentCount": 0,
+          "durationSec": 106.2,
+          "peakPromptTokens": 60410,
+          "tokens": {
+            "inputTokens": 20,
+            "cacheReadTokens": 490401,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 48598,
+            "outputTokens": 7066,
+            "thinkingTokens": 438
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0981,
+            "cacheWrite": 0.3888,
+            "output": 0.1413,
+            "total": 0.6283,
+            "parentOnly": 0.6283,
+            "subagents": 0,
+            "neutral": 0.4339
+          },
+          "addedLines": 509,
+          "deletedLines": 50,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7158
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7158
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.0875
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 2,
+        "carbonHighQuality": 5.5,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 3,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 18,
+          "toolCalls": 17,
+          "subagentCount": 0,
+          "durationSec": 379.8,
+          "peakPromptTokens": 84021,
+          "tokens": {
+            "inputTokens": 28,
+            "cacheReadTokens": 927578,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 72093,
+            "outputTokens": 12293,
+            "thinkingTokens": 2760
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1855,
+            "cacheWrite": 1.1535,
+            "output": 0.4917,
+            "total": 1.8309,
+            "parentOnly": 1.8309,
+            "subagents": 0,
+            "neutral": 0.7199
+          },
+          "addedLines": 376,
+          "deletedLines": 58,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 2,
+          "calls": 13,
+          "toolCalls": 12,
+          "subagentCount": 0,
+          "durationSec": 193.5,
+          "peakPromptTokens": 63133,
+          "tokens": {
+            "inputTokens": 26,
+            "cacheReadTokens": 695158,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 51205,
+            "outputTokens": 7019,
+            "thinkingTokens": 1087
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.139,
+            "cacheWrite": 0.8193,
+            "output": 0.2808,
+            "total": 1.2393,
+            "parentOnly": 1.2393,
+            "subagents": 0,
+            "neutral": 0.4843
+          },
+          "addedLines": 462,
+          "deletedLines": 58,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 3.0702
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 3.0702
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 3.0702
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 5,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 4,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T03",
+      "repo": "spy4x/mig",
+      "issue": 178,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 71,
+          "toolCalls": 49,
+          "subagentCount": 3,
+          "durationSec": 443,
+          "peakPromptTokens": 72375,
+          "tokens": {
+            "inputTokens": 158847,
+            "cacheReadTokens": 3701944,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 9450,
+            "thinkingTokens": 438
+          },
+          "costUsd": {
+            "input": 1.2708,
+            "cacheRead": 1.4808,
+            "cacheWrite": 0,
+            "output": 0.378,
+            "total": 3.1296,
+            "parentOnly": 1.8715,
+            "subagents": 1.2581,
+            "neutral": 1.5648
+          },
+          "addedLines": 129,
+          "deletedLines": 31,
+          "checkPass": true,
+          "mutationCaught": false,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 7.5
+        },
+        {
+          "round": 2,
+          "calls": 32,
+          "toolCalls": 23,
+          "subagentCount": 0,
+          "durationSec": 442.4,
+          "peakPromptTokens": 66353,
+          "tokens": {
+            "inputTokens": 66882,
+            "cacheReadTokens": 1744857,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 5240,
+            "thinkingTokens": 380
+          },
+          "costUsd": {
+            "input": 0.5351,
+            "cacheRead": 0.6979,
+            "cacheWrite": 0,
+            "output": 0.2096,
+            "total": 1.4426,
+            "parentOnly": 1.4426,
+            "subagents": 0,
+            "neutral": 0.7213
+          },
+          "addedLines": 288,
+          "deletedLines": 66,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.5722
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 4.5722
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.1296
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 1,
+        "carbonHighQuality": 7.5,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 19,
+          "toolCalls": 20,
+          "subagentCount": 0,
+          "durationSec": 166.3,
+          "peakPromptTokens": 58948,
+          "tokens": {
+            "inputTokens": 85360,
+            "cacheReadTokens": 763900,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 12955,
+            "thinkingTokens": 9049
+          },
+          "costUsd": {
+            "input": 0.128,
+            "cacheRead": 0.0573,
+            "cacheWrite": 0,
+            "output": 0.0972,
+            "total": 0.2825,
+            "parentOnly": 0.2825,
+            "subagents": 0,
+            "neutral": 0.7533
+          },
+          "addedLines": 46,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.2825
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.2825
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.2825
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 4,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 20,
+          "toolCalls": 23,
+          "subagentCount": 0,
+          "durationSec": 208.4,
+          "peakPromptTokens": 69937,
+          "tokens": {
+            "inputTokens": 152479,
+            "cacheReadTokens": 900995,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 14341,
+            "thinkingTokens": 9857
+          },
+          "costUsd": {
+            "input": 0.4574,
+            "cacheRead": 0.1351,
+            "cacheWrite": 0,
+            "output": 0.2151,
+            "total": 0.8077,
+            "parentOnly": 0.8077,
+            "subagents": 0,
+            "neutral": 1.0769
+          },
+          "addedLines": 88,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9.5,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.8077
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.8077
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.8077
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 46,
+          "toolCalls": 96,
+          "subagentCount": 1,
+          "durationSec": 721,
+          "peakPromptTokens": 178375,
+          "tokens": {
+            "inputTokens": 451534,
+            "cacheReadTokens": 3891061,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 70869,
+            "thinkingTokens": 29432
+          },
+          "costUsd": {
+            "input": 1.355,
+            "cacheRead": 0.641,
+            "cacheWrite": 0,
+            "output": 1.0079,
+            "total": 3.0038,
+            "parentOnly": 2.4051,
+            "subagents": 0.5987,
+            "neutral": 4.0017
+          },
+          "addedLines": 135,
+          "deletedLines": 18,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 10,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.0038
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.0038
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.0038
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 10,
+        "fableHighQuality": 9,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 25,
+          "toolCalls": 24,
+          "subagentCount": 0,
+          "durationSec": 439.1,
+          "peakPromptTokens": 51323,
+          "tokens": {
+            "inputTokens": 50,
+            "cacheReadTokens": 814679,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 74505,
+            "outputTokens": 244,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1629,
+            "cacheWrite": 0.596,
+            "output": 0.0049,
+            "total": 0.7641,
+            "parentOnly": 0.7641,
+            "subagents": 0,
+            "neutral": 0.466
+          },
+          "addedLines": 44,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7641
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7641
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7641
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 3,
+        "carbonHighQuality": 5,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 5,
+          "toolCalls": 4,
+          "subagentCount": 0,
+          "durationSec": 69.1,
+          "peakPromptTokens": 48303,
+          "tokens": {
+            "inputTokens": 10,
+            "cacheReadTokens": 181716,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 36375,
+            "outputTokens": 402,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0363,
+            "cacheWrite": 0.582,
+            "output": 0.0161,
+            "total": 0.6345,
+            "parentOnly": 0.6345,
+            "subagents": 0,
+            "neutral": 0.1899
+          },
+          "addedLines": 66,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 5,
+          "fableHighQuality": 7
+        },
+        {
+          "round": 2,
+          "calls": 6,
+          "toolCalls": 5,
+          "subagentCount": 0,
+          "durationSec": 35.7,
+          "peakPromptTokens": 41772,
+          "tokens": {
+            "inputTokens": 12,
+            "cacheReadTokens": 208564,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 29844,
+            "outputTokens": 1438,
+            "thinkingTokens": 108
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0417,
+            "cacheWrite": 0.4775,
+            "output": 0.0575,
+            "total": 0.5768,
+            "parentOnly": 0.5768,
+            "subagents": 0,
+            "neutral": 0.1899
+          },
+          "addedLines": 78,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2113
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2113
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2113
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 5,
+        "carbonHighQuality": 4,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T04",
+      "repo": "spy4x/caldav-mcp",
+      "issue": 98,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 21,
+          "toolCalls": 17,
+          "subagentCount": 1,
+          "durationSec": 115.2,
+          "peakPromptTokens": 46055,
+          "tokens": {
+            "inputTokens": 84783,
+            "cacheReadTokens": 746399,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 3182,
+            "thinkingTokens": 120
+          },
+          "costUsd": {
+            "input": 0.6783,
+            "cacheRead": 0.2986,
+            "cacheWrite": 0,
+            "output": 0.1273,
+            "total": 1.1041,
+            "parentOnly": 0.6679,
+            "subagents": 0.4362,
+            "neutral": 0.5521
+          },
+          "addedLines": 30,
+          "deletedLines": 10,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1041
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1041
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1041
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 6,
+        "carbonHighQuality": 6,
+        "fableHighQuality": 6,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 46,
+          "toolCalls": 60,
+          "subagentCount": 0,
+          "durationSec": 438.4,
+          "peakPromptTokens": 94571,
+          "tokens": {
+            "inputTokens": 163246,
+            "cacheReadTokens": 2833345,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 24595,
+            "thinkingTokens": 13204
+          },
+          "costUsd": {
+            "input": 0.2449,
+            "cacheRead": 0.2125,
+            "cacheWrite": 0,
+            "output": 0.1845,
+            "total": 0.6418,
+            "parentOnly": 0.6418,
+            "subagents": 0,
+            "neutral": 1.7116
+          },
+          "addedLines": 137,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6418
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6418
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6418
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 4,
+        "carbonHighQuality": 6,
+        "fableHighQuality": 6,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 35,
+          "toolCalls": 50,
+          "subagentCount": 0,
+          "durationSec": 439.1,
+          "peakPromptTokens": 92385,
+          "tokens": {
+            "inputTokens": 139513,
+            "cacheReadTokens": 2343266,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 25902,
+            "thinkingTokens": 14495
+          },
+          "costUsd": {
+            "input": 0.4185,
+            "cacheRead": 0.3515,
+            "cacheWrite": 0,
+            "output": 0.3885,
+            "total": 1.1586,
+            "parentOnly": 1.1586,
+            "subagents": 0,
+            "neutral": 1.5447
+          },
+          "addedLines": 128,
+          "deletedLines": 3,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1586
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1586
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.1586
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 3,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 51,
+          "toolCalls": 82,
+          "subagentCount": 0,
+          "durationSec": 840.4,
+          "peakPromptTokens": 209708,
+          "tokens": {
+            "inputTokens": 234354,
+            "cacheReadTokens": 7128320,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 53450,
+            "thinkingTokens": 33784
+          },
+          "costUsd": {
+            "input": 0.9374,
+            "cacheRead": 1.4257,
+            "cacheWrite": 0,
+            "output": 1.069,
+            "total": 3.4321,
+            "parentOnly": 3.4321,
+            "subagents": 0,
+            "neutral": 3.4321
+          },
+          "addedLines": 281,
+          "deletedLines": 17,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 2,
+          "calls": 57,
+          "toolCalls": 78,
+          "subagentCount": 0,
+          "durationSec": 1063,
+          "peakPromptTokens": 198636,
+          "tokens": {
+            "inputTokens": 250994,
+            "cacheReadTokens": 6756290,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 60634,
+            "thinkingTokens": 40737
+          },
+          "costUsd": {
+            "input": 1.004,
+            "cacheRead": 1.3513,
+            "cacheWrite": 0,
+            "output": 1.2127,
+            "total": 3.5679,
+            "parentOnly": 3.5679,
+            "subagents": 0,
+            "neutral": 3.5679
+          },
+          "addedLines": 331,
+          "deletedLines": 27,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 7
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 6,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 2.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 45,
+          "toolCalls": 50,
+          "subagentCount": 0,
+          "durationSec": 594.5,
+          "peakPromptTokens": 71938,
+          "tokens": {
+            "inputTokens": 92,
+            "cacheReadTokens": 1912469,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 86354,
+            "outputTokens": 18081,
+            "thinkingTokens": 3687
+          },
+          "costUsd": {
+            "input": 0.0004,
+            "cacheRead": 0.3825,
+            "cacheWrite": 0.6908,
+            "output": 0.3616,
+            "total": 1.4353,
+            "parentOnly": 1.4353,
+            "subagents": 0,
+            "neutral": 1.0899
+          },
+          "addedLines": 71,
+          "deletedLines": 0,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4353
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4353
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4353
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 13,
+          "toolCalls": 12,
+          "subagentCount": 0,
+          "durationSec": 208.4,
+          "peakPromptTokens": 63551,
+          "tokens": {
+            "inputTokens": 24,
+            "cacheReadTokens": 605645,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 51623,
+            "outputTokens": 7715,
+            "thinkingTokens": 1606
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1211,
+            "cacheWrite": 0.826,
+            "output": 0.3086,
+            "total": 1.2559,
+            "parentOnly": 1.2559,
+            "subagents": 0,
+            "neutral": 0.482
+          },
+          "addedLines": 84,
+          "deletedLines": 4,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 3,
+          "fableHighQuality": 4
+        },
+        {
+          "round": 2,
+          "calls": 20,
+          "toolCalls": 19,
+          "subagentCount": 0,
+          "durationSec": 245.1,
+          "peakPromptTokens": 75444,
+          "tokens": {
+            "inputTokens": 36,
+            "cacheReadTokens": 1032099,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 63516,
+            "outputTokens": 9184,
+            "thinkingTokens": 1839
+          },
+          "costUsd": {
+            "input": 0.0003,
+            "cacheRead": 0.2064,
+            "cacheWrite": 1.0163,
+            "output": 0.3674,
+            "total": 1.5903,
+            "parentOnly": 1.5903,
+            "subagents": 0,
+            "neutral": 0.6443
+          },
+          "addedLines": 121,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.8462
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.8462
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.8462
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 5,
+        "carbonHighQuality": 2,
+        "fableHighQuality": 4,
+        "carbonHighWrongBehaviours": 3,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T05",
+      "repo": "spy4x/caldav-tasks-web",
+      "issue": 192,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 59,
+          "toolCalls": 41,
+          "subagentCount": 3,
+          "durationSec": 287.7,
+          "peakPromptTokens": 60590,
+          "tokens": {
+            "inputTokens": 131989,
+            "cacheReadTokens": 2540939,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 8464,
+            "thinkingTokens": 259
+          },
+          "costUsd": {
+            "input": 1.0559,
+            "cacheRead": 1.0164,
+            "cacheWrite": 0,
+            "output": 0.3386,
+            "total": 2.4108,
+            "parentOnly": 1.3496,
+            "subagents": 1.0612,
+            "neutral": 1.2054
+          },
+          "addedLines": 67,
+          "deletedLines": 0,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.4108
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.4108
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.4108
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 23,
+          "toolCalls": 33,
+          "subagentCount": 0,
+          "durationSec": 642.6,
+          "peakPromptTokens": 74047,
+          "tokens": {
+            "inputTokens": 95495,
+            "cacheReadTokens": 1220158,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 13714,
+            "thinkingTokens": 8051
+          },
+          "costUsd": {
+            "input": 0.1432,
+            "cacheRead": 0.0915,
+            "cacheWrite": 0,
+            "output": 0.1029,
+            "total": 0.3376,
+            "parentOnly": 0.3376,
+            "subagents": 0,
+            "neutral": 0.9003
+          },
+          "addedLines": 157,
+          "deletedLines": 6,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3376
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3376
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3376
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 5,
+        "carbonHighQuality": 6,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 23,
+          "toolCalls": 33,
+          "subagentCount": 0,
+          "durationSec": 357.1,
+          "peakPromptTokens": 68380,
+          "tokens": {
+            "inputTokens": 83473,
+            "cacheReadTokens": 1154733,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 11620,
+            "thinkingTokens": 7108
+          },
+          "costUsd": {
+            "input": 0.2504,
+            "cacheRead": 0.1732,
+            "cacheWrite": 0,
+            "output": 0.1743,
+            "total": 0.5979,
+            "parentOnly": 0.5979,
+            "subagents": 0,
+            "neutral": 0.7972
+          },
+          "addedLines": 59,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 8
+        },
+        {
+          "round": 2,
+          "calls": 10,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 129.6,
+          "peakPromptTokens": 43001,
+          "tokens": {
+            "inputTokens": 55298,
+            "cacheReadTokens": 307527,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 5562,
+            "thinkingTokens": 2638
+          },
+          "costUsd": {
+            "input": 0.1659,
+            "cacheRead": 0.0461,
+            "cacheWrite": 0,
+            "output": 0.0834,
+            "total": 0.2955,
+            "parentOnly": 0.2955,
+            "subagents": 0,
+            "neutral": 0.3939
+          },
+          "addedLines": 68,
+          "deletedLines": 5,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 0.8934
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 0.8934
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5979
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 4,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 42,
+          "toolCalls": 77,
+          "subagentCount": 0,
+          "durationSec": 890.1,
+          "peakPromptTokens": 146629,
+          "tokens": {
+            "inputTokens": 172263,
+            "cacheReadTokens": 3893309,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 45357,
+            "thinkingTokens": 33220
+          },
+          "costUsd": {
+            "input": 0.6891,
+            "cacheRead": 0.7787,
+            "cacheWrite": 0,
+            "output": 0.9071,
+            "total": 2.3749,
+            "parentOnly": 2.3749,
+            "subagents": 0,
+            "neutral": 2.3749
+          },
+          "addedLines": 117,
+          "deletedLines": 8,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.3749
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.3749
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.3749
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 9.5,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 12,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 691.9,
+          "peakPromptTokens": 52920,
+          "tokens": {
+            "inputTokens": 24,
+            "cacheReadTokens": 541091,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 41108,
+            "outputTokens": 4119,
+            "thinkingTokens": 938
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.1082,
+            "cacheWrite": 0.3289,
+            "output": 0.0824,
+            "total": 0.5196,
+            "parentOnly": 0.5196,
+            "subagents": 0,
+            "neutral": 0.3551
+          },
+          "addedLines": 39,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5196
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5196
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5196
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 8.5,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 11,
+          "toolCalls": 10,
+          "subagentCount": 0,
+          "durationSec": 7.9,
+          "peakPromptTokens": 58419,
+          "tokens": {
+            "inputTokens": 22,
+            "cacheReadTokens": 535057,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 46491,
+            "outputTokens": 5472,
+            "thinkingTokens": 1203
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.107,
+            "cacheWrite": 0.7439,
+            "output": 0.2189,
+            "total": 1.0699,
+            "parentOnly": 1.0699,
+            "subagents": 0,
+            "neutral": 0.4025
+          },
+          "addedLines": 71,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.0699
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.0699
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.0699
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 3,
+        "carbonHighQuality": 4.5,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T06",
+      "repo": "spy4x/rostok",
+      "issue": 693,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 35,
+          "toolCalls": 26,
+          "subagentCount": 1,
+          "durationSec": 1048.8,
+          "peakPromptTokens": 52712,
+          "tokens": {
+            "inputTokens": 91871,
+            "cacheReadTokens": 1482595,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 4462,
+            "thinkingTokens": 141
+          },
+          "costUsd": {
+            "input": 0.735,
+            "cacheRead": 0.593,
+            "cacheWrite": 0,
+            "output": 0.1785,
+            "total": 1.5065,
+            "parentOnly": 1.1152,
+            "subagents": 0.3913,
+            "neutral": 0.7532
+          },
+          "addedLines": 41,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5065
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5065
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5065
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 6,
+        "carbonHighQuality": 6.5,
+        "fableHighQuality": 6,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 47,
+          "toolCalls": 65,
+          "subagentCount": 0,
+          "durationSec": 864.6,
+          "peakPromptTokens": 102069,
+          "tokens": {
+            "inputTokens": 169197,
+            "cacheReadTokens": 3254151,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 23324,
+            "thinkingTokens": 14176
+          },
+          "costUsd": {
+            "input": 0.2538,
+            "cacheRead": 0.2441,
+            "cacheWrite": 0,
+            "output": 0.1749,
+            "total": 0.6728,
+            "parentOnly": 0.6728,
+            "subagents": 0,
+            "neutral": 1.7941
+          },
+          "addedLines": 110,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 6
+        },
+        {
+          "round": 2,
+          "calls": 30,
+          "toolCalls": 38,
+          "subagentCount": 0,
+          "durationSec": 282.8,
+          "peakPromptTokens": 62885,
+          "tokens": {
+            "inputTokens": 165364,
+            "cacheReadTokens": 1260849,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 12128,
+            "thinkingTokens": 6112
+          },
+          "costUsd": {
+            "input": 0.248,
+            "cacheRead": 0.0946,
+            "cacheWrite": 0,
+            "output": 0.091,
+            "total": 0.4336,
+            "parentOnly": 0.4336,
+            "subagents": 0,
+            "neutral": 1.1562
+          },
+          "addedLines": 150,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.1064
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.6728
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.1064
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 4,
+        "carbonHighQuality": 5,
+        "fableHighQuality": 5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 44,
+          "toolCalls": 60,
+          "subagentCount": 0,
+          "durationSec": 897.8,
+          "peakPromptTokens": 115939,
+          "tokens": {
+            "inputTokens": 173338,
+            "cacheReadTokens": 3686076,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 23957,
+            "thinkingTokens": 15011
+          },
+          "costUsd": {
+            "input": 0.52,
+            "cacheRead": 0.5529,
+            "cacheWrite": 0,
+            "output": 0.3594,
+            "total": 1.4323,
+            "parentOnly": 1.4323,
+            "subagents": 0,
+            "neutral": 1.9097
+          },
+          "addedLines": 169,
+          "deletedLines": 3,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 3,
+          "fableHighQuality": 3
+        },
+        {
+          "round": 2,
+          "calls": 25,
+          "toolCalls": 31,
+          "subagentCount": 0,
+          "durationSec": 299.1,
+          "peakPromptTokens": 58822,
+          "tokens": {
+            "inputTokens": 96716,
+            "cacheReadTokens": 1049068,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 8093,
+            "thinkingTokens": 4037
+          },
+          "costUsd": {
+            "input": 0.2901,
+            "cacheRead": 0.1574,
+            "cacheWrite": 0,
+            "output": 0.1214,
+            "total": 0.5689,
+            "parentOnly": 0.5689,
+            "subagents": 0,
+            "neutral": 0.7585
+          },
+          "addedLines": 137,
+          "deletedLines": 4,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.0012
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.0012
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.0012
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 5,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 4,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 67,
+          "toolCalls": 108,
+          "subagentCount": 0,
+          "durationSec": 898,
+          "peakPromptTokens": 253187,
+          "tokens": {
+            "inputTokens": 302429,
+            "cacheReadTokens": 11163968,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 56125,
+            "thinkingTokens": 43933
+          },
+          "costUsd": {
+            "input": 1.2097,
+            "cacheRead": 2.2328,
+            "cacheWrite": 0,
+            "output": 1.1225,
+            "total": 4.565,
+            "parentOnly": 4.565,
+            "subagents": 0,
+            "neutral": 4.565
+          },
+          "addedLines": 177,
+          "deletedLines": 0,
+          "checkPass": false,
+          "mutationCaught": null,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 2,
+          "fableHighQuality": 2
+        },
+        {
+          "round": 2,
+          "calls": 49,
+          "toolCalls": 83,
+          "subagentCount": 0,
+          "durationSec": 880.1,
+          "peakPromptTokens": 186220,
+          "tokens": {
+            "inputTokens": 232776,
+            "cacheReadTokens": 5946275,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 40118,
+            "thinkingTokens": 29328
+          },
+          "costUsd": {
+            "input": 0.9311,
+            "cacheRead": 1.1893,
+            "cacheWrite": 0,
+            "output": 0.8024,
+            "total": 2.9227,
+            "parentOnly": 2.9227,
+            "subagents": 0,
+            "neutral": 2.9227
+          },
+          "addedLines": 234,
+          "deletedLines": 14,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7.4877
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7.4877
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 7.4877
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 1,
+        "fableHighQuality": 1,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 26,
+          "toolCalls": 25,
+          "subagentCount": 0,
+          "durationSec": 807.3,
+          "peakPromptTokens": 72604,
+          "tokens": {
+            "inputTokens": 52,
+            "cacheReadTokens": 1477997,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 60825,
+            "outputTokens": 13968,
+            "thinkingTokens": 5954
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.2956,
+            "cacheWrite": 0.4866,
+            "output": 0.2794,
+            "total": 1.0618,
+            "parentOnly": 1.0618,
+            "subagents": 0,
+            "neutral": 0.8185
+          },
+          "addedLines": 117,
+          "deletedLines": 39,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 8,
+          "fableHighQuality": 8
+        },
+        {
+          "round": 2,
+          "calls": 17,
+          "toolCalls": 16,
+          "subagentCount": 0,
+          "durationSec": 265.6,
+          "peakPromptTokens": 57019,
+          "tokens": {
+            "inputTokens": 32,
+            "cacheReadTokens": 760599,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 45240,
+            "outputTokens": 6535,
+            "thinkingTokens": 1100
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.1521,
+            "cacheWrite": 0.3619,
+            "output": 0.1307,
+            "total": 0.6449,
+            "parentOnly": 0.6449,
+            "subagents": 0,
+            "neutral": 0.4639
+          },
+          "addedLines": 170,
+          "deletedLines": 39,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7066
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7066
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.0618
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 3,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 25,
+          "toolCalls": 27,
+          "subagentCount": 0,
+          "durationSec": 903.5,
+          "peakPromptTokens": 88830,
+          "tokens": {
+            "inputTokens": 50,
+            "cacheReadTokens": 1599121,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 76935,
+            "outputTokens": 309,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0004,
+            "cacheRead": 0.3198,
+            "cacheWrite": 1.231,
+            "output": 0.0124,
+            "total": 1.5635,
+            "parentOnly": 1.5635,
+            "subagents": 0,
+            "neutral": 0.6339
+          },
+          "addedLines": 145,
+          "deletedLines": 41,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5635
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5635
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5635
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 3
+      }
+    },
+    {
+      "task": "T07",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 781,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 66,
+          "toolCalls": 49,
+          "subagentCount": 3,
+          "durationSec": 1200.1,
+          "peakPromptTokens": 74756,
+          "tokens": {
+            "inputTokens": 135337,
+            "cacheReadTokens": 3511328,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 9567,
+            "thinkingTokens": 373
+          },
+          "costUsd": {
+            "input": 1.0827,
+            "cacheRead": 1.4045,
+            "cacheWrite": 0,
+            "output": 0.3827,
+            "total": 2.8699,
+            "parentOnly": 2.0433,
+            "subagents": 0.8266,
+            "neutral": 1.435
+          },
+          "addedLines": 91,
+          "deletedLines": 29,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.8699
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.8699
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 2.8699
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 71,
+          "toolCalls": 112,
+          "subagentCount": 0,
+          "durationSec": 1181.1,
+          "peakPromptTokens": 144010,
+          "tokens": {
+            "inputTokens": 650434,
+            "cacheReadTokens": 6446906,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 41017,
+            "thinkingTokens": 19122
+          },
+          "costUsd": {
+            "input": 0.9757,
+            "cacheRead": 0.4835,
+            "cacheWrite": 0,
+            "output": 0.3076,
+            "total": 1.7668,
+            "parentOnly": 1.7668,
+            "subagents": 0,
+            "neutral": 4.7115
+          },
+          "addedLines": 355,
+          "deletedLines": 78,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 7
+        },
+        {
+          "round": 2,
+          "calls": 19,
+          "toolCalls": 24,
+          "subagentCount": 0,
+          "durationSec": 221.1,
+          "peakPromptTokens": 52351,
+          "tokens": {
+            "inputTokens": 78995,
+            "cacheReadTokens": 735576,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 8866,
+            "thinkingTokens": 3865
+          },
+          "costUsd": {
+            "input": 0.1185,
+            "cacheRead": 0.0552,
+            "cacheWrite": 0,
+            "output": 0.0665,
+            "total": 0.2402,
+            "parentOnly": 0.2402,
+            "subagents": 0,
+            "neutral": 0.6404
+          },
+          "addedLines": 434,
+          "deletedLines": 80,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.007
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.007
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.007
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 6,
+        "carbonHighQuality": 6,
+        "fableHighQuality": 5.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 48,
+          "toolCalls": 90,
+          "subagentCount": 0,
+          "durationSec": 1195.5,
+          "peakPromptTokens": 154321,
+          "tokens": {
+            "inputTokens": 209471,
+            "cacheReadTokens": 5366833,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 36984,
+            "thinkingTokens": 16237
+          },
+          "costUsd": {
+            "input": 0.6284,
+            "cacheRead": 0.805,
+            "cacheWrite": 0,
+            "output": 0.5548,
+            "total": 1.9882,
+            "parentOnly": 1.9882,
+            "subagents": 0,
+            "neutral": 2.6509
+          },
+          "addedLines": 400,
+          "deletedLines": 106,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 6.5
+        },
+        {
+          "round": 2,
+          "calls": 17,
+          "toolCalls": 20,
+          "subagentCount": 0,
+          "durationSec": 272.7,
+          "peakPromptTokens": 60116,
+          "tokens": {
+            "inputTokens": 80612,
+            "cacheReadTokens": 707925,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 10261,
+            "thinkingTokens": 3893
+          },
+          "costUsd": {
+            "input": 0.2418,
+            "cacheRead": 0.1062,
+            "cacheWrite": 0,
+            "output": 0.1539,
+            "total": 0.5019,
+            "parentOnly": 0.5019,
+            "subagents": 0,
+            "neutral": 0.6693
+          },
+          "addedLines": 381,
+          "deletedLines": 79,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.4901
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.9882
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.4901
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 4,
+        "carbonHighQuality": 5.5,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 60,
+          "toolCalls": 120,
+          "subagentCount": 0,
+          "durationSec": 1179.7,
+          "peakPromptTokens": 339627,
+          "tokens": {
+            "inputTokens": 366335,
+            "cacheReadTokens": 14476826,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 88732,
+            "thinkingTokens": 58582
+          },
+          "costUsd": {
+            "input": 1.4653,
+            "cacheRead": 2.8954,
+            "cacheWrite": 0,
+            "output": 1.7746,
+            "total": 6.1353,
+            "parentOnly": 6.1353,
+            "subagents": 0,
+            "neutral": 6.1353
+          },
+          "addedLines": 633,
+          "deletedLines": 98,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 7.5
+        },
+        {
+          "round": 2,
+          "calls": 25,
+          "toolCalls": 43,
+          "subagentCount": 0,
+          "durationSec": 885.2,
+          "peakPromptTokens": 137705,
+          "tokens": {
+            "inputTokens": 156170,
+            "cacheReadTokens": 2333928,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 61880,
+            "thinkingTokens": 44638
+          },
+          "costUsd": {
+            "input": 0.6247,
+            "cacheRead": 0.4668,
+            "cacheWrite": 0,
+            "output": 1.2376,
+            "total": 2.3291,
+            "parentOnly": 2.3291,
+            "subagents": 0,
+            "neutral": 2.3291
+          },
+          "addedLines": 896,
+          "deletedLines": 109,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 8.5,
+          "fableHighQuality": 7.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 8.4644
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 8.4644
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 6.1353
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 3,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 50,
+          "toolCalls": 52,
+          "subagentCount": 0,
+          "durationSec": 1203.9,
+          "peakPromptTokens": 82513,
+          "tokens": {
+            "inputTokens": 100,
+            "cacheReadTokens": 2861530,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 109255,
+            "outputTokens": 601,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0004,
+            "cacheRead": 0.5723,
+            "cacheWrite": 0.874,
+            "output": 0.012,
+            "total": 1.4588,
+            "parentOnly": 1.4588,
+            "subagents": 0,
+            "neutral": 1.0217
+          },
+          "addedLines": 141,
+          "deletedLines": 64,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4588
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4588
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.4588
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 9.5,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 25,
+          "toolCalls": 25,
+          "subagentCount": 0,
+          "durationSec": 1204.4,
+          "peakPromptTokens": 88803,
+          "tokens": {
+            "inputTokens": 50,
+            "cacheReadTokens": 1690648,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 76908,
+            "outputTokens": 398,
+            "thinkingTokens": 0
+          },
+          "costUsd": {
+            "input": 0.0004,
+            "cacheRead": 0.3381,
+            "cacheWrite": 1.2305,
+            "output": 0.0159,
+            "total": 1.585,
+            "parentOnly": 1.585,
+            "subagents": 0,
+            "neutral": 0.6539
+          },
+          "addedLines": 260,
+          "deletedLines": 76,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 7
+        },
+        {
+          "round": 2,
+          "calls": 15,
+          "toolCalls": 14,
+          "subagentCount": 0,
+          "durationSec": 1125.1,
+          "peakPromptTokens": 63001,
+          "tokens": {
+            "inputTokens": 30,
+            "cacheReadTokens": 775751,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 51106,
+            "outputTokens": 7276,
+            "thinkingTokens": 1089
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1552,
+            "cacheWrite": 0.8177,
+            "output": 0.291,
+            "total": 1.2641,
+            "parentOnly": 1.2641,
+            "subagents": 0,
+            "neutral": 0.5052
+          },
+          "addedLines": 375,
+          "deletedLines": 78,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.8491
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.585
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.8491
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 5,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 6,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T08",
+      "repo": "spy4x/antonshubin.com",
+      "issue": 784,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 91,
+          "toolCalls": 67,
+          "subagentCount": 3,
+          "durationSec": 1200.1,
+          "peakPromptTokens": 72681,
+          "tokens": {
+            "inputTokens": 148125,
+            "cacheReadTokens": 4571963,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 13144,
+            "thinkingTokens": 535
+          },
+          "costUsd": {
+            "input": 1.185,
+            "cacheRead": 1.8288,
+            "cacheWrite": 0,
+            "output": 0.5258,
+            "total": 3.5395,
+            "parentOnly": 2.0704,
+            "subagents": 1.4691,
+            "neutral": 1.7698
+          },
+          "addedLines": 123,
+          "deletedLines": 73,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 8.5,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.5395
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.5395
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.5395
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 2,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 19,
+          "toolCalls": 19,
+          "subagentCount": 0,
+          "durationSec": 420.3,
+          "peakPromptTokens": 58489,
+          "tokens": {
+            "inputTokens": 182770,
+            "cacheReadTokens": 734844,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 9063,
+            "thinkingTokens": 6071
+          },
+          "costUsd": {
+            "input": 0.2742,
+            "cacheRead": 0.0551,
+            "cacheWrite": 0,
+            "output": 0.068,
+            "total": 0.3972,
+            "parentOnly": 0.3972,
+            "subagents": 0,
+            "neutral": 1.0593
+          },
+          "addedLines": 55,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3972
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3972
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.3972
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 4,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 17,
+          "toolCalls": 19,
+          "subagentCount": 0,
+          "durationSec": 423.1,
+          "peakPromptTokens": 64758,
+          "tokens": {
+            "inputTokens": 87301,
+            "cacheReadTokens": 834090,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 8271,
+            "thinkingTokens": 4867
+          },
+          "costUsd": {
+            "input": 0.2619,
+            "cacheRead": 0.1251,
+            "cacheWrite": 0,
+            "output": 0.1241,
+            "total": 0.5111,
+            "parentOnly": 0.5111,
+            "subagents": 0,
+            "neutral": 0.6814
+          },
+          "addedLines": 80,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5111
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5111
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.5111
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 5,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 30,
+          "toolCalls": 35,
+          "subagentCount": 0,
+          "durationSec": 682.6,
+          "peakPromptTokens": 91772,
+          "tokens": {
+            "inputTokens": 114237,
+            "cacheReadTokens": 1979836,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 23338,
+            "thinkingTokens": 17811
+          },
+          "costUsd": {
+            "input": 0.4569,
+            "cacheRead": 0.396,
+            "cacheWrite": 0,
+            "output": 0.4668,
+            "total": 1.3197,
+            "parentOnly": 1.3197,
+            "subagents": 0,
+            "neutral": 1.3197
+          },
+          "addedLines": 70,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9.5,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.3197
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.3197
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.3197
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 2,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 12,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 660.1,
+          "peakPromptTokens": 47631,
+          "tokens": {
+            "inputTokens": 18,
+            "cacheReadTokens": 346624,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 35852,
+            "outputTokens": 4037,
+            "thinkingTokens": 597
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.0693,
+            "cacheWrite": 0.2868,
+            "output": 0.0807,
+            "total": 0.437,
+            "parentOnly": 0.437,
+            "subagents": 0,
+            "neutral": 0.2935
+          },
+          "addedLines": 53,
+          "deletedLines": 0,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.437
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.437
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.437
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 3,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 7.5,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 12,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 902,
+          "peakPromptTokens": 55405,
+          "tokens": {
+            "inputTokens": 20,
+            "cacheReadTokens": 444976,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 43510,
+            "outputTokens": 5175,
+            "thinkingTokens": 941
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.089,
+            "cacheWrite": 0.6962,
+            "output": 0.207,
+            "total": 0.9923,
+            "parentOnly": 0.9923,
+            "subagents": 0,
+            "neutral": 0.3666
+          },
+          "addedLines": 80,
+          "deletedLines": 1,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 9
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.9923
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.9923
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.9923
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 1,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 9,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 0
+      }
+    },
+    {
+      "task": "T09",
+      "repo": "spy4x/dotfiles",
+      "issue": 565,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 26,
+          "toolCalls": 17,
+          "subagentCount": 1,
+          "durationSec": 537.9,
+          "peakPromptTokens": 46086,
+          "tokens": {
+            "inputTokens": 85637,
+            "cacheReadTokens": 958569,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 3759,
+            "thinkingTokens": 195
+          },
+          "costUsd": {
+            "input": 0.6851,
+            "cacheRead": 0.3834,
+            "cacheWrite": 0,
+            "output": 0.1504,
+            "total": 1.2189,
+            "parentOnly": 0.8463,
+            "subagents": 0.3726,
+            "neutral": 0.6094
+          },
+          "addedLines": 50,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 8.5
+        },
+        {
+          "round": 2,
+          "calls": 15,
+          "toolCalls": 11,
+          "subagentCount": 0,
+          "durationSec": 231.6,
+          "peakPromptTokens": 38653,
+          "tokens": {
+            "inputTokens": 31806,
+            "cacheReadTokens": 503755,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 1356,
+            "thinkingTokens": 44
+          },
+          "costUsd": {
+            "input": 0.2544,
+            "cacheRead": 0.2015,
+            "cacheWrite": 0,
+            "output": 0.0542,
+            "total": 0.5102,
+            "parentOnly": 0.5102,
+            "subagents": 0,
+            "neutral": 0.2551
+          },
+          "addedLines": 49,
+          "deletedLines": 2,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7291
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.7291
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.2189
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 4.5,
+        "carbonHighWrongBehaviours": 4,
+        "fableHighWrongBehaviours": 4
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "hydrogen",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 24,
+          "toolCalls": 33,
+          "subagentCount": 0,
+          "durationSec": 604.6,
+          "peakPromptTokens": 81406,
+          "tokens": {
+            "inputTokens": 105631,
+            "cacheReadTokens": 1328477,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 15458,
+            "thinkingTokens": 9817
+          },
+          "costUsd": {
+            "input": 0.1584,
+            "cacheRead": 0.0996,
+            "cacheWrite": 0,
+            "output": 0.1159,
+            "total": 0.374,
+            "parentOnly": 0.374,
+            "subagents": 0,
+            "neutral": 0.9974
+          },
+          "addedLines": 64,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 5
+        },
+        {
+          "round": 2,
+          "calls": 13,
+          "toolCalls": 21,
+          "subagentCount": 0,
+          "durationSec": 178.9,
+          "peakPromptTokens": 47234,
+          "tokens": {
+            "inputTokens": 62558,
+            "cacheReadTokens": 429495,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 8141,
+            "thinkingTokens": 4549
+          },
+          "costUsd": {
+            "input": 0.0938,
+            "cacheRead": 0.0322,
+            "cacheWrite": 0,
+            "output": 0.0611,
+            "total": 0.1871,
+            "parentOnly": 0.1871,
+            "subagents": 0,
+            "neutral": 0.499
+          },
+          "addedLines": 97,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 0.5611
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 0.5611
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 0.5611
+      },
+      "comparative": {
+        "carbonHighRank": 4,
+        "fableHighRank": 5,
+        "carbonHighQuality": 6,
+        "fableHighQuality": 5,
+        "carbonHighWrongBehaviours": 1,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "neon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 21,
+          "toolCalls": 29,
+          "subagentCount": 0,
+          "durationSec": 531.4,
+          "peakPromptTokens": 85825,
+          "tokens": {
+            "inputTokens": 104431,
+            "cacheReadTokens": 1259752,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 17937,
+            "thinkingTokens": 11269
+          },
+          "costUsd": {
+            "input": 0.3133,
+            "cacheRead": 0.189,
+            "cacheWrite": 0,
+            "output": 0.2691,
+            "total": 0.7713,
+            "parentOnly": 0.7713,
+            "subagents": 0,
+            "neutral": 1.0284
+          },
+          "addedLines": 103,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 10,
+          "fableHighQuality": 7
+        },
+        {
+          "round": 2,
+          "calls": 15,
+          "toolCalls": 17,
+          "subagentCount": 0,
+          "durationSec": 214.7,
+          "peakPromptTokens": 50602,
+          "tokens": {
+            "inputTokens": 69050,
+            "cacheReadTokens": 525460,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 9617,
+            "thinkingTokens": 6076
+          },
+          "costUsd": {
+            "input": 0.2072,
+            "cacheRead": 0.0788,
+            "cacheWrite": 0,
+            "output": 0.1443,
+            "total": 0.4302,
+            "parentOnly": 0.4302,
+            "subagents": 0,
+            "neutral": 0.5736
+          },
+          "addedLines": 122,
+          "deletedLines": 18,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2015
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 0.7713
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.2015
+      },
+      "comparative": {
+        "carbonHighRank": 1,
+        "fableHighRank": 2,
+        "carbonHighQuality": 9,
+        "fableHighQuality": 8,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "carbon",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 47,
+          "toolCalls": 118,
+          "subagentCount": 1,
+          "durationSec": 850.7,
+          "peakPromptTokens": 259286,
+          "tokens": {
+            "inputTokens": 437971,
+            "cacheReadTokens": 4863411,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 108807,
+            "thinkingTokens": 30887
+          },
+          "costUsd": {
+            "input": 1.1036,
+            "cacheRead": 0.7704,
+            "cacheWrite": 0,
+            "output": 1.3029,
+            "total": 3.177,
+            "parentOnly": 2.1427,
+            "subagents": 1.0342,
+            "neutral": 4.9007
+          },
+          "addedLines": 126,
+          "deletedLines": 15,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 9.5,
+          "fableHighQuality": 6.5
+        },
+        {
+          "round": 2,
+          "calls": 30,
+          "toolCalls": 40,
+          "subagentCount": 0,
+          "durationSec": 1028.2,
+          "peakPromptTokens": 172678,
+          "tokens": {
+            "inputTokens": 249747,
+            "cacheReadTokens": 2905585,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 75840,
+            "thinkingTokens": 60628
+          },
+          "costUsd": {
+            "input": 0.999,
+            "cacheRead": 0.5811,
+            "cacheWrite": 0,
+            "output": 1.5168,
+            "total": 3.0969,
+            "parentOnly": 3.0969,
+            "subagents": 0,
+            "neutral": 3.0969
+          },
+          "addedLines": 302,
+          "deletedLines": 38,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 5.5
+        },
+        {
+          "round": 3,
+          "calls": 34,
+          "toolCalls": 52,
+          "subagentCount": 0,
+          "durationSec": 1196.4,
+          "peakPromptTokens": 203747,
+          "tokens": {
+            "inputTokens": 424989,
+            "cacheReadTokens": 4006366,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 77324,
+            "thinkingTokens": 64221
+          },
+          "costUsd": {
+            "input": 1.7,
+            "cacheRead": 0.8013,
+            "cacheWrite": 0,
+            "output": 1.5465,
+            "total": 4.0477,
+            "parentOnly": 4.0477,
+            "subagents": 0,
+            "neutral": 4.0477
+          },
+          "addedLines": 418,
+          "deletedLines": 43,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 7
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 3,
+        "costUsd": 10.3216
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 3.177
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 3,
+        "costUsd": 10.3216
+      },
+      "comparative": {
+        "carbonHighRank": 2,
+        "fableHighRank": 3,
+        "carbonHighQuality": 8,
+        "fableHighQuality": 7,
+        "carbonHighWrongBehaviours": 0,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "opus",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 20,
+          "toolCalls": 19,
+          "subagentCount": 0,
+          "durationSec": 296.1,
+          "peakPromptTokens": 57444,
+          "tokens": {
+            "inputTokens": 40,
+            "cacheReadTokens": 918601,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 45665,
+            "outputTokens": 9193,
+            "thinkingTokens": 2142
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.1837,
+            "cacheWrite": 0.3653,
+            "output": 0.1839,
+            "total": 0.7331,
+            "parentOnly": 0.7331,
+            "subagents": 0,
+            "neutral": 0.5504
+          },
+          "addedLines": 62,
+          "deletedLines": 11,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "needs-fix",
+          "carbonHighQuality": 4,
+          "fableHighQuality": 3.5
+        },
+        {
+          "round": 2,
+          "calls": 17,
+          "toolCalls": 16,
+          "subagentCount": 0,
+          "durationSec": 9.6,
+          "peakPromptTokens": 55576,
+          "tokens": {
+            "inputTokens": 34,
+            "cacheReadTokens": 763173,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 43797,
+            "outputTokens": 6413,
+            "thinkingTokens": 609
+          },
+          "costUsd": {
+            "input": 0.0001,
+            "cacheRead": 0.1526,
+            "cacheWrite": 0.3504,
+            "output": 0.1283,
+            "total": 0.6314,
+            "parentOnly": 0.6314,
+            "subagents": 0,
+            "neutral": 0.4562
+          },
+          "addedLines": 88,
+          "deletedLines": 13,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9.5,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.3645
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.3645
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 1.3645
+      },
+      "comparative": {
+        "carbonHighRank": 6,
+        "fableHighRank": 6,
+        "carbonHighQuality": 3,
+        "fableHighQuality": 4.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 2
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "fable",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 14,
+          "toolCalls": 19,
+          "subagentCount": 0,
+          "durationSec": 10.9,
+          "peakPromptTokens": 69467,
+          "tokens": {
+            "inputTokens": 28,
+            "cacheReadTokens": 754825,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 57572,
+            "outputTokens": 11596,
+            "thinkingTokens": 3198
+          },
+          "costUsd": {
+            "input": 0.0002,
+            "cacheRead": 0.151,
+            "cacheWrite": 0.9212,
+            "output": 0.4638,
+            "total": 1.5362,
+            "parentOnly": 1.5362,
+            "subagents": 0,
+            "neutral": 0.6133
+          },
+          "addedLines": 101,
+          "deletedLines": 11,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8.5
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5362
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5362
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.5362
+      },
+      "comparative": {
+        "carbonHighRank": 3,
+        "fableHighRank": 1,
+        "carbonHighQuality": 7,
+        "fableHighQuality": 8.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 1
+      }
+    },
+    {
+      "task": "T10",
+      "repo": "spy4x/dotfiles",
+      "issue": 567,
+      "model": "astra",
+      "rounds": [
+        {
+          "round": 1,
+          "calls": 45,
+          "toolCalls": 33,
+          "subagentCount": 1,
+          "durationSec": 443,
+          "peakPromptTokens": 60110,
+          "tokens": {
+            "inputTokens": 106353,
+            "cacheReadTokens": 2009945,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 7357,
+            "thinkingTokens": 389
+          },
+          "costUsd": {
+            "input": 0.8508,
+            "cacheRead": 0.804,
+            "cacheWrite": 0,
+            "output": 0.2943,
+            "total": 1.9491,
+            "parentOnly": 1.3415,
+            "subagents": 0.6076,
+            "neutral": 0.9745
+          },
+          "addedLines": 92,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "needs-fix",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 7,
+          "fableHighQuality": 8
+        },
+        {
+          "round": 2,
+          "calls": 20,
+          "toolCalls": 14,
+          "subagentCount": 0,
+          "durationSec": 355.5,
+          "peakPromptTokens": 44090,
+          "tokens": {
+            "inputTokens": 44419,
+            "cacheReadTokens": 757913,
+            "cacheWrite5mTokens": 0,
+            "cacheWrite1hTokens": 0,
+            "outputTokens": 2556,
+            "thinkingTokens": 37
+          },
+          "costUsd": {
+            "input": 0.3554,
+            "cacheRead": 0.3032,
+            "cacheWrite": 0,
+            "output": 0.1022,
+            "total": 0.7608,
+            "parentOnly": 0.7608,
+            "subagents": 0,
+            "neutral": 0.3804
+          },
+          "addedLines": 134,
+          "deletedLines": 7,
+          "checkPass": true,
+          "mutationCaught": true,
+          "carbonHighVerdict": "pass",
+          "fableHighVerdict": "pass",
+          "carbonHighQuality": 9,
+          "fableHighQuality": 8
+        }
+      ],
+      "dualGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.7098
+      },
+      "carbonHighGate": {
+        "passed": true,
+        "rounds": 2,
+        "costUsd": 2.7098
+      },
+      "fableHighGate": {
+        "passed": true,
+        "rounds": 1,
+        "costUsd": 1.9491
+      },
+      "comparative": {
+        "carbonHighRank": 5,
+        "fableHighRank": 4,
+        "carbonHighQuality": 5,
+        "fableHighQuality": 6.5,
+        "carbonHighWrongBehaviours": 2,
+        "fableHighWrongBehaviours": 2
+      }
+    }
+  ]
+}
