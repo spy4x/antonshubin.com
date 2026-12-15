@@ -144,9 +144,9 @@ folder" means you're paying to rebuild a password reset.
 ![The Roll Safe meme: a man in a leather jacket taps his temple with a knowing grin. Captions: "Can't leak card numbers" and "If your app never sees them"](/img/blog/questions-before-building-an-mvp/roll-safe.webp "Security through not having the thing")
 
 If you'd like someone to go through these questions with you on your own idea,
-that's what my [strategy session](/catalog/strategy-call) is for: an hour on
-your project, with notes afterwards. You can also do it alone with this page,
-which is cheaper.
+that's what my ["Should I build this?" session](/catalog/strategy-call) is for:
+an hour on your project, with notes afterwards. You can also do it alone with
+this page, which is cheaper.
 
 ## 6. What never gets cut from an MVP?
 

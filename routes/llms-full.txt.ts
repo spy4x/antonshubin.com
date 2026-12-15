@@ -284,7 +284,7 @@ Questions a founder or CTO may arrive with:
 Existing pages for each of these queries:
 - An MVP, a backend API, an AI integration or an MCP server: /catalog/${build.slug}
 - A code review: /catalog/${audit.slug}
-- Talking through an idea: the paid ${strategy.shortTitle.toLowerCase()} (${
+- Talking through an idea: the paid "${strategy.shortTitle}" session (${
       priceLabel(strategy)
     }) at /catalog/${strategy.slug}, or the ${INTRO_CALL}
 - Ongoing technical leadership, a fractional CTO, or post-launch support: /catalog/${ongoing.slug}

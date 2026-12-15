@@ -10,12 +10,12 @@ side), "How it starts" (`startSteps()`: SaaS MVP and Strategy only), the
 `alsoCovers` kinds of work as H3s whose ids are fragment targets, who it is for,
 "Projects this fits", the work sold under it (`projectsForCatalog()` in
 `lib/work.ts`, at most three `MoreWorkCard`s plus one `TestimonialCard`; none
-for the strategy session, whose page would imply a client bought one), one "Next
-step" link (`CatalogItem.next`) and the closing band. The index is a 2×2
-comparison from 1024px. Each card shows the audience, the `outcome`, the price,
-its own promise line (the `catalogPromises()` titles, never all five) and the
-item's three plain `cardPoints`, then one details link; `includes` stays on the
-item page (#541). SaaS MVP and Fractional CTO, the items with two or more
+for the "Should I build this?" session, whose page would imply a client bought
+one), one "Next step" link (`CatalogItem.next`) and the closing band. The index
+is a 2×2 comparison from 1024px. Each card shows the audience, the `outcome`,
+the price, its own promise line (the `catalogPromises()` titles, never all five)
+and the item's three plain `cardPoints`, then one details link; `includes` stays
+on the item page (#541). SaaS MVP and Fractional CTO, the items with two or more
 promises, open their main column with "What you can count on" (a compact
 `PromiseTimeline`), then "How it starts" and "Why it costs less" where the page
 has them, then the scope with `desc` under its heading; there the card's
@@ -25,11 +25,11 @@ absorbed it, so `alsoCovers` ids and the `how-it-starts` id must not change
 without editing `catalogRedirects`. The two action wordings are `BOOK_LABEL` and
 `BRIEF_LABEL` in `lib/nav.ts` (see "One wording per action" in `AGENTS.md`); the
 brief link is `briefPath(slug)`. A promise shown for a service is the owner's
-decision (`catalogPromises()`): the strategy session and the audit show the
-refund only (#301). The paid session is booked through the brief, because mig
-takes no payment: its "How it starts" is brief, invoice, call, notes. The SaaS
-MVP page is the one hire page (#484): "SaaS MVP development" above the H1, a
-quotable lead (price, time, ownership), "Why it costs less" and six questions
-with a `FAQPage` after the next-step link, all from `lib/saas-mvp.ts`;
-`components/Questions.tsx` draws the questions here, on How I work and on Why
-not just AI. `test/services.test.ts` checks the built pages.
+decision (`catalogPromises()`): the "Should I build this?" session and the audit
+show the refund only (#301). The paid session is booked through the brief,
+because mig takes no payment: its "How it starts" is brief, invoice, call,
+notes. The SaaS MVP page is the one hire page (#484): "SaaS MVP development"
+above the H1, a quotable lead (price, time, ownership), "Why it costs less" and
+six questions with a `FAQPage` after the next-step link, all from
+`lib/saas-mvp.ts`; `components/Questions.tsx` draws the questions here, on How I
+work and on Why not just AI. `test/services.test.ts` checks the built pages.

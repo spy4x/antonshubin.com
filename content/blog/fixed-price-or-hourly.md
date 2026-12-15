@@ -98,9 +98,9 @@ right. That holds whether the rest is a fixed price or hourly.
 
 Three promises hold whether a build is fixed price or ongoing work is hourly:
 
-1. **A five-day refund**, on every service, the strategy session and the audit
-   included. If in the first five days you feel it is not working, tell me and I
-   refund what you paid.
+1. **A five-day refund**, on every service, the "Should I build this?" session
+   and the audit included. If in the first five days you feel it is not working,
+   tell me and I refund what you paid.
 2. **A small first milestone**, on a build and on ongoing work alike, as above.
 3. **Full ownership from day one**, on a build and on ongoing work alike. The
    code, the accounts, the servers and the keys are in your name.

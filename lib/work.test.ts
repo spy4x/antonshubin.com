@@ -110,7 +110,7 @@ Deno.test("projectsForCatalog lists the client projects sold under an item, high
   assertEquals(projectsForCatalog("cto-advisory-retainer", 2).length, 2)
 })
 
-Deno.test("projectsForCatalog gives no project for the strategy session and throws on a typo", () => {
+Deno.test("projectsForCatalog gives no project for the Should I build this? session and throws on a typo", () => {
   assertEquals(projectsForCatalog("strategy-call"), [])
   let threw = false
   try {
