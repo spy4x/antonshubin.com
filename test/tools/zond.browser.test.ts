@@ -3,7 +3,7 @@
 // with JavaScript on and off, against zond's documented contract
 // (docs/api.md, internal/probe/probe.go). Needs a built site and Chromium;
 // see docs/testing.md "Browser-driven tests".
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage } from "../browser.ts"
@@ -106,6 +106,63 @@ Deno.test("/tools/zond passes the shared tool page check", async () => {
     browser = await launchChromium()
     const page = await newPage(browser)
     assertEquals(await toolPageProblems(page, site.origin, "/tools/zond"), [])
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 390px zond's answer starts within 80px of the last service select, so a change and its answer share the screen (#507)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/tools/zond`)
+    const select = await page.locator("#zond-a-grafana").boundingBox()
+    const answer = await page.locator("#zond-answer-label").boundingBox()
+    const gap = answer!.y - (select!.y + select!.height)
+    assert(gap >= 0 && gap <= 80, `the answer starts ${gap}px below the select`)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("Ask zond's answer is one status live region that stays shown while a screen reader's text of it changes with the request (#507)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    await page.goto(`${site.origin}/tools/zond`)
+    const regions = page.locator("[data-zond-sim] output")
+    assertEquals(await regions.count(), 1, "one live region")
+    const region = await regions.elementHandle()
+    // <output> is role status, which is a polite live region.
+    assertEquals(
+      await page.getByRole("status", { name: "zond answers" }).count(),
+      1,
+      "the answer is not a status region",
+    )
+    const before = await regions.ariaSnapshot()
+    assert(before.includes("503 Service Unavailable"), before)
+
+    await page.locator("label:has(#zond-q-jellyfin)").click()
+    assert(await region!.isVisible(), "the live region was hidden")
+    assertEquals(
+      await page.evaluate(
+        (el) => el === document.querySelector("[data-zond-sim] output"),
+        region,
+      ),
+      true,
+      "the live region was replaced",
+    )
+    const after = await regions.ariaSnapshot()
+    assert(after.includes("unknown target: jellyfin"), after)
+    assert(!after.includes("503 Service Unavailable"), after)
   } finally {
     await browser?.close()
     await site.stop()
