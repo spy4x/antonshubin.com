@@ -148,9 +148,16 @@ export function billMeAnswer(): string {
 export const WEEKLY_AUDIT =
   "Every week I review the code and the agents' sessions: what slowed them down, what it cost and where money was wasted. Then I fix the causes, such as slow test runs or tests that fail at random."
 
-/** Anton's own tool that keeps the agents on task (#615). */
+/**
+ * Anton's own tool that keeps the agents on task (#615). How I work links
+ * the name to its tool page (#644), so the line comes in parts too.
+ */
+export const RINGMASTER_PATH = "/tools/ringmaster"
+export const RINGMASTER_LINE_BEFORE = "My own tool,"
+export const RINGMASTER_LINE_AFTER =
+  ", keeps the agents on task and their cost under control."
 export const RINGMASTER_LINE =
-  "My own tool, Ringmaster, keeps the agents on task and their cost under control."
+  `${RINGMASTER_LINE_BEFORE} Ringmaster${RINGMASTER_LINE_AFTER}`
 
 /** How a change gets made, in order; the last step is the weekly promise. */
 export function processSteps(): string[] {

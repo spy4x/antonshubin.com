@@ -10,7 +10,11 @@ import { faqs, MAX_FAQS } from "../lib/faqs.ts"
 import { HOW_I_WORK_TITLE, PRICING_RULE } from "../lib/how-i-work.ts"
 import { promises } from "../lib/promises.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
-import { WEEKLY_AUDIT } from "../lib/why-not-just-ai.ts"
+import {
+  RINGMASTER_LINE_AFTER,
+  RINGMASTER_LINE_BEFORE,
+  WEEKLY_AUDIT,
+} from "../lib/why-not-just-ai.ts"
 
 /** Registers a test that gets a running copy of the built site and always stops it. */
 function siteTest(name: string, fn: (site: Site) => Promise<void>) {
@@ -182,6 +186,18 @@ siteTest(
     assert(rules.includes('data-umami-event="cta"'), rules)
     assert(rules.includes('data-umami-event-target="/tools/dotfiles"'), rules)
     assert(ai.includes('href="/infrastructure"'), "infrastructure")
+    // The Ringmaster line reads whole, its name linked to the tool page.
+    const ringmaster = ai.match(
+      /<a href="\/tools\/ringmaster"[^>]*>Ringmaster<\/a>/,
+    )
+      ?.[0]
+    assert(ringmaster, "Ringmaster link")
+    assert(
+      ai.includes(
+        `${RINGMASTER_LINE_BEFORE} ${ringmaster}${RINGMASTER_LINE_AFTER}`,
+      ),
+      "Ringmaster line",
+    )
     assert(ai.includes('href="#faq-ai-and-your-code"'), "AI-provider answer")
     assert(ai.includes("data-why-not-just-ai-link"), "why-not-just-ai link")
     const text = visibleText(ai)
