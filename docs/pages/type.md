@@ -54,9 +54,9 @@ fonts that share metrics, so each resolves on more than one OS: Georgia, then
 Times New Roman or Liberation Serif, then Noto Serif, then DejaVu Serif for
 Literata; Arial, Helvetica, Roboto (Android), Liberation Sans or DejaVu Sans,
 then Noto Sans (Linux desktops) for Geist. The Georgia and Arial faces'
-`size-adjust`/`ascent-override`/ `descent-override`/`line-gap-override` values
-are computed with the same formula Fontaine/next/font use, from each web font's
-own OS/2 and hhea metrics (read straight from the `.woff2` files with
+`size-adjust`, `ascent-override`, `descent-override` and `line-gap-override`
+values are computed with the same formula Fontaine/next/font use, from each web
+font's own OS/2 and hhea metrics (read straight from the `.woff2` files with
 `npm:fontkit`) against Georgia's and Arial's published metrics
 (`@capsizecss/metrics`). The Times, Noto Serif and Noto Sans faces'
 `size-adjust` is a measured width ratio (#501, see the comment in
