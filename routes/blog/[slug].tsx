@@ -145,7 +145,9 @@ function AuthorBox({ article }: { article: BlogArticle }) {
         </div>
         <p class="mt-4 text-graphite">{AUTHOR_LINE}</p>
       </div>
-      <h2 class="text-2xl text-parchment mb-4">{NEWSLETTER_HEADING}</h2>
+      <h2 id="newsletter" class="text-2xl text-parchment mb-4">
+        {NEWSLETTER_HEADING}
+      </h2>
       <NewsletterAsk />
     </ClosingBand>
   )
