@@ -123,8 +123,8 @@ costs $4 and $20. Here is what that bought, over ten tasks:
 - **Bill.** $52.14 against $18.81. Fable was cheaper on 10 tasks of 10.
 
 And for all that, the judges couldn't separate them on quality: 5 to 5 under
-Carbon High, 4 to 6 under Fable High (combined p = 1). Same code, 2.77 times the
-money.
+Carbon High, 4 to 6 under Fable High (combined p = 1). Same verdict, 2.77 times
+the money.
 
 Carbon also wrote the most code: 299 changed lines per first-round patch on
 average, against 117 for Opus 5.5 and 95 for Astra. T10 shows where those lines
@@ -188,6 +188,28 @@ token price instead: $10.43. Calls matter more than tokens.
 
 <StepVsRateExplorer />
 
+### How many passed tasks does a $200 plan buy?
+
+All the dollars above are API list prices, but agents like these usually run on
+a $200-a-month plan. So I measured each plan's weekly quota in API-list dollars
+and divided a month of it by each model's cost per passed task:
+
+- **Hydrogen (medium)**, Google AI Ultra in Antigravity: 13,633 passed tasks a
+  month.
+- **Opus 5.5 (medium)**, Claude Ultra in Claude Code: 8,340.
+- **Neon (medium)**, Google AI Ultra in Antigravity: 7,416.
+- **Fable 5.2 (medium)**, Claude Ultra in Claude Code: 5,678.
+- **Carbon (medium)**, Google AI Ultra in Antigravity: 1,779.
+- **Astra (medium)**, ChatGPT Pro in Codex: 1,651 to at least 3,167. The upper
+  figure is a lower bound: in a fresh week, GPT-6.3 spent $27.42 of list price
+  and still showed under 1.5% of the weekly quota used.
+
+Compare the counts, not the per-task dollars. Each vendor sets its own list
+prices and its own pool size, so Opus 5.5 costs a little more per task than Neon
+at list price, yet buys more tasks for the same $200. The full plan comparison
+is in
+[Claude Code vs Antigravity vs Codex](/blog/claude-code-vs-antigravity-vs-codex).
+
 ## Why single-vendor LLM judges cheat even on anonymized diffs
 
 I didn't trust one judge, so I made two blind. Each patch lost its file headers,
@@ -219,7 +241,7 @@ agreement once you take out what chance alone would give (Cohen's kappa 0.49).
 And they cost $198.87 together, more than the six implementers' $128.18. Judging
 code is not the cheap part.
 
-![The Epic Handshake meme: two arms labelled "Carbon High" and "Fable High" clasp hands over "Grading its own family up on blind diffs"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/handshake.webp "Both judges agree on one thing.")
+![The Epic Handshake meme: two arms labelled "Carbon High" and "Fable High" clasp hands over "Picking a side on blind diffs"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/handshake.webp "Both judges agree on one thing.")
 
 ### What this doesn't prove
 

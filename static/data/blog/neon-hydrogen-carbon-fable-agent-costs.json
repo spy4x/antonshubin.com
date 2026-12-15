@@ -80,6 +80,57 @@
     "carbonHigh": 83.31,
     "fableHigh": 115.56
   },
+  "subscription200Economics": {
+    "formula": "passedTasksPer200Month = weeklyQuotaApiUsd * weeksPerMonth / costPerPassedTaskUsd, where costPerPassedTaskUsd is the model's all-in API list cost per passed task in this run (all rounds, both judges' gate)",
+    "weeksPerMonth": 4.3481,
+    "plans": {
+      "googleAiUltraAntigravity": {
+        "planName": "Antigravity on Google AI Ultra ($200/mo)",
+        "weeklyQuotaApiUsd": 2132,
+        "basis": "Measured weekly quota pools in Antigravity: $2,084 Gemini pool + $49 third-party pool, priced at API list prices",
+        "byModel": {
+          "hydrogen": {
+            "costPerPassedTaskUsd": 0.68,
+            "passedTasksPer200Month": 13633
+          },
+          "neon": {
+            "costPerPassedTaskUsd": 1.25,
+            "passedTasksPer200Month": 7416
+          },
+          "carbon": {
+            "costPerPassedTaskUsd": 5.21,
+            "passedTasksPer200Month": 1779
+          }
+        }
+      },
+      "claudeUltra": {
+        "planName": "Claude Code on Claude Ultra ($200/mo)",
+        "weeklyQuotaApiUsd": 2455,
+        "basis": "Mean of 4 complete weekly windows used from 0% to 100% ($2,091 to $2,828 per week), priced at API list prices",
+        "byModel": {
+          "opus": {
+            "costPerPassedTaskUsd": 1.28,
+            "passedTasksPer200Month": 8340
+          },
+          "fable": {
+            "costPerPassedTaskUsd": 1.88,
+            "passedTasksPer200Month": 5678
+          }
+        }
+      },
+      "chatGptProCodex": {
+        "planName": "Codex on ChatGPT Pro ($200/mo)",
+        "weeklyQuotaApiUsd": { "low": 953, "lowerBoundHigh": 1828 },
+        "basis": "low: one complete weekly window used from 0% to 100% (2026-12-04 to 2026-12-07, GPT-6.2), $953.08 at API list prices. lowerBoundHigh: a clean window on 2026-12-15 where GPT-6.3 Astra stayed under 1.5% of the weekly quota at $27.42 of API list spend, so the quota is at least $27.42 / 0.015 = $1,828 per week",
+        "byModel": {
+          "astra": {
+            "costPerPassedTaskUsd": 2.51,
+            "passedTasksPer200Month": { "low": 1651, "lowerBoundHigh": 3167 }
+          }
+        }
+      }
+    }
+  },
   "judgeAgreement": {
     "round1": {
       "agreeRate": 0.7667,
