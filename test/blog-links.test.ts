@@ -78,7 +78,7 @@ Deno.test("findUnsafeMarkup flags a javascript: href", () => {
   assertEquals(findUnsafeMarkup(`[x](javascript:void(0))`).length, 1)
 })
 
-Deno.test("findUnsafeMarkup ignores javascript: inside a fenced code block", () => {
+Deno.test("findUnsafeMarkup ignores javascript: in a code block or code span", () => {
   assertEquals(
     findUnsafeMarkup('```html\n<a href="javascript:;">x</a>\n```\n'),
     [],
