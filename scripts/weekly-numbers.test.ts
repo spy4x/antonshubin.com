@@ -53,6 +53,13 @@ Deno.test("formatMarkdownTable renders a header, separator and one row per entry
   )
 })
 
+Deno.test("formatMarkdownTable escapes a pipe inside a header or cell so the columns hold", () => {
+  assertEquals(
+    formatMarkdownTable(["a|b", "visitors"], [["/search?q=x|y", "3"]]),
+    "| a\\|b | visitors |\n| --- | --- |\n| /search?q=x\\|y | 3 |",
+  )
+})
+
 Deno.test("formatMarkdownTable renders just the header for an empty section", () => {
   assertEquals(
     formatMarkdownTable(["metric", "value"], []),
@@ -403,6 +410,18 @@ Deno.test("fetchUmamiNotFoundSection counts not-found events by address, most hi
     assertEquals(u.searchParams.get("pageSize"), "100")
   }
   assertEquals(result.rows, [["/old-post", "2", "0"], ["/works", "1", "1"]])
+})
+
+Deno.test("fetchUmamiNotFoundSection counts an event without an address as (unknown)", async () => {
+  const { result } = await withUmamiStub(
+    (url) => ({
+      data: isThisWeek(url)
+        ? [{ eventName: "not-found" }, { eventName: "not-found" }]
+        : [{ eventName: "not-found" }],
+    }),
+    fetchUmamiNotFoundSection,
+  )
+  assertEquals(result.rows, [["(unknown)", "2", "1"]])
 })
 
 Deno.test("fetchUmamiCampaignsSection asks Umami for utmCampaign metrics in both weeks", async () => {

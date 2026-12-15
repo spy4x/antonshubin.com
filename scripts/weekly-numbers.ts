@@ -34,15 +34,21 @@ export function parseRepoList(value: string | undefined): string[] {
   return value.split(",").map((s) => s.trim()).filter(Boolean)
 }
 
-/** Renders `headers`/`rows` as a GitHub-flavoured markdown table. */
+/**
+ * Renders `headers`/`rows` as a GitHub-flavoured markdown table. A `|` inside
+ * a value (a visited address or a referrer can hold one) is escaped, so it
+ * stays in its cell instead of starting a new column.
+ */
 export function formatMarkdownTable(
   headers: string[],
   rows: string[][],
 ): string {
-  const headerLine = `| ${headers.join(" | ")} |`
+  const line = (cells: string[]) =>
+    `| ${cells.map((c) => c.replaceAll("|", "\\|")).join(" | ")} |`
+  const headerLine = line(headers)
   const sepLine = `| ${headers.map(() => "---").join(" | ")} |`
   if (rows.length === 0) return [headerLine, sepLine].join("\n")
-  const bodyLines = rows.map((row) => `| ${row.join(" | ")} |`)
+  const bodyLines = rows.map(line)
   return [headerLine, sepLine, ...bodyLines].join("\n")
 }
 
