@@ -112,7 +112,17 @@ async function startSiteAt(relativeDir: string): Promise<Site> {
     stderr: "null",
   })
   const process = command.spawn()
-  await waitForOrigin(origin)
+  try {
+    await waitForOrigin(origin)
+  } catch (error) {
+    try {
+      process.kill()
+    } catch {
+      // already stopped
+    }
+    await process.status
+    throw error
+  }
   return {
     origin,
     get: (path, init) => fetch(new URL(path, origin), init),
@@ -136,7 +146,7 @@ async function waitForOrigin(origin: string): Promise<void> {
   const deadline = Date.now() + 20_000
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(origin)
+      const res = await fetch(origin, { signal: AbortSignal.timeout(2_000) })
       await res.body?.cancel()
       return
     } catch {
@@ -292,10 +302,12 @@ if (args.ab) {
   console.log(
     `A/B: A=${dirA}  B=${dirB}  path=${args.path}  n=${args.n} per build per mode`,
   )
-  const siteA = await startSiteAt(dirA)
-  const siteB = await startSiteAt(dirB)
-  const servers: Proxy[] = [siteA, siteB]
+  const servers: Proxy[] = []
   try {
+    const siteA = await startSiteAt(dirA)
+    servers.push(siteA)
+    const siteB = await startSiteAt(dirB)
+    servers.push(siteB)
     const proxyA = await gzipProxy(siteA.origin)
     servers.push(proxyA)
     const proxyB = await gzipProxy(siteB.origin)
