@@ -122,7 +122,7 @@ Deno.test("/blog and six sample posts have no horizontal scroll and no axe viola
     // The two posts with wide tables (#334).
     "/blog/opus-5-5-vs-sonnet-5-agent-costs",
     "/blog/preact-component-library-without-shadcn",
-    // Two wide tables and the step-vs-rate explorer's table.
+    // The step-vs-rate explorer's table.
     "/blog/neon-hydrogen-carbon-fable-agent-costs",
   ]
   const site = await startSite({

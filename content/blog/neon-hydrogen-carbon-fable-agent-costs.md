@@ -3,7 +3,7 @@ title: "Neon vs Hydrogen, Carbon vs Fable 5.2: when a 2x pricier model costs 2.8
 seoTitle: "When a 2x pricier coding model costs 2.8x less"
 description: "Claude Fable 5.2's tokens cost twice Gemini 4 Carbon's, yet its bill on ten real issues was 2.8x lower. Inside Gemini 4, the cheap model just stayed cheap."
 tldr:
-  - "Fable 5.2 lists at twice Carbon's token price, yet cost 2.77 times less on ten real issues: $18.81 against $52.14, because it made about a quarter of the calls."
+  - "Fable 5.2 lists at twice Carbon's token price, yet cost 2.77 times less on ten real issues, because it made about a quarter of the calls."
   - "Inside Gemini 4 there was no reversal: Hydrogen cost 0.54 times as much as Neon, but blind judges found more subtle edge-case bugs in its patches."
   - "Two blind judges from two vendors each graded their own vendor's models higher, even with every name and hash stripped from the diffs."
   - "What sets an agent's bill is price per call × calls per round × rounds. The token price is only the first of the three."
@@ -48,20 +48,32 @@ Every run started from a fresh offline copy of the repository, with 20 minutes
 per round. Its patch then had to pass the repository's own checks (format, lint,
 types, tests) and a mutation check: I reverted the production change and the new
 tests had to fail. Up to two fix rounds were allowed. All 60 runs passed within
-three rounds.
+three rounds. The ten tasks:
 
-| Task | Issue                                                                        | What it asks for                                                  |
-| ---- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| T01  | [caldav-tasks-web#193](https://github.com/spy4x/caldav-tasks-web/issues/193) | Keep a repeat rule's end date the right value type                |
-| T02  | [mig#179](https://github.com/spy4x/mig/issues/179)                           | Form validation and a rate-limit quota, with Windows line endings |
-| T03  | [mig#178](https://github.com/spy4x/mig/issues/178)                           | A race between two slot fetches in the booking flow               |
-| T04  | [caldav-mcp#98](https://github.com/spy4x/caldav-mcp/issues/98)               | Recurring-event overrides and floating excluded dates             |
-| T05  | [caldav-tasks-web#192](https://github.com/spy4x/caldav-tasks-web/issues/192) | Reject years that aren't four digits                              |
-| T06  | [rostok#693](https://github.com/spy4x/rostok/issues/693)                     | Offline status counts files the backup never copies               |
-| T07  | [antonshubin.com#781](https://github.com/spy4x/antonshubin.com/issues/781)   | Security headers on the /500 page                                 |
-| T08  | [antonshubin.com#784](https://github.com/spy4x/antonshubin.com/issues/784)   | Escaping and links in the blog                                    |
-| T09  | [dotfiles#565](https://github.com/spy4x/dotfiles/issues/565)                 | A pull-request script run on the default branch                   |
-| T10  | [dotfiles#567](https://github.com/spy4x/dotfiles/issues/567)                 | A rules check that tracks `cd` and flag values in a `gh` wrapper  |
+- **T01**,
+  [caldav-tasks-web#193](https://github.com/spy4x/caldav-tasks-web/issues/193):
+  keep a repeat rule's end date the right value type.
+- **T02**, [mig#179](https://github.com/spy4x/mig/issues/179): form validation
+  and a rate-limit quota, with Windows line endings.
+- **T03**, [mig#178](https://github.com/spy4x/mig/issues/178): a race between
+  two slot fetches in the booking flow.
+- **T04**, [caldav-mcp#98](https://github.com/spy4x/caldav-mcp/issues/98):
+  recurring-event overrides and floating excluded dates.
+- **T05**,
+  [caldav-tasks-web#192](https://github.com/spy4x/caldav-tasks-web/issues/192):
+  reject years that aren't four digits.
+- **T06**, [rostok#693](https://github.com/spy4x/rostok/issues/693): offline
+  status counts files the backup never copies.
+- **T07**,
+  [antonshubin.com#781](https://github.com/spy4x/antonshubin.com/issues/781):
+  security headers on the /500 page.
+- **T08**,
+  [antonshubin.com#784](https://github.com/spy4x/antonshubin.com/issues/784):
+  escaping and links in the blog.
+- **T09**, [dotfiles#565](https://github.com/spy4x/dotfiles/issues/565): a
+  pull-request script run on the default branch.
+- **T10**, [dotfiles#567](https://github.com/spy4x/dotfiles/issues/567): a rules
+  check that tracks `cd` and flag values in a `gh` wrapper.
 
 Two judges graded every round: Gemini 4 Carbon at high effort ("Carbon High")
 and Claude Fable 5.2 at high effort ("Fable High"). A patch passed only when
@@ -82,9 +94,7 @@ The judges saw something the checks didn't. Side by side, Carbon High named 6
 wrong behaviours in Hydrogen's patches and 3 in Neon's; Fable High named 13 in
 Hydrogen's and 10 in Neon's. Head to head, Carbon High preferred Neon on 6 tasks
 of 10 and Fable High on 8 of 10. Combined it was 7 to 2, with one tie, which on
-ten tasks is a hint, not proof (sign test p = 0.18). In a second panel of five
-models, without Astra, both judges preferred Neon 8 to 2 (combined 8 to 1 with
-one tie, p = 0.039).
+ten tasks is a hint, not proof (sign test p = 0.18).
 
 The clearest example is T07: add security headers to the /500 error page.
 Hydrogen's first patch cost $0.67, its tests were green, and Carbon High passed
@@ -131,18 +141,18 @@ Opus's first patches for T10 both still let a secret through, by treating
 `--remove-milestone` and `--comment` as flags that take a value.
 
 Here are the raw token volumes of the first round, all ten tasks per model. To
-compare the work and not the price list, the last column prices every model at
-the same neutral rate: $4 per million input tokens and cache writes, $0.20 for
-cached reads, $20 for output.
+compare the work and not the price list, each model's dollar figure prices its
+tokens at the same neutral rate: $4 per million input tokens and cache writes,
+$0.20 for cached reads, $20 for output.
 
-| Model     | Fresh input | Cache write | Cached read |  Output | Neutral cost |
-| --------- | ----------: | ----------: | ----------: | ------: | -----------: |
-| Hydrogen  |   1,889,377 |           0 |  21,035,730 | 203,880 |       $15.84 |
-| Neon      |   1,347,659 |           0 |  22,889,481 | 214,656 |       $14.26 |
-| Carbon    |   2,929,635 |           0 |  59,659,664 | 635,182 |       $36.35 |
-| Opus 5.5  |         544 |     704,343 |  12,892,274 |  80,210 |        $7.00 |
-| Fable 5.2 |         268 |     565,920 |   7,626,810 |  56,279 |        $4.92 |
-| Astra     |   1,154,120 |           0 |  22,631,025 |  68,330 |       $10.51 |
+- **Carbon: $36.35.** 2.93M fresh input, 59.7M cached reads, 635K output.
+- **Hydrogen: $15.84.** 1.89M fresh input, 21.0M cached reads, 204K output.
+- **Neon: $14.26.** 1.35M fresh input, 22.9M cached reads, 215K output.
+- **Astra: $10.51.** 1.15M fresh input, 22.6M cached reads, 68K output.
+- **Opus 5.5: $7.00.** 544 fresh input, 704K cache writes, 12.9M cached reads,
+  80K output.
+- **Fable 5.2: $4.92.** 268 fresh input, 566K cache writes, 7.63M cached reads,
+  56K output.
 
 At equal prices, Carbon did 7.4 times Fable's token work. The Gemini models
 report no cache writes; the Claude ones cache almost everything they send, which
@@ -213,32 +223,47 @@ code is not the cheap part.
 
 ### What this doesn't prove
 
-Ten tasks is small. Of all the head-to-head results in this post, only one
-clears the usual bar (Neon over Hydrogen, p = 0.039, in the panel without
-Astra); the rest are 0.11 and above. Each model ran each task once, so I can't
-tell a model's habit from one bad run. Everything ran at medium effort; Carbon
-at high effort might behave differently. And the token counts come from each
-tool's own logs: Codex's main output left out the $7.34 that Astra's own
-subagents spent, which I recovered from Codex's session logs. Without them,
-Astra's ten tasks cost $17.81 instead of $25.15.
+Ten tasks is small. None of the head-to-head results in this post clears the
+usual bar of p below 0.05; the closest is Fable High's 8 to 2 for Neon over
+Hydrogen, at p = 0.11. Each model ran each task once, so I can't tell a model's
+habit from one bad run. Everything ran at medium effort; Carbon at high effort
+might behave differently. And the token counts come from each tool's own logs:
+Codex's main output left out the $7.34 that Astra's own subagents spent, which I
+recovered from Codex's session logs. Without them, Astra's ten tasks cost $17.81
+instead of $25.15.
 
-## My updated model routing table
+## What I changed in production the same day (and what I'm testing next)
 
-| Role                                 | Model                                      | Why                                                                                        |
-| ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Implementer                          | Opus 5.5, or Neon when Gemini has the room | Tied on cost ($1.28 and $1.25 per task) and on blind wins (5 to 5)                         |
-| Implementer, small well-tested fixes | Hydrogen                                   | Half Neon's bill; its misses are edge cases, so only where tests and a reviewer cover them |
-| Orchestrator                         | Opus 5.5, unchanged                        | This run didn't test orchestration                                                         |
-| Reviewer                             | A different vendor from the implementer    | Each judge graded its own family up, even blind                                            |
+The numbers came in on 15 December, and my agent setup got four changes the same
+day.
 
-Carbon at medium effort is off the list: 4.2 times Neon's bill, and the lowest
-quality score of the six from both judges. Which of the two implementers runs on
-a given day depends more on which subscription has quota left than on these
-numbers.
+1. I retired Carbon as an implementer. Carbon (medium) cost $5.21 per passed
+   task, 4.2 times the $1.25 of Neon (medium), and the two judges combined
+   scored it 5.65 out of 10 against Neon's 7.22. I read most of that gap as
+   bloat: 299 changed lines per first-round patch on average, against
+   Neon's 228. Neon stays as lead and reviewer.
+2. Every model, not only Carbon, now gets anti-bloat rules: no wrapper with a
+   single caller, no branch for a case nobody asked about, no option nobody
+   asked for, no churn on lines the task doesn't touch. Before it opens a pull
+   request, the agent re-reads its own git diff. That's the T10 brain above,
+   turned into instructions. The rest of the rules are in
+   [how I set up my AI coding agents](/blog/ai-coding-agent-setup).
+3. The reviewer comes from another vendor whenever a second provider is signed
+   in. Blind diffs didn't stop the judges: Carbon High scored every Gemini model
+   higher than Fable High did (+0.65, +0.63, +0.40), and Fable High scored Opus
+   5.5, Fable 5.2 and Astra higher (+0.29, +0.63, +0.65). On Neon against Opus
+   5.5 they split 6 to 4 each, in opposite directions.
+4. For one week, 15 to 22 December, the cheap models implement. Hydrogen
+   (medium) runs in Antigravity, Sonnet 5.5 (medium) in Claude Code. Hydrogen's
+   misses were edge cases a brief can name, like T07's nonce, so the leads, Neon
+   and Opus 5.5, now write the edge cases, invariants, callers, side effects and
+   the exact code to reuse into every brief. Hydrogen is measured against Neon
+   and Sonnet 5.5 against Opus 5.5, in two separate tables that never mix. A
+   trial model keeps its job if its all-in cost per merged PR is at most 0.80
+   times its baseline's and its first-review pass rate is within 10 points.
 
 ![The Change My Mind meme: a man at a table with a sign reading "The reviewer comes from another vendor. Change my mind"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/changemind.webp "Comments are open. Bring blind diffs.")
 
-The lesson from September holds, with one addition: you pay for steps and
-context, not tokens, and you can't let the same vendor grade its own homework.
-My whole agent setup, with the rules behind this table, is in
-[how I set up my AI coding agents](/blog/ai-coding-agent-setup).
+On 22 December I'll know whether a better brief turns a cheap model into a good
+one, or whether I paid a week of fix rounds to learn what the judges already
+told me.
