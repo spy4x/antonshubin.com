@@ -17,16 +17,17 @@ command is offered with a copy button or marked "Not yet available"; flip it to
 `true` the day that version is really on its registry.
 
 Numbers that change on their own — stars, licence GitHub detected, last push,
-and the latest push pipeline's status on the default branch in Woodpecker — live
-in `lib/github-snapshot.json`, written by
-`deno run -A scripts/github-snapshot.ts` (read through `lib/github-snapshot.ts`)
-and committed: the file is what a page renders from when the hourly refresh
-(below) is off, has not finished yet or fails. It sits in `lib/`, not `data/`:
-the deploy's rsync excludes `/data/` and `compose.yml` bind-mounts the host's
-`data/` over it, so nothing committed under `data/` reaches production. Rerun
-the script and commit the JSON when a CI status matters; `test/tools.test.ts`
-checks each page shows what the snapshot holds. Each tool page's 1200×630
-preview comes from `deno task og`, like a post's.
+and the latest finished push pipeline's status on the default branch in
+Woodpecker (the newest one when none has finished) — live in
+`lib/github-snapshot.json`, written by `deno run -A scripts/github-snapshot.ts`
+(read through `lib/github-snapshot.ts`) and committed: the file is what a page
+renders from when the hourly refresh (below) is off, has not finished yet or
+fails. It sits in `lib/`, not `data/`: the deploy's rsync excludes `/data/` and
+`compose.yml` bind-mounts the host's `data/` over it, so nothing committed under
+`data/` reaches production. Rerun the script and commit the JSON when a CI
+status matters; `test/tools.test.ts` checks each page shows what the snapshot
+holds. Each tool page's 1200×630 preview comes from `deno task og`, like a
+post's.
 
 **Hourly refresh (#273).** On the server, `lib/tools-live.ts` refreshes each
 tool's latest version (JSR, npm or Docker Hub, from `registry.latestFrom`),
