@@ -16,6 +16,12 @@ Removing `[WIP]` from the title starts the full workflow without a push. The top
 of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
 them.
 
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`: Seed's own
+`install`, `check` and `integration` steps, with Postgres and Valkey, inside
+that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). It reports
+`ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
+pull request that changes only the old site never gets it.
+
 - `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
