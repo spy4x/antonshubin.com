@@ -225,7 +225,8 @@ Deno.test("the step-vs-rate explorer follows its sliders and presets from the ke
         "At these settings a passed task costs $10.43, more than all six measured models.",
       )
       assert(before !== (await result.textContent()), "the result never moved")
-      await page.getByRole("radio", { name: "Fable 5.2" }).check()
+      await page.getByRole("radio", { name: "Fable 5.2" }).focus()
+      await page.keyboard.press("Space")
       assertEquals(
         await result.textContent(),
         "At these settings a passed task costs $1.88, the same as Fable 5.2's measured bill.",
