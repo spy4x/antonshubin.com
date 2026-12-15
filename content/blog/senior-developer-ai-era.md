@@ -199,8 +199,8 @@ is a special case.
 In 2022 I wrote [Ship it today](/blog/ship-it-today): keep it simple, stick with
 the stack you know, and leave linting, tests and CI for later. "It's better to
 have a solid half than a shitty whole." I followed that advice with my website,
-which was half done when the post went live, and ignored it with Seed v1, where
-52 of 134 commits went to setup and groups never shipped.
+which was half done when the post went live. Seed v1 is the case for it: 52 of
+134 commits went to setup, and groups never shipped.
 
 ![The Two Buttons meme: the buttons say "Polish it first" and "Publish something today", and a sweating man wipes his forehead, labelled "Me with a half-done website"](/img/blog/senior-developer-ai-era/two-buttons.webp "I pressed the right one. Eventually")
 
