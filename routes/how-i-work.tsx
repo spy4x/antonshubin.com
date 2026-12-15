@@ -38,6 +38,7 @@ import {
 } from "../lib/how-i-work.ts"
 import { proof } from "../lib/proof.ts"
 import {
+  REVIEW_LINE,
   RINGMASTER_LINE,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_LINK_LABEL,
@@ -216,9 +217,9 @@ export default define.page(function HowIWork() {
                   and every change starts with a written spec.
                 </p>
                 <p>
-                  A separate reviewer agent checks every change, security
-                  included, before it reaches you. {WEEKLY_AUDIT}{" "}
-                  {RINGMASTER_LINE}
+                  {REVIEW_LINE} Nothing reaches you until it passes that review.
+                  {" "}
+                  {WEEKLY_AUDIT} {RINGMASTER_LINE}
                 </p>
                 <p data-ai-contract>
                   AI tools process your code. If your contract or NDA rules that

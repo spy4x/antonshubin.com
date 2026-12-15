@@ -12,6 +12,7 @@ import {
   ENOUGH_POST,
   HOURLY_AI_BILLING,
   processSteps,
+  REVIEW_LINE,
   RINGMASTER_LINE,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_H1,
@@ -275,23 +276,30 @@ siteTest(
 )
 
 siteTest(
-  "why-not-just-ai and the AI-provider answer on How I work describe the same process: a reviewer agent, a weekly audit, no personal review of every change",
+  "why-not-just-ai and the AI section on How I work describe the same process in the same words: one review line, a weekly audit, no personal review of every change",
   async (site) => {
     const page = visibleText(pageBody(await site.html(PAGE)))
     const howIWork = await site.html("/how-i-work")
-    const answer = visibleText(
-      slice(howIWork, 'id="faq-ai-and-your-code"', "</p>"),
+    const section = visibleText(
+      slice(howIWork, '<section aria-labelledby="hiw-ai"', "</section>"),
     )
-    for (const [name, text] of [["the page", page], ["the answer", answer]]) {
-      assert(
-        text.includes("separate reviewer agent"),
-        `${name}: no reviewer agent`,
-      )
+    for (const [name, text] of [["the page", page], ["the section", section]]) {
+      assert(text.includes(REVIEW_LINE), `${name}: not the shared review line`)
       assert(text.includes(WEEKLY_AUDIT), `${name}: no weekly audit`)
       assert(
         !/\bI (read|test|review)\b[^.]*every change/i.test(text),
         `${name} says Anton reviews every change himself`,
       )
+    }
+    // The FAQ answer sits one screen below the section, so it answers only
+    // the provider question and never repeats the section's sentences.
+    const answer = visibleText(
+      slice(howIWork, 'id="faq-ai-and-your-code"', "</p>"),
+    )
+    assert(answer.includes("AI model provider"), answer)
+    assert(answer.includes("own AI account"), answer)
+    for (const w of ["reviewer agent", WEEKLY_AUDIT]) {
+      assert(!answer.includes(w), `the answer repeats "${w}"`)
     }
     // The audit and Ringmaster are steps of the process, before the weekly
     // software.

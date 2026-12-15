@@ -148,6 +148,12 @@ export function billMeAnswer(): string {
 export const WEEKLY_AUDIT =
   "Every week I review the code and the agents' sessions: what slowed them down, what it cost and where money was wasted. Then I fix the causes, such as slow test runs or tests that fail at random."
 
+/**
+ * The review of every change, in one wording on How I work and here (#548).
+ */
+export const REVIEW_LINE =
+  "A separate reviewer agent checks every change, and sign-in, payments and secrets also get a security review."
+
 /** Anton's own tool that keeps the agents on task (#615). */
 export const RINGMASTER_LINE =
   "My own tool, Ringmaster, keeps the agents on task and their cost under control."
@@ -157,7 +163,7 @@ export function processSteps(): string[] {
   return [
     "A written spec before any code.",
     "AI agents write the change, to my rules, style guides and standards.",
-    "A separate reviewer agent checks it; sign-in, payments and secrets get a security review.",
+    REVIEW_LINE,
     "Nothing reaches you until it passes that review.",
     WEEKLY_AUDIT,
     RINGMASTER_LINE,
