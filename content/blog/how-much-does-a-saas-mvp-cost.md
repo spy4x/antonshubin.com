@@ -6,7 +6,7 @@ tldr:
   - "AI made typing code cheap. Deciding what to build, checking the code and running it in production cost about what they did."
   - "Sign-in, payments, admin and deploy take two to four weeks from scratch. A SaaS starter cuts that to a day or two."
   - "Budget for running costs too: a server, payment fees, email, and someone fixing things after launch."
-intro: "A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to $35,000, and what you put in the first version moves that price more than the rate does. AI made typing code cheap; deciding what to build, checking it and running it cost about what they did."
+intro: "A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to $35,000 at a mid-range rate, and what you put in the first version moves that price more than the rate does. AI made typing code cheap; deciding what to build, checking it and running it cost about what they did."
 coverImage: "/img/blog/how-much-does-a-saas-mvp-cost/cover.png"
 coverAlt: "Gru's Plan meme. Gru's board says \"Build a simple MVP\", then \"Add teams, AI and a phone app\", then \"Quote: past $60,000\" twice, and the second time he stares at it."
 coverSize: "700x449"
@@ -15,9 +15,9 @@ readTime: 10
 topic: "founders"
 ---
 
-A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to
-$35,000. The rate matters less than you'd think. What you put in the first
-version matters most.
+A typical SaaS MVP built by a professional in 2027 is 4 to 12 weeks of work,
+roughly $10,000 to $35,000 at a mid-range rate of $75 an hour. The rate matters
+less than you'd think. What you put in the first version matters most.
 
 ## Why do the quotes go from $5,000 to $250,000?
 

@@ -7,7 +7,7 @@ tldr:
   - "The spec ends with a table: every recommendation, the role that gave it, and whether it was adopted or dropped. That table is where weak ideas get cut."
   - "After the build, a design reviewer opens the screens in a browser at 390 and 1440 px with axe-core and the keyboard. It found a Block dialog that never said who."
   - "The roles still miss things: the big calls in this redesign were mine, and a wording rule drifted until a later fix settled it."
-intro: "Before an AI agent builds a screen, four AI roles advise on the plan, and a design reviewer checks the result in a browser. On Seed's redesign they caught real problems, such as a Block dialog that never said who, but the big calls were still mine."
+intro: "Before an AI agent builds a screen, four AI roles advise on the plan, and a design reviewer checks the result in a browser. On Seed's redesign they caught real problems, and the design reviewer found a Block dialog that never said who, but the big calls were still mine."
 coverImage: "/img/blog/designing-screens-with-ai-expert-roles/cover.png"
 coverAlt: "The Drake meme: Drake turns away from \"Ask one AI to make it look good\" and approves \"Four expert roles, one merged spec\"."
 coverSize: "720x720"

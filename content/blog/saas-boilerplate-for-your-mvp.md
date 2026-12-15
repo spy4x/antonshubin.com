@@ -7,7 +7,7 @@ tldr:
   - "When I built that plumbing for my first starter, 52 of its 134 commits went to setup, and groups, billing and offline never shipped."
   - "Seed, my free MIT-licensed starter, already ships it. Your product's code lives in your repository, so any developer can take it over."
   - "Skip a boilerplate for a landing page, a no-code test or a tool only you use."
-intro: "Every SaaS needs the same plumbing before its first feature, and paying to build it again buys nothing your users will notice. Seed, the free starter I build MVPs on, already ships it; skip a boilerplate only for a landing page, a no-code test or a tool only you use."
+intro: "Every SaaS needs the same plumbing before its first feature, and paying to build it again buys nothing your users will notice. Seed, the free starter I build MVPs on, already ships it; skip a boilerplate for a landing page, a no-code test or a tool only you use."
 publishedAt: "2026-11-15"
 readTime: 7
 coverImage: "/img/blog/saas-boilerplate-for-your-mvp/cover.png"
