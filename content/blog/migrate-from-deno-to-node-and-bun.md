@@ -7,7 +7,7 @@ tldr:
   - "I replaced Fresh by copying its API: 419 of 423 responses came out identical, and every page shipped less JavaScript."
   - "My first release of that layer made the slider post block input for 119 ms against Fresh's 51.5 ms. CI missed it: none of its pages has an island."
   - "Don't rewrite. Put each `Deno.*` behind a small adapter, run the build on Node and Bun in CI, and diff every response before and after."
-intro: "When I moved Seed, my SaaS starter, from Deno to Deno, Node and Bun, the `Deno.*` calls were the easy part. Serving files, Deno types in public signatures and replacing Fresh were the hard part, and my Fresh replacement shipped a slowdown that CI missed."
+intro: "When I moved Seed, my SaaS starter, from Deno to Deno, Node and Bun, the `Deno.*` calls were the easy part. Serving files, Deno types in public signatures and Fresh's internals were the hard part, and my Fresh replacement shipped a slowdown that CI missed."
 coverImage: "/img/blog/migrate-from-deno-to-node-and-bun/cover.png"
 coverAlt: "The \"They're the same picture\" meme from The Office: corporate asks to find the differences between \"Fresh 2: App, ctx.render, fsRoutes\" and \"My new layer: App, ctx.render, fsRoutes\", and Pam answers \"They're the same picture.\""
 coverSize: "720x805"
