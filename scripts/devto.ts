@@ -29,8 +29,8 @@ export function firstPublishedLine(taggedUrl: string): string {
 }
 
 /**
- * What a Dev.to article opens with: the post's intro (`postIntro()`: why the
- * post exists and who it is for), then what the post's page opens with, the
+ * What a Dev.to article opens with: the post's intro (`postIntro()`: its
+ * finding in one or two sentences), then what the post's page opens with, the
  * TL;DR list and, for a post with `relatedTool`, the project's live and
  * repository links. All come from the data the page reads (`intro`, `tldr`,
  * `relatedToolLink()`), and the links go straight to the project, not through
