@@ -35,7 +35,6 @@ import { projects } from "../lib/data.ts"
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 
-/** The six project pages #246 was designed and reviewed against. */
 /** Every client project page: each is on the case frame (#523). */
 const CASE_PAGES = projects.freelance.map((p) => p.slug!)
 

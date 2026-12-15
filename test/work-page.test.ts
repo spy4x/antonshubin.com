@@ -411,6 +411,20 @@ siteTest(
 )
 
 siteTest(
+  "no image on a client project page sets sizes without a srcset, which browsers ignore",
+  async (site) => {
+    for (const p of clients) {
+      const html = await site.html(`/work/${p.slug}`)
+      for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+        if (/\ssizes="/.test(tag)) {
+          assert(/\ssrcset="/.test(tag), `${p.slug}: ${tag}`)
+        }
+      }
+    }
+  },
+)
+
+siteTest(
   "Sogroya's four steps are a walkthrough whose every step text is in the server HTML",
   async (site) => {
     const html = await site.html("/work/sogroya")
