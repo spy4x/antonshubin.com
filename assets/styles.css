@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Raw benchmark data; words in it must not become utility classes. */
+@source not "../content/blog/data";
 @import "@spy4x/preact-theme/preset.css";
 
 /*
