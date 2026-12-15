@@ -1098,17 +1098,17 @@ export const tools: Tool[] = [
     clip: {
       title: "Seed, from cloning the repository to the app and the admin panel",
       caption:
-        "1\u00a0min, with captions and music: clone Seed, write the env file with one command, start every service, write a note the whole team can read, then find a teammate in the admin panel on its own host.",
+        "57\u00a0s, with captions and music: clone Seed, write the env file with one command, start every service, write a note the whole team can read, then find a teammate in the admin panel on its own host.",
       poster: {
         src: "/video/tools/seed/poster.webp",
         srcset:
           "/video/tools/seed/poster-640.webp 640w, /video/tools/seed/poster.webp 1280w",
         alt:
-          "Seed's web app in the dark theme: the Notes page of the group Product team, with the tag filters bug, done, idea and roadmap above notes such as Search is slow on large accounts and Ideas for the referral program.",
+          "Seed's web app in the dark theme: the Notes page of the group Product team, with its search, tag and author filters above notes such as Weekly product sync, Ideas for the referral program and Customer interview: Acme Corp, tagged bug and idea.",
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT1M", uploadDate: "2026-10-21" },
+      video: { duration: "PT57S", uploadDate: "2026-12-15" },
     },
     quickStart: {
       label: "Start a product from it",

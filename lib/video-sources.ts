@@ -45,13 +45,13 @@ export const VIDEO_SOURCES: readonly VideoSource[] = [
   demo("rostok", "344ce8b16c1e6671b6bdc1b2fac560600ec67953"),
   demo("ts-libs", "d58a2176f21c78a366aa13dfd837aefe5405362b"),
   demo("dotfiles", "166af7060f46fc9027ef7eb8d8762aede0c1e8d7"),
-  demo("seed", "3a14e887ed99f2a269a5b9554d884fa537a16278"),
+  demo("seed", "25ae8f6e1d64247952b7dd316bc556ce92404c3a"),
   // A private repository: pull it with GITHUB_TOKEN set (scripts/pull-videos.ts).
   demo("ringmaster", "d024b9244965ab0b28b71c5e92706cd5fc830120"),
   {
     slug: "seed",
     repo: "seed",
-    commit: "54a1e821f52588c5b105a063a71399f93501cfee",
+    commit: "25ae8f6e1d64247952b7dd316bc556ce92404c3a",
     files: {
       "admin-panel.webm": "apps/mpa/media/video/admin-panel.webm",
       "admin-panel.mp4": "apps/mpa/media/video/admin-panel.mp4",
