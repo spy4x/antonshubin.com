@@ -16,6 +16,10 @@ import {
   readComponentTag,
 } from "./post-components.ts"
 import { postBody, renderBlogPost, toDevToMarkdown } from "./markdown.ts"
+import { h } from "preact"
+import { render } from "npm:preact-render-to-string@^6.6.3"
+import StepVsRateExplorer from "../islands/StepVsRateExplorer.tsx"
+import { AGENT_ARMS } from "./post-math.ts"
 
 const Fixture = () => null
 
@@ -271,6 +275,7 @@ const POSTS_WITH_COMPONENTS: Record<string, string[]> = {
   ],
   "saas-boilerplate-for-your-mvp": ["SaasPlumbingChecklist"],
   "is-my-ai-built-app-safe-to-launch": ["LaunchCheck"],
+  "neon-hydrogen-carbon-fable-agent-costs": ["StepVsRateExplorer"],
 }
 
 Deno.test("toDevToMarkdown leaves a post without components byte for byte", async () => {
@@ -335,6 +340,10 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
       "#cost-push>",
       "| 12% | 48 | 14 | 5 | 3 |",
       "#how-many-tasks>",
+    ],
+    "neon-hydrogen-carbon-fable-agent-costs": [
+      "| Fable 5.2 | $0.090 | 13.9 | 33% | $1.88 |",
+      "#step-vs-rate>",
     ],
   }
   for (const [slug, parts] of Object.entries(expected)) {
@@ -407,4 +416,18 @@ Deno.test("a paragraph that opens with a tag in inline code or prose stays a par
   )
   assertStringIncludes(only.html, "<p>A <Foo> tag.</p>")
   assertEquals(toDevToMarkdown(md, "https://example.com/blog/p", FIXTURES), md)
+})
+
+Deno.test("the step-vs-rate explorer renders Carbon's result and a table of all six models before it hydrates", () => {
+  const html = render(h(StepVsRateExplorer, { post: "p" }))
+  assertStringIncludes(
+    html,
+    "At these settings a passed task costs $5.21, the same as Carbon's measured bill.",
+  )
+  const rows = [...html.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)]
+    .map((m) => m[1])
+  for (const model of AGENT_ARMS.map((a) => a.label)) {
+    assert(rows.includes(model), `no table row for ${model}`)
+  }
+  assertStringIncludes(html, '<td class="py-1 pr-2 tabular-nums">$5.21</td>')
 })
