@@ -185,9 +185,8 @@ Deno.test("a post's code Copy button announces Copied and Copy failed by name, t
       await page.getByRole("button", { name: feedback, exact: true }).first()
         .waitFor({ timeout: WAIT_MS })
       await page.waitForFunction(
-        () =>
-          document.querySelector("[data-copy-code]")?.textContent === "Copy",
-        undefined,
+        (b) => b?.textContent === "Copy",
+        await button.elementHandle(),
         { timeout: WAIT_MS },
       )
       assertEquals(await button.getAttribute("aria-label"), "Copy code")
@@ -203,10 +202,17 @@ Deno.test("a post's code Copy button holds Copied for the full 3 seconds after t
       const button = page.locator(".blog-content [data-copy-code]").first()
       await button.click()
       await page.waitForTimeout(2000)
+      const second = await page.evaluate(() => performance.now())
       await button.click()
-      // 3.5 s after the first click: its timer alone would read Copy by now.
-      await page.waitForTimeout(1500)
-      assertEquals(await button.textContent(), "Copied")
+      // The first click's timer alone would read Copy about 1 s from here.
+      // Measured in the page, so a slow runner only makes the gap longer.
+      await page.waitForFunction(
+        (b) => b?.textContent === "Copy",
+        await button.elementHandle(),
+        { timeout: WAIT_MS },
+      )
+      const held = await page.evaluate((t) => performance.now() - t, second)
+      assert(held >= 2900, `Copied held ${held} ms after the second click`)
     },
   )
 })
