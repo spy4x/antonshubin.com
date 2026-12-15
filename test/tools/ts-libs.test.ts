@@ -18,7 +18,7 @@ const tool = findTool("ts-libs")!
 
 /** A file of spy4x/ts-libs, copied by `deno task pull:ts-libs-readmes`; throws when missing, never skips. */
 const readme = (path: string) =>
-  Deno.readTextFile(new URL(`../fixtures/ts-libs/${path}`, import.meta.url))
+  Deno.readTextFile(new URL(`../fixtures/ts-libs/${path}.txt`, import.meta.url))
 
 /** The lines of every fenced `ts` block in `markdown`. */
 function tsBlocks(markdown: string): string[][] {

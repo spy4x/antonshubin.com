@@ -1,5 +1,5 @@
 {
-  "fmt": { "semiColons": false, "exclude": ["test/fixtures/ts-libs/"] },
+  "fmt": { "semiColons": false },
   "nodeModulesDir": "manual",
   "minimumDependencyAge": { "age": "1440", "exclude": ["jsr:@spy4x/*"] },
   "tasks": {

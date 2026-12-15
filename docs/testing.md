@@ -124,8 +124,9 @@ prior build fails loudly instead of skipping silently. `deno task test`'s
 permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
 apply to every file it runs, so the unit tier runs offline.
 `test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
-from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG`
-file; it fails when that tag differs from `TS_LIBS_TAG`, and
+from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
+file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
+fails when that tag differs from `TS_LIBS_TAG`, and
 `deno task pull:ts-libs-readmes` refreshes the copies. Any test that looks
 network-shaped stubs `globalThis.fetch` itself. The browser-driven tests below
 need `-A`, so `test:unit` ignores every `*.browser.test.ts` and they run
