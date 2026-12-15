@@ -59,7 +59,7 @@ seedTest(
     )
     assert(
       visibleText(page).includes(
-        "1 min, with captions and music: clone Seed, write the env file",
+        "57 s, with captions and music: clone Seed, write the env file",
       ),
       "no clip caption",
     )
