@@ -61,8 +61,8 @@ If you take the AI-written part out, is anything left?
 
 That's also how this fits with the "reads like generated text" red flag in my
 [takeover post](/blog/hire-developer-take-over-ai-built-app). A proposal that is
-only generated text, with nothing about your project underneath, is still a
-pass. Polish on top of real content is not.
+only generated text, with nothing about your project underneath, is still one to
+skip. Polish on top of real content is not.
 
 ![The Batman slapping Robin meme. Robin starts to say "It was written by AI, so", and Batman slaps him mid-sentence with "Read what it says"](/img/blog/hiring-developer-ai-written-proposals/batman.webp "The tool is not the verdict")
 
@@ -70,8 +70,9 @@ pass. Polish on top of real content is not.
 
 The takeover post lists five
 [green flags](/blog/hire-developer-take-over-ai-built-app#what-do-green-flags-look-like).
-When every proposal reads well, three of them carry the most weight, because a
-model can describe each one but only the person can stand behind it.
+When every proposal reads well, two of them carry the most weight, plus one they
+don't list: pushback on your scope. A model can describe all three, but only the
+person can stand behind them.
 
 ### Pushback on your scope
 
@@ -121,8 +122,8 @@ after it, fixed or hourly, is in
 
 ## How do you test a proposal that reads well?
 
-You don't need to be technical for any of this. You need two questions and a
-small budget.
+None of this takes a technical background, just two questions and a small
+budget.
 
 ### Ask one question in your job post that needs judgement
 
