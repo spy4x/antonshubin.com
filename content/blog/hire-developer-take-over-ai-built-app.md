@@ -63,6 +63,8 @@ with [what a SaaS MVP costs in 2027](/blog/how-much-does-a-saas-mvp-cost).
 Wherever you post the job (Upwork, LinkedIn, a founder community, a friend of a
 friend), proposals arrive fast and often look the same. A lot of them are
 written by AI too, which is a little funny for a job about cleaning up after AI.
+When they all read well, see
+[hiring a developer when every proposal is written by AI](/blog/hiring-developer-ai-written-proposals).
 
 Here is what should make you close a proposal before the second paragraph. Every
 check works on mine too:
