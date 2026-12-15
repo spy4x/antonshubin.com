@@ -1,0 +1,789 @@
+{
+  "measured": "2026-12-15",
+  "note": "Value of a plan = the API list-price cost of the tokens one account really used in a stretch of its weekly window, divided by the share of the weekly limit that stretch used. A stretch from 0% to 100% is measured; anything else is a projection to a full week. Tokens and costs are aggregates from local agent logs, read by scripts/plan-value.ts. Every request is counted once: Claude by message id, Codex by token_count event, Antigravity by response id. Prices are USD per million tokens.",
+  "method": {
+    "script": "deno task plan-value --json",
+    "percentSources": {
+      "Claude": "The desktop app's own weekly usage samples, about every 15 minutes while it runs. A request belongs to a plan through its session id: the app's session files, or the run log of headless runs. Requests that no source ties to a plan are reported per window as unattributedUsd; they belong to one of the two plans, so a window's true cost lies between costUsd and costUsd + unattributedUsd. Overlapping windows of the two plans share the same unattributed requests.",
+      "Codex": "rate_limits.primary.used_percent in the token_count events of every rollout file, subagent rollouts included. The percentage is a whole number, so valueRangeUsd spreads it by 1 point either way.",
+      "Antigravity": "Readings of agy usage --json. Each weekly window starts 7 days before its reset time. The Gemini models share one weekly limit; Claude Opus 5.5 and Claude Sonnet 5.5 share the other. The CLI says: Quota is consumed proportionally to the cost of the tokens."
+    },
+    "thinking": "costUsd prices thinking tokens inside output, as the logs record them: Claude's output_tokens include thinking, Codex's output_tokens include reasoning_output_tokens (last_usage_includes_reasoning is true), and Antigravity's output equals thinking plus reply. Google's price line names output as response and reasoning. costThinkingOnTopUsd adds the thinking tokens a second time at the output price, for a reader who assumes they are billed on top.",
+    "cacheWrites": "Codex logs no cache writes, so OpenAI's cache-write prices are left out. Antigravity logs no cache writes either; Google's cache-write price starts January 12, 2027."
+  },
+  "plans": [
+    {
+      "vendor": "Anthropic",
+      "name": "Claude Ultra",
+      "price": "$200 per month",
+      "quote": "Ultra $200 Per month 10x Pro usage",
+      "source": "https://claude.com/pricing",
+      "read": "2026-12-15"
+    },
+    {
+      "vendor": "OpenAI",
+      "name": "ChatGPT Pro",
+      "price": "No USD price readable: the page shows local currency for Vietnam",
+      "quote": "₫2,849,000 with Pro 100, ₫5,225,000 with Pro 200, or ₫14,199,000 with Pro 500.",
+      "source": "https://chatgpt.com/pricing",
+      "read": "2026-12-15",
+      "sharedAllowance": "ChatGPT and Codex will share one weekly allowance",
+      "sharedAllowanceSource": "https://help.openai.com/en/articles/9793128-what-is-chatgpt-pro",
+      "tier": "The Codex logs say plan_type pro; they do not say which Pro tier"
+    },
+    {
+      "vendor": "Google",
+      "name": "Google AI Ultra",
+      "price": "$200 per month",
+      "quote": "We're also reducing the monthly price of our top-tier AI Ultra plan from $250 to $200.",
+      "source": "https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions",
+      "read": "2026-12-15",
+      "sourceDate": "2026-05-19"
+    }
+  ],
+  "prices": [
+    {
+      "model": "claude-fable-5-2",
+      "name": "Claude Fable 5.2",
+      "input": 8,
+      "cacheWrite5m": 10,
+      "cacheWrite1h": 16,
+      "cacheRead": 0.2,
+      "output": 40,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quote": "Claude Fable 5.2 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok | $40 / MTok",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "input": 4,
+      "cacheWrite5m": 5,
+      "cacheWrite1h": 8,
+      "cacheRead": 0.2,
+      "output": 20,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quote": "Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok | $20 / MTok",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "input": 2,
+      "cacheWrite5m": 2.5,
+      "cacheWrite1h": 4,
+      "cacheRead": 0.1,
+      "output": 10,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quote": "Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok | $10 / MTok",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5, prompts up to 100,000 tokens",
+      "input": 0.1,
+      "cacheWrite5m": 0.125,
+      "cacheWrite1h": 0.2,
+      "cacheRead": 0.01,
+      "output": 0.5,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quote": "Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "promptOver": 100000,
+      "name": "Claude Haiku 5.5, prompts over 100,000 tokens",
+      "input": 0.5,
+      "cacheWrite5m": 0.625,
+      "cacheWrite1h": 1,
+      "cacheRead": 0.05,
+      "output": 2.5,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "quote": "Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "name": "GPT-6.3 Astra",
+      "input": 8,
+      "cacheRead": 0.4,
+      "output": 40,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "Standard ... Model Input Output Cached input 30m write 12h write gpt-6.3-astra $8.00 $40.00 $0.40 $10.00 $20.00",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "name": "GPT-6.2 Sol",
+      "input": 2,
+      "cacheRead": 0.1,
+      "output": 10,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "gpt-6.2-sol $2.00 $10.00 $0.10 $2.50 $5.00",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "name": "GPT-6.2 Astra",
+      "input": 8,
+      "cacheRead": 0.4,
+      "output": 40,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "Standard table data on the page, in the order input, cached input, 30m write, output: [\"gpt-6.2-astra\"],[0,8],[0,0.4],[0,10],[0,40]",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "input": 1,
+      "cacheRead": 0.05,
+      "output": 5,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "gpt-6.1-terra $1.00 $5.00 $0.05 $1.25 $2.50",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "input": 3,
+      "cacheRead": 0.15,
+      "output": 15,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "quote": "Gemini 4 Neon Input (text, image, video, audio) Global $3.00 $0.15 $3.75 *** ... Text output (response and reasoning) Global $15.00 $15.00 $15.00",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon, through 2026-11-30",
+      "input": 2,
+      "cacheRead": 0.1,
+      "output": 10,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "quote": "Gemini 4 Carbon* through November 30, 2026 Input (text, image, video, audio) Global $2.00 $0.10 N/A ... Text output (response and reasoning) Global $10.00 $10.00 N/A",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gemini-4-carbon",
+      "from": "2026-12-01",
+      "name": "Gemini 4 Carbon, from 2026-12-01",
+      "input": 4,
+      "cacheRead": 0.2,
+      "output": 20,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "quote": "Gemini 4 Carbon (Starting December 1, 2026), Gemini 4 Carbon Cyber Permissive Input (text, image, video, audio) Global $4.00 $0.20 N/A ... Text output (response and reasoning) Global $20.00 $20.00 N/A",
+      "read": "2026-12-15"
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "input": 1.5,
+      "cacheRead": 0.075,
+      "output": 7.5,
+      "source": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "quote": "Gemini 4 Hydrogen Input (text, image, video, audio) Global $1.50 $0.075 $1.875 *** ... Text output (response and reasoning) Global $7.50 $7.50 $7.50",
+      "read": "2026-12-15"
+    }
+  ],
+  "windows": [
+    {
+      "plan": "Claude plan 1",
+      "start": "2026-11-26T07:47:29Z",
+      "end": "2026-12-01T12:46:48Z",
+      "startPercent": 1,
+      "endPercent": 100,
+      "status": "projection",
+      "note": "The first sample of this window already read 1%.",
+      "requests": 51480,
+      "costUsd": 2552.24,
+      "costThinkingOnTopUsd": 2686.96,
+      "valuePerWeekUsd": 2578.02,
+      "valueRangeUsd": [2552.24, 2604.32],
+      "outputTokensPerWeek": 28388540,
+      "unattributedUsd": 55.84,
+      "lastRequest": "2026-12-01T12:46:41Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 50864,
+          "input": 105752,
+          "cacheWrite5m": 2697245,
+          "cacheWrite1h": 109942074,
+          "cacheRead": 5128892388,
+          "output": 27528641,
+          "thinking": 6378657,
+          "costUsd": 2469.8
+        },
+        "claude-haiku-5-5": {
+          "requests": 85,
+          "input": 170,
+          "cacheWrite5m": 657894,
+          "cacheWrite1h": 83062,
+          "cacheRead": 5037684,
+          "output": 110907,
+          "thinking": 55796,
+          "costUsd": 0.29
+        },
+        "claude-fable-5-2": {
+          "requests": 531,
+          "input": 1280,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 3043955,
+          "cacheRead": 74148280,
+          "output": 465107,
+          "thinking": 177521,
+          "costUsd": 82.15
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 1",
+      "start": "2026-12-01T19:00:01Z",
+      "end": "2026-12-08T11:26:06Z",
+      "startPercent": 0,
+      "endPercent": 100,
+      "status": "measured",
+      "requests": 42645,
+      "costUsd": 1919.74,
+      "costThinkingOnTopUsd": 2027.32,
+      "valuePerWeekUsd": 1919.74,
+      "valueRangeUsd": [1900.73, 1939.13],
+      "outputTokensPerWeek": 23458150,
+      "unattributedUsd": 168.6,
+      "lastRequest": "2026-12-08T08:25:54Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 42220,
+          "input": 134194,
+          "cacheWrite5m": 1015181,
+          "cacheWrite1h": 99864854,
+          "cacheRead": 2957604756,
+          "output": 23075271,
+          "thinking": 5104770,
+          "costUsd": 1857.56
+        },
+        "claude-haiku-5-5": {
+          "requests": 19,
+          "input": 44,
+          "cacheWrite5m": 95413,
+          "cacheWrite1h": 294260,
+          "cacheRead": 181942,
+          "output": 19389,
+          "thinking": 10506,
+          "costUsd": 0.08
+        },
+        "claude-fable-5-2": {
+          "requests": 406,
+          "input": 900,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 2210400,
+          "cacheRead": 60923931,
+          "output": 363490,
+          "thinking": 137099,
+          "costUsd": 62.1
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 1",
+      "start": "2026-12-08T19:00:00Z",
+      "end": "2026-12-15T02:08:39Z",
+      "startPercent": 0,
+      "endPercent": 68,
+      "status": "projection",
+      "note": "At 2026-12-15T02:23Z the plan's percentage fell from 68% to 29% with no weekly reset; this stretch ends at the last sample before that fall. More of its cost is unattributed than attributed, so its value is not reliable.",
+      "requests": 8153,
+      "costUsd": 367,
+      "costThinkingOnTopUsd": 390.51,
+      "valuePerWeekUsd": 539.7,
+      "valueRangeUsd": [531.88, 547.76],
+      "outputTokensPerWeek": 6545193,
+      "unattributedUsd": 470.53,
+      "lastRequest": "2026-12-15T02:06:09Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 8064,
+          "input": 73607,
+          "cacheWrite5m": 243715,
+          "cacheWrite1h": 18867667,
+          "cacheRead": 552204606,
+          "output": 4318865,
+          "thinking": 1085777,
+          "costUsd": 349.27
+        },
+        "claude-haiku-5-5": {
+          "requests": 16,
+          "input": 32,
+          "cacheWrite5m": 90548,
+          "cacheWrite1h": 165329,
+          "cacheRead": 62580,
+          "output": 24980,
+          "thinking": 12549,
+          "costUsd": 0.06
+        },
+        "claude-fable-5-2": {
+          "requests": 73,
+          "input": 180,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 737629,
+          "cacheRead": 7939815,
+          "output": 106886,
+          "thinking": 44783,
+          "costUsd": 17.67
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 1",
+      "start": "2026-12-15T02:23:39Z",
+      "end": "2026-12-15T16:18:26Z",
+      "startPercent": 29,
+      "endPercent": 92,
+      "status": "projection",
+      "note": "Starts at the 29% sample after the unexplained fall; still open when measured.",
+      "requests": 11955,
+      "costUsd": 468.1,
+      "costThinkingOnTopUsd": 494.36,
+      "valuePerWeekUsd": 743.01,
+      "valueRangeUsd": [731.4, 754.99],
+      "outputTokensPerWeek": 9656733,
+      "unattributedUsd": 398.53,
+      "lastRequest": "2026-12-15T16:18:24Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 11952,
+          "input": 78535,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 25408535,
+          "cacheRead": 714516780,
+          "output": 6080162,
+          "thinking": 1313333,
+          "costUsd": 468.09
+        },
+        "claude-haiku-5-5": {
+          "requests": 3,
+          "input": 6,
+          "cacheWrite5m": 44699,
+          "cacheWrite1h": 0,
+          "cacheRead": 25292,
+          "output": 3580,
+          "thinking": 1951,
+          "costUsd": 0.01
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 2",
+      "start": "2026-11-26T07:33:03Z",
+      "end": "2026-12-01T19:03:17Z",
+      "startPercent": 6,
+      "endPercent": 100,
+      "status": "projection",
+      "note": "The first sample of this window already read 6%.",
+      "requests": 42886,
+      "costUsd": 2335.96,
+      "costThinkingOnTopUsd": 2468.94,
+      "valuePerWeekUsd": 2485.07,
+      "valueRangeUsd": [2458.91, 2511.79],
+      "outputTokensPerWeek": 26275481,
+      "unattributedUsd": 55.84,
+      "lastRequest": "2026-12-01T19:03:15Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 40994,
+          "input": 84116,
+          "cacheWrite5m": 8219162,
+          "cacheWrite1h": 86748461,
+          "cacheRead": 4560863407,
+          "output": 23211032,
+          "thinking": 5904129,
+          "costUsd": 2111.81
+        },
+        "claude-haiku-5-5": {
+          "requests": 4,
+          "input": 8,
+          "cacheWrite5m": 42780,
+          "cacheWrite1h": 0,
+          "cacheRead": 16180,
+          "output": 4402,
+          "thinking": 1964,
+          "costUsd": 0.01
+        },
+        "claude-fable-5-2": {
+          "requests": 1888,
+          "input": 4603,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 6509004,
+          "cacheRead": 303103032,
+          "output": 1483518,
+          "thinking": 372349,
+          "costUsd": 224.14
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 2",
+      "start": "2026-12-02T11:00:00Z",
+      "end": "2026-12-08T21:42:19Z",
+      "startPercent": 0,
+      "endPercent": 100,
+      "status": "measured",
+      "requests": 48443,
+      "costUsd": 2433.08,
+      "costThinkingOnTopUsd": 2574.98,
+      "valuePerWeekUsd": 2433.08,
+      "valueRangeUsd": [2408.99, 2457.65],
+      "outputTokensPerWeek": 26992613,
+      "unattributedUsd": 166.07,
+      "lastRequest": "2026-12-08T20:40:35Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 47426,
+          "input": 574462,
+          "cacheWrite5m": 7575922,
+          "cacheWrite1h": 113078674,
+          "cacheRead": 4201883879,
+          "output": 26245306,
+          "thinking": 6553350,
+          "costUsd": 2310.09
+        },
+        "claude-haiku-5-5": {
+          "requests": 17,
+          "input": 34,
+          "cacheWrite5m": 419768,
+          "cacheWrite1h": 0,
+          "cacheRead": 306610,
+          "output": 38054,
+          "thinking": 21422,
+          "costUsd": 0.18
+        },
+        "claude-fable-5-2": {
+          "requests": 1000,
+          "input": 60760,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 3838821,
+          "cacheRead": 162642183,
+          "output": 709253,
+          "thinking": 270394,
+          "costUsd": 122.81
+        }
+      }
+    },
+    {
+      "plan": "Claude plan 2",
+      "start": "2026-12-09T17:52:51Z",
+      "end": "2026-12-15T14:44:13Z",
+      "startPercent": 4,
+      "endPercent": 58,
+      "status": "projection",
+      "note": "Still open when measured, with no samples from 2026-12-10 to 2026-12-14. Nearly as much cost is unattributed as attributed, so its value is not reliable.",
+      "requests": 23366,
+      "costUsd": 983.49,
+      "costThinkingOnTopUsd": 1043.83,
+      "valuePerWeekUsd": 1821.27,
+      "valueRangeUsd": [1788.16, 1855.63],
+      "outputTokensPerWeek": 23162957,
+      "unattributedUsd": 966.49,
+      "lastRequest": "2026-12-15T14:44:09Z",
+      "models": {
+        "claude-opus-5-5": {
+          "requests": 23261,
+          "input": 46568,
+          "cacheWrite5m": 1716189,
+          "cacheWrite1h": 49973900,
+          "cacheRead": 1578090087,
+          "output": 12418047,
+          "thinking": 2955339,
+          "costUsd": 972.54
+        },
+        "claude-haiku-5-5": {
+          "requests": 9,
+          "input": 18,
+          "cacheWrite5m": 119507,
+          "cacheWrite1h": 0,
+          "cacheRead": 104644,
+          "output": 12948,
+          "thinking": 4270,
+          "costUsd": 0.02
+        },
+        "claude-fable-5-2": {
+          "requests": 96,
+          "input": 206,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 349783,
+          "cacheRead": 11241276,
+          "output": 77002,
+          "thinking": 30779,
+          "costUsd": 10.93
+        }
+      }
+    },
+    {
+      "plan": "Codex",
+      "start": "2026-12-06T16:13:07Z",
+      "end": "2026-12-07T12:13:37Z",
+      "startPercent": 92,
+      "endPercent": 100,
+      "status": "projection",
+      "note": "Not usable. This is the only Codex window the logs show reaching 100%, but the interactive rollouts of that week are no longer on disk; only 2 requests of headless runs remain. The earlier full GPT-6.2 Sol window cannot be recomputed from local logs.",
+      "requests": 2,
+      "costUsd": 0.1,
+      "costThinkingOnTopUsd": 0.1,
+      "valuePerWeekUsd": null,
+      "valueRangeUsd": null,
+      "outputTokensPerWeek": 3313,
+      "lastRequest": "2026-12-07T12:13:37Z",
+      "models": {
+        "gpt-6.1-terra": {
+          "requests": 1,
+          "input": 25237,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 0,
+          "output": 101,
+          "thinking": 23,
+          "costUsd": 0.03
+        },
+        "gpt-6.2-sol": {
+          "requests": 1,
+          "input": 36643,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 0,
+          "output": 164,
+          "thinking": 0,
+          "costUsd": 0.07
+        }
+      }
+    },
+    {
+      "plan": "Codex",
+      "start": "2026-12-12T06:24:52Z",
+      "end": "2026-12-14T16:59:22Z",
+      "startPercent": 0,
+      "endPercent": 49,
+      "status": "projection",
+      "note": "The limit was reset early at 49%: a new window began 2026-12-15T01:18Z, when the account moved to GPT-6.3 Astra.",
+      "requests": 26340,
+      "costUsd": 502.75,
+      "costThinkingOnTopUsd": 519.64,
+      "valuePerWeekUsd": 1026.01,
+      "valueRangeUsd": [1005.49, 1047.39],
+      "outputTokensPerWeek": 13697704,
+      "lastRequest": "2026-12-14T16:59:22Z",
+      "models": {
+        "gpt-6.2-sol": {
+          "requests": 25728,
+          "input": 43297769,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 3416128000,
+          "output": 6574153,
+          "thinking": 1686664,
+          "costUsd": 493.95
+        },
+        "gpt-6.1-terra": {
+          "requests": 612,
+          "input": 4687503,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 68422400,
+          "output": 137722,
+          "thinking": 5999,
+          "costUsd": 8.8
+        }
+      }
+    },
+    {
+      "plan": "Codex",
+      "start": "2026-12-15T01:18:32Z",
+      "end": "2026-12-15T15:50:37Z",
+      "startPercent": 0,
+      "endPercent": 2,
+      "status": "projection",
+      "note": "GPT-6.3 Astra. Two whole percentage points are too few to trust: the value lies anywhere from $1,346 to $4,039.",
+      "requests": 985,
+      "costUsd": 40.39,
+      "costThinkingOnTopUsd": 40.63,
+      "valuePerWeekUsd": 2019.3,
+      "valueRangeUsd": [1346.2, 4038.6],
+      "outputTokensPerWeek": 7036900,
+      "lastRequest": "2026-12-15T15:50:37Z",
+      "models": {
+        "gpt-6.3-astra": {
+          "requests": 950,
+          "input": 2067917,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 45223944,
+          "output": 134707,
+          "thinking": 5807,
+          "costUsd": 40.02
+        },
+        "gpt-6.2-sol": {
+          "requests": 35,
+          "input": 78706,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 1470411,
+          "output": 6031,
+          "thinking": 995,
+          "costUsd": 0.36
+        }
+      }
+    },
+    {
+      "plan": "Antigravity, Gemini models",
+      "start": "2026-12-14T03:39:59Z",
+      "end": "2026-12-15T16:14:09Z",
+      "startPercent": 0,
+      "endPercent": 56.94,
+      "status": "projection",
+      "note": "Current window; agy usage --json read 0.43064022 remaining at the end time, next to the token scan.",
+      "requests": 10079,
+      "costUsd": 679.48,
+      "costThinkingOnTopUsd": 838.15,
+      "valuePerWeekUsd": 1193.4,
+      "valueRangeUsd": [1193.4, 1193.4],
+      "outputTokensPerWeek": 24862432,
+      "lastRequest": "2026-12-15T16:14:03Z",
+      "models": {
+        "gemini-4-neon": {
+          "requests": 5062,
+          "input": 33727158,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 623374500,
+          "output": 3603573,
+          "thinking": 1437594,
+          "costUsd": 248.74
+        },
+        "gemini-4-hydrogen-tiered-xhigh": {
+          "requests": 2032,
+          "input": 25521570,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 422780110,
+          "output": 3216160,
+          "thinking": 2409510,
+          "costUsd": 94.11
+        },
+        "gemini-4-hydrogen-tiered-high": {
+          "requests": 111,
+          "input": 657486,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 6078380,
+          "output": 67329,
+          "thinking": 40908,
+          "costUsd": 1.95
+        },
+        "gemini-4-carbon": {
+          "requests": 2413,
+          "input": 23856432,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 455443943,
+          "output": 6989318,
+          "thinking": 5877251,
+          "costUsd": 326.3
+        },
+        "gemini-4-hydrogen": {
+          "requests": 461,
+          "input": 2747825,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 28770296,
+          "output": 279289,
+          "thinking": 158261,
+          "costUsd": 8.37
+        }
+      }
+    },
+    {
+      "plan": "Antigravity, Claude and GPT models",
+      "start": "2026-12-14T21:29:42Z",
+      "end": "2026-12-15T16:14:09Z",
+      "startPercent": 0,
+      "endPercent": 100,
+      "status": "measured",
+      "note": "The window began with the first Claude request at 2026-12-14T21:29:42Z. The last request that got through was at 2026-12-15T14:57:43Z; agy usage --json read 0% remaining at 15:43:51Z and at 16:14:09Z. The logs record no thinking tokens for this model.",
+      "requests": 1140,
+      "costUsd": 45.96,
+      "costThinkingOnTopUsd": 45.96,
+      "valuePerWeekUsd": 45.96,
+      "valueRangeUsd": [45.96, 45.96],
+      "outputTokensPerWeek": 566252,
+      "lastRequest": "2026-12-15T14:57:43Z",
+      "models": {
+        "claude-opus-5-5-medium": {
+          "requests": 1140,
+          "input": 4532767,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 82496063,
+          "output": 566252,
+          "thinking": 0,
+          "costUsd": 45.96
+        }
+      }
+    },
+    {
+      "plan": "Antigravity, Gemini models",
+      "start": "2026-12-07T03:39:59Z",
+      "end": "2026-12-09T19:14:33Z",
+      "startPercent": 0,
+      "endPercent": 38.44,
+      "status": "projection",
+      "note": "Previous window. Its only reading, 0.61561757 remaining, is from 2026-12-09T19:14:33Z, nearly 4.5 days before it closed.",
+      "requests": 15823,
+      "costUsd": 796.41,
+      "costThinkingOnTopUsd": 880.46,
+      "valuePerWeekUsd": 2071.91,
+      "valueRangeUsd": [2071.91, 2071.91],
+      "outputTokensPerWeek": 28179566,
+      "lastRequest": "2026-12-09T19:14:24Z",
+      "models": {
+        "gemini-4-neon": {
+          "requests": 15652,
+          "input": 103512197,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 2081822055,
+          "output": 10535593,
+          "thinking": 5418222,
+          "costUsd": 780.84
+        },
+        "gemini-4-hydrogen-tiered-xhigh": {
+          "requests": 38,
+          "input": 794496,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 7790631,
+          "output": 78791,
+          "thinking": 64720,
+          "costUsd": 2.37
+        },
+        "gemini-4-carbon": {
+          "requests": 130,
+          "input": 1567913,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 12910652,
+          "output": 215672,
+          "thinking": 114300,
+          "costUsd": 13.17
+        },
+        "gemini-4-hydrogen-tiered-high": {
+          "requests": 3,
+          "input": 9991,
+          "cacheWrite5m": 0,
+          "cacheWrite1h": 0,
+          "cacheRead": 2280,
+          "output": 1674,
+          "thinking": 1128,
+          "costUsd": 0.03
+        }
+      }
+    }
+  ]
+}
