@@ -7,10 +7,10 @@ tldr:
   - "It never checks a service itself. When Gatus has no answer, the card says unknown, never green."
   - "Homepage, Homarr and Dashy do far more, but none puts the Gatus status on each card: Homepage and Homarr show totals in a widget, Dashy runs its own checks."
   - "It is one Go binary in an 11 MB image. The server renders the whole page; the only script is the search box."
-intro: "I keep one page with every service I self-host, and it should tell the truth about what is up. This post is for people who already run Gatus: what oko does, what it leaves out on purpose, and how to run it."
+intro: "oko is a homelab dashboard that puts the Gatus status on each service's card, up or down plus the 30-day uptime, which Homepage, Homarr and Dashy don't. When Gatus has no answer, the card says unknown."
 coverImage: "/img/blog/oko-homelab-dashboard/cover.png"
-coverAlt: "The top of the oko demo dashboard: a search box with the hint to press slash to focus, the Home section at 5/5 healthy, and cards for Audiobooks, Git service and Photo library with their uptime."
-coverSize: "720x302"
+coverAlt: "The Roll Safe meme: a man taps his temple with a knowing smile: \"A card can't be wrongly green if it says unknown when Gatus has no answer\"."
+coverSize: "702x395"
 publishedAt: "2026-10-30"
 readTime: 7
 topic: "self-hosting"
@@ -20,20 +20,15 @@ catalogSlug: "cto-advisory-retainer"
 
 ![The oko demo dashboard titled Jane Doe's servers: a search box, the Home section with a 5/5 healthy counter and 100.00% over 30 days, and cards for Audiobooks, Git service and Photo library, each with its own uptime](/img/blog/oko-homelab-dashboard/dashboard.webp "The oko demo dashboard, with example services")
 
-Once you self-host more than a handful of services, you need two things every
-day: a page to find them, and a way to see that they are fine. The well-known
-homelab dashboards do the first job well, and much more. oko does both jobs, and
-nothing else.
+If [Gatus](https://github.com/TwiN/gatus) watches your self-hosted services, oko
+is a homelab dashboard that puts its answer on each service's card: whether the
+service is up, and its uptime over the last 30 days. You list your services in
+one JSON file, and oko renders them as one searchable page.
 
-You list your services in one JSON file. oko renders them as one searchable
-page, and for each service that [Gatus](https://github.com/TwiN/gatus) watches,
-the card shows whether it is up and its uptime over the last 30 days. I built it
-for my own servers and run it at
-[dash.antonshubin.com](https://dash.antonshubin.com/).
-
-This post is for you if you already run Gatus, or plan to. If you don't, oko
-shows your services as links with no status pill, and one of the dashboards
-below will suit you better.
+I built it for my own servers and run it at
+[dash.antonshubin.com](https://dash.antonshubin.com/). Without Gatus, oko shows
+your services as links with no status pill, and one of the dashboards below will
+suit you better.
 
 ## What the popular dashboards do
 
