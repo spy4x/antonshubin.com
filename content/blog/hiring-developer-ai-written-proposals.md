@@ -59,12 +59,19 @@ anything about the writer. So read for content: what the proposal commits to,
 what it refuses, and what it could only say after thinking about your project.
 If you take the AI-written part out, is anything left?
 
+That's also how this fits with the "reads like generated text" red flag in my
+[takeover post](/blog/hire-developer-take-over-ai-built-app). A proposal that is
+only generated text, with nothing about your project underneath, is still a
+pass. Polish on top of real content is not.
+
 ![The Batman slapping Robin meme. Robin starts to say "It was written by AI, so", and Batman slaps him mid-sentence with "Read what it says"](/img/blog/hiring-developer-ai-written-proposals/batman.webp "The tool is not the verdict")
 
 ## What can't AI fake without the person behind it?
 
-Three things. A model can describe each of them, but only the person can stand
-behind them.
+The takeover post lists five
+[green flags](/blog/hire-developer-take-over-ai-built-app#what-do-green-flags-look-like).
+When every proposal reads well, three of them carry the most weight, because a
+model can describe each one but only the person can stand behind it.
 
 ### Pushback on your scope
 
@@ -75,9 +82,9 @@ paid service already does.
 
 A model writing from your job post leans the other way. AI assistants tend to
 agree with the person asking: a [2023 study of five AI assistants][sycophancy]
-found that "sycophancy is a general behavior of state-of-the-art AI assistants",
-with responses that "match user beliefs over truthful ones". Feed one your
-feature list, and it will tell you it's a great feature list.
+concluded that sycophancy, answers that "match user beliefs over truthful ones",
+is "a general behavior of state-of-the-art AI assistants". Feed one your feature
+list, and it will tell you it's a great feature list.
 
 So a proposal that pushes back on one specific part of your scope, and says why,
 is rare and worth a lot. "Skip the admin dashboard for now, edit the data in the
@@ -90,22 +97,21 @@ questions I ask before cutting anything are in
 
 ### Proof you can click or read
 
-A list of technologies is text, and text is free. A link to a live app on your
-stack is not: someone had to build it, deploy it and keep it running. Code in a
+A list of technologies is text, and text is free. Something running that you can
+open is not: someone had to build it, deploy it and keep it alive. Code in a
 public repository is even better, because you (or a technical friend) can read
 how they work when nobody is grading them.
 
 What makes proof hard to fake is that you can ask about it. Pick one thing they
-link and ask what broke in it, which part they wrote themselves, or what they
-would build differently now. The person who built it answers with details and
-probably a grumble. The person who didn't answers with adjectives.
+link and ask which part they wrote themselves, or what they would build
+differently now. The person who built it answers with details and probably a
+grumble. The person who didn't answers with adjectives.
 
 ### A dated, priced first step
 
-Any model can write "a written report by Friday, for a fixed price". The
-difference is that a person has to keep it. A date and a price are a promise
-with a cost: if the report isn't there on Friday, you know something real about
-them, and cheaply.
+Any model can type a deadline and a number. The difference is that a person has
+to keep them. A date and a price are a promise with a cost: if the work isn't
+there on the day they named, you know something real about them, and cheaply.
 
 That's why I trust a proposal with a small, specific first step more than one
 with a beautiful twelve-week plan. The plan describes work nobody has started.
@@ -151,10 +157,11 @@ proposal.
 
 The last test is the one no proposal can pass on writing: a short piece of paid
 work with a date and a written result. An audit of the code you have, a plan for
-version one, a single small feature. Did it arrive on the date they named? Is it
-in plain words? Did they push back on anything? If you'd like a senior engineer
-to read your shortlist or your plan with you before you hire anyone, that's the
-kind of thing I do in a [strategy session](/catalog/strategy-call).
+version one, a single small feature. Check three things: whether it came when
+promised, whether you could understand it without a dictionary, and whether they
+pushed back on anything. If you'd like a senior engineer to read your shortlist
+or your plan with you before you hire anyone, that's the kind of thing I do in a
+[strategy session](/catalog/strategy-call).
 
 Why paid and not free is in the takeover post's
 [paid audit section](/blog/hire-developer-take-over-ai-built-app#why-does-a-paid-audit-beat-a-free-call),
