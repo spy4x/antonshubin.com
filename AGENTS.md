@@ -116,6 +116,23 @@ January 2027). `.env.deploy` is read locally and never uploaded. Keep
 `rsync --delete` exclusion of `/data/`, or a deploy empties the subscriber list
 and the newsletter's sent log.
 
+## Seed site
+
+`seed-site/` is the rebuild of this site on Seed (#591), growing beside the live
+site until it moves to the root at the switch (#802); #790–#801 are the steps in
+between. It is a copy of Seed with Seed's own `AGENTS.md` and `CLAUDE.md`, minus
+the lines naming `AGENTS.seed.md`. The root `deno.json` excludes it and
+`.dockerignore` leaves it out, so the old site's checks and image never see it;
+its own checks run from inside `seed-site/`.
+
+Take Seed's changes as Seed's `docs/products.md` says, with paths under the
+folder. From the repository root:
+
+```sh
+git fetch https://github.com/spy4x/seed main
+git diff --binary "$(cat seed-site/.seed/commit)" FETCH_HEAD -- . ':!AGENTS.md' $(sed '/^$/d; s/^/:!/' seed-site/.seed/skip) | git apply --3way --directory=seed-site && git rev-parse FETCH_HEAD > seed-site/.seed/commit
+```
+
 ## Code style
 
 Double quotes, no semicolons, 2-space indent, 80 columns — what `deno fmt`

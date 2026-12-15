@@ -95,8 +95,8 @@ export interface BlogArticle {
    */
   coverImage: string
   /**
-   * Two or three sentences in Anton's voice on why the post exists and who it
-   * is for (docs/publishing.md). It opens the newsletter mail and the Dev.to
+   * The post's finding in one or two sentences, in Anton's voice
+   * (docs/publishing.md). It opens the newsletter mail and the Dev.to
    * article, and can open a LinkedIn post. Required from
    * {@linkcode LETTER_FIELDS_FROM}; see {@linkcode postIntro}.
    */

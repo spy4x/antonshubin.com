@@ -162,6 +162,8 @@ have you find the same thing in your repository.
 
 If you want the setup behind all this, I wrote up
 [what my coding agents cost and how I run them](/blog/opus-5-5-vs-sonnet-5-agent-costs).
+This scar is one of the
+[eight habits I think still make a senior developer when AI writes the code](/blog/senior-developer-ai-era).
 
 Have you seen this pattern on your own repos, or found another hole in agent
 autonomy? Email me at [hi@antonshubin.com](mailto:hi@antonshubin.com). It comes

@@ -72,7 +72,7 @@ the brief before the pull request opens.
    tldr: # required; two to four lines, each at most 200 characters
      - "The one result the reader takes away."
      - "The next thing they can act on."
-   intro: "Two or three sentences in Anton's voice: why this post exists and who it is for."
+   intro: "The post's finding in one or two sentences, in Anton's voice."
    coverImage: "/img/blog/<slug>/cover.png" # 1000x420 PNG, see step 7
    coverAlt: "What the cover shows, for someone who cannot see it."
    coverSize: "720x960" # the whole picture's size, printed by blog-cover.sh
@@ -107,12 +107,12 @@ the brief before the pull request opens.
    tests. The `description` stays the search snippet; don't copy one into the
    other. When an update note opens the Markdown, the TL;DR already says what
    the update changed. **The `intro`** is written by the agent, last, from the
-   finished post, in Anton's voice ([voice.md](voice.md)): two or three
-   sentences on why the post exists and who it is for. It is not the description
-   and not the TL;DR. It opens the newsletter mail and the Dev.to article, and
-   can open the LinkedIn text. Like the TL;DR it says only what the post says
-   (AGENTS.md "Content rule"). **The `coverAlt`** says what the cover shows, in
-   one plain sentence.
+   finished post, in Anton's voice ([voice.md](voice.md)): the post's finding,
+   answer or event in one or two sentences. It never describes the post itself
+   ("This post is for…"). It is not the description and not the TL;DR. It opens
+   the newsletter mail and the Dev.to article, and can open the LinkedIn text.
+   Like the TL;DR it says only what the post says (AGENTS.md "Content rule").
+   **The `coverAlt`** says what the cover shows, in one plain sentence.
 4. **A post about a project opens with its links.** Set `relatedTool` to its
    `lib/tools.ts` slug: the post's header then shows the tool's page, its
    running instance or demo (`live`) and its repository (`repo`), all read from
@@ -364,15 +364,15 @@ image: eager, it made the post's phone LCP slower), and its `coverImage` (a
 picture; `publish:blog` updates the Dev.to article that already has the same
 `canonical_url` instead of adding a second. Since #364 a post published on or
 after 2026-10-02 (`LETTER_FIELDS_FROM` in `lib/blog-posts.ts`) must also carry
-`intro` (two or three sentences in Anton's voice on why the post exists and who
-it is for, written by the agent last, from the finished post; it opens the
-newsletter and the Dev.to article and can open a LinkedIn post) and `coverAlt`,
-and the build fails without any of the three; older posts fall back to their
-`description`, their OG preview PNG and their title. The newsletter is that
-letter with the cover, the intro, "In short", one button and the reply line; its
-subject is the post's title alone. `publish:blog <slug> --preview <file>` writes
-its HTML and text locally and `--test-newsletter` sends one copy to
-`CONTACT_EMAIL` with no log. Three hard rules:
+`intro` (the post's finding in one or two sentences, in Anton's voice, written
+by the agent last, from the finished post; it opens the newsletter and the
+Dev.to article and can open a LinkedIn post) and `coverAlt`, and the build fails
+without any of the three; older posts fall back to their `description`, their OG
+preview PNG and their title. The newsletter is that letter with the cover, the
+intro, "In short", one button and the reply line; its subject is the post's
+title alone. `publish:blog <slug> --preview <file>` writes its HTML and text
+locally and `--test-newsletter` sends one copy to `CONTACT_EMAIL` with no log.
+Three hard rules:
 
 - **Agents never post to X, LinkedIn, Reddit, Hacker News or Telegram.** They
   write one text per channel with its tagged link and show it in chat; Anton

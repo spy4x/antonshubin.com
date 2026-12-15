@@ -26,6 +26,12 @@ export default function BlogImageEnhancer() {
   const triggerRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
+    // Aborting removes every listener below when the island unmounts.
+    const listeners = new AbortController()
+    const { signal } = listeners
+    // One feedback timer per Copy button, so a repeat click restarts it.
+    const timers = new Map<HTMLButtonElement, number>()
+
     // A post with a component has one `.blog-content` box per chunk (#537).
     document.querySelectorAll<HTMLButtonElement>(
       ".blog-content [data-lightbox], [data-post-cover] [data-lightbox]",
@@ -37,49 +43,54 @@ export default function BlogImageEnhancer() {
           triggerRef.current = button
           activeImage.value = { src: img.src, alt: img.alt || "Blog image" }
           dialogRef.current?.showModal()
-        })
+        }, { signal })
       })
 
     document.querySelectorAll<HTMLButtonElement>(
       ".blog-content [data-copy-code]",
     )
       .forEach((button) => {
+        const label = button.getAttribute("aria-label")
         button.hidden = false
+        button.setAttribute("aria-live", "polite")
         button.addEventListener("click", async () => {
           const code = button.closest(".code-block")?.querySelector("pre")
           const text = code?.textContent ?? ""
           const copied = await copyToClipboard(text.replace(/\n$/, ""))
+          // Without its aria-label the button is named by its text, so a
+          // screen reader announces the feedback a visitor reads.
+          button.removeAttribute("aria-label")
           button.textContent = copied ? "Copied" : "Copy failed"
-          setTimeout(() => {
-            button.textContent = "Copy"
-          }, 3000)
-        })
+          clearTimeout(timers.get(button))
+          timers.set(
+            button,
+            setTimeout(() => {
+              button.textContent = "Copy"
+              if (label) button.setAttribute("aria-label", label)
+            }, 3000),
+          )
+        }, { signal })
       })
+
+    return () => {
+      listeners.abort()
+      timers.forEach((timer) => clearTimeout(timer))
+    }
   }, [])
 
-  const closeLightbox = () => {
-    dialogRef.current?.close()
+  // Every way the dialog closes (Escape, the Close button, a tap outside the
+  // image, a script calling `close()`) ends here through its `close` event.
+  const closeLightbox = () => dialogRef.current?.close()
+  const onClosed = () => {
     activeImage.value = null
     triggerRef.current?.focus()
   }
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeImage.value === null) return
-      if (e.key === "Escape") {
-        e.preventDefault()
-        closeLightbox()
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown)
-    return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [])
 
   return (
     <dialog
       ref={dialogRef}
       aria-label={activeImage.value?.alt}
+      onClose={onClosed}
       class="lightbox fixed inset-0 w-full h-full max-w-none max-h-none m-0 p-0 bg-ink"
       onClick={(e) => {
         // Anything but the image itself (or the close button, which closes
