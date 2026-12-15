@@ -107,7 +107,7 @@ costs $4 and $20. Here is what that bought, over ten tasks:
   times as many.
 - **Context.** Carbon's median run peaked at 194,042 tokens of prompt, Fable's
   at 64,135. Every extra call re-reads a bigger pile.
-- **Time.** 866 seconds per round for Carbon on average, 405 for Fable.
+- **Time.** 866 seconds per first round for Carbon on average, 405 for Fable.
 - **Rounds.** Carbon broke its own checks on 4 of 10 tasks and needed 18 rounds
   in total; Fable needed 15.
 - **Bill.** $52.14 against $18.81. Fable was cheaper on 10 tasks of 10.
@@ -206,7 +206,7 @@ the way it would write it easier to agree with, names or not.
 
 The two judges agreed on 76.7% of first-round verdicts. That's only moderate
 agreement once you take out what chance alone would give (Cohen's kappa 0.49).
-And they cost $198.87 together, more than the six implementers' $128.17. Judging
+And they cost $198.87 together, more than the six implementers' $128.18. Judging
 code is not the cheap part.
 
 ![The Epic Handshake meme: two arms labelled "Carbon High" and "Fable High" clasp hands over "Grading its own family up on blind diffs"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/handshake.webp "Both judges agree on one thing.")
@@ -215,7 +215,7 @@ code is not the cheap part.
 
 Ten tasks is small. Of all the head-to-head results in this post, only one
 clears the usual bar (Neon over Hydrogen, p = 0.039, in the panel without
-Astra); the rest are 0.18 and above. Each model ran each task once, so I can't
+Astra); the rest are 0.11 and above. Each model ran each task once, so I can't
 tell a model's habit from one bad run. Everything ran at medium effort; Carbon
 at high effort might behave differently. And the token counts come from each
 tool's own logs: Codex's main output left out the $7.34 that Astra's own
@@ -242,7 +242,3 @@ The lesson from September holds, with one addition: you pay for steps and
 context, not tokens, and you can't let the same vendor grade its own homework.
 My whole agent setup, with the rules behind this table, is in
 [how I set up my AI coding agents](/blog/ai-coding-agent-setup).
-
-Choosing between an AI subscription and hiring a developer for your product? I
-wrote down
-[when a subscription is enough, and what I add on top](/why-not-just-ai).
