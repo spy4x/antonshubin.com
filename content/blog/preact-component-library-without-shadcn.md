@@ -15,12 +15,12 @@ topic: "developers"
 relatedTool: "preact-components"
 catalogSlug: "zero-to-production-saas-mvp"
 seoTitle: "A Preact component library without shadcn or Radix"
-intro: "Owning my UI components costs me less than working around shadcn and Radix, so I wrote preact-components: ten JSR packages, rendered on the server, with keyboard handling and focus written by hand. It is beta: no screen reader has been run against it yet, and it is Preact and Tailwind only."
+intro: "Working around shadcn and Radix cost me more than owning my UI components, so I wrote preact-components: ten JSR packages, rendered on the server, with keyboard handling and focus written by hand. It is beta: no screen reader has been run against it yet, and it is Preact and Tailwind only."
 ---
 
 ![A dashboard in the live guide built only from the library: a frame titled Orbit with Run checks and New project buttons, a filter column, four KPI tiles, a line chart of passed and failed builds this week, and a sortable table of five projects with status badges](/img/blog/preact-component-library-without-shadcn/dashboard-hero.webp "Every part of this demo dashboard is a component from the packages.")
 
-Owning my UI components costs me less than working around shadcn and Radix, so I
+Working around shadcn and Radix cost me more than owning my UI components, so I
 wrote preact-components, an open-source Preact component library. Every new app
 I start needs the same things: a button, a table, a dialog, a form field, a
 chart, a signed-in layout. I kept rebuilding them, or pulling in a component

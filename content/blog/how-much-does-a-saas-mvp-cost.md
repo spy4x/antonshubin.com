@@ -16,8 +16,8 @@ topic: "founders"
 ---
 
 A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to
-$35,000: 4 to 12 weeks of work at a mid-range rate of $75 an hour. The rate
-matters less than you'd think. What you put in the first version matters most.
+$35,000. The rate matters less than you'd think. What you put in the first
+version matters most.
 
 ## Why do the quotes go from $5,000 to $250,000?
 
