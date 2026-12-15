@@ -165,7 +165,7 @@ siteTest(
   async (site) => {
     const html = await site.html("/infrastructure")
     assertEquals(count(html, /data-closing-band/), 1)
-    // The nav's own Book sits outside <main>: the page adds two, the card's and the band's.
+    // The page adds two Book links, the card's and the band's.
     const main = pageBody(html)
     const bookLinks = [...main.matchAll(/<a[^>]*data-primary-book[^>]*>/g)]
       .map((m) => m[0])

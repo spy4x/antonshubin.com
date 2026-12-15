@@ -129,7 +129,7 @@ Deno.test(
     })
     try {
       const page = await site.html("/how-i-work")
-      // The nav's own Book links are outside the page's content.
+      // The page's content only, so the count is the page's own Book links.
       const html = mainContent(page)
       const book = [...html.matchAll(/<a [^>]*data-primary-book[^>]*>/g)].map((
         m,

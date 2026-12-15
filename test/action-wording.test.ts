@@ -23,8 +23,9 @@ const BRIEF_WORDINGS = [BRIEF_LABEL, decapitalize(BRIEF_LABEL)]
 /**
  * The navigation's entry for the booking page (#529), on every page in the
  * rail, the More sheet and the phone header: it names a place, not the
- * action, so it is allowed site-wide here rather than page by page in
- * `EXCEPTIONS`. It goes to `/book`, or to the brief without a scheduler.
+ * action, so it is allowed in the site frame on every page rather than page
+ * by page in `EXCEPTIONS`, and never in the page's own content (#534). It
+ * goes to `/book`, or to the brief without a scheduler.
  */
 const NAV_WORDINGS = [CONTACT_LABEL]
 
@@ -79,13 +80,15 @@ function kind(href: string | undefined, label: string): Kind {
 }
 
 /** Every `<a>` and `<button>` whose words or target book the call or open the brief. */
-function actionControls(html: string): Array<{ kind: Kind; label: string }> {
-  const found: Array<{ kind: Kind; label: string }> = []
+function actionControls(
+  html: string,
+): Array<{ kind: Kind; label: string; at: number }> {
+  const found: Array<{ kind: Kind; label: string; at: number }> = []
   for (const m of html.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
     const label = visibleText(m[3]).replace(/\s*\(opens in a new tab\)$/, "")
     const href = m[2].match(/\shref="([^"]*)"/)?.[1]
     const k = kind(href, label)
-    if (k !== "other") found.push({ kind: k, label })
+    if (k !== "other") found.push({ kind: k, label, at: m.index })
   }
   return found
 }
@@ -110,8 +113,17 @@ async function strayWordings(
   for (const path of await pagePaths(site)) {
     const res = await site.get(path)
     const html = await res.text()
-    for (const { kind, label } of actionControls(html)) {
-      if (allowed[kind as "book" | "brief"].includes(label)) continue
+    // The page's own content, as `mainContent()` in test/html.ts cuts it:
+    // Contact is allowed only outside it, in the navigation.
+    const pageStart = html.indexOf(`id="main-content"`)
+    const pageEnd = html.indexOf(`data-e2e="rail-shell-dock"`, pageStart)
+    assert(pageStart > 0 && pageEnd > pageStart, `${path}: no page content`)
+    for (const { kind, label, at } of actionControls(html)) {
+      const inPage = at > pageStart && at < pageEnd
+      const words = inPage
+        ? allowed[kind as "book" | "brief"]
+        : [...allowed[kind as "book" | "brief"], ...NAV_WORDINGS]
+      if (words.includes(label)) continue
       const key = `${path} | ${label}`
       if (key in EXCEPTIONS) {
         seenExceptions.add(key)
@@ -131,7 +143,7 @@ Deno.test("every booking and brief control uses one of the two wordings, with a 
       site,
       {
         // The scheduler's own page in a new tab is the one other booking link.
-        book: [...BOOK_WORDINGS, ...NAV_WORDINGS, NEW_TAB_LABEL],
+        book: [...BOOK_WORDINGS, NEW_TAB_LABEL],
         brief: BRIEF_WORDINGS,
       },
       seen,
@@ -154,7 +166,7 @@ Deno.test("without a scheduler, the nav's Contact opens the brief and the brief 
       site,
       {
         book: BOOK_WORDINGS,
-        brief: [...BRIEF_WORDINGS, ...NAV_WORDINGS],
+        brief: BRIEF_WORDINGS,
       },
       new Set(),
     )

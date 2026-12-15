@@ -323,8 +323,7 @@ Deno.test("fetchUmamiStatsSection shows each figure beside the previous week and
 
 Deno.test("fetchUmamiGoalsSection lists every goal, a goal with no events at zero", async () => {
   const { result } = await withUmamiStub(
-    (url) =>
-      isThisWeek(url) ? [{ x: "book", y: 3 }, { x: "nav-book", y: 8 }] : [],
+    (url) => isThisWeek(url) ? [{ x: "book", y: 3 }, { x: "cta", y: 8 }] : [],
     fetchUmamiGoalsSection,
   )
   assertEquals(result.rows, [
