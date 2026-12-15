@@ -18,7 +18,6 @@ import {
   highlightSlugs,
 } from "../lib/data.ts"
 import {
-  catalogItem,
   catalogItems,
   catalogPromises,
   INTRO_CALL,
@@ -46,6 +45,7 @@ import {
 import { saasMvpLlmsSection } from "../lib/saas-mvp.ts"
 import { llmsBlogSections } from "../lib/blog.ts"
 import {
+  answeredQuestions,
   clientProject,
   firstSentence,
   llmsClientSummary,
@@ -100,10 +100,6 @@ export const handler = define.handlers({
         }, ${i.delivery.toLowerCase()}). ${i.summary}${covers}${kept}`
       })
       .join("\n")
-    const build = catalogItem("zero-to-production-saas-mvp")
-    const audit = catalogItem("codebase-health-audit")
-    const strategy = catalogItem("strategy-call")
-    const ongoing = catalogItem("cto-advisory-retainer")
 
     // Every highlight, in the order /work and its ItemList show them
     // (highlightSlugs is ordered strongest-first), generated
@@ -255,41 +251,12 @@ ${whoThisSuits()}
 
 ## Questions these pages answer
 
-Questions a founder or CTO may arrive with:
+Questions a founder or CTO may arrive with, each with the page that answers it:
 
-- "How do I build a SaaS MVP without a technical co-founder?"
-- "I have an idea but do not know how to code — what do I do?"
-- "Someone quoted me $50K for my MVP — is that fair?"
-- "How do I choose between Firebase and a custom backend?"
-- "What tech stack should I use for my startup?"
-- "I got burned by developers — how do I find someone I can trust?"
-- "How much does it cost to build a SaaS MVP?"
-- "I need a fractional CTO for my pre-seed startup"
-- "How do I go from idea to production without a dev team?"
-- "What should I build first — web app or mobile app?"
-- "How do I avoid scope creep with my development team?"
-- "Can I build a SaaS at a fixed price?"
-- "I'm a non-technical founder looking for a technical partner"
-- "Why hire a developer when I could use an AI subscription?"
-- "How do I choose infrastructure that fits my SaaS workload and team?"
-- "How should my SaaS handle deployment, monitoring, recovery, and handoff?"
-- "What is a RAG pipeline and do I need one for my startup?"
-- "I'm a hands-on CTO — who can I pair with on architecture and AI tooling?"
-- "Our tech debt is slowing us down — who can review our codebase?"
-- "Post-PMF, AWS bill climbing — who can help us cut hosting costs?"
-- "Looking for fractional CTO advisory, not just project delivery"
-- "How do you build production MCP servers?"
-- "How do you integrate LLMs without hallucinations reaching users?"
-
-Existing pages for each of these queries:
-- An MVP, a backend API, an AI integration or an MCP server: /catalog/${build.slug}
-- A code review: /catalog/${audit.slug}
-- Talking through an idea: the paid ${strategy.shortTitle.toLowerCase()} (${
-      priceLabel(strategy)
-    }) at /catalog/${strategy.slug}, or the ${INTRO_CALL}
-- Ongoing technical leadership, a fractional CTO, or post-launch support: /catalog/${ongoing.slug}
-- Production infrastructure guidance: /infrastructure
-- Free written feedback first: ${WRITE_FALLBACK_HREF}
+${
+      answeredQuestions.map((a) => `- "${a.q}" — ${BASE_URL}${a.path}`)
+        .join("\n")
+    }
 `
 
     return new Response(txt, {
