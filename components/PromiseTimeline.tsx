@@ -1,6 +1,7 @@
 import { type PromiseItem, promises } from "../lib/promises.ts"
 import { IconArrowRight as ArrowRightIcon } from "@spy4x/preact-icons"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
+import { FACT_LINK } from "./FactCard.tsx"
 
 /** A quiet link under one promise of the `full` timeline: a catalog item or a page. */
 export interface PromiseLink {
@@ -14,10 +15,11 @@ export interface PromiseLink {
  * of `headingLevel`, the `desc`, and in the `full` variant the `why`. One
  * `<li id={promise.id}>` per promise, so a page can link `/how-i-work#<id>`.
  *
- * `compact` (the home page, #269) links each step to
- * `/how-i-work#<id>`. `full` (how-i-work, #275) shows the reason too, with the
- * `desc` in Parchment above the Graphite `why`, and adds the quiet link
- * `links` holds for that promise, if any. Both are vertical below 1024px,
+ * `compact` (the home page, #269, and the SaaS MVP and Fractional CTO pages)
+ * links each title, and only the title, to `/how-i-work#<id>`, so a link's
+ * name is the promise and not the whole step (#547). `full` (how-i-work,
+ * #275) shows the reason too, with the `desc` in Parchment above the Graphite
+ * `why`, and adds the quiet link `links` holds for that promise, if any. Both are vertical below 1024px,
  * with the rail down the left; from 1024px they are five columns with the
  * rail as a horizontal top rule, unless `layout="stack"` keeps them vertical
  * at every width (the how-i-work page, whose column is too narrow for five).
@@ -56,7 +58,20 @@ export function PromiseTimeline(
           <>
             <p class="text-sm text-graphite">{p.when}</p>
             <Heading class="mt-1 text-lg text-parchment leading-snug">
-              {p.title}
+              {variant === "compact"
+                ? (
+                  <a
+                    href={`/how-i-work#${p.id}`}
+                    {...eventAttrs("cta", {
+                      place: "body",
+                      target: `/how-i-work#${p.id}`,
+                    })}
+                    class={FACT_LINK}
+                  >
+                    {p.title}
+                  </a>
+                )
+                : p.title}
             </Heading>
             <p
               class={`mt-2 text-sm leading-relaxed ${
@@ -96,20 +111,7 @@ export function PromiseTimeline(
                 layout === "row" ? "lg:left-0 lg:-top-[7px]" : ""
               }`}
             />
-            {variant === "compact"
-              ? (
-                <a
-                  href={`/how-i-work#${p.id}`}
-                  {...eventAttrs("cta", {
-                    place: "body",
-                    target: `/how-i-work#${p.id}`,
-                  })}
-                  class="block hover:text-parchment"
-                >
-                  {body}
-                </a>
-              )
-              : body}
+            {body}
           </li>
         )
       })}
