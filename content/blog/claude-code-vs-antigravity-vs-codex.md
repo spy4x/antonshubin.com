@@ -87,9 +87,9 @@ reviewers ranked the six first-round patches of each task side by side and
 scored them from 1 to 10.
 
 Every token was priced at the vendor's API list price as of 15 December 2026,
-subagents included. The weekly limits come from my own usage logs: full weeks
-measured from 0% to 100% of the meter, priced the same way. A month is 4.3481
-weeks.
+subagents included. The weekly limits come from my own usage logs, priced the
+same way: full weeks measured from 0% to 100% of the meter, except Codex's upper
+figure, which comes from a week that reached only 1%. A month is 4.3481 weeks.
 
 ## How many finished tasks does each $200 plan buy?
 
@@ -180,11 +180,10 @@ Checked on 15 December 2026 on each vendor's own page:
   ([OpenAI](https://developers.openai.com/api/docs/guides/chatgpt-api-credits)).
   The plan page also lists "Longer ChatGPT and Codex sessions"
   ([ChatGPT pricing](https://chatgpt.com/pricing)).
-- **Google AI Ultra:** now in two tiers, 5x at $99.99 and 20x at $199.99 a
-  month. The 20x tier lists $100 a month in Google Cloud credits, 30 TB of
-  storage shared with up to five people, a YouTube Premium Family plan in over
-  100 countries, and the highest Antigravity rate limits
-  ([Google AI plans](https://gemini.google/subscriptions/)).
+- **Google AI Ultra 20x:** $199.99 a month. It lists $100 a month in Google
+  Cloud credits, 30 TB of storage shared with up to five people, a YouTube
+  Premium Family plan in over 100 countries, and the highest Antigravity rate
+  limits ([Google AI plans](https://gemini.google/subscriptions/)).
 
 ![The Oprah "You get a car" meme with the captions "You get API credits!" and "And you get YouTube Premium Family!"](/img/blog/claude-code-vs-antigravity-vs-codex/oprah.webp "Two plans add API credits; Google adds the family perks.")
 
@@ -213,14 +212,15 @@ household thinks it's worth. Count them yourself.
 
 ## Which plan gets which job?
 
-What I take from it, for my own agents:
+What the numbers suggest:
 
 - **Everyday implementation:** Opus 5.5 or Neon. Same cost per task, a tie on
   quality, so whichever plan has room this week.
 - **Bulk, well-tested chores:** Hydrogen, with a second reviewer that looks for
   edge cases.
-- **Reviews, not implementation:** Carbon. As an implementer at medium effort it
-  lost on cost and on quality, and it worked fine as one of the two reviewers.
+- **Not as an implementer:** Carbon. At medium effort it lost on cost and on
+  quality. As a reviewer it picked Neon over Opus 6–4 where the Claude reviewer
+  picked the other way, so pair it with a reviewer from another vendor.
 - **Small, careful diffs:** Astra, with its subagents counted.
 
 When I moved my agents from MiniMax M3 to Claude Code, I
