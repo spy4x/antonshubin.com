@@ -22,8 +22,13 @@ import MvpCostCalculator from "../islands/MvpCostCalculator.tsx"
 import { mvpCostMarkdown } from "./mvp-cost.ts"
 import ProposalChecklist from "../islands/ProposalChecklist.tsx"
 import RunsCalculator from "../islands/RunsCalculator.tsx"
+import StepVsRateExplorer from "../islands/StepVsRateExplorer.tsx"
 import { TaskCostChart } from "../components/TaskCostChart.tsx"
-import { cachedShareMarkdown, runsMarkdown } from "./post-math.ts"
+import {
+  cachedShareMarkdown,
+  runsMarkdown,
+  stepVsRateMarkdown,
+} from "./post-math.ts"
 import { checklistMarkdown } from "./framework-checklist.ts"
 import { proposalChecklistMarkdown } from "./proposal-checklist.ts"
 import { denoTiesMarkdown } from "./deno-ties.ts"
@@ -124,6 +129,12 @@ export const POST_COMPONENTS: PostComponentRegistry = {
     component: RunsCalculator,
     anchor: "how-many-tasks",
     toMarkdown: () => runsMarkdown(),
+  }),
+  StepVsRateExplorer: postComponent({
+    props: noProps,
+    component: StepVsRateExplorer,
+    anchor: "step-vs-rate",
+    toMarkdown: () => stepVsRateMarkdown(),
   }),
   TaskCostChart: postComponent({
     props: type({ "+": "reject", round: "'pull' | 'push'" }),
