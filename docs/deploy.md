@@ -94,6 +94,25 @@ article (`scripts/devto.ts`).
 To purge by hand, in the Cloudflare dashboard: antonshubin.com → Caching →
 Configuration → Custom Purge → URL.
 
+## Live Lighthouse after a deploy
+
+Last, the deploy starts `scripts/lighthouse/live.ts`
+(`deno task
+lighthouse:live`) as the transient user unit
+`antonshubin-lighthouse-live` (`systemd-run --user`, stopped after 45 minutes at
+most) and does not wait for it. It measures every page of
+`scripts/lighthouse/lighthouserc.json` on the live site, first in the mobile and
+then in the desktop profile, about 15 to 20 minutes in all, with the budget and
+the retry of docs/testing.md. A new deploy stops a check still running. Follow
+it with `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are
+in `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
+
+It fails open: if `systemd-run` or Chromium is missing the deploy only warns,
+and the script itself always exits 0. A page below budget, or a profile that
+could not be measured, is pushed through NTFY. That needs `NTFY_URL`,
+`NTFY_TOPIC` and `NTFY_TOKEN` in `.env.deploy` or the environment (the keys are
+in `.env.deploy.example`); without them it only logs that it skipped the push.
+
 ## Subscriber data
 
 The newsletter list is one file, `data/subscribers.json`. It lives on the host,

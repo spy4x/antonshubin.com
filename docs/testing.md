@@ -49,10 +49,11 @@ To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
 `scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
 
-The check does not cover the desktop form factor, and it cannot judge the audits
-that depend on production headers, such as `is-crawlable` and
-`http-status-code`: a local server sends none of the live site's headers.
-Neither has its own run yet.
+The CI check is mobile only, and it cannot judge the audits that depend on
+production headers, such as `is-crawlable` and `http-status-code`: a local
+server sends none of the live site's headers. `deno task lighthouse:live` covers
+both gaps after a deploy: the live site, mobile and desktop (docs/deploy.md,
+"Live Lighthouse after a deploy").
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
