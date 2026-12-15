@@ -99,6 +99,22 @@ Deno.test("the caldav-tasks-web page renders the frame, five field chips with Ti
   }
 })
 
+Deno.test("the caldav-tasks-web hero offers the pinned docker pull under an Install label (#507)", async () => {
+  const site = await startSite()
+  try {
+    const page = pageBody(await site.html("/tools/caldav-tasks-web"))
+    const start = page.indexOf("data-tool-hero")
+    const hero = page.slice(start, page.indexOf("</header>", start))
+    const install = tool("caldav-tasks-web").registry!.install
+    assert(
+      visibleText(`<x ${hero}`).includes(`Install ${install}`),
+      "the hero has no labelled install line",
+    )
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("the caldav-tasks-web page shows the known issue from caldav-tasks-web#119 in Where it stands, linked to that issue", async () => {
   const site = await startSite()
   try {
