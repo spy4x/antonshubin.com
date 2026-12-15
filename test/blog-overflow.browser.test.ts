@@ -334,12 +334,13 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
   }
 })
 
-Deno.test("the first /blog cover loads the 480px copy on a 1x phone and a 2x 1440px screen, and the 720px one on a 412px phone at 1.75x", async () => {
+Deno.test("the first /blog cover loads the 480px copy on a 1x phone and a 2x 1440px screen, the 720px one on a 412px phone at 1.75x, and the 1000px one at 3x", async () => {
   // #599: with sizes="100vw" Lighthouse's phone (412px at 1.75x) wanted
   // 721px and fetched the 1000px copy, though the cover is drawn 380px wide.
   const cases: [number, number, string][] = [
     [412, 1, "cover-480.webp"],
     [412, 1.75, "cover-720.webp"],
+    [390, 3, "cover.webp"],
     [1440, 2, "cover-480.webp"],
   ]
   const site = await startSite()
