@@ -1,0 +1,406 @@
+import { expect } from "@std/expect"
+import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render as mountDom } from "preact"
+import { act } from "preact/test-utils"
+import { renderToString } from "preact-render-to-string"
+import { Router } from "wouter-preact"
+import { memoryLocation } from "wouter-preact/memory-location"
+import { type GroupBilling, PRO_PLAN_ID } from "@domain/billing"
+import { GroupRole } from "@domain/groups"
+import { GroupTab } from "@ui/group-editor-screen.tsx"
+import { I18nContext } from "@spy4x/preact-ui/i18n"
+import { createTranslator } from "@spy4x/platform/universal/i18n"
+import appDe from "@i18n/app/de.ts"
+import appEn from "@i18n/app/en.ts"
+import appRu from "@i18n/app/ru.ts"
+import { billingStore } from "../state/billing.ts"
+import { groupsStore } from "../state/groups.ts"
+import { invitationsStore } from "../state/invitations.ts"
+import { membersStore } from "../state/members.ts"
+import {
+  createAndOpen,
+  GroupEditorView,
+  GroupTransfer,
+  saveAndAnnounce,
+  transferAndRefresh,
+} from "./GroupEditorView.tsx"
+
+const known = {
+  id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111001",
+  name: "Secret Team",
+  role: GroupRole.ADMIN,
+  authorizationRevision: "1",
+  changeSequence: "1",
+  updatedAt: "2026-10-02T00:00:00.000Z",
+}
+const strangerId = "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111999"
+
+/** The transfer dialog's body on the server, for the group `known` held by its owner. */
+const renderTransfer = () =>
+  renderToString(
+    <GroupTransfer
+      groupId={known.id}
+      group={{ ...known, role: GroupRole.OWNER }}
+      onClose={() => {}}
+    />,
+  )
+
+/** The view on the server: the router needs a path, because there is no `location`. */
+const render = (groupId: string | null, tab = GroupTab.GENERAL) =>
+  renderToString(
+    <Router ssrPath="/">
+      <GroupEditorView groupId={groupId} tab={tab} />
+    </Router>,
+  )
+
+describe("GroupEditorView", () => {
+  afterEach(() => {
+    groupsStore.reset()
+    membersStore.reset()
+    billingStore.reset()
+    invitationsStore.reset()
+  })
+
+  it("says the group does not exist, and shows no other group, for an address that names a group the person is not in", () => {
+    groupsStore.groups.value = [known]
+    // The list has been read: until then the page cannot say which groups exist.
+    groupsStore.loading.value = false
+
+    const html = render(strangerId)
+
+    expect(html).toContain("This group does not exist.")
+    expect(html).not.toContain("Secret Team")
+    expect(html).not.toContain("Admin")
+  })
+
+  it("shows the group's name and role when the address names a group in the list", () => {
+    groupsStore.groups.value = [known]
+
+    const html = render(known.id)
+
+    expect(html).toContain("Secret Team")
+    expect(html).toContain("Admin")
+  })
+
+  it("draws the create page with empty fields and Create group for no group id", () => {
+    groupsStore.groups.value = [known]
+
+    const html = render(null)
+
+    expect(html).toContain("New group")
+    expect(html).toContain(`data-e2e="group-create"`)
+    // An empty value renders as a bare `value` attribute.
+    expect(html).toMatch(/<input data-e2e="group-name"[^>]* value /)
+    expect(html).not.toContain("Secret Team")
+  })
+
+  it("shows what was typed for this group, and the saved group when the draft is another's", () => {
+    groupsStore.groups.value = [known]
+    groupsStore.edit(known.id, {
+      name: "Crew",
+      description: "",
+      color: null,
+      emoji: "",
+      timeZone: "UTC",
+    })
+
+    expect(render(known.id)).toMatch(/<input [^>]*data-e2e="group-name"[^>]*value="Crew"/)
+    expect(render(known.id)).toContain(`data-e2e="group-save"`)
+
+    groupsStore.edit(strangerId, {
+      name: "Crew",
+      description: "",
+      color: null,
+      emoji: "",
+      timeZone: "UTC",
+    })
+    expect(render(known.id)).toMatch(/<input [^>]*data-e2e="group-name"[^>]*value="Secret Team"/)
+    expect(render(known.id)).not.toContain(`data-e2e="group-save"`)
+  })
+
+  it("shows the error, not a loading message, when the first read failed and nothing is held", () => {
+    groupsStore.loadError.value = "Could not load the groups"
+
+    const html = render(known.id)
+
+    expect(html).toContain("Could not load the groups")
+    expect(html).not.toContain("Loading the group…")
+  })
+
+  it("shows the members the store holds for this group, and never another group's", () => {
+    groupsStore.groups.value = [known]
+    membersStore.members.value = [{
+      userId: 2,
+      name: "Vera Viewer",
+      email: null,
+      role: GroupRole.VIEWER,
+      joinedAt: "2026-10-01T00:00:00.000Z",
+      isYou: false,
+    }]
+
+    membersStore.groupId.value = strangerId
+    expect(render(known.id, GroupTab.MEMBERS)).not.toContain("Vera Viewer")
+
+    membersStore.groupId.value = known.id
+    expect(render(known.id, GroupTab.MEMBERS)).toContain("Vera Viewer")
+  })
+
+  it("links Invite to the group's invitation page, and offers no invite dialog", () => {
+    groupsStore.groups.value = [known]
+
+    const html = render(known.id, GroupTab.MEMBERS)
+
+    const invite = html.match(/<a[^>]*data-e2e="invite-open"[^>]*>/)?.[0] ?? ""
+    expect(invite).toContain(`href="/groups/${known.id}/invitations/new"`)
+    expect(html).not.toContain("invite-dialog")
+  })
+
+  it("offers the owner every other member of this group to transfer it to", () => {
+    const vera = {
+      userId: 2,
+      name: "Vera Viewer",
+      email: null,
+      role: GroupRole.VIEWER,
+      joinedAt: "2026-10-01T00:00:00.000Z",
+      isYou: false,
+    }
+    membersStore.groupId.value = known.id
+    membersStore.members.value = [{
+      ...vera,
+      userId: 1,
+      name: "Olga Owner",
+      role: GroupRole.OWNER,
+      isYou: true,
+    }, vera]
+
+    membersStore.groupId.value = strangerId
+    expect(renderTransfer()).not.toContain(`data-e2e="group-section-transfer"`)
+
+    membersStore.groupId.value = known.id
+    const html = renderTransfer()
+    expect(html).toContain(`data-e2e="group-section-transfer"`)
+    expect(html).toMatch(/<option[^>]*value="2"[^>]*>Vera Viewer<\/option>/)
+    expect(html).not.toMatch(/<option[^>]*>Olga Owner<\/option>/)
+  })
+
+  it("disables Transfer ownership while the open group's subscription renews, and for no other group's", () => {
+    groupsStore.groups.value = [{ ...known, role: GroupRole.OWNER }]
+    membersStore.groupId.value = known.id
+    membersStore.members.value = [
+      {
+        userId: 1,
+        name: "Olga Owner",
+        email: null,
+        role: GroupRole.OWNER,
+        joinedAt: "2026-10-01T00:00:00.000Z",
+        isYou: true,
+      },
+      {
+        userId: 2,
+        name: "Vera Viewer",
+        email: null,
+        role: GroupRole.VIEWER,
+        joinedAt: "2026-10-01T00:00:00.000Z",
+        isYou: false,
+      },
+    ]
+    const subscribed: GroupBilling = {
+      enabled: true,
+      planId: PRO_PLAN_ID,
+      status: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+      canManage: true,
+      subscribed: true,
+      hasCustomer: true,
+      trialEnd: null,
+      notice: null,
+      seatPrice: null,
+      period: null,
+      gift: null,
+    }
+    const blocked = "group-transfer-why"
+
+    expect(render(known.id)).toContain("group-transfer-open")
+    expect(render(known.id)).not.toContain(blocked)
+    billingStore.current.value = { groupId: strangerId, billing: subscribed }
+    expect(render(known.id)).not.toContain(blocked)
+    billingStore.current.value = { groupId: known.id, billing: subscribed }
+    expect(render(known.id)).toContain(blocked)
+  })
+})
+
+describe("transferAndRefresh", () => {
+  it("reads the groups again after a transfer that worked, so the new role shows", async () => {
+    let reads = 0
+    const moved = await transferAndRefresh(
+      { transfer: () => Promise.resolve(true) },
+      { refreshFromUser: () => Promise.resolve(void reads++) },
+    )
+
+    expect(moved).toBe(true)
+    expect(reads).toBe(1)
+  })
+
+  it("leaves the groups alone after a refused transfer", async () => {
+    let reads = 0
+    const moved = await transferAndRefresh(
+      { transfer: () => Promise.resolve(false) },
+      { refreshFromUser: () => Promise.resolve(void reads++) },
+    )
+
+    expect(moved).toBe(false)
+    expect(reads).toBe(0)
+  })
+})
+
+/** The toasts' English, as an app without another language reads it. */
+const EN = createTranslator({ language: `en`, catalogs: [{ source: appEn }] })
+
+describe("createAndOpen", () => {
+  const created = { ...known, name: "Trip" }
+
+  it("puts the new group's page in place of the create page, makes it current and says so", async () => {
+    const visits: [string, { replace: boolean }][] = []
+    const selected: string[] = []
+    const notices: unknown[] = []
+    const done = await createAndOpen(
+      { create: () => Promise.resolve(created) },
+      { select: (id: string) => Promise.resolve(void selected.push(id)) },
+      (to, options) => visits.push([to, options]),
+      { success: (notice) => String(notices.push(notice)) },
+      EN,
+    )
+
+    expect(done).toBe(true)
+    expect(visits).toEqual([[`/groups/${known.id}`, { replace: true }]])
+    expect(selected).toEqual([known.id])
+    expect(notices).toEqual([{
+      title: "Group created",
+      body: `"\u2068Trip\u2069" is now your current group.`,
+      dataE2E: "group-created",
+    }])
+  })
+
+  it("stays on the create page and selects nothing when the create was refused", async () => {
+    const visits: string[] = []
+    const selected: string[] = []
+    const notices: unknown[] = []
+    const done = await createAndOpen(
+      { create: () => Promise.resolve(null) },
+      { select: (id: string) => Promise.resolve(void selected.push(id)) },
+      (to) => visits.push(to),
+      { success: (notice) => String(notices.push(notice)) },
+      EN,
+    )
+
+    expect(done).toBe(false)
+    expect([visits, selected, notices]).toEqual([[], [], []])
+  })
+})
+
+describe("saveAndAnnounce", () => {
+  const groups = (saved: boolean) =>
+    ({
+      save: () => Promise.resolve(saved),
+      groups: { value: [{ ...known, name: "Crew" }] },
+    }) as unknown as Parameters<typeof saveAndAnnounce>[0]
+
+  it("says the changes are saved, with the group's new name, once the save worked", async () => {
+    const notices: unknown[] = []
+    const done = await saveAndAnnounce(groups(true), known.id, {
+      success: (notice) => String(notices.push(notice)),
+    }, EN)
+
+    expect(done).toBe(true)
+    expect(notices).toEqual([{
+      title: "Group saved",
+      body: `"\u2068Crew\u2069" saved.`,
+      dataE2E: "group-saved",
+    }])
+  })
+
+  it("says nothing when the save was refused", async () => {
+    const notices: unknown[] = []
+    const done = await saveAndAnnounce(groups(false), known.id, {
+      success: (notice) => String(notices.push(notice)),
+    }, EN)
+
+    expect(done).toBe(false)
+    expect(notices).toEqual([])
+  })
+})
+
+const DE = createTranslator({ language: `de`, catalogs: [{ source: appEn, translation: appDe }] })
+const RU = createTranslator({ language: `ru`, catalogs: [{ source: appEn, translation: appRu }] })
+
+describe("GroupEditorView move-all fallback", () => {
+  const window = new Window({ url: "http://app.localhost/" })
+  const own = {
+    document: globalThis.document,
+    window: globalThis.window,
+    getComputedStyle: globalThis.getComputedStyle,
+    fetch: globalThis.fetch,
+  }
+
+  beforeAll(() => {
+    Object.assign(globalThis, {
+      document: window.document,
+      window,
+      getComputedStyle: window.getComputedStyle.bind(window),
+    })
+  })
+
+  afterAll(async () => {
+    Object.assign(globalThis, own)
+    await window.happyDOM.close()
+  })
+
+  afterEach(() => {
+    globalThis.fetch = own.fetch
+    groupsStore.reset()
+    membersStore.reset()
+    billingStore.reset()
+    invitationsStore.reset()
+    document.body.innerHTML = ""
+  })
+
+  it("uses the unnamed move-all sentence in English, German and Russian when the target group is no longer in the list", async () => {
+    globalThis.fetch =
+      (() => Promise.resolve(Response.json({ members: [], invitations: [] }))) as typeof fetch
+    const other = { ...known, id: "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111002", name: "Archive" }
+    groupsStore.groups.value = [known, other]
+    groupsStore.moved.value = { groupId: known.id, toGroupId: strangerId, count: 2, tags: 1 }
+
+    for (
+      const [translator, expected] of [
+        [EN, `Moved 2 notes and 1 tag from "Secret Team" to the other group.`],
+        [DE, `2 Notizen und 1 Tag aus „Secret Team“ in die andere Gruppe verschoben.`],
+        [RU, `Перенесли 2 заметки и 1 метку из «Secret Team» в другую группу.`],
+      ] as const
+    ) {
+      const root = document.createElement("div")
+      document.body.append(root)
+      const location = memoryLocation({ path: `/groups/${known.id}` })
+      await act(() =>
+        mountDom(
+          <I18nContext.Provider value={translator}>
+            <Router hook={location.hook}>
+              <GroupEditorView groupId={known.id} tab={GroupTab.GENERAL} />
+            </Router>
+          </I18nContext.Provider>,
+          root,
+        )
+      )
+      await act(() => (root.querySelector("[data-e2e=group-move-all-open]") as HTMLElement).click())
+      const done = document.body.querySelector("[data-e2e=group-move-all-done]")!
+      expect(done.textContent).toContain(expected)
+      expect([...done.querySelectorAll("bdi")].map((node) => node.textContent)).toEqual([
+        `Secret Team`,
+      ])
+      await act(() => mountDom(null, root))
+      root.remove()
+    }
+  })
+})
