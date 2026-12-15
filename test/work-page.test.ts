@@ -191,14 +191,17 @@ siteTest(
       assert(order.every((i) => i > 0), `${p.slug}: a part is missing`)
       assertEquals([...order].sort((a, b) => a - b), order, p.slug)
       if (projectTestimonials(p.slug!).length === 0) continue
+      // A page that places its reviews itself (`ownReviews`, marked on the
+      // middle) gets no second copy from the frame.
+      if (/<div\b[^>]*data-case-own-reviews/.test(html)) {
+        assert(count(html, /data-project-reviews/) <= 1, `${p.slug}: twice`)
+        continue
+      }
       const reviews = at("data-project-reviews")
       // A page with its own middle (routes/work/<slug>.tsx) gets the
-      // frame's reviews right after it, whatever its years, unless it
-      // places them itself (`ownReviews`, as CaseFrame does).
+      // frame's reviews right after it, whatever its years.
       const route = new URL(`../routes/work/${p.slug}.tsx`, import.meta.url)
-      const frameReviewsAfterMiddle = existsSync(route) &&
-        !Deno.readTextFileSync(route).includes("ownReviews")
-      if (reviewsFirst(p) && !frameReviewsAfterMiddle) {
+      if (reviewsFirst(p) && !existsSync(route)) {
         assert(reviews < at(`id="project-built"`), `${p.slug}: reviews late`)
       } else {
         assert(reviews > at(`id="project-built"`), `${p.slug}: reviews early`)

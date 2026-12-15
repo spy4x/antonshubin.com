@@ -179,7 +179,11 @@ export function CaseFrame(
           items={getBreadcrumb(head.value.canonical, project.title)}
         />
         <CaseHero project={project} media={hero} />
-        <div data-case-middle class="mt-16 space-y-16">
+        <div
+          data-case-middle
+          data-case-own-reviews={ownReviews || undefined}
+          class="mt-16 space-y-16"
+        >
           {middle}
           {!inMiddle && !ownReviews && reviewsEl}
           <CaseBuilt project={project} />
