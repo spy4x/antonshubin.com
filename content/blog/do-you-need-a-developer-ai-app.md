@@ -141,10 +141,10 @@ anyone can copy it and run up your bill.
 
 ![The This Is Fine meme: a dog in a hat sits at a table with a cup of coffee while the room burns around him. Captions: "Month three of vibe coding" and "This is fine"](/img/blog/do-you-need-a-developer-ai-app/fine.webp "It's fine until the second user signs up")
 
-A senior developer with AI gets more out of it than someone new to code with AI,
-because AI multiplies the judgement it is given and doesn't bring its own. The
-judgement it needs most from you: who may see which data, and what a change
-might break.
+A [senior developer with AI](/blog/senior-developer-ai-era) gets more out of it
+than someone new to code with AI, because AI multiplies the judgement it is
+given and doesn't bring its own. The judgement it needs most from you: who may
+see which data, and what a change might break.
 
 ## What can you check yourself in an hour, without code?
 
