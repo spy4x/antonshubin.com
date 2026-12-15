@@ -24,7 +24,7 @@ import { metaDescription } from "../../lib/llms.ts"
 import { getBreadcrumb, head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
-import { toJsonLd } from "../../lib/json-ld.ts"
+import { faqPageNode, toJsonLd } from "../../lib/json-ld.ts"
 import { ClosingBand } from "../../components/ClosingBand.tsx"
 import { FACT_LINK } from "../../components/FactCard.tsx"
 import { MoreWorkCard } from "../../components/MoreWorkCard.tsx"
@@ -206,14 +206,7 @@ export default define.page(function CatalogDetail(ctx) {
           dangerouslySetInnerHTML={{
             __html: toJsonLd({
               "@context": "https://schema.org",
-              "@type": "FAQPage",
-              "@id": `${canonical}#faq`,
-              "isPartOf": { "@id": "https://antonshubin.com/#website" },
-              "mainEntity": questions.map((f) => ({
-                "@type": "Question",
-                "name": f.q,
-                "acceptedAnswer": { "@type": "Answer", "text": f.a },
-              })),
+              ...faqPageNode(`${canonical}#faq`, questions),
             }),
           }}
         />
