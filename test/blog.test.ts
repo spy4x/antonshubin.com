@@ -664,7 +664,7 @@ function unbusted(html: string): string {
 }
 
 siteTest(
-  "every /blog row, archive included, carries its decorative cover, lazy except the first, and no second link",
+  "every /blog row, archive included, carries its decorative cover with its 480, 720 and 1000px copies, lazy except the first, and no second link",
   async (site) => {
     const html = await site.html("/blog")
     const rows = html.split("data-post-row").slice(1)
@@ -684,10 +684,12 @@ siteTest(
         row === first ? "eager" : "lazy",
         article.slug,
       )
-      const small = article.coverImage.replace(/\.png$/, "-480.webp")
+      const base = article.coverImage.replace(/\.png$/, "")
       assert(
-        unbusted(row).includes(`srcset="${small} 480w`),
-        `${article.slug}: no 480px WebP in the row's srcset`,
+        unbusted(row).includes(
+          `srcset="${base}-480.webp 480w, ${base}-720.webp 720w, ${base}.webp 1000w" sizes="(min-width: 640px) 224px, calc(100vw - 2rem)"`,
+        ),
+        `${article.slug}: the row's srcset must offer the 480, 720 and 1000px WebP copies, sized to the drawn width`,
       )
       assertEquals(
         count(row, /<a\b/g),
