@@ -1,0 +1,21 @@
+ARG DENO_VERSION=2.9.7
+# The release pipeline starts from the published base image instead (BASE_IMAGE).
+ARG BASE_IMAGE=localhost/app/deno-base:${DENO_VERSION}
+FROM ${BASE_IMAGE}
+
+# Copy application code with proper ownership
+USER root
+COPY --chown=1000:1000 . .
+USER 1000:1000
+
+# The release pipeline names the tag and the commit it builds from; the operator area's System page
+# shows them. A local build leaves both empty.
+ARG APP_VERSION=
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} APP_COMMIT=${APP_COMMIT}
+
+# Migrations run in compose's one-shot `migrate` service, which the API waits for. `exec` replaces
+# the shell with `deno task`, which passes `docker stop`'s SIGTERM on to the API, so it drains its
+# requests and WebSockets (apps/api/+main.ts). A shell left waiting on its child would not pass the
+# signal on; Alpine's shell happens to exec the last command itself, other shells do not promise to.
+CMD ["sh", "-c", "if [ \"$ENV\" = \"prod\" ]; then exec deno task api:prod; else exec deno task api:dev; fi"]
