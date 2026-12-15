@@ -424,10 +424,11 @@ Deno.test("the step-vs-rate explorer renders Carbon's result and a table of all 
     html,
     "At these settings a passed task costs $5.21, the same as Carbon's measured bill.",
   )
-  const rows = [...html.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)]
+  // The arms table is the one with a caption; the chart's table has none.
+  const table = html.match(/<table[^>]*><caption[\s\S]*?<\/table>/)?.[0]
+  assert(table, "no captioned table of the six models")
+  const rows = [...table.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)]
     .map((m) => m[1])
-  for (const model of AGENT_ARMS.map((a) => a.label)) {
-    assert(rows.includes(model), `no table row for ${model}`)
-  }
-  assertStringIncludes(html, '<td class="py-1 pr-2 tabular-nums">$5.21</td>')
+  assertEquals(rows, AGENT_ARMS.map((a) => a.label))
+  assertStringIncludes(table, ">$5.21</td>")
 })
