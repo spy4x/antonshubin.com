@@ -1,0 +1,50 @@
+/// <reference lib="deno.ns" />
+/**
+ * Holds that CI never retries a browser test. With a retry, a test that fails every second run
+ * shows green, and the flake reaches `main` unseen (spy4x/template#394). Each Playwright
+ * configuration is loaded the way CI loads it, with `CI` set.
+ */
+
+import { expect } from "@std/expect"
+import { walk } from "@std/fs"
+import { fromFileUrl, relative } from "@std/path"
+import { SKIPPED_PATHS } from "../infra/scripts/skipped-paths.ts"
+
+const ROOT = fromFileUrl(new URL("../", import.meta.url))
+
+/** Loads every configuration with `CI` set. A new one is added here; the second test holds that. */
+async function loadConfigs(): Promise<Record<string, { default: { retries?: number } }>> {
+  Deno.env.set("CI", "true")
+  // e2e/spa refuses to load without the origin its run script names.
+  Deno.env.set("SPA_BASE_URL", "http://app.localhost")
+  return {
+    "playwright.config.ts": await import("../playwright.config.ts"),
+    "e2e/spa/playwright.config.ts": await import("../e2e/spa/playwright.config.ts"),
+    "e2e/mpa/playwright.config.ts": await import("../e2e/mpa/playwright.config.ts"),
+  }
+}
+
+Deno.test("no browser test configuration retries a failed test in CI", async () => {
+  for (const [path, config] of Object.entries(await loadConfigs())) {
+    expect(
+      { path, retries: config.default.retries },
+      `CI never retries a failed browser test (docs/woodpecker-ci-setup.md); set retries to 0 under CI in the configuration below.`,
+    ).toEqual({ path, retries: 0 })
+  }
+})
+
+Deno.test("every Playwright configuration of the repository is checked", async () => {
+  const found: string[] = []
+  for await (
+    const entry of walk(ROOT, {
+      match: [/playwright\.config\.[cm]?[jt]s$/],
+      // .volumes holds the development stack's data, which its containers own and often hide.
+      // e2e/results holds e2e-local.sh's temporary copy of a configuration while a run lasts.
+      skip: SKIPPED_PATHS,
+    })
+  ) found.push(relative(ROOT, entry.path))
+  expect(
+    found.sort(),
+    `Every Playwright configuration is checked for retries (tests/playwright-retries.test.ts); list each one in loadConfigs in that file, and drop one that is gone.`,
+  ).toEqual(Object.keys(await loadConfigs()).sort())
+})
