@@ -124,7 +124,15 @@ export function ToolHero(
           </span>
         </span>
       </p>
-      <div class="min-w-0 lg:col-start-1 lg:row-start-2">
+      {
+        /* With a line under it, a clip taller than both leaves spare height
+        in this row; centred, the h1 would drift from its top line. */
+      }
+      <div
+        class={`min-w-0 lg:col-start-1 lg:row-start-2 ${
+          line ? "lg:self-start" : ""
+        }`}
+      >
         <h1 class="text-3xl sm:text-5xl text-parchment text-balance leading-tight">
           {tool.headline ?? `${tool.name}: ${tool.job}`}
         </h1>
