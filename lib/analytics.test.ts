@@ -2,6 +2,7 @@ import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import {
   ANALYTICS_OPT_OUT_KEY,
   analyticsAllowed,
+  analyticsOptedOut,
   eventAttrs,
   linkEvent,
   outboundTo,
@@ -139,4 +140,31 @@ Deno.test("the opt-out key is the one Umami's tracker reads", () => {
   // The tracker script is not ours and no test loads it: a different key
   // would store the choice and keep counting.
   assertEquals(ANALYTICS_OPT_OUT_KEY, "umami.disabled")
+})
+
+Deno.test("analyticsOptedOut counts only a non-empty stored value, as Umami's tracker does", () => {
+  // The tracker skips counting only when the key holds a truthy string, so an
+  // empty value must read as "counted" here too, or `/privacy` would say the
+  // counting is off while the tracker keeps counting.
+  const before = localStorage.getItem(ANALYTICS_OPT_OUT_KEY)
+  try {
+    const cases: [string | null, boolean][] = [
+      [null, false],
+      ["", false],
+      ["1", true],
+      ["0", true],
+    ]
+    for (const [stored, optedOut] of cases) {
+      if (stored === null) localStorage.removeItem(ANALYTICS_OPT_OUT_KEY)
+      else localStorage.setItem(ANALYTICS_OPT_OUT_KEY, stored)
+      assertEquals(
+        analyticsOptedOut(),
+        optedOut,
+        `stored ${JSON.stringify(stored)}`,
+      )
+    }
+  } finally {
+    if (before === null) localStorage.removeItem(ANALYTICS_OPT_OUT_KEY)
+    else localStorage.setItem(ANALYTICS_OPT_OUT_KEY, before)
+  }
 })
