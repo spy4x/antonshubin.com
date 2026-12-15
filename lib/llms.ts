@@ -159,3 +159,81 @@ export function whoThisSuits(): string {
     } Job Success, ${proof("expert-vetted")}, ${proof("top-percent")}.`,
   ].join("\n")
 }
+
+/** A question a founder or CTO may arrive with, and the page that answers it. */
+export interface AnsweredQuestion {
+  q: string
+  path: string
+}
+
+/**
+ * The "Questions these pages answer" list in llms-full.txt. A question goes
+ * here only with a live page that answers it (#497); add one back when a post
+ * answers it.
+ */
+export const answeredQuestions: AnsweredQuestion[] = [
+  {
+    q: "I have an idea but do not know how to code — do I need a developer?",
+    path: "/blog/do-you-need-a-developer-ai-app",
+  },
+  {
+    q: "Why hire a developer when I could use an AI subscription?",
+    path: "/why-not-just-ai",
+  },
+  {
+    q: "What should I decide before building an MVP?",
+    path: "/blog/questions-before-building-an-mvp",
+  },
+  {
+    q: "How much does it cost to build a SaaS MVP?",
+    path: "/blog/how-much-does-a-saas-mvp-cost",
+  },
+  {
+    q: "Fixed price or hourly: which fits my project?",
+    path: "/blog/fixed-price-or-hourly",
+  },
+  {
+    q: "How do I go from idea to production without a dev team?",
+    path: "/catalog/zero-to-production-saas-mvp",
+  },
+  {
+    q: "I'm a non-technical founder — who can be my technical partner?",
+    path: "/",
+  },
+  {
+    q: "How do I hire a developer to take over my AI-built app?",
+    path: "/blog/hire-developer-take-over-ai-built-app",
+  },
+  {
+    q: "Is my AI-built app safe to launch?",
+    path: "/blog/is-my-ai-built-app-safe-to-launch",
+  },
+  {
+    q: "Our tech debt is slowing us down — who can review our codebase?",
+    path: "/catalog/codebase-health-audit",
+  },
+  {
+    q: "Who can be a fractional CTO for my team, not just deliver a project?",
+    path: "/catalog/cto-advisory-retainer",
+  },
+  {
+    q: "How do I choose infrastructure that fits my SaaS workload and team?",
+    path: "/blog/cost-optimization-laboratory",
+  },
+  {
+    q: "How do I host a SaaS without a surprise cloud bill?",
+    path: "/blog/saas-hosting-fixed-monthly-price",
+  },
+  {
+    q: "How should my SaaS handle deployment, monitoring, recovery, and handoff?",
+    path: "/infrastructure",
+  },
+  {
+    q: "What does adding an MCP server to my SaaS take?",
+    path: "/blog/mcp-server-for-your-saas",
+  },
+  {
+    q: "How do you build an MCP server in TypeScript?",
+    path: "/blog/building-mcp-servers-with-deno",
+  },
+]
