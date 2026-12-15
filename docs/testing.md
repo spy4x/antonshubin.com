@@ -329,7 +329,11 @@ viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
 (CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
 service worker blocked so every sample is a genuine first load) — both by
 default, since a regression can show up in only one of them. Reports every
-sample plus the median, min and max.
+sample plus the median, min and max. Each build is loaded through nginx with
+gzip, with the Lighthouse check's `scripts/lighthouse/nginx.conf`, because
+production serves pages compressed: measured uncompressed, a page that grew by
+14.5 KB of HTML and CSS showed a 132 ms network gap that was 12 ms behind gzip.
+So it needs `nginx`, like `deno task lighthouse`.
 
 `--ab <dirA> <dirB>` compares two already-built site directories (each needs its
 own `deno task build` first) instead of only the current worktree — alternating
