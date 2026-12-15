@@ -171,17 +171,12 @@ export function stripTile(shot: HeroShot | undefined): StripTile | undefined {
 }
 
 /**
- * The pages of the founder who hired Anton twice (#523): Corecircle's story
- * is its review, and Connectful leads with its reviews.
- */
-const REVIEW_LED = new Set(["corecircle", "connectful"])
-
-/**
  * The 2014–2018 projects show their reviews before "What I built" (#523):
- * dated screens, strong reviews. So do the pages in `REVIEW_LED`.
+ * dated screens, strong reviews. It matters only on a page whose middle the
+ * frame builds; a route with its own middle places its reviews itself.
  */
 export function reviewsFirst(p: Project): boolean {
-  return (p.period?.from ?? 0) <= 2018 || REVIEW_LED.has(p.slug ?? "")
+  return (p.period?.from ?? 0) <= 2018
 }
 
 /** The other project of a founder who hired Anton twice, and the sentence that says so. */
