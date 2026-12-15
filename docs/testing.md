@@ -26,7 +26,7 @@ them.
   `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
   too, so a slow `unit` delays it.
 - `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
-  `scripts/browser-shard.ts` splits every `test/**/*.browser.test.ts` into four
+  `scripts/browser-shard.ts` splits every `**/*.browser.test.ts` into four
   shards of about equal CI time, by the seconds in its `SECONDS` table, and
   `scripts/browser-shard.test.ts` fails unless the shards cover every file
   exactly once. The image holds the Chromium build that Playwright version

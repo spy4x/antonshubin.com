@@ -35,7 +35,7 @@ All tasks are defined in `deno.json`; this list mirrors it.
 | `deno task check`                | fmt --check + lint + type check + test + test:browser                      |
 | `deno task test`                 | Build, then run `deno task test:unit`                                      |
 | `deno task test:unit`            | `deno test` without the browser tests; needs a build                       |
-| `deno task test:browser`         | All `test/**/*.browser.test.ts` files (Playwright); needs a build+Chromium |
+| `deno task test:browser`         | Every `**/*.browser.test.ts` file (Playwright); needs a build and Chromium |
 | `deno task dev`                  | Dev server (Vite, HMR)                                                     |
 | `deno task build`                | Production build (Vite)                                                    |
 | `deno task start`                | Run the production server                                                  |
