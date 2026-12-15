@@ -8,8 +8,8 @@ tldr:
   - "It is small to host: caldav-mcp's own compose file gives it 128 MB of memory and a quarter of a CPU."
 intro: "When a customer asks whether their AI assistant can use your product, the answer today is an MCP server: a thin layer next to your API with a short list of actions, each checked before it touches real data. My open-source caldav-mcp is the example, including the bug that let its delete-task tool delete a whole calendar."
 coverImage: "/img/blog/mcp-server-for-your-saas/cover.png"
-coverAlt: "A chat app named Assistant, connected to caldav-mcp with 13 tools, answering the question \"What's on my list for today?\" with two tool calls: query_events found 1 event and query_todos found 4 tasks, 1 overdue."
-coverSize: "720x302"
+coverAlt: "The Surprised Pikachu meme: \"My task tools accept any address on the calendar server\", then \"delete_todo gets a calendar's address and deletes the whole calendar\", and Pikachu, labelled \"Me\", stares with his mouth open."
+coverSize: "720x334"
 publishedAt: "2026-10-30"
 readTime: 9
 topic: "ai-mcp"
@@ -73,6 +73,8 @@ returns totals, counts by status and priority and the number of overdue tasks,
 then a short list capped at 200 items with a `truncated` flag
 ([README](https://github.com/spy4x/caldav-mcp/blob/54b014cd5306aa11824f085a7cd07141d55cb259/README.md)).
 "What is overdue?" is one call, not one call per calendar.
+
+![A chat app named Assistant, connected to caldav-mcp with 13 tools, answering the question "What's on my list for today?" with two tool calls: query_events found 1 event and query_todos found 4 tasks, 1 overdue](/img/blog/mcp-server-for-your-saas/assistant-chat.webp "One question, two tool calls, answers with counts")
 
 **Actions, not access.** Each tool does one thing to one kind of item. That
 sounds obvious, and I still got it wrong once, which brings me to the next part.
