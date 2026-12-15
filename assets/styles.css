@@ -1,6 +1,8 @@
 @import "tailwindcss";
 /* Raw benchmark data; words in it must not become utility classes. */
 @source not "../content/blog/data";
+/* Seed's copy has its own stylesheet; its classes must not reach this one. */
+@source not "../seed-site";
 @import "@spy4x/preact-theme/preset.css";
 
 /*

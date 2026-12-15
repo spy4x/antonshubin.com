@@ -6,7 +6,7 @@ tldr:
   - "Pass on a proposal with two or more red flags, such as a leftover placeholder, a wrong name, a diagnosis that fits any app or an offer of free work."
   - "Shortlist the ones with proof: a live app on your stack, one specific insight, an honest gap and a dated, priced first step."
   - "Start with a small paid audit and read-only access, keep every account in your name, and keep the right to stop any week."
-intro: "If you built your MVP with Lovable, Bolt, Cursor or Claude, you probably got further than anyone expected, and now you need a person to take it on. This post is for you: how to tell a senior developer from a pasted proposal, and how to hand over the keys without handing over the house. There is a checklist inside to score the proposals you already have."
+intro: "To take over your AI-built app, hire someone who reads code they didn't write: skip proposals that could go to anyone, and shortlist the ones with a live app on your stack and one specific insight about yours. Start with a small paid audit before you hand over production."
 publishedAt: "2026-11-05"
 readTime: 9
 coverImage: "/img/blog/hire-developer-take-over-ai-built-app/cover.png"
@@ -22,18 +22,11 @@ the proposals that could have been sent to anyone. Shortlist the ones that show
 a live app on your stack and one specific insight about yours. Then start with a
 small paid audit before you hand over production.
 
-This post is for a founder who built an MVP with Lovable, Bolt, Cursor or Claude
-and now needs a senior developer to continue. I am one of those developers: I
-take over apps like yours, and I sell the audit this post recommends. I'll say
-where that matters, and every check below works on me too. If you are still
-pricing the next stage, start with
-[what a SaaS MVP costs in 2027](/blog/how-much-does-a-saas-mvp-cost).
-
 ## What are you really hiring for?
 
-The AI wrote your code fast. What it rarely does on its own is decide what is
-safe, test it, and plan for the day something breaks. That is the job you are
-hiring for.
+Lovable, Bolt, Cursor or Claude wrote your code fast. What it rarely does on its
+own is decide what is safe, test it, and plan for the day something breaks. That
+is the job you are hiring for.
 
 AI-built apps tend to break in the same few places:
 
@@ -62,15 +55,19 @@ works, and to bill you for the privilege.
 If you are still deciding whether you need a person at all, I wrote about
 [when an AI subscription is enough](/why-not-just-ai) and when it isn't, and
 [do you need a developer if AI can build your app?](/blog/do-you-need-a-developer-ai-app)
-ends with a quiz that tells you.
+ends with a quiz that tells you. If you are still pricing the next stage, start
+with [what a SaaS MVP costs in 2027](/blog/how-much-does-a-saas-mvp-cost).
 
 ## What are the red flags in a proposal?
 
 Wherever you post the job (Upwork, LinkedIn, a founder community, a friend of a
 friend), proposals arrive fast and often look the same. A lot of them are
 written by AI too, which is a little funny for a job about cleaning up after AI.
+When they all read well, see
+[hiring a developer when every proposal is written by AI](/blog/hiring-developer-ai-written-proposals).
 
-Here is what should make you close a proposal before the second paragraph:
+Here is what should make you close a proposal before the second paragraph. Every
+check works on mine too:
 
 - **A template placeholder is still in it.** A `[client name]` or a
   `[your project]` that nobody filled in. If they didn't read their own message,
@@ -167,7 +164,7 @@ has read your code, so everything said there is a guess wrapped in a pitch.
 
 A small paid audit is different:
 
-- **They read your code.** The advice is about your app, not apps in general.
+- **They read your code.** The advice is about your app.
 - **You get a written report you keep.** It lists what is solid, what is risky
   and what to fix first. You can hand it to any developer, including a cheaper
   one than the person who wrote it.
@@ -176,7 +173,8 @@ A small paid audit is different:
   ones?
 
 It costs a little, and it is the cheapest way to find out what you are actually
-buying. Yes, this is the part where I mention that I sell one: my
+buying. Yes, this is the part where I mention that I take over apps like yours
+and sell this audit: my
 [code and security audit](/catalog/codebase-health-audit) has a fixed price,
 quoted before any work starts, and gives you a written report and a call to walk
 you through it. If you hire someone else, ask them for the same shape of first
@@ -206,7 +204,7 @@ holds the keys.
    written update every week: what changed, what's next, what is risky. A week
    with nothing you can see is a reason to stop.
 6. **Change the keys when someone leaves.** Any secret key the developer saw
-   gets replaced. It's not distrust; it's how you close the door.
+   gets replaced. That's how you close the door.
 
 ![The Change My Mind meme: a man sits at a table with a sign that reads "Give a new developer read-only access first. Change my mind"](/img/blog/hire-developer-take-over-ai-built-app/keys.webp "Trust is earned one key at a time")
 

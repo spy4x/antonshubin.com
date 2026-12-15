@@ -757,6 +757,23 @@ Deno.test("blog image lightbox is named, its Close button is named, and focus re
         await isFocused(trigger),
         "focus must return to the image that opened the lightbox after Close",
       )
+
+      // A close the island did not start (a script, the browser's own back
+      // gesture) still clears the image and returns focus (#783).
+      await trigger.click()
+      await dialog.waitFor({ state: "visible" })
+      await page.evaluate(() =>
+        document.querySelector<HTMLDialogElement>("dialog.lightbox")?.close()
+      )
+      await page.waitForFunction(
+        () => !document.querySelector("dialog.lightbox figure"),
+        undefined,
+        { timeout: 5000 },
+      )
+      assert(
+        await isFocused(trigger),
+        "focus must return to the image that opened the lightbox after a native close",
+      )
     } finally {
       await page.close()
     }

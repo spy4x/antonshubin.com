@@ -9,8 +9,8 @@ tldr:
   - "Many of my rules began as incidents: an agent merged a stranger's pull request, and a fake rsync in a test ate 73 GB of RAM in minutes."
 intro: "I run several AI coding agents at once, and I don't review their pull requests before they land. This post shows the setup that makes that safe enough: where the rules live, how parallel tasks stay apart, and what the reviewer agent checks. It's for founders who want to know how I work, and for developers who run agents themselves."
 coverImage: "/img/blog/ai-coding-agent-setup/cover.png"
-coverAlt: "A terminal split in three columns: the same reviewer agent rendered as Claude Code's reviewer.md, OpenCode's reviewer.md and DSH's agent.cordis.yml."
-coverSize: "720x302"
+coverAlt: "The Monkey Puppet meme: under the caption \"The reviewer agent breaks the code on purpose. The test stays green.\" a puppet monkey glances sideways, then looks away."
+coverSize: "720x599"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-14"
 readTime: 10

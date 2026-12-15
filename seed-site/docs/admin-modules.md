@@ -1,0 +1,141 @@
+# Admin modules
+
+> Also on the website: [seedsaas.com/docs/admin-modules](https://seedsaas.com/docs/admin-modules).
+
+This page adds a section to the admin app, the operator area on `ADMIN_DOMAIN`. Every feature of
+the product has its counterpart there, and that counterpart is a module.
+
+You need:
+
+- The feature built ([the aggregate reference](aggregates.md)).
+- The rule it follows: "The admin panel stays in sync" in `AGENTS.md`.
+
+A module is one section of the icon rail: its entry, its pages, optional tabs on a person's page,
+and the API routes those pages call.
+
+## The registered modules
+
+Two registries list the same ids in the same order, the rail's order. A test on each side holds
+them to it: `apps/admin/src/modules/registry.test.ts` and `apps/api/routes/admin/+routes.test.ts`.
+
+| Id              | Pages                                                       | API under `/api/admin` |
+| --------------- | ----------------------------------------------------------- | ---------------------- |
+| `dashboard`     | `/`                                                         | `GET /stats`           |
+| `stats`         | `/stats`                                                    | `GET /website-stats`   |
+| `users`         | `/users`, `/users/:id`                                      | `/users/*`             |
+| `groups`        | `/groups`, `/groups/:id`                                    | `/groups/*`            |
+| `billing`       | `/billing`, `/billing/:groupId`                             | `/billing/*`           |
+| `newsletter`    | `/newsletter`                                               | `/newsletter/*`        |
+| `blog`          | `/blog`, `/blog/new`, `/blog/:id`, `/blog/:id/sharing`, `/blog/channels` and `/:id` | `/blog/*`              |
+| `contact-links` | `/contact-links`, `/contact-links/new`, `/contact-links/:id` | `/contact-links*`      |
+| `catalog`       | `/catalog`, `/catalog/:id`, `/catalog/categories` and `/:id` | `/catalog*`            |
+| `audit`         | `/audit`                                                    | `/audit*`              |
+| `jobs`          | `/jobs`, `/jobs/:id`                                        | `/jobs*`               |
+| `imports`       | `/imports`                                                  | `GET /imports`         |
+| `system`        | `/system`                                                   | `/system*`             |
+| `api-tokens`    | `/api-tokens`, `/api-tokens/upload` and `/upload/new`       | `/api-tokens*`, `/blog/upload-tokens*` |
+
+The `api-tokens` module also adds three tabs to a person's page: API tokens, Devices and
+Notifications. It answers them under `/api/admin/users/:id/`. Its blog upload tokens page
+(`/api-tokens/upload`, from the API tokens page's "More actions") lists, creates and revokes the
+tokens of [blog.md](blog.md#the-upload-token), whose API is `/api/admin/blog/upload-tokens`.
+
+**Optional modules.** An optional module is on only when the product turns it on. Its API module
+has `enabled(context)`, and its admin module has `optional: true`. When it is off, its routes are
+not mounted and `GET /api/admin/modules` leaves it out. The catalog is the one optional module
+(`CATALOG=true`, [catalog.md](catalog.md)).
+
+## The files of a module
+
+| Where                                    | What it holds                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------ |
+| `apps/admin/src/modules/<id>/module.tsx` | The `AdminModule`: `id`, `nav`, `routes` and optional `personTabs` |
+| `apps/admin/src/modules/<id>/state.ts`   | State the module's pages share, over `context.request`, with a test |
+| `libs/ui/admin-<id>-screen.tsx`          | The screens: props in, callbacks out                               |
+| `apps/api/routes/admin/<id>.ts`          | The `AdminApiModule`: `id` and `routes(context)`, a Hono app       |
+| `libs/server/<area>/admin-<id>.ts`       | The SQL, when the module reads anything                            |
+
+`nav` holds the rail entry's name, first page and icon. A module with a key in `ADMIN_GO_KEYS`
+(`apps/admin/src/shortcuts.ts`) gets a `g` sequence and a Go to command in the Ctrl K palette;
+the other words that find the command, in English and Russian, are its entry in `GO_TO_ALIASES`
+(`libs/ui/admin-palette-commands.ts`). The "Keyboard shortcuts" dialog lists every palette command
+with those words under "Palette commands", so an operator can see them.
+
+A page's own actions get a command under the palette's "This page": the view hands them over with
+`usePageCommands` (`apps/admin/src/page-commands.ts`), built with `adminPageCommand`, and they
+leave with the view. Each runs the handler of its button, tab or menu entry, and is left out
+wherever that entry is hidden or disabled; a destructive one only opens its confirmation. A
+page's `c` action in `ADMIN_PAGE_ACTIONS` gets its command without that.
+
+Each page is a view that gets the `AdminContext`:
+
+| Field        | What it is                                                     |
+| ------------ | -------------------------------------------------------------- |
+| `request`    | The API on the app's own origin. A 401 signs the app out       |
+| `toasts`     | The app's toasts                                               |
+| `operator`   | The signed-in operator                                         |
+| `navigate`   | The router's navigate                                          |
+| `personTabs` | Every module's tabs for a person's page                        |
+
+A view keeps its own state. The users module keeps one store per context, so a new session starts
+empty.
+
+A person tab's `render({ context, userId })` mounts only while the tab is open, so it may load its
+own data then. Its id must differ from the page's own tabs (`ADMIN_USER_TABS`) and from every
+other module's.
+
+## Add a module
+
+1. Write the files above.
+2. Add one import and one line to `ADMIN_MODULES` in `apps/admin/src/modules/registry.ts`.
+3. Add the same line, in the same place, to `ADMIN_API_MODULES` in
+   `apps/api/routes/admin/registry.ts`.
+4. Test the API routes.
+5. Add the module's paths to `ROUTES` in `apps/api/routes/admin/+routes.test.ts`. A loop over it
+   checks that anyone below operator gets 404.
+
+## What the operator gate guarantees
+
+`createAdminRoute` (`apps/api/routes/admin/+routes.ts`) runs these checks before any module's
+route:
+
+1. A signed-in session, with its second factor when it has one.
+2. The operator role or above. Anyone below gets 404, as if the area did not exist.
+3. The mutation guards.
+
+A module cannot opt out: its routes are mounted after those checks. A path no module answers is 404
+too.
+
+## What an operator may see
+
+A module answers counts and account facts only, never a note's text or any other aggregate's
+content.
+
+One exception helps the operator remove abusive content. A group's Files tab shows each file's name
+and the title of its note. The operator can open or download the file through the admin API, since
+the admin host's `img-src 'self'` cannot load the file store.
+With the notes off (`NOTES=false`), the group's file and overview widget routes are not mounted
+and answer 404, since every widget counts notes and the files tab is tied to the notes' module,
+whatever other attachment kind a product serves. `GET
+/api/admin/modules` lists the id `notes` only while they are on, so the admin app then asks for
+neither: the group page shows the member overview's empty card, no Files tab and no note or file
+counts (the tag count stays), and an address with `?tab=files` opens Members. The dashboard, the
+group list and the audit log's event filter leave the notes out too; the filter keeps the tag
+events. Until that list is read, the group page draws the note widgets as
+loading and asks for nothing of the notes, and every page draws as with the notes on.
+
+| Route under `/api/admin/groups/:id/files/:fileId` | Audit row |
+| ------------------------------------------------- | --------- |
+| `/open`                                           | yes       |
+| `/download`                                       | yes       |
+| `/thumbnail`                                      | no        |
+
+The thumbnail route serves the whole original image; the 40 px tile only scales it down. So an
+operator who opens the thumbnail's address sees the full image without an audit row. Thumbnails
+spend a per-operator budget of their own, ten times the normal one (`THUMBNAIL_LIMIT_FACTOR`), so a
+page of 25 tiles leaves the operator's other admin calls alone.
+
+## Next
+
+- [Add your first feature](first-feature.md)
+- [Connect a feature to the app](aggregate-extras.md)

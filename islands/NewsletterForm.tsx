@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks"
+import { useRef, useState } from "preact/hooks"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import { track } from "../lib/analytics.ts"
@@ -10,6 +10,9 @@ import { track } from "../lib/analytics.ts"
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parchment"
 
+/** Shown when the server refuses without saying why in JSON. */
+const SERVER_ERROR = "Could not subscribe right now. Please try again later."
+
 /** The newsletter signup; a success counts as `newsletter-signup` (#274, #318). */
 export default function NewsletterForm() {
   const [email, setEmail] = useState("")
@@ -17,14 +20,17 @@ export default function NewsletterForm() {
     "idle",
   )
   const [msg, setMsg] = useState("")
+  // A ref, not `status`: two submits in one frame both read the old state.
+  const busy = useRef(false)
 
   const submit = async (e: Event) => {
     e.preventDefault()
-    if (!email) return
+    if (!email || busy.current) return
     // Read before the first `await`: `currentTarget` is gone afterwards.
     const trap = (e.currentTarget as HTMLFormElement).elements.namedItem(
       HONEYPOT_FIELD_NAME,
     ) as HTMLInputElement | null
+    busy.current = true
     setStatus("loading")
     try {
       const res = await fetch("/api/subscribe", {
@@ -41,15 +47,21 @@ export default function NewsletterForm() {
         setMsg("Check your inbox to confirm.")
         track("newsletter-signup")
       } else {
-        const err = await res.json()
+        // A proxy or CSRF refusal answers in HTML, not JSON: that is still
+        // the server answering, never a network error (#782).
+        const err = await res.json().catch(() => ({}))
         setStatus("error")
-        setMsg(err.error || "Error")
-        setTimeout(() => setStatus("idle"), 3000)
+        setMsg(
+          typeof err?.error === "string" && err.error
+            ? err.error
+            : SERVER_ERROR,
+        )
       }
     } catch {
       setStatus("error")
       setMsg("Network error")
-      setTimeout(() => setStatus("idle"), 3000)
+    } finally {
+      busy.current = false
     }
   }
 
@@ -73,7 +85,11 @@ export default function NewsletterForm() {
               placeholder="you@example.com"
               aria-label="Email address"
               value={email}
-              onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
+              onInput={(e) => {
+                setEmail((e.target as HTMLInputElement).value)
+                // The error stays until the visitor edits or resubmits (#782).
+                if (status === "error") setStatus("idle")
+              }}
               aria-invalid={status === "error" ? "true" : undefined}
               aria-describedby={status === "error"
                 ? "newsletter-form-error"

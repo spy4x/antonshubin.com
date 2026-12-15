@@ -1,0 +1,141 @@
+# Billing for operators
+
+> Also on the website: [seedsaas.com/docs/billing-operator](https://seedsaas.com/docs/billing-operator).
+
+This page covers billing from the support side: the admin panel's Billing pages, who may do what,
+transfers of ownership, and the cases you fix in the Stripe dashboard.
+
+**You need:** billing set up ([Set up billing](billing.md)), and an operator account in the admin
+panel.
+
+## The admin panel's Billing pages
+
+**Billing** in the admin panel lists every group with a subscription. With billing off, it says so
+and links to the setup guide. The list shows:
+
+- Figures: monthly revenue at list price per currency, paying and past-due groups, trials, trials
+  ending within 7 days, and subscriptions set to end.
+- A status filter: all, paying (the default), trial, past due, ending, cancelled.
+- A search, and 25 groups per page.
+
+A group's page shows its plan, seats, dates and last payment, and offers five actions:
+
+| Action               | What it does                                         | Who                  |
+| -------------------- | ---------------------------------------------------- | -------------------- |
+| Refund               | Refunds the group's last payment in full.            | Supervisor and above |
+| Give time            | Moves the trial's end, from 7 days to 12 months.     | Any operator         |
+| Cancel at period end | The plan ends when the paid period ends.             | Any operator         |
+| Cancel now           | Ends the subscription at once.                       | Supervisor and above |
+| Undo cancellation    | Takes back a cancellation that waits for period end. | Any operator         |
+
+Every action takes an optional note of up to 200 characters, and writes it to the audit log. A
+retried action acts once. An operator who owns or belongs to the group is refused: another operator
+handles it.
+
+Time at no charge counts from the later of now and the time already covered. Only a trialing,
+active or past-due subscription can get it.
+
+## Give a paid plan free
+
+A gift gives a group a paid plan with no subscription and no charge: for a partner, a school or a
+support case. While it lasts, every plan check (limits, features, the Billing tab) reads the gift's
+plan. The admin API offers it; its page in the admin panel is not built yet.
+
+| Route                                   | What it does                                      | Who                  |
+| --------------------------------------- | ------------------------------------------------- | -------------------- |
+| `GET /admin/billing/:groupId/gift`      | Reads the group's active gift, or `null`.         | Any operator         |
+| `POST /admin/billing/:groupId/gift`     | Gives a paid plan, with a reason and an end date. | Supervisor and above |
+| `POST /admin/billing/:groupId/end-gift` | Ends the active gift now, with an optional note.  | Any operator         |
+
+- A gift needs a paid plan from the catalog and a reason of up to 200 characters. The end date is
+  optional, in the future, and at most 10 years away. Without one, the gift lasts until an operator
+  ends it.
+- A group with a subscription that is not cancelled gets no gift (409): Stripe may still charge it.
+  Cancel the group's subscription first. A group with an active gift gets no second one (409): end
+  the first.
+- At its end date the gift stops giving the plan at once: the plan check compares the date with
+  the clock.
+- A daily job, `billing.gift-endings` at 03:30 UTC, does two things. It mails the group's owner
+  once, at their first proven address, when the gift ends within 7 days: the plan, the end date,
+  and that the group then goes back to its own plan. A gift given with less than a week left is
+  warned on the next run, and a gift with no end date never is. The mail is not sent when the gift
+  was ended before it ran, or while the group is in the trash. Then the job closes every gift past
+  its end date and writes one "Gift reached its end date" row on the owner's trail, which the
+  customer page lists as "Gift expired". A new gift given before the job ran closes the old one
+  and writes the same row, so each gift gets exactly one.
+- A gift whose plan leaves the catalog gives nothing, and the group's own subscription decides.
+- No billing notice mail is sent while a gift is active, since the plan does not end.
+- While it lasts, the group's Billing tab tells every member the plan is a gift, and until when,
+  and offers no checkout, period choice or price. An owner whose group has a Stripe customer keeps
+  the rows that open Stripe (card, invoices). Once the gift ends, the tab offers checkout again.
+  A checkout asked for anyway, from a stale page or over the API, is refused with 409
+  `GIFTED_PLAN`, and the owner's trial stays unused.
+- Both actions write the audit log, a retry with the same key acts once, and an operator who owns or
+  belongs to the group is refused, as for the actions above.
+- Giving a gift, ending one and closing one past its end date each record `group.plan.changed` in
+  the outbox, by the group's owner, so every open page of the group reads the plan again. A gift
+  whose end date passed reloads open pages only once the daily job or a new gift closes it.
+
+## Who may do what in the product
+
+- Every member sees the group's plan on the Billing tab.
+- Only the owner may open a checkout or the Stripe customer portal. Another member gets 403
+  `ROLE_INSUFFICIENT`, and a person outside the group gets 404.
+- A group whose subscription is not cancelled cannot open a second checkout: 409
+  `ALREADY_SUBSCRIBED`. That holds even when the subscription shows as Free (paused or incomplete).
+  The owner changes or cancels it in the portal. So does a new subscription on a price not in the
+  catalog, for a group that had none or only a cancelled one: it is stored with no plan and shows
+  as Free to the group and as "Unknown plan" in the admin panel, until the price is added and its
+  event resent.
+- A group with a live subscription cannot be deleted: 409 `GROUP_SUBSCRIBED`. The owner cancels in
+  the portal first, and the settings page says so.
+
+## Transfer of ownership
+
+A Stripe customer holds the card, name, address and invoices of the owner who checked out. Stripe
+cannot move a subscription to another customer. So a transfer never gives the new owner the old
+owner's customer, and never charges the old owner's card again without their say:
+
+1. **A subscription that still renews blocks the transfer:** 409 `SUBSCRIPTION_RENEWS`. The owner
+   cancels it in the portal first, at the end of the paid period.
+2. **The old customer is handed over for good.** The app opens no portal for it, for the new owner
+   or the old one. No later event of that customer takes the group back.
+3. **The group keeps its plan until the paid period ends.** Nothing is charged, and no seats change.
+   Its mails, such as "plan ending", go to the old owner who pays for it.
+4. **The new owner checks out with a customer of their own.** Their trial lasts until the old plan
+   ends, rounded up to whole days, and always asks for a card. The two subscriptions never bill the
+   same days. Once the old plan has ended, the new owner's checkout has no trial.
+
+The settings page tells the owner this before they transfer.
+
+## Fix it in the Stripe dashboard
+
+The app cannot reach these cases. Fix each one in the Stripe dashboard:
+
+- **Two subscriptions for one group.** Two checkouts opened before either is paid can both be paid.
+  Refund and cancel the extra one.
+- **A subscription for a deleted group.** The owner paid, then deleted the group before the webhook
+  arrived. The purge keeps such a group and the worker logs it. Cancel the subscription, and the
+  next purge removes the group.
+- **A renewal just before a transfer.** The owner renewed in the portal, then transferred before
+  Stripe's webhook arrived. The subscription renews on their card, and nobody can reach its portal.
+  Cancel it.
+- **A renewal after a transfer.** The old owner renewed outside the app. The group keeps the
+  subscription, and the new owner's checkout answers 409 `ALREADY_SUBSCRIBED`. Cancel it.
+
+## Known limits
+
+- The handover trial carries over the old plan's remaining days whatever plan the new owner picks.
+- Until the old subscription ends, the new owner cannot delete the group (409 `GROUP_SUBSCRIBED`).
+  The refusal tells them to cancel in the portal, which they cannot open.
+- After a transfer, the new owner's trial notice says the trial ends three days before the old
+  plan would have.
+- The old owner can no longer see past invoices through the app. Stripe's receipts reach them by
+  mail.
+- One worker drains the outbox, so a group's seat syncs run one after another. With two workers, an
+  older count could reach Stripe last, and only a later webhook would correct it.
+
+## Next
+
+- [Trials, failed payments and cancelling](billing-lifecycle.md).
+- [Set up billing](billing.md).

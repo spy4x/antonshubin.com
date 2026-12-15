@@ -245,7 +245,9 @@ cost is missing from Opus's total. That happened in only 1 of 89 Sonnet cases.
 
 The lesson I'd keep even if the model prices change next month: in agent work,
 you pay for steps and context, not for tokens. Measure calls and context per
-unit of work, and the right model is usually obvious.
+unit of work, and the right model is usually obvious. Measuring before you
+believe a price list is one of the
+[habits that still make a senior developer when AI writes the code](/blog/senior-developer-ai-era).
 
 Choosing between an AI subscription and hiring a developer for your product? I
 wrote down
