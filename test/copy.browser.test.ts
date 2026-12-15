@@ -168,6 +168,49 @@ Deno.test("a post's code Copy button reads Copied on success and Copy failed whe
   })
 })
 
+Deno.test("a post's code Copy button announces Copied and Copy failed by name, then reads Copy code again", async () => {
+  // #783: the button's aria-label stayed "Copy code", so a screen reader
+  // never heard the feedback a sighted visitor reads.
+  const slug = "building-mcp-servers-with-deno"
+  for (
+    const [mode, feedback] of [["async-ok", "Copied"], [
+      "fails",
+      "Copy failed",
+    ]] as const
+  ) {
+    await withPage(mode, `/blog/${slug}`, async (page) => {
+      const button = page.locator(".blog-content [data-copy-code]").first()
+      assertEquals(await button.getAttribute("aria-live"), "polite")
+      await button.click()
+      await page.getByRole("button", { name: feedback, exact: true }).first()
+        .waitFor({ timeout: WAIT_MS })
+      await page.waitForFunction(
+        () =>
+          document.querySelector("[data-copy-code]")?.textContent === "Copy",
+        undefined,
+        { timeout: WAIT_MS },
+      )
+      assertEquals(await button.getAttribute("aria-label"), "Copy code")
+    })
+  }
+})
+
+Deno.test("a post's code Copy button holds Copied for the full 3 seconds after the last of two quick clicks", async () => {
+  await withPage(
+    "async-ok",
+    "/blog/building-mcp-servers-with-deno",
+    async (page) => {
+      const button = page.locator(".blog-content [data-copy-code]").first()
+      await button.click()
+      await page.waitForTimeout(2000)
+      await button.click()
+      // 3.5 s after the first click: its timer alone would read Copy by now.
+      await page.waitForTimeout(1500)
+      assertEquals(await button.textContent(), "Copied")
+    },
+  )
+})
+
 Deno.test("a post's code Copy button reads Copied when the clipboard API rejects and the textarea fallback works", async () => {
   await withPage(
     "legacy-ok",
