@@ -23,9 +23,9 @@ const BRIEF_WORDINGS = [BRIEF_LABEL, decapitalize(BRIEF_LABEL)]
 /**
  * The navigation's entry for the booking page (#529), on every page in the
  * rail, the More sheet and the phone header: it names a place, not the
- * action, so it is allowed in the site frame on every page rather than page
- * by page in `EXCEPTIONS`, and never in the page's own content (#534). It
- * goes to `/book`, or to the brief without a scheduler.
+ * action, so it is allowed only in the navigation, on every page, rather
+ * than page by page in `EXCEPTIONS`; in the page or the footer it fails
+ * (#534). It goes to `/book`, or to the brief without a scheduler.
  */
 const NAV_WORDINGS = [CONTACT_LABEL]
 
@@ -113,7 +113,7 @@ async function strayWordings(
   for (const path of await pagePaths(site)) {
     const res = await site.get(path)
     const html = await res.text()
-    // The page's own content, as `mainContent()` in test/html.ts cuts it:
+    // The page and the footer, as `mainContent()` in test/html.ts cuts them:
     // Contact is allowed only outside it, in the navigation.
     const pageStart = html.indexOf(`id="main-content"`)
     const pageEnd = html.indexOf(`data-e2e="rail-shell-dock"`, pageStart)

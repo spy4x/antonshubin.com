@@ -246,7 +246,7 @@ siteTest(
   async (site) => {
     for (const p of clients) {
       const html = await site.html(`/work/${p.slug}`)
-      // The page body only: the card's Book and the band's.
+      // The page and the footer: the card's Book and the band's.
       const main = mainContent(html)
       assertEquals(count(main, /data-primary-book/), 2, p.slug)
       const card = region(html, "data-project-facts", "aside")
