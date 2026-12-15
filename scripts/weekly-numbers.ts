@@ -620,6 +620,95 @@ export const fetchUmamiCampaignsSection = (source = umamiSource()) =>
   )
 
 /**
+ * Answer engines that send a referrer, ChatGPT first (the global
+ * `marketing-seo` agent's "Measure" list). Umami stores a referrer's host
+ * without `www.`, so each entry also matches its subdomains.
+ */
+export const ANSWER_ENGINE_HOSTS = [
+  "chatgpt.com",
+  "perplexity.ai",
+  "claude.ai",
+  "gemini.google.com",
+  "copilot.microsoft.com",
+]
+
+/** The `utm_source` ChatGPT adds to the links it cites. */
+export const CHATGPT_UTM_SOURCE = "chatgpt.com"
+
+/** One week of answer-engine visitors. */
+export interface AnswerEngineCounts {
+  /** Visitors per `ANSWER_ENGINE_HOSTS` entry, in its order. */
+  hosts: number[]
+  /** Visitors tagged `utm_source=chatgpt.com`. */
+  chatgptUtm: number
+  /**
+   * All engines together. A visit from a cited ChatGPT link can carry both
+   * ChatGPT's referrer and its `utm_source`, so ChatGPT adds the larger of
+   * the two, never their sum. Engines that send no referrer are missing, so
+   * this is a floor.
+   */
+  total: number
+}
+
+/** Sums the referrer and `utm_source` metrics into answer-engine visitors. */
+export function answerEngineCounts(
+  referrers: Count[],
+  utmSources: Count[],
+): AnswerEngineCounts {
+  const hosts = ANSWER_ENGINE_HOSTS.map((host) =>
+    referrers
+      .filter((r) => r.key === host || r.key.endsWith(`.${host}`))
+      .reduce((total, r) => total + r.count, 0)
+  )
+  const chatgptUtm = countOf(utmSources, CHATGPT_UTM_SOURCE)
+  const [chatgpt, ...others] = hosts
+  const total = Math.max(chatgpt, chatgptUtm) +
+    others.reduce((sum, n) => sum + n, 0)
+  return { hosts, chatgptUtm, total }
+}
+
+/** Visitors from answer engines: the total first, then each engine. */
+export function fetchUmamiAnswerEnginesSection(
+  source = umamiSource(),
+): Promise<Section> {
+  return umamiSection(
+    source,
+    "Umami — answer engines (7 days)",
+    ["source", ...WEEK_HEADERS],
+    async (s) => {
+      const week = async (w: TimeWindow) => {
+        const [referrers, utmSources] = await Promise.all([
+          metricCounts(s, "referrer", w),
+          metricCounts(s, "utmSource", w),
+        ])
+        return answerEngineCounts(referrers, utmSources)
+      }
+      const [current, previous] = await Promise.all([
+        week(s.windows.current),
+        week(s.windows.previous),
+      ])
+      return [
+        [
+          "answer engines (at least)",
+          String(current.total),
+          String(previous.total),
+        ],
+        ...ANSWER_ENGINE_HOSTS.map((host, i) => [
+          host,
+          String(current.hosts[i]),
+          String(previous.hosts[i]),
+        ]),
+        [
+          `utm_source=${CHATGPT_UTM_SOURCE}`,
+          String(current.chatgptUtm),
+          String(previous.chatgptUtm),
+        ],
+      ]
+    },
+  )
+}
+
+/**
  * The NTFY push: visitors, conversions and the conversion rate, each as
  * "previous week → this week", read from the stats section. A skipped or
  * failed Umami section sends its warning instead.
@@ -759,6 +848,7 @@ async function main() {
     fetchUmamiTopPagesSection(umami),
     fetchUmamiReferrersSection(umami),
     fetchUmamiCampaignsSection(umami),
+    fetchUmamiAnswerEnginesSection(umami),
     fetchUmamiAttributionSection(umami),
     fetchUmamiJourneySection(umami),
     fetchGithubStarsSection(),

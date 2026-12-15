@@ -1,10 +1,12 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
 import {
+  answerEngineCounts,
   buildNtfySummary,
   compareRows,
   EVENT_RENAME_DATE,
   eventRenameNotice,
   fetchGithubStarsSection,
+  fetchUmamiAnswerEnginesSection,
   fetchUmamiAttributionSection,
   fetchUmamiBookPlacesSection,
   fetchUmamiCampaignsSection,
@@ -568,4 +570,75 @@ Deno.test("journeys start at the home page, merge ones that read the same, and l
     ["/ → /blog → (left)", "3"],
     ["/ → /a → /b → /c → /d → …", "2"],
   ])
+})
+
+Deno.test("answerEngineCounts counts each engine's host and subdomains, never a look-alike", () => {
+  const counts = answerEngineCounts(
+    [
+      { key: "chatgpt.com", count: 5 },
+      { key: "labs.perplexity.ai", count: 2 },
+      { key: "perplexity.ai", count: 1 },
+      { key: "notchatgpt.com", count: 40 },
+      { key: "claude.ai.example.com", count: 30 },
+      { key: "google.com", count: 20 },
+    ],
+    [{ key: "chatgpt.com", count: 3 }, { key: "newsletter", count: 9 }],
+  )
+  assertEquals(counts, {
+    hosts: [5, 3, 0, 0, 0],
+    chatgptUtm: 3,
+    // ChatGPT tags the links it cites, so one visit can carry both its
+    // referrer and its utm_source: the larger of the two, never their sum.
+    total: 8,
+  })
+})
+
+Deno.test("answerEngineCounts takes ChatGPT's utm_source when it outnumbers its referrer", () => {
+  const counts = answerEngineCounts(
+    [{ key: "chatgpt.com", count: 2 }, { key: "claude.ai", count: 4 }],
+    [{ key: "chatgpt.com", count: 7 }],
+  )
+  assertEquals(counts.total, 11)
+})
+
+Deno.test("fetchUmamiAnswerEnginesSection lists each engine and the total beside the previous week", async () => {
+  const { result, urls } = await withUmamiStub((url) => {
+    const type = url.searchParams.get("type")
+    if (type === "referrer") {
+      return isThisWeek(url)
+        ? [{ x: "google.com", y: 50 }, { x: "chatgpt.com", y: 4 }, {
+          x: "gemini.google.com",
+          y: 2,
+        }]
+        : [{ x: "copilot.microsoft.com", y: 1 }]
+    }
+    if (type === "utmSource") {
+      return isThisWeek(url) ? [{ x: "chatgpt.com", y: 6 }] : []
+    }
+    throw new Error(`unexpected metrics type ${type}`)
+  }, fetchUmamiAnswerEnginesSection)
+  assertEquals(urls.length, 4)
+  assertEquals(result.warning, undefined)
+  assertEquals(result.rows, [
+    ["answer engines (at least)", "8", "1"],
+    ["chatgpt.com", "4", "0"],
+    ["perplexity.ai", "0", "0"],
+    ["claude.ai", "0", "0"],
+    ["gemini.google.com", "2", "0"],
+    ["copilot.microsoft.com", "0", "1"],
+    ["utm_source=chatgpt.com", "6", "0"],
+  ])
+  assertStringIncludes(
+    formatReport([result]),
+    "## Umami — answer engines (7 days)\n\n| source | this week | previous week |",
+  )
+})
+
+Deno.test("fetchUmamiAnswerEnginesSection shows every engine at zero when no engine sent anyone", async () => {
+  const { result } = await withUmamiStub(
+    () => [],
+    fetchUmamiAnswerEnginesSection,
+  )
+  assertEquals(result.rows.length, 7)
+  for (const row of result.rows) assertEquals(row.slice(1), ["0", "0"])
 })
