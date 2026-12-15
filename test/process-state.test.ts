@@ -10,7 +10,13 @@ import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import { fromFileUrl, join, relative } from "@std/path"
 
 const ROOT = fromFileUrl(new URL("../", import.meta.url))
-const SKIP_DIRS = new Set(["node_modules", "_fresh", "static", "content"])
+const SKIP_DIRS = new Set([
+  "node_modules",
+  "_fresh",
+  "static",
+  "content",
+  "seed-site",
+])
 const MUTATION = /\bDeno\.(?:env\.(?:set|delete)|chdir)\s*\(/
 
 /** The 1-based line numbers of `source` that change the process env or cwd. */

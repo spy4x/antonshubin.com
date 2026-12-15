@@ -1,0 +1,234 @@
+/**
+ * The SQL of a blog post's video and Short (docs/blog.md, "Videos"): the finished cuts
+ * (`post_videos`) and the multipart upload in progress for each (`post_video_uploads`). An object a
+ * new cut replaces, and a deleted row's objects, are queued in `file_deletions` by the table's
+ * trigger, in the statement that replaces or deletes them.
+ *
+ * @module
+ */
+import type postgres from "postgres"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import {
+  type PostVideo,
+  type PostVideoDraftText,
+  type PostVideoKind,
+  PostVideoStatus,
+  type PostVideoType,
+} from "@domain/blog"
+import { postVideoSendRows } from "./post-video-sends.ts"
+
+/** The multipart upload in progress for one post and kind. */
+export interface PostVideoUpload {
+  postId: string
+  kind: PostVideoKind
+  /** The store's id of the multipart upload. */
+  uploadId: string
+  /** The key the server made: `blog/videos/<post id>/<uuid>.<mp4|webm>`. */
+  objectKey: string
+  contentType: PostVideoType
+  /** The size the start declared, in bytes. */
+  size: number
+  partSize: number
+  /** The upload token that started it. */
+  tokenId: string
+  startedAt: Date
+}
+
+/** A finished upload, as {@link PostVideoRows.upsertCompleted} writes it. */
+export interface PostVideoCompleted {
+  postId: string
+  kind: PostVideoKind
+  fileKey: string
+  contentType: PostVideoType
+  size: number
+}
+
+/** The operations on `post_videos` and `post_video_uploads`, bound to one client or transaction. */
+export interface PostVideoRows {
+  /** Whether blog post `postId` exists. */
+  postExists(postId: string): Promise<boolean>
+  /** The upload in progress for the post and kind, or `null`. */
+  findUpload(postId: string, kind: PostVideoKind): Promise<PostVideoUpload | null>
+  /**
+   * Writes `upload` as the one in progress for its post and kind and answers the one it replaced,
+   * whose store upload the caller aborts, or `null`. Throws a foreign key violation for a post
+   * that is gone.
+   */
+  replaceUpload(upload: Omit<PostVideoUpload, `startedAt`>): Promise<PostVideoUpload | null>
+  /**
+   * Removes the upload `uploadId` of the post and kind and answers it, when token `tokenId`
+   * started it; `null` otherwise. Of two calls at once, one gets the row.
+   */
+  takeUpload(
+    postId: string,
+    kind: PostVideoKind,
+    uploadId: string,
+    tokenId: string,
+  ): Promise<PostVideoUpload | null>
+  /**
+   * Writes a finished upload as the post's draft cut of its kind: a new row at cut 1, or the old
+   * row with the new file, its cut number one higher and its approval cleared. The trigger queues
+   * the replaced file for deletion.
+   */
+  upsertCompleted(video: PostVideoCompleted): Promise<PostVideo>
+  /** The id of the post at `slug`, or `null`. */
+  findPostIdBySlug(slug: string): Promise<string | null>
+  /** The post's current cuts, the video before the Short. */
+  listVideos(postId: string): Promise<PostVideo[]>
+  /** The post's uploads in progress that token `tokenId` started. */
+  listUploads(postId: string, tokenId: string): Promise<PostVideoUpload[]>
+  /**
+   * Writes the title, description and chapters of the post's cut of `kind` while it is a draft,
+   * and answers it; `null` when there is no cut, or `{ notDraft: true }` when it is approved or
+   * published.
+   */
+  writeDraftText(
+    postId: string,
+    kind: PostVideoKind,
+    text: PostVideoDraftText,
+  ): Promise<PostVideo | { notDraft: true } | null>
+}
+
+interface PostVideoRow {
+  id: string
+  postId: string
+  kind: PostVideoKind
+  contentType: PostVideoType
+  size: string | number | bigint
+  status: PostVideoStatus
+  cutVersion: number
+  approvedAt: Date | null
+  approvedByName: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+/** Binds the video operations to `sql`, a client or a transaction. */
+export function postVideoRows(sql: postgres.Sql): PostVideoRows {
+  return {
+    async postExists(postId) {
+      const [row] = await sql`SELECT 1 FROM blog_posts WHERE id = ${postId}`
+      return row !== undefined
+    },
+
+    async findUpload(postId, kind) {
+      const [row] = await sql<PostVideoUpload[]>`
+        SELECT * FROM post_video_uploads WHERE post_id = ${postId} AND kind = ${kind}
+      `
+      return row ? toUpload(row) : null
+    },
+
+    async replaceUpload(upload) {
+      // The CTE reads the row as it was before this statement, so it answers the replaced upload.
+      const [row] = await sql<PostVideoUpload[]>`
+        WITH previous AS (
+          SELECT * FROM post_video_uploads
+          WHERE post_id = ${upload.postId} AND kind = ${upload.kind}
+          FOR UPDATE
+        ),
+        written AS (
+          INSERT INTO post_video_uploads
+            (post_id, kind, upload_id, object_key, content_type, size, part_size, token_id)
+          VALUES (${upload.postId}, ${upload.kind}, ${upload.uploadId}, ${upload.objectKey},
+            ${upload.contentType}, ${upload.size}, ${upload.partSize}, ${upload.tokenId})
+          ON CONFLICT (post_id, kind) DO UPDATE SET
+            upload_id = EXCLUDED.upload_id, object_key = EXCLUDED.object_key,
+            content_type = EXCLUDED.content_type, size = EXCLUDED.size,
+            part_size = EXCLUDED.part_size, token_id = EXCLUDED.token_id,
+            started_at = CURRENT_TIMESTAMP
+        )
+        SELECT * FROM previous
+      `
+      return row ? toUpload(row) : null
+    },
+
+    async takeUpload(postId, kind, uploadId, tokenId) {
+      const [row] = await sql<PostVideoUpload[]>`
+        DELETE FROM post_video_uploads
+        WHERE post_id = ${postId} AND kind = ${kind} AND upload_id = ${uploadId}
+          AND token_id = ${tokenId}
+        RETURNING *
+      `
+      return row ? toUpload(row) : null
+    },
+
+    async upsertCompleted(video) {
+      const [row] = await sql<PostVideoRow[]>`
+        INSERT INTO post_videos (id, post_id, kind, file_key, content_type, size)
+        VALUES (${uuidV7()}, ${video.postId}, ${video.kind}, ${video.fileKey},
+          ${video.contentType}, ${video.size})
+        ON CONFLICT (post_id, kind) DO UPDATE SET
+          file_key = EXCLUDED.file_key, content_type = EXCLUDED.content_type,
+          size = EXCLUDED.size, status = ${PostVideoStatus.DRAFT},
+          cut_version = post_videos.cut_version + 1,
+          approved_at = NULL, approved_by_id = NULL, approved_by_name = NULL,
+          updated_at = CURRENT_TIMESTAMP
+        RETURNING id, post_id, kind, content_type, size, status, cut_version, approved_at,
+          approved_by_name, created_at, updated_at
+      `
+      // A new cut needs a new approval: no send queued for an older cut goes out.
+      await postVideoSendRows(sql).withdrawQueued(row.id)
+      return toVideo(row)
+    },
+
+    async findPostIdBySlug(slug) {
+      const [row] = await sql<{ id: string }[]>`SELECT id FROM blog_posts WHERE slug = ${slug}`
+      return row?.id ?? null
+    },
+
+    async listVideos(postId) {
+      const rows = await sql<PostVideoRow[]>`
+        SELECT id, post_id, kind, content_type, size, status, cut_version, approved_at,
+          approved_by_name, created_at, updated_at
+        FROM post_videos WHERE post_id = ${postId} ORDER BY kind
+      `
+      return rows.map(toVideo)
+    },
+
+    async listUploads(postId, tokenId) {
+      const rows = await sql<PostVideoUpload[]>`
+        SELECT * FROM post_video_uploads
+        WHERE post_id = ${postId} AND token_id = ${tokenId} ORDER BY kind
+      `
+      return rows.map(toUpload)
+    },
+
+    async writeDraftText(postId, kind, text) {
+      const [row] = await sql<PostVideoRow[]>`
+        UPDATE post_videos SET title = ${text.title}, description = ${text.description},
+          chapters = ${
+        sql.json(text.chapters as postgres.JSONValue)
+      }, updated_at = CURRENT_TIMESTAMP
+        WHERE post_id = ${postId} AND kind = ${kind} AND status = ${PostVideoStatus.DRAFT}
+        RETURNING id, post_id, kind, content_type, size, status, cut_version, approved_at,
+          approved_by_name, created_at, updated_at
+      `
+      if (row) return toVideo(row)
+      const [exists] = await sql`
+        SELECT 1 FROM post_videos WHERE post_id = ${postId} AND kind = ${kind}
+      `
+      return exists ? { notDraft: true } : null
+    },
+  }
+}
+
+function toVideo(row: PostVideoRow): PostVideo {
+  return {
+    id: row.id,
+    postId: row.postId,
+    kind: row.kind,
+    contentType: row.contentType,
+    size: Number(row.size),
+    status: row.status,
+    cutVersion: row.cutVersion,
+    approvedAt: row.approvedAt?.toISOString() ?? null,
+    approvedByName: row.approvedByName,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }
+}
+
+/** `size` is an `INT8`, which the driver may read as a string. */
+function toUpload(row: PostVideoUpload): PostVideoUpload {
+  return { ...row, size: Number(row.size) }
+}

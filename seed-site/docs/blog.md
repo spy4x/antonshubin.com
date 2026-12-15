@@ -1,0 +1,580 @@
+# The blog
+
+Operators write posts in the admin app; the public website shows the published ones. A post is a
+**draft**, **scheduled** for a time, or **published**. Posts live in Postgres (`blog_posts`).
+
+## Where it lives
+
+| Where                                      | What                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `libs/domain/blog/+lib.ts`                 | Shapes, limits, request schemas, field checks, errors, audit kinds.                   |
+| `libs/server/blog/postgres-blog-repository.ts` | The admin's reads and writes, each write with its audit row in one transaction.   |
+| `libs/server/blog/public-blog.ts`          | The website's reads: live posts only.                                                 |
+| `libs/server/blog/blog-publish-job.ts`     | The `blog.publish` job (registered in `JOBS`), and `queueDueBlogJobs` for lost jobs. |
+| `libs/server/blog/blog-crosspost-job.ts`   | The `blog.crosspost` job, which copies a live post to Dev.to once ([below](#the-devto-cross-post)). |
+| `libs/domain/blog/sharing.ts`, `libs/server/blog/postgres-sharing-repository.ts` | Sharing channels, each post's checklist and its results ([below](#sharing-channels)). |
+| `libs/server/blog/blog-share-results-job.ts` | The hourly `blog.share-results` job, which reads each posted copy's numbers ([below](#sharing-results)). |
+| `libs/server/blog/social-texts.ts`         | The LinkedIn, Telegram and X texts of a post, printed by `deno task blog:social` ([below](#channel-texts)). |
+| `apps/mpa/blog-covers.ts`, `apps/mpa/screenshots/blog-og.ts` | Covers as the pages draw them, and the link-preview cards of Seed's own posts ([below](#covers-and-link-previews)). |
+| `libs/server/blog/blog-indexnow-job.ts`    | The `blog.indexnow` job, which tells search engines about a post ([below](#indexnow)). |
+| `libs/server/blog/render.ts`               | Markdown to safe HTML and the reading time. The only place a body is rendered.        |
+| `libs/domain/blog/figures.ts`              | The check of a figure tag against the figures that exist, and the figures' ids.       |
+| `apps/mpa/islands/post/`                   | The interactive figures a post can hold, one file per tag ([below](#interactive-figures)). |
+| `apps/mpa/post-figures.tsx`                | The folder's registry, and a body's figures resolved for the page, the feed and the admin. |
+| `libs/server/blog/seed-posts.ts`, `seed-posts/` | Seed's own posts as Markdown files, loaded only in demo mode and by `deno task db:seed` ([demo.md](demo.md#seeds-own-blog-posts)). |
+| `apps/api/routes/admin/blog.ts`            | `/api/admin/blog/*`, behind the operator gate.                                        |
+| `libs/domain/blog/videos.ts`, `apps/api/services/blog-videos.ts`, `apps/api/services/blog-upload-tokens.ts` | A post's video and Short, and the upload tokens that send them ([below](#videos)). |
+| `libs/server/blog/post-video-sends.ts`, `libs/server/blog/blog-video-send-job.ts`, `apps/api/routes/admin/blog-video-approval.ts` | A video's approval, its sends and the `blog.video-send` job ([below](#approval)). |
+| `apps/admin/src/modules/blog/`             | The admin pages: the list (`/blog`), the editor (`/blog/new`, `/blog/:id`), the channels (`/blog/channels`) and a post's sharing page (`/blog/:id/sharing`). |
+| `libs/ui/admin-blog-*.tsx`                 | Their screens: the list, the editor and its dialogs.                                  |
+| `apps/api/routes/blog.ts`                  | `/api/blog/*`, public: `posts?topic=`, `posts/:slug`, `topics`, `feed`.               |
+| `apps/mpa/routes/[[lang]]/blog/`, `apps/mpa/blog.ts` | The public pages, below.                                                             |
+
+## The life of a post
+
+- **Publish now** makes the post live at once. **Schedule** sets `publish_at` and queues a
+  `blog.publish` job for that time; the job publishes it. Moving the time or unscheduling leaves
+  the old job in place: when it runs it finds the post not due, or a draft, and does nothing.
+- In the admin's Jobs module, **Run now** on a scheduled post's job publishes nothing early: the
+  run finds the post not due and queues the job for the post's time again, unless another run
+  waits. **Cancel** is refused for `blog.publish`; Unschedule on the Blog page stops a post.
+- `published_at` is set the first time a post goes live and never moves, so unpublishing and
+  publishing again keeps the date readers saw. From then on the slug is locked; **Change URL**
+  changes it, and the old address redirects to the new one ([below](#old-addresses)).
+- Saving a published post with **Significant update** sets `content_updated_at`, shown as
+  "Updated" and used by the sitemap and the feed.
+- Every write names the version the operator saw. A stale one gets 409 with the current version.
+  Each write locks the post, so two operators acting at once are served one after the other.
+- Every operator action writes one `audit_events` row (`blog.post_*`) on the operator, shown in
+  the audit log.
+
+## Languages and translations
+
+Every post has a `language`, one of the languages the apps ship (`LANGUAGES`), and may name the
+post it translates in `translation_of` (#527). A translation names the original, never another
+translation, and in another language; a post has at most one translation per language. The
+editor's Language and "Translation of" fields set both; anything else is refused with
+`TRANSLATION_INVALID`. A save that leaves out `language` or `translationOf` keeps the post's own
+(#530). The check reads the original under a share lock, so two saves at once cannot build a chain
+of translations. Deleting the original keeps its translations linked: the one in the main
+language, else the oldest, becomes the original, and the others translate it (#530). Changing a
+published post's language moves its address; the editor says where, and the old address
+redirects there.
+
+A post lives at its own language's address: `/blog/<slug>` in the main language, `/<language>/blog/<slug>`
+in any other (`blogPostPath`). Its address in another language answers 301 to that one. Slugs are
+unique across languages.
+
+## Old addresses
+
+A post that has been live keeps every slug it had before **Change URL** (#418), so links already
+shared, indexed or mailed in a newsletter keep working. `/blog/<old>` and `/<language>/blog/<old>`
+answer 301 to the post's current address, in its own language.
+
+- `blog_slug_redirects` holds one row per old slug, naming the post, not the next slug: a chain of
+  changes (a → b → c) sends `a` straight to `c`, and no chain can loop. Slugs are unique across
+  languages, so the slug alone names the address in every language.
+- Triggers on `blog_posts` write the rows in the transaction of the slug change, so every writer
+  (the admin, Seed's own post files, a later one) keeps them. A draft's or a scheduled post's slug
+  changes freely and leaves no row: nobody saw that address.
+- A slug a post takes is that post's: its row is deleted in the same write. A new post that takes
+  an old address owns it from then on, also as a draft, and the old row never comes back, so a link
+  to the new post never lands on the old one. A post moved back to an old slug has no row either.
+- Only a live post redirects. An old address of a draft, a scheduled or an unpublished post
+  answers 404, as the post's own address does, so a redirect never shows that the post exists.
+  Deleting a post deletes its rows.
+- The website asks for a moved post only when no live post has the slug (`GET /api/blog/posts/:slug`
+  answers `{ moved: { language, slug } }`), so a post's own address costs no extra read. The
+  sitemap, the RSS feed and `llms.txt` list current addresses only.
+
+## IndexNow
+
+With `INDEXNOW_KEY` set (8 to 128 letters, digits and dashes) and `MPA_DOMAIN` set, Seed tells
+[IndexNow](https://www.indexnow.org/) about a post whenever it goes live, changes while live, moves
+with **Change URL** or is unpublished. Bing, Yandex and the other engines that share IndexNow, and
+the AI answer engines that read Bing's index, then hear of the change at once instead of at their
+next crawl. Without the key nothing is sent.
+
+- **Its own job.** Each of those writes queues a `blog.indexnow` job in its own transaction: the
+  admin's Publish now, a save, Change URL and Unpublish, the `blog.publish` job when it publishes a
+  scheduled post, and Seed's own post files when one that is live is written. The worker sends the
+  ping, so no request to IndexNow ever holds a post's lock or slows an operator's save. One job
+  waits per post at a time: saves made before it runs share it, and it reads the post when it runs.
+- **Every address.** The job sends the post's address in its language (`blogPostPath`) and every
+  old address a Change URL left (`blog_slug_redirects`), at most `INDEXNOW_MAX_URLS` in one call. An
+  unpublished post's addresses are sent too: the engines find them gone. A post that was never live
+  sends nothing.
+- **Fail-open.** A refused or failed ping is logged once, without the key, and the job still
+  succeeds: it is not retried and never touches the post.
+- **The key file.** IndexNow checks a ping against `/<key>.txt` on the website, so the website
+  serves the key there as plain text, and only while `INDEXNOW_KEY` is set. The key is public by
+  IndexNow's design; a malformed one stops the website and the worker at start.
+- **The demo.** The public demo has no sample posts: its blog is Seed's own posts
+  ([demo.md](demo.md#seeds-own-blog-posts)), which are real, so demo mode pings like any server.
+
+## The newsletter send
+
+Publishing with a list ("Also email this post") stores `newsletter_list`. When the post is live,
+the `blog.publish` job queues a newsletter issue. Under the app's icon and name come the post's
+cover linked to the post (when it has one), the intro (or, without one, the description), "In
+short" with the key points (when there are any) and a "Read the post" button to the post's own
+address on `MPA_DOMAIN`. The subject is the title, so the body does not repeat it. The issue id is
+the post's id.
+
+**Nothing goes out before the website shows the post** (#733). Before it queues the issue or the
+Dev.to cross-post, the job asks the website for the post's address: it must answer 200, without a
+redirect, with the post's title on the page. Otherwise the job fails with `BlogPostNotLiveError`
+and the job system tries again later ([jobs.md](jobs.md)), so no reader follows a link to a page
+that is not there yet. The question is asked only while an email or a cross-post waits.
+
+**An issue goes only to the subscribers of the post's language** (#527). A subscriber's language is
+the one of the page they signed up on (`subscribers.language`); one with none, such as an address
+from before languages existed, counts as the main language's. The issue stores its language
+(`subscriber_issue_content.language`), the send job mails only those subscribers, and the button
+label and the footer come from the mail catalog in that language, so nobody gets a post in a
+language they did not sign up in. The publish dialog counts only those subscribers and names the
+language; with none, it offers no email (#530). An issue
+queued with `subscribers:send` in the worker container
+([Mailing list issues](development.md#mailing-list-issues)) has no language and goes to the whole list.
+
+A post is emailed **once ever**. The job sets `newsletter_sent_at` and `newsletter_recipients` (the
+confirmed subscribers of its language at that moment) in the same transaction that queues the issue, and never
+queues one for a post where it is set: not on a retried job, not after unpublishing and publishing
+again, not when two runs race (the post is locked). The send itself is the newsletter's
+`subscribers.send-issue` job, whose send log mails each address at most once.
+
+Emailing needs mail subscriptions on and `MPA_DOMAIN` set; otherwise the admin API refuses a list
+with `NEWSLETTER_OFF`, and `GET /api/admin/blog/newsletter` says `enabled: false`.
+
+**A post that goes live while the newsletter is off is never emailed** (#414). That happens to a
+post scheduled with a list before the newsletter was turned off, or to a list the app no longer
+has. The job publishes it and settles it as never emailed: it clears `newsletter_list` and sets
+`newsletter_sent_at`, as for a post file that does not ask for the newsletter. Turning the
+newsletter on later emails only the posts that go live after that, never one that went live while
+it was off. The editor shows no "Emailed" line for such a post.
+
+The publish call's `newsletterList` names the list to email, or `null` for none. Left out, the post
+keeps the list it has, so an API client that publishes a scheduled post now without naming the
+list still sends its email. While the newsletter is off, the publish dialog sends `null` for a
+scheduled post's list and says that the post will not be emailed.
+
+## The Dev.to cross-post
+
+With `DEVTO_API_KEY` set (a Dev.to API key, from Settings → Extensions on Dev.to), `MPA_DOMAIN`
+set and an active Dev.to channel with "Post automatically" on, a post that goes live is copied to
+Dev.to once, as the `blog.crosspost` job. The copy names
+the post's own address as its `canonical_url`, so search engines credit the website and not
+Dev.to. It carries the intro, the body (an interactive figure becomes a link to the original), the
+topic as its tag, the cover, and an "Originally published at" line.
+
+- **Once ever.** The job records `crossposted_at` (and `devto_url`, the article's address) and never
+  posts a post where it is set: not on a retry, not after unpublishing and publishing again. Two
+  runs at once are kept apart by a lock on the post. Before it posts, a run asks Dev.to for an
+  article with the post's canonical address, so a run that posted and then died finds the article
+  and records it instead of posting again.
+- **A failure is retried.** A Dev.to error fails the run, records nothing, and the job system tries
+  again later. The key never appears in a log line, an error or a response.
+- **Off without the key.** Each post that goes live is settled as never cross-posted, with one log
+  line, so setting the key later copies only the posts that go live after that. The same holds for
+  a translation, which is never cross-posted: Dev.to gets the original once.
+- **It fills the checklist.** A copy that lands, or an article found, also marks the post posted
+  on the active Dev.to channel with the article's address, and a missing key or a refusal is kept
+  on that row, so the sharing page says why nothing was posted.
+- **Seed's own posts** are cross-posted only when their file says `devto: true`. Posts that were
+  live before the cross-post existed are settled by its migration and never copied.
+
+## Automatic posts
+
+A channel of a kind Seed can post to (Dev.to, Telegram, Mastodon, Bluesky, Hashnode and LinkedIn)
+has a "Post automatically" switch, on for a new channel. With it on, a post that goes live goes to
+the channel by itself: `blog.publish` gives each such channel that has the post to do an automatic
+"to do" row and queues its kind's job (`blog.post-telegram`, `blog.post-mastodon`,
+`blog.post-bluesky`, `blog.post-hashnode`, `blog.post-linkedin`; Dev.to keeps its
+[cross-post](#the-devto-cross-post)). A row the operator already marked posted, suggested or
+skipped is left alone, and a translation never goes where its original was posted or suggested.
+With the switch off, the row is a to-do the operator posts by hand.
+
+| Kind     | What it posts                                              | Keys (worker)                                                     |
+| -------- | ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Telegram | The Telegram text and the cover, by the bot, to `@name`    | `TELEGRAM_BOT_TOKEN`; the bot must be an admin of the channel     |
+| Mastodon | The short text with the link, which makes the link card     | `MASTODON_ACCESS_TOKEN` (scope `write:statuses`), `MASTODON_INSTANCE_URL` |
+| Bluesky  | The short text with the link and a link card               | `BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`, `BLUESKY_SERVICE`   |
+| Hashnode | The whole article, naming the post as its canonical address | `HASHNODE_TOKEN`, `HASHNODE_PUBLICATION_ID`                       |
+| LinkedIn | The LinkedIn text on the owner's profile, with a link card | `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_MEMBER_ID`, `LINKEDIN_TOKEN_EXPIRES_AT` |
+
+The channel's address says where: `https://t.me/name` for Telegram, `@you@instance` for Mastodon.
+The Mastodon token goes only to the server `MASTODON_INSTANCE_URL` names: a channel on another
+server is refused with that reason and no request, so an operator who edits a channel's address
+cannot send the token elsewhere.
+Bluesky, Hashnode and LinkedIn post to the account the keys belong to. Telegram sends the text as
+the photo's caption, or, over Telegram's 1,024 characters, as a message with the post's own preview
+above it. A Hashnode translation's address ends in `-<language>`.
+
+- **A copy that lands** marks the row posted with its address, the date and "automatic", so
+  [Sharing results](#sharing-results) reads its numbers. The checklist shows "Posting…" while the
+  job waits or runs, and reads itself again every 5 seconds until it is done. Every automatic row
+  also shows "Posting…" while the post's `blog.publish` job still waits for the website to show the
+  post. Its "Mark posted" waits meanwhile.
+- **A row with nothing queued**, such as a channel added or switched to automatic after the post
+  went live, or a row put back to "to do", says so and offers "Post now", which works like "Try
+  again" below. A LinkedIn row whose sign-in has expired shows only that.
+- **The checklist lists automatic rows after the manual ones** in each group, each part by name,
+  so the rows the operator posts by hand come first.
+- **A second copy is avoided, not ruled out.** A posted row is done. Each kind guards against a
+  second copy after a run that may have posted, whether it failed unsure, died, or ran past its
+  job lease. Mastodon sends the row's id as its idempotency key, so a repeat returns the first
+  status; Mastodon keeps that key for about an hour, so a copy that landed while every retry in
+  that hour failed in transport can be posted again. Bluesky, Hashnode, Telegram and LinkedIn mark
+  the row before the post. A marked Bluesky or Hashnode row looks the copy up before it posts
+  again, Bluesky after a 5-second wait for its search to catch up; a copy its search has not shown
+  yet can still be posted twice. A marked Telegram or LinkedIn row is never posted again by itself:
+  they have no lookup, so it keeps "Couldn't post: {reason}" and the operator checks the channel.
+- **A clear refusal is retried** by the job system and the row shows the reason meanwhile.
+  "Try again" on the row asks once more (`POST /api/admin/blog/posts/:id/shares/:channelId/retry`,
+  operators only, written to the audit log) and clears the mark, so use it only once the channel
+  shows no copy.
+- **Without its keys** a kind stays manual: the row says which key is missing and the worker logs
+  one line. Setting the key later posts nothing by itself; "Try again" does. Keys stay in the
+  env, never in the database or the admin panel, and a stored reason has every key replaced by
+  `<REDACTED:TOKEN>`.
+
+### LinkedIn
+
+LinkedIn has no lasting key: the owner signs in once and the token lasts 60 days.
+
+1. Create an app at linkedin.com/developers with the "Share on LinkedIn" and "Sign In with LinkedIn
+   using OpenID Connect" products, and add `http://localhost:8789/callback` to its redirect URLs.
+2. Run `LINKEDIN_CLIENT_ID=… LINKEDIN_CLIENT_SECRET=… deno task linkedin:sign-in` on your own
+   computer, open the address it prints and sign in. Keep the client secret out of the env file.
+3. Paste the three lines it prints (`LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_TOKEN_EXPIRES_AT`,
+   `LINKEDIN_MEMBER_ID`) into the server's env file and deploy.
+
+The channels list and the LinkedIn row show when the sign-in runs out and warn 14 days before; the
+API sends the admin only that date. Past it, the channel stays manual until you sign in again
+(`LINKEDIN_REDIRECT_PORT` picks another port than 8789).
+
+## Sharing channels
+
+The channels page (`/blog/channels`) lists the places posts go: Dev.to, Telegram, Mastodon,
+Bluesky, Hashnode, LinkedIn, X, Reddit, Hacker News, a newsletter or anything else. Each channel
+takes one or more languages and either every live post or only those from the day it was added.
+A channel with shares is archived, never deleted; one without can be deleted after a confirmation.
+
+Each live post has a checklist (`/blog/:id/sharing`), reached from the blog list's Sharing column,
+its "Needs sharing" chip (`?sharing=todo`) and the editor's summary. A channel is **to do** for a
+post when the post is live, the channel is active and takes the post's language, the post went
+live on or after the channel's start, and the channel has no row for it or its row is to do. A
+row can also be suggested, posted (with its link) or skipped (with an optional reason); every
+change takes effect at once and offers Undo. A translation shows a channel the original was
+already shared on as covered. Keys `j` and `k` move between rows, `t` copies its text, `o` opens
+the channel's own page, `p` moves to the link field (Enter there marks the row posted), `s` skips it
+and `e` enters its numbers.
+
+- **`utm_source` on links.** Every link the page hands out (the copied text, the submit form, the
+  shown address) carries the channel's source tag unless its "Add utm_source to links" is off.
+  The post's canonical address and the Dev.to `canonical_url` stay clean.
+- **Results are counts only:** views, reactions, comments and score, read by a job
+  ([below](#sharing-results)) or typed in by hand. Each reading is a new row and the latest one
+  shows, with when it was read and whether by hand; an unknown number shows as "–".
+- **Visits** come from Umami, by the link's `utm_source`, through Stats' five-minute copy, so they
+  show only when `UMAMI_API_URL`, `UMAMI_API_TOKEN` and `UMAMI_WEBSITE_ID` are set. The token
+  stays on the server.
+
+## Sharing results
+
+The `blog.share-results` job runs every hour, at minute 17 (UTC). It reads the numbers of each copy
+that is marked posted with a link, on an active channel of a kind that reports them, and stores
+each reading as a new row (`source = 'job'`). A number the channel does not report stays empty
+("–"), never 0.
+
+| Kind        | Numbers                       | Needs                                                              |
+| ----------- | ----------------------------- | ------------------------------------------------------------------ |
+| Dev.to      | views, reactions, comments    | `DEVTO_API_KEY` (the cross-post's key) and `MPA_DOMAIN`           |
+| Reddit      | score, comments               | `MPA_DOMAIN`, named in the `User-Agent` Reddit asks for            |
+| Hacker News | score, comments               | nothing: Algolia's public search                                   |
+| Mastodon    | reactions (favourites), replies | nothing: a public or unlisted status                             |
+| Bluesky     | reactions (likes), replies    | nothing: the public AppView                                        |
+| Hashnode    | views, reactions, comments    | nothing, but Hashnode answers only for a publication on its Pro plan |
+
+- **When.** A copy is read for its first 90 days after it was shared, then never again: daily
+  while it is under 14 days old, weekly after that. "Daily" means at least 23 hours since the last
+  read, and "weekly" 6 days and 23 hours: the hour of slack keeps an hourly job from drifting a
+  day later each time. A run reads at most 50 copies, those read longest ago first.
+- **Which copy.** The id comes from the copy's link, checked strictly: a Dev.to article
+  (`https://dev.to/you/post`, read by the post's canonical address, as the cross-post set it), a
+  Reddit post (`/r/name/comments/id/…` or `redd.it/id`), a Hacker News item (`item?id=`), a
+  Mastodon status on the channel's own instance (`https://instance/@you/id`), a Bluesky post page
+  that names the account by its `did:` or by its handle
+  (`https://bsky.app/profile/name.bsky.social/post/…`; the reader asks the public Bluesky API for
+  the handle's `did:`), and a Hashnode post (`https://host/slug`). Only Mastodon's request goes to
+  a host taken from the database, and only to the instance in the channel's address.
+- **A failed read is kept on the copy** (`read_error`, `read_failed_at`), and the checklist says
+  "Couldn't read new numbers from {channel}. Showing numbers from {time}." with the reason. The
+  copy then waits as long as after a good read, so a refusal, such as Reddit's `403` to
+  unauthenticated reads from some hosts, is not retried every hour. One copy's failure never
+  stops the others. A good read, or a new link from the operator, clears it.
+- **Off without its setting.** A kind whose setting is missing is skipped, with one log line per
+  run. Keys stay in the env, never in the database or the admin panel, and never in a log line.
+
+## Channel texts
+
+`deno task blog:social <slug>` prints the texts the owner pastes into LinkedIn, Telegram and X
+for one of Seed's own posts once it is live: the title, the intro, the key points and the address,
+in the post's language, with a clean address; the sharing page's copies of the same texts carry
+each channel's `utm_source`. The X text keeps to 280 characters: it drops the intro first, then cuts
+the title. Nothing is posted for you. The links point at the website's host in `MPA_DOMAIN`, as
+`https`: `MPA_DOMAIN=www.example.com deno task blog:social <slug>`. Without it, or with a scheme in
+it, the task stops with an error instead.
+
+## Covers and link previews
+
+A post's cover shows at the top of the post, at its real size, and beside it in the blog's list
+and in "Read next": the first row of `/blog` loads at once, the others lazily.
+
+- **Seed's own posts** keep their covers as WebP files in `libs/server/blog/seed-posts/covers/`
+  (`<slug>.webp` at 1600 px and `<slug>-640.webp`), served at `/blog/covers/<file>`; a translation
+  shares its original's. How to make one: that folder's `README.md`.
+- **A post written in the admin** names an `https://` picture as its cover.
+- **The link preview.** Each of Seed's own posts has a card, 1200×630: "Seed blog", the title and
+  the reading time on the left, the cover on the right (mirrored in Arabic), one per language. A
+  title is never cut: it shrinks, or the post's shorter `seoTitle` takes its place, and a title
+  that fits at no size fails the run. `deno task og:blog` in
+  `apps/mpa` draws them into `libs/server/blog/seed-posts/og/`, and the website serves them at
+  `/blog/og/<slug>.jpg` as the post's `og:image`. They are files made beforehand, so no address of
+  the website draws text it was sent. Run it again after a post's title, cover or length changes;
+  `apps/mpa/og-cards.test.ts` fails while a post has no card. A post written in the admin shares its
+  cover, or the site's own image without one.
+
+Both kinds of file are cached for a month and then checked against their ETag.
+
+## Videos
+
+A post can have one video and one Short. A script on the owner's machine uploads each cut straight
+to the file store with an **upload token**, so a large file never passes through the API. The
+website does not show them yet.
+
+- **The data.** `post_videos` holds a post's video (`kind` 1) and Short (`kind` 2): the file, its
+  type and size, `status` (draft, approved, published) and `cut_version`. `post_video_uploads`
+  holds the one upload in progress per post and kind. `blog_upload_tokens` holds the tokens, as
+  hashes. Deleting a post deletes its rows and queues their files for deletion; so does a new cut
+  for the file it replaces. The demo's nightly wipe keeps the videos and the uploads, like the posts,
+  and empties the tokens with the operators who made them.
+- **The caps.** A video is at most 2 GiB and a Short at most 512 MiB, `video/mp4` or `video/webm`.
+  The store checks the size and the first bytes once the parts are joined; a file that fails is
+  deleted.
+- **A new cut** becomes the post's draft of its kind: `cut_version` goes up by one and an approval
+  of the old cut is cleared.
+
+### The upload token
+
+An operator creates one in the admin panel, on the Blog upload tokens page
+(`/api-tokens/upload`): open API tokens in the rail, then "Blog upload tokens" in its "More
+actions" menu, then New token. It asks for a name, a lifetime and the operator's password, and
+shows the token once, with a copy button. The same page lists the live tokens with who made each,
+when, when it was last used and when it expires, and revokes one after a confirm. The public
+demo's admin sees the list without New token or Revoke.
+
+- A token starts with `tpu_` and lasts 30, 90 or 365 days. It never works as a personal API token,
+  and a personal token (`tpl_`) never works here.
+- It opens only the four upload routes below and the two `video:send` uses besides them (a post's
+  cuts by slug, and a draft cut's title, description and chapters), only on the admin host. A
+  session cookie opens none of them, and the token opens no other admin route.
+- Every operator sees every live token and may revoke any of them. A token also stops when its
+  maker changes or resets their password, is blocked or deleted, or is no longer an operator.
+- Creating, using (a finished upload), revoking and refusing a token each write an audit row on its
+  maker. The public demo refuses to create one.
+
+The routes, behind the operator's session: `GET /api/admin/blog/upload-tokens` (the live tokens,
+never a secret or a hash), `POST` with `{ "name", "expiresInDays", "password" }` (answers
+`{ token, secret }`), and `DELETE /api/admin/blog/upload-tokens/:id`.
+
+### Uploading a cut
+
+`deno task video:send <slug> <folder>` does this for you ([docs/video.md](video.md#sending-the-cut)).
+By hand, with `KIND` set to `video` or `short`:
+
+```sh
+API="https://admin.example.com/api/admin/blog/posts/<post-id>/videos/$KIND/uploads"
+AUTH="Authorization: Bearer tpu_..."
+
+# 1. Start: the server makes the key and picks the part size (8 MiB, larger for huge files).
+curl -X POST "$API" -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"contentType":"video/mp4","size":123456789}'
+# → 201 { "uploadId": "...", "partSize": 8388608, "partCount": 15 }
+
+# 2. Ask which parts are missing, and PUT each one to its signed URL, valid for the seconds given.
+curl "$API/<upload-id>/parts" -H "$AUTH"
+# → { "stored": [], "missing": [{ "partNumber": 1, "url": "https://..." }], "expiresIn": 300, ... }
+curl -X PUT --data-binary @part-1 "<url of part 1>"
+
+# 3. Complete: the server joins the parts the store has, checks the file and writes the draft.
+curl -X POST "$API/<upload-id>/complete" -H "$AUTH"
+# → { "video": { "status": 1, "cutVersion": 1, ... } }
+
+# Or give up: the parts are dropped.
+curl -X DELETE "$API/<upload-id>" -H "$AUTH"
+```
+
+- **Resume.** After a break, ask for the parts again: `stored` lists the parts the store has, and
+  only the others get a new URL. A part of the wrong size counts as missing. Complete answers 409
+  `PARTS_MISSING` with the missing part numbers while any is.
+- **One upload per post and kind.** A second start replaces the first and drops its parts. Only the
+  token that started an upload can see, complete or abort it; any other gets 404.
+- **Without a file store** every route answers 409 `FILES_OFF`.
+- **Limits.** The token API's rate limits apply, and a request body is at most 1 KiB.
+
+### Approval
+
+Nothing goes out before an operator approves the cut. The check sits in the job that sends, not
+only behind the route, so a send queued for a cut that is no longer approved sends nothing. The
+operator routes sit in the operator area, behind its session gate; an upload token opens none of
+them. `:kind` is `video` or `short`.
+
+| Route                                       | What                                                                                                                   |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GET /blog/posts/:id/videos`                | Each cut with its title, description, chapters, publish time and sends.                                                |
+| `PUT /blog/posts/:id/videos/:kind`          | Writes a draft's `{ title, description, chapters, publishAt? }`. An approved or published cut answers 409 `VIDEO_NOT_DRAFT`. |
+| `POST /blog/posts/:id/videos/:kind/approve` | `{ cutVersion, publishAt? }`: approves the cut the operator watched. Another cut answers 409 `VIDEO_CUT_CHANGED`.        |
+| `POST /blog/posts/:id/videos/:kind/withdraw` | Makes the cut a draft again and stops its queued sends. Once a channel sent it, 409 `VIDEO_ALREADY_SENT`.              |
+
+- **Only a draft is edited.** To change an approved cut's text, withdraw it first, then approve it
+  again. A new cut is always a draft.
+- **The publish time** is the one the approval sends, else the one set on the draft, else the
+  post's publish time, else when the post last went live, else now. A withdraw keeps it.
+- **The sends.** An approval writes one `post_video_sends` row per channel that takes the kind,
+  is not archived and lists the post as it will be when live, and queues one `blog.video-send` job
+  for each at the publish time, in the same transaction. A row is queued, sent (with the channel's
+  address), withdrawn or failed (with the reason). A withdraw and a new cut mark the queued rows
+  withdrawn. The demo's nightly wipe keeps the rows, like the videos.
+- **The job** (`libs/server/blog/blog-video-send-job.ts`) locks its row, sends only a queued row
+  whose video is still approved at the same cut on a channel that is not archived, and marks any
+  other queued row withdrawn. It reads the file, title, description, chapters, captions and
+  thumbnail when it sends, so a sender gets what the row holds then. A channel kind without a
+  sender fails the row with a clear error. Each sender must be idempotent: a retry after a crash
+  may call it twice for one send.
+- **No channel takes a video yet.** `BLOG_VIDEO_CHANNEL_KINDS` is empty until the YouTube upload
+  ([#1133](https://github.com/spy4x/seed/issues/1133)) and the Short on social networks
+  ([#1134](https://github.com/spy4x/seed/issues/1134)) add their kinds and senders
+  (`JobDeps.videoSenders`).
+
+Next: the admin screen that edits, approves and withdraws the video
+([#1762](https://github.com/spy4x/seed/issues/1762)), captions and thumbnail uploads
+([#1763](https://github.com/spy4x/seed/issues/1763)), reviewing the cut
+([#1195](https://github.com/spy4x/seed/issues/1195)) and showing it on the post page
+([#1196](https://github.com/spy4x/seed/issues/1196)).
+
+## On the public website
+
+The website (`apps/mpa`) renders every blog page on its server, with no JavaScript needed:
+
+| Address        | What                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `/blog`        | Every live post in the page's language, newest first; topics as `?topic=` links, whose canonical address stays `/blog`. `/<language>/blog` is the same for that language. |
+| `/blog/<slug>` | One post: trail, dates, reading time, the related feature's link, cover, "In short", the body, one call to action and "Read next". |
+| `/rss.xml`     | RSS 2.0 of the newest posts with their full HTML.                                                      |
+
+`apps/mpa/blog.ts` reads the public API and checks each answer's shape. A post that is not live
+answers 404 "This post is not here". With no live post, `/blog` says so and keeps out of search
+results, and the Blog link, the RSS link, the sitemap entries and the `llms.txt` section stay
+hidden; the website asks the API at most once a minute whether a post is live
+(`blogLinkMiddleware`). Each post page carries `BlogPosting` and `BreadcrumbList` JSON-LD and
+`og:type` `article`. A post with an author link (`author_url`, the editor's "Author link") shows
+the author's name as a link to it with `rel="author"`, and its `BlogPosting` author carries the
+link as `url`; a link on the site author's own domain (`AUTHOR_URL`) adds the `@id` of
+`PERSON_JSON_LD`, so the post and the author's own site name one person. Its `inLanguage` is the
+post's language, and the page names its live translations as `hreflang` alternates and links them
+by name under the byline ("Also in"); a post with none names neither. The blog index of a language
+names the indexes of the other languages that have a live post, and the language links send a
+language without one to its home page, never to its empty blog (#530). A post in a language the
+apps no longer ship is left out of every public read, so dropping a language from `LANGUAGES` hides
+its posts instead of failing the blog. The Blog link shows on a language's pages only while that
+language has one, and the sitemap lists each language's index and each post once, at its own
+address.
+
+The Lighthouse run (`deno task lighthouse`) measures `/blog` and a post page with a fixture post of
+its own, `apps/mpa/lighthouse/posts/`, as long as a typical post and in the same format. It needs no
+database: `apps/mpa/lighthouse/blog-api.ts` answers the public routes with that folder's posts only,
+so deleting Seed's posts changes nothing there. The fixture never appears on the website.
+
+## What the website never sees
+
+The public routes answer only posts that are published and due. A draft, a scheduled post or an
+unpublished one is a 404, like an address that never existed. No public answer carries a post's
+id, its author's account id or address, or its newsletter.
+
+## The editor
+
+The list filters by status (the address keeps it, `?status=`) and searches by title or slug; `c`
+opens a new post. The editor saves with Ctrl S (Command S on a Mac). The slug follows the title
+until it is typed by hand or the post is first published. The Preview tab asks the API to render
+the body (`POST /api/admin/blog/preview`), so it shows exactly what the website will; the admin
+app never renders Markdown itself. A scheduled post keeps its newsletter list when it is
+published now or moved to another time, unless the operator unticks it or the newsletter is off.
+
+Beside the description and the "In short" points, a post has an **Intro**, two or three sentences
+that open its newsletter issue and its Dev.to copy but do not show on its page, and a **Related
+feature**, the slug of one of the website's feature pages (`realtime` for `/features/realtime`),
+which the post links under its byline. The website shows no link for a slug it has no page for.
+Both are kept in the post's earlier versions.
+
+A tag that will not show is listed in a Problems panel under the Write and Preview tabs, rechecked
+about a second after typing stops. Each row's "Line N" button selects that line in the body, and
+F8 and Shift+F8 in the body jump to the next and the previous problem. The Preview tab draws each
+figure live, from the website's own islands, and a warning where a tag will not show. Publishing
+and scheduling warn about the problems and offer "Go to problems", but never refuse: a broken tag
+hides one figure and leaves the rest of the post as written.
+
+## Markdown
+
+Bodies are rendered on the server by `renderBlogBody` (`libs/server/blog/render.ts`), which calls
+`renderMarkdown` from `@spy4x/platform/universal/markdown`: GitHub-flavoured Markdown with raw
+HTML escaped, links limited to `https:`, `http:`, `mailto:` and relative paths, and ids on
+headings. The reading time is `readingMinutes` from `@spy4x/platform/universal/text`: words at
+230 a minute, and Chinese and Japanese, which put no spaces between words, by their characters.
+The `reading_minutes` column that the index and the post page read is the same count in SQL
+(`blog_reading_minutes` in `libs/server/db/schema.sql`); a change to one changes the other, and
+`tests/integration/blog.integration.test.ts` checks that they agree.
+
+## Interactive figures
+
+A post can hold an interactive figure: a tag on a line of its own, outside any list or quote.
+
+```md
+What does a team pay? Move the slider.
+
+<CostCalculator members={4} />
+```
+
+The parser (`renderMarkdownSegments`) splits the body around each tag, and the API returns the
+pieces as `segments`. The website looks each tag up in `apps/mpa/islands/post/` by its exact
+name, checks its props against the file's schema and draws it inside `Explorable`, as
+`figure[data-live]` with an id from its name (`cost-calculator`, `cost-calculator-2` on repeat).
+With JavaScript off the figure shows its starting numbers and a note. A tag that fails (an unknown
+name, refused props, a tag inside a list) shows nothing, and the server logs one warning per
+render naming the post, the line and the tag. The RSS feed, where no script runs, shows the
+figure's `fallback` text, or a link to it on the post's page.
+
+### Adding a figure
+
+Add one file to `apps/mpa/islands/post/`, named after its tag: `MyChart.tsx` is `<MyChart />`.
+Nothing else lists the figures. The file exports:
+
+- `default`: the island. It takes its props and `figure` (`FigureFrame`), and draws `PostFigure`
+  (`apps/mpa/components/post-figure.tsx`) around its content, so its root is `figure[data-live]`.
+- `props`: the arktype definition of its props, with `"+": "reject"`: a plain object such as
+  `{ "members?": "1 <= number.integer <= 50", "+": "reject" }`, never a `type()` call. The
+  server compiles it, and a tag's props reach the island only after it accepted them. The
+  browser loads an island's whole file, every export, so importing arktype there would add about
+  190 KB and break the website's Content Security Policy.
+- `fallback` (optional): `(props, t) => string`, the sentence the RSS feed shows instead.
+
+Its words go in `i18n/site/` under `PostFigure.<Tag>.*`, in every language. `CostCalculator.tsx`
+is the example to copy, and `apps/mpa/post-figures.test.tsx` checks every file in the folder.
+
+## Demo and development
+
+The public demo's nightly wipe keeps `blog_posts`, `blog_slug_redirects` and the sharing tables
+([demo.md](demo.md)); the demo seeds no posts and no channels.
+In development, `deno task db:seed` loads Seed's own posts, adds a draft and a scheduled post by
+`admin@example.com` (`libs/server/blog/sample-posts.ts`), and adds four sample channels
+(`libs/server/blog/sample-sharing.ts`).

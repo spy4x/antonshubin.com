@@ -1,0 +1,112 @@
+services:
+  db:
+    healthcheck:
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # The services below write into the bind-mounted checkout (Vite's cache, `deno --watch`), so they
+  # run as the host's user: as root under Docker, they left files that `git worktree remove` could
+  # not delete. `DEV_USER` is that user, 1000:1000 by default, the images' own user; rootless Podman
+  # maps its root to the host's user, so it needs `DEV_USER=0:0` (docs/local-stack.md).
+  api:
+    user: "${DEV_USER:-1000:1000}"
+    # `deno run --watch` keeps waiting for a file change after the API stops on SIGTERM, so
+    # `docker stop` would kill it after the grace period. On SIGINT the watcher exits with it.
+    stop_signal: SIGINT
+    environment:
+      - ENV=dev
+      # Development serves plain HTTP, so browsers sign against http:// (docs/files.md).
+      - S3_PUBLIC_ENDPOINT=${S3_PUBLIC_ENDPOINT:-http://${DOMAIN}}
+    security_opt:
+      - label=disable
+    healthcheck:
+      interval: 3s
+    networks:
+      - default
+      - proxy
+
+  migrate:
+    user: "${DEV_USER:-1000:1000}"
+    security_opt:
+      - label=disable
+
+  worker:
+    user: "${DEV_USER:-1000:1000}"
+    # Restarts on a code change, as `deno task api:dev` does for the API, and stops on SIGINT for
+    # the same reason as the API.
+    stop_signal: SIGINT
+    command: [ 'deno', 'run', '--watch', '--allow-sys', '--allow-env', '--allow-net', '--allow-read=/tmp/images,libs/server/blog/seed-posts', '--allow-write=/tmp/images', '--allow-run=vips,vipsheader', 'apps/worker/+main.ts' ]
+    security_opt:
+      - label=disable
+
+  spa:
+    user: "${DEV_USER:-1000:1000}"
+    environment:
+      - VITE_ENV=dev
+      # The port apps/healthcheck.ts probes: Vite's.
+      - HEALTHCHECK_PORT=5173
+    build:
+      dockerfile: apps/spa/dockerfile.dev
+      args:
+        - DENO_VERSION=${DENO_VERSION}
+    security_opt:
+      - label=disable
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.spa-${PROJECT}.rule=Host(`${DOMAIN}`) && !PathPrefix(`/api`) && !PathPrefix(`/ws`)"
+      - "traefik.http.routers.spa-${PROJECT}.entrypoints=web"
+      - "traefik.http.routers.spa-${PROJECT}.service=spa-${PROJECT}"
+      - "traefik.http.services.spa-${PROJECT}.loadbalancer.server.port=5173"
+      - "traefik.docker.network=proxy"
+    networks:
+      - default
+      - proxy
+    healthcheck:
+      # The dev image runs Deno, not nginx, so it takes the check the API uses.
+      test:
+        [ 'CMD', 'deno', 'run', '--allow-net=127.0.0.1', '--allow-env=HEALTHCHECK_PORT,PORT', 'apps/healthcheck.ts' ]
+      interval: 3s
+
+  # Only with COMPOSE_PROFILES=admin: the admin app's Vite dev server on ADMIN_DOMAIN, from the
+  # mounted source as the SPA's is.
+  admin:
+    user: "${DEV_USER:-1000:1000}"
+    environment:
+      - VITE_ENV=dev
+      # The port apps/healthcheck.ts probes: Vite's.
+      - HEALTHCHECK_PORT=5174
+    # No DENO_DIR: the base image's own cache already holds every dependency (Dockerfile.base), so
+    # a new container starts Vite without downloading them again.
+    build:
+      dockerfile: apps/admin/dockerfile.dev
+      args:
+        - DENO_VERSION=${DENO_VERSION}
+    deploy:
+      resources:
+        limits:
+          # Vite needs more than the production nginx image's 128M (ADMIN_MEM_LIMIT).
+          memory: "${ADMIN_DEV_MEM_LIMIT:-1G}"
+    volumes:
+      - ../../apps:/app/apps:z
+      - ../../libs:/app/libs:z
+      - ../../i18n:/app/i18n:z
+      - ../../deno.jsonc:/app/deno.jsonc:z
+    security_opt:
+      - label=disable
+    labels:
+      - "traefik.http.services.admin-${PROJECT}.loadbalancer.server.port=5174"
+    healthcheck:
+      # The dev image runs Deno, not nginx, so it takes the check the API uses.
+      test:
+        [ 'CMD', 'deno', 'run', '--allow-net=127.0.0.1', '--allow-env=HEALTHCHECK_PORT,PORT', 'apps/healthcheck.ts' ]
+      interval: 3s
+
+  # Runs as DEV_USER, like the services above, so its files in `.volumes` stay the host user's.
+  # Without CAP_DAC_OVERRIDE (cap_drop) Garage's root could not read files it does not own.
+  garage:
+    user: "${DEV_USER:-1000:1000}"
+
+networks:
+  proxy:
+    external: true

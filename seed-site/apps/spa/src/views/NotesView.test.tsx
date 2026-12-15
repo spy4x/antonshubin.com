@@ -1,0 +1,243 @@
+/**
+ * The notes list wired to the app's stores, in a browser DOM (happy-dom): a new account lands here
+ * after sign-in, so the first-steps card sits at the top of the page, above the list's header. The
+ * onboarding store's answer is put in place of the server's, and every other read the page starts
+ * gets a refusal, so the page never reaches a server.
+ */
+import "@preact/signals"
+import { signal } from "@preact/signals"
+import { expect } from "@std/expect"
+import { afterAll, afterEach, beforeAll, describe, it } from "@std/testing/bdd"
+import { Window } from "happy-dom"
+import { render } from "preact"
+import { Router } from "wouter-preact"
+import { memoryLocation } from "wouter-preact/memory-location"
+import { act } from "preact/test-utils"
+import { type OnboardingStatus, UserMFAStatus, UserRole } from "@domain/identity"
+import { GroupRole } from "@domain/groups"
+import { groupsStore } from "../state/groups.ts"
+import { notesStore } from "../state/notes.ts"
+import { onboardingStore } from "../state/onboarding.ts"
+import { selectionStore } from "../state/selection.ts"
+import { sessionState } from "../state/session.ts"
+import { NotesView } from "./NotesView.tsx"
+
+const window = new Window({ url: "http://app.localhost/" })
+const NAMES = [
+  "document",
+  "location",
+  "history",
+  "getComputedStyle",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "HTMLElement",
+  "Element",
+  "HTMLInputElement",
+  "HTMLTextAreaElement",
+  "fetch",
+  "CSS",
+  "matchMedia",
+] as const
+const own = Object.fromEntries(
+  NAMES.map((name) => [name, (globalThis as Record<string, unknown>)[name]]),
+)
+const signedOut = sessionState.value
+const realStore = { ...onboardingStore }
+
+const fresh: OnboardingStatus = {
+  steps: {
+    emailVerified: false,
+    noteCreated: false,
+    memberInvited: false,
+    notificationsOn: false,
+    twoFactorOn: false,
+  },
+  dismissed: false,
+  tourSeen: false,
+}
+
+beforeAll(() => {
+  // Preact draws into `document`, the router reads `location` and `history`, the library's tour
+  // needs the rest (see `libs/ui/onboarding.test.tsx`), the address filters ask whether a text
+  // field has focus (the two field classes), and every read the page starts is refused.
+  const refuse = () =>
+    Promise.resolve(Response.json({ error: { code: "NO", message: "No" } }, { status: 503 }))
+  Object.assign(
+    globalThis,
+    Object.fromEntries(NAMES.map((name) => {
+      if (name === "fetch") return [name, refuse]
+      // Deno has no media queries: each test that needs a wide screen sets its own answer.
+      if (name === "matchMedia") return [name, undefined]
+      const value = (window as unknown as Record<string, unknown>)[name]
+      return [
+        name,
+        typeof value === "function" && !/^[A-Z]/.test(name) ? value.bind(window) : value,
+      ]
+    })),
+  )
+  // The card reads the server through the socket; here it gets the answer of a new account.
+  Object.assign(onboardingStore, {
+    status: signal(fresh),
+    visible: signal(true),
+    open: () => Promise.resolve(),
+    close: () => {},
+  })
+  sessionState.value = {
+    ...signedOut,
+    isReady: true,
+    user: {
+      id: 1,
+      firstName: "Ada",
+      lastName: "Lovelace",
+      mfa: UserMFAStatus.NOT_CONFIGURED,
+      role: UserRole.VIEWER,
+      createdAt: new Date("2026-10-01T00:00:00Z"),
+      updatedAt: new Date("2026-10-01T00:00:00Z"),
+      deletedAt: null,
+      lastLoginAt: new Date("2026-10-01T00:00:00Z"),
+    },
+  }
+})
+
+afterAll(async () => {
+  Object.assign(globalThis, own)
+  Object.assign(onboardingStore, realStore)
+  sessionState.value = signedOut
+  await window.happyDOM.close()
+})
+
+let root: HTMLElement | null = null
+
+afterEach(async () => {
+  if (root) await act(() => render(null, root!))
+  root?.remove()
+  root = null
+})
+
+describe("NotesView", () => {
+  it("shows the first-steps card under the notes heading, which starts the page", async () => {
+    const { hook } = memoryLocation({ path: "/notes" })
+    root = window.document.createElement("div") as unknown as HTMLElement
+    window.document.body.appendChild(root as never)
+    await act(() =>
+      render(
+        <Router hook={hook}>
+          <NotesView />
+        </Router>,
+        root!,
+      )
+    )
+
+    const card = root.querySelector("[data-e2e=onboarding]")
+    const heading = root.querySelector("h1")
+    expect(card).not.toBe(null)
+    expect(heading).not.toBe(null)
+    // The page header comes first (AGENTS.md, "One page header"); the card follows it.
+    expect(heading!.compareDocumentPosition(card!) & 4).toBe(4)
+  })
+
+  describe("keeps the order's direction in the address (#452)", () => {
+    // The sort menu shows only over a group's list with notes, so the stores hold a selected group
+    // with one note. The notes store already has that group open, so the page reads nothing more.
+    const groupId = "0193a5c0-0000-7000-8000-000000000002"
+    const real = {
+      notes: notesStore.notes.value,
+      notesGroup: notesStore.groupId.value,
+      selected: selectionStore.groupId.value,
+      groups: groupsStore.groups.value,
+    }
+    beforeAll(() => {
+      selectionStore.groupId.value = groupId
+      groupsStore.groups.value = [{
+        id: groupId,
+        name: "Home",
+        role: GroupRole.VIEWER,
+        authorizationRevision: "1",
+        changeSequence: "1",
+        updatedAt: "2026-10-01T00:00:00Z",
+      }]
+      notesStore.groupId.value = groupId
+      notesStore.notes.value = [{
+        id: "0193a5c0-0000-7000-8000-000000000001",
+        groupId,
+        title: "Plan",
+        body: "",
+        tagIds: [],
+        version: 1,
+        changeSequence: "1",
+        createdByUserId: 1,
+        updatedByUserId: 1,
+        createdAt: "2026-10-01T00:00:00Z",
+        updatedAt: "2026-10-01T00:00:00Z",
+      }]
+    })
+    afterAll(() => {
+      notesStore.notes.value = real.notes
+      notesStore.groupId.value = real.notesGroup
+      selectionStore.groupId.value = real.selected
+      groupsStore.groups.value = real.groups
+    })
+
+    /** Mounts the page at `path` and returns every address it has been at, the last one current. */
+    async function mountAt(path: string): Promise<string[]> {
+      // The router reads the search from this hook too: it carries `searchHook` (wouter 3.9).
+      const { hook, history } = memoryLocation({ path, record: true })
+      root = window.document.createElement("div") as unknown as HTMLElement
+      window.document.body.appendChild(root as never)
+      await act(() =>
+        render(
+          <Router hook={hook}>
+            <NotesView />
+          </Router>,
+          root!,
+        )
+      )
+      return history!
+    }
+
+    /** The sort menu's button, found by the order it names. */
+    function sortButton(label: string): HTMLButtonElement {
+      const button = [...root!.querySelectorAll("[data-e2e=notes-filter-bar] button")]
+        .find((button) => button.textContent?.includes(label))
+      if (!button) throw new Error(`no sort button reads ${label}`)
+      return button as HTMLButtonElement
+    }
+
+    async function clickOn(element: Element) {
+      await act(() => {
+        element.dispatchEvent(
+          new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }) as never,
+        )
+      })
+    }
+
+    /** Opens the sort menu that names `label` and picks the item that reads `item`. */
+    async function pick(label: string, item: string) {
+      const button = sortButton(label)
+      await clickOn(button)
+      const found = [...button.parentElement!.querySelectorAll("[role=menuitemradio]")]
+        .find((entry) => entry.textContent === item)
+      if (!found) throw new Error(`the sort menu has no ${item}`)
+      await clickOn(found)
+    }
+
+    const dirOf = (address: string) => new URL(address, "http://app.localhost").searchParams
+
+    it("writes dir=asc for Oldest first, and drops it when Title starts in its own direction", async () => {
+      const history = await mountAt("/notes")
+      await pick("Last updated", "Oldest first")
+      expect(dirOf(history.at(-1)!).get("dir")).toBe("asc")
+
+      await pick("Last updated", "Title")
+      expect(dirOf(history.at(-1)!).get("sort")).toBe("title")
+      expect(dirOf(history.at(-1)!).has("dir")).toBe(false)
+    })
+
+    it("reads dir=desc from the address, so Title shows Z–A after a reload", async () => {
+      await mountAt("/notes?sort=title&dir=desc")
+      const button = sortButton("Title")
+      expect(button.textContent).toContain("Z–A")
+      expect(button.textContent).not.toContain("A–Z")
+    })
+  })
+})
