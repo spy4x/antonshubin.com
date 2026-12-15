@@ -413,6 +413,15 @@ siteTest(
   },
 )
 
+Deno.test("every client project with a video has its own route, since the frame's default middle shows none", () => {
+  const withVideo = clients.filter((p) => p.videoURL)
+  assert(withVideo.length > 0, "no project with a video was checked")
+  for (const p of withVideo) {
+    const route = new URL(`../routes/work/${p.slug}.tsx`, import.meta.url)
+    assert(existsSync(route), `${p.slug}: its video shows on no page`)
+  }
+})
+
 siteTest(
   "no image on a client project page sets sizes without a srcset, which browsers ignore",
   async (site) => {

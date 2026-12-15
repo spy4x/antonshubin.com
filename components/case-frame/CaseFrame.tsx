@@ -25,7 +25,6 @@ import {
   CaseBuilt,
   CaseGallery,
   CaseMore,
-  CaseVideo,
   WhatIBuilt,
 } from "./CaseParts.tsx"
 
@@ -128,7 +127,8 @@ export interface CaseFrameProps {
   /**
    * Part 3, the page's own middle. Without it the default middle: the
    * strip of the other screenshots, then "What I built" (the 2014–2018
-   * projects put the reviews between them) and the video.
+   * projects put the reviews between them). A project with a video
+   * (`videoURL`) needs its own middle: the default one shows none.
    */
   children?: ComponentChildren
   /**
@@ -162,7 +162,6 @@ export function CaseFrame(
       <CaseGallery project={project} />
       {inMiddle && reviewsEl}
       <WhatIBuilt project={project} />
-      <CaseVideo project={project} />
     </>
   )
   return (
