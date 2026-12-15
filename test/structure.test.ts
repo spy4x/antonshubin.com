@@ -1129,6 +1129,8 @@ siteTest(
       "the portrait is back",
     )
     assertEquals(count(mainContent(html), /fetchpriority="high"/g), 1)
+    // The work cards stay lazy: the poster is the one eager image (#534).
+    assertEquals(count(mainContent(html), /loading="eager"/g), 1)
   },
 )
 

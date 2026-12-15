@@ -94,7 +94,7 @@ Deno.test("planReportCalls updates the saved report with the same name when its 
     name: "Goal: book",
     type: "goal",
     description: "Book clicks.",
-    parameters: { type: "event", value: "nav-book" },
+    parameters: { type: "event", value: "cta" },
   }]
   const [call] = planReportCalls(saved, [goalBook], "site-id")
   assertEquals(call.action, "update")

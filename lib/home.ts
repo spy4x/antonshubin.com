@@ -1,8 +1,9 @@
 /**
  * The home page's own wording that other modules also need: the heading
  * (#615), the lead (#529, #615), the meta description (#269) and the hero
- * video (#615). It reads its figures from `lib/proof.ts` instead of typing them, and imports nothing that reads the environment, so
- * `lib/home.test.ts` can load it under `deno task test`'s narrow permissions.
+ * video (#615). It reads its figures from `lib/proof.ts` instead of typing
+ * them, and imports nothing that reads the environment, so `lib/home.test.ts`
+ * can load it under `deno task test`'s narrow permissions.
  */
 
 import { proof } from "./proof.ts"
@@ -41,7 +42,10 @@ export function homeProofLine(): string {
   } Job Success · ${proof("jobs")} jobs · ${proof("earned")} earned`
 }
 
-/** The hero video's YouTube id: a placeholder short until #619 swaps in the intro. */
+/**
+ * The hero video's YouTube id: a placeholder short until #619 swaps in the
+ * intro.
+ */
 export const HOME_VIDEO_ID = "Mnj1t6mfqvc"
 
 /**
@@ -75,7 +79,9 @@ export function homeDescription(): string {
     : HOME_SHORT_DESCRIPTION
 }
 
-/** The short answer of the home page's "Why not just use AI?" section (#615). */
+/**
+ * The short answer of the home page's "Why not just use AI?" section (#615).
+ */
 export const HOME_AI_ANSWER =
   "AI writes code. It doesn't own your product. It won't hire and lead your team, choose the cheapest way to run it, tell you when an idea won't pay off, or answer for the result. I do all of that, and AI agents write most of my code, to my rules and standards, with a weekly review of the code and the agents' work."
 
