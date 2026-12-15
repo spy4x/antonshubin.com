@@ -237,9 +237,10 @@ siteTest(
         `${article.slug}: the author must come before the ask`,
       )
       // #645: the heading names the ask, so it sits right above it, after
-      // the author block, and still names the band.
+      // the author block, and still names the band. Its id is the target of
+      // a post's "[subscribed](#newsletter)" link (#784).
       const heading =
-        `<h2 class="text-2xl text-parchment mb-4">${NEWSLETTER_HEADING}</h2>`
+        `<h2 id="newsletter" class="text-2xl text-parchment mb-4">${NEWSLETTER_HEADING}</h2>`
       const at = box.indexOf(heading)
       assert(at !== -1, `${article.slug}: no newsletter heading in the band`)
       assert(

@@ -410,7 +410,8 @@ div:has(> [data-gallery-counter]) > button {
 @font-face {
   font-family: "Geist Fallback";
   src:
-    local("Arial"), local("Helvetica"), local("Liberation Sans"),
+    local("Arial"), local("Helvetica"), local("Roboto Regular"),
+    local("Roboto-Regular"), local("Roboto"), local("Liberation Sans"),
     local("DejaVu Sans");
   size-adjust: 104.76%;
   ascent-override: 95.94%;
@@ -418,8 +419,13 @@ div:has(> [data-gallery-counter]) > button {
   line-gap-override: 0%;
 }
 
-/* Noto Sans (Android's sans) is wider than Arial: measured the same way over
-   the body text of five pages, Geist 400 / Noto Sans = 97.55%. */
+/* Roboto, Android's sans, sits in the list above under three names, since
+   `local()` matches a face's full or PostScript name and which one an
+   Android build answers to is untested. Its average width is within 0.3%
+   of Arial's (@capsizecss/metrics, 911/2048 against 913/2048).
+   Noto Sans, the default sans of Fedora and other Linux desktops, is wider
+   than Arial: measured the same way over the body text of five pages,
+   Geist 400 / Noto Sans = 97.55%. */
 @font-face {
   font-family: "Geist Fallback Noto";
   src: local("Noto Sans");

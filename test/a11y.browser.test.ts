@@ -361,6 +361,7 @@ for (
     "/catalog/codebase-health-audit",
     "/catalog/zero-to-production-saas-mvp",
     "/catalog/cto-advisory-retainer",
+    "/saas-architecture-guide",
   ]
 ) {
   Deno.test(`${path} has no horizontal scroll and no axe violations at 390 and 1440px`, async () => {

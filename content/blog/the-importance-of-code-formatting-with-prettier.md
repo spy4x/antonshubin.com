@@ -128,10 +128,10 @@ Prettier has plugins for most popular IDEs, so you can integrate it with your
 workflow and have it automatically format your code as you write it.\
 Here are some of the most popular IDEs and their plugins:
 
-- <a href="https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode" target="_blank">VS
+- <a href="https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode" target="_blank" rel="noopener noreferrer">VS
   Code</a>
-- <a href="https://plugins.jetbrains.com/plugin/10456-prettier" target="_blank">WebStorm</a>
-- <a href="https://atom.io/packages/prettier-atom" target="_blank">Atom</a>
+- <a href="https://plugins.jetbrains.com/plugin/10456-prettier" target="_blank" rel="noopener noreferrer">WebStorm</a>
+- <a href="https://atom.io/packages/prettier-atom" target="_blank" rel="noopener noreferrer">Atom</a>
 
 **Note**: Just make sure you configure the plugin to run on file save!
 
@@ -259,5 +259,5 @@ Here is a description of what each line in the .prettierrc file does:
 These options can be customized to suit your preferences and the style
 guidelines of your project. You can find more information about the
 configuration options in the
-<a href="https://prettier.io/docs/en/options.html" target="_blank">Prettier
+<a href="https://prettier.io/docs/en/options.html" target="_blank" rel="noopener noreferrer">Prettier
 documentation</a>.
