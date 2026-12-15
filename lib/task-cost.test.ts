@@ -181,6 +181,32 @@ Deno.test("the post's round 2 prose matches the data: total, time and no map cal
   )
 })
 
+Deno.test("the post's hook and review counts match the data's pushed and review fields", () => {
+  const runs = TRAIL_CODE_DATA.push
+  const pushed = runs.filter((r) => (r.pushed ?? 0) > 0)
+  const passed = (key: "reviewWithout" | "reviewWith") =>
+    runs.filter((r) => r[key].startsWith("pass")).length
+  says(`matched only ${pushed.length} of ${runs.length} issue-sized briefs`)
+  says(
+    `"no strong match for this prompt" on ${
+      runs.length - pushed.length
+    } of the ${runs.length} briefs.`,
+  )
+  says(
+    `${passed("reviewWith")} of ${runs.length} passed, against ${
+      passed("reviewWithout")
+    } of ${runs.length} without the map.`,
+  )
+  // The two briefs the hook sent code for, dearer one first.
+  const [dearer, cheaper] = pushed.map((r) =>
+    Math.round(changePercent(r.without, r.with))
+  ).sort((a, b) => b - a)
+  assertEquals(pushed.length, 2)
+  says(
+    `one run got ${dearer}% dearer and the other ${-cheaper}% cheaper.`,
+  )
+})
+
 Deno.test("the post's noise is the data's noise, and neither round beats it", () => {
   assertEquals(PULL.noise, PUSH.noise)
   assert(PULL.insideNoise && PUSH.insideNoise)
