@@ -2,15 +2,11 @@
 // beyond the raw data: the headline, the `<title>`, the meta description, the
 // top line, the hero picture. Every word comes from `lib/data.ts`; this file
 // only arranges it, so nothing here is new copy.
-import {
-  formatPeriod,
-  type Project,
-  projects,
-  projectScreenshots,
-} from "./data.ts"
+import { formatPeriod, type Project, projectScreenshots } from "./data.ts"
 import { webpForPng } from "./image-path.ts"
 import { FIGURE } from "./llms.ts"
 import { followOnHires } from "./testimonials.ts"
+import { requireWorkProject } from "./work.ts"
 
 /** The longest `<title>` that still keeps the site name after it. */
 export const TITLE_MAX = 60
@@ -193,13 +189,8 @@ export interface SameFounder {
 export function sameFounder(p: Project): SameFounder | undefined {
   const hire = followOnHires.find((h) => h.from === p.slug || h.to === p.slug)
   if (!hire) return undefined
-  const find = (slug: string) => {
-    const found = projects.freelance.find((x) => x.slug === slug)
-    if (!found) throw new Error(`lib/case-page.ts: no client project "${slug}"`)
-    return found
-  }
-  const from = find(hire.from)
-  const to = find(hire.to)
+  const from = requireWorkProject(hire.from)
+  const to = requireWorkProject(hire.to)
   const who = from.madeForName ?? `${shortName(from)}'s founder`
   return {
     other: p.slug === from.slug ? to : from,

@@ -8,6 +8,7 @@ import {
   projectsForCatalog,
   projectStatus,
   repeatClientsSegments,
+  requireWorkProject,
   workDescription,
   yearSpan,
 } from "./work.ts"
@@ -119,4 +120,15 @@ Deno.test("projectsForCatalog gives no project for the strategy session and thro
     threw = true
   }
   assert(threw, "a mistyped slug must fail, not return an empty list")
+})
+
+Deno.test("requireWorkProject returns the client project and throws on a typo", () => {
+  assertEquals(requireWorkProject("corecircle").slug, "corecircle")
+  let threw = false
+  try {
+    requireWorkProject("corecirle")
+  } catch {
+    threw = true
+  }
+  assert(threw, "a mistyped slug must fail, not return undefined")
 })
