@@ -9,8 +9,8 @@ tldr:
   - "On Node or Bun: Biome for one tool that formats and lints, dprint for many languages, or keep a working Prettier setup."
 intro: "In 2022 I wrote about Prettier. My TypeScript projects run on Deno now, and formatting needs no extra package, so here is the setup I use in them today: the config, the CI step that blocks a merge, and the rules that hold my AI agents to the same check."
 coverImage: "/img/blog/deno-fmt-lint-ci-and-ai-agents/cover.png"
-coverAlt: "The Spider-Man Pointing at Spider-Man meme: two identical Spider-Men labelled \"Me\" and \"My AI agent\" point at each other under the caption \"A red CI run blocks my merge\"."
-coverSize: "720x405"
+coverAlt: "The Spider-Man Pointing at Spider-Man meme: under the caption \"A red CI run blocks my merge\", two identical Spider-Men labelled \"Me\" and \"My AI agent\" point at each other."
+coverSize: "720x513"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-15"
 readTime: 8
