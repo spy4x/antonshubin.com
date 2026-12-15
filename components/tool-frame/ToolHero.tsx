@@ -35,6 +35,13 @@ export interface ToolHeroProps {
   media?: ComponentChildren
   /** A page-specific line under the actions, such as a quick start. */
   children?: ComponentChildren
+  /**
+   * True puts `children` above the media on a phone, so a one-line install
+   * command is on the first screen (#507). From 1024px nothing moves.
+   * Defaults to false, for a page whose first screen shows the clip
+   * (preact-components) or whose line is long (mig's compose file).
+   */
+  lineFirst?: boolean
 }
 
 /**
@@ -43,12 +50,20 @@ export interface ToolHeroProps {
  * "name: job"), the claim `<h1>`, the lede,
  * at most one secondary button and "View on GitHub", then the hero media.
  * On a phone the media follows the actions and the page's own line comes
- * last; from 1024px the top line spans both columns and the media sits in
+ * last, or before the media with `lineFirst`; from 1024px the top line spans both columns and the media sits in
  * the right column beside the rest.
  */
 export function ToolHero(
-  { data, action, showJob = true, media, children }: ToolHeroProps,
+  { data, action, showJob = true, media, children, lineFirst = false }:
+    ToolHeroProps,
 ) {
+  // Placed by its grid lines from 1024px, so its place in the markup only
+  // sets the order on a phone, and the Tab order with it.
+  const line = children && (
+    <div class="min-w-0 lg:col-start-1 lg:row-start-3 lg:self-start">
+      {children}
+    </div>
+  )
   const { tool, repo } = data
   const button: (ToolLink & { to?: string }) | null | undefined =
     action === undefined ? tool.live : action
@@ -149,6 +164,7 @@ export function ToolHero(
           )}
         </div>
       </div>
+      {lineFirst && line}
       {hasMedia && (
         <div
           data-tool-media
@@ -157,11 +173,7 @@ export function ToolHero(
           {media === undefined ? <ToolHeroMedia tool={tool} /> : media}
         </div>
       )}
-      {children && (
-        <div class="min-w-0 lg:col-start-1 lg:row-start-3 lg:self-start">
-          {children}
-        </div>
-      )}
+      {!lineFirst && line}
     </header>
   )
 }
