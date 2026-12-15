@@ -7,6 +7,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { type Site, startSite } from "./harness.ts"
 import { count, jsonLd, pageBody, visibleText } from "./html.ts"
 import {
+  ADDED_POST,
   COMPARISON_PRODUCTS,
   comparisonRows,
   ENOUGH_POST,
@@ -174,6 +175,21 @@ siteTest(
       "the takeover post's text",
     )
     assertEquals((await site.get(ENOUGH_POST.href)).status, 200)
+  },
+)
+
+siteTest(
+  "why-not-just-ai's comparison section links the post that walks one change through it, and that post links back",
+  async (site) => {
+    const compare = slice(
+      await site.html(PAGE),
+      'aria-labelledby="wna-compare"',
+      "</section>",
+    )
+    assert(compare.includes(`href="${ADDED_POST.href}"`), "the comparison")
+    assert(visibleText(compare).includes(ADDED_POST.label), "the link text")
+    const post = await site.html(ADDED_POST.href)
+    assert(post.includes(`href="${PAGE}"`), "the post's link back")
   },
 )
 
