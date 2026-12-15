@@ -37,7 +37,7 @@
       "exclude": ["react-no-danger"]
     }
   },
-  "exclude": ["**/_fresh/*", "launches/**", "videos/**", ".ci/"],
+  "exclude": ["**/_fresh/*", "launches/**", "videos/**", ".ci/", "seed-site/"],
   "imports": {
     "@/": "./",
     "@spy4x/email": "jsr:@spy4x/email@1.37.0",
