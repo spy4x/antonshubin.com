@@ -1,12 +1,13 @@
 ---
 title: "What still makes a senior developer when AI writes the code"
-description: "Eight habits that make a senior developer in the AI era, each from my own work with AI agents: rules, reviews, measured costs, security, letting go."
+description: "Eight habits that still make a senior developer in the AI era, each with a real story and the post that tells it: rules, reviews, costs, security."
+seoTitle: "Senior developer in the AI era: 8 habits that still count"
 tldr:
-  - "AI agents can type the code. Deciding what to build, setting the rules, checking the result and owning the cost and the risk is still your job."
+  - "Eight habits still make a senior developer in the AI era: know what's underneath, ask why, write rules, review like a stranger, measure, own the bill, guard security, decide what to stop."
   - "Learn what runs under the tools you use: a tools-only MCP server answers five JSON-RPC messages, and that is easier to debug once you know it."
   - "Write down every rule you would otherwise repeat, and give a machine every check it can run. Whatever a rule leaves implied, an agent fills in."
   - "Review AI code like a stranger wrote it: break the code and see whether a test goes red. Measure cost per changed line on your own work before you believe a price list."
-intro: "Once an agent writes most of the code, what is left to learn? My answer is eight habits, each from a story in my own repositories, with the post that tells it in full. It is for developers who use AI agents every day and want to grow, and it shows founders how I work along the way."
+intro: "Once an agent writes most of the code, what is left to learn? My answer is eight habits, each with a real story and the post that tells it in full. If you use AI agents every day and want to grow, this is the list I'd hand you."
 coverImage: "/img/blog/senior-developer-ai-era/cover.png"
 coverAlt: "The Is This a Pigeon meme: a man labelled \"Me with an AI agent\" points at a butterfly labelled \"Code that compiles\" and asks \"Is this seniority?\""
 coverSize: "720x647"
@@ -20,14 +21,18 @@ the code. AI coding agents write most of the code in my repositories, and none
 of the jobs that made someone senior moved to them: knowing what runs under the
 abstraction, asking why before picking the tech, writing the rules the agents
 follow, checking their work, measuring instead of believing, owning the bill and
-the security, and knowing what to let go. If you want to know how to become a
-senior developer with AI, those eight habits are the path I can vouch for.
+the security, and deciding what to stop doing. If you want to know how to become
+a senior developer with AI, those eight habits are the path I can vouch for.
 
 Code that compiles is the part the agents took over. Sylwia Laskowska's
 [Everyone Can Code Now: 8 Tips for Becoming a Senior Developer in the AI Era](https://dev.to/sylwia-lask/everyone-can-code-now-8-tips-for-becoming-a-senior-developer-in-the-ai-era-3ig8)
-on Dev.to made me write my own list. Her tips are good, so I won't repeat them.
-Mine are the eight I can back with a story from my own work, including the ones
-where I was the problem.
+on Dev.to made me write my own list. Four of my habits share a theme with her
+tips; the stories under them are mine, including the ones where I was the
+problem.
+
+You don't need my setup for any of this. Each habit works with one agent in one
+repository: a rules file you keep, a test you break on purpose, a number you
+count yourself.
 
 ## 1. Know what runs under the abstraction
 
@@ -40,9 +45,9 @@ protocol layer is one file of 188 lines, and
 
 ![The Always Has Been meme: one astronaut looks at the Earth and asks "Wait, MCP is just JSON-RPC?", and the astronaut behind him, holding a pistol, says "Always has been"](/img/blog/senior-developer-ai-era/always-has-been.webp "Five messages. That's the whole protocol for a tools-only server")
 
-Knowing that paid off where it hurt. Over stdio, the protocol owns stdout, so a
-single `console.log` breaks the client. Once you know what goes over the wire,
-that crash stops being a mystery.
+That matters most over stdio, where the protocol owns stdout, so a single
+`console.log` breaks the client. Once you know what goes over the wire, that
+crash stops being a mystery.
 
 The same goes for the boring tools. This site's `.editorconfig` once said
 `quote_type = single` while the code used double quotes, and `deno fmt --check`
@@ -75,7 +80,7 @@ for, in an afternoon. It won't ask whether the product needs it. You have to.
 ## 3. Write the rules, not only the code
 
 I run several AI coding agents at once, and their rules live in one file in my
-public dotfiles, rendered into each of the three harnesses I use. Most of those
+public dotfiles, rendered into each of the three harnesses I use. Many of those
 rules exist because something went wrong first. A fake `rsync` in a test called
 itself until it held 73 GB of RAM. Shell jobs started with `&` outlived their
 shell and spun for 11.5 hours. Each one became a rule. A rule costs a few lines;
@@ -108,8 +113,8 @@ like a good test in a green CI run. In one window, at least 7 of 20 failed first
 reviews were tests like that, or a pull request description that claimed
 something untrue. The reviewer also counts or reruns every claim in the
 description. In its own words, "Overclaims are the highest-value catch."
-[The reviewer section of my agent setup](/blog/ai-coding-agent-setup) has the
-full procedure.
+[The reviewer section of my agent setup](/blog/ai-coding-agent-setup#the-reviewer-a-second-agent-that-breaks-the-code)
+has the full procedure.
 
 The lesson: AI code reads well. It is confident and neat, and that is exactly
 why "looks good to me" stopped being a review. Ask what would break it, then
@@ -119,8 +124,9 @@ break it.
 
 In September I priced five days of my agents' work. Opus 5.5 lists at twice the
 price of Sonnet 5. Compared like for like, it cost about 0.45 times as much per
-changed line, because it took fewer steps and carried less context. In agent
-work you pay for steps and context, not for tokens.
+changed line, because it took fewer steps and carried less context. The price
+per token matters less than you'd think. What you pay for is how many steps an
+agent takes and how much context it carries through each one.
 [The cost post](/blog/opus-5-5-vs-sonnet-5-agent-costs) has the data.
 
 ![The Boardroom Meeting Suggestion meme: the boss asks "How do we pick the AI model?", one person says "The newest one", another "Cheapest per token", the third says "Measure cost per changed line", and gets thrown out of the window](/img/blog/senior-developer-ai-era/boardroom.webp "He was right, which is why he flew")
@@ -161,9 +167,9 @@ My agents get the same treatment. A hook makes every subagent name its model,
 because one that names none inherits the lead's, which is always the most
 expensive.
 
-The lesson: an agent never sees the invoice. You do. Spend the client's money as
-if it were yours, and say what the worst month can cost before anyone signs up
-for it.
+The lesson: an agent never sees the invoice. You do. Before you ship anything
+billed per use, know what the worst month can cost, and make sure something
+stops the spending, not just reports it.
 
 ## 7. Hold the line on security
 
@@ -188,23 +194,25 @@ MCP server refuses to start over HTTP without a token or OAuth, and my hook
 refuses the merge flag that skips branch protection. Neither asks whether today
 is a special case.
 
-## 8. Know what to let go
+## 8. Decide what to stop doing
 
 In 2022 I wrote [Ship it today](/blog/ship-it-today): keep it simple, stick with
 the stack you know, and leave linting, tests and CI for later. "It's better to
-have a solid half than a shitty whole." When that post went live, my website was
-half done. Seed v1, meanwhile, was still going, and still had no groups. Do as I
-say, not as I did.
+have a solid half than a shitty whole." I followed that advice with my website,
+which was half done when the post went live, and ignored it with Seed v1, where
+52 of 134 commits went to setup and groups never shipped.
 
 ![The Two Buttons meme: the buttons say "Polish it first" and "Publish something today", and a sweating man wipes his forehead, labelled "Me with a half-done website"](/img/blog/senior-developer-ai-era/two-buttons.webp "I pressed the right one. Eventually")
 
-Letting go now means more than perfect code. For three months I reviewed every
-pull request myself, and I was the bottleneck: agents open pull requests faster
-than one person can read them. Once the rules and the reviewer agent made their
-output predictable, I stopped. I still decide what gets built and set the rules
-it is built to; [how I work](/how-i-work) says what that means for a client's
-code. Letting go of a habit is also how SKILL.state left my setup after four
-days.
+With agents, the things worth stopping go beyond polish. For three months on
+MiniMax M3, I reviewed every pull request myself, and I was the bottleneck:
+agents open pull requests faster than one person can read them. Claude Code and
+the rules in my dotfiles made the agents' output predictable, so I stopped. Only
+then did a reviewer agent take over the check, and it still checks each change
+before it merges. I still own what no agent should: what gets built, the rules
+it is built to, and the security lines from habit 7. [How I work](/how-i-work)
+says what that means for a client's code. SKILL.state left my setup the same
+way, after four days.
 
 What I keep is the judgement: which part matters, which risk is real and which
 bill is too big. The agents can have the typing. They were faster at it anyway.
