@@ -1,7 +1,9 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
+  changePercent,
   formatChange,
   noisePercent,
+  oneDecimal,
   readTaskCostData,
   summarizeRound,
   summarySentence,
@@ -118,4 +120,88 @@ Deno.test("a malformed data file throws naming the file", () => {
     Error,
     "trail-code-claude-code-test.json",
   )
+})
+
+// The post's prose and calculator, tied to the data (#555): a number typed in
+// the post must be the one the data file adds up to.
+
+/** The post's whole text, whitespace collapsed so line wraps do not matter. */
+const POST = Deno.readTextFileSync(
+  "content/blog/trail-code-claude-code-test.md",
+)
+  .replace(/\s+/g, " ")
+
+/** Asserts the post says `text`, word for word. */
+function says(text: string) {
+  assert(POST.includes(text), `the post does not say: ${text}`)
+}
+
+const PULL = summarizeRound(TRAIL_CODE_DATA.pull)
+const PUSH = summarizeRound(TRAIL_CODE_DATA.push)
+
+/** A round's total change as the prose writes it: `3.9% less`. */
+const totalChange = (s: typeof PULL) =>
+  `${Math.abs(oneDecimal(s.change))}% ${s.change < 0 ? "less" : "more"}`
+
+Deno.test("the post's round 1 prose matches the data: tasks, map calls, total and per-task range", () => {
+  const changes = TRAIL_CODE_DATA.pull.filter((r) => !r.excluded).map((r) =>
+    Math.round(changePercent(r.without, r.with))
+  )
+  says(
+    `Over ${PULL.tasks} tasks the agents made **${PULL.mapCalls} map calls**`,
+  )
+  says(
+    `On the ${PULL.comparable} comparable tasks, the runs with the map cost ${
+      totalChange(PULL)
+    } in total, and the per-task change swung from ${-Math.min(
+      ...changes,
+    )}% cheaper to ${Math.max(...changes)}% dearer.`,
+  )
+  says(
+    `over ${PULL.tasks} tasks: ${PULL.mapCalls} map calls in one mode, none in the other.`,
+  )
+})
+
+Deno.test("the post's round 2 prose matches the data: total, time and no map calls", () => {
+  const comparable = TRAIL_CODE_DATA.push.filter((r) => !r.excluded)
+  const minutes = (key: "minWithout" | "minWith") =>
+    comparable.reduce((sum, r) => sum + r[key], 0)
+  const time = Math.round(
+    changePercent(minutes("minWithout"), minutes("minWith")),
+  )
+  assertEquals(PUSH.mapCalls, 0)
+  says("The agents made zero map calls.")
+  says(
+    `The push runs cost ${
+      totalChange(PUSH)
+    } in total and took ${-time}% less time.`,
+  )
+  says(
+    `Not sure if ${Math.abs(oneDecimal(PUSH.change))}% cheaper, or just noise`,
+  )
+})
+
+Deno.test("the post's noise is the data's noise, and neither round beats it", () => {
+  assertEquals(PULL.noise, PUSH.noise)
+  assert(PULL.insideNoise && PUSH.insideNoise)
+  const n = PULL.noise
+  says(`cost moved by about ${n}% from run to run.`)
+  says(`${PUSH.tasks} tasks can't prove a saving smaller than about ${n}%.`)
+  says(`a spread of about ${n}% from task to task,** in both modes.`)
+  says(
+    `At ${n}% noise, ${PUSH.tasks} tasks can only show a saving of about ${n}% or more. Neither mode got there`,
+  )
+})
+
+Deno.test("the post's runs calculator starts from the data's noise, push saving and task count", () => {
+  const tag = POST.match(
+    /<RunsCalculator noise=\{(\d+)\} saving=\{(\d+)\} experimentTasks=\{(\d+)\} marks=\{(.+?)\} \/>/,
+  )
+  assert(tag, "the post has no RunsCalculator with these props")
+  // The prose rounds the push round's 10.5% down: "the push mode's 10%".
+  const saving = Math.trunc(Math.abs(PUSH.change))
+  assertEquals(tag.slice(1, 4).map(Number), [PUSH.noise, saving, PUSH.tasks])
+  const marks = JSON.parse(tag[4]) as { value: number; label: string }[]
+  assertEquals(marks[0], { value: saving, label: `${saving}%: my push round` })
+  says(`the push mode's ${saving}% comes with worse reviews`)
 })
