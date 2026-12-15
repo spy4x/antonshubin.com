@@ -6,6 +6,7 @@
  *
  * Usage:
  *   deno task publish:blog <slug>                     # Dev.to, IndexNow, links, newsletter
+ *   deno task publish:blog <slug> --send-old-post     # the same, newsletter even for an old post
  *   deno task publish:blog <slug> --preview mail.html # write the mail's HTML (and mail.txt), nothing else
  *   deno task publish:blog <slug> --test-newsletter   # one copy to CONTACT_EMAIL, no log
  *
@@ -15,9 +16,11 @@
  * the one with its `canonical_url`), pings IndexNow with the post and `/blog`
  * (fail-open), prints every channel's tagged link, then sends the newsletter
  * from the production container over SSH, where
- * `scripts/send-newsletter.ts --stdin-json` refuses a slug it already sent.
- * Neither a Dev.to failure nor a failed send stops the other; the run exits
- * non-zero when either failed.
+ * `scripts/send-newsletter.ts --stdin-json` refuses a slug it already sent
+ * with `ALREADY_SENT_EXIT_CODE`, which counts as success here. A post
+ * published more than {@linkcode OLD_POST_DAYS} days ago gets no send unless
+ * `--send-old-post` is given. Neither a Dev.to failure nor a failed send stops
+ * the other; the run exits non-zero when either failed.
  */
 
 import { extract as extractYaml } from "@std/front-matter/yaml"
@@ -27,7 +30,10 @@ import { devToOpening, publishOnDevTo } from "./devto.ts"
 import { linkLines } from "./links.ts"
 import { articleCampaign } from "./utm.ts"
 import { postLetter } from "@/lib/letter.ts"
-import type { PostAnnouncement } from "./send-newsletter.ts"
+import {
+  ALREADY_SENT_EXIT_CODE,
+  type PostAnnouncement,
+} from "./send-newsletter.ts"
 import { pingIndexNow } from "@/lib/indexnow.ts"
 
 /** Production, hardcoded like `scripts/devto.ts`: the live check and every link point here. */
@@ -40,25 +46,39 @@ export const REMOTE_SEND_COMMAND =
 /** How long the live check waits for production before counting it as not live. */
 export const LIVE_CHECK_TIMEOUT_MS = 10_000
 
+/**
+ * A post whose `publishedAt` is more calendar days than this before today
+ * (UTC) gets no newsletter from the default run unless `--send-old-post` is
+ * given: refreshing an old post on Dev.to must not mail the whole list.
+ */
+export const OLD_POST_DAYS = 7
+
 const USAGE =
-  `Usage: deno task publish:blog <slug> [--test-newsletter | --preview <file>]`
+  `Usage: deno task publish:blog <slug> [--send-old-post | --test-newsletter | --preview <file>]`
 
 export interface PublishArgs {
   slug: string
+  /** Send the newsletter even when the post is older than {@linkcode OLD_POST_DAYS}. */
+  sendOldPost?: boolean
   /** Send one copy to `CONTACT_EMAIL` from the container; no log. */
   testNewsletter?: boolean
   /** Write the mail's HTML to this file and its plain text beside it. */
   preview?: string
 }
 
-/** Parses `<slug>` and at most one of `--test-newsletter`, `--preview <file>`. */
+/**
+ * Parses `<slug>` and at most one of `--send-old-post`, `--test-newsletter`,
+ * `--preview <file>`.
+ */
 export function parsePublishArgs(args: string[]): PublishArgs {
   let slug: string | undefined
+  let sendOldPost = false
   let testNewsletter = false
   let preview: string | undefined
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]
-    if (arg === "--test-newsletter") testNewsletter = true
+    if (arg === "--send-old-post") sendOldPost = true
+    else if (arg === "--test-newsletter") testNewsletter = true
     else if (arg === "--preview") {
       preview = args[++i]
       if (!preview || preview.startsWith("-")) {
@@ -73,8 +93,17 @@ export function parsePublishArgs(args: string[]): PublishArgs {
   if (testNewsletter && preview !== undefined) {
     throw new Error(`Pick one of --test-newsletter and --preview. ${USAGE}`)
   }
+  if (sendOldPost && testNewsletter) {
+    throw new Error(
+      `Pick one of --send-old-post and --test-newsletter. ${USAGE}`,
+    )
+  }
+  if (sendOldPost && preview !== undefined) {
+    throw new Error(`Pick one of --send-old-post and --preview. ${USAGE}`)
+  }
   return {
     slug,
+    ...(sendOldPost ? { sendOldPost } : {}),
     ...(testNewsletter ? { testNewsletter } : {}),
     ...(preview !== undefined ? { preview } : {}),
   }
@@ -154,6 +183,8 @@ export interface PublishDeps {
   writeFile: (path: string, content: string) => Promise<void>
   log: (line: string) => void
   error: (line: string) => void
+  /** The clock that decides whether the post is older than {@linkcode OLD_POST_DAYS}. */
+  now: () => Date
 }
 
 /**
@@ -246,10 +277,25 @@ export async function publishBlog(
     `\nPer subreddit: deno task links /blog/${args.slug} --content r-<subreddit>`,
   )
 
-  deps.log(
-    `\nSending the newsletter "${newsletter.subject}" from the production container...`,
-  )
-  const sendCode = await remoteSend(deps, REMOTE_SEND_COMMAND, newsletter)
+  let sendCode = 0
+  const age = ageInDays(post.article.publishedAt, deps.now())
+  if (age > OLD_POST_DAYS && !args.sendOldPost) {
+    deps.log(
+      `\nNo newsletter: the post was published ${age} days ago, more than ` +
+        `${OLD_POST_DAYS}. To mail it anyway, run again with --send-old-post.`,
+    )
+  } else {
+    deps.log(
+      `\nSending the newsletter "${newsletter.subject}" from the production container...`,
+    )
+    sendCode = await remoteSend(deps, REMOTE_SEND_COMMAND, newsletter)
+    if (sendCode === ALREADY_SENT_EXIT_CODE) {
+      deps.log(
+        `The newsletter for "${args.slug}" was already sent; nothing was sent this time.`,
+      )
+      sendCode = 0
+    }
+  }
 
   if (!devTo) deps.error(`Failed: the post is not published on Dev.to.`)
   if (sendCode !== 0) {
@@ -257,6 +303,15 @@ export async function publishBlog(
   }
   if (devTo && sendCode === 0) return 0
   return sendCode !== 0 ? sendCode : 1
+}
+
+/**
+ * Whole calendar days from `publishedAt` (`YYYY-MM-DD`) to `now`'s UTC date;
+ * negative for a date in the future.
+ */
+function ageInDays(publishedAt: string, now: Date): number {
+  const today = Date.parse(now.toISOString().slice(0, 10))
+  return Math.round((today - Date.parse(publishedAt)) / 86_400_000)
 }
 
 /**
@@ -307,6 +362,7 @@ if (import.meta.main) {
       writeFile: (path, content) => Deno.writeTextFile(path, content),
       log: console.log,
       error: console.error,
+      now: () => new Date(),
     }),
   )
 }
