@@ -379,16 +379,25 @@ siteTest(
       assertEquals(count(html, /fetchpriority="high"/), 1, p.slug)
       const tag = html.match(/<img\b[^>]*fetchpriority="high"[^>]*>/)![0]
       // The hero is the page's first screenshot: the frame's first one, or
-      // the first step of a page's own tour (Roley's starts at "Scripts").
+      // the first step of a tour the page shows as its hero.
       const first = html.match(
         /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)[^>]*>/,
       )![0]
       assertEquals(tag, first, `${p.slug}: the hero is not the first picture`)
       // Fresh may append a cache key (`?__frsh_c=`) to the path.
       // FoodRazor's hero is its video's poster, not a screenshot.
+      const heroTab = html.includes("data-case-hero-media")
+        ? region(html, "data-case-hero-media", "header")
+          .match(/<button\b[^>]*role="tab"[^>]*\sid="([^"]+)-tab"/)
+        : null
       if (p.slug === "foodrazor") {
         assert(tag.includes(`src="${FOODRAZOR_POSTER}`), tag)
-      } else if (p.slug !== "roley") {
+      } else if (heroTab) {
+        // A tour as the hero (Roley's starts at "Scripts", not at the
+        // first screenshot): its first tab's step image.
+        const step = `data-screen-tour-image="${heroTab[1]}"`
+        assert(tag.includes(step), `${p.slug}: hero is not ${step}`)
+      } else {
         assert(tag.includes(`src="${heroShot(p)!.src}`), tag)
       }
       assert(!/loading="lazy"/.test(tag), `${p.slug}: hero is lazy`)
