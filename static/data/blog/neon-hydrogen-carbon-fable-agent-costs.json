@@ -87,7 +87,7 @@
       "googleAiUltraAntigravity": {
         "planName": "Antigravity on Google AI Ultra ($200/mo)",
         "weeklyQuotaApiUsd": 2132,
-        "basis": "Measured weekly quota pools in Antigravity: $2,084 Gemini pool + $49 third-party pool, priced at API list prices",
+        "basis": "Projected weekly quota pools in Antigravity: 2.65 days (2026-12-07 to 2026-12-09) used 38.44% of the Gemini pool, scaled to a full week: $2,084 Gemini pool + $49 third-party pool, priced at API list prices",
         "byModel": {
           "hydrogen": {
             "costPerPassedTaskUsd": 0.68,

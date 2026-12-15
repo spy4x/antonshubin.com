@@ -191,8 +191,10 @@ token price instead: $10.43. Calls matter more than tokens.
 ### How many passed tasks does a $200 plan buy?
 
 All the dollars above are API list prices, but agents like these usually run on
-a $200-a-month plan. So I measured each plan's weekly quota in API-list dollars
-and divided a month of it by each model's cost per passed task:
+a $200-a-month plan. So I priced each plan's weekly quota in API-list dollars
+and divided a month of it by each model's cost per passed task. Claude's quota
+is the mean of four full weeks. Antigravity's is a projection: 2.65 days used
+38% of it, scaled to a full week, so its three counts are projections too.
 
 - **Hydrogen (medium)**, Google AI Ultra in Antigravity: 13,633 passed tasks a
   month.
@@ -200,9 +202,10 @@ and divided a month of it by each model's cost per passed task:
 - **Neon (medium)**, Google AI Ultra in Antigravity: 7,416.
 - **Fable 5.2 (medium)**, Claude Ultra in Claude Code: 5,678.
 - **Carbon (medium)**, Google AI Ultra in Antigravity: 1,779.
-- **Astra (medium)**, ChatGPT Pro in Codex: 1,651 to at least 3,167. The upper
-  figure is a lower bound: in a fresh week, GPT-6.3 spent $27.42 of list price
-  and still showed under 1.5% of the weekly quota used.
+- **Astra (medium)**, ChatGPT Pro in Codex: 1,651 to at least 3,167. The lower
+  figure uses a full week measured on GPT-6.2. The upper one is a lower bound:
+  in a fresh week, GPT-6.3 spent $27.42 of list price and still showed under
+  1.5% of the weekly quota used.
 
 Compare the counts, not the per-task dollars. Each vendor sets its own list
 prices and its own pool size, so Opus 5.5 costs a little more per task than Neon
