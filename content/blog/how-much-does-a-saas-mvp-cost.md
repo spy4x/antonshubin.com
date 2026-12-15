@@ -6,7 +6,7 @@ tldr:
   - "AI made typing code cheap. Deciding what to build, checking the code and running it in production cost about what they did."
   - "Sign-in, payments, admin and deploy take two to four weeks from scratch. A SaaS starter cuts that to a day or two."
   - "Budget for running costs too: a server, payment fees, email, and someone fixing things after launch."
-intro: "It is the first question most founders ask, and most cost articles answer it with \"$10k to $250k, it depends\", which helps nobody. So here is the breakdown I actually use, with a calculator you can try on your own idea, and the costs nobody mentions until the first invoice from Stripe."
+intro: "A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to $35,000, and what you put in the first version moves that price more than the rate does. AI made typing code cheap; deciding what to build, checking it and running it cost about what they did."
 coverImage: "/img/blog/how-much-does-a-saas-mvp-cost/cover.png"
 coverAlt: "Gru's Plan meme. Gru's board says \"Build a simple MVP\", then \"Add teams, AI and a phone app\", then \"Quote: past $60,000\" twice, and the second time he stares at it."
 coverSize: "700x449"
@@ -15,19 +15,9 @@ readTime: 10
 topic: "founders"
 ---
 
-How much does a SaaS MVP cost? Built by a professional in 2027, a typical first
-version takes 4 to 12 weeks, which is roughly $10,000 to $35,000 at a mid-range
-rate of $75 an hour. A tiny tool can be under $10,000; a product with phone
-apps, custom design and three integrations can pass $60,000. The rate matters
-less than you'd think. What you put in the first version matters most.
-
-That's the short answer. The rest of this post is the long one: what the money
-actually pays for, what AI changed (less than the ads say), a calculator for
-your own idea, and the bills that arrive after launch.
-
-I build SaaS MVPs for a living, so take my numbers as one builder's rules of
-thumb, not a law of physics. Where a number comes from someone else, it's
-linked.
+A typical SaaS MVP built by a professional in 2027 costs roughly $10,000 to
+$35,000: 4 to 12 weeks of work at a mid-range rate of $75 an hour. The rate
+matters less than you'd think. What you put in the first version matters most.
 
 ## Why do the quotes go from $5,000 to $250,000?
 
@@ -35,9 +25,9 @@ Because people are quoting different things with the same word.
 
 "MVP" can mean a clickable prototype in Figma, a demo that only runs on the
 developer's laptop, or a live product that strangers can sign up for and pay
-for. In this post it means the last one: real users, real payments, real
-servers. Anything less is a prototype. Prototypes are fine, but they're a
-different price.
+for. Here it means the last one: real users, real payments, real servers.
+Anything less is a prototype. Prototypes are fine, but they're a different
+price.
 
 Then the rates differ wildly. [Clutch's pricing page][clutch] says most software
 development companies listed there charge $24 to $49 an hour, and the same page
@@ -54,7 +44,8 @@ quotes.
 ## What does every SaaS need before its first real feature?
 
 Before anyone builds the thing you're excited about, there's a layer every SaaS
-has, and nobody gets excited about it:
+has, and nobody gets excited about it. I build SaaS MVPs for a living, so the
+days here and below are one builder's rules of thumb, not a law of physics:
 
 | Part                              | From scratch   |
 | --------------------------------- | -------------- |
@@ -118,14 +109,17 @@ notifications, everything built from scratch: 28 to 56 working days. That's 6 to
 12 weeks, or $16,800 to $33,600 at $75 an hour. Start the same product from a
 SaaS starter and it drops to 18 to 37 days: 4 to 8 weeks, $10,800 to $22,200.
 
+At the edges, a tiny tool can be under $10,000, and a product with phone apps,
+custom design and three integrations can pass $60,000.
+
 Now try yours. Tick what your first version really needs, not what version three
 might.
 
 <MvpCostCalculator />
 
-If your number came out scary, good: you found out here, for free, and not in
-week nine. Go back and untick something. The first version almost always has an
-extra that can wait for real users to ask for it.
+If your number came out scary, good: you found out here, for free, before week
+nine. Go back and untick something. The first version almost always has an extra
+that can wait for real users to ask for it.
 
 For the record, my own prices are on my [services page](/catalog).
 
@@ -150,16 +144,16 @@ What didn't shrink:
   that fails at 3 a.m. AI doesn't get paged.
 
 This is also why "I'll just build it myself with an AI app builder" is a real
-option now, not a joke. Tools like [Lovable][lovable] start at about $25 a month
-and get you a working prototype in an afternoon. Where it gets expensive is the
-last part: payments, permissions, data that must not be lost. I wrote a whole
-post on [what to do when an AI-built app needs a developer][takeover], because
-it happens a lot.
+option now. Tools like [Lovable][lovable] start at about $25 a month and get you
+a working prototype in an afternoon. Where it gets expensive is the last part:
+payments, permissions, data that must not be lost. I wrote a whole post on
+[what to do when an AI-built app needs a developer][takeover], because it
+happens a lot.
 
 ## What does each way to build it cost?
 
-There's no single right answer. Here's an honest comparison, with prices checked
-on 13 November 2026.
+Here's how they compare, with prices checked on 13 November 2026. Where a number
+comes from someone else, it's linked.
 
 - **No-code (Bubble):** [from about $30 a month][bubble] for a web plan, plus
   usage, plus your own time. Best when you want to test demand and you're happy
@@ -200,7 +194,7 @@ The build is a one-time bill. These come every month:
 - **Email.** Most sending services have a free tier for the first few thousand
   emails a month. You'll pay once you have users, which is a nice problem.
 - **AI usage**, if your product calls an LLM. Set a hard monthly cap with the
-  provider on day one, not after the first surprising bill.
+  provider on day one, before the first surprising bill.
 - **Someone fixing things.** Software breaks: libraries need updates, a browser
   changes something, a user does something nobody imagined. My rule of thumb is
   15 to 20% of the build cost per year, or a few hours a month, for a product

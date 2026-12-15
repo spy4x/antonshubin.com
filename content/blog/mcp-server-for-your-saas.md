@@ -6,7 +6,7 @@ tldr:
   - "Expose actions, not access. caldav-mcp once accepted any address on the server, so its delete-task tool could delete a whole calendar."
   - "A remote MCP server needs a sign-in before it starts. caldav-mcp refuses to listen on HTTP without a token or OAuth."
   - "It is small to host: caldav-mcp's own compose file gives it 128 MB of memory and a quarter of a CPU."
-intro: "When a customer asks whether their AI assistant can use your product, someone has to answer. This post is for that founder: what an MCP server exposes, how it stays safe, what went wrong in mine and what it takes to run, with caldav-mcp as the worked example."
+intro: "When a customer asks whether their AI assistant can use your product, the answer today is an MCP server: a thin layer next to your API with a short list of actions, each checked before it touches real data. My open-source caldav-mcp is the example, including the bug that let its delete-task tool delete a whole calendar."
 coverImage: "/img/blog/mcp-server-for-your-saas/cover.png"
 coverAlt: "A chat app named Assistant, connected to caldav-mcp with 13 tools, answering the question \"What's on my list for today?\" with two tool calls: query_events found 1 event and query_todos found 4 tasks, 1 overdue."
 coverSize: "720x302"
@@ -18,22 +18,13 @@ catalogSlug: "zero-to-production-saas-mvp"
 ---
 
 "Can I just tell Claude to do this in your product?" If a customer asks you
-that, the usual answer today is an MCP server. MCP, the Model Context Protocol,
-is how assistants such as Claude, Cursor, OpenCode or Open WebUI call tools that
-someone else wrote.
+that, the usual answer today is an MCP server: a thin layer next to your API
+that offers the assistant a short list of actions and checks each call. MCP, the
+Model Context Protocol, is how assistants such as Claude, Cursor, OpenCode or
+Open WebUI call tools that someone else wrote.
 
-This post is for the founder who has to decide whether to build one and what to
-ask for. I'll walk through what an MCP server exposes, how it decides who is
-asking, what went wrong in mine, and what it takes to host. The worked example
-is [caldav-mcp](/tools/caldav-mcp), the open-source MCP server that lets an
-assistant read and change events and tasks on a CalDAV calendar server. Every
-quote below is from its public repository at commit
-[`54b014c`](https://github.com/spy4x/caldav-mcp/tree/54b014cd5306aa11824f085a7cd07141d55cb259),
-release 1.6.0.
-
-If you are the developer who will write it, my
-[developer post on building MCP servers](/blog/building-mcp-servers-with-deno)
-goes into the code. This one stays at the level of decisions.
+Mine is [caldav-mcp](/tools/caldav-mcp), the open-source MCP server that lets an
+assistant read and change events and tasks on a CalDAV calendar server.
 
 ## What is an MCP server, in one picture?
 
@@ -52,8 +43,15 @@ Three parts, each with one job:
 So an MCP server is not a rewrite of your product. It is a thin layer next to
 your API. In caldav-mcp the part that speaks the protocol is one file,
 [`mcp.ts`](https://github.com/spy4x/caldav-mcp/blob/54b014cd5306aa11824f085a7cd07141d55cb259/mcp.ts),
-188 lines with comments. The real work is in the choices around it, and those
-are the rest of this post.
+188 lines with comments. Every quote here is from the public repository at
+commit
+[`54b014c`](https://github.com/spy4x/caldav-mcp/tree/54b014cd5306aa11824f085a7cd07141d55cb259),
+release 1.6.0.
+
+The real work is in the choices around that file. If you are the developer who
+will write it, my
+[developer post on building MCP servers](/blog/building-mcp-servers-with-deno)
+goes into the code.
 
 ## What should it expose?
 
@@ -152,12 +150,12 @@ There are two ways in, both from the
   minutes from one address. With OAuth on, the static token is refused unless
   you turn it back on on purpose.
 
-Here is the honest limit: caldav-mcp serves one person. It signs in to the
-calendar as one user, and its FAQ says to run one instance per user. Every
-connector that signs in gets every tool the server offers, and the README warns
-that a stolen token for a full server could delete every calendar and task in
-the account. That is fine for a personal calendar. It is the first thing that
-changes for a SaaS.
+Here is the limit: caldav-mcp serves one person. It signs in to the calendar as
+one user, and its FAQ says to run one instance per user. Every connector that
+signs in gets every tool the server offers, and the README warns that a stolen
+token for a full server could delete every calendar and task in the account.
+That is fine for a personal calendar. It is the first thing that changes for a
+SaaS.
 
 In a SaaS, the consent step signs your customer in to your product as
 themselves, and every tool call runs with that customer's permissions in your

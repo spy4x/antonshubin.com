@@ -15,23 +15,20 @@ topic: "developers"
 relatedTool: "preact-components"
 catalogSlug: "zero-to-production-saas-mvp"
 seoTitle: "A Preact component library without shadcn or Radix"
-intro: "Every new app I start needs the same things: a button, a table, a dialog, a form field, a chart, a signed-in layout. I kept rebuilding them, or pulling in a component library and then working around it. This post is for developers who build with Preact and Tailwind and wonder whether owning the UI layer is worth it."
+intro: "Owning my UI components costs me less than working around shadcn and Radix, so I wrote preact-components: ten JSR packages, rendered on the server, with keyboard handling and focus written by hand. It is beta: no screen reader has been run against it yet, and it is Preact and Tailwind only."
 ---
 
 ![A dashboard in the live guide built only from the library: a frame titled Orbit with Run checks and New project buttons, a filter column, four KPI tiles, a line chart of passed and failed builds this week, and a sortable table of five projects with status badges](/img/blog/preact-component-library-without-shadcn/dashboard-hero.webp "Every part of this demo dashboard is a component from the packages.")
 
-Every new app I start needs the same things: a button, a table, a dialog, a form
-field, a chart, a signed-in layout. I kept rebuilding them, or pulling in a
-component library and then working around it.
+Owning my UI components costs me less than working around shadcn and Radix, so I
+wrote preact-components, an open-source Preact component library. Every new app
+I start needs the same things: a button, a table, a dialog, a form field, a
+chart, a signed-in layout. I kept rebuilding them, or pulling in a component
+library and then working around it.
 
-preact-components is where that stopped. It is an open-source Preact component
-library: ten packages on JSR, every component rendered on the server and
+The library is ten packages on JSR, every component rendered on the server and
 hydrated in the browser, with roles, labels, keyboard handling and focus written
 by hand. No shadcn, Radix, Headless UI or Material underneath.
-
-This post is for developers who build with Preact and Tailwind and wonder
-whether owning the UI layer is worth it. I'll show why I decided it is, what is
-in the ten packages, how to try it in a minute, and what is not done yet.
 
 The dashboard above is on the guide's first page. Every part of it is a
 component from these packages, running on local state: you can filter and sort
@@ -101,8 +98,8 @@ the answers it announces have a stable place to go.
 How do I know the keyboard handling works? The packages that need a hydrated
 page have browser checks in `pages/checks/`. On every pull request, headless
 Chromium presses the keys, moves focus, opens dialogs and toasts, and asserts
-what happens, instead of trusting the markup. The repository also has 139 test
-files (counted with `find . -name "*.test.ts*"`).
+what happens. The repository also has 139 test files (counted with
+`find . -name "*.test.ts*"`).
 
 ## Rendered on the server, then hydrated
 
@@ -186,7 +183,7 @@ import { Badge } from "@spy4x/preact-ui/badge"
 <Badge text="Active" color="green" />
 ```
 
-One honest catch: the components render Tailwind classes against the compiled
+One catch: the components render Tailwind classes against the compiled
 stylesheet from `@spy4x/preact-theme`, and JSR cannot export a CSS file. So the
 stylesheet takes a short build script instead of a plain `@import`. The theme
 package's README has the recipe, one short TypeScript file.
@@ -215,8 +212,7 @@ But:
   run needs them, and some would need a large third-party piece I don't want.
   The reasons are written down in the repository.
 - **Nothing in CI enforces the no-library rule.** A pull request could add Radix
-  and every check would pass. Review holds the rule, and the repository says so
-  instead of pretending a check exists.
+  and every check would pass. Review holds the rule, and the repository says so.
 
 ![The This Is Fine meme: a dog sits in a burning room, captioned "A PR adds Radix", then smiles in the flames, captioned "Every check passes" and "This is fine"](/img/blog/preact-component-library-without-shadcn/this-is-fine.webp "Until a check exists, the reviewer is the fire alarm.")
 
