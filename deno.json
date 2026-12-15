@@ -1,11 +1,11 @@
 {
-  "fmt": { "semiColons": false },
+  "fmt": { "semiColons": false, "exclude": ["test/fixtures/ts-libs/"] },
   "nodeModulesDir": "manual",
   "minimumDependencyAge": { "age": "1440", "exclude": ["jsr:@spy4x/*"] },
   "tasks": {
     "check": "deno fmt --check . && deno lint . && deno check && deno task test && deno task test:browser",
     "test": "deno task build && deno task test:unit",
-    "test:unit": "deno test --allow-env --allow-read --allow-write --allow-net=127.0.0.1,0.0.0.0,raw.githubusercontent.com --allow-run=deno --ignore='**/*.browser.test.ts',.ci/",
+    "test:unit": "deno test --allow-env --allow-read --allow-write --allow-net=127.0.0.1,0.0.0.0 --allow-run=deno --ignore='**/*.browser.test.ts',.ci/",
     "test:browser": "deno run -A scripts/browser-shard.ts 1/1",
     "dev": "vite",
     "build": "vite build",
@@ -23,6 +23,7 @@
     "weekly-numbers": "deno run -A scripts/weekly-numbers.ts",
     "umami-reports": "deno run --allow-env --allow-net scripts/umami-reports.ts",
     "pull:videos": "deno run --allow-env=GITHUB_TOKEN --allow-read=static/video --allow-write=static/video --allow-net=raw.githubusercontent.com scripts/pull-videos.ts",
+    "pull:ts-libs-readmes": "deno run --allow-read=test/fixtures/ts-libs --allow-write=test/fixtures/ts-libs --allow-net=raw.githubusercontent.com scripts/ts-libs-readmes.ts",
     "optimize:screenshots": "deno run -A scripts/optimize-screenshots.ts",
     "reshoot:caldav": "deno run -A scripts/reshoot-caldav-demo.ts",
     "lcp": "deno run -A scripts/lcp.ts",

@@ -121,15 +121,16 @@ once per `deno task check` run, before any test starts. `startSite()` never
 builds itself; it throws a clear error naming the missing file and task if
 `_fresh/server.js` doesn't exist, so running `deno test` directly without a
 prior build fails loudly instead of skipping silently. `deno task test`'s
-permissions are narrow
-(`--allow-net=127.0.0.1,0.0.0.0,raw.githubusercontent.com`, `--allow-run=deno`)
-and apply to every file it runs. The one outbound host is for
-`test/tools/ts-libs.test.ts`, which reads the ts-libs READMEs at a pinned tag to
-prove the page still quotes them; any other test that looks network-shaped stubs
-`globalThis.fetch` itself. The browser-driven tests below need `-A`, so
-`test:unit` ignores every `*.browser.test.ts` and they run separately, via
-`deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
-process), which doesn't build either — it relies on running after
+permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
+apply to every file it runs, so the unit tier runs offline.
+`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
+from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG`
+file; it fails when that tag differs from `TS_LIBS_TAG`, and
+`deno task pull:ts-libs-readmes` refreshes the copies. Any test that looks
+network-shaped stubs `globalThis.fetch` itself. The browser-driven tests below
+need `-A`, so `test:unit` ignores every `*.browser.test.ts` and they run
+separately, via `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of
+them in one process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
