@@ -236,9 +236,9 @@ depends on is a prototype doing its job.
 
 A developer worth paying doesn't throw away what you built. They read it, keep
 what works and make the risky parts safe. For what that looks like on one real
-change, see [what a developer adds when AI writes the code][adds]. If you're comparing AI with a
-developer as a purchase, I've put the numbers side by side on
-[why not just use AI][wna]. If you already know you need someone,
+change, see [what you pay a developer for when AI writes the code][adds]. If
+you're comparing AI with a developer as a purchase, I've put the numbers side by
+side on [why not just use AI][wna]. If you already know you need someone,
 [here's how to hire a developer to take over an AI-built app][takeover] without
 getting burned.
 

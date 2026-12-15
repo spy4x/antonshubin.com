@@ -188,7 +188,12 @@ siteTest(
     )
     assert(compare.includes(`href="${ADDED_POST.href}"`), "the comparison")
     assert(visibleText(compare).includes(ADDED_POST.label), "the link text")
-    const post = await site.html(ADDED_POST.href)
+    // The footer links the page on every page, so look only in the post's text.
+    const post = slice(
+      await site.html(ADDED_POST.href),
+      "<article",
+      "Read next",
+    )
     assert(post.includes(`href="${PAGE}"`), "the post's link back")
   },
 )
