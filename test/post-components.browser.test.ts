@@ -36,6 +36,7 @@ const HIRE = "hire-developer-take-over-ai-built-app"
 const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
+const STEP = "neon-hydrogen-carbon-fable-agent-costs"
 
 /**
  * Loads a post and waits until the figure with `id` has hydrated. It waits
@@ -85,6 +86,11 @@ Deno.test("the server renders each component disabled, with the post's own numbe
     assertStringIncludes(
       opus,
       "At 75% cached reads, the same call costs 1.25× as much on Opus 5.5.",
+    )
+    const step = await site.html(`/blog/${STEP}`)
+    assertStringIncludes(
+      step,
+      "At these settings a passed task costs $5.21, the same as Carbon's measured bill.",
     )
   } finally {
     await site.stop()
@@ -187,6 +193,47 @@ Deno.test("the cached-share slider and the framework checklist react to the keyb
       assertEquals(await trackedCalls(page), [
         ["post-try", { item: LAB, part: "FrameworkChecklist" }],
       ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the step-vs-rate explorer follows its sliders and presets from the keyboard", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, STEP, "step-vs-rate-figure")
+      const result = page.locator("#step-vs-rate-figure [data-result]")
+      const before = await result.textContent()
+      const multiplier = page.getByRole("slider", {
+        name: "Token price, times Carbon's",
+      })
+      await multiplier.focus()
+      for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight")
+      assertEquals(
+        await result.textContent(),
+        "At these settings a passed task costs $10.43, more than all six measured models.",
+      )
+      assert(before !== (await result.textContent()), "the result never moved")
+      await page.getByRole("radio", { name: "Fable 5.2" }).check()
+      assertEquals(
+        await result.textContent(),
+        "At these settings a passed task costs $1.88, the same as Fable 5.2's measured bill.",
+      )
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: STEP, part: "StepVsRateExplorer" }],
+      ])
+      assertEquals(new URL(page.url()).search, "")
     } finally {
       await page.close()
     }
@@ -588,6 +635,7 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
             [MVP, "mvp-cost-figure"],
             [NEED, "developer-need-quiz-figure"],
             [LAUNCH, "launch-check-figure"],
+            [STEP, "step-vs-rate-figure"],
           ]
         ) {
           await openPost(page, site.origin, slug, id)

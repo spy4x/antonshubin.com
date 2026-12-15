@@ -407,6 +407,7 @@ Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async
     "zond-sso-probe-bridge",
     "ship-it-today",
     "opus-5-5-vs-sonnet-5-agent-costs",
+    "neon-hydrogen-carbon-fable-agent-costs",
     "preact-component-library-without-shadcn",
     "how-much-does-a-saas-mvp-cost",
   ]
