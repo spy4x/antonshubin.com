@@ -3,18 +3,18 @@
 `lib/tools.ts` is the only list of my own projects (#189, #273): `/tools`,
 `/tools/<slug>`, the sitemap and both llms files read it, and adding a tool is
 adding an entry there. Every field except the name, the job line, the summary,
-the status, the group and the kind is optional, and the page shows only the
-blocks an entry has data for: no registry means no install line, no `ci` means
-no CI pill, no `repo` means no repository row. A project with no page yet would
-be a `toolRows` entry, not in the sitemap or the llms files; there is none
-today. The hub cannot show one: `components/tools/hub/hub.ts` names tools only
-(`tool()` throws on any other slug), and `test/tools/hub.test.ts` fails while a
-row exists, so such a project gets a `tools` entry before it reaches the hub. A
-status is written down for every entry, never guessed from its link: `in-use`,
-`ready`, `beta`, `wip`, `paused` or `archived`, and "Live" is only ever a link
-to a running public instance. A tool's `registry.published` decides whether its
-pinned install command is offered with a copy button or marked "Not yet
-available"; flip it to `true` the day that version is really on its registry.
+the status and the kind is optional, and the page shows only the blocks an entry
+has data for: no registry means no install line, no `ci` means no CI pill, no
+`repo` means no repository row. A project with no page yet would be a `toolRows`
+entry, not in the sitemap or the llms files; there is none today. The hub cannot
+show one: `components/tools/hub/hub.ts` names tools only (`tool()` throws on any
+other slug), and `test/tools/hub.test.ts` fails while a row exists, so such a
+project gets a `tools` entry before it reaches the hub. A status is written down
+for every entry, never guessed from its link: `in-use`, `ready`, `beta`, `wip`,
+`paused` or `archived`, and "Live" is only ever a link to a running public
+instance. A tool's `registry.published` decides whether its pinned install
+command is offered with a copy button or marked "Not yet available"; flip it to
+`true` the day that version is really on its registry.
 
 Numbers that change on their own — stars, licence GitHub detected, last push,
 and the latest push pipeline's status on the default branch in Woodpecker — live
@@ -159,8 +159,7 @@ being launched, Seed today) and the slugs of each section in page order (Running
 right now, In the terminal, Under the hood, Being built), then the archive, and
 `HubTools.tsx` draws them, each entry read with its live registry version.
 `test/tools/hub.test.ts` fails when a tool is in none of them, so a new tool, or
-one that changes status, is placed there by an edit. The entry's group (`group`,
-`toolGroups`) no longer decides anything on the page. The spotlight shows the
+one that changes status, is placed there by an edit. The spotlight shows the
 tool's headline as an `<h2>`, its lede and its clip, whose poster is the page's
 one eager image. A "Running right now" or "In the terminal" card
 (`components/tools/hub/HubParts.tsx`) shows the tool's clip, looping once
