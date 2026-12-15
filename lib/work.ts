@@ -219,8 +219,8 @@ export function repeatClientsSegments(
 /**
  * The client projects sold under a catalog item (#271): the reverse of
  * `catalogSlug`, highlights first, then the archive, so a service page shows
- * its strongest work first. A slug with no project (the "Should I build this?" session)
- * gives an empty list, and a typo throws through `catalogItem()`.
+ * its strongest work first. A slug with no project (the "Should I build this?"
+ * session) gives an empty list, and a typo throws through `catalogItem()`.
  */
 export function projectsForCatalog(slug: string, count = 3): Project[] {
   catalogItem(slug)

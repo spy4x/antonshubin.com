@@ -88,8 +88,9 @@ export const QUOTE_NOTE =
   "You get a quote for your scope before any work starts."
 
 /**
- * What happens after the "Should I build this?" session's brief: Anton's answer on #301.
- * Step 2 of "How it starts" and the line under the price (#388) both use it.
+ * What happens after the "Should I build this?" session's brief: Anton's
+ * answer on #301. Step 2 of "How it starts" and the line under the price
+ * (#388) both use it.
  */
 const SESSION_INVOICE =
   "I reply with a Stripe invoice and times for the 60-minute call."
@@ -354,8 +355,9 @@ export function catalogPath(slug: string): string {
  * closing band already shows the refund and the first milestone for, so those
  * and ownership apply to both, and the SaaS MVP adds the bug-fix window its
  * `includes` already names.
- * The "Should I build this?" session and the code audit show the refund only (Anton,
- * #301): a one-off job has no milestone, weekly delivery or code to fix.
+ * The "Should I build this?" session and the code audit show the refund only
+ * (Anton, #301): a one-off job has no milestone, weekly delivery or code to
+ * fix.
  */
 export function catalogPromises(slug: string): string[] {
   switch (catalogItem(slug).slug) {
@@ -459,9 +461,9 @@ export function callVersusSession(): {
 }
 
 /**
- * The llms files' line that keeps the paid "Should I build this?" session apart from the
- * free intro call named just before it (#494, #670), so an answer engine
- * cannot quote a free session.
+ * The llms files' line that keeps the paid "Should I build this?" session
+ * apart from the free intro call named just before it (#494, #670), so an
+ * answer engine cannot quote a free session.
  */
 export function paidSessionLine(): string {
   const session = catalogItem("strategy-call")
