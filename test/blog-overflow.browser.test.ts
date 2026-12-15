@@ -380,6 +380,76 @@ Deno.test("a post's cover is drawn as wide as the column, its file or the 28rem 
   }
 })
 
+Deno.test("a post's pictures keep their own shape at 390 and 1440px, and hold their space before they load", async () => {
+  // #585: the claude-code post holds a 1792x426 wide picture and a 298x403
+  // tall one. A `height` attribute with no `height: auto` stretched the wide
+  // one once `max-width` narrowed it.
+  const path = "/blog/claude-code-vs-minimax-m3-30-days"
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 1440]) {
+      for (const blocked of [false, true]) {
+        const page = await newPage(browser, {
+          viewport: { width, height: 900 },
+        })
+        // Held, never answered: an aborted request turns the picture into
+        // its alt text, a box sized by that text, not one still loading.
+        if (blocked) await page.route(/\/img\/blog\//, () => {})
+        await page.goto(`${site.origin}${path}`, {
+          waitUntil: blocked ? "domcontentloaded" : "load",
+        })
+        const shapes = await page.locator(".blog-content img[width]")
+          .evaluateAll(
+            async (imgs: HTMLImageElement[], blocked: boolean) => {
+              const out = []
+              for (const img of imgs) {
+                if (!blocked) {
+                  img.loading = "eager"
+                  await img.decode()
+                }
+                const box = img.getBoundingClientRect()
+                out.push({
+                  src: img.getAttribute("src"),
+                  drawn: box.width / box.height,
+                  height: box.height,
+                  file: img.naturalWidth / img.naturalHeight,
+                  attr: Number(img.getAttribute("width")) /
+                    Number(img.getAttribute("height")),
+                })
+              }
+              return out
+            },
+            blocked,
+          )
+        assert(
+          shapes.some((s) => s.attr > 4) && shapes.some((s) => s.attr < 1),
+          `${path} no longer holds both a wide and a tall picture`,
+        )
+        for (const s of shapes) {
+          const where = `${s.src} at ${width}px${
+            blocked ? " before it loads" : ""
+          }`
+          assert(s.height > 0, `${where}: its box has no height`)
+          const want = blocked ? s.attr : s.file
+          assert(
+            Math.abs(s.drawn / want - 1) < 0.01,
+            `${where}: drawn at ${s.drawn.toFixed(3)}:1, its file is ${
+              want.toFixed(3)
+            }:1`,
+          )
+        }
+        await page.unrouteAll({ behavior: "ignoreErrors" })
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("at 1440px Tab reaches On this page before the post's links, and the side column stays on the right", async () => {
   // #584: the side column sits beside the post's top, so the keyboard
   // reaches it before the article's own links, not after "Read next".
