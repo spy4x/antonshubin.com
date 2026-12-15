@@ -262,7 +262,7 @@ day.
    trial model keeps its job if its all-in cost per merged PR is at most 0.80
    times its baseline's and its first-review pass rate is within 10 points.
 
-![The Change My Mind meme: a man at a table with a sign reading "The reviewer comes from another vendor. Change my mind"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/changemind.webp "Comments are open. Bring blind diffs.")
+![The Change My Mind meme: a man at a table with a sign reading "The reviewer comes from another vendor. Change my mind"](/img/blog/neon-hydrogen-carbon-fable-agent-costs/changemind.webp "My inbox is open. Bring blind diffs.")
 
 On 22 December I'll know whether a better brief turns a cheap model into a good
 one, or whether I paid a week of fix rounds to learn what the judges already
