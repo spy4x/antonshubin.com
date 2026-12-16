@@ -178,8 +178,20 @@ Deno.test("commandWordFirst moves a command up for its alias typed with one swap
       "Toastr",
     ],
     [
-      "two edits (a swap and a gap) are not boosted",
+      "a swap of two letters that are not neighbours is not boosted",
       "lhgit",
+      [lightbox, light],
+      "Lightbox",
+    ],
+    [
+      "one letter longer is not boosted",
+      "lights",
+      [lightbox, light],
+      "Lightbox",
+    ],
+    [
+      "two neighbours wrong but not swapped are not boosted",
+      "lixxt",
       [lightbox, light],
       "Lightbox",
     ],
