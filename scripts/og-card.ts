@@ -4,15 +4,18 @@
  * can import it without loading Playwright.
  */
 
+import { ACCENT, INK } from "../lib/brand-colors.ts"
+
+export { ACCENT }
+
 export const WIDTH = 1200
 export const HEIGHT = 630
 
 // Colors match the coming visual system (#214): Ink background, Parchment
 // title text, a muted secondary, the orange accent used only as a small bar.
-export const BG = "#15120f"
+export const BG = INK
 export const TITLE_COLOR = "#efebe2"
 export const SUB_COLOR = "#bcb7af"
-export const ACCENT = "#f97316"
 
 const FONT_DIR = new URL("../assets/fonts/", import.meta.url)
 
