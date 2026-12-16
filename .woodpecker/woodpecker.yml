@@ -64,7 +64,7 @@ steps:
     depends_on: [build]
     when: *every_event
 
-  # The browser-driven tests (every test/**/*.browser.test.ts) in four shards
+  # The browser-driven tests (every **/*.browser.test.ts) in four shards
   # balanced by their CI times (scripts/browser-shard.ts). The Playwright image
   # matches deno.json's "playwright" import (1.63.0): it holds the Chromium
   # build that version launches, its libraries and fonts, so no step downloads

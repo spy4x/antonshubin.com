@@ -1,10 +1,9 @@
 import type { ComponentChildren } from "preact"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { FACT_LINK } from "../../FactCard.tsx"
-import { NewTabHint } from "../../NewTabHint.tsx"
 import CopyButton from "../../../islands/CopyButton.tsx"
 import MigTryCalendar from "../../../islands/MigTryCalendar.tsx"
-import { embedUrl, NEW_TAB_LABEL } from "../../../lib/meet-embed.ts"
+import { embedUrl } from "../../../lib/meet-embed.ts"
 import { eventAttrs } from "../../../lib/analytics.ts"
 import type { ToolPageData } from "../../tool-frame/tool-page.ts"
 import type { Tool } from "../../../lib/tools.ts"
@@ -103,26 +102,16 @@ export function TryItHere({ scheduleUrl }: { scheduleUrl: string }) {
         This is my real booking page, the same one the Book buttons on this site
         open. Book only if you want to talk.
       </p>
+      {
+        /* The calendar's only action here: the hero already opens the live
+        booking page, so no new-tab link repeats it (#507). */
+      }
       <div class="mt-6 flex flex-col items-start gap-4">
         <MigTryCalendar
           url={embedUrl(scheduleUrl)}
           scheduleUrl={scheduleUrl}
           briefHref="/book#brief"
         />
-        <a
-          href={scheduleUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          {...eventAttrs("outbound", {
-            to: "live",
-            item: "mig",
-            place: "body",
-          })}
-          class={FACT_LINK}
-        >
-          {NEW_TAB_LABEL}
-          <NewTabHint />
-        </a>
       </div>
     </section>
   )

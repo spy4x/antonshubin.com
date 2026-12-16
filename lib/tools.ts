@@ -330,7 +330,7 @@ export const tools: Tool[] = [
     proofLinks: [
       { label: "The booking page on this site", href: "/book" },
     ],
-    live: { label: "Open the booking page", href: "/book" },
+    live: { label: "Open my live booking page", href: "/book" },
     ci: { provider: "woodpecker", repoId: 12 },
     headline: "One owner, one link, no database.",
     // The README's "Why mig", less "Web standards" (#457 keeps six).
@@ -1261,26 +1261,26 @@ export const tools: Tool[] = [
       {
         src: "/img/tools/toread-today/1.webp",
         srcset:
-          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 2206w",
+          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 1600w",
         alt: "Screenshot 1 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
       {
         src: "/img/tools/toread-today/2.webp",
         srcset:
-          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 2204w",
+          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 1600w",
         alt: "Screenshot 2 of 3",
-        width: 2204,
-        height: 1800,
+        width: 1600,
+        height: 1307,
       },
       {
         src: "/img/tools/toread-today/3.webp",
         srcset:
-          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 2206w",
+          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 1600w",
         alt: "Screenshot 3 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
     ],
   },

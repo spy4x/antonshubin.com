@@ -54,6 +54,21 @@ Deno.test("/tools/zond keeps the frame and shows the diagram, Ask zond and the q
   }
 })
 
+Deno.test("Ask zond says a stopped container can make /health wait out that target's timeout, 3 s for grafana (#507)", async () => {
+  const site = await startSite()
+  try {
+    const text = visibleText(pageBody(await site.html("/tools/zond")))
+    assert(
+      text.includes(
+        "zond asks every target at once, so a stopped container can make /health wait out that target's whole timeout: 3 s for grafana.",
+      ),
+      "no stopped-container sentence",
+    )
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("Ask zond's answer never shows an internal URL and each request radio, not its label, carries tool-try with its path", async () => {
   const site = await startSite()
   try {
