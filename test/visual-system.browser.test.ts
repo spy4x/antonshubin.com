@@ -890,9 +890,22 @@ Deno.test("no hover, focus or active rule in any style sheet paints the accent e
     assert(built.length > 0, "no built .css file under _fresh/client/assets")
     const sitemap = await site.html("/sitemap.xml")
     const inline = new Map<string, string>()
-    for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-      const path = new URL(match[1]).pathname
-      const html = await site.html(path)
+    const pages = [
+      ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+        [new URL(match[1]).pathname, 200] as const
+      ),
+      // Not in the sitemap, and not all a 200: assert the status each gives.
+      ...ACCENT_EXTRA_PAGES.map((path) =>
+        [
+          path,
+          path === "/no-such-page" ? 404 : path === "/pay" ? 200 : 400,
+        ] as const
+      ),
+    ]
+    for (const [path, status] of pages) {
+      const res = await site.get(path)
+      assertEquals(res.status, status, `GET ${path}`)
+      const html = await res.text()
       for (const style of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
         if (!inline.has(style[1])) inline.set(style[1], path)
       }
