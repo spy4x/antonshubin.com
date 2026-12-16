@@ -7,28 +7,33 @@
  *   deno task pull:ts-libs-readmes
  *
  * Idempotent: the same tag writes the same bytes. Any answer outside 2xx
- * stops the run with the URL before a file is written.
+ * stops the run with the URL before a file is written or deleted. Copies the
+ * list no longer names are deleted.
  */
 import { TS_LIBS_TAG, tsLibsPackages } from "../lib/ts-libs.ts"
+import { pullFixtures } from "./pull-fixtures.ts"
 
 const dir = `test/fixtures/ts-libs`
 const paths = [`README.md`, ...tsLibsPackages.map((p) => `${p.name}/README.md`)]
 
-const files = await Promise.all(paths.map(async (path) => {
-  const url =
-    `https://raw.githubusercontent.com/spy4x/ts-libs/${TS_LIBS_TAG}/${path}`
-  const res = await fetch(url)
-  if (!res.ok) {
-    await res.body?.cancel()
-    throw new Error(`${url} answered ${res.status}`)
-  }
-  return { path, bytes: new Uint8Array(await res.arrayBuffer()) }
-}))
-for (const { path, bytes } of files) {
-  const target = `${dir}/${path}.txt`
-  await Deno.mkdir(target.slice(0, target.lastIndexOf(`/`)), {
-    recursive: true,
+/** Pulls the READMEs and `TAG.txt` into `dir` (relative to `base`). */
+export function pull(fetch?: typeof globalThis.fetch, base?: string) {
+  return pullFixtures({
+    files: [
+      ...paths.map((path) => ({
+        url:
+          `https://raw.githubusercontent.com/spy4x/ts-libs/${TS_LIBS_TAG}/${path}`,
+        target: `${dir}/${path}.txt`,
+      })),
+      {
+        target: `${dir}/TAG.txt`,
+        bytes: new TextEncoder().encode(`${TS_LIBS_TAG}\n`),
+      },
+    ],
+    roots: [dir],
+    fetch,
+    dir: base,
   })
-  await Deno.writeFile(target, bytes)
 }
-await Deno.writeTextFile(`${dir}/TAG.txt`, `${TS_LIBS_TAG}\n`)
+
+if (import.meta.main) await pull()
