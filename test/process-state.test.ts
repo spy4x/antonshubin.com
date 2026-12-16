@@ -4,7 +4,9 @@
 // process, so a file that changes them changes them for the file beside it
 // too (#726). A unit test passes env to a spawned server through
 // `startSite({ env })` and hands config to the function under test instead.
-// The browser tests are left out: `scripts/browser-shard.ts` runs them in
+// The check reads each unit test file and every local module it imports,
+// transitively, and fails a graph that reaches Playwright (#764). The browser
+// tests are left out: `scripts/browser-shard.ts` runs them in
 // their own process, one file after another.
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import { dirname, fromFileUrl, join, relative } from "@std/path"
