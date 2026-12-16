@@ -230,10 +230,12 @@ div:has(> [data-gallery-counter]) > button {
  * see docs/cache-control.md), the same as every other asset.
  *
  * No `<link rel="preload">` for any font (routes/_app.tsx doesn't have one):
- * measured, a font preload competed with the home page's actual LCP element
- * (the hero `<img fetchpriority="high">`) for bandwidth and made LCP worse,
- * even deprioritized with `fetchpriority="low"` — see scripts/lcp.ts's docs
- * and the #184 PR body for the numbers. `font-display: swap` plus the
+ * measured, a font preload competed with the home page's LCP element of the
+ * time (the hero `<img fetchpriority="high">`) for bandwidth and made LCP
+ * worse, even deprioritized with `fetchpriority="low"` — see scripts/lcp.ts's
+ * docs and the #184 PR body for the numbers. Today the LCP element is the H1,
+ * painted in its fallback face before any font arrives (docs/pages/type.md,
+ * #874). `font-display: swap` plus the
  * fallback faces below are what keep first paint fast and layout stable
  * instead.
  */
