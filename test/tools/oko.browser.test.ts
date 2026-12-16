@@ -170,6 +170,11 @@ for (const width of [390, 1440]) {
               const text = [...range.getClientRects()]
               const right = Math.max(...text.map((r) => r.right))
               const problems: string[] = []
+              // The text is the grid's one item: Firefox would make a bare
+              // <wbr> a cell of its own and split a URL over two rows (#768).
+              if (line.childNodes.length !== 1) {
+                problems.push(`${line.textContent}: not one grid item`)
+              }
               // The number, then the empty text a screen reader reads instead.
               if (
                 !marker.content.startsWith(
