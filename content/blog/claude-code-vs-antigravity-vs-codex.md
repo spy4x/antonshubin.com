@@ -20,8 +20,8 @@ A $200 plan buys about the same amount of finished work on Claude Code with Opus
 5.5 (medium) as on Antigravity with Neon (medium): **8,340 and a projected 7,416
 tasks a month**, each one passing the checks and two AI reviewers, if you could
 keep the agents busy around the clock. Codex with Astra (medium) buys 1,651 to
-3,167 of them. Antigravity's cheap Hydrogen (medium) tops the chart at a
-projected 13,633, with more missed edge cases.
+at least 3,167 of them. Antigravity's cheap Hydrogen (medium) tops the chart at
+a projected 13,633, with more missed edge cases.
 
 That's ten real issues from my own repositories, one run per model, on 15
 December 2026. What that does not prove is
@@ -31,8 +31,8 @@ December 2026. What that does not prove is
 
 The usual way to compare plans is to price a week of usage at API rates. Do that
 with my weekly limits and Claude's $200 plan is worth about $10,675 a month of
-API calls, Antigravity's a projected $9,270, and Codex's $4,144 to $7,948.
-Claude wins, done, close the tab.
+API calls, Antigravity's a projected $9,270, and Codex's $4,144 to at least
+$7,948. Claude wins, done, close the tab.
 
 Except that number mixes two things each vendor picks for itself. The first is
 the price list. If Google doubled Neon's API price tomorrow, Antigravity's plan
@@ -99,8 +99,8 @@ same way. Claude's is the mean of four full weeks measured from 0% to 100% of
 the meter. Codex's low figure is one full week on GPT-6.2, and its upper one a
 lower bound from a week on GPT-6.3 that reached under 1.5%. Antigravity's is
 projected: 2.65 days used 38.44% of its Gemini limit, and I scaled that to a
-full week, so every Antigravity count below is a projection too. A month is
-4.3481 weeks.
+full week, so every Antigravity count below is a projection too. Its weekly
+figure also counts the $49 of its separate Claude pool. A month is 4.3481 weeks.
 
 ## How many finished tasks does each $200 plan buy?
 
@@ -179,10 +179,10 @@ something.
 
 ## Why grade with two AI reviewers?
 
-Because each reviewer liked its own family. On Neon against Opus, the Gemini
-reviewer picked Neon six times out of ten, and the Claude reviewer picked Opus
-six times out of ten. On single-patch reviews, the Claude reviewer passed Opus's
-first try on eight tasks; the Gemini reviewer, on five.
+Because each reviewer leaned toward its own family. On Neon against Opus, the
+Gemini reviewer picked Neon six times out of ten, and the Claude reviewer picked
+Opus six times out of ten. On single-patch reviews, the Claude reviewer passed
+Opus's first try on eight tasks; the Gemini reviewer, on five.
 
 ![The Gus Fring "We are not the same" meme: "The Gemini judge picked Gemini Neon", "The Claude judge picked Claude Opus", "We are not the same"](/img/blog/claude-code-vs-antigravity-vs-codex/judges.webp "Each reviewer leaned toward its own vendor's model.")
 
