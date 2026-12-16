@@ -133,11 +133,17 @@ apply to every file it runs, so the unit tier runs offline.
 from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
 file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
 fails when that tag differs from `TS_LIBS_TAG`, and
-`deno task pull:ts-libs-readmes` refreshes the copies. Any test that looks
-network-shaped stubs `globalThis.fetch` itself. The browser-driven tests below
-need `-A`, so `test:unit` ignores every `*.browser.test.ts` and they run
-separately, via `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of
-them in one process), which doesn't build either — it relies on running after
+`deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
+quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
+tool files, Seed's `deno.jsonc`) are checked the same way against
+`test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
+with the ref in the path, so a version bump without
+`deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
+commits are bumped by hand. Any test that looks network-shaped stubs
+`globalThis.fetch` itself. The browser-driven tests below need `-A`, so
+`test:unit` ignores every `*.browser.test.ts` and they run separately, via
+`deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
+process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
