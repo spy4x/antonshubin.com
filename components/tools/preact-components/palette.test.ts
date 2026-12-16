@@ -139,3 +139,57 @@ Deno.test("typing a theme command's word puts that command first, ahead of a com
     ["Table", "Tabs"],
   )
 })
+
+Deno.test("commandWordFirst moves a command up for its alias typed with one swapped pair or one wrong letter, and for nothing else", () => {
+  const lightbox = { label: "Lightbox" }
+  const light = {
+    label: "Switch the preview to Light",
+    aliases: ["theme", "light"],
+    act: () => {},
+  }
+  const toastr = { label: "Toastr" }
+  const toast = {
+    label: "Show a toast",
+    aliases: ["toastr"],
+    act: () => {},
+  }
+  const first = (ranked: { label: string }[], query: string) =>
+    commandWordFirst(ranked, query)[0].label
+  const table: [string, string, { label: string }[], string][] = [
+    [
+      "a name typed in full stays first",
+      "lightbox",
+      [lightbox, light],
+      "Lightbox",
+    ],
+    [
+      "an exact alias goes ahead of components",
+      "light",
+      [lightbox, light],
+      light.label,
+    ],
+    ["one adjacent swap", "ligth", [lightbox, light], light.label],
+    ["one wrong letter", "lighr", [lightbox, light], light.label],
+    ["a different length is not boosted", "toast", [toastr, toast], "Toastr"],
+    [
+      "a component named as typed beats the alias",
+      "toastr",
+      [toastr, toast],
+      "Toastr",
+    ],
+    [
+      "two edits (a swap and a gap) are not boosted",
+      "lhgit",
+      [lightbox, light],
+      "Lightbox",
+    ],
+    ["a blank query leaves the order", "  ", [lightbox, light], "Lightbox"],
+  ]
+  for (const [name, query, ranked, expected] of table) {
+    assertEquals(first(ranked, query), expected, name)
+  }
+  assertEquals(commandWordFirst([lightbox, light], "").map((r) => r.label), [
+    "Lightbox",
+    light.label,
+  ])
+})
