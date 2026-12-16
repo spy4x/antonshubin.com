@@ -17,8 +17,8 @@ topic: "founders"
 catalogSlug: "strategy-call"
 ---
 
-Infrastructure should follow the business. It should not follow fashion, a
-provider's reference diagram, or an engineer's preferred tool.
+Infrastructure should follow the business, whatever fashion, a provider's
+reference diagram or an engineer's preferred tool suggests.
 
 As a tech lead, I start with five questions: What does the workload do? Who will
 operate it? What must happen after a failure? Which security or compliance
