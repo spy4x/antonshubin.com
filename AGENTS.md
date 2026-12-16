@@ -85,6 +85,7 @@ deno task links                 # print a page's tagged (UTM) URL for every chan
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
+deno task pull:tool-fixtures    # copy the upstream files the tool pages quote (READMEs, task file, MCP tools, deno.json imports) at their pinned refs into test/fixtures/
 deno task pull:ts-libs-readmes  # copy the ts-libs READMEs at TS_LIBS_TAG into the ts-libs page test's fixture
 deno task optimize:screenshots  # compress portfolio screenshots
 deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else only those whose text changed
