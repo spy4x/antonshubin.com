@@ -2,21 +2,17 @@ import { useSignal } from "@preact/signals"
 import { useEffect, useRef } from "preact/hooks"
 import { NewTabHint } from "../components/NewTabHint.tsx"
 import { originOf } from "../lib/csp.ts"
-import { NEW_TAB_LABEL } from "../lib/meet-embed.ts"
+import { INITIAL_EMBED_HEIGHT_PX, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
 import { eventAttrs, track } from "../lib/analytics.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
 import { decapitalize } from "../lib/promises.ts"
 
 // Kept importable from here, where the tests and routes already look.
-export { embedUrl, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
-
-/**
- * The reserved height of the placeholder box, and the hidden frame's height
- * until mig's first `mig:height` message arrives. Kept at the pre-mig#44
- * fixed height, close to the first booking step, so the page below the
- * calendar barely moves when the real height replaces it.
- */
-export const INITIAL_EMBED_HEIGHT_PX = 760
+export {
+  embedUrl,
+  INITIAL_EMBED_HEIGHT_PX,
+  NEW_TAB_LABEL,
+} from "../lib/meet-embed.ts"
 
 /**
  * `mig:height` never resizes the frame past this many CSS pixels, however
