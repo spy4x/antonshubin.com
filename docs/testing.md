@@ -227,8 +227,10 @@ page. Never retry a test on this error.
   fields, a secondary button, a rail entry, the rail's portrait and a More sheet
   row (opened directly, since More is phone-only) while hovered and focused, and
   fails on a source class in `routes/`, `components/` or `islands/` that uses an
-  accent token for anything but a background. Since preact-components#571 it
-  also checks that the project gallery's Previous/Next
+  accent token for anything but a background. Its style sheet scan also covers
+  the extra pages' inline sheets, an accent literal inside a custom property and
+  a variable an element's ancestor sets to the accent (#830). Since
+  preact-components#571 it also checks that the project gallery's Previous/Next
   (`navigationVariant="ghost"`) are transparent inside a Rule strong border and
   fill on hover, and that their row stays 40px tall with and without them.
   `test/no-emoji.test.ts` (not browser-driven — a plain `startSite()` +
