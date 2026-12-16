@@ -568,8 +568,8 @@ Deno.test("the palette demo loads its chunk only after the page has loaded and t
       assertEquals(chunks, [], "the demo loaded before the browser was idle")
       assert(await trigger.isDisabled(), "the demo is live before idle")
 
-      // deno-lint-ignore no-explicit-any
       await page.evaluate(() =>
+        // deno-lint-ignore no-explicit-any
         (globalThis as any).idleCallbacks.forEach((cb: () => void) => cb())
       )
       await liveTrigger(page)
