@@ -54,10 +54,6 @@ export default define.page(function Privacy({ state }) {
         The blog and its RSS feed work the same way and keep nothing more. A post's pictures may
         load from another site, which then sees your IP address, as any site you visit does.
       </p>
-      <p>
-        The SaaS launch checklist keeps your ticks in your own browser's storage. They are never
-        sent to the server, and clearing your browser's site data removes them.
-      </p>
       <h2 id="statistics">Visitor statistics</h2>
       {state.analytics
         ? (

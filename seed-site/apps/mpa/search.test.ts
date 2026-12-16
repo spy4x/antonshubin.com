@@ -6,7 +6,6 @@ import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Admin from "./routes/[[lang]]/admin.tsx"
-import Compare from "./routes/[[lang]]/compare.tsx"
 import Features from "./routes/[[lang]]/features.tsx"
 import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
 import { handler as searchPage } from "./routes/[[lang]]/search.tsx"
@@ -49,7 +48,6 @@ function siteWith(newsletter: boolean, siteConfig: MpaConfig = config) {
     .layout("*", view(Layout))
     .route("{/:lang}?/features", { component: view(Features) })
     .route("{/:lang}?/admin", { component: view(Admin) })
-    .route("{/:lang}?/compare", { component: view(Compare) })
     .route("{/:lang}?/pricing", { component: view(Pricing), handler: pricing })
     .get("{/:lang}?/search", searchPage.GET!)
     .get("{/:lang}?/search.json", searchJson.GET!)
@@ -86,11 +84,10 @@ describe("the site search index", () => {
     }
   })
 
-  it("has an entry for every h2 and h3 with an id that Features, Pricing, Compare and /admin render, in every language", async () => {
+  it("has an entry for every h2 and h3 with an id that Features, Pricing and /admin render, in every language", async () => {
     expect(SECTION_PAGES.map((page) => page.path)).toEqual([
       `/features`,
       `/pricing`,
-      `/compare`,
       `/admin`,
     ])
     for (const language of SITE_LANGUAGES) {
@@ -160,10 +157,6 @@ describe("the site search index", () => {
 
   it("answers “self-host” with the deploy section of Features", () => {
     expect(best(`self-host`)).toBe(`/features#deploy-title`)
-  })
-
-  it("answers a compared starter's name with its own page against Seed", () => {
-    expect(best(`supastarter`)).toBe(`/compare/supastarter`)
   })
 
   it("finds a section by its text, not only its heading", () => {

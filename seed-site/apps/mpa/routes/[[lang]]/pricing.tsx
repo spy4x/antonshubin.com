@@ -8,7 +8,6 @@ import { Band } from "../../components/band.tsx"
 import { CtaBand } from "../../components/cta-band.tsx"
 import { PricingWays } from "../../components/pricing-ways.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
-import { HIRE_PRICES, hirePrice } from "../../hire.ts"
 import {
   PERSON_JSON_LD,
   REPOSITORY_URL,
@@ -46,14 +45,13 @@ const FAQ = [
   { id: `faq-paid`, question: `PricingFaq.paidQuestion`, answer: `PricingFaq.paidAnswer` },
   { id: `faq-server`, question: `PricingFaq.serverQuestion`, answer: `PricingFaq.serverAnswer` },
   { id: `faq-owe`, question: `PricingFaq.oweQuestion`, answer: `PricingFaq.oweAnswer` },
-  { id: `faq-mvp-price`, question: `PricingFaq.mvpQuestion`, answer: `PricingFaq.mvpAnswer` },
 ] as const
 
 /** The questions in the language of `t`, each answer as plain text for the structured data. */
 function faqItems(t: Translator<string>) {
   return FAQ.map(({ id, question, answer }) => ({
     id,
-    question: t.t(question, { price: hirePrice(HIRE_PRICES.mvpFrom, t.language) }),
+    question: t.t(question),
     answerText: t.t(answer),
   }))
 }
@@ -85,7 +83,7 @@ export const handler = define.handlers({
  * product draws `<PricingDemoPlans />` here to sell its own (docs/start-a-product.md).
  */
 export default define.page(function Pricing({ state }) {
-  const { t, language, href } = useSite()
+  const { t, language } = useSite()
   const spa = spaLinks(state)
   const head: SitePageHead = {
     ...pricingHead(t),
@@ -136,21 +134,7 @@ export default define.page(function Pricing({ state }) {
             items={faqItems(t).map((item) => ({
               id: item.id,
               question: item.question,
-              answer: item.id === `faq-mvp-price`
-                ? (
-                  <p>
-                    {item.answerText}{" "}
-                    <a
-                      href={href(`/for-founders`)}
-                      class="text-primary underline"
-                      data-umami-event="founders-page"
-                      data-umami-event-from="pricing"
-                    >
-                      {t.t(`PricingFaq.mvpLink`)}
-                    </a>.
-                  </p>
-                )
-                : <p>{item.answerText}</p>,
+              answer: <p>{item.answerText}</p>,
             }))}
           />
         </div>

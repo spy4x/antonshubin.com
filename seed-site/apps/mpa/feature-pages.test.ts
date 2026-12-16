@@ -113,8 +113,6 @@ describe("the feature pages", () => {
     ).toEqual([`what`, `how`, `limits`, `questions`])
   })
 
-  // `/features/admin` itself never reaches this handler on the built server: the router sends it to
-  // `routes/features/admin.ts` (e2e/mpa/features.mpa.ts checks it there).
   it("sends another language's /features/admin to the admin panel's page in that language", async () => {
     expect(await get(`/de/features/admin`)).toMatchObject({ status: 301, location: `/de/admin` })
   })

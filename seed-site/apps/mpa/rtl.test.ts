@@ -7,9 +7,7 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Admin from "./routes/[[lang]]/admin.tsx"
 import Features from "./routes/[[lang]]/features.tsx"
-import ForFounders from "./routes/[[lang]]/for-founders.tsx"
 import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
-import { handler as comparePage } from "./routes/[[lang]]/compare/[slug].tsx"
 import Home from "./routes/index.tsx"
 import { DEFAULT_LANGUAGE, localePath, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
@@ -47,10 +45,8 @@ const handler = new App<State>()
   .route("/admin", { component: view(Admin) })
   .route("/:lang", { component: view(Home) })
   .route("/:lang/features", { component: view(Features) })
-  .route("/:lang/for-founders", { component: view(ForFounders) })
   .route("/:lang/admin", { component: view(Admin) })
   .get("/:lang/features/:slug", featurePage.GET!)
-  .get("/:lang/compare/:slug", comparePage.GET!)
   .handler()
 
 /** The page at `path`, as the website answers it. */
@@ -85,8 +81,6 @@ const ARABIC_PAGES = [
   `/ar`,
   `/ar/features`,
   `/ar/admin`,
-  `/ar/for-founders`,
-  `/ar/compare/shipfast`,
 ]
 
 /**

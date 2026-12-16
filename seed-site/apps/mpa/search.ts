@@ -15,8 +15,6 @@ import { localePath, siteTranslator } from "./languages.ts"
 import { livePages } from "./pages.ts"
 import { searchGroups } from "./search-paths.ts"
 import Admin from "./routes/[[lang]]/admin.tsx"
-import Compare from "./routes/[[lang]]/compare.tsx"
-import { COMPARE_PAGES, comparePath } from "./compare-data.tsx"
 import Features from "./routes/[[lang]]/features.tsx"
 import Pricing from "./routes/[[lang]]/pricing.tsx"
 import { SiteLanguage } from "./use-site.tsx"
@@ -40,8 +38,6 @@ interface SectionPage {
 export const SECTION_PAGES: readonly SectionPage[] = [
   { path: `/features`, name: `SiteNav.features`, page: Features },
   { path: `/pricing`, name: `SiteNav.pricing`, page: Pricing },
-  // Seed's own site: see docs/start-a-product.md
-  { path: `/compare`, name: `SiteNav.compare`, page: Compare },
   { path: `/admin`, name: `SiteFooter.admin`, page: Admin },
 ]
 
@@ -54,10 +50,6 @@ const SKIPPED_HEADINGS: ReadonlySet<string> = new Set([`cta-title`])
  */
 export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "/pricing": [`price`, `cost`, `free`, `is it free`, `licence`, `license`, `MIT`],
-  // Each compared starter has a page of its own; its name as an alias finds that page before the
-  // starter's card on this one. Seed's own site: see docs/start-a-product.md
-  "/compare": [`vs`, `versus`, `alternative`, `alternatives`],
-  ...Object.fromEntries(COMPARE_PAGES.map(({ slug, product }) => [comparePath(slug), [product]])),
   "/features#deploy-title": [`self-host`, `docker`, `deploy`, `hetzner`],
   "/features#billing-title": [`stripe`, `payments`, `subscriptions`],
 }

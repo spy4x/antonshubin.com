@@ -73,16 +73,6 @@ function ErrorPage(
                       {t.t(`ErrorPage.features`)}
                     </a>
                   </li>
-                  <li>
-                    <a
-                      href={href(`/for-founders`)}
-                      class="text-primary underline"
-                      data-umami-event="founders-page"
-                      data-umami-event-from="error"
-                    >
-                      {t.t(`ErrorPage.hire`)}
-                    </a>
-                  </li>
                 </ul>
                 <p class="text-sm text-muted">
                   {rich(`ErrorPage.report`, {

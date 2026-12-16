@@ -39,10 +39,10 @@ const PAGES = [
   },
   {
     language: `pt-BR`,
-    path: `/pt-BR/compare`,
-    english: `/compare`,
+    path: `/pt-BR/pricing`,
+    english: `/pricing`,
     dir: `ltr`,
-    heading: ptBr[`Compare.heroTitle`],
+    heading: ptBr[`PricingHero.title`],
   },
   {
     language: `ar`,

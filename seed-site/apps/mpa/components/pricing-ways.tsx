@@ -3,7 +3,7 @@ import type { ComponentChildren, JSX } from "preact"
 import { IconGitHub } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { REPOSITORY_URL } from "../brand.ts"
-import { HIRE_PRICES, hirePrice } from "../hire.ts"
+import { catalogPrice } from "./catalog.tsx"
 import { useSite } from "../use-site.tsx"
 import { Band } from "./band.tsx"
 import { SectionIntro } from "./section-intro.tsx"
@@ -15,22 +15,18 @@ interface WayCardProps {
   price: string
   /** What the price is per, or what sets it, under the price. */
   unit: string
-  /** The card of the offer a founder is sent to, drawn in the accent colour. */
-  highlighted?: boolean
   /** The card's one button. */
   action: ComponentChildren
   children: ComponentChildren
 }
 
 function WayCard(
-  { id, title, price, unit, highlighted = false, action, children }: WayCardProps,
+  { id, title, price, unit, action, children }: WayCardProps,
 ): JSX.Element {
   return (
     <article
       aria-labelledby={id}
-      class={`flex flex-col gap-4 rounded-card border bg-surface p-6 ${
-        highlighted ? "border-primary" : "border-subtle"
-      }`}
+      class="flex flex-col gap-4 rounded-card border border-subtle bg-surface p-6"
       data-e2e={id}
     >
       <h3 id={id} class="text-lg font-semibold">{title}</h3>
@@ -44,12 +40,9 @@ function WayCard(
   )
 }
 
-/**
- * The three ways to use Seed and what each costs: the code (nothing), running it (one server) and
- * having it built (Anton's starting price). The last card sends a founder to `/for-founders`.
- */
+/** The ways to use Seed and what each costs: the code (nothing) and running it (one server). */
 export function PricingWays(): JSX.Element {
-  const { t, language, href } = useSite()
+  const { t, language } = useSite()
   return (
     <Band id="costs" labelledBy="costs-title">
       <div class="flex flex-col gap-12">
@@ -59,11 +52,11 @@ export function PricingWays(): JSX.Element {
           title={t.t(`PricingWays.title`)}
           lead={t.t(`PricingWays.lead`)}
         />
-        <div class="grid gap-4 md:gap-6 lg:grid-cols-3">
+        <div class="grid gap-4 md:gap-6 lg:grid-cols-2">
           <WayCard
             id="way-use"
             title={t.t(`PricingWays.useTitle`)}
-            price={hirePrice(0, language)}
+            price={catalogPrice(0, `USD`, language, { decimals: 0 })}
             unit={t.t(`PricingWays.useUnit`)}
             action={
               <Button
@@ -98,44 +91,6 @@ export function PricingWays(): JSX.Element {
           >
             {t.t(`PricingWays.runText`)}
           </WayCard>
-          <WayCard
-            id="way-hire"
-            title={t.t(`PricingWays.hireTitle`)}
-            price={t.t(`PricingWays.hirePrice`, {
-              price: hirePrice(HIRE_PRICES.mvpFrom, language),
-            })}
-            unit={t.t(`PricingWays.hireUnit`, {
-              weeks: t.t(`Hire.weeks`, { count: HIRE_PRICES.mvpWeeks }),
-            })}
-            highlighted
-            action={
-              <Button
-                href={href(`/for-founders`)}
-                variant="primary"
-                class="w-full"
-                data-e2e="pricing-mvp"
-                data-umami-event="founders-page"
-                data-umami-event-from="pricing"
-              >
-                {t.t(`PricingWays.hireAction`)}
-              </Button>
-            }
-          >
-            {t.t(`PricingWays.hireText`)}
-          </WayCard>
-        </div>
-        {/* Under the cards as one block: two loose lines 48 px apart read as two sections. */}
-        <div class="flex max-w-3xl flex-col gap-2">
-          <p class="font-medium text-pretty" data-e2e="pricing-seed-free">
-            {t.t(`Hire.seedFree`)}
-          </p>
-          <p class="text-sm text-muted text-pretty">
-            {t.t(`PricingWays.other`, {
-              session: hirePrice(HIRE_PRICES.strategySession, language),
-              hourly: hirePrice(HIRE_PRICES.hourly, language),
-              retainer: hirePrice(HIRE_PRICES.retainerFrom, language),
-            })}
-          </p>
         </div>
       </div>
     </Band>

@@ -36,25 +36,11 @@ export const OG_CARDS: OgCard[] = [
     shot: "video/admin-panel-poster-1920.webp",
   },
   {
-    file: "compare",
-    eyebrow: "Compare",
-    title: "Seed vs ShipFast, Supastarter, Makerkit, Open SaaS",
-    sub: "Honest, sourced, checked 16 Oct 2026",
-    shot: "",
-  },
-  {
     file: "pricing",
     eyebrow: "Pricing",
     title: "Seed is free.",
     sub: "MIT licence · you pay for one server",
     shot: "",
-  },
-  {
-    file: "founders",
-    eyebrow: "For founders",
-    title: "Your product, built on parts that already work.",
-    sub: "Sign-up, payments and an admin panel from day one",
-    shot: "shots/billing-dark-1280.webp",
   },
   {
     file: "subscribe",
