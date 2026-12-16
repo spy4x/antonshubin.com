@@ -306,6 +306,10 @@ page. Never retry a test on this error.
   card's one link is stretched over it with `after:absolute after:inset-0`, as
   on the highlight cards), and a link inside a catalog card keeps its own
   target.
+- `test/services.browser.test.ts` (#547): a service page's price card hides its
+  Promises row at 390px only where the page opens with "What you can count on",
+  the `/catalog` checklists of a row start at the same height at 1440px, and
+  each compact promise link is named by its promise title alone.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.
