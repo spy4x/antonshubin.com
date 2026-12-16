@@ -17,9 +17,19 @@ Deno.test("every deno.json task is in the AGENTS.md task list", async () => {
   assertEquals(missing, [], "add these tasks to AGENTS.md's Tasks block")
 })
 
+/** The lines of `text` that run `deno install` or `deno i`. */
+const installs = (text: string) =>
+  text.split("\n").filter((line) => /\bdeno (?:i|install)\b/.test(line))
+
+Deno.test("both install spellings are found, frozen or not", () => {
+  assertEquals(
+    installs("RUN deno i\nRUN deno install --frozen\nRUN deno info"),
+    ["RUN deno i", "RUN deno install --frozen"],
+  )
+})
+
 Deno.test("every deno install in the Dockerfile is frozen", async () => {
-  const installs = (await read("Dockerfile")).split("\n")
-    .filter((line) => /\bdeno install\b/.test(line))
-  assert(installs.length > 0, "the Dockerfile installs nothing")
-  assertEquals(installs.filter((line) => !line.includes("--frozen")), [])
+  const lines = installs(await read("Dockerfile"))
+  assert(lines.length > 0, "the Dockerfile installs nothing")
+  assertEquals(lines.filter((line) => !line.includes("--frozen")), [])
 })

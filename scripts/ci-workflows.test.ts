@@ -85,7 +85,7 @@ Deno.test("the unit step runs test files two at a time", () => {
 Deno.test("every deno install in CI retries a dropped download", () => {
   const installs = [full, wip, seed].flatMap((w) =>
     Object.values(w.steps).flatMap((s) =>
-      s.commands.filter((c) => c.includes("deno install"))
+      s.commands.filter((c) => /\bdeno (?:i|install)\b/.test(c))
     )
   )
   assert(installs.length >= 3)
