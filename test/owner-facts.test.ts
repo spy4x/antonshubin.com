@@ -20,7 +20,7 @@ Deno.test("the owner's #301 facts are on their pages", async (t) => {
   })
   try {
     await t.step(
-      "the strategy session and the audit show the refund",
+      "the Should I build this? session and the audit show the refund",
       async () => {
         for (const slug of ["strategy-call", "codebase-health-audit"]) {
           const text = visibleText(mainOf(await site.html(`/catalog/${slug}`)))
@@ -34,7 +34,7 @@ Deno.test("the owner's #301 facts are on their pages", async (t) => {
     )
 
     await t.step(
-      "the strategy session is booked through the brief and an invoice",
+      "the Should I build this? session is booked through the brief and an invoice",
       async () => {
         const text = visibleText(await site.html("/catalog/strategy-call"))
         assert(text.includes("Stripe invoice"), "no invoice step")
