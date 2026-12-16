@@ -804,9 +804,13 @@ siteTest(
         ),
         `${article.slug}: meta line "${meta}"`,
       )
+      // Raw HTML, since visibleText() hides a missing or doubled space; the
+      // span keeps "Updated <date>" on one line on a phone.
       assert(
-        metaHtml.includes(`<time datetime="${article.updatedAt}">`),
-        `${article.slug}: the update date must be a <time>`,
+        metaHtml.includes(
+          `</time> · <span class="whitespace-nowrap">Updated <time datetime="${article.updatedAt}">`,
+        ),
+        `${article.slug}: the update date must follow " · " as one unbroken <time>`,
       )
     }
     assert(updated > 0, "no updated post to check")

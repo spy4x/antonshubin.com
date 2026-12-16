@@ -51,17 +51,21 @@ function PostRow(
     >
       <div class="min-w-0 flex-1">
         <p class="text-sm text-graphite">
-          <time datetime={article.publishedAt}>
+          <time datetime={article.publishedAt} class="whitespace-nowrap">
             {postDate(article.publishedAt)}
           </time>
           {article.updatedAt && (
             <>
-              {" "}· Updated{" "}
-              <time datetime={article.updatedAt}>
-                {postDate(article.updatedAt)}
-              </time>
+              {" "}·{" "}
+              <span class="whitespace-nowrap">
+                Updated{" "}
+                <time datetime={article.updatedAt}>
+                  {postDate(article.updatedAt)}
+                </time>
+              </span>
             </>
-          )} · {article.readTime} min read
+          )} ·{" "}
+          <span class="whitespace-nowrap">{article.readTime} min read</span>
           {article.youtubeVideoId && " · Video"}
         </p>
         <h3 class="mt-1 text-xl text-parchment">
