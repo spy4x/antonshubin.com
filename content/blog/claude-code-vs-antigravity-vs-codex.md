@@ -3,25 +3,25 @@ title: "Claude Code vs Antigravity vs Codex on 10 real GitHub issues"
 seoTitle: "Claude Code vs Antigravity vs Codex: tasks per $200"
 description: "Six models, ten real GitHub issues, two AI reviewers. How many finished tasks each $200 plan buys on Claude Code, Antigravity and Codex, with raw data."
 tldr:
-  - "On a $200 plan, Claude Code with Opus 5.5 and Antigravity with Gemini 4 Neon buy about the same work: 8,340 and 7,416 finished tasks a month in theory, at $1.28 and $1.25 a task."
-  - "Codex with GPT-6.3 Astra wrote the smallest diffs, but its plan fits 1,651 to 3,167 tasks a month, and it quietly spawned subagents that cost a third of its first-round bill."
-  - "Gemini 4 Hydrogen does the most tasks per $200 and missed more edge cases. Gemini 4 Carbon cost the most and scored the lowest as an implementer."
-  - "On Neon against Opus, each vendor's AI reviewer preferred its own vendor's model. A benchmark graded by one AI reviewer is not fair: use two from different vendors."
+  - "Per $200 a month, Opus 5.5 (medium) on Claude Code buys 8,340 finished tasks and Neon (medium) on Antigravity a projected 7,416, at $1.28 and $1.25 of API cost each."
+  - "Comparing plans in API dollars misleads twice: each vendor sets its own prices and its own limit size. Count finished tasks instead."
+  - "Hydrogen (medium) buys the most, a projected 13,633, and misses more edge cases. Carbon (medium) cost 4.2 times Neon per task and scored lowest, so I retired it as an implementer."
+  - "Astra (medium) on Codex wrote the smallest diffs. Each vendor's AI reviewer scored its own family higher, so I now review across vendors."
 intro: "I have all three $200 coding plans, Claude Code, Antigravity and Codex, and wanted to know which one should do which job. So I gave six of their models the same ten open issues from my own repositories, had two AI reviewers from different vendors grade every patch blind, and counted how much finished work each plan's weekly limit buys. It's for developers and founders choosing a plan, or splitting work between them."
 publishedAt: "2026-12-15"
-readTime: 10
+readTime: 12
 coverImage: "/img/blog/claude-code-vs-antigravity-vs-codex/cover.png"
 coverAlt: "The Spider-Man pointing meme with three Spider-Men pointing at each other, labelled \"Claude Code\", \"Antigravity\" and \"Codex\"."
 coverSize: "600x551"
 topic: "ai-mcp"
 ---
 
-A $200 plan buys about the same amount of finished work on Claude Code with
-Claude Opus 5.5 as on Antigravity with Gemini 4 Neon: **8,340 and 7,416 tasks a
-month**, each one passing the checks and two AI reviewers, if you could keep the
-agents busy around the clock. Codex with GPT-6.3 Astra buys 1,651 to 3,167 of
-them. Antigravity's cheap Gemini 4 Hydrogen tops the chart at 13,633, with more
-missed edge cases.
+A $200 plan buys about the same amount of finished work on Claude Code with Opus
+5.5 (medium) as on Antigravity with Neon (medium): **8,340 and a projected 7,416
+tasks a month**, each one passing the checks and two AI reviewers, if you could
+keep the agents busy around the clock. Codex with Astra (medium) buys 1,651 to
+3,167 of them. Antigravity's cheap Hydrogen (medium) tops the chart at a
+projected 13,633, with more missed edge cases.
 
 That's ten real issues from my own repositories, one run per model, on 15
 December 2026. What that does not prove is
@@ -30,16 +30,21 @@ December 2026. What that does not prove is
 ## Why not compare what each plan is worth in API dollars?
 
 The usual way to compare plans is to price a week of usage at API rates. Do that
-with my measured weekly limits and Claude's $200 plan is worth about $10,675 a
-month of API calls, Antigravity's $9,270, and Codex's $4,144 to $7,948. Claude
-wins, done, close the tab.
+with my weekly limits and Claude's $200 plan is worth about $10,675 a month of
+API calls, Antigravity's a projected $9,270, and Codex's $4,144 to $7,948.
+Claude wins, done, close the tab.
 
-Except each vendor writes its own price list. If Google doubled Neon's API price
-tomorrow, Antigravity's plan would be "worth" twice as much, and not one more
-line of code would get written. The dollars are a unit each vendor picks for
-itself.
+Except that number mixes two things each vendor picks for itself. The first is
+the price list. If Google doubled Neon's API price tomorrow, Antigravity's plan
+would be "worth" twice as much, and not one more line of code would get written.
 
 ![The Always Has Been meme: an astronaut looking at the Earth asks "Wait, each vendor sets its own API prices?" and the astronaut behind him, holding a gun, answers "Always has been"](/img/blog/claude-code-vs-antigravity-vs-codex/always-has-been.webp "Comparing API-dollar values across vendors compares three price lists.")
+
+The second is the size of the weekly limit, and it only means something next to
+what one task costs from it. Claude's limit holds 15% more API dollars than
+Antigravity's projected one. Yet the same projected Antigravity limit buys
+13,633 Hydrogen tasks or 7,416 Neon ones, depending on which model drains it. A
+dollar figure per plan hides all of that.
 
 So I count tasks instead. A plan's tasks per month is its monthly limit in the
 vendor's API dollars divided by what one finished task costs in the same
@@ -52,8 +57,8 @@ used after $8.25 of work, and still 1% after $27.42.
 
 ## How I tested it
 
-I took ten open issues from six of my public repositories:
-[caldav-tasks-web](https://github.com/spy4x/caldav-tasks-web),
+No leaderboard puzzles. I took ten open issues from six of my public
+repositories: [caldav-tasks-web](https://github.com/spy4x/caldav-tasks-web),
 [mig](https://github.com/spy4x/mig),
 [caldav-mcp](https://github.com/spy4x/caldav-mcp),
 [rostok](https://github.com/spy4x/rostok),
@@ -61,6 +66,8 @@ I took ten open issues from six of my public repositories:
 [dotfiles](https://github.com/spy4x/dotfiles). They range from calendar
 recurrence rules and a booking form's rate limit to security headers on an error
 page and a guard in a shell tool. Small, real, each with a clear "done".
+
+![The Drake meme: Drake turns away from "Leaderboard puzzles" and smiles at "Ten open issues from my own repos"](/img/blog/claude-code-vs-antigravity-vs-codex/drake.webp "Real issues with a clear done beat puzzles.")
 
 Six models got every issue, at medium reasoning effort, through each vendor's
 own command-line agent:
@@ -88,29 +95,60 @@ scored them from 1 to 10.
 
 Every token was priced at the vendor's API list price as of 15 December 2026,
 subagents included. The weekly limits come from my own usage logs, priced the
-same way: full weeks measured from 0% to 100% of the meter, except Codex's upper
-figure, which comes from a week that reached only 1%. A month is 4.3481 weeks.
+same way. Claude's is the mean of four full weeks measured from 0% to 100% of
+the meter. Codex's low figure is one full week on GPT-6.2, and its upper one a
+lower bound from a week on GPT-6.3 that reached under 1.5%. Antigravity's is
+projected: 2.65 days used 38.44% of its Gemini limit, and I scaled that to a
+full week, so every Antigravity count below is a projection too. A month is
+4.3481 weeks.
 
 ## How many finished tasks does each $200 plan buy?
 
-![Bar chart of finished tasks per $200 month: Hydrogen on Antigravity 13,633; Opus 5.5 on Claude Code 8,340; Neon on Antigravity 7,416; Fable 5.2 on Claude Code 5,678; Astra on Codex 1,651 to 3,167 or more; Carbon on Antigravity 1,779](/img/blog/claude-code-vs-antigravity-vs-codex/tasks-per-200.svg "Finished tasks a $200 plan's weekly limit pays for in a month, in theory.")
+![Bar chart of finished tasks per $200 month: Hydrogen on Antigravity 13,633 projected; Opus 5.5 on Claude Code 8,340; Neon on Antigravity 7,416 projected; Fable 5.2 on Claude Code 5,678; Astra on Codex 1,651 to 3,167 or more; Carbon on Antigravity 1,779 projected](/img/blog/claude-code-vs-antigravity-vs-codex/tasks-per-200.svg "Finished tasks a $200 plan's weekly limit pays for in a month, in theory.")
 
-| Model             | Plan        | Finished tasks per $200 month | API $ per task |  Plan $ per task | Blind score (1–10) |
-| ----------------- | ----------- | ----------------------------: | -------------: | ---------------: | -----------------: |
-| Gemini 4 Hydrogen | Antigravity |                        13,633 |          $0.68 |           $0.015 |               6.53 |
-| Claude Opus 5.5   | Claude Code |                         8,340 |          $1.28 |           $0.024 |               6.65 |
-| Gemini 4 Neon     | Antigravity |                         7,416 |          $1.25 |           $0.027 |               7.22 |
-| Claude Fable 5.2  | Claude Code |                         5,678 |          $1.88 |           $0.035 |               6.29 |
-| GPT-6.3 Astra     | Codex       |               1,651 to 3,167+ |          $2.51 | $0.063 to $0.121 |               6.47 |
-| Gemini 4 Carbon   | Antigravity |                         1,779 |          $5.21 |           $0.112 |               5.65 |
+Per model, at medium effort. "API cost" is what one finished task cost at the
+vendor's list prices, fix rounds included. "On the plan" is $200 divided by the
+month's tasks: what each one costs you, if you use the whole limit.
 
-"API $ per task" is what one finished task cost at the vendor's list prices, fix
-rounds included. "Plan $ per task" is $200 divided by the month's tasks: what
-each one costs you on the plan, if you use the whole limit.
+<div class="post-cards">
+
+- **Hydrogen (medium)** on Antigravity
+  - 13,633 finished tasks per $200 month, projected
+  - $0.68 API cost a task, $0.015 on the plan
+  - Blind score 6.53 out of 10
+- **Opus 5.5 (medium)** on Claude Code
+  - 8,340 finished tasks per $200 month
+  - $1.28 API cost a task, $0.024 on the plan
+  - Blind score 6.65 out of 10
+- **Neon (medium)** on Antigravity
+  - 7,416 finished tasks per $200 month, projected
+  - $1.25 API cost a task, $0.027 on the plan
+  - Blind score 7.22 out of 10
+- **Fable 5.2 (medium)** on Claude Code
+  - 5,678 finished tasks per $200 month
+  - $1.88 API cost a task, $0.035 on the plan
+  - Blind score 6.29 out of 10
+- **Astra (medium)** on Codex
+  - 1,651 to 3,167+ finished tasks per $200 month
+  - $2.51 API cost a task, $0.063 to $0.121 on the plan
+  - Blind score 6.47 out of 10
+- **Carbon (medium)** on Antigravity
+  - 1,779 finished tasks per $200 month, projected
+  - $5.21 API cost a task, $0.112 on the plan
+  - Blind score 5.65 out of 10
+
+</div>
 
 Opus 5.5 and Neon are the real story. They cost the same per task, $1.28 and
 $1.25, and they tied 5–5 when the reviewers compared them task by task. Opus
 ends up ahead only because Claude's weekly limit is the bigger one.
+
+![The Distracted Boyfriend meme: a man labelled "Me" turns away from his girlfriend, labelled "API dollars per week", to look at a woman labelled "Finished tasks per $200"](/img/blog/claude-code-vs-antigravity-vs-codex/distracted.webp "I stopped comparing plans in API dollars.")
+
+Your tasks are not mine, and two of the plans come with API credits. Try your
+own case:
+
+<SubscriptionTaskCalculator />
 
 ![Bar chart of API dollars per finished task: Hydrogen $0.68, Neon $1.25, Opus 5.5 $1.28, Fable 5.2 $1.88, Astra $2.51, Carbon $5.21](/img/blog/claude-code-vs-antigravity-vs-codex/cost-per-task.svg "What one finished task cost at each vendor's API list prices.")
 
@@ -170,26 +208,45 @@ If you track Codex costs from its JSON output, you are probably undercounting.
 
 ## What else comes with each $200 plan?
 
-Checked on 15 December 2026 on each vendor's own page:
+Each plan also pays for things that aren't coding agents. As listed on 16
+December 2026:
 
-- **Claude Ultra, $200 a month:** "$200 a month in API credits" for the Claude
-  Platform, and "No 5-hour limit for verified accounts"
-  ([Claude pricing](https://claude.com/pricing)).
-- **ChatGPT Pro:** now in $100, $200 and $500 tiers. The $200 tier includes $200
-  a month in API credits, which expire at the end of each billing cycle
-  ([OpenAI](https://developers.openai.com/api/docs/guides/chatgpt-api-credits)).
-  The plan page also lists "Longer ChatGPT and Codex sessions"
-  ([ChatGPT pricing](https://chatgpt.com/pricing)).
-- **Google AI Ultra 20x:** $199.99 a month. It lists $100 a month in Google
-  Cloud credits, 30 TB of storage shared with up to five people, a YouTube
-  Premium Family plan in over 100 countries, and the highest Antigravity rate
-  limits ([Google AI plans](https://gemini.google/subscriptions/)).
+<div class="post-cards">
 
-![The Oprah "You get a car" meme with the captions "You get API credits!" and "And you get YouTube Premium Family!"](/img/blog/claude-code-vs-antigravity-vs-codex/oprah.webp "Two plans add API credits; Google adds the family perks.")
+- **Claude Individual Ultra**, $200 a month
+  ([Claude pricing](https://claude.com/pricing))
+  - $200 a month of Claude Platform API credits for the Console, the API, the
+    Agent SDK and Managed Agents, separate from the Claude Code limits
+  - 10 to 20 times Pro's capacity across Opus 5.5, Fable 5.2, Sonnet 5.5 and
+    Haiku 5.5
+  - Claude Code, Claude Desktop with MCP, Cowork and computer use, Research and
+    integrations
+- **OpenAI ChatGPT Pro**, $200 a month
+  ([ChatGPT pricing](https://chatgpt.com/pricing))
+  - $200 a month of OpenAI API credits, separate from the Codex limits
+    ([how the credits work](https://developers.openai.com/api/docs/guides/chatgpt-api-credits))
+  - Codex in the CLI, the cloud, the IDE and the desktop app, with GPT-6.3
+    Astra, GPT-6.2 Sol and GPT-6.1 Terra
+  - Operator, Deep Research at its highest tier, Sora, and the o3-pro and
+    GPT-pro modes
+- **Google AI Ultra 20x**, $199.99 a month; Ultra 5x is $99.99
+  ([Google AI plans](https://gemini.google/subscriptions/))
+  - $100 a month of Google Cloud and Gemini API credits, through Google
+    Developer Program Premium
+  - 30 TB of Google One storage and YouTube Premium Family, each for up to five
+    family members
+  - Antigravity at 20 times the Gemini limits, plus a separate pool for Claude
+    Opus 5.5 and Sonnet 5.5 inside Antigravity
+  - NotebookLM Plus, Flow, and GPU compute in Colab
 
-I left these out of the numbers on purpose. API credits are worth $200 only if
-you'd spend that on the API anyway, and YouTube Premium is worth whatever your
-household thinks it's worth. Count them yourself.
+</div>
+
+![The Oprah "You get a car" meme with the captions "You get API credits!" and "And you get YouTube Premium Family!"](/img/blog/claude-code-vs-antigravity-vs-codex/oprah.webp "All three add API credits; Google adds the family perks.")
+
+I left these out of the task counts on purpose. API credits are worth their face
+value only if you'd spend that much on the API anyway, and YouTube Premium is
+worth whatever your household thinks it's worth. The calculator above lets you
+count the credits; the rest is yours to price.
 
 ## What do these numbers not show?
 
@@ -199,12 +256,13 @@ household thinks it's worth. Count them yourself.
   any fix round.
 - **Codex is a range because I measured two different weeks.** The low end is a
   full week on GPT-6.2. The high end is a lower bound from a week on GPT-6.3
-  Astra that only reached 1% of its meter.
+  Astra that reached under 1.5% of its meter.
 - **Ten tasks, one run each, on my own small repositories.** TypeScript, Preact
   and shell, at medium effort only. With ten tasks, a 6–4 split is a coin toss.
 - **The weekly limits come from my own logs, priced at list prices.** My other
   agents shared the Claude and Antigravity accounts during the test, so those
-  limits come from full weeks I measured separately.
+  limits come from separate measurements: four full weeks for Claude, and for
+  Antigravity a projection from 2.65 days, not a full week.
 - **The reviewers are AI models.** Two of them, from two vendors, and both also
   competed. A person reading the 60 diffs might rank them differently.
 
@@ -222,6 +280,8 @@ What the numbers suggest:
   quality. As a reviewer it picked Neon over Opus 6–4 where the Claude reviewer
   picked the other way, so pair it with a reviewer from another vendor.
 - **Small, careful diffs:** Astra, with its subagents counted.
+
+![The Change My Mind meme: a man sits at a table with a mug, and the sign on the table reads "Every model needs a reviewer from another vendor. Change my mind"](/img/blog/claude-code-vs-antigravity-vs-codex/change-my-mind.webp "Pair every model with a reviewer from another vendor.")
 
 When I moved my agents from MiniMax M3 to Claude Code, I
 [counted merged pull requests](/blog/claude-code-vs-minimax-m3-30-days). This
@@ -245,4 +305,42 @@ The method fits in a list:
 5. Price every token at list price, subagents included, and divide your plan's
    weekly limit in the same dollars by the cost per finished task.
 
+![The Bernie Sanders "I am once again asking" meme with the caption "Rerun the new tests without the fix" above "I am once again asking"](/img/blog/claude-code-vs-antigravity-vs-codex/bernie.webp "Step 3 is the one agents skip.")
+
 Then check which reviewer your favourite model is related to.
+
+## What I changed in production the same day (and what I'm testing next)
+
+Benchmarks are cheap. Acting on one is the expensive part, so here's what my own
+agents have run since 15 December.
+
+**Carbon is out as an implementer.** It cost $5.21 per finished task against
+Neon's $1.25, 4.2 times as much, and scored 5.65 to Neon's 7.22. Most of the gap
+is bloat: 299 changed lines per first-round patch on average. Neon stays as my
+lead and reviewer.
+
+**Every model got stricter rules against bloat.** No wrapper with one caller, no
+branch for a case nobody asked for, no option nobody asked for, no churn on
+lines the task doesn't touch, and a full re-read of the git diff before opening
+a pull request.
+
+**Review now crosses vendors whenever a second provider is signed in.** On the
+same blind diffs, the Gemini reviewer scored Hydrogen, Neon and Carbon higher
+than the Claude reviewer did, by 0.65, 0.63 and 0.40. The Claude reviewer
+returned the favour for Opus 5.5, Fable 5.2 and Astra, by 0.29, 0.63 and 0.65.
+Neon against Opus went 6–4 for Neon under one and 6–4 for Opus under the other.
+I'd rather have both opinions than one loyal one.
+
+**From 15 to 22 December, cheap models implement.** Hydrogen (medium) in
+Antigravity and Sonnet 5.5 (medium) in Claude Code are the default implementers.
+Neon and Opus 5.5 lead: they write the edge cases, invariants, callers, side
+effects and exact code to reuse into every brief, so the cheap model has less to
+miss. Hydrogen is measured against Neon and Sonnet against Opus, in two separate
+tables. A trial model keeps the job only if its merged pull requests cost at
+most 80% of its baseline's, all in, and its first-review pass rate stays within
+10 percentage points.
+
+![The Gru's Plan meme: Gru presents "Retire Carbon as an implementer", then "Cheap models implement, leads write the brief", then "Each merged PR costs 20% less", and on the last board, "If the reviews still pass", he looks at it worried](/img/blog/claude-code-vs-antigravity-vs-codex/grus-plan.webp "The plan for the week of 15 December.")
+
+If Gru's face on the last board turns out to be right, you'll read about that
+too.
