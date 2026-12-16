@@ -317,7 +317,8 @@ agents have run since 15 December.
 **Carbon is out as an implementer.** It cost $5.21 per finished task against
 Neon's $1.25, 4.2 times as much, and scored 5.65 to Neon's 7.22. Most of the gap
 is bloat: 299 changed lines per first-round patch on average. Neon stays as my
-lead and reviewer.
+lead and reviewer. Why the priciest tier lost is its own post:
+[Neon, Hydrogen, Carbon and Fable on the same ten tasks](/blog/neon-hydrogen-carbon-fable-agent-costs).
 
 **Every model got stricter rules against bloat.** No wrapper with one caller, no
 branch for a case nobody asked for, no option nobody asked for, no churn on

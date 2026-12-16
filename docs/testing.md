@@ -143,7 +143,8 @@ tool files, Seed's `deno.jsonc`) are checked the same way against
 `test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
 with the ref in the path, so a version bump without
 `deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
-commits are bumped by hand. Any test that looks network-shaped stubs
+commits are bumped by hand. A pull deletes the copies its list no longer names
+(`scripts/pull-fixtures.ts`). Any test that looks network-shaped stubs
 `globalThis.fetch` itself. The browser-driven tests below need `-A`, so
 `test:unit` ignores every `*.browser.test.ts` and they run separately, via
 `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
