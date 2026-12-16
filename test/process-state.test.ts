@@ -25,7 +25,7 @@ const DESTRUCTURED = /\{[^}]*\b(?:set|delete)\b[^}]*\}\s*=\s*Deno\.env\b(?!\.)/
 const ENV_BINDING = /\b(\w+)\s*(?::[^=,)]+)?=\s*Deno\.env\b(?!\.)/g
 const COMMENT = /^\s*(?:\/\/|\*|\/\*)/
 const CODE_FILE = /\.(?:tsx?|jsx?|mjs)$/
-const IMPORT_SPECIFIER = /\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g
+const IMPORT_SPECIFIER = /\b(?:from|import)\s*\(?\s*["'`]([^"'`$]+)["'`]/g
 const PLAYWRIGHT = /^(?:playwright(?:[/@]|$)|npm:playwright)/
 const BROWSER_HELPERS = new Set(["test/browser.ts", "test/work/browser.ts"])
 
@@ -201,18 +201,21 @@ Deno.test("the graph scan reports a helper that writes the env, whichever way th
       `${IMPORT} "@/h/two.ts"`,
       `export * ${FROM} "./h/three.tsx"`,
       `const four = await ${IMPORT}("./h/four.mjs")`,
+      `const five = await ${IMPORT}(\`./h/five.ts\`)`,
     ].join("\n"),
     "h/one.ts": `${IMPORT} { x } ${FROM} "./deep/x.ts"`,
     "h/deep/x.ts": `\n${bad}`,
     "h/two.ts": bad,
     "h/three.tsx": bad,
     "h/four.mjs": bad,
+    "h/five.ts": bad,
   }
   const report = await scan(files, "a.test.ts")
   assertEquals(report.stateLines, [
     "h/two.ts:1",
     "h/three.tsx:1",
     "h/four.mjs:1",
+    "h/five.ts:1",
     "h/deep/x.ts:2",
   ])
 })

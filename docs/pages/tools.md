@@ -15,5 +15,5 @@ ranges by `lib/video-files.ts`. Like the hub, a tool page's response carries no
 #508), so its island scripts load after the HTML instead of beside the
 stylesheet and the hero poster. Each page's events are listed in
 docs/analytics.md "Tool pages". The shared checks are `assertToolFrame()` in
-`test/tool-frame.ts` and `toolPageProblems()` in `test/tool-frame-browser.ts`. The API is in
-docs/tools-registry.md "The tool frame".
+`test/tool-frame.ts` and `toolPageProblems()` in `test/tool-frame-browser.ts`.
+The API is in docs/tools-registry.md "The tool frame".
