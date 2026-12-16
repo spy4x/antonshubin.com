@@ -5,6 +5,7 @@ import {
 } from "jsr:@std/assert@^1.0.0"
 import type { BlogArticle } from "@/lib/data.ts"
 import {
+  OLD_POST_DAYS,
   parsePublishArgs,
   type Post,
   publishBlog,
@@ -12,7 +13,10 @@ import {
   readPost,
 } from "./publish-blog.ts"
 import { publishOnDevTo } from "./devto.ts"
-import { parsePostAnnouncement } from "./send-newsletter.ts"
+import {
+  ALREADY_SENT_EXIT_CODE,
+  parsePostAnnouncement,
+} from "./send-newsletter.ts"
 import { CHANNELS } from "./utm.ts"
 import { INDEXNOW_ENDPOINT } from "@/lib/indexnow.ts"
 
@@ -58,6 +62,7 @@ function fakes(
     remoteCode = 0,
     devToOk = true,
     readPost: read = () => Promise.resolve(POST),
+    now = NEW,
   }: {
     status?: number | "network-error"
     /** The remote send's exit code, or "throws" when ssh cannot run. */
@@ -65,6 +70,8 @@ function fakes(
     /** What the Dev.to publish resolves to, or "throws". */
     devToOk?: boolean | "throws"
     readPost?: (slug: string) => Promise<Post>
+    /** The clock the run reads; by default the day ARTICLE was published. */
+    now?: Date
   } = {},
 ): Recorder {
   const r: Recorder = {
@@ -105,8 +112,17 @@ function fakes(
     },
     log: (line) => r.out.push(line),
     error: (line) => r.err.push(line),
+    now: () => now,
   }
   return r
+}
+
+/** Late on the day ARTICLE was published, in UTC. */
+const NEW = new Date("2026-09-26T23:00:00.000Z")
+
+/** `days` calendar days after ARTICLE's publishedAt, late in the day (UTC). */
+function daysLater(days: number): Date {
+  return new Date(NEW.getTime() + days * 86_400_000)
 }
 
 const DEFAULT_RUN = { slug: "a-test-post" }
@@ -176,11 +192,63 @@ Deno.test("a Dev.to failure still sends the newsletter, exits 1 and names Dev.to
 })
 
 Deno.test("a failed newsletter send still publishes on Dev.to and exits with the send's code", async () => {
-  const r = fakes({ remoteCode: 3 })
-  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 3)
+  const r = fakes({ remoteCode: 2 })
+  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 2)
   assertEquals(r.devTo.length, 1)
-  assertStringIncludes(r.err.join("\n"), "newsletter send exited with 3")
+  assertStringIncludes(r.err.join("\n"), "newsletter send exited with 2")
   assertEquals(r.err.join("\n").includes("Dev.to"), false)
+})
+
+Deno.test("a send the container refuses as already sent counts as success: exit 0, an already-sent line, no Failed line", async () => {
+  const r = fakes({ remoteCode: ALREADY_SENT_EXIT_CODE })
+  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 0)
+  assertEquals(r.devTo.length, 1)
+  assertEquals(r.remote.map((c) => c.command), [SEND_COMMAND])
+  assertStringIncludes(r.out.join("\n"), "already sent")
+  assertStringIncludes(r.out.join("\n"), "nothing was sent")
+  assertEquals(r.err, [])
+})
+
+Deno.test("an already-sent send with a Dev.to failure exits 1 and names only Dev.to", async () => {
+  const r = fakes({ remoteCode: ALREADY_SENT_EXIT_CODE, devToOk: false })
+  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 1)
+  assertEquals(r.err, ["Failed: the post is not published on Dev.to."])
+})
+
+Deno.test("a post published more than 7 days ago publishes on Dev.to, sends no newsletter, exits 0 and names --send-old-post", async () => {
+  assertEquals(OLD_POST_DAYS, 7)
+  const r = fakes({ now: daysLater(8) })
+  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 0)
+  assertEquals(r.devTo.length, 1)
+  assertEquals(r.remote.length, 0)
+  assertStringIncludes(r.out.join("\n"), "IndexNow")
+  assertStringIncludes(r.out.join("\n"), "utm_campaign=a-campaign")
+  assertStringIncludes(r.out.join("\n"), "--send-old-post")
+  assertEquals(r.err, [])
+})
+
+Deno.test("an old post with --send-old-post sends the newsletter", async () => {
+  const r = fakes({ now: daysLater(8) })
+  assertEquals(
+    await publishBlog({ ...DEFAULT_RUN, sendOldPost: true }, r.deps),
+    0,
+  )
+  assertEquals(r.remote.map((c) => c.command), [SEND_COMMAND])
+})
+
+Deno.test("a post published exactly 7 days ago, today or in the future still sends the newsletter", async () => {
+  for (const days of [7, 0, -3]) {
+    const r = fakes({ now: daysLater(days) })
+    assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 0, String(days))
+    assertEquals(r.remote.map((c) => c.command), [SEND_COMMAND], String(days))
+  }
+})
+
+Deno.test("an old post whose Dev.to publish fails exits 1 without a send", async () => {
+  const r = fakes({ now: daysLater(8), devToOk: false })
+  assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 1)
+  assertEquals(r.remote.length, 0)
+  assertEquals(r.err, ["Failed: the post is not published on Dev.to."])
 })
 
 Deno.test("a send that cannot start over ssh exits 1 after publishing on Dev.to", async () => {
@@ -190,7 +258,7 @@ Deno.test("a send that cannot start over ssh exits 1 after publishing on Dev.to"
   assertStringIncludes(r.err.join("\n"), "ssh not found")
 })
 
-Deno.test("a second run updates the one Dev.to article and hands the container the same slug to refuse", async () => {
+Deno.test("a second run updates the one Dev.to article, hands the container the same slug to refuse and exits 0", async () => {
   // A Dev.to that remembers what it was given, behind the real publishOnDevTo.
   const articles: { id: number; canonical_url: string }[] = []
   const calls: string[] = []
@@ -215,14 +283,15 @@ Deno.test("a second run updates the one Dev.to article and hands the container t
   // The container's send-newsletter.ts refuses a slug it already sent (its own tests).
   r.deps.runRemote = (_command, stdin) => {
     const { slug } = parsePostAnnouncement(stdin)
-    if (sent.has(slug)) return Promise.resolve(1)
+    if (sent.has(slug)) return Promise.resolve(ALREADY_SENT_EXIT_CODE)
     sent.add(slug)
     return Promise.resolve(0)
   }
   try {
     assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 0)
-    // The refused send makes the rerun exit 1; nothing new went out.
-    assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 1)
+    // The container refuses the rerun's send; nothing new went out, and that
+    // is no failure.
+    assertEquals(await publishBlog(DEFAULT_RUN, r.deps), 0)
   } finally {
     globalThis.fetch = originalFetch
   }
@@ -550,6 +619,24 @@ Deno.test("parsePublishArgs takes a slug and one of --test-newsletter and --prev
       parsePublishArgs(["a-post", "--test-newsletter", "--preview", "m.html"]),
     Error,
     "Pick one",
+  )
+})
+
+Deno.test("parsePublishArgs takes --send-old-post with the default run only", () => {
+  assertEquals(parsePublishArgs(["a-post", "--send-old-post"]), {
+    slug: "a-post",
+    sendOldPost: true,
+  })
+  assertThrows(
+    () => parsePublishArgs(["a-post", "--send-old-post", "--test-newsletter"]),
+    Error,
+    "Pick one of --send-old-post and --test-newsletter",
+  )
+  assertThrows(
+    () =>
+      parsePublishArgs(["--send-old-post", "a-post", "--preview", "m.html"]),
+    Error,
+    "Pick one of --send-old-post and --preview",
   )
 })
 

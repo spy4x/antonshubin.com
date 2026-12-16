@@ -5,7 +5,6 @@ import { loadToolPage } from "../../components/tool-frame/tool-page.ts"
 import { ToolReference } from "../../components/tools/caldav-mcp/ToolReference.tsx"
 import { DesktopConfig } from "../../components/tools/caldav-mcp/DesktopConfig.tsx"
 import { ANSWER_SHAPE } from "../../components/tools/caldav-mcp/data.ts"
-import { IconChevronRight } from "@spy4x/preact-icons"
 
 // /tools/caldav-mcp (#463): the shared tool frame around the page's own
 // middle, the tool reference with its permission switch, the answer shape
@@ -16,9 +15,12 @@ import { IconChevronRight } from "@spy4x/preact-icons"
 /** "Answers an assistant can use": the `query_todos` answer, closed by default. */
 function AnswerShape() {
   return (
-    <details data-mcp-answer class="group max-w-2xl">
-      <summary class="flex cursor-pointer list-none items-center gap-2 text-xl text-parchment [&::-webkit-details-marker]:hidden">
-        <IconChevronRight class="size-5 shrink-0 text-graphite transition-transform group-open:rotate-90" />
+    <details data-mcp-answer class="max-w-2xl">
+      {
+        /* The same "show more" summary as preact-components' "Show the
+        code" (#507). */
+      }
+      <summary class="cursor-pointer text-parchment underline decoration-rule-strong underline-offset-4 hover:decoration-parchment">
         Answers an assistant can use
       </summary>
       <div class="mt-4 space-y-4 text-graphite">

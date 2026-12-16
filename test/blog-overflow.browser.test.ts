@@ -334,6 +334,41 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
   }
 })
 
+Deno.test("the first /blog cover loads the 480px copy on a 1x phone and a 2x 1440px screen, the 720px one on a 412px phone at 1.75x, and the 1000px one at 3x", async () => {
+  // #599: with sizes="100vw" Lighthouse's phone (412px at 1.75x) wanted
+  // 721px and fetched the 1000px copy, though the cover is drawn 380px wide.
+  const cases: [number, number, string][] = [
+    [412, 1, "cover-480.webp"],
+    [412, 1.75, "cover-720.webp"],
+    [390, 3, "cover.webp"],
+    [1440, 2, "cover-480.webp"],
+  ]
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const [width, dpr, file] of cases) {
+      // A fresh page per case: Chrome reuses a larger copy it already holds.
+      const page = await newPage(browser, {
+        viewport: { width, height: 900 },
+        deviceScaleFactor: dpr,
+      })
+      await page.goto(`${site.origin}/blog`, { waitUntil: "load" })
+      const src = await page.locator("[data-post-row] img").first().evaluate(
+        (img: HTMLImageElement) => new URL(img.currentSrc).pathname,
+      )
+      assert(
+        src.endsWith(`/${file}`),
+        `at ${width}px and ${dpr}x the first cover loaded ${src}, not ${file}`,
+      )
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("a post's cover is drawn as wide as the column, its file or the 28rem height cap allows, whichever is least", async () => {
   // #604: zond's 580px cover was drawn 775px wide at 1440px, and the
   // mental-health post's 300px cover 358px at 390px, so both looked soft.

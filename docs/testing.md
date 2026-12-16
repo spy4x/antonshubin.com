@@ -16,6 +16,12 @@ Removing `[WIP]` from the title starts the full workflow without a push. The top
 of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
 them.
 
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`: Seed's own
+`install`, `check` and `integration` steps, with Postgres and Valkey, inside
+that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). It reports
+`ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
+pull request that changes only the old site never gets it.
+
 - `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
@@ -121,15 +127,17 @@ once per `deno task check` run, before any test starts. `startSite()` never
 builds itself; it throws a clear error naming the missing file and task if
 `_fresh/server.js` doesn't exist, so running `deno test` directly without a
 prior build fails loudly instead of skipping silently. `deno task test`'s
-permissions are narrow
-(`--allow-net=127.0.0.1,0.0.0.0,raw.githubusercontent.com`, `--allow-run=deno`)
-and apply to every file it runs. The one outbound host is for
-`test/tools/ts-libs.test.ts`, which reads the ts-libs READMEs at a pinned tag to
-prove the page still quotes them; any other test that looks network-shaped stubs
-`globalThis.fetch` itself. The browser-driven tests below need `-A`, so
-`test:unit` ignores every `*.browser.test.ts` and they run separately, via
-`deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
-process), which doesn't build either — it relies on running after
+permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
+apply to every file it runs, so the unit tier runs offline.
+`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
+from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
+file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
+fails when that tag differs from `TS_LIBS_TAG`, and
+`deno task pull:ts-libs-readmes` refreshes the copies. Any test that looks
+network-shaped stubs `globalThis.fetch` itself. The browser-driven tests below
+need `-A`, so `test:unit` ignores every `*.browser.test.ts` and they run
+separately, via `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of
+them in one process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
@@ -302,6 +310,10 @@ page. Never retry a test on this error.
   card's one link is stretched over it with `after:absolute after:inset-0`, as
   on the highlight cards), and a link inside a catalog card keeps its own
   target.
+- `test/services.browser.test.ts` (#547): a service page's price card hides its
+  Promises row at 390px only where the page opens with "What you can count on",
+  the `/catalog` checklists of a row start at the same height at 1440px, and
+  each compact promise link is named by its promise title alone.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.

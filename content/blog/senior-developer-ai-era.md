@@ -97,7 +97,9 @@ the hooks and the incident behind each one.
 
 The lesson: a senior developer used to explain the codebase to juniors in review
 comments. Now you write it down once, where every agent reads it. And you write
-it precisely, because whatever a rule leaves implied, an agent fills in.
+it precisely, because whatever a rule leaves implied, an agent fills in. Whether
+rules like these let agents stand in for a second developer is its own question:
+[can AI agents replace your second developer?](/blog/ai-agents-replace-second-developer)
 
 ## 4. Review AI code like a stranger wrote it
 

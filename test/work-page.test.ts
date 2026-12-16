@@ -191,14 +191,17 @@ siteTest(
       assert(order.every((i) => i > 0), `${p.slug}: a part is missing`)
       assertEquals([...order].sort((a, b) => a - b), order, p.slug)
       if (projectTestimonials(p.slug!).length === 0) continue
+      // A page that places its reviews itself (`ownReviews`, marked on the
+      // middle) gets no second copy from the frame.
+      if (/<div\b[^>]*data-case-own-reviews/.test(html)) {
+        assert(count(html, /data-project-reviews/) <= 1, `${p.slug}: twice`)
+        continue
+      }
       const reviews = at("data-project-reviews")
       // A page with its own middle (routes/work/<slug>.tsx) gets the
-      // frame's reviews right after it, whatever its years, unless it
-      // places them itself (`ownReviews`, as CaseFrame does).
+      // frame's reviews right after it, whatever its years.
       const route = new URL(`../routes/work/${p.slug}.tsx`, import.meta.url)
-      const frameReviewsAfterMiddle = existsSync(route) &&
-        !Deno.readTextFileSync(route).includes("ownReviews")
-      if (reviewsFirst(p) && !frameReviewsAfterMiddle) {
+      if (reviewsFirst(p) && !existsSync(route)) {
         assert(reviews < at(`id="project-built"`), `${p.slug}: reviews late`)
       } else {
         assert(reviews > at(`id="project-built"`), `${p.slug}: reviews early`)
@@ -376,16 +379,25 @@ siteTest(
       assertEquals(count(html, /fetchpriority="high"/), 1, p.slug)
       const tag = html.match(/<img\b[^>]*fetchpriority="high"[^>]*>/)![0]
       // The hero is the page's first screenshot: the frame's first one, or
-      // the first step of a page's own tour (Roley's starts at "Scripts").
+      // the first step of a tour the page shows as its hero.
       const first = html.match(
         /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)[^>]*>/,
       )![0]
       assertEquals(tag, first, `${p.slug}: the hero is not the first picture`)
       // Fresh may append a cache key (`?__frsh_c=`) to the path.
       // FoodRazor's hero is its video's poster, not a screenshot.
+      const heroTab = html.includes("data-case-hero-media")
+        ? region(html, "data-case-hero-media", "header")
+          .match(/<button\b[^>]*role="tab"[^>]*\sid="([^"]+)-tab"/)
+        : null
       if (p.slug === "foodrazor") {
         assert(tag.includes(`src="${FOODRAZOR_POSTER}`), tag)
-      } else if (p.slug !== "roley") {
+      } else if (heroTab) {
+        // A tour as the hero (Roley's starts at "Scripts", not at the
+        // first screenshot): its first tab's step image.
+        const step = `data-screen-tour-image="${heroTab[1]}"`
+        assert(tag.includes(step), `${p.slug}: hero is not ${step}`)
+      } else {
         assert(tag.includes(`src="${heroShot(p)!.src}`), tag)
       }
       assert(!/loading="lazy"/.test(tag), `${p.slug}: hero is lazy`)
@@ -406,6 +418,29 @@ siteTest(
         images - (p.slug === "foodrazor" ? 2 : 1),
         `${p.slug}: not every other screenshot is lazy`,
       )
+    }
+  },
+)
+
+Deno.test("every client project with a video has its own route, since the frame's default middle shows none", () => {
+  const withVideo = clients.filter((p) => p.videoURL)
+  assert(withVideo.length > 0, "no project with a video was checked")
+  for (const p of withVideo) {
+    const route = new URL(`../routes/work/${p.slug}.tsx`, import.meta.url)
+    assert(existsSync(route), `${p.slug}: its video shows on no page`)
+  }
+})
+
+siteTest(
+  "no image on a client project page sets sizes without a srcset, which browsers ignore",
+  async (site) => {
+    for (const p of clients) {
+      const html = await site.html(`/work/${p.slug}`)
+      for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+        if (/\ssizes="/.test(tag)) {
+          assert(/\ssrcset="/.test(tag), `${p.slug}: ${tag}`)
+        }
+      }
     }
   },
 )

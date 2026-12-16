@@ -63,21 +63,14 @@ export const HOME_VIDEO_LENGTH = "1 min · YouTube"
 /** The longest meta description search engines show without cutting it. */
 export const META_DESCRIPTION_MAX = 155
 
-/** The meta description when the lead is too long for one (#615). */
-export const HOME_SHORT_DESCRIPTION =
-  `Anton Shubin, your technical partner. I take the whole software side off your plate, from idea to revenue, and ${OWNERSHIP}.`
-
 /**
- * The home page's meta description: the lead when it fits within
- * `META_DESCRIPTION_MAX`, else `HOME_SHORT_DESCRIPTION`, so a search result
- * never cuts it. Deliberately not `lib/head.ts`'s `SITE_DESCRIPTION`, which
+ * The home page's meta description (#615). The lead runs past
+ * `META_DESCRIPTION_MAX`, so a search result would cut it; this is its
+ * shorter version. Deliberately not `lib/head.ts`'s `SITE_DESCRIPTION`, which
  * describes the site on every page.
  */
-export function homeDescription(): string {
-  return HOME_LEAD.length <= META_DESCRIPTION_MAX
-    ? HOME_LEAD
-    : HOME_SHORT_DESCRIPTION
-}
+export const HOME_DESCRIPTION =
+  `Anton Shubin, your technical partner. I take the whole software side off your plate, from idea to revenue, and ${OWNERSHIP}.`
 
 /**
  * The short answer of the home page's "Why not just use AI?" section (#615).

@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
-import { toJsonLd } from "./json-ld.ts"
+import { faqPageNode, toJsonLd } from "./json-ld.ts"
 
 const lineSeparator = String.fromCharCode(0x2028)
 const paragraphSeparator = String.fromCharCode(0x2029)
@@ -39,4 +39,28 @@ Deno.test("escapes & and >", () => {
 Deno.test("leaves an ordinary value unchanged in meaning", () => {
   const value = { "@type": "Person", name: "Anton Shubin" }
   assertEquals(JSON.parse(toJsonLd(value)), value)
+})
+
+Deno.test("faqPageNode is the site's FAQPage node, questions in order", () => {
+  const node = faqPageNode(`https://antonshubin.com/x#faq`, [
+    { id: `a`, q: `First?`, a: `One.` },
+    { id: `b`, q: `Second?`, a: `Two.`, link: { href: `/y`, label: `Y` } },
+  ])
+  assertEquals(node, {
+    "@type": `FAQPage`,
+    "@id": `https://antonshubin.com/x#faq`,
+    "isPartOf": { "@id": `https://antonshubin.com/#website` },
+    "mainEntity": [
+      {
+        "@type": `Question`,
+        "name": `First?`,
+        "acceptedAnswer": { "@type": `Answer`, "text": `One.` },
+      },
+      {
+        "@type": `Question`,
+        "name": `Second?`,
+        "acceptedAnswer": { "@type": `Answer`, "text": `Two.` },
+      },
+    ],
+  })
 })

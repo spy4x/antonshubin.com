@@ -10,7 +10,7 @@ export const COPY_INSTALL_TITLE = "Copy the install command"
 
 /**
  * A tool's one install command, pinned to a version, with the registry named
- * (#189). While `registry.published` is false the command is shown marked
+ * (#189), under a visible "Install" label that names it (#507). While `registry.published` is false the command is shown marked
  * "Not yet available" and gets no copy button, so nobody copies a command
  * that cannot work yet. `id` must be unique on the page: the copy button
  * reads the command's text through it.
@@ -22,7 +22,12 @@ export function InstallLine(
   if (!registry) return null
   return (
     <div data-install={registry.published ? "available" : "not-yet"}>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <p id={`${id}-label`} class="text-sm text-graphite">Install</p>
+      <div
+        role="group"
+        aria-labelledby={`${id}-label`}
+        class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2"
+      >
         <code
           id={id}
           class={`text-sm break-words ${

@@ -38,6 +38,25 @@ Deno.test("a category the page has no label for fails instead of dropping its st
   )
 })
 
+Deno.test("the rostok hero names its install command with a visible Install label (#507)", async () => {
+  const site = await startSite()
+  try {
+    const page = pageBody(await site.html("/tools/rostok"))
+    const start = page.indexOf("data-tool-hero")
+    const hero = page.slice(start, page.indexOf("</header>", start))
+    assert(
+      /<p id="install-rostok-label"[^>]*>Install<\/p>/.test(hero),
+      "no visible Install label in the hero",
+    )
+    assert(
+      hero.includes('aria-labelledby="install-rostok-label"'),
+      "the install command is not named by its label",
+    )
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("/tools/rostok keeps the frame and lists every catalog stack under its category with its add command", async () => {
   const site = await startSite()
   try {

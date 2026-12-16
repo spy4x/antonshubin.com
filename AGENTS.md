@@ -83,6 +83,7 @@ deno task links                 # print a page's tagged (UTM) URL for every chan
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
+deno task pull:ts-libs-readmes  # copy the ts-libs READMEs at TS_LIBS_TAG into the ts-libs page test's fixture
 deno task optimize:screenshots  # compress portfolio screenshots
 deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else only those whose text changed
 deno task social-preview        # build, then regenerate docs/social-preview.png (1280x640, GitHub)
@@ -121,7 +122,9 @@ site until it moves to the root at the switch (#802); #790–#801 are the steps 
 between. It is a copy of Seed with Seed's own `AGENTS.md` and `CLAUDE.md`, minus
 the lines naming `AGENTS.seed.md`. The root `deno.json` excludes it and
 `.dockerignore` leaves it out, so the old site's checks and image never see it;
-its own checks run from inside `seed-site/`.
+its own checks run from inside `seed-site/`. In CI they run in
+`.woodpecker/seed-site.yml`, only for a change under `seed-site/`: Woodpecker
+never reads `seed-site/.woodpecker/`.
 
 Take Seed's changes as Seed's `docs/products.md` says, with paths under the
 folder. From the repository root:
@@ -130,6 +133,11 @@ folder. From the repository root:
 git fetch https://github.com/spy4x/seed main
 git diff --binary "$(cat seed-site/.seed/commit)" FETCH_HEAD -- . ':!AGENTS.md' $(sed '/^$/d; s/^/:!/' seed-site/.seed/skip) | git apply --3way --directory=seed-site && git rev-parse FETCH_HEAD > seed-site/.seed/commit
 ```
+
+When the sync changes the `install`, `check` or `integration` step or a service
+of `seed-site/.woodpecker/ci.yml`, make the same change in
+`.woodpecker/seed-site.yml` in the same pull request, keeping its `cd seed-site`
+and `diff.relative` lines (its comments say why).
 
 ## Code style
 
