@@ -55,8 +55,11 @@ works, and to bill you for the privilege.
 If you are still deciding whether you need a person at all, I wrote about
 [when an AI subscription is enough](/why-not-just-ai) and when it isn't, and
 [do you need a developer if AI can build your app?](/blog/do-you-need-a-developer-ai-app)
-ends with a quiz that tells you. If you are still pricing the next stage, start
-with [what a SaaS MVP costs in 2027](/blog/how-much-does-a-saas-mvp-cost).
+ends with a quiz that tells you. If you already have one developer and wonder
+whether agents can stand in for the next hire, that is
+[can AI agents replace your second developer?](/blog/ai-agents-replace-second-developer)
+If you are still pricing the next stage, start with
+[what a SaaS MVP costs in 2027](/blog/how-much-does-a-saas-mvp-cost).
 
 ## What are the red flags in a proposal?
 

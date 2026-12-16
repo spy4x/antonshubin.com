@@ -19,14 +19,14 @@ import { eventAttrs } from "../../lib/analytics.ts"
 /** The projects that import ts-libs today, counted from each file the link opens. */
 const USES: TsLibsUse[] = [
   {
-    text: "Seed, my SaaS starter, imports nine of the packages.",
+    text: "Seed, my SaaS starter, imports ten of the packages.",
     proof: {
       label: "Seed's imports in deno.jsonc",
       href: "https://github.com/spy4x/seed/blob/main/deno.jsonc",
     },
   },
   {
-    text: "My meeting scheduler mig imports six of them.",
+    text: "My meeting scheduler mig imports seven of them.",
     proof: {
       label: "mig's imports in deno.json",
       href: "https://github.com/spy4x/mig/blob/main/deno.json",

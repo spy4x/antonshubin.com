@@ -78,7 +78,7 @@ export default define.page(function HackathonDetail(ctx) {
               </span>
               {h.won
                 ? (
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-mist/15 text-mist text-xs font-bold rounded-full">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-mist/15 text-mist text-xs font-semibold rounded-full">
                     <StarIcon class="w-3.5 h-3.5" filled />
                     {h.place || "Winner"}
                   </span>
@@ -110,7 +110,7 @@ export default define.page(function HackathonDetail(ctx) {
               )}
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-bold text-parchment mb-6">
+            <h1 class="text-2xl sm:text-3xl font-semibold text-parchment mb-6">
               {h.title}
             </h1>
 

@@ -26,7 +26,7 @@ them.
   `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
   too, so a slow `unit` delays it.
 - `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
-  `scripts/browser-shard.ts` splits every `test/**/*.browser.test.ts` into four
+  `scripts/browser-shard.ts` splits every `**/*.browser.test.ts` into four
   shards of about equal CI time, by the seconds in its `SECONDS` table, and
   `scripts/browser-shard.test.ts` fails unless the shards cover every file
   exactly once. The image holds the Chromium build that Playwright version
@@ -49,10 +49,11 @@ To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
 `scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
 
-The check does not cover the desktop form factor, and it cannot judge the audits
-that depend on production headers, such as `is-crawlable` and
-`http-status-code`: a local server sends none of the live site's headers.
-Neither has its own run yet.
+The CI check is mobile only, and it cannot judge the audits that depend on
+production headers, such as `is-crawlable` and `http-status-code`: a local
+server sends none of the live site's headers. `deno task lighthouse:live` covers
+both gaps after a deploy: the live site, mobile and desktop (docs/deploy.md,
+"Live Lighthouse after a deploy").
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
@@ -73,6 +74,15 @@ A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`; every other step names the `nightly`
 cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
 vars it needs and the one-time Woodpecker cron setup.
+
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
+apart from the steps above: Seed's own `install`, `check` and `integration`
+steps, with Postgres and Valkey, inside that folder ("Seed site" in
+[AGENTS.md](../AGENTS.md)). As in Seed, a change of only the Markdown Seed's
+`markdown_only` list names (its docs and READMEs, not its blog posts) skips
+`integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
+branch protection does not require, since a pull request that changes only the
+old site never gets it.
 
 ## Rendered-page tests
 
@@ -121,11 +131,19 @@ once per `deno task check` run, before any test starts. `startSite()` never
 builds itself; it throws a clear error naming the missing file and task if
 `_fresh/server.js` doesn't exist, so running `deno test` directly without a
 prior build fails loudly instead of skipping silently. `deno task test`'s
-permissions are narrow
-(`--allow-net=127.0.0.1,0.0.0.0,raw.githubusercontent.com`, `--allow-run=deno`)
-and apply to every file it runs. The one outbound host is for
-`test/tools/ts-libs.test.ts`, which reads the ts-libs READMEs at a pinned tag to
-prove the page still quotes them; any other test that looks network-shaped stubs
+permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
+apply to every file it runs, so the unit tier runs offline.
+`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
+from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
+file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
+fails when that tag differs from `TS_LIBS_TAG`, and
+`deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
+quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
+tool files, Seed's `deno.jsonc`) are checked the same way against
+`test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
+with the ref in the path, so a version bump without
+`deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
+commits are bumped by hand. Any test that looks network-shaped stubs
 `globalThis.fetch` itself. The browser-driven tests below need `-A`, so
 `test:unit` ignores every `*.browser.test.ts` and they run separately, via
 `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
@@ -300,6 +318,10 @@ page. Never retry a test on this error.
   card's one link is stretched over it with `after:absolute after:inset-0`, as
   on the highlight cards), and a link inside a catalog card keeps its own
   target.
+- `test/services.browser.test.ts` (#547): a service page's price card hides its
+  Promises row at 390px only where the page opens with "What you can count on",
+  the `/catalog` checklists of a row start at the same height at 1440px, and
+  each compact promise link is named by its promise title alone.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.

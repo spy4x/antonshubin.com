@@ -36,6 +36,7 @@ const HIRE = "hire-developer-take-over-ai-built-app"
 const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
+const PLANS = "claude-code-vs-antigravity-vs-codex"
 
 /**
  * Loads a post and waits until the figure with `id` has hydrated. It waits
@@ -588,6 +589,7 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
             [MVP, "mvp-cost-figure"],
             [NEED, "developer-need-quiz-figure"],
             [LAUNCH, "launch-check-figure"],
+            [PLANS, "tasks-per-200-figure"],
           ]
         ) {
           await openPost(page, site.origin, slug, id)
@@ -734,6 +736,67 @@ Deno.test("the launch check opens on the post's example, gives each verdict from
       assertEquals(new URL(page.url()).hash, "")
       assertEquals(await trackedCalls(page), [
         ["post-try", { item: LAUNCH, part: "LaunchCheck" }],
+      ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the tasks-per-$200 calculator opens on Opus 5.5, follows the keyboard and sends no value", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    const html = await site.html(`/blog/${PLANS}`)
+    assertStringIncludes(
+      html,
+      "Opus 5.5 (medium) on Claude Code: about 8,340 finished tasks a month",
+    )
+    assert(
+      /id="tasks-per-200-figure"[^>]*data-live="false"/.test(html),
+      "the calculator is live before any script ran",
+    )
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, PLANS, "tasks-per-200-figure")
+      const result = page.locator("#tasks-per-200-figure [data-result]")
+      const press = async (role: "radio" | "checkbox", name: string) => {
+        await page.getByRole(role, { name, exact: true }).focus()
+        await page.keyboard.press("Space")
+      }
+      await press("radio", "Neon (medium)")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "Neon (medium) on Antigravity: about 7,416 finished tasks a month",
+      )
+      await page.getByRole("slider", { name: "Your tasks against mine" })
+        .focus()
+      await page.keyboard.press("ArrowRight")
+      await page.keyboard.press("ArrowRight")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "about 3,708 finished tasks a month",
+      )
+      await press("checkbox", "Google AI Ultra 20x: $100 a month")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "Each one costs you $0.027 of the plan.",
+      )
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > globalThis.innerWidth
+      )
+      assert(!overflow, `${PLANS} scrolls sideways at 390px`)
+      assertEquals(new URL(page.url()).search, "")
+      assertEquals(new URL(page.url()).hash, "")
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: PLANS, part: "SubscriptionTaskCalculator" }],
       ])
     } finally {
       await page.close()

@@ -35,7 +35,6 @@ import { projects } from "../lib/data.ts"
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 
-/** The six project pages #246 was designed and reviewed against. */
 /** Every client project page: each is on the case frame (#523). */
 const CASE_PAGES = projects.freelance.map((p) => p.slug!)
 
@@ -361,6 +360,7 @@ for (
     "/catalog/codebase-health-audit",
     "/catalog/zero-to-production-saas-mvp",
     "/catalog/cto-advisory-retainer",
+    "/saas-architecture-guide",
   ]
 ) {
   Deno.test(`${path} has no horizontal scroll and no axe violations at 390 and 1440px`, async () => {
@@ -409,6 +409,7 @@ Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async
     "opus-5-5-vs-sonnet-5-agent-costs",
     "preact-component-library-without-shadcn",
     "how-much-does-a-saas-mvp-cost",
+    "claude-code-vs-antigravity-vs-codex",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },

@@ -64,47 +64,6 @@ export type ToolKind =
   | "device"
   | "starter"
 
-/**
- * The group a tool belongs to, in `toolGroups` order. Since #456 the `/tools`
- * hub is arranged by hand (`components/tools/hub/hub.ts`), so it no longer
- * decides where a tool shows.
- */
-export type ToolGroupId = "tools" | "products" | "archive"
-
-export interface ToolGroup {
-  id: ToolGroupId
-  /** How the hub draws the group: cards in two columns, wide cards, or one line each. */
-  layout: "grid" | "wide" | "compact"
-  title: string
-  /** One sentence under the group heading. */
-  intro: string
-}
-
-/**
- * The three groups the merged spec of #273 set: what I run and use, the
- * products still being built, and what is paused or archived.
- */
-export const toolGroups: ToolGroup[] = [
-  {
-    id: "tools",
-    layout: "grid",
-    title: "Tools",
-    intro: "Tools I run and use in my own work.",
-  },
-  {
-    id: "products",
-    layout: "wide",
-    title: "Products",
-    intro: "Products I am building. All are work in progress.",
-  },
-  {
-    id: "archive",
-    layout: "compact",
-    title: "Paused or archived",
-    intro: "Projects I am not working on right now.",
-  },
-]
-
 /** What each status word means, for the status key on `/tools`. */
 export const statusMeanings: Record<ToolStatus, string> = {
   "in-use": "Running in my own work today.",
@@ -235,7 +194,6 @@ export interface Tool {
   summary: string
   kind: ToolKind
   status: ToolStatus
-  group: ToolGroupId
   /** `owner/name` on GitHub. Absent when the code is not public. */
   repo?: string
   /**
@@ -334,7 +292,6 @@ export interface ToolRow {
   slug: string
   name: string
   status: ToolStatus
-  group: ToolGroupId
   repo: string
   /** One sentence the project already used about itself. */
   note?: string
@@ -350,7 +307,6 @@ export const tools: Tool[] = [
       "миг (moment) — tiny self-hosted meeting scheduler, built on web standards. One owner, one link, no database: book a time slot. Runs as a single Deno binary, with JSON-file storage, SMTP for confirmations with ICS attachment, SHA-256 HMAC for cancellable links, timezone-aware. Built because Calendly alternatives are heavyweight — I needed a booking link without a Calendly subscription or a cal.com stack of Postgres and Redis to run.",
     kind: "service",
     status: "in-use",
-    group: "tools",
     posts: ["mig-tiny-self-hosted-scheduler", "code-audit-ai-built-app"],
     deployable: true,
     appCategory: "BusinessApplication",
@@ -374,7 +330,7 @@ export const tools: Tool[] = [
     proofLinks: [
       { label: "The booking page on this site", href: "/book" },
     ],
-    live: { label: "Open the booking page", href: "/book" },
+    live: { label: "Open my live booking page", href: "/book" },
     ci: { provider: "woodpecker", repoId: 12 },
     headline: "One owner, one link, no database.",
     // The README's "Why mig", less "Web standards" (#457 keeps six).
@@ -435,7 +391,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT49S", uploadDate: "2026-10-21" },
+      video: { duration: "PT49S", uploadDate: "2026-10-22" },
     },
   },
   {
@@ -447,7 +403,6 @@ export const tools: Tool[] = [
       "Internal health probe bridge for services behind SSO proxies. Originally Deno+TS, rewritten to Go as a single 10 MB distroless binary. Sits beside the containers on the same Docker network and probes them directly, so Gatus and other monitoring tools that lack SSO support can still check services behind Authelia.",
     kind: "service",
     status: "in-use",
-    group: "tools",
     posts: ["zond-sso-probe-bridge"],
     deployable: true,
     appCategory: "DeveloperApplication",
@@ -478,7 +433,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT58S", uploadDate: "2026-10-21" },
+      video: { duration: "PT58S", uploadDate: "2026-10-22" },
     },
   },
   {
@@ -491,7 +446,6 @@ export const tools: Tool[] = [
       'You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. oko (око, Russian for "eye") is the page you open to find a service and see at a glance that everything is fine.',
     kind: "service",
     status: "in-use",
-    group: "tools",
     posts: ["oko-homelab-dashboard"],
     deployable: true,
     appCategory: "DeveloperApplication",
@@ -528,7 +482,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT44S", uploadDate: "2026-10-21" },
+      video: { duration: "PT44S", uploadDate: "2026-10-22" },
     },
   },
   {
@@ -541,7 +495,6 @@ export const tools: Tool[] = [
       "MCP server that lets AI assistants read and write CalDAV events and tasks — Claude Desktop, OpenCode, Cursor, and Open WebUI all work with it. Built on web standards with no npm install or node_modules, and runs as a single Deno binary.",
     kind: "service",
     status: "in-use",
-    group: "tools",
     posts: ["building-mcp-servers-with-deno", "mcp-server-for-your-saas"],
     deployable: true,
     appCategory: "DeveloperApplication",
@@ -572,7 +525,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT51S", uploadDate: "2026-10-21" },
+      video: { duration: "PT51S", uploadDate: "2026-10-22" },
     },
   },
   {
@@ -583,7 +536,6 @@ export const tools: Tool[] = [
       "росток (sprout) — one-command scaffolder for a self-hosted homelab from a curated service catalog. The CLI writes your servers/, config.json, and .env files; every secret mutation is auto-encrypted to .env.age via age64 so secrets stay safe to commit. Bridges my homelab IaC knowledge into a reusable tool others can run.",
     kind: "cli",
     status: "in-use",
-    group: "tools",
     posts: ["rostok-self-hosted-scaffolder", "self-hosted-ci-with-woodpecker"],
     repo: "spy4x/rostok",
     registry: {
@@ -610,7 +562,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT1M28S", uploadDate: "2026-10-21" },
+      video: { duration: "PT1M28S", uploadDate: "2026-10-22" },
     },
     useIf: [
       "You run Docker on one to a few machines (an old PC, a homelab, or a small company replacing SaaS) and want the setup in a Git repo.",
@@ -636,7 +588,6 @@ export const tools: Tool[] = [
       "The clip shows one meeting in each person's own time zone, money kept in whole cents, and form input checked against a schema.",
     kind: "library",
     status: "ready",
-    group: "tools",
     catalogSlug: "zero-to-production-saas-mvp",
     repo: "spy4x/ts-libs",
     registry: {
@@ -651,7 +602,7 @@ export const tools: Tool[] = [
     runtime:
       "Deno on the server; @spy4x/time, @spy4x/validation and @spy4x/caldav use no Deno.* API, so they also run in a browser, untested there",
     usedFor:
-      "Seed, my SaaS starter, imports nine of these packages; mig, my meeting scheduler, and this site import six each.",
+      "Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site six.",
     proofLinks: [
       {
         label: "Seed's imports in deno.jsonc",
@@ -704,7 +655,7 @@ export const tools: Tool[] = [
         srcset:
           "/video/tools/ts-libs/poster-640.webp 640w, /video/tools/ts-libs/poster.webp 1280w",
       },
-      video: { duration: "PT52S", uploadDate: "2026-10-21" },
+      video: { duration: "PT52S", uploadDate: "2026-10-22" },
     },
     fits: [
       {
@@ -741,7 +692,6 @@ export const tools: Tool[] = [
       "A Preact port of Eirene's design system: components, design tokens, icons, charts and signals helpers in ten packages. Every module is a standard ES module that renders to HTML on the server and hydrates in the browser, with keyboard handling and focus written by hand. The tests and the build run on Deno.",
     kind: "component-library",
     status: "beta",
-    group: "tools",
     catalogSlug: "zero-to-production-saas-mvp",
     posts: ["preact-component-library-without-shadcn"],
     repo: "spy4x/preact-components",
@@ -782,7 +732,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT1M", uploadDate: "2026-10-21" },
+      video: { duration: "PT1M", uploadDate: "2026-10-22" },
     },
     live: {
       label: "Open the live UI guide",
@@ -828,7 +778,6 @@ export const tools: Tool[] = [
       "I run several AI coding agents at once, in Claude Code, OpenCode and DSH (a DeepSeek harness). Their rules, skills, agents and settings are written once, in ai-harnesses/, and deno task ai renders them into the format each harness reads. The rest of the repository is the workstation those agents run on: the apps, the shell, the config files synced into my home directory, and the kernel and systemd limits a dozen parallel agent sessions need.",
     kind: "cli",
     status: "in-use",
-    group: "tools",
     repo: "spy4x/dotfiles",
     headline: "One rules file, every harness.",
     lede:
@@ -846,7 +795,7 @@ export const tools: Tool[] = [
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT58S", uploadDate: "2026-10-21" },
+      video: { duration: "PT58S", uploadDate: "2026-10-22" },
     },
     quickStart: {
       label: "Compare your harnesses with mine (needs Deno, writes nothing)",
@@ -890,7 +839,6 @@ export const tools: Tool[] = [
       "DIY ESP32-based air quality monitoring system measuring PM1.0, PM2.5, PM10 particles, CO2, temperature, and humidity. Integrates with Home Assistant for smart home automation and real-time alerts.",
     kind: "device",
     status: "archived",
-    group: "archive",
     repo: "spy4x/air-quality-sensor",
     runtime: "An ESP32 microcontroller",
     programmingLanguage: "C++",
@@ -903,7 +851,6 @@ export const tools: Tool[] = [
       "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Being rebuilt on Seed, the SaaS starter, and not ready for use yet. AGPL-3.0, to run on your own server; a paid cloud comes later.",
     kind: "app",
     status: "wip",
-    group: "products",
     catalogSlug: "zero-to-production-saas-mvp",
     repo: "spy4x/pursekin",
     programmingLanguage: "TypeScript",
@@ -983,7 +930,7 @@ export const tools: Tool[] = [
       "Runs Claude Code agents on GitHub issues unattended and shows what they did and what they cost. Each run takes one issue, a reviewer agent checks every change before it merges, and a daily budget caps the spend. Being rebuilt on Seed, the SaaS starter; it takes no new users and its source is not public yet.",
     kind: "app",
     status: "wip",
-    group: "products",
+    posts: ["background-lead-ai-agents"],
     runtime: "My own machine, on my own Claude Code subscription",
     builtOn: "seed",
     usedFor: "Runs the agent work on my own projects.",
@@ -1065,7 +1012,6 @@ export const tools: Tool[] = [
       } projects. Its site is seedsaas.com and its demo is app.seedsaas.com.`,
     kind: "starter",
     status: "wip",
-    group: "products",
     catalogSlug: "zero-to-production-saas-mvp",
     posts: [
       "seed-saas-starter",
@@ -1237,7 +1183,6 @@ export const tools: Tool[] = [
       "A web companion to Tasks.org for your own CalDAV server. Open your task lists in a browser (tested in Chromium), on the same server your phone syncs with. One install serves one person. The server only relays: your tasks stay on your CalDAV server, and the app writes them back in the form Tasks.org wrote them, so nothing the phone stored is lost when you edit in the browser.",
     kind: "app",
     status: "wip",
-    group: "products",
     posts: ["self-hosted-caldav-web-ui-tasks-org"],
     deployable: true,
     appCategory: "ProductivityApplication",
@@ -1307,7 +1252,6 @@ export const tools: Tool[] = [
       "A cloud tool to organise things to read/watch later. Priorities, tags, statuses and other fancy stuff. Web, Desktop & Mobile app, Google Chrome extension.",
     kind: "app",
     status: "archived",
-    group: "archive",
     deployable: true,
     appCategory: "ProductivityApplication",
     live: {
@@ -1318,26 +1262,26 @@ export const tools: Tool[] = [
       {
         src: "/img/tools/toread-today/1.webp",
         srcset:
-          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 2206w",
+          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 1600w",
         alt: "Screenshot 1 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
       {
         src: "/img/tools/toread-today/2.webp",
         srcset:
-          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 2204w",
+          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 1600w",
         alt: "Screenshot 2 of 3",
-        width: 2204,
-        height: 1800,
+        width: 1600,
+        height: 1307,
       },
       {
         src: "/img/tools/toread-today/3.webp",
         srcset:
-          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 2206w",
+          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 1600w",
         alt: "Screenshot 3 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
     ],
   },
@@ -1390,27 +1334,6 @@ export function toolsForPost(slug: string): Tool[] {
 /** The tool for `slug`, or undefined: for a route that answers 404 instead of throwing. */
 export function findTool(slug: string): Tool | undefined {
   return tools.find((t) => t.slug === slug)
-}
-
-/** One group: its page tools first, then its rows with no page. */
-export interface HubGroup {
-  group: ToolGroup
-  tools: Tool[]
-  rows: ToolRow[]
-}
-
-/** Every group that has at least one entry, in `toolGroups` order. */
-export function groupedTools(
-  list: Tool[] = tools,
-  rows: ToolRow[] = toolRows,
-): HubGroup[] {
-  return toolGroups
-    .map((group) => ({
-      group,
-      tools: list.filter((t) => t.group === group.id),
-      rows: rows.filter((r) => r.group === group.id),
-    }))
-    .filter((g) => g.tools.length + g.rows.length > 0)
 }
 
 /**

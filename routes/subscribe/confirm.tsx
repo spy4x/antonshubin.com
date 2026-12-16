@@ -131,7 +131,7 @@ function Body(data: PageData) {
     case "confirm":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-6">
+          <h1 class="text-2xl font-semibold text-parchment mb-6">
             Subscribe {data.email} to the newsletter?
           </h1>
           <form method="post" action="/subscribe/confirm">
@@ -148,7 +148,7 @@ function Body(data: PageData) {
     case "done":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             You're subscribed
           </h1>
           <p class="text-graphite mb-6">
@@ -166,7 +166,7 @@ function Body(data: PageData) {
     case "expired":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link expired
           </h1>
           <p class="text-graphite">
@@ -178,7 +178,7 @@ function Body(data: PageData) {
     case "invalid":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link not recognised
           </h1>
           <p class="text-graphite">
@@ -190,7 +190,7 @@ function Body(data: PageData) {
     case "error":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Something went wrong
           </h1>
           <p class="text-graphite">Try again in a moment.</p>

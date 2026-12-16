@@ -10,7 +10,7 @@ tldr:
 intro: "My Drone CI post from 2023 still gets read, and it no longer describes what I run. This is the current setup: the Woodpecker server and agent, the pipeline files of my public repositories, how secrets reach a step and how a tag turns into a published image. It is for developers who want CI on their own server and want to see real files, mistakes included."
 coverImage: "/img/blog/self-hosted-ci-with-woodpecker/cover.png"
 coverAlt: "The Batman Slapping Robin meme: Robin says \"I wrote $NAME in my step\", and Batman slaps him: \"$$NAME! Woodpecker blanks $NAME\"."
-coverSize: "400x387"
+coverSize: "720x540"
 publishedAt: "2026-10-30"
 readTime: 10
 topic: "self-hosting"

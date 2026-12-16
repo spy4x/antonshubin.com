@@ -20,7 +20,7 @@
     "jsr:@spy4x/email@^1.127.0": "1.146.0",
     "jsr:@spy4x/email@^1.146.0": "1.146.0",
     "jsr:@spy4x/integrations@1.37.0": "1.37.0",
-    "jsr:@spy4x/net@1.127.0": "1.127.0",
+    "jsr:@spy4x/net@1.146.0": "1.146.0",
     "jsr:@spy4x/net@^1.127.0": "1.146.0",
     "jsr:@spy4x/net@^1.146.0": "1.146.0",
     "jsr:@spy4x/net@^1.37.0": "1.146.0",
@@ -296,9 +296,6 @@
         "jsr:@std/encoding@1.0.11",
         "npm:arktype"
       ]
-    },
-    "@spy4x/net@1.127.0": {
-      "integrity": "43c6675d73f0c8ca7ec22f6bb892c3f06432d3fb6e921ee6206fd5cb427b04c7"
     },
     "@spy4x/net@1.146.0": {
       "integrity": "2d7fd8107fe3e70c3310c52be5ecf0955fde0c6119e34151747662f994df9a0a"
@@ -2235,7 +2232,7 @@
       "jsr:@fresh/plugin-vite@^1.0.8",
       "jsr:@spy4x/email@1.37.0",
       "jsr:@spy4x/integrations@1.37.0",
-      "jsr:@spy4x/net@1.127.0",
+      "jsr:@spy4x/net@1.146.0",
       "jsr:@spy4x/platform@1.146.0",
       "jsr:@spy4x/preact-charts@14.7.0",
       "jsr:@spy4x/preact-cn@14.7.0",

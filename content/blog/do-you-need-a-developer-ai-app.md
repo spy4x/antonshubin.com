@@ -6,7 +6,7 @@ tldr:
   - "Real users, payments and personal data change the answer: the risks are bugs that break other features, cloud bills and data any user can read."
   - "Do the one-hour self-check first: a second test user, billing caps, a restored backup, every account in your name, no secret keys in the page."
   - "When people depend on it but the code shows no warning signs, the self-check and maybe a one-off review are enough. When it shows warning signs too, get someone on it regularly."
-intro: "I sell developer time, and this post tells you when you don't need to buy any. Whether an AI-built app needs a developer is a fair question, and the honest answer is often \"not yet\". This is the long answer, for anyone who has built something with Lovable, Bolt, Claude Code or Codex, with a quiz at the end that tells you where you stand."
+intro: "If nobody's money, data or work depends on your AI-built app yet, you don't need a developer: keep building with AI. Real users, payments and personal data change that answer, and often a one-off review of the risky parts covers it."
 coverImage: "/img/blog/do-you-need-a-developer-ai-app/cover.png"
 coverAlt: "The Two Buttons meme: a sweating man labelled \"Founder with a working demo\" can't choose between two red buttons, \"Keep prompting\" and \"Hire a developer\"."
 coverSize: "720x272"
@@ -22,11 +22,9 @@ users, payments or personal data arrive, have the risky parts checked by someone
 experienced. Often a one-off review covers it, and an hour of self-checks comes
 first.
 
-One thing I'd tell you not to buy: a rewrite of your prototype before anyone
-uses it. I build with AI agents every day, and I vibe-coded enough to know where
-it goes wrong. This post is for a founder who has built something with Lovable,
-Bolt, Claude Code or Codex, or is about to. It ends with a short quiz that tells
-you which of three answers fits your app.
+I sell developer time, and one thing I'd tell you not to buy is a rewrite of
+your prototype before anyone uses it. I build with AI agents every day, and I
+vibe-coded enough to know where it goes wrong.
 
 ## When can AI build your app without a developer?
 
@@ -141,10 +139,10 @@ anyone can copy it and run up your bill.
 
 ![The This Is Fine meme: a dog in a hat sits at a table with a cup of coffee while the room burns around him. Captions: "Month three of vibe coding" and "This is fine"](/img/blog/do-you-need-a-developer-ai-app/fine.webp "It's fine until the second user signs up")
 
-A senior developer with AI gets more out of it than someone new to code with AI,
-because AI multiplies the judgement it is given and doesn't bring its own. The
-judgement it needs most from you: who may see which data, and what a change
-might break.
+A [senior developer with AI](/blog/senior-developer-ai-era) gets more out of it
+than someone new to code with AI, because AI multiplies the judgement it is
+given and doesn't bring its own. The judgement it needs most from you: who may
+see which data, and what a change might break.
 
 ## What can you check yourself in an hour, without code?
 
@@ -214,7 +212,7 @@ November 2026, monthly billing.
 | Claude Code | [$20 a month][claude] with Claude Pro; Max from $100                   | Anthropic's coding agent, working on code on your computer | You, or someone on your team, can read code and wants full control | Everything: hosting, database, security, and reviewing what the agent wrote |
 | Codex       | Included from [$8 a month][codex] with ChatGPT Go; Plus is $20         | OpenAI's coding agent, part of ChatGPT plans               | The same, if you already pay for ChatGPT                           | Everything, like Claude Code                                                |
 
-My honest take: if you can't read code, Lovable or Bolt is the right pick for a
+My take: if you can't read code, Lovable or Bolt is the right pick for a
 prototype, because they make the most decisions for you. If you can read code,
 Claude Code or Codex give you much more control; Claude Code is what I use
 myself. None of them decides who may see which data in your app. That decision
@@ -235,9 +233,10 @@ Notice that "the code is messy" isn't on the list. Messy code that nobody
 depends on is a prototype doing its job.
 
 A developer worth paying doesn't throw away what you built. They read it, keep
-what works and make the risky parts safe. If you're comparing AI with a
-developer as a purchase, I've put the numbers side by side on
-[why not just use AI][wna]. If you already know you need someone,
+what works and make the risky parts safe. For what that looks like on one real
+change, see [what you pay a developer for when AI writes the code][adds]. If
+you're comparing AI with a developer as a purchase, I've put the numbers side by
+side on [why not just use AI][wna]. If you already know you need someone,
 [here's how to hire a developer to take over an AI-built app][takeover] without
 getting burned.
 
@@ -286,4 +285,5 @@ Questions you leave unanswered count as no. Your answers stay in this page.
 [claude]: https://claude.com/pricing
 [codex]: https://learn.chatgpt.com/docs/pricing
 [wna]: /why-not-just-ai
+[adds]: /blog/what-a-developer-adds-to-ai
 [takeover]: /blog/hire-developer-take-over-ai-built-app

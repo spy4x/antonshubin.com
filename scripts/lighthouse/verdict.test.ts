@@ -5,6 +5,7 @@ import {
   needsAnotherRun,
   pagesToRetry,
   readPlan,
+  readProfile,
   selectUrls,
   verdict,
 } from "./verdict.ts"
@@ -156,4 +157,14 @@ Deno.test("a page that fails its retry too fails the step", () => {
 Deno.test("a failing page with no retry fails the step", () => {
   const first = [page(`/about`, run(0.94), run(0.93))]
   assertEquals(failedPages(first, [], budgets, 3), [`${BASE}/about`])
+})
+
+Deno.test(`readProfile defaults to mobile and accepts mobile and desktop`, () => {
+  assertEquals(readProfile(undefined), `mobile`)
+  assertEquals(readProfile(`mobile`), `mobile`)
+  assertEquals(readProfile(`desktop`), `desktop`)
+})
+
+Deno.test(`readProfile refuses any other profile`, () => {
+  assertThrows(() => readProfile(`tablet`), Error, `must be mobile or desktop`)
 })

@@ -47,13 +47,11 @@ import { fromFileUrl } from "@std/path"
 import { stripFile } from "./strip-metadata.ts"
 import { startSite } from "../test/harness.ts"
 import {
-  changedCards,
   hashHtml,
-  nextHashes,
   type OgCard,
   type OgHashes,
   ogSubtitle,
-  selectCards,
+  planRun,
 } from "./og-plan.ts"
 
 const WIDTH = 1200
@@ -326,9 +324,7 @@ async function main(args: string[]) {
     await Promise.all(cards.map(async (c) => [c.file, await hashHtml(c.html)])),
   )
   const recorded = await readHashes()
-  const todo = args.length > 0
-    ? selectCards(cards, args)
-    : changedCards(cards, hashes, recorded, fileExists)
+  const { todo, next } = planRun(cards, hashes, recorded, args, fileExists)
 
   if (todo.length > 0) {
     const browser = await launchChromium()
@@ -342,7 +338,6 @@ async function main(args: string[]) {
     }
   }
 
-  const next = nextHashes(recorded, hashes, todo, args.length === 0)
   if (JSON.stringify(next) !== JSON.stringify(recorded)) {
     await Deno.writeTextFile(HASHES_FILE, `${JSON.stringify(next, null, 2)}\n`)
   }

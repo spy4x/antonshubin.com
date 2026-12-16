@@ -4,7 +4,9 @@
  * as `rostok stack list --format json` prints it from the version pinned in
  * rostok's `lib/tools.ts` entry (`registry.version`), kept to what
  * `/tools/rostok` shows: name, description, category, and the keys of the
- * required and the secret variables.
+ * required and the secret variables. The raw output is kept beside the tests
+ * (`stackListPath`), and `test/tools/rostok.test.ts` checks the JSON against
+ * it.
  *
  * Run with:
  *   deno run -A scripts/rostok-catalog.ts
@@ -19,11 +21,33 @@ import type { RostokCatalog } from "../lib/rostok-catalog.ts"
 const OUT = new URL("../lib/rostok-catalog.json", import.meta.url)
 
 /** One stack as `rostok stack list --format json` prints it. */
-interface ListedStack {
+export interface ListedStack {
   name: string
   description: string
   category: string
   variables: { key: string; required: boolean; secret: boolean }[]
+}
+
+/** Where the raw output of `rostok stack list` at `version` is kept, relative to the repository root. */
+export function stackListPath(version: string): string {
+  return `test/fixtures/rostok/${version}/stack-list.json.txt`
+}
+
+/** The catalog the page shows for the stacks `rostok stack list` printed at `version`. */
+export function projectCatalog(
+  version: string,
+  listed: ListedStack[],
+): RostokCatalog {
+  return {
+    version,
+    stacks: listed.map((s) => ({
+      name: s.name,
+      description: s.description,
+      category: s.category,
+      required: s.variables.filter((v) => v.required).map((v) => v.key),
+      secret: s.variables.filter((v) => v.secret).map((v) => v.key),
+    })),
+  }
 }
 
 async function main() {
@@ -48,19 +72,11 @@ async function main() {
   if (!out.success) {
     throw new Error(`rostok stack list exited with ${out.code}`)
   }
-  const listed: ListedStack[] = JSON.parse(
-    new TextDecoder().decode(out.stdout),
-  )
-  const catalog: RostokCatalog = {
-    version,
-    stacks: listed.map((s) => ({
-      name: s.name,
-      description: s.description,
-      category: s.category,
-      required: s.variables.filter((v) => v.required).map((v) => v.key),
-      secret: s.variables.filter((v) => v.secret).map((v) => v.key),
-    })),
-  }
+  const raw = new TextDecoder().decode(out.stdout)
+  const catalog = projectCatalog(version, JSON.parse(raw))
+  const fixture = new URL(`../${stackListPath(version)}`, import.meta.url)
+  await Deno.mkdir(new URL(`.`, fixture), { recursive: true })
+  await Deno.writeTextFile(fixture, raw)
   await Deno.writeTextFile(OUT, `${JSON.stringify(catalog, null, 2)}\n`)
   console.log(
     `Wrote lib/rostok-catalog.json: ${catalog.stacks.length} stacks of ${version}`,

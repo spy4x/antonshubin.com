@@ -85,16 +85,25 @@ export const PALETTE_LABELS = {
  * "Switch the preview to Light" instead of picking Lightbox, whose name only
  * starts with it, while "toastr" still picks Toastr over "Show a toast". The
  * library's matcher ranks a name's prefix above an exact alias. A command is a
- * row with `act`.
+ * row with `act`. A word typed with one letter wrong or two neighbours swapped
+ * ("ligth") counts as the word.
  */
 export function commandWordFirst<
   T extends { label: string; aliases?: readonly string[]; act?: () => void },
 >(ranked: readonly T[], query: string): T[] {
   const word = query.trim().toLowerCase()
   const named = (row: T) => row.label.toLowerCase() === word
+  // Same length, one letter wrong or two neighbours swapped: "ligth", "lighr".
+  const near = (alias: string) => {
+    if (alias.length !== word.length) return false
+    const at = [...word].flatMap((c, i) => c === alias[i] ? [] : [i])
+    return at.length === 1 ||
+      at.length === 2 && at[1] === at[0] + 1 &&
+        word[at[0]] === alias[at[1]] && word[at[1]] === alias[at[0]]
+  }
   const command = (row: T) =>
     !named(row) && row.act !== undefined &&
-    (row.aliases ?? []).includes(word)
+    (row.aliases ?? []).some((alias) => alias === word || near(alias))
   return [
     ...ranked.filter(named),
     ...ranked.filter(command),

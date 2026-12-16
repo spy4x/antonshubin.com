@@ -2,7 +2,8 @@
 // `deno run ... runner.ts <config> <report dir> <base URL> <Chrome profile dir> [path...]`, called
 // by run.sh with `--no-config --no-lock`, so Lighthouse and chrome-launcher stay out of deno.json
 // and deno.lock. Measures the config's pages, or only the paths given, at the base URL. One
-// Chrome for every run; Lighthouse mobile with its default config and the config's settings; a
+// Chrome for every run; Lighthouse mobile with its default config (desktop with its own desktop
+// config when LIGHTHOUSE_PROFILE=desktop, else exit 2) and the config's settings; a
 // page stops after two runs when they settle every category's median (verdict.ts). A page below
 // budget is measured once more, fresh, after the full pass, and fails only if it fails again.
 // Writes each run's JSON and HTML report to the report dir. Exits 1 when a page fails.
@@ -15,15 +16,28 @@ import {
   type PageRuns,
   pagesToRetry,
   readPlan,
+  readProfile,
   selectUrls,
 } from "./verdict.ts"
 
 // Imported through variables, so the project's `deno check` checks this file but never resolves
-// these two packages: under deno.json they would need node_modules entries and deno.lock lines.
+// these packages: under deno.json they would need node_modules entries and deno.lock lines.
 const LIGHTHOUSE = `npm:lighthouse@12.6.1`
+const DESKTOP_CONFIG = `npm:lighthouse@12.6.1/core/config/desktop-config.js`
 const CHROME_LAUNCHER = `npm:chrome-launcher@1.2.0`
 const { default: lighthouse } = await import(LIGHTHOUSE)
 const { launch } = await import(CHROME_LAUNCHER)
+
+let profile: `mobile` | `desktop`
+try {
+  profile = readProfile(Deno.env.get(`LIGHTHOUSE_PROFILE`))
+} catch (error) {
+  console.error((error as Error).message)
+  Deno.exit(2)
+}
+const lighthouseConfig = profile === `desktop`
+  ? (await import(DESKTOP_CONFIG)).default
+  : undefined
 
 const [configPath, reportDir, base, userDataDir, ...paths] = Deno.args
 if (!configPath || !reportDir || !base || !userDataDir) {
@@ -72,7 +86,7 @@ async function measure(url: string, label: string): Promise<PageRuns> {
       logLevel: `error`,
       disableFullPageScreenshot: plan.disableFullPageScreenshot,
       blockedUrlPatterns: plan.blockedUrlPatterns,
-    })
+    }, lighthouseConfig)
     if (!result) throw new Error(`Lighthouse returned no result for ${url}`)
     const { lhr, report } = result
     if (lhr.runtimeError) console.error(`${url}: ${lhr.runtimeError.message}`)
