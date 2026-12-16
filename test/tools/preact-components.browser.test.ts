@@ -393,8 +393,14 @@ Deno.test("from the keyboard, Show a toast shows Toastr with a working Undo and 
         await settled()
         assertEquals(await axeViolations(page), [], `${width}: dark, open`)
         await page.keyboard.press("Enter")
-        await page.getByText("This is Toastr. It closes by itself.")
-          .waitFor({ timeout: WAIT_MS })
+        // Tab starts from the field only once the dialog has closed and
+        // returned focus; and a toast with an action dismisses itself after
+        // 10 s unless the pointer is over it or focus is in it, so hovering it
+        // keeps Undo there however slowly the Tabs run.
+        await dialog.waitFor({ state: "detached", timeout: WAIT_MS })
+        const toast = page.getByText("This is Toastr. It closes by itself.")
+        await toast.hover({ timeout: WAIT_MS })
+        await settled()
         let onUndo = false
         for (let i = 0; i < 20 && !onUndo; i++) {
           await page.keyboard.press("Tab")
