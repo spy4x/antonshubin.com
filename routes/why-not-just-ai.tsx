@@ -28,7 +28,7 @@ import {
 import { formatPeriod } from "../lib/data.ts"
 import { clientProject, projectLead } from "../lib/llms.ts"
 import { workHref } from "../lib/work.ts"
-import { toJsonLd } from "../lib/json-ld.ts"
+import { faqPageNode, toJsonLd } from "../lib/json-ld.ts"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
 import {
   ADDED_POST,
@@ -140,16 +140,7 @@ export default define.page(function WhyNotJustAi() {
                 "about": { "@id": "https://antonshubin.com/#person" },
                 "isPartOf": { "@id": "https://antonshubin.com/#website" },
               },
-              {
-                "@type": "FAQPage",
-                "@id": `${CANONICAL}#faq`,
-                "isPartOf": { "@id": "https://antonshubin.com/#website" },
-                "mainEntity": faqs.map((f) => ({
-                  "@type": "Question",
-                  "name": f.q,
-                  "acceptedAnswer": { "@type": "Answer", "text": f.a },
-                })),
-              },
+              faqPageNode(`${CANONICAL}#faq`, faqs),
             ],
           }),
         }}

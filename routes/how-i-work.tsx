@@ -47,7 +47,7 @@ import {
   WHY_NOT_JUST_AI_PROMPT,
 } from "../lib/why-not-just-ai.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
-import { toJsonLd } from "../lib/json-ld.ts"
+import { faqPageNode, toJsonLd } from "../lib/json-ld.ts"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
 
 /** The two promises that lead to a catalog item (Mkt 3): the first milestone and the bug fixes. */
@@ -91,14 +91,7 @@ export default define.page(function HowIWork() {
         dangerouslySetInnerHTML={{
           __html: toJsonLd({
             "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "@id": "https://antonshubin.com/how-i-work#faq",
-            "isPartOf": { "@id": "https://antonshubin.com/#website" },
-            "mainEntity": faqs.map((f) => ({
-              "@type": "Question",
-              "name": f.q,
-              "acceptedAnswer": { "@type": "Answer", "text": f.a },
-            })),
+            ...faqPageNode("https://antonshubin.com/how-i-work#faq", faqs),
           }),
         }}
       />
