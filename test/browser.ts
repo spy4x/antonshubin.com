@@ -1,4 +1,4 @@
-// Shared setup for the browser-driven tests (test/**/*.browser.test.ts, run by
+// Shared setup for the browser-driven tests (**/*.browser.test.ts, run by
 // deno.json's test:browser task through scripts/browser-shard.ts) — every one
 // launches Chromium through the same pinned Playwright version. An upgrade
 // changes that version here, in deno.json's import map and in the Playwright
