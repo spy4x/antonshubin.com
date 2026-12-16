@@ -46,7 +46,9 @@ What this site adds to that flow:
   with today's wording meanwhile.
 - Screenshots: `deno task build` in a throwaway worktree, then a throwaway
   script with `test/harness.ts`'s `startSite()` and `test/browser.ts`'s
-  `launchChromium()` at 390px and 1440px, closing both in a `finally`.
+  `launchChromium()` at 390px and 1440px, closing both in a `finally`. A script
+  kept outside the repository runs with `--config deno.json`, or its imports do
+  not resolve.
 - Reuse `FactCard`, `PromiseTimeline`, `ClosingBand`, `ProjectFactCard`,
   `ImageGallery`, `ProjectReviews`, `StatusMark` and `Button` before drawing.
 - Tests guard the H1, the first-screen elements, the JSON-LD, and axe plus no
