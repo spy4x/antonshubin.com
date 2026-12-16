@@ -63,6 +63,29 @@ Deno.test("a screen reader hears each rostok category as its name, a comma and i
   }
 })
 
+Deno.test("at 390x844 the rostok install line sits on the first screen, above the clip (#507)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/tools/rostok`)
+    const install = await page.locator("[data-tool-hero] [data-install]")
+      .boundingBox()
+    const media = await page.locator("[data-tool-media]").boundingBox()
+    assert(
+      install!.y + install!.height <= 844,
+      `the install line ends at ${install!.y + install!.height}px`,
+    )
+    assert(install!.y < media!.y, "the install line is under the clip")
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("/tools/rostok passes the shared tool page check, a stack opens to its add command without JavaScript, and open stacks fit a 390px screen", async () => {
   const site = await startSite({
     // Book renders only with a booking URL; RFC 2606 host.

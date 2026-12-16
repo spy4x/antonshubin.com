@@ -69,6 +69,30 @@ function preconnectsToScheduler(page: string): boolean {
   return /rel="(preconnect|dns-prefetch)"[^>]*meet\.example\.com/.test(page)
 }
 
+Deno.test("/tools/mig's one action to the live calendar is the hero's Open my live booking page, with no new-tab link beside Try it here (#507)", async () => {
+  const site = await startSite({ env: { SCHEDULE_URL: SCHEDULE } })
+  try {
+    const page = pageBody(await site.html("/tools/mig"))
+    const start = page.indexOf("data-tool-hero")
+    const hero = page.slice(start, page.indexOf("</header>", start))
+    // Attribute values may hold ">" (Tailwind variants), so skip quoted ones whole.
+    const action = hero.match(
+      /<a\b(?:[^>"]|"[^"]*")*>Open my live booking page/,
+    )?.[0] ?? ""
+    assert(
+      action.includes('href="/book"'),
+      "the hero's action is not Open my live booking page to /book",
+    )
+    assertEquals(
+      count(page, /<a [^>]*href="https:\/\/meet\.example\.com/g),
+      0,
+      "a second link opens the scheduler",
+    )
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("/tools/mig leaves out Try it here when no booking URL is set", async () => {
   const site = await startSite({ env: { SCHEDULE_URL: "" } })
   try {

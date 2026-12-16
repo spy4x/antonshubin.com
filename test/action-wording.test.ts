@@ -44,15 +44,15 @@ const EXCEPTIONS: Record<string, string> = {
     "the team set-up line's own ask (#615): a brief about a different offer than the call",
   "/pay | From outside US? Contact me":
     "a payment question, not a booking; it links the page that lists email and Telegram",
-  "/tools | Open the booking page":
+  "/tools | Open my live booking page":
     "mig's running instance, the hub card's live link",
-  "/tools/mig | Open the booking page":
+  "/tools/mig | Open my live booking page":
     "mig's running instance, the tool page's live link",
   "/tools/mig | Load my calendar here":
     "loads the same calendar in place on the tool page (#457); without JavaScript it opens /book#book",
-  "/blog/mig-tiny-self-hosted-scheduler | Open the booking page":
+  "/blog/mig-tiny-self-hosted-scheduler | Open my live booking page":
     "mig's running instance, the post's live link read from lib/tools.ts",
-  "/blog/code-audit-ai-built-app | Open the booking page":
+  "/blog/code-audit-ai-built-app | Open my live booking page":
     "mig's running instance, the post's live link read from lib/tools.ts",
   "/blog/mig-tiny-self-hosted-scheduler | /book":
     "a post's own prose, which prints the path",

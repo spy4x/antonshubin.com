@@ -330,7 +330,7 @@ export const tools: Tool[] = [
     proofLinks: [
       { label: "The booking page on this site", href: "/book" },
     ],
-    live: { label: "Open the booking page", href: "/book" },
+    live: { label: "Open my live booking page", href: "/book" },
     ci: { provider: "woodpecker", repoId: 12 },
     headline: "One owner, one link, no database.",
     // The README's "Why mig", less "Web standards" (#457 keeps six).
