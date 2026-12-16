@@ -11,8 +11,8 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
  *   `<button data-lightbox>` in the HTML, so a
  *   keyboard reaches it without JS; this opens it in a full-screen
  *   `<dialog>` (UX 8), showing the image's `data-zoom-src` file (the
- *   cover's sharper copy, loaded only now) when it has one. The close button clears the notch and home bar
- *   (`env(safe-area-inset-*)`, the site sets `viewport-fit=cover`), and a
+ *   cover's sharper copy, loaded only now) when it has one. The close
+ *   button clears the notch and home bar (`env(safe-area-inset-*)`, the site sets `viewport-fit=cover`), and a
  *   tap anywhere but the image closes it.
  * - Each code block's Copy button (`[data-copy-code]`) is `hidden` in the
  *   HTML, since it does nothing without JS; this shows it and copies the
