@@ -2,7 +2,8 @@
 # Makes a blog post's cover (docs/publishing.md step 7): a meme template with
 # captions, or any picture, drawn by scripts/blog-meme.sh as cover-full.webp
 # (the post page, at most 720px wide) and, when that is wider than 480px,
-# cover-full-480.webp, then centred on a 1000x420 canvas over a blurred copy
+# cover-full-480.webp (and, uncapped, cover-zoom.webp for the lightbox), then
+# centred on a 1000x420 canvas over a blurred copy
 # of itself as cover.png (Dev.to, newsletter), cover.webp, cover-720.webp and
 # cover-480.webp (the /blog list), all in static/img/blog/<slug>/. A 1000x420 picture with
 # no captions is kept as cover.png itself, so a rerun adds no loss. Prints the
@@ -34,8 +35,10 @@ magick "$dir/cover.png" -resize 480x -quality 80 -strip "$dir/cover-480.webp"
 # quality 60 keep a landscape cover near 30 KB, inside the Lighthouse budget
 # (#662). The banners above are drawn from the uncapped picture, so they stay
 # sharp.
+magick "$full" -quality 80 -strip "$dir/cover-zoom.webp"
 magick "$full" -resize "720x>" -quality 60 -strip "$full"
 files="cover.png, cover.webp, cover-720.webp, cover-480.webp, cover-full.webp"
+files="$files, cover-zoom.webp"
 # A full cover 480px wide or less is its own small copy (lib/blog-posts.ts).
 if [ "$(magick identify -format '%w' "$full")" -gt 480 ]; then
   magick "$full" -resize 480x -quality 80 -strip "$dir/cover-full-480.webp"

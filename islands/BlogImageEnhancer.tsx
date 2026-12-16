@@ -10,7 +10,8 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
  * - Each post image, and the cover (`[data-post-cover]`), is already a
  *   `<button data-lightbox>` in the HTML, so a
  *   keyboard reaches it without JS; this opens it in a full-screen
- *   `<dialog>` (UX 8). The close button clears the notch and home bar
+ *   `<dialog>` (UX 8), showing the image's `data-zoom-src` file (the
+ *   cover's sharper copy, loaded only now) when it has one. The close button clears the notch and home bar
  *   (`env(safe-area-inset-*)`, the site sets `viewport-fit=cover`), and a
  *   tap anywhere but the image closes it.
  * - Each code block's Copy button (`[data-copy-code]`) is `hidden` in the
@@ -41,7 +42,10 @@ export default function BlogImageEnhancer() {
           const img = button.querySelector("img")
           if (!img) return
           triggerRef.current = button
-          activeImage.value = { src: img.src, alt: img.alt || "Blog image" }
+          activeImage.value = {
+            src: img.dataset.zoomSrc || img.src,
+            alt: img.alt || "Blog image",
+          }
           dialogRef.current?.showModal()
         }, { signal })
       })
