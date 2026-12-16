@@ -930,6 +930,7 @@ export const tools: Tool[] = [
       "Runs Claude Code agents on GitHub issues unattended and shows what they did and what they cost. Each run takes one issue, a reviewer agent checks every change before it merges, and a daily budget caps the spend. Being rebuilt on Seed, the SaaS starter; it takes no new users and its source is not public yet.",
     kind: "app",
     status: "wip",
+    posts: ["background-lead-ai-agents"],
     runtime: "My own machine, on my own Claude Code subscription",
     builtOn: "seed",
     usedFor: "Runs the agent work on my own projects.",
