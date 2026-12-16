@@ -107,7 +107,7 @@
       "weeklyApiEquivalentUsd": 2132,
       "monthlyApiEquivalentUsd": 9270,
       "apiValueMultiplierOn200": 46.35,
-      "measurementBasis": "Measured Gemini + 3P weekly quota pools on spy4x/antonshubin.com#780 ($2,084 Gemini pool + $49 3P pool = $2,132/wk at API list prices)",
+      "measurementBasis": "Projected, not a full week: 2.65 days (2026-12-07..09) used 38.44% of the Gemini pool, scaled to 100% on spy4x/antonshubin.com#780 (projected $2,084 Gemini pool + $49 3P pool = $2,132/wk at API list prices)",
       "byModel": {
         "hydrogen": {
           "r1MeanApiCostPerTaskUsd": 0.59,
