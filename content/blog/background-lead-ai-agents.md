@@ -32,8 +32,8 @@ went wrong, which are less flattering than the numbers of what merged.
 
 I used to run many agent sessions in parallel and spend my attention on reading
 each one to find the one that needed me. Most didn't. Reading a whole row of
-sessions to find the one question that was waiting for me is a bad use of a
-senior engineer, and I am the senior engineer here, so I know.
+sessions to find the one question that was waiting for me is a bad use of
+anyone's day, and it was a very bad use of mine.
 
 ![The This Is Fine meme: a dog in a hat sits in a burning room and says "This is fine". Captions: "Every session is open" and "I'll read each one to find out which needs me"](/img/blog/background-lead-ai-agents/this-is-fine.webp "A row of tabs, zero idea which one is on fire")
 
