@@ -104,26 +104,6 @@ export function WhatIBuilt({ project }: { project: Project }) {
   )
 }
 
-/** The project's video, as an embed (FoodRazor). */
-export function CaseVideo({ project }: { project: Project }) {
-  if (!project.videoURL) return null
-  return (
-    <section aria-labelledby="project-video">
-      <h2 id="project-video" class="text-2xl text-parchment mb-4">Video</h2>
-      <div class="aspect-video rounded-lg overflow-hidden bg-paper">
-        <iframe
-          src={project.videoURL}
-          title={`Video overview: ${project.title}`}
-          class="w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          loading="lazy"
-        />
-      </div>
-    </section>
-  )
-}
-
 /**
  * Part 5 of the case frame (#523): "How it is built", the stack as a list,
  * beside the fact card from 1024px; the card follows it at 390px, so it is

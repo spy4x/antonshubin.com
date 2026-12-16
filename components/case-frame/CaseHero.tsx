@@ -16,9 +16,6 @@ import {
   upperFirst,
 } from "../../lib/case-page.ts"
 
-/** The hero picture's `sizes`: the right column from 1024px, the content width below. */
-const HERO_SIZES = "(min-width: 1024px) 33rem, calc(100vw - 2rem)"
-
 /** The project's small logo mark beside the `<h1>`; decorative, since the heading names it. */
 function LogoMark({ project }: { project: Project }) {
   if (!project.logoImageURL) return null
@@ -53,7 +50,6 @@ export function CaseHeroMedia({ shot }: { shot: HeroShot }) {
         alt={shot.alt}
         width={shot.width}
         height={shot.height}
-        sizes={shot.portrait ? undefined : HERO_SIZES}
         loading="eager"
         fetchpriority="high"
         data-case-hero
