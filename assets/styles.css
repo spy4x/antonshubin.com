@@ -898,7 +898,7 @@ kbd {
 }
 
 .blog-content > .post-cards > ul > li {
-  @apply m-0 px-4 py-3 border border-rule rounded-lg bg-paper;
+  @apply m-0 px-4 py-3 border border-rule rounded-lg bg-paper leading-snug;
 }
 
 .blog-content > .post-cards li > ul {

@@ -115,7 +115,7 @@ export default function SubscriptionTaskCalculator(
           {data.models.map((m) => (
             <li
               key={m.id}
-              class={`flex items-baseline justify-between gap-4 py-1.5 ${
+              class={`flex flex-wrap items-baseline justify-between gap-x-4 py-1.5 ${
                 m.id === model.value ? "font-semibold text-parchment" : ""
               }`}
             >
