@@ -7,7 +7,7 @@ tldr:
   - "deno fmt reads .editorconfig for indentation, line width and line endings; deno.json wins, and quote_type is ignored."
   - "The check counts only when CI runs it and a red run blocks the merge, for people and AI agents alike."
   - "On Node or Bun: Biome for one tool that formats and lints, dprint for many languages, or keep a working Prettier setup."
-intro: "In 2022 I wrote about Prettier. My TypeScript projects run on Deno now, and formatting needs no extra package, so here is the setup I use in them today: the config, the CI step that blocks a merge, and the rules that hold my AI agents to the same check."
+intro: "On Deno, deno fmt and deno lint replace Prettier and ESLint with a few lines in deno.json. The check counts only when CI runs it and a red run blocks the merge, and my AI agents are held to it like I am."
 coverImage: "/img/blog/deno-fmt-lint-ci-and-ai-agents/cover.png"
 coverAlt: "The Spider-Man Pointing at Spider-Man meme: under the caption \"A red CI run blocks my merge\", two identical Spider-Men labelled \"Me\" and \"My AI agent\" point at each other."
 coverSize: "720x513"
