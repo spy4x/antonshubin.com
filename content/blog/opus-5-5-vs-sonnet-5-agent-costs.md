@@ -227,6 +227,12 @@ Opus 5.5, as the
 ["Models" rule in my public agent rules](https://github.com/spy4x/dotfiles/blob/545890e5714d268e0d0fdc5b005e85f801c39f73/ai-harnesses/AGENTS.md#L405-L407)
 says.
 
+### Update, 15 December 2026: the same question on Gemini 4
+
+I gave six models from three vendors the same ten real issues.
+[Fable 5.2 cost 2.77 times less than Gemini 4 Carbon, at twice the token price](/blog/neon-hydrogen-carbon-fable-agent-costs),
+while Gemini 4's cheapest model stayed cheap.
+
 ## What this doesn't prove
 
 It isn't a controlled experiment; it's my agents on my work, measured by me. I

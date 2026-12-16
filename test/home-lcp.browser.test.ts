@@ -2,7 +2,8 @@
 // `content-visibility: auto`, whose paint containment clips anything painted
 // outside the section's box (the promise timeline's dots sit 7px left of
 // their line and showed as half-circles). After each section is scrolled into
-// view, no element inside it may extend past the section's box.
+// view, no element inside it may extend past the section's box. Also guards
+// #615: at 390px no section's content is taller than its placeholder height.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
@@ -86,3 +87,59 @@ for (const width of [390, 1440]) {
     }
   })
 }
+
+Deno.test("no home section's placeholder height is shorter than its content at 390px", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" }, // RFC 2606 host, so Book renders
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+    await page.evaluate(() => document.fonts.ready)
+    const sections = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("[data-home-section]")]
+        .filter((s) => getComputedStyle(s).contentVisibility === "auto")
+        .map((s) => {
+          const placeholder = getComputedStyle(s).containIntrinsicHeight
+          s.style.contentVisibility = "visible"
+          const style = getComputedStyle(s)
+          const content = s.getBoundingClientRect().height -
+            parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) -
+            parseFloat(style.borderTopWidth) -
+            parseFloat(style.borderBottomWidth)
+          return {
+            id: s.getAttribute("data-home-section")!,
+            placeholder,
+            content,
+          }
+        })
+    )
+    assert(
+      sections.length >= 6,
+      `expected the six sections under the hero, got ${
+        sections.map((s) => s.id)
+      }`,
+    )
+    const offenders: string[] = []
+    for (const { id, placeholder, content } of sections) {
+      const px = /^auto (\d+(?:\.\d+)?)px$/.exec(placeholder)?.[1]
+      if (px === undefined) {
+        offenders.push(
+          `${id}: placeholder "${placeholder}" is not "auto <n>px"`,
+        )
+      } else if (content > Number(px)) {
+        offenders.push(
+          `${id}: content ${content}px exceeds placeholder ${px}px`,
+        )
+      }
+    }
+    assertEquals(offenders, [])
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
