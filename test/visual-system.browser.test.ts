@@ -823,9 +823,12 @@ function accentStateRules(): AccentStateRules {
       let matched: Element[] = []
       if (value.includes("var(")) {
         try {
+          // Never the probe itself, nor `<head>` and the sheets inside it.
           matched = [
-            ...document.querySelectorAll(selector.replaceAll(stateAll, "")),
-          ].slice(0, MATCHES)
+            ...document.body.querySelectorAll(
+              selector.replaceAll(stateAll, ""),
+            ),
+          ].filter((el) => el !== probe).slice(0, MATCHES)
         } catch {
           // Empty or invalid once the state is stripped: the body probe only.
         }
@@ -1015,6 +1018,7 @@ Deno.test("accentStateRules catches an accent a state rule paints in a custom pr
       link,
       false,
     ],
+    ["a selector the probe matches", `div:hover{color:var(--x)}`, link, false],
   ]
   const browser = await launchChromium()
   try {
