@@ -89,6 +89,7 @@ deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else onl
 deno task social-preview        # build, then regenerate docs/social-preview.png (1280x640, GitHub)
 deno task lcp                   # home page LCP, CPU + network modes, n=15 (needs a build; --ab for A/B, --path for another page)
 deno task lighthouse            # the Lighthouse budget on the pages in scripts/lighthouse/lighthouserc.json, median of three runs, a third only when two disagree (needs a build, nginx and Chromium; CI step lighthouse; paths as arguments measure only those pages)
+deno task lighthouse:live       # the live site's Lighthouse, mobile then desktop, ~15-20 min; NTFY push on a miss; deploy starts it detached (docs/deploy.md)
 deno task strip-metadata        # strip EXIF/XMP/text chunks from every image under static/ and assets/
 ```
 
