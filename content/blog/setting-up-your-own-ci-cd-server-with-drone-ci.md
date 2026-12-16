@@ -21,10 +21,6 @@ Drone CI is an open-source Continuous Integration and Continuous Deployment
 pipeline. With Drone CI, you can automate tasks such as building, testing, and
 deploying your software, saving time and reducing the risk of human error.
 
-In this article, we'll explore what Drone CI is, how to set it up using Docker
-Compose, how to use it, and why it's a cool choice for your organization's CI/CD
-needs.
-
 ## What is Drone CI?
 
 Drone CI is a modern and flexible CI/CD platform that supports a wide range of

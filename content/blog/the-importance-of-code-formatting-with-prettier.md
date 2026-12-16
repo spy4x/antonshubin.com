@@ -17,17 +17,11 @@ archiveNote: "In my Deno projects deno fmt does this job now, with no config."
 youtubeVideoId: "uaqFYlfOZeE"
 ---
 
-Are you tired of your developers spending valuable time and energy debating code
-style preferences? Does messy, poorly formatted code hinder their productivity
-and efficiency? Are you frustrated with constantly having to review pull
-requests that contain simple formatting errors?
-
-These issues can have a significant impact on your bottom line, as they can
-waste valuable time and resources that could be better spent on more important
-tasks. Fortunately, there is a simple solution: using a code formatting tool
-like Prettier. With Prettier, you can easily ensure that your code is
-consistently formatted and easy to read, helping your team work more efficiently
-and effectively.
+Prettier formats your code for you, so code reviews stop arguing about style. If
+your developers spend valuable time and energy debating style preferences, or
+you keep reviewing pull requests that contain simple formatting errors, that
+waste hits your bottom line. With Prettier, your code is consistently formatted
+and easy to read, and your team works more efficiently.
 
 ## What is Prettier?
 
