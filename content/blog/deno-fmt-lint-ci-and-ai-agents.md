@@ -25,11 +25,10 @@ Husky, lint-staged and a `.prettierrc`. That post is archived now, because my
 TypeScript projects run on Deno, and Deno ships a formatter and a linter in the
 same binary.
 
-This post is the setup I use in my TypeScript repositories today. It's for
-developers and tech leads who want formatting and linting that nobody has to
-think about, and for teams where AI agents write part of the code. If you're on
-Node or Bun, the last section compares Prettier, Biome and dprint as they are
-this month.
+Here is the setup I use in my TypeScript repositories today: formatting and
+linting that nobody has to think about, with AI agents held to the same check.
+If you're on Node or Bun, the last section compares Prettier, Biome and dprint
+as they are this month.
 
 ## Format and lint with what the runtime ships
 
