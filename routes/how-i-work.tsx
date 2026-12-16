@@ -38,7 +38,9 @@ import {
 } from "../lib/how-i-work.ts"
 import { proof } from "../lib/proof.ts"
 import {
-  RINGMASTER_LINE,
+  RINGMASTER_LINE_AFTER,
+  RINGMASTER_LINE_BEFORE,
+  RINGMASTER_PATH,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
@@ -218,7 +220,15 @@ export default define.page(function HowIWork() {
                 <p>
                   A separate reviewer agent checks every change, security
                   included, before it reaches you. {WEEKLY_AUDIT}{" "}
-                  {RINGMASTER_LINE}
+                  {RINGMASTER_LINE_BEFORE}{" "}
+                  <a
+                    href={RINGMASTER_PATH}
+                    {...linkEvent(RINGMASTER_PATH)}
+                    class={FACT_LINK}
+                  >
+                    Ringmaster
+                  </a>
+                  {RINGMASTER_LINE_AFTER}
                 </p>
                 <p data-ai-contract>
                   AI tools process your code. If your contract or NDA rules that
