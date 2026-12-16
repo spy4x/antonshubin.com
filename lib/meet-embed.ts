@@ -6,6 +6,14 @@
 export const NEW_TAB_LABEL = "Open the calendar in a new tab"
 
 /**
+ * The reserved height of the placeholder box, and the hidden frame's height
+ * until mig's first `mig:height` message arrives. Kept at the pre-mig#44
+ * fixed height, close to the first booking step, so the page below the
+ * calendar barely moves when the real height replaces it.
+ */
+export const INITIAL_EMBED_HEIGHT_PX = 760
+
+/**
  * Builds the iframe-friendly scheduler URL from `SCHEDULE_URL`, trimming a
  * trailing slash first so the result is never `//embed`, and appending
  * `?theme=dark` — antonshubin.com is dark-only (no theme toggle), and mig's

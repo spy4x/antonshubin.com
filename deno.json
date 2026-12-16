@@ -23,10 +23,12 @@
     "weekly-numbers": "deno run -A scripts/weekly-numbers.ts",
     "umami-reports": "deno run --allow-env --allow-net scripts/umami-reports.ts",
     "pull:videos": "deno run --allow-env=GITHUB_TOKEN --allow-read=static/video --allow-write=static/video --allow-net=raw.githubusercontent.com scripts/pull-videos.ts",
+    "pull:tool-fixtures": "deno run --allow-read=test/fixtures --allow-write=test/fixtures --allow-net=raw.githubusercontent.com scripts/tool-fixtures.ts",
     "pull:ts-libs-readmes": "deno run --allow-read=test/fixtures/ts-libs --allow-write=test/fixtures/ts-libs --allow-net=raw.githubusercontent.com scripts/ts-libs-readmes.ts",
     "optimize:screenshots": "deno run -A scripts/optimize-screenshots.ts",
     "lcp": "deno run -A scripts/lcp.ts",
     "lighthouse": "scripts/lighthouse/run.sh",
+    "lighthouse:live": "deno run -A scripts/lighthouse/live.ts",
     "og": "deno install --frozen && deno run -A scripts/og-images.ts",
     "social-preview": "deno task build && deno run -A scripts/og-images.ts --social",
     "strip-metadata": "deno run --allow-read --allow-write --allow-run=git scripts/strip-metadata.ts"

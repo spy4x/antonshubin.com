@@ -128,7 +128,8 @@ export function postIntro(article: BlogArticle): string {
  * `mid` 720×302 (a phone at about 1.75x density) and `small` 480×202, the
  * banner for `/blog`; `whole` (at most 1000px on a side) and `wholeSmall`
  * (480px wide, only for a `whole` wider than that) are the picture alone, for
- * the post page.
+ * the post page. `zoom` is the picture alone at the largest size we have (at
+ * most 1000px on a side), for the lightbox only: the page never loads it.
  */
 export function coverWebp(coverImage: string): {
   full: string
@@ -136,6 +137,7 @@ export function coverWebp(coverImage: string): {
   mid: string
   whole: string
   wholeSmall: string
+  zoom: string
 } {
   const base = coverImage.replace(/\.png$/, "")
   return {
@@ -144,6 +146,7 @@ export function coverWebp(coverImage: string): {
     mid: `${base}-720.webp`,
     whole: `${base}-full.webp`,
     wholeSmall: `${base}-full-480.webp`,
+    zoom: `${base}-zoom.webp`,
   }
 }
 
