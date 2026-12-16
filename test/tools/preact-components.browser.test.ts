@@ -513,6 +513,7 @@ Deno.test("the open palette lists a component named as typed above a command tha
         ["toastr", "Toastr"],
         ["toast", "Toastr"],
         ["light", "Switch the preview to Light"],
+        ["ligth", "Switch the preview to Light"],
       ]
       for (const [query, first] of cases) {
         if (query !== cases[0][0]) await page.keyboard.press("ControlOrMeta+a")
@@ -521,6 +522,97 @@ Deno.test("the open palette lists a component named as typed above a command tha
       }
     } finally {
       await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the palette demo loads its chunk only after the page has loaded and the browser is idle, never at mount", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      // The idle callback is held back until the test runs it.
+      await page.addInitScript(() => {
+        // deno-lint-ignore no-explicit-any
+        const w = globalThis as any
+        w.idleCallbacks = []
+        w.requestIdleCallback = (cb: () => void) => w.idleCallbacks.push(cb)
+      })
+      const chunks: string[] = []
+      page.on("request", (request) => {
+        if (/\/PaletteDemoLive-[^/]*\.js$/.test(request.url())) {
+          chunks.push(request.url())
+        }
+      })
+      await page.goto(`${site.origin}${PATH}`, { waitUntil: "load" })
+      // The server render disables the fieldset, so its trigger is disabled.
+      const trigger = page.locator("[data-palette-demo] [aria-haspopup=dialog]")
+      // The island has hydrated once its idle callback is waiting.
+      await page.waitForFunction(
+        // deno-lint-ignore no-explicit-any
+        () => (globalThis as any).idleCallbacks.length > 0,
+        undefined,
+        { timeout: WAIT_MS },
+      )
+      assertEquals(chunks, [], "the demo loaded before the browser was idle")
+      assert(await trigger.isDisabled(), "the demo is live before idle")
+
+      // deno-lint-ignore no-explicit-any
+      await page.evaluate(() =>
+        (globalThis as any).idleCallbacks.forEach((cb: () => void) => cb())
+      )
+      await liveTrigger(page)
+      assertEquals(chunks.length, 1, "the idle callback did not load the demo")
+      assert(await trigger.isEnabled(), "the demo is not live after idle")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the palette lists the guide command, and drops it when the tool has no live guide link", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const guide = (page: Page) =>
+      page.getByRole("option", { name: /Open the live UI guide/ })
+    for (const live of [true, false]) {
+      const page = await newPage(browser, {
+        viewport: { width: 1440, height: 900 },
+      })
+      try {
+        if (!live) {
+          // The island's props carry the guide link as a quoted string.
+          await page.route(`**${PATH}`, async (route) => {
+            const response = await route.fetch()
+            await route.fulfill({
+              response,
+              body: (await response.text()).replaceAll(
+                `\\"https://spy4x.github.io/preact-components\\"`,
+                `\\"\\"`,
+              ),
+            })
+          })
+        }
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        await (await liveTrigger(page)).focus()
+        await page.keyboard.press("ControlOrMeta+k")
+        // Every command is listed for an empty query.
+        await page.getByRole("option", { name: /Copy the install command/ })
+          .waitFor({ timeout: WAIT_MS })
+        assertEquals(await guide(page).count(), live ? 1 : 0, `live: ${live}`)
+      } finally {
+        await page.close()
+      }
     }
   } finally {
     await browser?.close()
