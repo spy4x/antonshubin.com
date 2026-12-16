@@ -26,14 +26,12 @@ catalogSlug: "zero-to-production-saas-mvp"
 
 The Model Context Protocol (MCP) is how an AI assistant such as Claude, Cursor,
 OpenCode or Open WebUI calls tools you give it. Most guides start with
-`npm install @modelcontextprotocol/sdk`. Today I'll show you an MCP server in
-TypeScript that has no SDK at all: [caldav-mcp](/tools/caldav-mcp), which lets
-an assistant read and change events and tasks on your own CalDAV server.
+`npm install @modelcontextprotocol/sdk`. [caldav-mcp](/tools/caldav-mcp) is an
+MCP server in TypeScript that has no SDK at all. It lets an assistant read and
+change events and tasks on your own CalDAV server.
 
-It is for developers who want to write their own MCP server and understand what
-goes over the wire, and for founders who want to see how much code an MCP
-integration really is. Every snippet below is quoted from the public repository
-at commit
+It shows what goes over the wire and how much code an MCP integration really is.
+Every snippet below is quoted from the public repository at commit
 [`54b014c`](https://github.com/spy4x/caldav-mcp/tree/54b014cd5306aa11824f085a7cd07141d55cb259),
 release 1.6.0.
 
