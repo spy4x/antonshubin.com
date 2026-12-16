@@ -31,6 +31,7 @@ import { workHref } from "../lib/work.ts"
 import { toJsonLd } from "../lib/json-ld.ts"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
 import {
+  ADDED_POST,
   AI_FIGURES,
   AI_PROVIDER_LINK,
   AI_TOOLS_FACT,
@@ -273,6 +274,16 @@ export default define.page(function WhyNotJustAi() {
                 }}
               />
               <p class="mt-4">
+                <a
+                  href={ADDED_POST.href}
+                  {...linkEvent(ADDED_POST.href)}
+                  class={QUIET_LINK}
+                >
+                  {ADDED_POST.label}
+                  <ArrowRightIcon class="w-3.5 h-3.5" />
+                </a>
+              </p>
+              <p class="mt-2">
                 <a
                   href="/infrastructure"
                   {...linkEvent("/infrastructure")}

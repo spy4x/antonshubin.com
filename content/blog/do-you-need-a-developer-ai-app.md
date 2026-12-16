@@ -235,9 +235,10 @@ Notice that "the code is messy" isn't on the list. Messy code that nobody
 depends on is a prototype doing its job.
 
 A developer worth paying doesn't throw away what you built. They read it, keep
-what works and make the risky parts safe. If you're comparing AI with a
-developer as a purchase, I've put the numbers side by side on
-[why not just use AI][wna]. If you already know you need someone,
+what works and make the risky parts safe. For what that looks like on one real
+change, see [what you pay a developer for when AI writes the code][adds]. If
+you're comparing AI with a developer as a purchase, I've put the numbers side by
+side on [why not just use AI][wna]. If you already know you need someone,
 [here's how to hire a developer to take over an AI-built app][takeover] without
 getting burned.
 
@@ -286,4 +287,5 @@ Questions you leave unanswered count as no. Your answers stay in this page.
 [claude]: https://claude.com/pricing
 [codex]: https://learn.chatgpt.com/docs/pricing
 [wna]: /why-not-just-ai
+[adds]: /blog/what-a-developer-adds-to-ai
 [takeover]: /blog/hire-developer-take-over-ai-built-app

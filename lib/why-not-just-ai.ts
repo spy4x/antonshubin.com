@@ -78,6 +78,11 @@ export const ENOUGH_POST = {
 }
 
 export const COMPARISON_HEADING = "What I add on top"
+/** The post that walks one real change through what the table claims. */
+export const ADDED_POST = {
+  href: "/blog/what-a-developer-adds-to-ai",
+  label: "One real change, from review to fix",
+}
 export const COMPARISON_CAPTION = "What you get from each"
 export const COMPARISON_PRODUCTS = [
   "Me, with AI agents",
