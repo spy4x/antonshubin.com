@@ -42,6 +42,7 @@ import {
   WHY_NOT_JUST_AI_H1,
 } from "../lib/why-not-just-ai.ts"
 import { LOCATION } from "../lib/config.ts"
+import { ACCENT, INK } from "../lib/brand-colors.ts"
 import type { Browser } from "playwright"
 import { fromFileUrl } from "@std/path"
 import { stripFile } from "./strip-metadata.ts"
@@ -59,10 +60,9 @@ const HEIGHT = 630
 
 // Colors match the coming visual system (#214): Ink background, Parchment
 // title text, a muted secondary, the orange accent used only as a small bar.
-const BG = "#15120f"
+const BG = INK
 const TITLE_COLOR = "#efebe2"
 const SUB_COLOR = "#bcb7af"
-const ACCENT = "#f97316"
 
 const ROOT = new URL("../", import.meta.url)
 const OG_DIR = new URL("static/img/og/", ROOT)
