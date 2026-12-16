@@ -8,7 +8,9 @@ it in order. Three rules hold throughout:
    write the text; Anton pastes it.
 2. **The newsletter goes out automatically once the post is live.**
    `publish:blog` sends it right after the live check, with no one asked first;
-   the container refuses a post it already sent, so it never goes out twice.
+   the container refuses a post it already sent, so it never goes out twice, and
+   a rerun on a sent post exits 0. A post published more than 7 days ago gets
+   Dev.to but no newsletter unless the run adds `--send-old-post`.
 3. **Dev.to gets the post published, never a draft.** `publish:blog` publishes
    it, or updates the article that already has the post's `canonical_url`.
 
@@ -210,13 +212,23 @@ It writes no file, and needs no one's go-ahead. It:
    through the sitemap, or Anton can request indexing in Search Console's URL
    Inspection.
 5. Prints the post's tagged link for every channel.
-6. Sends the newsletter (step 5 below) from the production container.
+6. Sends the newsletter (step 5 below) from the production container, unless the
+   post's `publishedAt` is more than 7 calendar days (UTC) before today. Then it
+   skips the send, says why, and names `--send-old-post`: refreshing an old post
+   on Dev.to must not mail the whole list. A post exactly 7 days old, or dated
+   in the future, is still sent. To mail an old post on purpose:
+
+   ```bash
+   deno task publish:blog <slug> --send-old-post
+   ```
 
 A Dev.to failure does not stop the newsletter, and a failed send does not undo
 Dev.to. The command exits non-zero when either failed, and its last lines say
-which. Running it again is safe: Dev.to gets the same article updated, and the
-container refuses a newsletter it already sent (that rerun exits non-zero with
-the refusal, and nothing goes out).
+which; a skipped send is no failure. Running it again is safe: Dev.to gets the
+same article updated, and the container refuses a newsletter it already sent
+with exit code 3 (`ALREADY_SENT_EXIT_CODE`). `publish:blog` prints that the
+newsletter was already sent and nothing was sent, and the rerun exits 0 when
+Dev.to succeeded.
 
 ## 4. Channel texts
 

@@ -103,6 +103,13 @@ export function testSubject(subject: string): string {
   return `[Test] ${subject}`
 }
 
+/**
+ * The exit code of a send refused because the log already holds the slug:
+ * nothing was sent, and nothing needs to be. Every other refusal exits 1, so
+ * `scripts/publish-blog.ts` can tell a harmless rerun from a failed send.
+ */
+export const ALREADY_SENT_EXIT_CODE = 3
+
 function fail(message: string): never {
   console.error(message)
   Deno.exit(1)
@@ -233,10 +240,11 @@ async function main() {
     subscribers: subs,
   }, newsletterLog())
   if (result.status === "already-sent") {
-    fail(
+    console.error(
       `Refused: the newsletter for "${announcement.slug}" was already sent ` +
         `(started ${result.entry.startedAt.toISOString()}, ${logFile}). Nothing was sent.`,
     )
+    Deno.exit(ALREADY_SENT_EXIT_CODE)
   }
   if (result.status === "in-progress") {
     fail(
