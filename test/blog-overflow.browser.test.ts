@@ -112,7 +112,7 @@ Deno.test("no blog post or its Read next rows run past the screen at 390px, and 
   }
 })
 
-Deno.test("/blog and five sample posts have no horizontal scroll and no axe violations at 390 and 1440px", async () => {
+Deno.test("/blog and six sample posts have no horizontal scroll and no axe violations at 390 and 1440px", async () => {
   // A long post with code and a contents list, a short one, one with images.
   const paths = [
     "/blog",
@@ -122,6 +122,8 @@ Deno.test("/blog and five sample posts have no horizontal scroll and no axe viol
     // The two posts with wide tables (#334).
     "/blog/opus-5-5-vs-sonnet-5-agent-costs",
     "/blog/preact-component-library-without-shadcn",
+    // Cards in place of a wide table, and a calculator (#820).
+    "/blog/claude-code-vs-antigravity-vs-codex",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com" },
