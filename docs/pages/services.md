@@ -38,4 +38,6 @@ brief, invoice, call, notes. The SaaS MVP page is the one hire page (#484):
 all from `lib/saas-mvp.ts`; `components/Questions.tsx` draws the questions here,
 on How I work and on Why not just AI. `test/services.test.ts` checks the built
 pages; `test/services.browser.test.ts` checks the Promises row at 390px and
-1440px, the card alignment and the timeline's link names.
+1440px, the card alignment and the timeline's link names. An `alsoCovers` entry
+may name a blog post (`post`), linked by its title under the entry's text;
+`lib/catalog.test.ts` fails on a slug with no post.

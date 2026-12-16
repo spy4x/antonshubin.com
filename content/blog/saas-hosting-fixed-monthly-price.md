@@ -6,7 +6,7 @@ tldr:
   - "Billing per request is fine with a cap that stops the spending. A budget alert that emails you is not a cap."
   - "Hetzner cloud servers start at €5.49 a month; the server's price is capped, and traffic past the included 20 TB costs €1 per TB."
   - "The real cost of a fixed price is looking after the server: updates, backups with a restore you've tried, monitoring."
-intro: "Right after \"what will it cost to build?\", founders ask me whether the hosting bill will bite. This post answers that: why I run my own products on servers with a fixed monthly price, when paying per request is safe, and what the fixed price quietly costs you instead."
+intro: "Right after \"what will it cost to build?\", founders ask me whether the hosting bill will bite. I run my own products on servers with a fixed monthly price, and paying per request is safe only with a cap that stops the spending. The fixed price costs you someone to look after the server."
 coverImage: "/img/blog/saas-hosting-fixed-monthly-price/cover.png"
 coverAlt: "The Panik Kalm Panik meme in three rows. \"Your app goes viral\": the bald head panics. \"Hosting scales automatically\": it is calm. \"So does the bill\": it panics again."
 coverSize: "640x881"
@@ -25,9 +25,9 @@ billed per request. Paying per request is fine too, but only with a cap that
 really stops the spending. The catch with a fixed price is that someone has to
 look after the server, and that's the part to budget for.
 
-I run my own products this way, and this post is for a founder about to launch
-who has heard "serverless scales to zero" and "serverless bills to infinity" in
-the same week. Both are true. Here's how to get the first without the second.
+I run my own products this way. If you're about to launch, you've probably heard
+"serverless scales to zero" and "serverless bills to infinity" in the same week.
+Both are true. Here's how to get the first without the second.
 
 ## How can a hosting bill surprise you?
 
@@ -80,12 +80,12 @@ it stays there unless you decide otherwise, or a big attack adds a traffic
 charge of tens or hundreds of euros.
 
 What happens on a bad day? The bot still comes. The server gets busy, pages slow
-down, and in the worst case the site falls over for a while. That's the honest
-trade: a slow afternoon instead of a five-figure invoice. You fix the afternoon
-with a limit on how often one visitor can submit a form, a proxy in front of the
-server that filters attacks (Cloudflare's [free plan][cloudflare] includes one),
-or a bigger server. And the bigger server is a choice you make, at a price you
-read before you click.
+down, and in the worst case the site falls over for a while. That's the trade: a
+slow afternoon instead of a five-figure invoice. You fix the afternoon with a
+limit on how often one visitor can submit a form, a proxy in front of the server
+that filters attacks (Cloudflare's [free plan][cloudflare] includes one), or a
+bigger server. And the bigger server is a choice you make, at a price you read
+before you click.
 
 ![The Change My Mind meme: a man sits at a table outside with a mug. The sign on the table says "A bill that can't grow can't surprise you. Change my mind"](/img/blog/saas-hosting-fixed-monthly-price/change-my-mind.webp "Nobody has changed it yet")
 

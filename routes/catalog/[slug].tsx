@@ -38,6 +38,7 @@ import {
 import { CatalogIcon } from "../../components/Icons.tsx"
 import { eventAttrs } from "../../lib/analytics.ts"
 import { tools } from "../../lib/tools.ts"
+import { blogArticles } from "../../lib/data.ts"
 import {
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
@@ -357,6 +358,20 @@ export default define.page(function CatalogDetail(ctx) {
                         {c.title}
                       </h3>
                       <p class="mt-1 text-graphite leading-relaxed">{c.desc}</p>
+                      {c.post && (
+                        <p class="mt-2">
+                          <a
+                            href={`/blog/${c.post}`}
+                            {...eventAttrs("cta", {
+                              place: "body",
+                              target: `/blog/${c.post}`,
+                            })}
+                            class={FACT_LINK}
+                          >
+                            {blogArticles.find((a) => a.slug === c.post)?.title}
+                          </a>
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>

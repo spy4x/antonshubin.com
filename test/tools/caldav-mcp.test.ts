@@ -6,6 +6,7 @@ import { startSite } from "../harness.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { tool } from "../../lib/tools.ts"
+import { readFixture } from "../tool-fixtures.ts"
 import {
   CONFIG_VERSION,
   DESKTOP_CONFIG,
@@ -145,4 +146,37 @@ Deno.test("the switch's CSS stays on its page: the stylesheet every page loads h
   } finally {
     await site.stop()
   }
+})
+
+/** One quoted string, single or double, with its escapes. */
+const QUOTED = String.raw`(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`
+
+/**
+ * Every `registerTool` call's `name` and `description` in a caldav-mcp tool file: a
+ * description is quoted strings joined by `+`. A tool whose description has another shape
+ * is not found, so the comparison below fails on it.
+ */
+function registered(source: string): [string, string][] {
+  const call = new RegExp(
+    `name: '([^']+)',\\s*description:\\s*((?:${QUOTED}\\s*\\+?\\s*)+),`,
+    "g",
+  )
+  return [...source.matchAll(call)].map(([, name, expression]) => [
+    name,
+    [...expression.matchAll(new RegExp(QUOTED, "g"))]
+      .map(([q]) => q.slice(1, -1).replace(/\\(.)/g, "$1")).join(""),
+  ])
+}
+
+Deno.test("the page's 13 MCP tools carry the names and descriptions caldav-mcp registers at the pinned version", async () => {
+  const upstream = (await Promise.all(
+    [`todos`, `events`, `calendars`].map(async (file) =>
+      registered(await readFixture(`caldav-mcp`, `tools/${file}.ts`))
+    ),
+  )).flat()
+  assertEquals(upstream.length, 13)
+  assertEquals(
+    Object.fromEntries(MCP_TOOLS.map((t) => [t.name, t.description])),
+    Object.fromEntries(upstream),
+  )
 })
