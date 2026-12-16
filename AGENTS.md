@@ -46,7 +46,9 @@ What this site adds to that flow:
   with today's wording meanwhile.
 - Screenshots: `deno task build` in a throwaway worktree, then a throwaway
   script with `test/harness.ts`'s `startSite()` and `test/browser.ts`'s
-  `launchChromium()` at 390px and 1440px, closing both in a `finally`.
+  `launchChromium()` at 390px and 1440px, closing both in a `finally`. A script
+  kept outside the repository runs with `--config deno.json`, or its imports do
+  not resolve.
 - Reuse `FactCard`, `PromiseTimeline`, `ClosingBand`, `ProjectFactCard`,
   `ImageGallery`, `ProjectReviews`, `StatusMark` and `Button` before drawing.
 - Tests guard the H1, the first-screen elements, the JSON-LD, and axe plus no
@@ -66,7 +68,7 @@ any change to headings or structure.
 deno task check                 # fmt --check + lint + type check + test + test:browser
 deno task test                  # build, then test:unit (see docs/testing.md)
 deno task test:unit             # deno test without the browser tests; needs a built site
-deno task test:browser          # every test/**/*.browser.test.ts (Playwright, scripts/browser-shard.ts); needs a built site and Chromium
+deno task test:browser          # every **/*.browser.test.ts (Playwright, scripts/browser-shard.ts); needs a built site and Chromium
 deno task dev                   # dev server (Vite, HMR)
 deno task build                 # production build (Vite)
 deno task start                 # run the production server
@@ -83,13 +85,14 @@ deno task links                 # print a page's tagged (UTM) URL for every chan
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
+deno task pull:ts-libs-readmes  # copy the ts-libs READMEs at TS_LIBS_TAG into the ts-libs page test's fixture
 deno task optimize:screenshots  # compress portfolio screenshots
 deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else only those whose text changed
 deno task social-preview        # build, then regenerate docs/social-preview.png (1280x640, GitHub)
 deno task lcp                   # home page LCP, CPU + network modes, n=15 (needs a build; --ab for A/B, --path for another page)
 deno task lighthouse            # the Lighthouse budget on the pages in scripts/lighthouse/lighthouserc.json, median of three runs, a third only when two disagree (needs a build, nginx and Chromium; CI step lighthouse; paths as arguments measure only those pages)
+deno task lighthouse:live       # the live site's Lighthouse, mobile then desktop, ~15-20 min; NTFY push on a miss; deploy starts it detached (docs/deploy.md)
 deno task strip-metadata        # strip EXIF/XMP/text chunks from every image under static/ and assets/
-deno task reshoot:caldav        # retake every caldav-tasks-web screenshot
 ```
 
 A red test fails `deno task check` and blocks the merge like a red lint.
@@ -114,6 +117,30 @@ January 2027). `.env.deploy` is read locally and never uploaded. Keep
 `compose.yml`'s bind mount of the host's `data/` and the deploy's
 `rsync --delete` exclusion of `/data/`, or a deploy empties the subscriber list
 and the newsletter's sent log.
+
+## Seed site
+
+`seed-site/` is the rebuild of this site on Seed (#591), growing beside the live
+site until it moves to the root at the switch (#802); #790–#801 are the steps in
+between. It is a copy of Seed with Seed's own `AGENTS.md` and `CLAUDE.md`, minus
+the lines naming `AGENTS.seed.md`. The root `deno.json` excludes it and
+`.dockerignore` leaves it out, so the old site's checks and image never see it;
+its own checks run from inside `seed-site/`. In CI they run in
+`.woodpecker/seed-site.yml`, only for a change under `seed-site/`: Woodpecker
+never reads `seed-site/.woodpecker/`.
+
+Take Seed's changes as Seed's `docs/products.md` says, with paths under the
+folder. From the repository root:
+
+```sh
+git fetch https://github.com/spy4x/seed main
+git diff --binary "$(cat seed-site/.seed/commit)" FETCH_HEAD -- . ':!AGENTS.md' $(sed '/^$/d; s/^/:!/' seed-site/.seed/skip) | git apply --3way --directory=seed-site && git rev-parse FETCH_HEAD > seed-site/.seed/commit
+```
+
+When the sync changes the `install`, `check` or `integration` step or a service
+of `seed-site/.woodpecker/ci.yml`, make the same change in
+`.woodpecker/seed-site.yml` in the same pull request, keeping its `cd seed-site`
+and `diff.relative` lines (its comments say why).
 
 ## Code style
 

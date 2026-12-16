@@ -9,8 +9,8 @@ tldr:
   - "The roadmap says what to fix, in what order, and what to leave alone. Here nothing needs a rewrite."
 intro: "If you built your app with Lovable, Cursor or Claude Code, you may wonder what a code audit would actually look at. Instead of describing it, I ran my checklist on one of my own open-source repositories and wrote down what it found, line by line."
 coverImage: "/img/blog/code-audit-ai-built-app/cover.png"
-coverAlt: "The mutate function of mig's bookings store on GitHub, in the dark theme, with the comment that says it hands the caller a clone."
-coverSize: "720x302"
+coverAlt: "The Mother Ignoring Kid Drowning in a Pool meme: a mother labelled \"The scanner\" plays with a smiling girl labelled \"11 scanner advisories\" while a boy labelled \"The real finding\" sinks beside them."
+coverSize: "720x563"
 publishedAt: "2026-10-30"
 readTime: 9
 topic: "founders"

@@ -6,7 +6,7 @@ tldr:
   - "One component means one set of fields, one check and one place for the loading, error and offline states, so create and edit cannot drift apart."
   - "A real address beats ?new: you can link to it and reload it, and after a create the address is replaced, so Back does not reopen an empty form."
   - "Ids made on the device let Seed create tags and notes offline and send them later with the same id. Groups still need a connection."
-intro: "Seed's New group button used to open a dialog with one field, while editing a group showed four: description, colour and emoji besides the name. This post is for developers and product people who keep building a create form and an edit form for the same thing, and wonder whether they should."
+intro: "A create form and an edit form for the same thing drift apart, so in my apps New and Edit open one editor, at /groups/new and /groups/:id. Seed's New group button used to open a dialog with one field, while editing a group showed four."
 coverImage: "/img/blog/one-editor-per-entity/cover.png"
 coverAlt: "The They're The Same Picture meme from The Office: Pam is asked to find the differences between two papers labelled \"New group\" and \"Edit group\", and answers \"They're the same picture.\""
 coverSize: "720x805"
@@ -20,24 +20,20 @@ seoTitle: "Why Add and Edit should be one screen"
 
 ![Seed's group editor twice, side by side. On the left, create mode at /groups/new: the title New group, the name Book club, a description, a books emoji, the teal colour, and Cancel and Create group buttons. On the right, the same form in edit mode for Book club, with the tabs General, Members, Billing and Activity, a changed description, and Discard and Save group buttons](/img/blog/one-editor-per-entity/new-and-edit.webp "One component at /groups/new and at /groups/:id, in Seed's public demo, whose build predates the time zone field.")
 
-In my apps, Add and Edit are one screen. "New group" opens the group's editor at
-`/groups/new` in create mode, and an existing group opens the same editor at
-`/groups/:id`: the same component, the same fields, the same checks. One screen
-for add and edit, never a one-field dialog for create and another form for edit.
-
-This post is for developers and product people who build a create form and an
-edit form for the same thing. I'll show the before and after from
-[Seed](/tools/seed), my SaaS starter: why one component, why a real address
-beats `?new`, what offline-first adds, and where Seed does not do that part yet.
+In my apps, Add and Edit are one screen. In [Seed](/tools/seed), my SaaS
+starter, "New group" opens the group's editor at `/groups/new` in create mode,
+and an existing group opens the same editor at `/groups/:id`: the same
+component, the same fields, the same checks. One screen for add and edit, never
+a one-field dialog for create and another form for edit.
 
 ## What was wrong with a "New group" dialog?
 
 On 16 October I wrote down what annoyed me in Seed's app, and it became
 [an issue](https://github.com/spy4x/template/issues/453). One item:
 
-> Always make "Add/New <Entity>" button to open the entity's editor (in "create"
-> mode), not a dialog with only one field "name". [...] it must always be THE
-> SAME COMPONENT.
+> Always make "Add/New &lt;Entity&gt;" button to open the entity's editor (in
+> "create" mode), not a dialog with only one field "name". [...] it must always
+> be THE SAME COMPONENT.
 
 Here is what it was about. "New group" opened a dialog with one field (trimmed
 from
@@ -174,12 +170,12 @@ What happened there:
 One editor helps here too: the group editor's offline notice is written once,
 with one sentence for creating and one for saving, and both modes show it.
 
-Now the honest part. Groups don't do this yet. Creating a group needs the
-server. With no network, the group editor lets you fill in the form and says
-"You can fill this in now, but you need a connection to create the group." A
-create that fails keeps what you typed. Each try at a group also gets a fresh
-id, so the same-id protection covers tags and notes, not groups. The rest of
-Seed's offline layer is in the [Seed post](/blog/seed-saas-starter).
+Groups don't do this yet. Creating a group needs the server. With no network,
+the group editor lets you fill in the form and says "You can fill this in now,
+but you need a connection to create the group." A create that fails keeps what
+you typed. Each try at a group also gets a fresh id, so the same-id protection
+covers tags and notes, not groups. The rest of Seed's offline layer is in the
+[Seed post](/blog/seed-saas-starter).
 
 ![The Waiting Skeleton meme: a skeleton on a park bench, captioned "Waiting for the server to pick the new id"](/img/blog/one-editor-per-entity/skeleton.webp "With ids made on the device, nobody sits on this bench.")
 

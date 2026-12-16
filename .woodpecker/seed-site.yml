@@ -1,0 +1,106 @@
+# Seed's own checks for seed-site/, the rebuild of this site on Seed (AGENTS.md,
+# "Seed site"). Woodpecker reads only this root folder, never
+# seed-site/.woodpecker/, so this workflow runs the steps of Seed's ci.yml that
+# check its code: `install`, `check` (format, lint, types and unit tests) and
+# `integration` with its Postgres and Valkey services. Seed's browser, image,
+# runtime, Android, backup and alert steps are left out until a later step of
+# the rebuild needs them.
+#
+# It runs only when a change touches seed-site/ or this file, on the same
+# triggers as woodpecker.yml (the top of that file says why), but not on the
+# cron: a pull request that changes only the old site does not start it. It
+# reports `ci/woodpecker/pr/seed-site`, which branch protection does not
+# require, because a pull request without a seed-site/ change never gets it.
+#
+# A Seed sync that changes these steps or services in
+# seed-site/.woodpecker/ci.yml is copied here by hand in the same pull request.
+# scripts/ci-workflows.test.ts checks the conditions and the step list.
+when:
+  - event: pull_request
+    branch: main
+    evaluate: 'not (CI_COMMIT_MESSAGE startsWith "[WIP]")'
+    path: &seed_site
+      include: [seed-site/**, .woodpecker/seed-site.yml]
+  - event: pull_request_metadata
+    branch: main
+    evaluate: 'CI_PIPELINE_EVENT_REASON contains "edited" && not (CI_COMMIT_MESSAGE startsWith "[WIP]")'
+    path: *seed_site
+  - event: push
+    branch: main
+    path: *seed_site
+
+steps:
+  # DENO_DIR sits in the workspace (.ci/ is gitignored at the root), so the
+  # later steps reuse what this one downloads.
+  install:
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    commands:
+      - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
+      - cd seed-site
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"
+
+  # On a pull request, Seed's test runner runs only the tests whose imports
+  # reach a file `git diff` lists. diff.relative makes git list the changes
+  # under seed-site/ with paths relative to it, as Seed expects; without it,
+  # the paths start with seed-site/ and name no file there.
+  check:
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    commands:
+      - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
+      - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+      - git config --global diff.relative true
+      - cd seed-site
+      - deno task check
+    depends_on: [install]
+
+  integration:
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: tester
+      DB_PASS: ci-throwaway
+      DB_NAME: template_test
+      KV_HOSTNAME: valkey
+      KV_PORT: "6379"
+      KV_PASSWORD: ci-throwaway
+    commands:
+      - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
+      - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+      - git config --global diff.relative true
+      - cd seed-site
+      # The services start beside the steps; wait up to 60 s for both.
+      - |
+          deno eval '
+          for (const [hostname, port] of [["postgres", 5432], ["valkey", 6379]]) {
+            for (let i = 0; ; i++) {
+              try {
+                (await Deno.connect({ hostname, port })).close()
+                break
+              } catch {
+                if (i === 120) {
+                  console.error(`$${hostname} did not accept connections within 60 s`)
+                  Deno.exit(1)
+                }
+                await new Promise((resolve) => setTimeout(resolve, 500))
+              }
+            }
+          }
+          '
+      - DENO_JOBS=4 deno task test:integration --parallel
+    depends_on: [install]
+
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    environment:
+      POSTGRES_USER: tester
+      POSTGRES_PASSWORD: ci-throwaway
+      POSTGRES_DB: template_test
+    commands:
+      - docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+  valkey:
+    image: valkey/valkey:8.1@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
+    commands:
+      - valkey-server --requirepass ci-throwaway --save ""

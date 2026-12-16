@@ -2,7 +2,7 @@
 /**
  * Optimize project screenshots: PNG to WebP, at most `MAX_WIDTH` pixels wide.
  *
- * Run once to regenerate webp variants under static/img/projects/:
+ * Run once to regenerate webp variants under static/img/projects/ and tools/:
  *   deno task optimize:screenshots
  *
  * Idempotent — skips files whose webp output is already newer than the source.
@@ -145,14 +145,12 @@ for (const png of pngs) {
 }
 
 const webps: string[] = []
-// Only projects/ has PNG-less WebPs that #336 capped; the tools' ones stay as they are.
-for await (
-  const entry of walk(SCREENSHOT_DIRS[0], {
-    includeDirs: false,
-    exts: [".webp"],
-  })
-) {
-  webps.push(entry.path)
+for (const dir of SCREENSHOT_DIRS) {
+  for await (
+    const entry of walk(dir, { includeDirs: false, exts: [".webp"] })
+  ) {
+    webps.push(entry.path)
+  }
 }
 for (const webp of webps) {
   try {

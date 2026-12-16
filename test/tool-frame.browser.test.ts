@@ -1,6 +1,7 @@
 // #454: the shared browser check a custom tool page's own test calls
 // (`toolPageProblems()` in test/tool-frame.ts), run here on a frame page with
-// no hero media (oko) and on one with a hero still (toread-today).
+// no hero media (air-quality-sensor) and on one with a hero still
+// (toread-today).
 // test/a11y.browser.test.ts runs axe and the sideways-scroll check over every
 // tool page. Needs a built site and Chromium; see docs/testing.md
 // "Browser-driven tests".
@@ -38,12 +39,16 @@ Deno.test("the shared tool page check finds no axe violation, sideways scroll or
     const page = await newPage(browser)
     try {
       const problems: string[] = []
-      for (const slug of ["oko", "toread-today"]) {
+      const media: Record<string, number> = {}
+      for (const slug of ["air-quality-sensor", "toread-today"]) {
         problems.push(
           ...await toolPageProblems(page, site.origin, `/tools/${slug}`),
         )
+        media[slug] = await page.locator(`[data-tool-media]`).count()
       }
       assertEquals(problems, [])
+      // The two pages stay one without and one with hero media.
+      assertEquals(media, { "air-quality-sensor": 0, "toread-today": 1 })
     } finally {
       await page.close()
     }
@@ -238,6 +243,15 @@ Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring i
         )
         assert(after[0] > 0.9, `${where}: no Parchment outer ring (${after})`)
         assert(after[1] > 0.9, `${where}: no Ink inner ring (${after})`)
+        // A rounded image's ring follows its corners (#768); a square one
+        // sits in a rounded frame that clips it, so the ring keeps the frame's.
+        const radii = await image.evaluate((el) => [
+          getComputedStyle(el).borderRadius,
+          getComputedStyle(el.parentElement!, "::after").borderRadius,
+        ])
+        if (radii[0] !== "0px") {
+          assertEquals(radii[1], radii[0], `${where}: ring and image corners`)
+        }
       } finally {
         await page.close()
       }

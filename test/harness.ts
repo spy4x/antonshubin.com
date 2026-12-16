@@ -15,6 +15,12 @@ export interface Site {
   stop(): Promise<void>
 }
 
+/** A {@link Site} started by {@link startSite}, which also keeps its log. */
+export interface StartedSite extends Site {
+  /** Everything the server wrote to stderr; complete once `stop()` resolves. */
+  stderr(): string
+}
+
 const ROOT_URL = new URL("../", import.meta.url)
 const SERVER_ENTRY_URL = new URL("_fresh/server.js", ROOT_URL)
 const READY_TIMEOUT_MS = 20_000
@@ -77,7 +83,9 @@ export interface StartSiteOptions {
  * this function without a build, and `assertBuilt()` above turns that into a
  * loud failure instead of a silent skip.
  */
-export async function startSite(options: StartSiteOptions = {}): Promise<Site> {
+export async function startSite(
+  options: StartSiteOptions = {},
+): Promise<StartedSite> {
   await assertBuilt()
 
   const port = options.port ?? getAvailablePort()
@@ -141,7 +149,7 @@ export async function startSite(options: StartSiteOptions = {}): Promise<Site> {
         signal: AbortSignal.timeout(1000),
       })
       await res.body?.cancel()
-      return { origin, get, html, stop }
+      return { origin, get, html, stop, stderr: () => stderrText }
     } catch {
       await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
     }

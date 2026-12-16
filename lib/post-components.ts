@@ -11,7 +11,7 @@
  * the entry's schema throw, naming the post, the tag and the reason, so a
  * typo fails the build instead of reaching a reader.
  */
-import type { ComponentType } from "preact"
+import { type ComponentType, h } from "preact"
 import { type Type, type } from "arktype"
 import CachedShareSlider from "../islands/CachedShareSlider.tsx"
 import DenoTiesChecklist from "../islands/DenoTiesChecklist.tsx"
@@ -37,6 +37,9 @@ import SaasPlumbingChecklist from "../islands/SaasPlumbingChecklist.tsx"
 import { plumbingChecklistMarkdown } from "./saas-plumbing.ts"
 import LaunchCheck from "../islands/LaunchCheck.tsx"
 import { launchCheckMarkdown } from "./launch-check.ts"
+import SubscriptionTaskCalculator from "../islands/SubscriptionTaskCalculator.tsx"
+import { subscriptionMarkdown } from "./subscription-tasks.ts"
+import { SUBSCRIPTION_DATA } from "./subscription-data.ts"
 
 /** What the post page passes to every component besides its own props. */
 export interface PostComponentContext {
@@ -153,6 +156,13 @@ export const POST_COMPONENTS: PostComponentRegistry = {
     component: LaunchCheck,
     anchor: "launch-check",
     toMarkdown: () => launchCheckMarkdown(),
+  }),
+  SubscriptionTaskCalculator: postComponent({
+    props: noProps,
+    component: (p) =>
+      h(SubscriptionTaskCalculator, { ...p, data: SUBSCRIPTION_DATA }),
+    anchor: "tasks-per-200",
+    toMarkdown: () => subscriptionMarkdown(SUBSCRIPTION_DATA),
   }),
 }
 

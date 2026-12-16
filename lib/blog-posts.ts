@@ -95,8 +95,8 @@ export interface BlogArticle {
    */
   coverImage: string
   /**
-   * Two or three sentences in Anton's voice on why the post exists and who it
-   * is for (docs/publishing.md). It opens the newsletter mail and the Dev.to
+   * The post's finding in one or two sentences, in Anton's voice
+   * (docs/publishing.md). It opens the newsletter mail and the Dev.to
    * article, and can open a LinkedIn post. Required from
    * {@linkcode LETTER_FIELDS_FROM}; see {@linkcode postIntro}.
    */
@@ -124,14 +124,16 @@ export function postIntro(article: BlogArticle): string {
 }
 
 /**
- * The WebP copies of a cover PNG, which sit beside it: `full` is 1000×420 and
- * `small` 480×202, the banner for `/blog`; `whole` (at most 1000px on a side)
- * and `wholeSmall` (480px wide, only for a `whole` wider than that) are the
- * picture alone, for the post page.
+ * The WebP copies of a cover PNG, which sit beside it: `full` is 1000×420,
+ * `mid` 720×302 (a phone at about 1.75x density) and `small` 480×202, the
+ * banner for `/blog`; `whole` (at most 1000px on a side) and `wholeSmall`
+ * (480px wide, only for a `whole` wider than that) are the picture alone, for
+ * the post page.
  */
 export function coverWebp(coverImage: string): {
   full: string
   small: string
+  mid: string
   whole: string
   wholeSmall: string
 } {
@@ -139,6 +141,7 @@ export function coverWebp(coverImage: string): {
   return {
     full: `${base}.webp`,
     small: `${base}-480.webp`,
+    mid: `${base}-720.webp`,
     whole: `${base}-full.webp`,
     wholeSmall: `${base}-full-480.webp`,
   }

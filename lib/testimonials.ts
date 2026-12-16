@@ -1,5 +1,6 @@
 import { UPWORK_URL } from "./config.ts"
 import { type Project, projects } from "./data.ts"
+import { requireWorkProject } from "./work.ts"
 
 /**
  * Client reviews: the single source, like `lib/catalog.ts` is for prices.
@@ -357,11 +358,6 @@ export function repeatClients(
   list: Testimonial[] = visibleTestimonials(),
   pairs: FollowOnHire[] = followOnHires,
 ): RepeatClients {
-  const find = (slug: string) => {
-    const p = projects.freelance.find((x) => x.slug === slug)
-    if (!p) throw new Error(`lib/testimonials.ts: no client project "${slug}"`)
-    return p
-  }
   const inPair = new Set(pairs.flatMap((x) => [x.from, x.to]))
   const reviewedSlugs = [...new Set(list.map((t) => t.projectSlug))]
   const contracts = (slug: string) =>
@@ -372,8 +368,8 @@ export function repeatClients(
       reviewedSlugs.includes(x.from) || reviewedSlugs.includes(x.to)
     )
     .map((x) => ({
-      from: find(x.from),
-      to: find(x.to),
+      from: requireWorkProject(x.from),
+      to: requireWorkProject(x.to),
       possessive: x.possessive,
     }))
   return {
@@ -381,7 +377,7 @@ export function repeatClients(
       followOn.length,
     rehiredOnSameProject: reviewedSlugs
       .filter((s) => !inPair.has(s) && contracts(s) > 1)
-      .map(find),
+      .map(requireWorkProject),
     followOn,
   }
 }

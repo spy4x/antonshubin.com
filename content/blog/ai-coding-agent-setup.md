@@ -7,10 +7,10 @@ tldr:
   - "Every task runs in its own git worktree, and parallel tasks never touch the same files, so agents can't overwrite each other's work."
   - "A separate reviewer agent checks every change. It breaks the code on purpose, and a test that stays green on broken code counts for nothing."
   - "Many of my rules began as incidents: an agent merged a stranger's pull request, and a fake rsync in a test ate 73 GB of RAM in minutes."
-intro: "I run several AI coding agents at once, and I don't review their pull requests before they land. This post shows the setup that makes that safe enough: where the rules live, how parallel tasks stay apart, and what the reviewer agent checks. It's for founders who want to know how I work, and for developers who run agents themselves."
+intro: "I run several AI coding agents at once and don't review their pull requests before they land. That works because of the setup around them: one rules source for three harnesses, a worktree per task, and a reviewer agent that breaks the code to test the tests."
 coverImage: "/img/blog/ai-coding-agent-setup/cover.png"
-coverAlt: "A terminal split in three columns: the same reviewer agent rendered as Claude Code's reviewer.md, OpenCode's reviewer.md and DSH's agent.cordis.yml."
-coverSize: "720x302"
+coverAlt: "The Monkey Puppet meme: under the caption \"The reviewer agent breaks the code on purpose. The test stays green.\" a puppet monkey glances sideways, then looks away."
+coverSize: "720x511"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-14"
 readTime: 10
@@ -20,18 +20,8 @@ relatedTool: "dotfiles"
 
 AI coding agents write much of the code in my repositories, and I don't review
 their pull requests before they land. That only works because of the setup
-around them. This post walks through that setup, with real excerpts from the
-public repository it lives in.
-
-It's for two kinds of reader. If you're a founder thinking of hiring me, it
-shows what happens to your code between "write this feature" and the merge. If
-you run agents yourself, you can copy any part of it.
-
-I already wrote about the numbers:
-[what my agents cost per line on each model](/blog/opus-5-5-vs-sonnet-5-agent-costs)
-and
-[my first 30 days on Claude Code against three months on MiniMax M3](/blog/claude-code-vs-minimax-m3-30-days).
-This post is about the machinery, not the bill.
+around them: one rules source for three harnesses, a worktree per task, and a
+reviewer agent that breaks the code to test the tests.
 
 ## A few words first
 
@@ -162,9 +152,9 @@ merge that bypasses branch protection, and new version 4 UUIDs in code. It also
 refuses a GitHub issue or pull request body without the `<!-- agent -->` marker,
 so I can tell my own comments from my agents'.
 
-The README is honest about its limits: it reads a command's words, not what the
-shell would run, and "the guard catches accidents, not deliberate leaks". That's
-the right bar for it. It stops a confused agent; it isn't a sandbox.
+The README states its limits: it reads a command's words, not what the shell
+would run, and "the guard catches accidents, not deliberate leaks". That's the
+right bar for it. It stops a confused agent; it isn't a sandbox.
 
 ## One worktree per task
 
@@ -339,6 +329,11 @@ budget, and each one is still cheaper than the second time.
 
 ### What still goes wrong
 
+I already wrote about the numbers:
+[what my agents cost per line on each model](/blog/opus-5-5-vs-sonnet-5-agent-costs)
+and
+[my first 30 days on Claude Code against three months on MiniMax M3](/blog/claude-code-vs-minimax-m3-30-days).
+
 **Most pull requests fail their first review.** In the cost post's data, most
 pull requests from every model failed their first review on ordinary code.
 That's the gate doing its job, and it's also the bill: in one window, fix rounds
@@ -346,7 +341,7 @@ were about 71% of what the implementers cost.
 
 **The guard has holes, and says so.** The hook reads words, so it misses `rm`
 inside `xargs` or `bash -c '…'`. The README lists those gaps instead of hiding
-them. The prose rule still applies; the hook is a second net, not the only one.
+them. The prose rule still applies, and the hook is a second net under it.
 
 ## What this means if you hire me
 

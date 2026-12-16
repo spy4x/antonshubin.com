@@ -178,6 +178,7 @@ export const catalogItems: CatalogItem[] = [
       "An app built with Lovable or Cursor on Supabase, checked for security gaps before launch, with a list of what to fix first.",
       "Technical due diligence before an acquisition, to assess code quality and security",
       "A performance audit for a SaaS platform with slow response times and frequent outages",
+      "A team that ships with AI coding agents, checked for what the agents let through, with the rules and checks of an AI development workflow that would have caught it.",
     ],
   },
   {
@@ -235,6 +236,7 @@ export const catalogItems: CatalogItem[] = [
       "Docker deployment on your server (staging + production)",
       "CI/CD pipeline + automated backups",
       `${promise("free-bugfixes").title} + handoff walkthrough`,
+      "Built with my AI development workflow: AI agents write the code to my rules, and a separate reviewer agent checks every change before it merges",
     ],
     exclusions: [
       "Native mobile apps (iOS/Android) — web-responsive only",
@@ -285,6 +287,15 @@ export const catalogItems: CatalogItem[] = [
       "Post-launch support: server health and performance monitoring, backup verification, security patches",
       "Triage for production incidents",
       "Monthly status report and technical roadmap update",
+      "Setting up an AI development workflow for your team, when you want one",
+    ],
+    alsoCovers: [
+      {
+        id: "ai-development-workflow",
+        title: "AI development workflow for your team",
+        desc:
+          "I set up the way I build on your own repositories. Written issues go to AI coding agents, a separate reviewer agent checks every change before it merges, and a daily budget caps what the agents spend. Every week I go through the agents' sessions with your team to see where they got stuck and what it cost, then fix the rule or the check behind it. My own repositories run this way: in November 2026 they merged over 1,800 pull requests.",
+      },
     ],
     tech: [
       "Any stack",

@@ -124,6 +124,8 @@ Deno.test("/blog and six sample posts have no horizontal scroll and no axe viola
     "/blog/preact-component-library-without-shadcn",
     // The step-vs-rate explorer's table.
     "/blog/neon-hydrogen-carbon-fable-agent-costs",
+    // Cards in place of a wide table, and a calculator (#820).
+    "/blog/claude-code-vs-antigravity-vs-codex",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com" },
@@ -330,6 +332,41 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
     await dialog.waitFor({ state: "visible" })
     const src = await dialog.locator("img").getAttribute("src")
     assert(src?.includes("/cover-full.webp"), `the lightbox shows ${src}`)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the first /blog cover loads the 480px copy on a 1x phone and a 2x 1440px screen, the 720px one on a 412px phone at 1.75x, and the 1000px one at 3x", async () => {
+  // #599: with sizes="100vw" Lighthouse's phone (412px at 1.75x) wanted
+  // 721px and fetched the 1000px copy, though the cover is drawn 380px wide.
+  const cases: [number, number, string][] = [
+    [412, 1, "cover-480.webp"],
+    [412, 1.75, "cover-720.webp"],
+    [390, 3, "cover.webp"],
+    [1440, 2, "cover-480.webp"],
+  ]
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const [width, dpr, file] of cases) {
+      // A fresh page per case: Chrome reuses a larger copy it already holds.
+      const page = await newPage(browser, {
+        viewport: { width, height: 900 },
+        deviceScaleFactor: dpr,
+      })
+      await page.goto(`${site.origin}/blog`, { waitUntil: "load" })
+      const src = await page.locator("[data-post-row] img").first().evaluate(
+        (img: HTMLImageElement) => new URL(img.currentSrc).pathname,
+      )
+      assert(
+        src.endsWith(`/${file}`),
+        `at ${width}px and ${dpr}x the first cover loaded ${src}, not ${file}`,
+      )
+      await page.close()
+    }
   } finally {
     await browser?.close()
     await site.stop()

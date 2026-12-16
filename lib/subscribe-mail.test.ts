@@ -59,11 +59,14 @@ Deno.test("the welcome opens by saying what the subscriber will get: the sign-up
   const text = String(relay.mails[0].text)
   const opening = text.split("\n\n")[1]
   assertEquals(opening.startsWith("You're in. You'll get a mail when"), true)
-  for (
-    const topic of ["decisions for founders", "AI and MCP", "self-hosting"]
-  ) {
-    assertStringIncludes(opening, topic)
-  }
+  // Pinned, so dropping a topic from the list fails here (#640).
+  assertEquals(NEWSLETTER_TOPICS, [
+    `decisions for founders`,
+    `developer craft`,
+    `AI and MCP`,
+    `self-hosting`,
+    `my own mistakes`,
+  ])
   for (const topic of NEWSLETTER_TOPICS) {
     assertStringIncludes(opening, topic)
     assertStringIncludes(NEWSLETTER_LINE, topic)
