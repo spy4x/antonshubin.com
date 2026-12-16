@@ -355,7 +355,7 @@ export default define.page(function CatalogDetail(ctx) {
             {item.alsoCovers && item.alsoCovers.length > 0 && (
               <section aria-labelledby="service-also">
                 <h2 id="service-also" class="text-2xl text-parchment mb-4">
-                  Also built under this item
+                  Also part of this service
                 </h2>
                 <div class="space-y-5 max-w-2xl">
                   {item.alsoCovers.map((c) => (
