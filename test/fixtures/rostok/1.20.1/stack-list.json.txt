@@ -1,0 +1,2041 @@
+[
+  {
+    "name": "adguard",
+    "description": "Network-wide ad and tracker blocking DNS server (AdGuard Home)",
+    "category": "network",
+    "variables": [
+      {
+        "key": "ADGUARD_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "ADGUARD_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "ADGUARD_DNS_BIND",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "akaunting",
+    "description": "Self-hosted accounting and invoicing (Akaunting + MariaDB)",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "AKAUNTING_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AKAUNTING_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AKAUNTING_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "AKAUNTING_DB_ROOT_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "AKAUNTING_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "audiobookshelf",
+    "description": "Audiobook and ebook server (advplyr/audiobookshelf)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "AUDIOBOOKSHELF_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUDIOBOOKSHELF_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_BOOKS",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "authelia",
+    "description": "Single sign-on portal (Authelia) for services behind Traefik",
+    "category": "auth",
+    "variables": [
+      {
+        "key": "AUTHELIA_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_REDIS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_SESSION_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "AUTHELIA_STORAGE_ENCRYPTION_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "AUTHELIA_ADMIN_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_ADMIN_EMAIL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_ADMIN_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "AUTHELIA_SMTP_ADDRESS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_SMTP_SENDER",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_SMTP_USERNAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "AUTHELIA_SMTP_PASSWORD",
+        "required": false,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "bulwark",
+    "description": "Modern JMAP webmail client for the Stalwart mail server",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "BULWARK_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "BULWARK_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "BULWARK_ADMIN_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "BULWARK_SESSION_SECRET",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "caldav-mcp",
+    "description": "CalDAV MCP server for AI assistants: events and tasks (spy4x/caldav-mcp)",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "CALDAV_MCP_SERVER_URL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_USERNAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDAV_MCP_TOKEN",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDAV_MCP_PUBLIC",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_DOMAIN",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_TRUSTED_PROXIES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_PUBLIC_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_OWNER_PASSWORD_HASH",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "CALDAV_MCP_AUTH_PEPPER",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "CALDAV_MCP_TOOLS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_ALLOW_TOKEN_WITH_OAUTH",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "caldav-tasks-web",
+    "description": "Web client for the tasks on a CalDAV server: one owner, one account, no database",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "CALDAV_TASKS_WEB_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_TASKS_WEB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDAV_TASKS_WEB_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "caldiy",
+    "description": "Cal.diy scheduling platform (community edition of Cal.com)",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "CALDIY_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_VERSION",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_REDIS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_CRON_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDIY_NEXTAUTH_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDIY_ENCRYPTION_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDIY_CRON_API_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CALDIY_SMTP_HOST",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_SMTP_PORT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_SMTP_FROM",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_SMTP_USERNAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CALDIY_SMTP_PASSWORD",
+        "required": false,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "cloudflared",
+    "description": "Cloudflare Tunnel connector: expose services without open ports",
+    "category": "network",
+    "variables": [
+      {
+        "key": "CLOUDFLARED_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CLOUDFLARED_TUNNEL_TOKEN",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CLOUDFLARED_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CLOUDFLARED_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "deepseek-harness",
+    "description": "AI agent harness with plugin-based web UI (DeepSeek) — host-level",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "DEEPSEEK_HARNESS_VERSION",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "docker-registry",
+    "description": "Private Docker registry with a web UI (registry:2 + joxit/docker-registry-ui)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "DOCKER_REGISTRY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "DOCKER_REGISTRY_UI_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "DOCKER_REGISTRY_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "DOCKER_REGISTRY_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "DOCKER_REGISTRY_PASSWORD",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "docker-sock-proxy",
+    "description": "Filtered Docker API for containers that need it (tecnativa/docker-socket-proxy)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "DOCKER_SOCK_PROXY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "email-mcp",
+    "description": "Email MCP server (IMAP and SMTP) for AI assistants (ai-zerolab/mcp-email-server)",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "EMAIL_MCP_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_TOKEN",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "EMAIL_MCP_ALLOWED_USERS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_HOST",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "EMAIL_MCP_FULL_NAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_ACCOUNT_NAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_USER_2",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_PASSWORD_2",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "EMAIL_MCP_FULL_NAME_2",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "EMAIL_MCP_ACCOUNT_NAME_2",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "filebrowser",
+    "description": "Self-hosted web-based file manager",
+    "category": "storage",
+    "variables": [
+      {
+        "key": "FILEBROWSER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "FILEBROWSER_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MEDIA",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_VIDEOS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MUSIC",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_BOOKS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_SYNC",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MOVIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_SERIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_OTHER",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "gatus",
+    "description": "Lightweight health-check status page with ntfy alerting",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "GATUS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GATUS_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GATUS_BASIC_AUTH_BASE64",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "GATUS_NTFY_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GATUS_NTFY_TOPIC_UPTIME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GATUS_NTFY_TOKEN_UPTIME",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "GATUS_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GATUS_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "gitea",
+    "description": "Self-hosted Git service (gitea/gitea + Postgres)",
+    "category": "devtools",
+    "variables": [
+      {
+        "key": "GITEA_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GITEA_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GITEA_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GITEA_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GITEA_SMTP_HOST",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GITEA_SMTP_PORT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GITEA_SMTP_USERNAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GITEA_SMTP_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GITEA_SMTP_FROM",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "github-mcp",
+    "description": "GitHub MCP server over Streamable HTTP for AI assistants",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "GITHUB_MCP_TOKEN",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GITHUB_MCP_TOOLSETS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GITHUB_MCP_VERSION",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "google-maps-mcp",
+    "description": "Google Maps MCP server: places, geocoding, directions, weather",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "GOOGLE_MAPS_MCP_API_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GOOGLE_MAPS_MCP_ENABLED_TOOLS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GOOGLE_MAPS_MCP_VERSION",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "healthchecks",
+    "description": "Cron job and scheduled task monitoring with alerts for missed pings",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "HEALTHCHECKS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "HEALTHCHECKS_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "HEALTHCHECKS_SECRET_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "HEALTHCHECKS_SMTP_HOST",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "HEALTHCHECKS_SMTP_PORT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "HEALTHCHECKS_SMTP_USERNAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "HEALTHCHECKS_SMTP_PASSWORD",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "HEALTHCHECKS_SMTP_FROM",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "home-assistant",
+    "description": "Open source home automation, host networking for LAN device discovery",
+    "category": "home",
+    "variables": [
+      {
+        "key": "HOME_ASSISTANT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "HOME_ASSISTANT_ZIGBEE_DEVICE",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "HOME_ASSISTANT_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "HOME_ASSISTANT_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "immich",
+    "description": "Photo library with machine learning and kiosk slideshow (immich-app/immich)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "IMMICH_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_KIOSK_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_VERSION",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_KV_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_KIOSK_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "IMMICH_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "IMMICH_KIOSK_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "IMMICH_MCP_API_KEY",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "IMMICH_KIOSK_API_KEY",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "IMMICH_KIOSK_EXCLUDED_PEOPLE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PATH_PHOTOS",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "jellyfin",
+    "description": "Self-hosted media server (movies, TV, music, books)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "JELLYFIN_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "JELLYFIN_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MEDIA",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_VIDEOS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MUSIC",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "librespeed",
+    "description": "Self-hosted speed-test tool (librespeed/speedtest)",
+    "category": "tools",
+    "variables": [
+      {
+        "key": "LIBRESPEED_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "LIBRESPEED_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "LIBRESPEED_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "LIBRESPEED_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "LIBRESPEED_PASSWORD",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "metube",
+    "description": "Web front end for yt-dlp downloads (alexta69/metube)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "METUBE_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "METUBE_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_VIDEOS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MUSIC",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "mig",
+    "description": "Tiny self-hosted meeting scheduler: one owner, one URL, book a time slot",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "MIG_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "MIG_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "MIG_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "MIG_EMBED_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "mirotalk",
+    "description": "Peer-to-peer video calls with a bundled TURN relay (MiroTalk P2P + coturn)",
+    "category": "communication",
+    "variables": [
+      {
+        "key": "MIROTALK_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "MIROTALK_COTURN_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "MIROTALK_CERT_EXTRACT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "MIROTALK_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "MIROTALK_PUBLIC_IP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "MIROTALK_TURN_SERVER_USERNAME",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "MIROTALK_TURN_SERVER_CREDENTIAL",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "MIROTALK_JWT_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "MIROTALK_API_KEY_SECRET",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "nginx",
+    "description": "Static site server for a landing page, dashboard or docs (nginx)",
+    "category": "web",
+    "variables": [
+      {
+        "key": "NGINX_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "NGINX_CONTAINER_NAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "NGINX_DOMAIN",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "ntfy",
+    "description": "Self-hosted push notifications (binwiederhier/ntfy)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "NTFY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "NTFY_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "NTFY_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "NTFY_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "oko",
+    "description": "Server-rendered homelab dashboard fed by Gatus (spy4x/oko)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "OKO_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OKO_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OKO_UPTIME_HOSTS",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "ollama",
+    "description": "Local LLM server with an OpenAI-compatible API (NVIDIA GPU required)",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "OLLAMA_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OLLAMA_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OLLAMA_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OLLAMA_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "omni-tools",
+    "description": "Everyday online tools that run in your browser (iib0011/omni-tools)",
+    "category": "tools",
+    "variables": [
+      {
+        "key": "OMNI_TOOLS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OMNI_TOOLS_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OMNI_TOOLS_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OMNI_TOOLS_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "open-webui",
+    "description": "Chat UI for local and hosted LLMs (open-webui/open-webui)",
+    "category": "ai",
+    "variables": [
+      {
+        "key": "OPEN_WEBUI_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_MCPO_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_OPENAI_API_KEYS",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_OPENAI_API_BASE_URLS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_WEBUI_SECRET_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_HF_TOKEN",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_MCPO_API_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_CALDAV_MCP_TOKEN",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_EMAIL_MCP_TOKEN",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "OPEN_WEBUI_OPENAI_API_CONFIGS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_DEFAULT_MODELS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_IMAGE_GENERATION",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_IMAGE_GENERATION_MODEL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_WEB_LOADER_ENGINE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_PLAYWRIGHT_WS_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_RAG_LOCAL_WEB_FETCH",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_WEB_SEARCH",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_WEB_SEARCH_ENGINE",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_SEARXNG_QUERY_URL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_WEB_SEARCH_RESULT_COUNT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_OLLAMA_API",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_OLLAMA_API_BASE_URL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_OLLAMA_BASE_URL",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_PLAYWRIGHT_MCP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_CALDAV_MCP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_EMAIL_MCP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_GOOGLE_MAPS_MCP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_GITHUB_MCP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_DEFAULT_USER_ROLE",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_SIGNUP",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_LOGIN_FORM",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_CONTENT_EXTRACTION_ENGINE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_TIKA_SERVER_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_RAG_TOP_K",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_RAG_FILE_MAX_COUNT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_RAG_FILE_MAX_SIZE",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_ENABLE_PERSISTENT_CONFIG",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "OPEN_WEBUI_WEBUI_NAME",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "pangolin",
+    "description": "Self-hosted tunnel broker: publish services of remote sites over WireGuard",
+    "category": "proxy",
+    "variables": [
+      {
+        "key": "PANGOLIN_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_GERBIL_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_TRAEFIK_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_CONTAINER_NAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_GERBIL_CONTAINER_NAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_TRAEFIK_CONTAINER_NAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_GERBIL_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_GERBIL_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_TRAEFIK_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PANGOLIN_TRAEFIK_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "piped",
+    "description": "Privacy-friendly YouTube front end (TeamPiped/Piped)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "PIPED_FRONTEND_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_BACKEND_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_PROXY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_BG_HELPER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PIPED_API_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PIPED_PROXY_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PIPED_DB_NAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PIPED_DB_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PIPED_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "playwright",
+    "description": "Playwright browser server and MCP proxy for AI agents",
+    "category": "tools",
+    "variables": [
+      {
+        "key": "PLAYWRIGHT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "searxng",
+    "description": "Meta search engine (searxng/searxng)",
+    "category": "tools",
+    "variables": [
+      {
+        "key": "SEARXNG_REDIS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SEARXNG_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SEARXNG_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "SEARXNG_SECRET_KEY",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "stalwart",
+    "description": "Self-hosted mail server (Stalwart) with Let's Encrypt certificates synced from Traefik",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "STALWART_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "STALWART_MTA_STS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "STALWART_CERT_SYNC_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "STALWART_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "STALWART_MTA_STS_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "STALWART_WEBMAIL_ORIGIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "STALWART_ADMIN_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "STALWART_EXTRA_DOMAINS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "STALWART_INITIAL_DEPLOY",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "STALWART_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "STALWART_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "syncthing",
+    "description": "Continuous file sync between servers (syncthing/syncthing)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "SYNCTHING_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SYNCTHING_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "SYNCTHING_API_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "SYNCTHING_GUI_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "SYNCTHING_GUI_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "SYNCTHING_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "SYNCTHING_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "traefik",
+    "description": "Reverse proxy with auto-TLS via Let's Encrypt",
+    "category": "proxy",
+    "variables": [
+      {
+        "key": "TRAEFIK_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_BASIC_AUTH_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_BASIC_AUTH_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "TRAEFIK_FORWARDED_TRUSTED_IPS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_PROXY_IP",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "TRAEFIK_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "traggo",
+    "description": "Tag-based time tracker (traggo/server)",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "TRAGGO_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "TRAGGO_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "TRAGGO_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "TRAGGO_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "transmission",
+    "description": "BitTorrent client with web UI (linuxserver/transmission)",
+    "category": "media",
+    "variables": [
+      {
+        "key": "TRANSMISSION_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "TRANSMISSION_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MOVIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_SERIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MUSIC",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_BOOKS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_OTHER",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "umami",
+    "description": "Privacy-first web analytics with a PostgreSQL database (Umami)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "UMAMI_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "UMAMI_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "UMAMI_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "UMAMI_PROXY_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "UMAMI_PROXY_WWW_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "UMAMI_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "UMAMI_APP_SECRET",
+        "required": true,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "usememos",
+    "description": "Self-hosted notes (usememos/memos)",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "USEMEMOS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "USEMEMOS_DOMAIN",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "vaultwarden",
+    "description": "Bitwarden-compatible password manager with SMTP notifications",
+    "category": "security",
+    "variables": [
+      {
+        "key": "VAULTWARDEN_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SIGNUPS_ALLOWED",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_INVITATIONS_ALLOWED",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SHOW_PASSWORD_HINT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_LOGIN_RATELIMIT_MAX_BURST",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_LOGIN_RATELIMIT_SECONDS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_INCOMPLETE_2FA_TIME_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_LOG_LEVEL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_EMERGENCY_ACCESS_ALLOWED",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SMTP_HOST",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SMTP_PORT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SMTP_FROM",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SMTP_USERNAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VAULTWARDEN_SMTP_PASSWORD",
+        "required": false,
+        "secret": true
+      }
+    ]
+  },
+  {
+    "name": "victoria-metrics",
+    "description": "Metrics and logs stack (VictoriaMetrics, VictoriaLogs, vmagent, promtail)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "VICTORIA_METRICS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_VMAGENT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_LOGS_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_PROMTAIL_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_NODE_EXPORTER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_CADVISOR_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "watchtower",
+    "description": "Automatic Docker container image updates (nickfedor/watchtower)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "WATCHTOWER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WATCHTOWER_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "WATCHTOWER_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "wireguard",
+    "description": "WireGuard VPN server (linuxserver/wireguard)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "WIREGUARD_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WIREGUARD_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "WIREGUARD_PEERS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "WIREGUARD_DNS",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "woodpecker",
+    "description": "CI server and Docker agent (woodpeckerci) with GitHub sign-in",
+    "category": "devtools",
+    "variables": [
+      {
+        "key": "WOODPECKER_SERVER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_AGENT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_MAX_WORKFLOWS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_AGENT_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "WOODPECKER_GITHUB_CLIENT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_GITHUB_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "WOODPECKER_ADMIN",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "zond",
+    "description": "Health-probe bridge: 200 or 503 per container for external monitors (spy4x/zond)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "ZOND_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "ZOND_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "ZOND_CPU_LIMIT",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "ZOND_MEM_LIMIT",
+        "required": true,
+        "secret": false
+      }
+    ]
+  }
+]
+

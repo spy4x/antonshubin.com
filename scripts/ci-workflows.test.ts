@@ -2,13 +2,14 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { parse } from "jsr:@std/yaml@^1.0.5"
 
 interface Condition {
-  event: string | string[]
+  event?: string | string[]
   branch?: string
   evaluate?: string
-  path?: { include: string[]; exclude?: string[]; on_empty?: boolean }
+  path?: { include?: string[]; exclude?: string[]; on_empty?: boolean }
 }
 interface Workflow {
   when: Condition[]
+  services: Record<string, { when?: Condition | Condition[] }>
   steps: Record<
     string,
     { when?: Condition | Condition[]; image: string; commands: string[] }
@@ -119,8 +120,25 @@ Deno.test("every seed-site step runs inside seed-site/", () => {
   const steps = Object.entries(seed.steps)
   assertEquals(steps.map(([name]) => name), ["install", "check", "integration"])
   for (const [name, { commands }] of steps) {
-    assert(commands.includes("cd seed-site"), `${name} runs at the root`)
+    const cd = commands.indexOf("cd seed-site")
+    const firstDeno = commands.findIndex((c) => /\bdeno /.test(c))
+    assert(cd >= 0 && cd < firstDeno, `${name} runs deno at the root`)
   }
+})
+
+Deno.test("a seed-site change of Markdown only starts no integration stack", async () => {
+  // Seed's ci.yml lists the Markdown its stack never reads; here the same
+  // list sits under seed-site/, and the step and both services skip together.
+  const seedCi = parse(
+    await Deno.readTextFile(
+      new URL("../seed-site/.woodpecker/ci.yml", import.meta.url),
+    ),
+  ) as { variables: [string[]] }
+  const exclude = seedCi.variables[0].map((glob) => `seed-site/${glob}`)
+  const when = [{ path: { exclude } }]
+  assertEquals(seed.steps.integration.when, when)
+  assertEquals(seed.services.postgres.when, when)
+  assertEquals(seed.services.valkey.when, when)
 })
 
 Deno.test("Seed's tests see paths relative to seed-site/", () => {

@@ -42,10 +42,21 @@ import {
   WHY_NOT_JUST_AI_H1,
 } from "../lib/why-not-just-ai.ts"
 import { LOCATION } from "../lib/config.ts"
-import { ACCENT, INK } from "../lib/brand-colors.ts"
 import type { Browser } from "playwright"
 import { fromFileUrl } from "@std/path"
 import { stripFile } from "./strip-metadata.ts"
+import {
+  ACCENT,
+  BG,
+  cardHtml,
+  escapeHtml,
+  fontFace,
+  HEIGHT,
+  ogFonts,
+  SUB_COLOR,
+  TITLE_COLOR,
+  WIDTH,
+} from "./og-card.ts"
 import { startSite } from "../test/harness.ts"
 import {
   hashHtml,
@@ -55,54 +66,9 @@ import {
   planRun,
 } from "./og-plan.ts"
 
-const WIDTH = 1200
-const HEIGHT = 630
-
-// Colors match the coming visual system (#214): Ink background, Parchment
-// title text, a muted secondary, the orange accent used only as a small bar.
-const BG = INK
-const TITLE_COLOR = "#efebe2"
-const SUB_COLOR = "#bcb7af"
-
 const ROOT = new URL("../", import.meta.url)
 const OG_DIR = new URL("static/img/og/", ROOT)
 const HASHES_FILE = new URL("scripts/og-hashes.json", ROOT)
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-}
-
-function cardHtml(title: string, subtitle: string): string {
-  return `<!doctype html>
-<html><head><meta charset="utf-8"><style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: ${WIDTH}px; height: ${HEIGHT}px; background: ${BG}; overflow: hidden;
-  }
-  body {
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 84px;
-    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  }
-  .bar { width: 64px; height: 6px; background: ${ACCENT}; margin-bottom: 36px; }
-  h1 {
-    color: ${TITLE_COLOR}; font-size: 58px; line-height: 1.22; font-weight: 700;
-    max-width: 1020px;
-  }
-  p {
-    color: ${SUB_COLOR}; font-size: 28px; line-height: 1.4; margin-top: 28px;
-    max-width: 920px;
-  }
-</style></head>
-<body>
-  <div class="bar"></div>
-  <h1>${escapeHtml(title)}</h1>
-  ${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ""}
-</body></html>`
-}
 
 async function render(
   browser: Browser,
@@ -114,6 +80,7 @@ async function render(
   })
   try {
     await page.setContent(html, { waitUntil: "load" })
+    await page.evaluate(() => document.fonts.ready)
     await Deno.mkdir(new URL("./", outUrl), { recursive: true })
     // Playwright's `path` option is an OS path, not a URL — `.pathname`
     // isn't one (unescaped, and wrong on Windows), so go through
@@ -129,18 +96,6 @@ async function render(
 const SOCIAL_WIDTH = 1280
 const SOCIAL_HEIGHT = 640
 const SOCIAL_FILE = new URL("docs/social-preview.png", ROOT)
-const FONT_DIR = new URL("assets/fonts/", ROOT)
-
-async function fontFace(
-  family: string,
-  file: string,
-  weight: number,
-  style = "normal",
-): Promise<string> {
-  const data = await Deno.readFile(new URL(file, FONT_DIR))
-  return `@font-face { font-family: "${family}"; font-weight: ${weight}; font-style: ${style};
-    src: url(data:font/woff2;base64,${data.toBase64()}) format("woff2"); }`
-}
 
 /**
  * Card for the repository's GitHub social preview (#291): the site's name and
@@ -242,10 +197,10 @@ async function mainSocial() {
 }
 
 /** Every card the site serves, in a stable order. */
-function allCards(): OgCard[] {
+function allCards(fonts: string): OgCard[] {
   const card = (file: string, title: string, subtitle: string): OgCard => ({
     file,
-    html: cardHtml(title, subtitle),
+    html: cardHtml(title, subtitle, fonts),
   })
   const allProjects = projects.freelance.filter((
     p,
@@ -319,7 +274,7 @@ function fileExists(file: string): boolean {
  * HTML changed since `scripts/og-hashes.json` (or whose PNG is missing).
  */
 async function main(args: string[]) {
-  const cards = allCards()
+  const cards = allCards(await ogFonts())
   const hashes: OgHashes = Object.fromEntries(
     await Promise.all(cards.map(async (c) => [c.file, await hashHtml(c.html)])),
   )

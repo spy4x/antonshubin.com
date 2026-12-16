@@ -7,7 +7,7 @@ tldr:
   - "zond runs on the same Docker network as your services, sends each one a plain HTTP GET and answers 200 ok or 503 unreachable. No login, no auth bypass."
   - "Its image is a 3.7 MB download. On my laptop it used about 3 MB of memory idle and stayed under 14 MB through 1,000 requests."
   - "I rewrote it from Deno to Go in July 2026. The last Deno version, rebuilt for comparison, is a 117 MB image that idles at 19 MB."
-intro: "If your self-hosted services sit behind Authelia or Authentik, your monitor sees a login page instead of your services. This post shows how zond checks them from the inside without a monitoring account, how to set it up, and what it costs in memory and disk."
+intro: "If your self-hosted services sit behind Authelia or Authentik, your monitor sees a login page instead of your services. zond checks them from the inside without a monitoring account."
 publishedAt: "2026-08-26"
 updatedAt: "2026-10-30"
 readTime: 7
@@ -22,9 +22,8 @@ catalogSlug: "cto-advisory-retainer"
 You put Authelia or Authentik in front of your self-hosted services, and now
 nobody gets in without logging in. That includes your monitor.
 
-This post is for people who run their own services and want honest health checks
-for them. I'll show what zond does, the whole setup, why it has no login of its
-own, and what it costs to run, with numbers you can check yourself.
+zond checks them from the inside, with no login of its own. The setup and its
+cost in memory and disk are below, with numbers you can check yourself.
 
 ## Why your monitor sees only the login page
 

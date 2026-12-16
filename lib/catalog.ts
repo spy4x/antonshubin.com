@@ -42,6 +42,8 @@ export interface CatalogExample {
 /** A kind of work sold under an item; its `id` is the page's `#fragment`. */
 export interface CatalogCover extends CatalogExample {
   id: string
+  /** A blog post slug; the page links the post under the description. */
+  post?: string
 }
 
 export interface CatalogItem {
@@ -292,6 +294,7 @@ export const catalogItems: CatalogItem[] = [
     alsoCovers: [
       {
         id: "ai-development-workflow",
+        post: "background-lead-ai-agents",
         title: "AI development workflow for your team",
         desc:
           "I set up the way I build on your own repositories. Written issues go to AI coding agents, a separate reviewer agent checks every change before it merges, and a daily budget caps what the agents spend. Every week I go through the agents' sessions with your team to see where they got stuck and what it cost, then fix the rule or the check behind it. My own repositories run this way: in November 2026 they merged over 1,800 pull requests.",

@@ -12,7 +12,9 @@ or Slack render as a link preview. It renders each PNG from the post/project
 title and description already in `lib/data.ts`, never from the committed cover
 SVGs, through the Chromium already pinned for the browser-driven tests
 (`test/browser.ts`'s `launchChromium()`) instead of adding a new image-rendering
-dependency.
+dependency. Every card embeds the site's own faces from `assets/fonts/`
+(Literata 600 for the title, Geist 400 for the subtitle, Latin and Cyrillic), so
+a card looks the same on any machine and matches the site.
 
 Regeneration is one command: `deno task og` (no build needed). Run it whenever a
 post or project title or description changes, then commit the changed PNGs — for
