@@ -4,10 +4,10 @@
 # (the post page, at most 720px wide) and, when that is wider than 480px,
 # cover-full-480.webp, and as cover-zoom.webp (the lightbox, at blog-meme.sh's
 # own size, at most 1000px), then centred on a 1000x420 canvas over a blurred
-# copy of itself as cover.png (Dev.to, newsletter), cover.webp, cover-720.webp and
-# cover-480.webp (the /blog list), all in static/img/blog/<slug>/. A 1000x420 picture with
-# no captions is kept as cover.png itself, so a rerun adds no loss. Prints the
-# post's coverSize line. Arguments and captions as in blog-meme.sh:
+# copy of itself as cover.png (Dev.to, newsletter), cover.webp, cover-720.webp
+# and cover-480.webp (the /blog list), all in static/img/blog/<slug>/. A
+# 1000x420 picture with no captions is kept as cover.png itself, so a rerun
+# adds no loss. Prints the post's coverSize line. Arguments and captions as in blog-meme.sh:
 #
 #   scripts/blog-cover.sh <slug> <image> ["x y w h CAPTION [dark]"]...
 set -euo pipefail

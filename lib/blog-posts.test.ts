@@ -152,7 +152,7 @@ const ALL_COVER_FILES = [
 const WITH_COVER = (path: string) =>
   VALID.replace("/img/blog/ship-it-today/cover.png", path)
 
-Deno.test("a cover PNG under static/img with its five WebP copies beside it is kept", () => {
+Deno.test("a cover PNG under static/img with its six WebP copies beside it is kept", () => {
   const dir = coverDir({ ok: ALL_COVER_FILES })
   try {
     const post = parseBlogArticle(
