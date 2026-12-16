@@ -602,7 +602,7 @@ export const tools: Tool[] = [
     runtime:
       "Deno on the server; @spy4x/time, @spy4x/validation and @spy4x/caldav use no Deno.* API, so they also run in a browser, untested there",
     usedFor:
-      "Seed, my SaaS starter, imports ten of these packages, mig, my meeting scheduler, seven, and this site six.",
+      "Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site six.",
     proofLinks: [
       {
         label: "Seed's imports in deno.jsonc",

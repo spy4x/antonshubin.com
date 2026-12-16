@@ -134,8 +134,8 @@ Deno.test("the ts-libs page wears the frame and lets the visitor open each packa
   }
 })
 
+// Index 0 is "one": a file with no ts-libs import has no word and throws.
 const NUMBER_WORDS = [
-  "zero",
   "one",
   "two",
   "three",
@@ -156,7 +156,7 @@ function importedWord(json: string): string {
     [...json.matchAll(/jsr:@spy4x\/([a-z-]+)@\d/g)].map((m) => m[1])
       .filter((n) => !n.startsWith("preact-")),
   )
-  const word = NUMBER_WORDS[names.size]
+  const word = NUMBER_WORDS[names.size - 1]
   if (!word) throw new Error(`no word for ${names.size} imports`)
   return word
 }
@@ -169,7 +169,7 @@ Deno.test("the ts-libs page and its entry say how many packages Seed, mig and th
   )
   assert(
     tool.usedFor!.includes(
-      `imports ${seed} of these packages, mig, my meeting scheduler, ${mig}, and this site ${site}.`,
+      `imports ${seed} of these packages; mig, my meeting scheduler, ${mig}; and this site ${site}.`,
     ),
     tool.usedFor,
   )
