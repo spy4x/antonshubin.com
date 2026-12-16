@@ -44,8 +44,8 @@ export default define.page(function App({ Component, req }) {
             the home page's LCP worse — CPU-only and slow-network alike —
             even deprioritized with fetchpriority="low", because the home
             page's LCP element was then the hero <img fetchpriority="high">,
-            not text, and any extra early request competes with it. Today
-            it is the H1, painted in its fallback face before any font
+            not text, and any extra early request competes with it. On a
+            phone it is now the H1, painted in its fallback face before any font
             arrives (docs/pages/type.md, #874).
             See scripts/lcp.ts's docs and the PR body for the numbers.
             font-display: swap plus assets/styles.css's size-adjusted
