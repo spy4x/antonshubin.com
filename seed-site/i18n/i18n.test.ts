@@ -1,0 +1,112 @@
+/// <reference lib="deno.ns" />
+/**
+ * Holds every catalog to its English source (#216): a missing, extra, empty, stale or malformed
+ * translation fails with a message that ends in the command that fixes it, and an English key no
+ * code names fails too. The failure list is the translator's work list (`TRANSLATING.md`).
+ */
+import { expect } from "@std/expect"
+import { walk } from "@std/fs/walk"
+import { checkCatalogs, findUnusedKeys } from "@spy4x/platform/universal/i18n"
+import { LANGUAGES } from "@domain/identity"
+import { importCatalog, NAMESPACES, readCatalogs } from "./stamp.ts"
+import { SKIPPED_PATHS } from "../infra/scripts/skipped-paths.ts"
+
+const root = new URL(`../`, import.meta.url)
+
+/** Every non-test source file of the apps and the libraries, where a key is named. */
+async function sourceTexts(): Promise<string[]> {
+  const texts: string[] = []
+  for (const folder of [`apps`, `libs`]) {
+    for await (
+      const entry of walk(new URL(folder, root), {
+        exts: [`.ts`, `.tsx`],
+        includeDirs: false,
+        skip: [...SKIPPED_PATHS, /\.test\.tsx?$/],
+      })
+    ) texts.push(await Deno.readTextFile(entry.path))
+  }
+  // An empty walk would find every key unused, and a wrong root would pass nothing: require both.
+  if (texts.length < 100) throw new Error(`The walk of apps and libs found ${texts.length} files.`)
+  return texts
+}
+
+for (const namespace of NAMESPACES) {
+  const dir = new URL(`${namespace}/`, import.meta.url)
+
+  Deno.test(`i18n ${namespace}: every language translates every English key, in step with its lock`, async () => {
+    const { source, languages } = await readCatalogs(dir)
+    const locks: Record<string, string> = {}
+    for (const language of Object.keys(languages)) {
+      locks[language] = await Deno.readTextFile(new URL(`${language}.lock`, dir)).catch(() => ``)
+    }
+    const problems = await checkCatalogs({ source, languages, locks })
+    expect(problems.map((problem) => problem.message)).toEqual([])
+  })
+
+  Deno.test(`i18n ${namespace}: ships exactly the languages the apps offer`, async () => {
+    const { languages } = await readCatalogs(dir)
+    expect([`en`, ...Object.keys(languages)].sort()).toEqual([...LANGUAGES].sort())
+  })
+}
+
+// A Russian date ends with «г.» ("13 ноября 2026 г."), so a full stop after it shows "г..". The
+// mails drop the second stop in code (`oneStop`, libs/server/mail); the screens cannot, so their
+// Russian never puts one after a date.
+Deno.test(`i18n ru: no screen puts a full stop right after a date`, async () => {
+  const doubled: string[] = []
+  for (const namespace of NAMESPACES.filter((name) => name !== `mail`)) {
+    const { languages } = await readCatalogs(new URL(`${namespace}/`, import.meta.url))
+    const catalog = languages.ru
+    if (!catalog) throw new Error(`i18n/${namespace} has no ru catalog.`)
+    for (const [key, message] of Object.entries(catalog)) {
+      const text = typeof message === `string` ? message : Object.values(message).join(`\n`)
+      if (/\{(date|day|updated)\}(<\/\w+>)?\./.test(text)) doubled.push(`${namespace}: ${key}`)
+    }
+  }
+  expect(doubled).toEqual([])
+})
+
+// French puts a non-breaking space before `: ; ! ?` (TRANSLATING.md), so the mark never wraps onto
+// a line of its own.
+Deno.test(`i18n fr: every space before : ; ! ? is a non-breaking one`, async () => {
+  const breaking: string[] = []
+  for (const namespace of NAMESPACES) {
+    const { languages } = await readCatalogs(new URL(`${namespace}/`, import.meta.url))
+    const catalog = languages.fr
+    if (!catalog) throw new Error(`i18n/${namespace} has no fr catalog.`)
+    for (const [key, message] of Object.entries(catalog)) {
+      const text = typeof message === `string` ? message : Object.values(message).join(`\n`)
+      if (/ [:;!?]/.test(text)) breaking.push(`${namespace}: ${key}`)
+    }
+  }
+  expect(breaking).toEqual([])
+})
+
+Deno.test(`i18n: every English key is named somewhere in the code`, async () => {
+  const texts = await sourceTexts()
+  const unused: string[] = []
+  // `errors` is keyed by the API's error codes, which a screen reads at run time.
+  for (const namespace of NAMESPACES.filter((name) => name !== `errors`)) {
+    const { source } = await readCatalogs(new URL(`${namespace}/`, import.meta.url))
+    unused.push(...findUnusedKeys(source, texts).map((key) => `${namespace}: ${key}`))
+  }
+  expect(unused).toEqual([])
+})
+
+Deno.test(`i18n: a catalog that does not load, or exports no catalog, is named, with the fix`, async () => {
+  const module = (code: string) => `data:application/typescript,${encodeURIComponent(code)}`
+  expect(
+    await importCatalog(module(`export default { "Frame.notes": "Notizen" }`), `i18n/app/de.ts`),
+  )
+    .toEqual({ "Frame.notes": `Notizen` })
+  await expect(
+    importCatalog(module(`export default { "Frame.notes": "Notizen" "x": "y" }`), `i18n/app/de.ts`),
+  )
+    .rejects.toThrow(
+      /^i18n\/app\/de\.ts does not load \(.+\)\. Fix the file.+`deno task test` again\.$/s,
+    )
+  await expect(importCatalog(module(`export const notes = "Notizen"`), `i18n/app/de.ts`))
+    .rejects.toThrow(
+      /^i18n\/app\/de\.ts exports no catalog\. Start it with `export default \{`.+`deno task test` again\.$/,
+    )
+})

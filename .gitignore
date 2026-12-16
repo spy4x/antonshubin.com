@@ -1,39 +1,39 @@
 
-.age/
 # Age encryption key (never commit!)
+.age/
 anton-tasks.md
 data/subscribers.json
 data/subscribers.json.*
 data/leads-failed.jsonl
 data/newsletter-log.json
-.env
 # Environment files
+.env
 .env.*.local
 .env.prod
 .env.deploy
 .env.age
-.env.*.local.age
 # dev .env's own encrypted form was never tracked before age64 either; only
 # .env.prod.age is committed. env:encrypt would turn any .env.*.local into a
 # committable .env.*.local.age too.
-_fresh/
+.env.*.local.age
 # Fresh build directory
-.lighthouseci/
+_fresh/
 # Lighthouse reports (deno task lighthouse)
-launches/
+.lighthouseci/
 # Generated launch-kit drafts
-videos/
+launches/
 # Generated video-kit drafts
-key.txt
+videos/
 # Local private files
-node_modules/
+key.txt
 # npm + other dependencies
-vite.config.ts.timestamp-*.mjs
+node_modules/
 # Vite's bundled config, written while `deno task build` or `dev` runs
+vite.config.ts.timestamp-*.mjs
 .playwright-mcp/
 todos.md
 vendor/
-.ci/
 # CI: the Deno cache and binary the build step shares with later steps (.woodpecker/woodpecker.yml)
-lib/sitemap-lastmod.json
+.ci/
 # Written by `deno task deploy` from git history (scripts/sitemap-lastmod.ts, #495)
+lib/sitemap-lastmod.json

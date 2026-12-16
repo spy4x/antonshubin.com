@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Raw benchmark data; words in it must not become utility classes. */
+@source not "../content/blog/data";
+/* Seed's copy has its own stylesheet; its classes must not reach this one. */
+@source not "../seed-site";
 @import "@spy4x/preact-theme/preset.css";
 
 /*
@@ -119,7 +123,7 @@
 @layer base {
   a:focus-visible {
     outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
     border-radius: 2px;
   }
 }
@@ -408,7 +412,8 @@ div:has(> [data-gallery-counter]) > button {
 @font-face {
   font-family: "Geist Fallback";
   src:
-    local("Arial"), local("Helvetica"), local("Liberation Sans"),
+    local("Arial"), local("Helvetica"), local("Roboto Regular"),
+    local("Roboto-Regular"), local("Roboto"), local("Liberation Sans"),
     local("DejaVu Sans");
   size-adjust: 104.76%;
   ascent-override: 95.94%;
@@ -416,8 +421,13 @@ div:has(> [data-gallery-counter]) > button {
   line-gap-override: 0%;
 }
 
-/* Noto Sans (Android's sans) is wider than Arial: measured the same way over
-   the body text of five pages, Geist 400 / Noto Sans = 97.55%. */
+/* Roboto, Android's sans, sits in the list above under three names, since
+   `local()` matches a face's full or PostScript name and which one an
+   Android build answers to is untested. Its average width is within 0.3%
+   of Arial's (@capsizecss/metrics, 911/2048 against 913/2048).
+   Noto Sans, the default sans of Fedora and other Linux desktops, is wider
+   than Arial: measured the same way over the body text of five pages,
+   Geist 400 / Noto Sans = 97.55%. */
 @font-face {
   font-family: "Geist Fallback Noto";
   src: local("Noto Sans");
@@ -474,15 +484,21 @@ body {
 /* A skipped section's placeholder must not be shorter than the section on a
    phone: its links keep their real offsets, so they would sit on top of the
    next section's links, and Lighthouse's touch-target audit fails (#615). The
-   client work cards, the reviews and the timeline stack at 390px (about 82rem,
-   48rem and 46rem). */
+   client work cards, the reviews, the timeline and the closing band stack at
+   390px (about 80rem, 57rem, 46rem and 62rem);
+   test/home-lcp.browser.test.ts guards them. */
 @media (max-width: 1023px) {
   [data-home-section][data-home-section="work"] {
     contain-intrinsic-size: auto 84rem;
   }
-  [data-home-section][data-home-section="testimonials"],
+  [data-home-section][data-home-section="testimonials"] {
+    contain-intrinsic-size: auto 60rem;
+  }
   [data-home-section][data-home-section="how-it-works"] {
     contain-intrinsic-size: auto 50rem;
+  }
+  [data-home-section][data-home-section="cta"] {
+    contain-intrinsic-size: auto 64rem;
   }
 }
 [data-home-section]:not([data-home-section="hero"], [data-home-section="cta"]) {
@@ -883,6 +899,26 @@ kbd {
 .blog-content > .well.well--warning > p:before {
   @apply text-brick font-semibold;
   content: "Warning: ";
+}
+
+/* A list in <div class="post-cards"> shows each item as a card: one column on
+   a phone, up to three on a wide screen, so a comparison never scrolls
+   sideways. In a feed or on Dev.to it stays a plain list. */
+.blog-content > .post-cards > ul {
+  @apply grid gap-4 my-6;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.blog-content > .post-cards > ul > li {
+  @apply m-0 px-4 py-3 border border-rule rounded-lg bg-paper leading-snug;
+}
+
+.blog-content > .post-cards li > ul {
+  @apply mt-2 pl-0 flex flex-col gap-1.5 text-sm;
+}
+
+.blog-content > .post-cards li > ul > li {
+  @apply m-0;
 }
 
 /* Images: a figure with a real button that opens the lightbox (UX 5, 8). */

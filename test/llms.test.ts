@@ -222,3 +222,23 @@ Deno.test("fetching /llms.txt or /llms-full.txt does not change blog 'Read next'
     await site.stop()
   }
 })
+
+Deno.test("every question llms-full.txt lists links a page that answers it", async () => {
+  const site = await startSite()
+  try {
+    const text = await site.html("/llms-full.txt")
+    const start = text.indexOf("## Questions these pages answer")
+    assert(start !== -1, "the questions section is missing")
+    const end = text.indexOf("\n## ", start + 1)
+    const lines = text.slice(start, end === -1 ? undefined : end).split("\n")
+      .filter((l) => l.startsWith("- "))
+    assert(lines.length > 0, "the questions section lists no question")
+    for (const line of lines) {
+      const link = line.match(/^- ".+\?" — https?:\/\/[^/\s]+(\/\S*)$/)
+      assert(link, `no question with its page: ${line}`)
+      await site.html(link[1]) // throws unless the page answers 200
+    }
+  } finally {
+    await site.stop()
+  }
+})

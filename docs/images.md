@@ -12,7 +12,9 @@ or Slack render as a link preview. It renders each PNG from the post/project
 title and description already in `lib/data.ts`, never from the committed cover
 SVGs, through the Chromium already pinned for the browser-driven tests
 (`test/browser.ts`'s `launchChromium()`) instead of adding a new image-rendering
-dependency.
+dependency. Every card embeds the site's own faces from `assets/fonts/`
+(Literata 600 for the title, Geist 400 for the subtitle, Latin and Cyrillic), so
+a card looks the same on any machine and matches the site.
 
 Regeneration is one command: `deno task og` (no build needed). Run it whenever a
 post or project title or description changes, then commit the changed PNGs — for
@@ -32,19 +34,15 @@ Anton uploads it in Settings → General → Social preview.
 
 ## Project screenshots
 
-No project screenshot WebP is wider than `MAX_SCREENSHOT_WIDTH` (1600px,
-`lib/image-path.ts`, #336): the lightbox decodes every pixel before it paints,
-so a 2500px shot lagged. `deno task optimize:screenshots` scales PNG sources and
-oversized WebP-only files down to it, and `test/screenshot-width.test.ts` fails
-on a wider one.
+No project or tool screenshot WebP (`static/img/projects/`, `static/img/tools/`)
+is wider than `MAX_SCREENSHOT_WIDTH` (1600px, `lib/image-path.ts`, #336): the
+lightbox decodes every pixel before it paints, so a 2500px shot lagged.
+`deno task optimize:screenshots` scales PNG sources and oversized WebP-only
+files down to it, and `test/screenshot-width.test.ts` fails on a wider one.
 
-No page shows the screenshots in `static/img/tools/caldav-tasks-web/` since
-#474, when the caldav-tasks-web page switched to its clip. They and the command
-that took them, `deno task reshoot:caldav` (`scripts/reshoot-caldav-demo*.ts`),
-are left over from the old page until #511 removes them; do not build on them. A
-brief that asks for new screenshots of a project names every screenshot in that
-project's folder, not only the ones the issue mentions, so the environment is
-built once.
+A brief that asks for new screenshots of a project names every screenshot in
+that project's folder, not only the ones the issue mentions, so the environment
+is built once.
 
 ## Videos
 

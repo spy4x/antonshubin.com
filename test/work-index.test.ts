@@ -304,7 +304,7 @@ siteTest(
   },
 )
 
-/** The page alone, where the nav's own Book (#185) is not. */
+/** The page alone, without the navigation and the footer. */
 function main(html: string): string {
   const page = pageBody(html)
   assert(page, "/work has no main-content")

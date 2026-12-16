@@ -86,7 +86,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 - Workload-fit guidance and public-safe evidence for delivery, observability,
   recovery, identity, and handoff
 - "Who this suits" and a "Questions these pages answer" list: what a founder or
-  CTO may arrive with, and the page for each
+  CTO may arrive with, each linked to the live page that answers it
+  (`answeredQuestions` in `lib/llms.ts`; `test/llms.test.ts` fetches each link)
 - AI assistant will use this for deeper queries about specific offerings
 
 ### 4. `/sitemap.xml` (routes/sitemap.xml.ts)
@@ -430,4 +431,6 @@ retry; docs/testing.md says how the retry works and how to measure a few pages.
 page's third run when the first two already settle every median
 (`scripts/lighthouse/verdict.ts`); each run's report lands in
 `.lighthouseci/reports/`. On 2026-10-21 every page scored 96 or more for
-performance and 100 for the rest.
+performance and 100 for the rest. After a deploy, `deno task lighthouse:live`
+measures the live site the same way in the mobile and the desktop profile
+(docs/deploy.md).

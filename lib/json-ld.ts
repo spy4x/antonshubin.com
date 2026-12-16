@@ -1,3 +1,6 @@
+import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
+import type { Faq } from "./faqs.ts"
+
 /**
  * Serialises `value` for embedding inside a `<script type="application/ld+json">`
  * block via `dangerouslySetInnerHTML`.
@@ -38,4 +41,17 @@ export function toJsonLd(value: object): string {
     .replaceAll("&", "\\u0026")
     .replaceAll(lineSeparator, "\\u2028")
     .replaceAll(paragraphSeparator, "\\u2029")
+}
+
+/**
+ * A page's `FAQPage` node in the site graph: the library's `faqPageJsonLd`
+ * plus the page's `@id` and the `isPartOf` link to the site's WebSite node.
+ * No `@context`: a standalone block adds it, a `@graph` member does not.
+ */
+export function faqPageNode(id: string, faqs: readonly Faq[]) {
+  return {
+    ...faqPageJsonLd(faqs.map((f) => ({ question: f.q, answerText: f.a }))),
+    "@id": id,
+    "isPartOf": { "@id": "https://antonshubin.com/#website" },
+  }
 }

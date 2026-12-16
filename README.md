@@ -35,7 +35,7 @@ All tasks are defined in `deno.json`; this list mirrors it.
 | `deno task check`                | fmt --check + lint + type check + test + test:browser                      |
 | `deno task test`                 | Build, then run `deno task test:unit`                                      |
 | `deno task test:unit`            | `deno test` without the browser tests; needs a build                       |
-| `deno task test:browser`         | All `test/**/*.browser.test.ts` files (Playwright); needs a build+Chromium |
+| `deno task test:browser`         | Every `**/*.browser.test.ts` file (Playwright); needs a build and Chromium |
 | `deno task dev`                  | Dev server (Vite, HMR)                                                     |
 | `deno task build`                | Production build (Vite)                                                    |
 | `deno task start`                | Run the production server                                                  |
@@ -50,10 +50,10 @@ All tasks are defined in `deno.json`; this list mirrors it.
 | `deno task weekly-numbers`       | Umami/GitHub/YouTube numbers → markdown + NTFY                             |
 | `deno task umami-reports`        | Create or update the Umami goals and funnels (`--dry-run` to preview)      |
 | `deno task pull:videos`          | Copy each tool clip from its repository at the pinned commit               |
+| `deno task pull:ts-libs-readmes` | Copy the ts-libs READMEs at `TS_LIBS_TAG` into the page test's fixture     |
 | `deno task optimize:screenshots` | Compress portfolio screenshots                                             |
 | `deno task video-cut`            | Cut a recording: `prepare` an edit brief, then `render` (needs ffmpeg)     |
 | `deno task links`                | Print a page's tagged URL for every channel (docs/utm.md)                  |
-| `deno task reshoot:caldav`       | Retake every caldav-tasks-web screenshot (needs Docker)                    |
 | `deno task lcp`                  | LCP behind gzip, CPU + network (needs a build, nginx; `--ab`, `--path`)    |
 | `deno task og`                   | Regenerate the 1200x630 OG link-preview PNGs                               |
 | `deno task social-preview`       | Build, then regenerate `docs/social-preview.png` (1280x640)                |

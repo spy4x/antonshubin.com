@@ -11,7 +11,7 @@
  * the entry's schema throw, naming the post, the tag and the reason, so a
  * typo fails the build instead of reaching a reader.
  */
-import type { ComponentType } from "preact"
+import { type ComponentType, h } from "preact"
 import { type Type, type } from "arktype"
 import CachedShareSlider from "../islands/CachedShareSlider.tsx"
 import DenoTiesChecklist from "../islands/DenoTiesChecklist.tsx"
@@ -22,8 +22,13 @@ import MvpCostCalculator from "../islands/MvpCostCalculator.tsx"
 import { mvpCostMarkdown } from "./mvp-cost.ts"
 import ProposalChecklist from "../islands/ProposalChecklist.tsx"
 import RunsCalculator from "../islands/RunsCalculator.tsx"
+import StepVsRateExplorer from "../islands/StepVsRateExplorer.tsx"
 import { TaskCostChart } from "../components/TaskCostChart.tsx"
-import { cachedShareMarkdown, runsMarkdown } from "./post-math.ts"
+import {
+  cachedShareMarkdown,
+  runsMarkdown,
+  stepVsRateMarkdown,
+} from "./post-math.ts"
 import { checklistMarkdown } from "./framework-checklist.ts"
 import { proposalChecklistMarkdown } from "./proposal-checklist.ts"
 import { denoTiesMarkdown } from "./deno-ties.ts"
@@ -32,6 +37,9 @@ import SaasPlumbingChecklist from "../islands/SaasPlumbingChecklist.tsx"
 import { plumbingChecklistMarkdown } from "./saas-plumbing.ts"
 import LaunchCheck from "../islands/LaunchCheck.tsx"
 import { launchCheckMarkdown } from "./launch-check.ts"
+import SubscriptionTaskCalculator from "../islands/SubscriptionTaskCalculator.tsx"
+import { subscriptionMarkdown } from "./subscription-tasks.ts"
+import { SUBSCRIPTION_DATA } from "./subscription-data.ts"
 
 /** What the post page passes to every component besides its own props. */
 export interface PostComponentContext {
@@ -125,6 +133,12 @@ export const POST_COMPONENTS: PostComponentRegistry = {
     anchor: "how-many-tasks",
     toMarkdown: () => runsMarkdown(),
   }),
+  StepVsRateExplorer: postComponent({
+    props: noProps,
+    component: StepVsRateExplorer,
+    anchor: "step-vs-rate",
+    toMarkdown: () => stepVsRateMarkdown(),
+  }),
   TaskCostChart: postComponent({
     props: type({ "+": "reject", round: "'pull' | 'push'" }),
     component: TaskCostChart,
@@ -142,6 +156,13 @@ export const POST_COMPONENTS: PostComponentRegistry = {
     component: LaunchCheck,
     anchor: "launch-check",
     toMarkdown: () => launchCheckMarkdown(),
+  }),
+  SubscriptionTaskCalculator: postComponent({
+    props: noProps,
+    component: (p) =>
+      h(SubscriptionTaskCalculator, { ...p, data: SUBSCRIPTION_DATA }),
+    anchor: "tasks-per-200",
+    toMarkdown: () => subscriptionMarkdown(SUBSCRIPTION_DATA),
   }),
 }
 

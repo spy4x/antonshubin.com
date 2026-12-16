@@ -52,16 +52,17 @@ original preload suggestion here; see the #184 PR body for the numbers.
 immediately by its fallback faces in the font stack, one face per group of local
 fonts that share metrics, so each resolves on more than one OS: Georgia, then
 Times New Roman or Liberation Serif, then Noto Serif, then DejaVu Serif for
-Literata; Arial, Helvetica, Liberation Sans or DejaVu Sans, then Noto Sans for
-Geist. The Georgia and Arial faces' `size-adjust`/`ascent-override`/
-`descent-override`/`line-gap-override` values are computed with the same formula
-Fontaine/next/font use, from each web font's own OS/2 and hhea metrics (read
-straight from the `.woff2` files with `npm:fontkit`) against Georgia's and
-Arial's published metrics (`@capsizecss/metrics`). The Times, Noto Serif and
-Noto Sans faces' `size-adjust` is a measured width ratio (#501, see the comment
-in `assets/styles.css`), because Georgia's numbers made the SaaS MVP page's H1
-wrap differently and shift. Not guessed. Measured under the slow-network profile
-in [docs/testing.md](../testing.md) "Measuring LCP", layout shift from the swap
-is effectively zero (cumulative layout shift 0.0011 on `/` at 390px with Geist,
+Literata; Arial, Helvetica, Roboto (Android), Liberation Sans or DejaVu Sans,
+then Noto Sans (Linux desktops) for Geist. The Georgia and Arial faces'
+`size-adjust`, `ascent-override`, `descent-override` and `line-gap-override`
+values are computed with the same formula Fontaine/next/font use, from each web
+font's own OS/2 and hhea metrics (read straight from the `.woff2` files with
+`npm:fontkit`) against Georgia's and Arial's published metrics
+(`@capsizecss/metrics`). The Times, Noto Serif and Noto Sans faces'
+`size-adjust` is a measured width ratio (#501, see the comment in
+`assets/styles.css`), because Georgia's numbers made the SaaS MVP page's H1 wrap
+differently and shift. Not guessed. Measured under the slow-network profile in
+[docs/testing.md](../testing.md) "Measuring LCP", layout shift from the swap is
+effectively zero (cumulative layout shift 0.0011 on `/` at 390px with Geist,
 #656; 0.0003 with Plex before it). `lib/csp.ts`'s `font-src 'self'` already
 covered same-origin font files — self-hosting needed no CSP change.

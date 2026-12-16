@@ -5,7 +5,7 @@
 // instead of mailing anyone.
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
 import { createSubscriptionCrypto } from "@spy4x/server/subscribers"
-import { testSubject } from "./send-newsletter.ts"
+import { ALREADY_SENT_EXIT_CODE, testSubject } from "./send-newsletter.ts"
 
 const SECRET = "t".repeat(32)
 const CRYPTO = createSubscriptionCrypto({ secret: SECRET })
@@ -102,13 +102,14 @@ async function runSend(
   }
 }
 
-Deno.test("the container send refuses a slug already in the log, exits 1, prints no Sending line and leaves the log unchanged", async () => {
+Deno.test("the container send refuses a slug already in the log, exits with ALREADY_SENT_EXIT_CODE, prints no Sending line and leaves the log unchanged", async () => {
   const dir = await Deno.makeTempDir()
   try {
     const log = JSON.stringify([EARLIER])
     const subscribers = JSON.stringify([await keyedRow("one@example.com")])
     const r = await runSend(dir, subscribers, log)
-    assertEquals(r.code, 1)
+    assertEquals(ALREADY_SENT_EXIT_CODE, 3)
+    assertEquals(r.code, ALREADY_SENT_EXIT_CODE)
     assertStringIncludes(r.stderr, `Refused: the newsletter for "a-post"`)
     assertEquals(r.stdout.includes("Sending"), false)
     assertEquals(r.log, log)
@@ -123,7 +124,7 @@ Deno.test("the container send refuses a slug whose log entry predates per-recipi
     const log = JSON.stringify([LEGACY])
     const subscribers = JSON.stringify([await keyedRow("one@example.com")])
     const r = await runSend(dir, subscribers, log)
-    assertEquals(r.code, 1)
+    assertEquals(r.code, ALREADY_SENT_EXIT_CODE)
     assertStringIncludes(r.stderr, `Refused: the newsletter for "a-post"`)
     assertEquals(r.log, log)
   } finally {

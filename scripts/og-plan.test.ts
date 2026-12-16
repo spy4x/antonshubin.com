@@ -5,6 +5,7 @@ import {
   nextHashes,
   type OgCard,
   ogSubtitle,
+  planRun,
   selectCards,
 } from "./og-plan.ts"
 
@@ -113,4 +114,91 @@ Deno.test("a short first sentence wins over a long paragraph", () => {
     ogSubtitle(`Short one. ${"more ".repeat(50)}`),
     "Short one.",
   )
+})
+
+Deno.test("a subtitle ends at the first '.', '!' or '?' sentence end", () => {
+  assertEquals(ogSubtitle("Ship it! Then rest."), "Ship it!")
+  assertEquals(ogSubtitle("Why now? Because."), "Why now?")
+})
+
+Deno.test("a subtitle reads only the first paragraph", () => {
+  assertEquals(
+    ogSubtitle("No end mark here\n\nSecond paragraph."),
+    "No end mark here",
+  )
+  // A paragraph break is a break even when the line ends without a period.
+  assertEquals(
+    ogSubtitle(`${"long ".repeat(40)}\n\nShort second.`, 30),
+    "long long long long long long…",
+  )
+})
+
+Deno.test("a subtitle keeps an abbreviation such as 'e.g.' inside its sentence", () => {
+  assertEquals(
+    ogSubtitle("Pick a host, e.g. Hetzner, for a flat price. Then deploy."),
+    "Pick a host, e.g. Hetzner, for a flat price.",
+  )
+  assertEquals(
+    ogSubtitle("One store, i.e. SQLite, per app. More later."),
+    "One store, i.e. SQLite, per app.",
+  )
+})
+
+Deno.test("a sentence that ends inside quotes keeps its closing quote", () => {
+  assertEquals(
+    ogSubtitle(`He said "ship it." Then he left.`),
+    `He said "ship it."`,
+  )
+  assertEquals(
+    ogSubtitle(`It is called “Seed.” It is free.`),
+    `It is called “Seed.”`,
+  )
+})
+
+Deno.test("planRun renders the named cards and keeps the other hashes", () => {
+  const hashes = Object.fromEntries(cards.map((c) => [c.file, `new-${c.file}`]))
+  const recorded = {
+    "blog/my-post.png": "old",
+    "work.png": "old",
+    "gone.png": "old",
+  }
+  const { todo, next } = planRun(
+    cards,
+    hashes,
+    recorded,
+    [`my-post`],
+    () => true,
+  )
+  assertEquals(files(todo), ["blog/my-post.png"])
+  assertEquals(next, {
+    "blog/my-post.png": "new-blog/my-post.png",
+    "gone.png": "old",
+    "work.png": "old",
+  })
+})
+
+Deno.test("planRun without arguments renders changed or missing cards and drops gone ones", () => {
+  const hashes = Object.fromEntries(cards.map((c) => [c.file, `h-${c.file}`]))
+  const recorded: Record<string, string> = { ...hashes, "gone.png": "old" }
+  recorded["tools/oko.png"] = "stale"
+  const { todo, next } = planRun(
+    cards,
+    hashes,
+    recorded,
+    [],
+    (file) => file !== "work.png",
+  )
+  assertEquals(files(todo), ["tools/oko.png", "work.png"])
+  assertEquals(next, hashes)
+})
+
+Deno.test("planRun with nothing changed renders nothing and records the same hashes", () => {
+  const hashes = Object.fromEntries(cards.map((c) => [c.file, `h-${c.file}`]))
+  const recorded = Object.fromEntries(
+    Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)),
+  )
+  const { todo, next } = planRun(cards, hashes, recorded, [], () => true)
+  assertEquals(todo, [])
+  // `main()` rewrites og-hashes.json only when this text differs.
+  assertEquals(JSON.stringify(next), JSON.stringify(recorded))
 })
