@@ -300,6 +300,7 @@ siteTest(
     const text = visibleText(pageBody(html))
     assert(text.includes("AI development workflow for your team"))
     assert(text.includes("a separate reviewer agent checks every change"))
+    assert(html.includes(`href="/blog/background-lead-ai-agents"`))
     for (
       const slug of ["codebase-health-audit", "zero-to-production-saas-mvp"]
     ) {
