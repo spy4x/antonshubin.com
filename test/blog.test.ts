@@ -270,6 +270,17 @@ siteTest(
   },
 )
 
+/** A link to a priced page (/catalog or /book), relative or on the site's host. */
+const PRICED_LINK =
+  /href="(?:https:\/\/antonshubin\.com)?\/(?:catalog|book)[/?#"]/
+
+Deno.test("a priced link counts after the article with or without the host, an unpriced one does not", () => {
+  const after = `<a href="https://antonshubin.com/book">Talk</a>` +
+    `<a href="/catalog/audit">Audit</a><a href="/book#brief">Book</a>` +
+    `<a href="https://antonshubin.com/blog/x">Post</a><a href="/bookmarks">B</a>`
+  assertEquals(count(after, PRICED_LINK), 3)
+})
+
 siteTest(
   "no post page ends in a sales pitch: no Book, no sales heading and no service link after the article, founder posts included",
   async (site) => {
@@ -278,8 +289,7 @@ siteTest(
       if (article.topic === "founders") founders++
       const after = afterArticle(await site.html(`/blog/${article.slug}`))
       assertEquals(count(after, /data-primary-book/), 0, article.slug)
-      assertEquals(count(after, /href="\/book[#"?]/), 0, article.slug)
-      assertEquals(count(after, /href="\/catalog/), 0, article.slug)
+      assertEquals(count(after, PRICED_LINK), 0, article.slug)
       assertEquals(
         count(after, /Need this for your product\?/),
         0,
@@ -310,8 +320,7 @@ function textBlocks(body: string): string[] {
 
 /** Whether `html` links to a priced page, relative or on the site's host. */
 function linksPricedPage(html: string): boolean {
-  return /href="(?:https:\/\/antonshubin\.com)?\/(?:catalog|book)[/?#"]/
-    .test(html)
+  return count(html, PRICED_LINK) > 0
 }
 
 /** The last two text blocks of a post body that link to a priced page. */
