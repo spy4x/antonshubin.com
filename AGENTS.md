@@ -134,10 +134,10 @@ git fetch https://github.com/spy4x/seed main
 git diff --binary "$(cat seed-site/.seed/commit)" FETCH_HEAD -- . ':!AGENTS.md' $(sed '/^$/d; s/^/:!/' seed-site/.seed/skip) | git apply --3way --directory=seed-site && git rev-parse FETCH_HEAD > seed-site/.seed/commit
 ```
 
-When the sync changes the `install`, `check` or `integration` step or a service
-of `seed-site/.woodpecker/ci.yml`, make the same change in
-`.woodpecker/seed-site.yml` in the same pull request, keeping its `cd seed-site`
-and `diff.relative` lines (its comments say why).
+When the sync changes the `install`, `check` or `integration` step, a service or
+the `markdown_only` list of `seed-site/.woodpecker/ci.yml`, make the same change
+in `.woodpecker/seed-site.yml` in the same pull request, keeping its
+`cd seed-site` and `diff.relative` lines (its comments say why).
 
 ## Code style
 

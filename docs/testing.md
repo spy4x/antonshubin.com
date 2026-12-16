@@ -16,12 +16,6 @@ Removing `[WIP]` from the title starts the full workflow without a push. The top
 of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
 them.
 
-A change under `seed-site/` also runs `.woodpecker/seed-site.yml`: Seed's own
-`install`, `check` and `integration` steps, with Postgres and Valkey, inside
-that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). It reports
-`ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
-pull request that changes only the old site never gets it.
-
 - `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
@@ -79,6 +73,15 @@ A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`; every other step names the `nightly`
 cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
 vars it needs and the one-time Woodpecker cron setup.
+
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
+apart from the steps above: Seed's own `install`, `check` and `integration`
+steps, with Postgres and Valkey, inside that folder ("Seed site" in
+[AGENTS.md](../AGENTS.md)). As in Seed, a change of only the Markdown Seed's
+`markdown_only` list names (its docs and READMEs, not its blog posts) skips
+`integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
+branch protection does not require, since a pull request that changes only the
+old site never gets it.
 
 ## Rendered-page tests
 
