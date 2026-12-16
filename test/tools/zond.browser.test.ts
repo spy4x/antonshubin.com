@@ -7,7 +7,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 const SERVICES = ["metube", "ollama", "grafana"]
 const ANSWERS = ["ok", "redirect", "notfound", "error", "timeout", "refused"]

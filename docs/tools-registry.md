@@ -131,9 +131,9 @@ inside the bordered box with its code, beside it or in the box's header row,
 never above the box. After a copy it reads "Copied" in Parchment; a failure
 reads "Copy failed" in Brick. `test/tools.test.ts` pins the names on each custom
 page and `test/tool-frame.browser.test.ts` the placement. `test/tool-frame.ts`
-holds the shared checks a custom page's test calls: `assertToolFrame()` on the
-built HTML, `toolPageProblems()` in a browser (axe, no sideways scroll, one
-`<h1>` at 390 and 1440px). `test/tool-frame.test.ts` runs the first over every
+and `test/tool-frame-browser.ts` hold the shared checks a custom page's test
+calls: `assertToolFrame()` on the built HTML, `toolPageProblems()` in a browser
+(axe, no sideways scroll, one `<h1>` at 390 and 1440px). `test/tool-frame.test.ts` runs the first over every
 tool page; `test/a11y.browser.test.ts` runs axe over every tool page.
 
 "What you get" (`features`, drawn by `components/ToolShowcase.tsx`) is one

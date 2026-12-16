@@ -7,7 +7,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 import { catalogGroups, rostokCatalog } from "../../lib/rostok-catalog.ts"
 import { findTool } from "../../lib/tools.ts"
 

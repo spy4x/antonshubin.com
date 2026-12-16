@@ -14,7 +14,7 @@ import {
   trackedCalls,
   WAIT_MS,
 } from "../browser.ts"
-import { axeViolations, toolPageProblems } from "../tool-frame.ts"
+import { axeViolations, toolPageProblems } from "../tool-frame-browser.ts"
 
 const PATH = "/tools/preact-components"
 
