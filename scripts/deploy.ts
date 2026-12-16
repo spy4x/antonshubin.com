@@ -21,6 +21,10 @@
  *  5. Check that /tools and its client-entry script both carry BUILD_ID, the
  *     id Fresh versions assets with (#593). Fails the deploy on a mismatch or
  *     a fetch failure: different ids make hydrated images download twice.
+ *  6. Start the live Lighthouse check (scripts/lighthouse/live.ts) detached, as
+ *     the transient user unit antonshubin-lighthouse-live: mobile and desktop
+ *     scores of every page, a push through NTFY on a miss. Replaces a check
+ *     still running. Fails open: the deploy neither waits for it nor fails.
  *
  * `data/` on the server holds the newsletter subscriber list, bind-mounted into
  * the container by compose.yml. Step 1 never deletes or overwrites it, and step
@@ -164,6 +168,36 @@ try {
   // Step 5: server and client bundle share the build id. Fails the deploy.
   console.log("  build id check...")
   await checkLiveBuildId(TARGET.domain, BUILD_ID)
+
+  // Step 6: the live Lighthouse check, detached (about 15-20 min) in a user unit
+  // that replaces one still running. Never fails or delays the deploy.
+  try {
+    const { systemdRunArgs } = await import("./lighthouse/live.ts")
+    await new Deno.Command("systemctl", {
+      args: ["--user", "stop", "antonshubin-lighthouse-live"],
+      stdout: "null",
+      stderr: "null",
+    }).output().catch(() => {})
+    const started = await new Deno.Command("systemd-run", {
+      args: systemdRunArgs(
+        Deno.execPath(),
+        Deno.cwd(),
+        Deno.env.get("CHROME_PATH"),
+      ),
+      stdout: "null",
+      stderr: "piped",
+    }).output()
+    if (started.code !== 0) {
+      throw new Error(new TextDecoder().decode(started.stderr).trim())
+    }
+    console.log(
+      "  live Lighthouse running: journalctl --user -u antonshubin-lighthouse-live -f",
+    )
+  } catch (error) {
+    console.warn(
+      `  live Lighthouse not started (${error}); run: deno task lighthouse:live`,
+    )
+  }
 
   console.log(`✅ Deploy to ${TARGET.name} complete`)
 } catch (error) {

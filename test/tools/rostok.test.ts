@@ -8,6 +8,7 @@ import { count, pageBody, visibleText } from "../html.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { catalogGroups, rostokCatalog } from "../../lib/rostok-catalog.ts"
 import { findTool, tool } from "../../lib/tools.ts"
+import { projectCatalog, stackListPath } from "../../scripts/rostok-catalog.ts"
 
 const rostok = tool("rostok")
 
@@ -18,6 +19,20 @@ Deno.test("the committed catalog is the one of the rostok version the page pins"
     "lib/rostok-catalog.json is stale: run `deno run -A scripts/rostok-catalog.ts` and commit it",
   )
   assert(rostokCatalog.stacks.length > 0, "the catalog is empty")
+})
+
+Deno.test("the committed catalog is the projection of `rostok stack list` at the pinned version", async () => {
+  const version = rostok.registry!.version
+  const listed = JSON.parse(
+    await Deno.readTextFile(
+      new URL(`../../${stackListPath(version)}`, import.meta.url),
+    ),
+  )
+  assertEquals(
+    rostokCatalog,
+    projectCatalog(version, listed),
+    "lib/rostok-catalog.json differs from the stack list: run `deno run -A scripts/rostok-catalog.ts`",
+  )
 })
 
 Deno.test("a category the page has no label for fails instead of dropping its stacks", () => {
@@ -36,6 +51,25 @@ Deno.test("a category the page has no label for fails instead of dropping its st
     Error,
     `category "new"`,
   )
+})
+
+Deno.test("the rostok hero names its install command with a visible Install label (#507)", async () => {
+  const site = await startSite()
+  try {
+    const page = pageBody(await site.html("/tools/rostok"))
+    const start = page.indexOf("data-tool-hero")
+    const hero = page.slice(start, page.indexOf("</header>", start))
+    assert(
+      /<p id="install-rostok-label"[^>]*>Install<\/p>/.test(hero),
+      "no visible Install label in the hero",
+    )
+    assert(
+      hero.includes('aria-labelledby="install-rostok-label"'),
+      "the install command is not named by its label",
+    )
+  } finally {
+    await site.stop()
+  }
 })
 
 Deno.test("/tools/rostok keeps the frame and lists every catalog stack under its category with its add command", async () => {

@@ -91,10 +91,16 @@ export default define.page(function App({ Component, req }) {
                 <link rel="dns-prefetch" href={UMAMI_PRECONNECT_ORIGIN} />
               </>
             )}
+            {
+              /* `data-domains` keeps a copy of this build served on another
+                host (staging, a preview, a local run) with the real id out of
+                the live numbers (#419). */
+            }
             <script
               defer
               src={UMAMI_URL}
               data-website-id={UMAMI_ID}
+              data-domains="antonshubin.com"
               data-performance="true"
             />
           </>

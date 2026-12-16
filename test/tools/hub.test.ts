@@ -244,13 +244,21 @@ siteTest(
 )
 
 siteTest(
-  "the hub announces no island script in a Link header, so its scripts never race the stylesheet",
+  "the hub and every tool page announce no island script in a Link header, so their scripts never race the stylesheet",
   async (site) => {
-    const res = await site.get("/tools")
-    await res.body?.cancel()
-    assert(
-      !/modulepreload/i.test(res.headers.get("link") ?? ""),
-      `Link: ${res.headers.get("link")}`,
-    )
+    const paths = [
+      "/tools",
+      "/tools/",
+      ...tools.map((tool) => `/tools/${tool.slug}`),
+    ]
+    for (const path of paths) {
+      const res = await site.get(path)
+      await res.body?.cancel()
+      assertEquals(res.status, 200, path)
+      assert(
+        !/modulepreload/i.test(res.headers.get("link") ?? ""),
+        `${path} Link: ${res.headers.get("link")}`,
+      )
+    }
   },
 )

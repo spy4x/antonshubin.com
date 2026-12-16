@@ -124,23 +124,29 @@ export function postIntro(article: BlogArticle): string {
 }
 
 /**
- * The WebP copies of a cover PNG, which sit beside it: `full` is 1000×420 and
- * `small` 480×202, the banner for `/blog`; `whole` (at most 1000px on a side)
- * and `wholeSmall` (480px wide, only for a `whole` wider than that) are the
- * picture alone, for the post page.
+ * The WebP copies of a cover PNG, which sit beside it: `full` is 1000×420,
+ * `mid` 720×302 (a phone at about 1.75x density) and `small` 480×202, the
+ * banner for `/blog`; `whole` (at most 1000px on a side) and `wholeSmall`
+ * (480px wide, only for a `whole` wider than that) are the picture alone, for
+ * the post page. `zoom` is the picture alone at the largest size we have (at
+ * most 1000px on a side), for the lightbox only: the page never loads it.
  */
 export function coverWebp(coverImage: string): {
   full: string
   small: string
+  mid: string
   whole: string
   wholeSmall: string
+  zoom: string
 } {
   const base = coverImage.replace(/\.png$/, "")
   return {
     full: `${base}.webp`,
     small: `${base}-480.webp`,
+    mid: `${base}-720.webp`,
     whole: `${base}-full.webp`,
     wholeSmall: `${base}-full-480.webp`,
+    zoom: `${base}-zoom.webp`,
   }
 }
 

@@ -4,8 +4,8 @@
   "description": "Senior full-stack engineer and tech lead. I build and run SaaS products end to end, and you own the code, the servers and the keys from day one.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#15120f",
+  "theme_color": "#15120f",
   "icons": [
     {
       "src": "/android-icon-36x36.png",

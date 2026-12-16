@@ -189,3 +189,12 @@ export function median(scores: (number | null)[]): number {
     ? (sorted[mid - 1] + sorted[mid]) / 2
     : sorted[Math.floor(mid)]
 }
+
+/** The Lighthouse profile of `LIGHTHOUSE_PROFILE`: unset means mobile; anything else is refused. */
+export function readProfile(value: string | undefined): `mobile` | `desktop` {
+  if (value === undefined || value === `mobile`) return `mobile`
+  if (value === `desktop`) return `desktop`
+  throw new Error(
+    `LIGHTHOUSE_PROFILE is "${value}"; it must be mobile or desktop`,
+  )
+}

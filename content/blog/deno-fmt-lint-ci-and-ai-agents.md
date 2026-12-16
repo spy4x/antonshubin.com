@@ -7,10 +7,10 @@ tldr:
   - "deno fmt reads .editorconfig for indentation, line width and line endings; deno.json wins, and quote_type is ignored."
   - "The check counts only when CI runs it and a red run blocks the merge, for people and AI agents alike."
   - "On Node or Bun: Biome for one tool that formats and lints, dprint for many languages, or keep a working Prettier setup."
-intro: "In 2022 I wrote about Prettier. My TypeScript projects run on Deno now, and formatting needs no extra package, so here is the setup I use in them today: the config, the CI step that blocks a merge, and the rules that hold my AI agents to the same check."
+intro: "On Deno, deno fmt and deno lint replace Prettier and ESLint with a few lines in deno.json. The check counts only when CI runs it and a red run blocks the merge, and my AI agents are held to it like I am."
 coverImage: "/img/blog/deno-fmt-lint-ci-and-ai-agents/cover.png"
-coverAlt: "The Spider-Man Pointing at Spider-Man meme: two identical Spider-Men labelled \"Me\" and \"My AI agent\" point at each other under the caption \"A red CI run blocks my merge\"."
-coverSize: "720x405"
+coverAlt: "The Spider-Man Pointing at Spider-Man meme: under the caption \"A red CI run blocks my merge\", two identical Spider-Men labelled \"Me\" and \"My AI agent\" point at each other."
+coverSize: "720x513"
 publishedAt: "2026-10-30"
 updatedAt: "2026-11-15"
 readTime: 8
@@ -25,11 +25,10 @@ Husky, lint-staged and a `.prettierrc`. That post is archived now, because my
 TypeScript projects run on Deno, and Deno ships a formatter and a linter in the
 same binary.
 
-This post is the setup I use in my TypeScript repositories today. It's for
-developers and tech leads who want formatting and linting that nobody has to
-think about, and for teams where AI agents write part of the code. If you're on
-Node or Bun, the last section compares Prettier, Biome and dprint as they are
-this month.
+Here is the setup I use in my TypeScript repositories today: formatting and
+linting that nobody has to think about, with AI agents held to the same check.
+If you're on Node or Bun, the last section compares Prettier, Biome and dprint
+as they are this month.
 
 ## Format and lint with what the runtime ships
 

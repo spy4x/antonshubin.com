@@ -66,7 +66,7 @@ export function DefaultMiddle({ data }: { data: ToolPageData }) {
           </h2>
           <ul class="mt-4 grid gap-5 sm:grid-cols-2">
             {shots.map((shot) => (
-              <li key={shot.src}>
+              <li key={shot.src} class="rounded-lg">
                 <img
                   src={shot.src}
                   srcset={shot.srcset}

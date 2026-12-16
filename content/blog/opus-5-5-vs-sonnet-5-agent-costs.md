@@ -16,13 +16,9 @@ coverSize: "720x720"
 topic: "ai-mcp"
 ---
 
-Opus 5.5 lists at twice the price of Sonnet 5. In my coding agents it cost about
+Opus 5.5 costs more per token than Sonnet 5. In my coding agents it cost about
 half as much per line of code. It also replaced Fable 5.1 as my code reviewer,
-at about a third of the price.
-
-This post is the data behind that switch: five days of my own Claude Code
-transcripts, priced at API list prices, with the parts that are proven kept
-apart from the parts that are only likely.
+for less.
 
 ## How I run agents
 
@@ -37,7 +33,8 @@ review ("needs-fix") goes back to the implementer for another round.
 ![The Gru's Plan meme: Gru presents four boards, "Write the code", "Open a PR", "Reviewer breaks it on purpose", and stares in dismay at the fourth, "Needs fix"](/img/blog/opus-5-5-vs-sonnet-5-agent-costs/gru-review.webp "The plan works every time. Until the fourth board.")
 
 Between September 20 and 25 that produced 203 implementer PRs and 411 reviewer
-agents across four models. I pay a flat subscription, so the dollars below are
+agents across four models, and every number here comes from those five days of
+my Claude Code transcripts. I pay a flat subscription, so the dollars below are
 API list prices, used as a measure of how much of my usage limit each agent
 burned.
 
@@ -245,7 +242,9 @@ cost is missing from Opus's total. That happened in only 1 of 89 Sonnet cases.
 
 The lesson I'd keep even if the model prices change next month: in agent work,
 you pay for steps and context, not for tokens. Measure calls and context per
-unit of work, and the right model is usually obvious.
+unit of work, and the right model is usually obvious. Measuring before you
+believe a price list is one of the
+[habits that still make a senior developer when AI writes the code](/blog/senior-developer-ai-era).
 
 Choosing between an AI subscription and hiring a developer for your product? I
 wrote down

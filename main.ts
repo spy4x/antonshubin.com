@@ -6,7 +6,7 @@ import { cacheControlFor } from "./lib/cache-control.ts"
 import { redirectTarget } from "./lib/redirects.ts"
 import { siteCsrf } from "./lib/csrf.ts"
 import { serveVideo } from "./lib/video-files.ts"
-import { dropModulePreload, LATE_SCRIPT_PATHS } from "./lib/late-scripts.ts"
+import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
 
 export const app = new App<State>()
 
@@ -44,7 +44,7 @@ app.use(async (ctx) => {
 // (lib/late-scripts.ts).
 app.use(async (ctx) => {
   const res = await ctx.next()
-  if (LATE_SCRIPT_PATHS.has(ctx.url.pathname)) dropModulePreload(res.headers)
+  if (hasLateScripts(ctx.url.pathname)) dropModulePreload(res.headers)
   return res
 })
 

@@ -1,10 +1,10 @@
 // Guards the length of every sitemap page's <title> and meta description,
 // blog posts included (#494, #669): a search result cuts a title at about 60
 // characters and a description at about 155, so a longer one loses its end.
-import { assert } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
-import { META_DESCRIPTION_MAX } from "../lib/home.ts"
+import { HOME_DESCRIPTION, META_DESCRIPTION_MAX } from "../lib/home.ts"
 
 /** Characters of a `<title>` before the " — Anton Shubin" suffix. */
 const TITLE_MAX = 60
@@ -45,3 +45,15 @@ Deno.test(
     }
   },
 )
+
+Deno.test("the home page's meta description is HOME_DESCRIPTION, not the longer lead", async () => {
+  const site = await startSite()
+  try {
+    const html = await site.html("/")
+    const raw = html.match(/<meta name="description" content="([^"]*)"/)?.[1]
+    assert(raw !== undefined, "/: no meta description")
+    assertEquals(visibleText(raw), HOME_DESCRIPTION)
+  } finally {
+    await site.stop()
+  }
+})

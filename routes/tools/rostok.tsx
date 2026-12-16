@@ -82,7 +82,10 @@ export default define.page(async function RostokPage(ctx) {
     <ToolFrame
       data={data}
       currentPath={ctx.url.pathname}
-      hero={{ children: <InstallLine tool={data.tool} id="install-rostok" /> }}
+      hero={{
+        children: <InstallLine tool={data.tool} id="install-rostok" />,
+        lineFirst: true,
+      }}
     >
       <ThreeCommands />
       <RostokCatalog />

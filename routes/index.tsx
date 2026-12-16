@@ -19,6 +19,7 @@ import { head } from "../lib/head.ts"
 import {
   HOME_AI_ANSWER,
   HOME_AI_LINK_LABEL,
+  HOME_DESCRIPTION,
   HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
@@ -29,7 +30,6 @@ import {
   HOME_VIDEO_ID,
   HOME_VIDEO_LABEL,
   HOME_VIDEO_LENGTH,
-  homeDescription,
   homeProofLine,
 } from "../lib/home.ts"
 import { PRICING_RULE } from "../lib/how-i-work.ts"
@@ -143,7 +143,7 @@ function HomeSection(
  * brief form. Book appears twice: in the hero and in the band.
  */
 export default define.page(function Home(ctx) {
-  head.value = { ...head.value, description: homeDescription() }
+  head.value = { ...head.value, description: HOME_DESCRIPTION }
   const visible = visibleTestimonials(homeTestimonialIds.map(testimonial))
   return (
     <Layout currentPath={ctx.url.pathname}>
