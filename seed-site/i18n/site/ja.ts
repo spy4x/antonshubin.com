@@ -5,9 +5,7 @@ export default {
   "SiteNav.features": "機能",
   "SiteNav.docs": "ドキュメント",
   "SiteNav.blog": "ブログ",
-  "SiteNav.compare": "比較",
   "SiteNav.pricing": "料金",
-  "SiteNav.hire": "創業者の方へ",
   "SiteNav.hireHint": "（antonshubin.comが開きます）",
   "SiteNav.github": "GitHub",
   "SiteFrame.skip": "本文へスキップ",
@@ -27,7 +25,6 @@ export default {
   "SiteFooter.changelog": "変更履歴",
   "SiteFooter.status": "現在の対応状況",
   "SiteFooter.company": "運営",
-  "SiteFooter.hire": "創業者の方へ",
   "SiteFooter.about": "Antonについて",
   "SiteFooter.privacy": "プライバシー",
   "SiteFooter.terms": "利用規約",
@@ -54,7 +51,6 @@ export default {
     "リンクが古いか、ページが移動した可能性があります。よく見られているページはこちらです：",
   "ErrorPage.home": "ホームに戻る",
   "ErrorPage.features": "機能を見る",
-  "ErrorPage.hire": "プロダクトの開発を依頼する",
   "ErrorPage.report":
     "このサイト内のリンクからここに来た場合は、<issues>GitHubで教えてください</issues>。",
   "ErrorPage.retry": "もう一度試す",
@@ -182,14 +178,9 @@ export default {
   "HomeFaq.productionQuestion": "本番環境で使えますか？",
   "HomeFaq.productionAnswer":
     "はい。私自身の2つのプロダクト、PursekinとRingmasterをSeedで動かしています。すべての変更は、取り込む前と後にテストしています。まだできていない部分もいくつかあります：<status>一覧を見る</status>。",
-  "HomeFaq.buildQuestion": "開発者ではありません。代わりに作ってもらえますか？",
-  "HomeFaq.buildAnswer":
-    "はい。Seedを使ったプロダクト開発を{price}からお引き受けします。すべてあなたの名義です。<link>含まれる内容を見る</link>",
   "HomeHero.title": "最初の機能を作る前に必要なものは、すべてそろっています",
   "HomeHero.lead":
     "Seedは、実際のプロダクトが動いている無料のSaaSスターターです。新規登録、決済、グループ、管理画面はもう動くので、作るのはあなたのプロダクトならではの部分だけです。",
-  "HomeHero.founders":
-    "開発者でなくても大丈夫です。創業者の方のために、私がSeedでプロダクトを作ります。<link>内容と料金を見る</link>",
   "HomeHero.stack": "MITライセンス・Deno、Node、Bunに対応・Docker Composeでサーバー1台",
   "HomeHero.github": "GitHubで見る",
   "HomeHero.demoTitle": "1分でわかるSeed：git cloneから管理画面まで",
@@ -246,7 +237,6 @@ export default {
   "HomeWho.title": "実際の受託開発のために、エンジニア1人が作っています",
   "HomeWho.text":
     "Anton Shubinです。シニアフルスタックエンジニア兼テックリードとして、2013年からシンガポールの自分の会社NeatSoftを通じてフリーランスで活動しています。Seedは、クライアントのために何度も作り直してきた土台を1か所にまとめたものです。自分のプロダクトもSeedで動かしているので、何かが壊れれば私が直します。",
-  "HomeWho.build": "プロダクト開発を私に依頼する",
   "HomeWho.about": "自己紹介",
   "HomeWho.upwork": "Upworkのプロフィール",
   "HomeWho.issues": "GitHubのissue",
@@ -267,10 +257,6 @@ export default {
   "PricingFaq.oweQuestion": "プロダクトで収益が出たら、何か支払う必要がありますか？",
   "PricingFaq.oweAnswer":
     "いいえ。MITライセンスが求めるのは、コードに著作権表示とライセンス表示を残しておくことだけです。",
-  "PricingFaq.mvpQuestion": "{price}という金額の根拠は？",
-  "PricingFaq.mvpAnswer":
-    "一般的なMVP（新規登録、決済、API、管理画面、デプロイ）の開始価格です。見積もりは必要な機能によって変わり、作業を始める前に確定します。",
-  "PricingFaq.mvpLink": "MVP開発の進め方",
   "PricingHero.eyebrow": "料金",
   "PricingHero.title": "Seedは無料です。運用にかかる費用はこちら。",
   "PricingHero.lead":
@@ -290,105 +276,12 @@ export default {
   "PricingWays.runAction": "デプロイガイドを読む",
   "PricingWays.runText":
     "Seedは借りたLinuxサーバー1台で動き、複数のプロダクトで共有できます。Stripe、メール配信サービス、GoogleやGitHubでのログインは任意で、それぞれの料金は各サービスから直接請求されます。",
-  "PricingWays.hireTitle": "Seedでプロダクトを作ってもらう",
-  "PricingWays.hirePrice": "{price}から",
-  "PricingWays.hireUnit": "{weeks}で本番公開",
-  "PricingWays.hireAction": "進め方を見る",
-  "PricingWays.hireText":
-    "アイデアから本番デプロイまで、あなた名義のサーバーで構築します。作業を始める前に、範囲に合わせた見積もりをお出しします。",
-  "PricingWays.other":
-    "そのほかのサポートも料金を公開しています。60分の戦略セッションは{session}、継続的な作業は1時間{hourly}、または月額{retainer}からです。「から」と書かれた料金は、無料の打ち合わせのあと、作業開始前に確定見積もりになります。範囲が変わる場合も、先にその分の見積もりをお出しします。",
-  "Hire.weeks": {
-    "other": "{count}週間",
-  },
-  "Hire.seedFree": "私に依頼してもしなくても、Seedは無料のまま、MITライセンスのままです。",
-  "ForFounders.title": "Seedで作る、あなたのプロダクト",
-  "ForFounders.description":
-    "Anton Shubinが、登録、決済、グループ、管理画面がすでに動いているSeedの上に、あなたのWebプロダクトを作ります。料金は{price}から、最初のバージョンは{weeks}からです。",
-  "ForFounders.crumb": "創業者の方へ",
-  "ForFounders.eyebrow": "創業者の方へ",
-  "ForFounders.heading": "すでに動く部品の上に、あなたのプロダクトを",
-  "ForFounders.lead":
-    "Antonです。Seedの上にプロダクトを作るので、登録、決済、管理画面は初日から動きます。予算は、あなたのプロダクトにしかない部分に使えます。",
-  "ForFounders.price": "{price}から・最初のバージョンは{weeks}から",
-  "ForFounders.book": "30分の無料通話を予約する",
-  "ForFounders.byline": "Anton Shubin・2013年からフリーランス・NeatSoft（シンガポール）",
-  "ForFounders.getsTitle": "お客様が手にするもの、あなたが手にするもの",
-  "ForFounders.getSignUp":
-    "<b>1分で登録できます：</b>メールアドレス、Google、またはスマートフォンの指紋認証や顔認証で登録できます。",
-  "ForFounders.getPay":
-    "<b>お客様があなたに支払います：</b>多くのオンラインビジネスが使う決済サービスStripeで、月額プランを提供します。お金はあなた自身のStripeアカウントに入ります。",
-  "ForFounders.getTeams":
-    "<b>グループで一緒に使えます：</b>同僚を招待でき、一人ひとりに閲覧者や管理者などのロールを割り当てられます。",
-  "ForFounders.getPhone":
-    "<b>スマートフォンでも：</b>どのスマートフォンのブラウザでも動き、アプリのようにインストールでき、インターネットがなくても開けます。",
-  "ForFounders.getLanguages": "<b>お客様の言語で：</b>9つの言語に対応済みです：{languages}。",
-  "ForFounders.getAdmin":
-    "<b>あなたは管理画面から運営します：</b>どのお客様でも探せて、そのアカウントで何があったかを確認し、返金やブロックもできます。",
-  "ForFounders.priceTitle": "{price}から",
-  "ForFounders.priceText":
-    "これは一般的な最初のバージョンの料金です。登録、決済、管理画面がそろい、あなた名義のサーバーでプロダクトが公開されます。「から」とあるのは、プロダクトに必要なものによって変わるからです。作業を始める前に、範囲に合わせた見積もりをお出しします。途中で新しい作業が出てきたら、作る前にその料金を一緒に決めます。",
-  "ForFounders.session":
-    "まだ開発に進む段階ではありませんか？60分の戦略セッションは{session}です。",
-  "ForFounders.offer": "サービスの詳細はantonshubin.comで",
-  "ForFounders.promisesTitle": "私のお約束",
-  "ForFounders.promiseRefund":
-    "<b>最初の5日間は返金できます：</b>最初の5日間で「うまくいかない」と感じたら、そう伝えてください。お支払いいただいた金額を返金します。",
-  "ForFounders.promiseMilestone":
-    "<b>最初のマイルストーンは小さく：</b>まずは1〜2週間の作業から始めます。終わった時点でどちらかがやめたいと思えば、そこでやめます。それまでに作ったものはすべてあなたのものです。",
-  "ForFounders.promiseOwned":
-    "<b>初日からあなたのもの：</b>コード、アカウント、サーバー、キーはすべてあなたの名義です。",
-  "ForFounders.promiseFixes":
-    "<b>30日間の無料バグ修正：</b>私が納品したものにバグが見つかったら、無料で直します。",
-  "ForFounders.howTitle": "始め方",
-  "ForFounders.step1Title": "30分の無料通話を予約する",
-  "ForFounders.step1Text":
-    "アイデアを聞かせてください。Seedが合うかどうか、費用がおよそいくらかを率直にお伝えします。",
-  "ForFounders.step2Title": "範囲に合わせた見積もりを受け取る",
-  "ForFounders.step2Text": "わかりやすい言葉で書いた短い計画書に、料金と日程を添えてお渡しします。",
-  "ForFounders.step3Title": "最初のマイルストーンから始める",
-  "ForFounders.step3Text": "1〜2週間の作業のあとは、毎週動くソフトウェアを確認できます。",
-  "ForFounders.whoTitle": "作るのは誰か",
-  "ForFounders.whoText":
-    "Anton Shubinです。2013年からフリーランスで活動しています。契約と請求は、シンガポールにある私の会社NeatSoft PTE LTDが行います。コードの大部分は私のルールのもとでAIエージェントが書き、すべての変更は取り込む前に別のレビューで確認し、私も毎週作業をチェックします。コードを誰が書いたとしても、結果の責任は私が持ちます。",
-  "ForFounders.about": "私について",
-  "ForFounders.faqTitle": "よくある質問",
-  "ForFounders.techQuestion": "技術のことを理解している必要はありますか？",
-  "ForFounders.techAnswer":
-    "いいえ。すべての判断を、費用とトレードオフも含めてわかりやすい言葉で説明します。決めるのはあなたです。",
-  "ForFounders.realQuestion": "先に実物を見られますか？",
-  "ForFounders.realAnswer":
-    "はい。登録なしで<demo>ライブデモを試せます</demo>。Seedで作った家計管理アプリ、<pursekin>Pursekinのデモ</pursekin>も開けます。",
-  "ForFounders.handoverQuestion": "あとから別の開発者に引き継げますか？",
-  "ForFounders.handoverAnswer":
-    "はい。コード、設定、デプロイの手順は文書にまとめてあり、あなたの名義になっているので、どの開発者でも引き継げます。",
-  "ForFounders.runningQuestion": "公開後の運用費はどれくらいですか？",
-  "ForFounders.runningAnswer":
-    "ホスティング会社の料金でのサーバー代に、決済ごとのStripe手数料、必要ならメール配信サービスの料金が加わります。Seed自体は無料です。",
-  "ForFounders.endTitle": "アイデアを聞かせてください",
-  "ForFounders.endText": "30分の無料通話です。Seedが合わなければ、そうはっきりお伝えします。",
-  "BuiltOnSeed.eyebrow": "Seedで動いています",
-  "BuiltOnSeed.title": "私自身のプロダクトも2つ、Seedで作っています",
-  "BuiltOnSeed.pursekin":
-    "個人や家族のための家計管理アプリで、複数の通貨を自由に組み合わせて使えます。デモは公開中で、登録は今のところ招待制です。",
-  "BuiltOnSeed.pursekinDemo": "Pursekinのデモを開く",
-  "BuiltOnSeed.ringmaster":
-    "GitHubのissueをもとに私のAIコーディングエージェントを動かし、すべての変更を取り込む前にレビューします。私は毎日使っていますが、新しいユーザーはまだ受け付けていません。",
-  "BuiltOnSeed.ringmasterLink": "Ringmasterについて",
-  "BuiltOnSeed.status": "今動いているもの、まだできていないもの",
   "TwoPaths.title": "始め方は2つ",
   "TwoPaths.selfTitle": "自分で作る",
   "TwoPaths.selfText": "MITライセンスで無料。すべての機能が使えます。",
   "TwoPaths.tests": {
     "other": "テストファイル{count}個、すべてCIで実行",
   },
-  "TwoPaths.hireTitle": "私に開発を任せる",
-  "TwoPaths.hirePrice":
-    "Seedで作るあなたのプロダクト、{price}から。最初のバージョンは{weeks}から。",
-  "TwoPaths.hireOwned": "コード、アカウント、サーバーは初日からあなたの名義",
-  "TwoPaths.hireRefund": "最初の5日間でうまくいかなければ返金",
-  "TwoPaths.hireFixes": "30日間はバグを無料で修正",
-  "TwoPaths.hireAction": "含まれる内容を見る",
   "DemoPlans.eyebrow": "動く課金機能",
   "DemoPlans.title": "デモのプラン：手に入る課金機能の一例",
   "DemoPlans.noticeTitle": "これはSeedの料金ではありません",
@@ -680,7 +573,6 @@ export default {
     "Seedは無料でMITライセンスのSaaSスターターです。メールアドレス、Google、GitHubでのログイン、パスキー、メールのログインコード、ゲストアカウント、2段階認証、ロール付きグループ、メンバー単位のStripe課金、リアルタイム更新、オフラインアプリ、管理画面、監視、そして任意で毎日の暗号化バックアップを備えています。以下の各セクションから、そのコードにリンクしています。",
   "FeaturesHero.note":
     "Seedは今すぐ使えて、公開しながら開発中です。足りないものは、影響する機能の横に「まだないもの」と記し、issueがあればそのリンクも載せています。",
-  "Features.compare": "Seedとほかのスターターの比較",
   "FeaturesFaq.title": "Seedでこんなことはできる？",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "開発者向け",
@@ -813,145 +705,6 @@ export default {
   "AdminVideo.label": "Seedの管理画面の{seconds}秒の動画（{sound}）",
   "AdminVideo.stillAlt":
     "管理画面の動画を見る：ユーザーページに、架空の人物がロール、ステータス、最終アクセス日時とともに並んでいます。",
-  "Compare.title": "Seed vs ShipFast、Supastarter、Makerkit、Open SaaS",
-  "Compare.description":
-    "SaaSスターター／ボイラープレートの、日付入りの正直な比較。価格、ライセンス、ホスティング、2段階認証、グループ、メンバー単位の課金、管理画面、オフライン。出典リンク付き。",
-  "CompareRow.free": "無料で使える",
-  "CompareRow.makerkitLite": "Makerkit：Liteキットのみ",
-  "CompareRow.openSource": "オープンソース（MIT）",
-  "CompareRow.password": "パスワードでのログイン",
-  "CompareRow.magicLinks": "パスワード不要のメールログイン",
-  "CompareRow.social": "ソーシャルログイン",
-  "CompareRow.socialNote": "Seed：Google、GitHub",
-  "CompareRow.totp": "認証アプリによる2段階認証",
-  "CompareRow.passkeys": "パスキー",
-  "CompareRow.groups": "ロール付きグループ",
-  "CompareRow.groupsNote": "Next.js SaaS Starter：OwnerとMemberのみ",
-  "CompareRow.perMember": "メンバー単位の課金",
-  "CompareRow.nonStripe": "Stripe以外の決済",
-  "CompareRow.admin": "管理画面",
-  "CompareRow.adminNote": "Next.js SaaS Starter：グループごとのダッシュボード",
-  "CompareRow.i18n": "多言語対応（i18n）",
-  "CompareRow.i18nNote": "Seed：{languages}",
-  "CompareRow.jobs": "バックグラウンドジョブ",
-  "CompareRow.uploads": "ファイルアップロード",
-  "CompareRow.uploadsNote": "Seed：メモの画像とPDF、プロフィール写真。Makerkit：Supabaseキットのみ",
-  "CompareRow.blog": "ブログ",
-  "CompareRow.audit": "監査ログ",
-  "CompareRow.realtime": "リアルタイム更新",
-  "CompareRow.instant": "デバイス上のデータ",
-  "CompareRow.instantNote": "各リストのコピーをデバイスに保存",
-  "CompareRow.offline": "オフラインアプリ",
-  "CompareRow.offlineNote": "オフライン中の書き込みをキューにためる",
-  "CompareRow.ops": "監視とバックアップ",
-  "CompareRow.opsNote": "Supastarter、Makerkit：Sentryあり、バックアップの記載なし",
-  "CompareAlt.shipfastPrice": "買い切り$199または$249。CodeFast付きで$299",
-  "CompareAlt.shipfastLicence": "有料。ボイラープレートの再配布は不可",
-  "CompareAlt.shipfastStack": "Next.js、MongoDBまたはSupabase",
-  "CompareAlt.shipfastHosting": "無料の選択肢としてVercelを案内",
-  "CompareAlt.shipfastPick":
-    "決済とブログ付きのNext.jsランディングページを今週末に公開したく、グループではなく個人ユーザーに販売する場合。",
-  "CompareAlt.supastarterPrice": "買い切り$349、$799、$1,499",
-  "CompareAlt.supastarterLicence": "有料。作者の許可なく再配布は不可",
-  "CompareAlt.supastarterStack": "Next.js、NuxtまたはTanStack Start、PrismaまたはDrizzle",
-  "CompareAlt.supastarterHosting": "Vercelとサーバーレス、またはDocker",
-  "CompareAlt.supastarterPick":
-    "今すぐStripe以外の決済サービスが必要で、有償サポートを受けたい場合。",
-  "CompareAlt.makerkitPrice":
-    "現在は買い切り$299または$599（定価$349と$649）。無料のLiteキットあり",
-  "CompareAlt.makerkitLicence":
-    "有料キット。フリーランスの場合、クライアントごとにライセンスが必要。LiteはMIT",
-  "CompareAlt.makerkitStack":
-    "Next.js、React RouterまたはTanStack Start、Supabase、DrizzleまたはPrisma",
-  "CompareAlt.makerkitHosting": "確認したページには記載なし",
-  "CompareAlt.makerkitPick":
-    "SupabaseやNext.jsで、多言語対応とCMS付きのマルチテナントキットが欲しく、有料ライセンスでも構わない場合。",
-  "CompareAlt.free": "無料",
-  "CompareAlt.nextStack": "Next.js、Postgres、Drizzle",
-  "CompareAlt.nextHosting": "本番ガイドではVercel",
-  "CompareAlt.nextPick":
-    "Stripeとグループ付きの、小さく読みやすいNext.jsのベースが欲しく、残りは自分で作るつもりの場合。",
-  "CompareAlt.openSaasStack": "Wasp：React、Node.js、Prisma",
-  "CompareAlt.openSaasHosting": "Fly.ioやRailwayにコマンド1つで、または任意のホストに手動で",
-  "CompareAlt.openSaasPick":
-    "Waspフレームワークが好きで、個人ユーザー向けプロダクトにファイルアップロード、ドキュメントサイト、複数の決済サービスが欲しい場合。",
-  "CompareAlt.diy": "自分で作る",
-  "CompareAlt.diyPrice": "コードは無料、ただし数週間の時間",
-  "CompareAlt.diyLicence": "自分のもの",
-  "CompareAlt.diyChoice": "自由に選択",
-  "CompareAlt.diyPick":
-    "どのスターターにも合わない特殊なログイン、テナント、課金のモデルが必要な場合、または土台を作ること自体が目的の場合。",
-  "CompareAlt.salesPage": "販売ページ",
-  "CompareAlt.licencePage": "ライセンス",
-  "CompareAlt.docs": "ドキュメント",
-  "CompareAlt.pricing": "料金",
-  "CompareAlt.deployGuide": "デプロイガイド",
-  "CompareAlt.pickWhen": "こんなときに",
-  "CompareAlt.price": "価格",
-  "CompareAlt.licence": "ライセンス",
-  "CompareAlt.stack": "技術スタック",
-  "CompareAlt.hosting": "ホスティング",
-  "CompareAlt.pagesRead": "{date}に確認したページ：",
-  "CompareFaq.neutralQuestion": "この比較は有料、またはスポンサー付きですか？",
-  "CompareFaq.neutralAnswer":
-    "いいえ。私はSeedの開発者なので中立ではありませんが、表に載っているどのプロダクトからも報酬を受け取っておらず、事前の確認も受けていません。だからこそ、すべての行に情報元のページへのリンクを付けています。",
-  "CompareFaq.wrongQuestion": "間違っている行や古い行があったら？",
-  "CompareFaq.wrongAnswer":
-    "根拠となるページを添えて<issue>GitHubでissueを立ててください</issue>。該当する行と確認日を修正します。",
-  "CompareFaq.paidQuestion": "有料キットは実際に動かしましたか？",
-  "CompareFaq.paidAnswer":
-    "いいえ。購入していないため、それらの行は私が動かした結果ではなく、各公式ページに書かれている内容です。機能があっても記載がなければ「なし」になっています。",
-  "Compare.crumb": "比較",
-  "Compare.heroTitle": "Seedとほかのスターターの比較",
-  "Compare.heroLead":
-    "Seedは、グループで使うプロダクトのための、無料でMITライセンスのSaaSスターターで、借りたサーバー1台で動きます。ほかの5つのSaaSスターター／ボイラープレートと並べて比べました。",
-  "Compare.checked": "確認日",
-  "Compare.heroNote":
-    "私はSeedの開発者なので中立ではありません。ほかのプロダクトについての記述にはすべて出典をリンクし、Seedが劣っている点も表に載せています。古くなった行があれば<issue>issueを立ててください</issue>。",
-  "Compare.github": "GitHubで見る",
-  "Compare.tableEyebrow": "並べて比較",
-  "Compare.tableTitle": "各スターターに含まれるもの",
-  "Compare.tableLead":
-    "行は機能で、各プロダクトの公式ページの記載に基づいています。Seedの列は強調表示していますが、足りない点はほかと同じように記載しています。",
-  "Compare.caption": "Seedとほかの5つのSaaSスターターの機能（{date}時点）",
-  "Compare.checkedOn": "{date}時点の情報です。",
-  "Compare.yesMeaning": "公式ページに含まれていると記載あり",
-  "Compare.partialMeaning": "行の下に記した制限付きで含まれる",
-  "Compare.noMeaning":
-    "公式ページに記載なし。記載がないだけで存在する、または今後追加される可能性あり",
-  "Compare.method":
-    "各プロダクトの販売ページ、料金ページ、ライセンス、公開ドキュメントまたはREADMEを読みました。Seedの列はREADMEとコードに基づいています。有料キットは購入していないため、それらの行は私が動かした結果ではなく、公開されている内容です。確認したページはすべて「ほかのスターターのほうが合う場合」にリンクしています。",
-  "Compare.fit":
-    "VercelやサーバーレスにデプロイしたいならSeedは向いていません。Next.jsとReactで開発していて今後もそうしたい場合や、今月中にStripe以外の決済サービスが必要な場合も同様です。また、Seedはメンテナーが1人の若いプロジェクトで、コミュニティフォーラムもまだありません。一方、Next.js SaaS StarterとOpen SaaSはどちらもGitHubで16,000以上のスターを集めています。グループで使うプロダクトを作り、最初の機能より前にログイン、ロール、メンバー単位の課金、運用を片付けておきたく、サーバーを自分で管理してコードを完全に所有したいなら、Seedが向いています。",
-  "Compare.gap":
-    "Seedに足りないStripe以外の決済サービスはまだ作られていないので、現時点でそれが目的ならSeedは選ばないでください。何が動くかは<status>対応状況の一覧</status>にあります。",
-  "Compare.shipfastPrices":
-    "ShipFastの価格は、{date}に<sales>販売ページ</sales>に表示されていたものです。",
-  "Compare.more":
-    "Seedの機能の詳細は<features>機能ページ</features>を、運用にかかる費用は<pricing>料金ページ</pricing>をご覧ください。",
-  "Compare.fitEyebrow": "向き不向き",
-  "Compare.fitTitle": "ほかのスターターのほうが合う場合",
-  "Compare.fitLead":
-    "どれかのほうが合うなら、そちらを使ってください。各カードには価格、ライセンス、技術スタック、ホスティングと、その情報元のページへのリンクを載せています。",
-  "Compare.faqEyebrow": "よくある質問",
-  "Compare.faqTitle": "この比較について",
-  "Compare.ctaTitle": "Seedでできることを1分で確認",
-  "Compare.ctaLead":
-    "デモは、初日から手に入るアプリそのものです。表の内容を、ご自身で確かめてください。",
-  "ComparePage.vs": "Seed と {product} の比較",
-  "ComparePage.title": "Seed と {product} の比較：どちらの SaaS スターターが合うか",
-  "ComparePage.description":
-    "Seed と {product} を並べて比較します。価格、ライセンス、ホスティング、サインイン、2FA、グループ、課金、管理画面。確認日付きで、すべての出典にリンクしています。",
-  "ComparePage.lead":
-    "Seed は、グループで使うプロダクトのための、MIT ライセンスの無料 SaaS スターターです。ここでは {product} と 1 行ずつ比べ、すべての記述に出典を付けています。",
-  "ComparePage.caption": "Seed と {product} の機能（{date} 確認）",
-  "ComparePage.factsTitle": "{product} のほうが合う場合",
-  "ComparePage.factsLead":
-    "そちらが合うなら、ぜひ使ってください。価格、ライセンス、技術スタック、ホスティングを、出典ページとともに示します。",
-  "ComparePage.all": "すべてのスターターの比較",
-  "ComparePage.missingTitle": "この比較はありません",
-  "ComparePage.missingDescription":
-    "このアドレスには、Seed と比べる相手がありません。比較ページに、Seed と比べているすべてのスターターがあります。",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
@@ -1217,235 +970,6 @@ export default {
   "FeaturePageDeploy.backupQuestion": "バックアップはありますか？",
   "FeaturePageDeploy.backupAnswer":
     "はい。オプトインで、データベースの暗号化resticバックアップを毎日取れます。復元手順も文書化されています。",
-  "SiteFooter.checklist": "リリース前チェックリスト",
-  "LaunchChecklist.seoTitle": {
-    "other": "SaaSリリース前チェックリスト：公開前に確認する{count}項目",
-  },
-  "LaunchChecklist.description": {
-    "other":
-      "SaaSのローンチ前に確認したい{count}項目。セキュリティ、課金、バックアップ、法務、検索対策をチェックできます。無料・登録不要。うち{covered}項目はSeedが対応済みです。",
-  },
-  "LaunchChecklist.eyebrow": "チェックリスト",
-  "LaunchChecklist.title": "SaaSリリース前チェックリスト",
-  "LaunchChecklist.crumb": "リリース前チェックリスト",
-  "LaunchChecklist.lead": {
-    "other":
-      "SaaSのリリース前チェックリストとは、実際のユーザーと支払いが来る前に確認しておくことの一覧です。ここには{sections}つのセクションに{count}項目があり、アカウントなしでこのページでチェックできます。",
-  },
-  "LaunchChecklist.coverage":
-    "{count}項目のうち{covered}項目はSeedに最初から入っており、下に印を付けています。残りはあなたの担当です。",
-  "LaunchChecklist.disclaimer":
-    "実務向けのチェックリストであり、法律・税務・セキュリティの助言ではありません。お住まいの国で何が適用されるか確認してください。",
-  "LaunchChecklist.legend":
-    "「Seedに組み込み済み」の項目はSeedに含まれています。リンク先で仕組みと、ご自身で設定する部分を確認できます。",
-  "LaunchChecklist.copyLink": "リンクをコピー",
-  "LaunchChecklist.linkCopied": "リンクをコピーしました。",
-  "LaunchChecklist.copyFailed":
-    "リンクをコピーできませんでした。アドレスバーからコピーしてください。",
-  "LaunchChecklist.print": "チェックリストを印刷",
-  "LaunchChecklist.printLine": "SaaSリリース前チェックリスト、{address}",
-  "LaunchChecklist.printed": "{date}に印刷",
-  "LaunchChecklist.noScript": "チェックはこのページを離れるまで残ります。",
-  "LaunchChecklist.static": {
-    "other": "{sections}セクション・{count}項目",
-  },
-  "LaunchChecklist.progress": {
-    "other": "{count}項目中{done}項目チェック済み",
-  },
-  "LaunchChecklist.progressLabel": "チェックリストの進捗",
-  "LaunchChecklist.sectionItems": {
-    "other": "{count}項目",
-  },
-  "LaunchChecklist.sectionProgress": {
-    "other": "{count}項目中{done}項目チェック済み",
-  },
-  "LaunchChecklist.storageOk":
-    "チェックはこのブラウザにだけ保存されます。こちらには何も送信されません。",
-  "LaunchChecklist.storageBlocked":
-    "このブラウザではチェックを保存できないため、このページを離れるまでしか残りません。",
-  "LaunchChecklist.empty":
-    "まだ何もチェックしていません。法務とプライバシーから始めるか、好きなセクションに移動してください。",
-  "LaunchChecklist.allChecked": {
-    "other":
-      "{count}項目すべてチェックしました。次のリリースのためにこのページを保存するか、チームと共有してください。",
-  },
-  "LaunchChecklist.clear": "チェックを外す",
-  "LaunchChecklist.cleared": "チェックを外しました。",
-  "LaunchChecklist.undo": "元に戻す",
-  "LaunchChecklist.restored": "チェックを元に戻しました。",
-  "LaunchChecklist.builtIn": "Seedに組み込み済み",
-  "LaunchChecklist.partly": "一部Seedに組み込み済み",
-  "LaunchChecklist.builtInLabel": "Seedに組み込み済み：{doc}",
-  "LaunchChecklist.partlyLabel": "一部Seedに組み込み済み：{doc}",
-  "LaunchChecklist.itemLink": "この項目へのリンク：{title}",
-  "LaunchChecklist.source": "公式情報：",
-  "LaunchChecklist.ctaTitle": "このリストの一部が済んだ状態で、次のSaaSを始めましょう",
-  "LaunchChecklist.ctaLead":
-    "SeedはMITライセンスの無料SaaSスターターです。「Seedに組み込み済み」の項目は最初から入っているので、チェックする項目が少ない状態で始められます。",
-  "LaunchChecklist.getStarted": "Seedを始める",
-  "LaunchChecklistSource.gdpr": "EUR-LexのGDPR",
-  "LaunchChecklistSource.eprivacy": "EUR-Lexのeプライバシー指令",
-  "LaunchChecklistSource.vat": "EUのVATワンストップショップ",
-  "LaunchChecklistSection.legal": "法務とプライバシー",
-  "LaunchChecklistSection.billing": "課金",
-  "LaunchChecklistSection.security": "セキュリティ",
-  "LaunchChecklistSection.backups": "データとバックアップ",
-  "LaunchChecklistSection.monitoring": "監視",
-  "LaunchChecklistSection.email": "メール",
-  "LaunchChecklistSection.search": "検索とシェア",
-  "LaunchChecklistSection.analytics": "アクセス解析",
-  "LaunchChecklistSection.support": "サポートと運用",
-  "LaunchChecklistItem.legalPrivacyPolicy":
-    "収集するデータに合ったプライバシーポリシーを公開する。",
-  "LaunchChecklistItem.legalPrivacyPolicyWhy":
-    "ユーザーも規制当局も、製品が実際に何をしているかと照らし合わせて読むので、コピーしたポリシーはないより悪い結果になります。",
-  "LaunchChecklistItem.legalPrivacyPolicyLeft":
-    "ページはあります。自分のデータとサービスに合わせて書き直すのはあなたです。",
-  "LaunchChecklistItem.legalTerms": "利用規約を公開する。",
-  "LaunchChecklistItem.legalTermsWhy":
-    "規約があれば、顧客に対して負う責任と負わない責任を、最初のトラブルより先に決めておけます。",
-  "LaunchChecklistItem.legalTermsLeft": "ページはあります。規約の中身はあなたが決めます。",
-  "LaunchChecklistItem.legalCookieBanner":
-    "必須ではないCookieを使う場合にだけ、同意バナーを表示する。",
-  "LaunchChecklistItem.legalCookieBannerWhy":
-    "不要なバナーは登録を減らし、必要なバナーがなければ違反になります。",
-  "LaunchChecklistItem.legalDataExport": "ユーザーが自分のデータをエクスポートできるようにする。",
-  "LaunchChecklistItem.legalDataExportWhy":
-    "ユーザーには自分のデータのコピーを受け取る権利があり、ボタンひとつで数秒で応えられます。",
-  "LaunchChecklistItem.legalAccountDeletion":
-    "アカウントを削除できるようにし、データが本当に消える時期を把握する。",
-  "LaunchChecklistItem.legalAccountDeletionWhy":
-    "削除したはずのアカウントのデータが残っていれば、知らないうちに約束を破っていることになります。",
-  "LaunchChecklistItem.legalAccountDeletionLeft":
-    "バックアップには期限切れまでデータが残ります。その期間をポリシーに書いてください。",
-  "LaunchChecklistItem.legalProcessors":
-    "ユーザーデータを預ける外部サービスを一覧にし、それぞれとデータ処理契約を結ぶ。",
-  "LaunchChecklistItem.legalProcessorsWhy":
-    "プライバシーポリシーにはそれらを明記する必要があり、データの扱いの責任はあなたにあります。",
-  "LaunchChecklistItem.legalEntityContact": "法務ページに運営する法人名と連絡先を記載する。",
-  "LaunchChecklistItem.legalEntityContactWhy":
-    "顧客、決済代行会社、規制当局は、誰がサービスを運営し、どう連絡すればよいかを知る必要があります。",
-  "LaunchChecklistItem.billingTestLive": "テストモードで決済を一通り試し、本番でも一度試す。",
-  "LaunchChecklistItem.billingTestLiveWhy":
-    "本番のキー、Webhook、税設定はテストモードと違うので、最初の実際の顧客にそれを見つけさせてはいけません。",
-  "LaunchChecklistItem.billingPricingMatches": "料金ページの金額と決済画面の請求額を一致させる。",
-  "LaunchChecklistItem.billingPricingMatchesWhy":
-    "ページと決済画面で価格が変わると、売上も信頼も失います。",
-  "LaunchChecklistItem.billingFailedPayments": "決済の失敗と再試行に対応する。",
-  "LaunchChecklistItem.billingFailedPaymentsWhy":
-    "カードは毎月期限切れになり、再試行と猶予期間がなければ、払うつもりだった顧客を失います。",
-  "LaunchChecklistItem.billingCancelRefund": "解約と返金の流れを決める。",
-  "LaunchChecklistItem.billingCancelRefundWhy":
-    "簡単に解約できる顧客は穏やかに去り、解約できない顧客はチャージバックを申し立てます。",
-  "LaunchChecklistItem.billingTax": "消費税・付加価値税（VAT）の扱いを決める。",
-  "LaunchChecklistItem.billingTaxWhy":
-    "海外に販売すると、最初の販売から顧客の国で納税義務が生じることがあります。",
-  "LaunchChecklistItem.billingTaxLeft":
-    "課金ガイドでStripeの価格の税設定を説明しています。登録と申告はあなたの担当です。",
-  "LaunchChecklistItem.billingReceipts": "支払いごとに領収書と請求書を送る。",
-  "LaunchChecklistItem.billingReceiptsWhy":
-    "法人の顧客は請求書がないと経費にできないので、必ず求められます。",
-  "LaunchChecklistItem.securityHttpsHsts": "すべてのページをHTTPSで配信し、HSTSを有効にする。",
-  "LaunchChecklistItem.securityHttpsHstsWhy":
-    "HSTSはブラウザに暗号化なしのHTTPを使わせないので、ネットワーク上の誰も暗号化を外せません。",
-  "LaunchChecklistItem.securityHeadersCsp":
-    "セキュリティヘッダーとコンテンツセキュリティポリシー（CSP）を送る。",
-  "LaunchChecklistItem.securityHeadersCspWhy":
-    "CSPがあれば、バグで注入されたスクリプトがあっても、ほとんどは実行されません。",
-  "LaunchChecklistItem.securityTwoFactorPasskeys":
-    "二要素認証とパスキーによるサインインを提供する。",
-  "LaunchChecklistItem.securityTwoFactorPasskeysWhy":
-    "使い回しのパスワードはアカウント乗っ取りの最も多い入り口で、第二要素がそれを塞ぎます。",
-  "LaunchChecklistItem.securityRateLimits":
-    "サインインと悪用されうるすべてのルートにレート制限をかける。",
-  "LaunchChecklistItem.securityRateLimitsWhy":
-    "制限がなければ、スクリプトが一晩でパスワードを総当たりしたり、メールの送信枠を使い切ったりします。",
-  "LaunchChecklistItem.securitySecrets": "強いシークレットを使い、gitに入れない。",
-  "LaunchChecklistItem.securitySecretsWhy":
-    "リポジトリの履歴に入ったシークレットは、コピーを手にした誰にでも読まれ続けます。",
-  "LaunchChecklistItem.securitySecretsLeft":
-    "デプロイはenvファイルからシークレットを読みます。作成と管理はあなたの担当です。",
-  "LaunchChecklistItem.securityAuditLog": "オペレーターの操作を監査ログに記録する。",
-  "LaunchChecklistItem.securityAuditLogWhy":
-    "顧客に誰がアカウントを変更したか聞かれたとき、推測ではなくログで答えられます。",
-  "LaunchChecklistItem.securityDependencies":
-    "依存パッケージを最新に保ち、脆弱性のアラートを受け取る。",
-  "LaunchChecklistItem.securityDependenciesWhy":
-    "攻撃の多くは、修正済みなのに誰も入れていないバージョンの欠陥を突きます。",
-  "LaunchChecklistItem.securityDependenciesLeft":
-    "Seedは古くなったパッケージを一覧にします。脆弱性アラートの設定はあなたの担当です。",
-  "LaunchChecklistItem.backupsAutomated": "自動・暗号化・別拠点のバックアップを取る。",
-  "LaunchChecklistItem.backupsAutomatedWhy":
-    "同じサーバー上のバックアップはサーバーと一緒に消え、手動のバックアップは必要な週に限って忘れられます。",
-  "LaunchChecklistItem.backupsAutomatedLeft": "有効にするまでオフです。",
-  "LaunchChecklistItem.backupsRestoreTested": "新しいサーバーで一度バックアップを復元してみる。",
-  "LaunchChecklistItem.backupsRestoreTestedWhy":
-    "実際に復元するまで、バックアップが使えるのか、どれだけ時間がかかるのかはわかりません。",
-  "LaunchChecklistItem.backupsMissingAlert": "バックアップが取れていないときにアラートを受け取る。",
-  "LaunchChecklistItem.backupsMissingAlertWhy":
-    "バックアップは黙って失敗し、気づくのは必要になった日です。",
-  "LaunchChecklistItem.monitoringErrors": "サーバーとブラウザのエラーを追跡する。",
-  "LaunchChecklistItem.monitoringErrorsWhy":
-    "エラーに遭遇した人のほとんどは、何も言わずに去っていきます。",
-  "LaunchChecklistItem.monitoringAlerts":
-    "メトリクスとログを集め、アラートをスマートフォンに届ける。",
-  "LaunchChecklistItem.monitoringAlertsWhy":
-    "ディスクの満杯やキューの詰まりは、顧客より先にあなたを起こすべきです。",
-  "LaunchChecklistItem.monitoringUptimeStatus":
-    "外部から稼働を監視し、ステータスページを公開する。",
-  "LaunchChecklistItem.monitoringUptimeStatusWhy":
-    "落ちたサーバーは自分が落ちたことを伝えられず、ステータスページがあれば同じ問い合わせが百通来るのを防げます。",
-  "LaunchChecklistItem.monitoringLoadTest": "想定するトラフィックで負荷テストをする。",
-  "LaunchChecklistItem.monitoringLoadTestWhy":
-    "ローンチ当日はトラフィックが一気に来るので、限界は事前に知っておきたいところです。",
-  "LaunchChecklistItem.emailTransactional":
-    "トランザクションメールを本物のメールサーバーから送る。",
-  "LaunchChecklistItem.emailTransactionalWhy":
-    "サインインリンクや領収書が迷惑メールに入ると、ユーザーは製品を使えなくなります。",
-  "LaunchChecklistItem.emailDomainAuth": "送信ドメインにSPF、DKIM、DMARCを設定する。",
-  "LaunchChecklistItem.emailDomainAuthWhy":
-    "大手のメールサービスは、これらのないドメインからのメールを拒否するか埋もれさせます。",
-  "LaunchChecklistItem.emailReplySender": "返信できるアドレスから送る。",
-  "LaunchChecklistItem.emailReplySenderWhy":
-    "返信が最初のサポート依頼になることは多く、no-replyアドレスはそれを捨ててしまいます。",
-  "LaunchChecklistItem.emailReplySenderLeft":
-    "送信者は設定で変えられます。誰かが読むメールボックスを用意するのはあなたです。",
-  "LaunchChecklistItem.emailNewsletter": "ニュースレターはダブルオプトインと配信停止に対応する。",
-  "LaunchChecklistItem.emailNewsletterWhy":
-    "確認済みの購読者は送信ドメインの信頼を保ち、機能する配信停止は多くの国で法律上の義務です。",
-  "LaunchChecklistItem.searchBasics":
-    "サイトマップ、robots.txt、llms.txt、リンクプレビュー用カードを公開する。",
-  "LaunchChecklistItem.searchBasicsWhy":
-    "検索エンジン、AIアシスタント、チャットアプリはまずこれらを読み、カードのない共有リンクはクリックされにくくなります。",
-  "LaunchChecklistItem.searchHreflang": "各言語版をhreflangで示す。",
-  "LaunchChecklistItem.searchHreflangWhy":
-    "hreflangがないと、検索エンジンが違う言語のページを表示したり、翻訳を重複とみなしたりします。",
-  "LaunchChecklistItem.searchLighthouseConsole":
-    "CIでLighthouseの予算を守り、Search Consoleでサイトの所有権を確認する。",
-  "LaunchChecklistItem.searchLighthouseConsoleWhy":
-    "予算があれば遅いページの公開を止められ、Search Consoleはインデックスできないページを教えてくれます。",
-  "LaunchChecklistItem.searchLighthouseConsoleLeft":
-    "予算のチェックはCIで動きます。Search Consoleでの確認はあなたの担当です。",
-  "LaunchChecklistItem.analyticsGoals":
-    "プライバシーに配慮したアクセス解析で、主要なアクションまでのゴールとファネルを設定する。",
-  "LaunchChecklistItem.analyticsGoalsWhy":
-    "ページビューは人が来たことしか示しません。ファネルなら登録や支払いの手前でどこで離脱したかがわかります。",
-  "LaunchChecklistItem.analyticsGoalsLeft":
-    "イベントは送信されます。ゴールの選択とファネルの作成はあなたの担当です。",
-  "LaunchChecklistItem.supportContact": "人間に連絡できる手段を用意する。",
-  "LaunchChecklistItem.supportContactWhy":
-    "誰にも連絡がつかない顧客は、代わりにレビューを書くかチャージバックを申し立てます。",
-  "LaunchChecklistItem.supportContactLeft":
-    "連絡先リンクは設定で変えられます。返信するのはあなたです。",
-  "LaunchChecklistItem.supportAdminLookup": "顧客を検索できる管理画面を用意する。",
-  "LaunchChecklistItem.supportAdminLookupWhy":
-    "管理画面がなければ、サポートのたびにデータベースを手で調べることになり、リスクも伴います。",
-  "LaunchChecklistItem.supportErrorPages": "役に立つ404ページと500ページを表示する。",
-  "LaunchChecklistItem.supportErrorPagesWhy":
-    "素っ気ないエラーページは製品が壊れているように見え、役に立つページなら作業に戻ってもらえます。",
-  "LaunchChecklistItem.supportDeployRollback": "デプロイとロールバックの手順を書き残す。",
-  "LaunchChecklistItem.supportDeployRollbackWhy":
-    "ロールバックの方法を考えるのに最悪のタイミングは、失敗したデプロイの最中です。",
   "Catalog.title": "カタログ",
   "Catalog.intro": "販売中のすべての商品を、価格・サイズ・カラーとあわせて掲載しています。",
   "Catalog.categories": "カテゴリ",

@@ -5,9 +5,7 @@ export default {
   "SiteNav.features": "功能",
   "SiteNav.docs": "文档",
   "SiteNav.blog": "博客",
-  "SiteNav.compare": "对比",
   "SiteNav.pricing": "价格",
-  "SiteNav.hire": "面向创业者",
   "SiteNav.hireHint": "（打开 antonshubin.com）",
   "SiteNav.github": "GitHub",
   "SiteFrame.skip": "跳到正文",
@@ -27,7 +25,6 @@ export default {
   "SiteFooter.changelog": "更新日志",
   "SiteFooter.status": "目前已完成的功能",
   "SiteFooter.company": "关于",
-  "SiteFooter.hire": "面向创业者",
   "SiteFooter.about": "关于 Anton",
   "SiteFooter.privacy": "隐私政策",
   "SiteFooter.terms": "服务条款",
@@ -52,7 +49,6 @@ export default {
   "ErrorPage.notFoundLead": "链接可能已过时，或者页面已移至别处。大多数人会去这些地方：",
   "ErrorPage.home": "返回首页",
   "ErrorPage.features": "查看功能",
-  "ErrorPage.hire": "请我开发你的产品",
   "ErrorPage.report": "如果是本站的某个链接把你带到这里的，请<issues>在 GitHub 上告诉我</issues>。",
   "ErrorPage.retry": "重试",
   "SubscribeFailure.subscribe": "无法发送链接",
@@ -164,14 +160,9 @@ export default {
   "HomeFaq.productionQuestion": "可以用于生产环境吗？",
   "HomeFaq.productionAnswer":
     "可以。我自己的两款产品 Pursekin 和 Ringmaster 就运行在它上面，每一处改动在合入前后都会经过测试。还有几个部分尚未完成：<status>查看清单</status>。",
-  "HomeFaq.buildQuestion": "我不是开发者，你能帮我做吗？",
-  "HomeFaq.buildAnswer":
-    "可以。我基于 Seed 开发产品，{price} 起，一切都在你名下。<link>看看你能得到什么</link>",
   "HomeHero.title": "开发第一个功能前所需的一切，都已备好",
   "HomeHero.lead":
     "Seed 是免费的 SaaS 启动模板，已经有真实的产品在用。注册、支付、群组和管理后台都已经能用，你只需开发你的产品独有的那部分。",
-  "HomeHero.founders":
-    "不是开发者？我为创业者基于 Seed 开发产品。<link>看看你能得到什么、要花多少钱</link>",
   "HomeHero.stack": "MIT 许可证 · Deno、Node 或 Bun · 一台服务器，用 Docker Compose 部署",
   "HomeHero.github": "在 GitHub 上查看",
   "HomeHero.demoTitle": "一分钟了解 Seed：从 git clone 到管理后台",
@@ -225,7 +216,6 @@ export default {
   "HomeWho.title": "由一位工程师打造，用于真实的客户项目",
   "HomeWho.text":
     "我是 Anton Shubin，资深全栈工程师和技术负责人，2013 年起通过我在新加坡的公司 NeatSoft 从事自由职业。Seed 是我为客户一遍遍重新搭建的基础，如今集中在了一处。我自己的产品也运行在它上面，所以一出问题，我就会修好。",
-  "HomeWho.build": "请我开发你的产品",
   "HomeWho.about": "关于我",
   "HomeWho.upwork": "Upwork 主页",
   "HomeWho.issues": "GitHub issues",
@@ -244,10 +234,6 @@ export default {
     "就是你的服务商对一台能跑 Docker 的 Linux 机器收取的费用。Seed 本身不按用户或请求收取任何费用。",
   "PricingFaq.oweQuestion": "如果我的产品赚钱了，需要付费吗？",
   "PricingFaq.oweAnswer": "不需要。MIT 许可证只要求你在代码中保留其版权和许可声明。",
-  "PricingFaq.mvpQuestion": "{price} 是怎么来的？",
-  "PricingFaq.mvpAnswer":
-    "这是一个典型 MVP 的起步价：注册、支付、API、管理后台和部署。具体报价取决于你需要的功能，并在开工前固定下来。",
-  "PricingFaq.mvpLink": "MVP 开发的流程",
   "PricingHero.eyebrow": "价格",
   "PricingHero.title": "Seed 免费。运行成本如下。",
   "PricingHero.lead":
@@ -267,101 +253,12 @@ export default {
   "PricingWays.runAction": "阅读部署指南",
   "PricingWays.runText":
     "Seed 运行在你租用的一台 Linux 服务器上，多个产品可以共用。Stripe、邮件服务商以及 Google 或 GitHub 登录都是可选的，各自直接向你收费。",
-  "PricingWays.hireTitle": "请我基于它开发你的产品",
-  "PricingWays.hirePrice": "{price} 起",
-  "PricingWays.hireUnit": "最快 {weeks}上线",
-  "PricingWays.hireAction": "了解合作方式",
-  "PricingWays.hireText":
-    "从想法到正式上线，部署在你名下的服务器上。开工前，先按你的需求范围给出报价。",
-  "PricingWays.other":
-    "其他服务同样公开定价：60 分钟的策略咨询为 {session}，长期合作按 {hourly}/小时，或每月 {retainer} 起。标有“起”的价格会在一次免费沟通后、开工前变成固定报价；需求范围变更时，也会先单独报价。",
-  "Hire.weeks": {
-    "other": "{count} 周",
-  },
-  "Hire.seedFree": "无论你是否请我开发，Seed 都会一直免费，并采用 MIT 许可证。",
-  "ForFounders.title": "你的产品，基于 Seed 打造",
-  "ForFounders.description":
-    "Anton Shubin 基于 Seed 为你开发 Web 产品：注册、支付、群组和管理后台都已现成可用。{price} 起，第一版最快 {weeks}交付。",
-  "ForFounders.crumb": "面向创业者",
-  "ForFounders.eyebrow": "面向创业者",
-  "ForFounders.heading": "你的产品，建立在现成可用的模块之上",
-  "ForFounders.lead":
-    "我是 Anton。我基于 Seed 开发你的产品，注册、支付和管理后台从第一天起就能用。你的预算用在只有你的产品才有的部分。",
-  "ForFounders.price": "{price} 起 · 第一版最快 {weeks}交付",
-  "ForFounders.book": "预约 30 分钟免费通话",
-  "ForFounders.byline": "Anton Shubin · 2013 年起从事自由职业 · NeatSoft，新加坡",
-  "ForFounders.getsTitle": "你的客户得到什么，你又得到什么",
-  "ForFounders.getSignUp":
-    "<b>一分钟完成注册：</b>用邮箱、Google，或者手机上的指纹、面容解锁都行。",
-  "ForFounders.getPay":
-    "<b>他们向你付款：</b>通过 Stripe 按月付费订阅套餐。Stripe 是大多数在线业务都在用的支付服务，钱直接进入你自己的 Stripe 账号。",
-  "ForFounders.getTeams":
-    "<b>他们在群组中协作：</b>可以邀请同事，每个人都有自己的角色，比如查看者或管理员。",
-  "ForFounders.getPhone":
-    "<b>在手机上使用：</b>任何手机浏览器都能打开，可以像 App 一样安装，没有网络也能打开。",
-  "ForFounders.getLanguages": "<b>用他们的语言：</b>已支持九种语言：{languages}。",
-  "ForFounders.getAdmin":
-    "<b>你在管理后台打理一切：</b>查找任意客户，查看其账号上发生过什么，为一笔付款退款，或封禁某个人。",
-  "ForFounders.priceTitle": "{price} 起",
-  "ForFounders.priceText":
-    "这个价格涵盖一个典型的第一版：注册、支付、管理后台，以及部署在你名下服务器上、正式上线的产品。之所以写“起”，是因为价格取决于你的产品需要什么。开工前，你会先拿到按你的需求范围给出的报价；如果中途出现新的工作，我们会在我动手之前先商定它的价格。",
-  "ForFounders.session": "还没准备好开发？60 分钟的策略咨询，费用为 {session}。",
-  "ForFounders.offer": "完整服务介绍，见 antonshubin.com",
-  "ForFounders.promisesTitle": "我的承诺",
-  "ForFounders.promiseRefund":
-    "<b>前五天内可退款：</b>如果在前五天里你觉得这样行不通，告诉我，我会退还你已支付的费用。",
-  "ForFounders.promiseMilestone":
-    "<b>第一个里程碑很小：</b>我们先做一到两周的工作。到那时，只要我们任何一方想停，就停下来，已经做好的一切都归你。",
-  "ForFounders.promiseOwned": "<b>从第一天起就归你：</b>代码、账号、服务器和密钥都在你名下。",
-  "ForFounders.promiseFixes":
-    "<b>30 天内免费修复 Bug：</b>如果你在我交付的内容里发现 Bug，我免费修复。",
-  "ForFounders.howTitle": "如何开始",
-  "ForFounders.step1Title": "预约 30 分钟免费通话",
-  "ForFounders.step1Text": "告诉我你的想法。我会直说 Seed 是否适合，以及大概要花多少钱。",
-  "ForFounders.step2Title": "拿到按你的需求范围给出的报价",
-  "ForFounders.step2Text": "一份简短、通俗易懂的书面计划，写明价格和日期。",
-  "ForFounders.step3Title": "从第一个里程碑开始",
-  "ForFounders.step3Text": "先做一到两周，之后你每周都能看到可以实际使用的软件。",
-  "ForFounders.whoTitle": "谁来开发",
-  "ForFounders.whoText":
-    "我是 Anton Shubin，2013 年起从事自由职业。我的公司 NeatSoft PTE LTD（新加坡）负责签合同和开发票。大部分代码由 AI 智能体按我定的规则编写，每处改动在合入前都会经过一次独立审查，我每周也会检查工作成果。不管代码是怎么写出来的，结果都由我负责。",
-  "ForFounders.about": "关于我",
-  "ForFounders.faqTitle": "常见问题",
-  "ForFounders.techQuestion": "我需要懂技术吗？",
-  "ForFounders.techAnswer":
-    "不需要。每个决定我都会用通俗的话讲清楚，包括它的成本和取舍，由你来选。",
-  "ForFounders.realQuestion": "能先看看实际做出来的东西吗？",
-  "ForFounders.realAnswer":
-    "可以。无需注册就能<demo>体验在线演示</demo>，也可以打开<pursekin>Pursekin 的演示</pursekin>，这是一款基于 Seed 开发的记账应用。",
-  "ForFounders.handoverQuestion": "以后能换别的开发者接手吗？",
-  "ForFounders.handoverAnswer":
-    "可以。代码、配置和部署步骤都有文字记录，而且都在你名下，任何开发者都能接手。",
-  "ForFounders.runningQuestion": "上线后运行要花多少钱？",
-  "ForFounders.runningAnswer":
-    "服务器按你的服务商价格计费，另加每笔付款的 Stripe 手续费，如果需要，再加一项邮件服务。Seed 本身免费。",
-  "ForFounders.endTitle": "跟我聊聊你的想法",
-  "ForFounders.endText": "30 分钟免费通话。如果 Seed 不适合你，我会直说。",
-  "BuiltOnSeed.eyebrow": "基于 Seed 运行",
-  "BuiltOnSeed.title": "我自己的两款产品就是基于它开发的",
-  "BuiltOnSeed.pursekin":
-    "面向个人或家庭的记账应用，可以随意混用多种货币。演示已开放，目前注册需要邀请。",
-  "BuiltOnSeed.pursekinDemo": "打开 Pursekin 演示",
-  "BuiltOnSeed.ringmaster":
-    "它让我的 AI 编程智能体处理 GitHub 上的 issue，每次改动合入前都会先经过审查。我每天都在用，目前暂不接受新用户。",
-  "BuiltOnSeed.ringmasterLink": "关于 Ringmaster",
-  "BuiltOnSeed.status": "哪些功能已经可用，哪些还没做",
   "TwoPaths.title": "两种开始方式",
   "TwoPaths.selfTitle": "自己动手开发",
   "TwoPaths.selfText": "基于 MIT 许可证免费使用，包含所有功能。",
   "TwoPaths.tests": {
     "other": "{count} 个测试文件，全部在 CI 中运行",
   },
-  "TwoPaths.hireTitle": "请我来开发",
-  "TwoPaths.hirePrice": "基于 Seed 打造你的产品，{price} 起。第一版最快 {weeks}交付。",
-  "TwoPaths.hireOwned": "从第一天起，代码、账号和服务器都在你名下",
-  "TwoPaths.hireRefund": "如果前五天内觉得行不通，可以退款",
-  "TwoPaths.hireFixes": "30 天内免费修复 Bug",
-  "TwoPaths.hireAction": "看看你能得到什么",
   "DemoPlans.eyebrow": "计费，已就绪",
   "DemoPlans.title": "演示中的套餐：你将获得的计费功能示例",
   "DemoPlans.noticeTitle": "这些不是 Seed 的价格",
@@ -634,7 +531,6 @@ export default {
     "Seed 是一个免费、MIT 许可的 SaaS 启动模板，提供邮箱、Google 和 GitHub 登录、通行密钥、邮箱登录验证码、访客账号、双重验证、带角色的群组、按成员计费的 Stripe 订阅、实时更新、离线应用、管理后台、监控，以及可选的每日加密备份。下面每个部分都附有代码链接。",
   "FeaturesHero.note":
     "Seed 现在就能用，并且在公开开发中。缺少的部分会在受影响的功能旁标注“尚未完成”，如有对应的 issue，也会附上链接。",
-  "Features.compare": "Seed 与其他方案的对比",
   "FeaturesFaq.title": "Seed 能做到吗？",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "面向开发者",
@@ -754,139 +650,6 @@ export default {
   "AdminVideo.label": "Seed 管理后台，一段 {seconds} 秒的视频，{sound}",
   "AdminVideo.stillAlt":
     "观看管理后台视频：用户页面，列出了虚构的用户及其角色、状态和最后在线时间。",
-  "Compare.title": "Seed 与 ShipFast、Supastarter、Makerkit 和 Open SaaS 对比",
-  "Compare.description":
-    "一份注明日期的 SaaS 启动模板客观对比：价格、许可证、托管、双重验证、群组、按成员计费、管理后台、离线。附来源链接。",
-  "CompareRow.free": "免费使用",
-  "CompareRow.makerkitLite": "Makerkit：仅限 Lite 套件",
-  "CompareRow.openSource": "开源（MIT）",
-  "CompareRow.password": "密码登录",
-  "CompareRow.magicLinks": "免密码邮箱登录",
-  "CompareRow.social": "社交账号登录",
-  "CompareRow.socialNote": "Seed：Google、GitHub",
-  "CompareRow.totp": "基于应用的双重验证",
-  "CompareRow.passkeys": "通行密钥",
-  "CompareRow.groups": "带角色的群组",
-  "CompareRow.groupsNote": "Next.js SaaS Starter：仅有 Owner 和 Member",
-  "CompareRow.perMember": "按成员计费",
-  "CompareRow.nonStripe": "Stripe 以外的支付方式",
-  "CompareRow.admin": "管理后台",
-  "CompareRow.adminNote": "Next.js SaaS Starter：每个群组一个仪表盘",
-  "CompareRow.i18n": "多语言（i18n）",
-  "CompareRow.i18nNote": "Seed：{languages}",
-  "CompareRow.jobs": "后台任务",
-  "CompareRow.uploads": "文件上传",
-  "CompareRow.uploadsNote": "Seed：笔记中的图片和 PDF、头像。Makerkit：仅限 Supabase 套件",
-  "CompareRow.blog": "博客",
-  "CompareRow.audit": "审计日志",
-  "CompareRow.realtime": "实时更新",
-  "CompareRow.instant": "设备上的数据",
-  "CompareRow.instantNote": "每个列表的副本都保存在设备上",
-  "CompareRow.offline": "离线应用",
-  "CompareRow.offlineNote": "离线写入会排队等待",
-  "CompareRow.ops": "监控和备份",
-  "CompareRow.opsNote": "Supastarter、Makerkit：Sentry，未列出备份",
-  "CompareAlt.shipfastPrice": "一次性 $199 或 $249；含 CodeFast 为 $299",
-  "CompareAlt.shipfastLicence": "付费；不得再分发该模板",
-  "CompareAlt.shipfastStack": "Next.js；MongoDB 或 Supabase",
-  "CompareAlt.shipfastHosting": "推荐 Vercel 作为免费选项",
-  "CompareAlt.shipfastPick":
-    "你想在这个周末就上线一个带支付和博客的 Next.js 落地页，并且面向个人用户而不是群组销售。",
-  "CompareAlt.supastarterPrice": "一次性 $349、$799 或 $1,499",
-  "CompareAlt.supastarterLicence": "付费；未经作者许可不得再分发",
-  "CompareAlt.supastarterStack": "Next.js、Nuxt 或 TanStack Start；Prisma 或 Drizzle",
-  "CompareAlt.supastarterHosting": "Vercel 和 Serverless，或 Docker",
-  "CompareAlt.supastarterPick": "你现在就需要 Stripe 以外的支付服务商，并且想要付费技术支持。",
-  "CompareAlt.makerkitPrice": "目前一次性 $299 或 $599（原价 $349 和 $649）；Lite 套件免费",
-  "CompareAlt.makerkitLicence": "套件付费；自由职业者的每个客户都需要一份许可证。Lite 为 MIT 许可",
-  "CompareAlt.makerkitStack":
-    "Next.js、React Router 或 TanStack Start；Supabase、Drizzle 或 Prisma",
-  "CompareAlt.makerkitHosting": "所查阅的页面中未说明",
-  "CompareAlt.makerkitPick":
-    "你想要一个基于 Supabase 或 Next.js、带多语言和 CMS 的多租户套件，并且不介意付费许可证。",
-  "CompareAlt.free": "免费",
-  "CompareAlt.nextStack": "Next.js、Postgres、Drizzle",
-  "CompareAlt.nextHosting": "Vercel，见其生产环境指南",
-  "CompareAlt.nextPick":
-    "你想要一个小巧易读、带 Stripe 和群组的 Next.js 基础项目，其余部分打算自己开发。",
-  "CompareAlt.openSaasStack": "Wasp：React、Node.js、Prisma",
-  "CompareAlt.openSaasHosting": "一条命令部署到 Fly.io 或 Railway，或手动部署到任意主机",
-  "CompareAlt.openSaasPick":
-    "你喜欢 Wasp 框架，想为面向个人用户的产品获得文件上传、文档站点和多种支付服务商支持。",
-  "CompareAlt.diy": "自己从零搭建",
-  "CompareAlt.diyPrice": "代码免费，但要花上你几周时间",
-  "CompareAlt.diyLicence": "归你所有",
-  "CompareAlt.diyChoice": "由你决定",
-  "CompareAlt.diyPick":
-    "你的产品需要一种没有任何启动模板能满足的特殊登录、租户或计费模式，或者搭建基础设施本身就是你的目的。",
-  "CompareAlt.salesPage": "销售页",
-  "CompareAlt.licencePage": "许可证",
-  "CompareAlt.docs": "文档",
-  "CompareAlt.pricing": "价格",
-  "CompareAlt.deployGuide": "部署指南",
-  "CompareAlt.pickWhen": "适合选它的情况",
-  "CompareAlt.price": "价格",
-  "CompareAlt.licence": "许可证",
-  "CompareAlt.stack": "技术栈",
-  "CompareAlt.hosting": "托管",
-  "CompareAlt.pagesRead": "{date}查阅的页面：",
-  "CompareFaq.neutralQuestion": "这份对比是付费或赞助的吗？",
-  "CompareFaq.neutralAnswer":
-    "不是。Seed 是我开发的，所以我并不中立；表格中没有任何产品为它那一行付费或审阅过。正因如此，每一行都链接到了信息来源页面。",
-  "CompareFaq.wrongQuestion": "某一行有误或已过时，怎么办？",
-  "CompareFaq.wrongAnswer":
-    "请附上能证明这一点的页面，<issue>在 GitHub 上提一个 issue</issue>，我会修正那一行并更新核对日期。",
-  "CompareFaq.paidQuestion": "你实际运行过那些付费套件吗？",
-  "CompareFaq.paidAnswer":
-    "没有。我没有购买它们，所以它们那几行写的是其官方页面公布的内容，而不是我实际运行的结果。如果某个功能它们有但没有列出，就会显示为“否”。",
-  "Compare.crumb": "对比",
-  "Compare.heroTitle": "Seed 与其他 SaaS 启动模板的对比",
-  "Compare.heroLead":
-    "Seed 是一个免费、MIT 许可的 SaaS 启动模板，面向多人协作的群组类产品，运行在你租用的一台服务器上。下面把它与另外五个 SaaS 启动模板放在一起对比。",
-  "Compare.checked": "核对日期",
-  "Compare.heroNote":
-    "Seed 是我开发的，所以我并不中立。关于其他产品的每一条说法都附有来源链接，表格也会如实标出 Seed 的不足。发现某一行过时了？<issue>提一个 issue</issue>。",
-  "Compare.github": "在 GitHub 上查看",
-  "Compare.tableEyebrow": "并排对比",
-  "Compare.tableTitle": "各个启动模板包含哪些功能",
-  "Compare.tableLead":
-    "每一行是一项功能，以各产品官方页面的描述为准。Seed 那一列会高亮显示；它的不足也和其他产品一样如实列出。",
-  "Compare.caption": "Seed 与另外五个 SaaS 启动模板的功能对比，核对日期：{date}",
-  "Compare.checkedOn": "核对日期：{date}。",
-  "Compare.yesMeaning": "该产品官方页面说明已包含",
-  "Compare.partialMeaning": "已包含，但有该行下方注明的限制",
-  "Compare.noMeaning": "官方页面未列出；可能存在但未写入文档，或者以后才会推出",
-  "Compare.method":
-    "我查阅了每个产品的销售页、价格页、许可证以及公开文档或 README。Seed 那一列以其 README 和代码为准。我没有购买付费套件，所以它们那几行写的是官方公布的内容，而不是我实际运行的结果。所有查阅过的页面都链接在“什么情况下其他启动模板更合适”下方。",
-  "Compare.fit":
-    "如果你想部署到 Vercel 或 Serverless 函数，如果你在用 Next.js 和 React 并打算继续用下去，或者如果你这个月就需要 Stripe 以外的支付服务商，那 Seed 不适合你。它还是一个年轻的项目，只有一位维护者，暂时也没有社区论坛；而 Next.js SaaS Starter 和 Open SaaS 在 GitHub 上各有超过 16,000 颗星。如果你要为多人协作的群组开发产品，希望在开发第一个功能之前就把登录、角色、按成员计费和运维都搞定，并且想自己掌控服务器、完全拥有代码，那 Seed 就适合你。",
-  "Compare.gap":
-    "Seed 的不足之处是还不支持 Stripe 以外的支付服务商，所以如果你现在需要这一点，请不要选择 Seed。<status>状态列表</status>说明了目前哪些功能可用。",
-  "Compare.shipfastPrices": "ShipFast 的价格以其<sales>销售页</sales>在{date}显示的为准。",
-  "Compare.more":
-    "Seed 的详细功能请见<features>功能页</features>；运行成本请见<pricing>价格页</pricing>。",
-  "Compare.fitEyebrow": "适用场景",
-  "Compare.fitTitle": "什么情况下其他启动模板更合适",
-  "Compare.fitLead":
-    "如果其中某个更适合你，那就用它。每张卡片都列出了价格、许可证、技术栈和托管方式，并链接到信息来源页面。",
-  "Compare.faqEyebrow": "常见问题",
-  "Compare.faqTitle": "关于这份对比",
-  "Compare.ctaTitle": "一分钟看看 Seed 能做什么",
-  "Compare.ctaLead": "演示就是你第一天就能拿到的应用。你可以亲自对照表格检验一下。",
-  "ComparePage.vs": "Seed 对比 {product}",
-  "ComparePage.title": "Seed 对比 {product}：哪个 SaaS 起步模板适合你",
-  "ComparePage.description":
-    "Seed 与 {product} 并排对比：价格、许可证、托管、登录、2FA、群组、计费和管理后台。标明核对日期，每个来源都附有链接。",
-  "ComparePage.lead":
-    "Seed 是一个免费、采用 MIT 许可证的 SaaS 起步模板，面向多人协作使用的产品；这里逐行把它与 {product} 对比，每条说法都附有来源。",
-  "ComparePage.caption": "Seed 与 {product} 的功能，核对于 {date}",
-  "ComparePage.factsTitle": "什么时候 {product} 更合适",
-  "ComparePage.factsLead":
-    "如果它更适合你，就用它。下面是它的价格、许可证、技术栈和托管方式，并附上出处页面。",
-  "ComparePage.all": "所有起步模板的对比",
-  "ComparePage.missingTitle": "这里没有对比",
-  "ComparePage.missingDescription":
-    "这个地址没有把 Seed 与任何产品对比。对比页列出了与 Seed 对比的所有起步模板。",
   "Blog.title": "博客",
   "Blog.intro": "我们在做什么，以及一路上学到了什么。",
   "Blog.rssLabel": "订阅博客的 RSS",
@@ -1137,201 +900,6 @@ export default {
   "FeaturePageDeploy.backupQuestion": "有备份吗？",
   "FeaturePageDeploy.backupAnswer":
     "有。可选开启的每日加密 restic 数据库备份，并附有书面恢复步骤。",
-  "SiteFooter.checklist": "上线检查清单",
-  "LaunchChecklist.seoTitle": {
-    "other": "SaaS 上线检查清单：上线前要确认的 {count} 项",
-  },
-  "LaunchChecklist.description": {
-    "other":
-      "SaaS 上线前逐项确认 {count} 个要点：安全、计费、备份、法务和搜索。免费，无需注册。其中 {covered} 项 Seed 已经内置。",
-  },
-  "LaunchChecklist.eyebrow": "检查清单",
-  "LaunchChecklist.title": "SaaS 上线检查清单",
-  "LaunchChecklist.crumb": "上线检查清单",
-  "LaunchChecklist.lead": {
-    "other":
-      "SaaS 上线检查清单列出了在真实用户和付款到来之前需要确认的事项。这份清单分 {sections} 个部分，共 {count} 项，无需账号即可在本页勾选。",
-  },
-  "LaunchChecklist.coverage":
-    "{count} 项中有 {covered} 项 Seed 开箱即有，已在下方标出。其余的需要你自己完成。",
-  "LaunchChecklist.disclaimer":
-    "这是一份实用清单，不构成法律、税务或安全建议。请确认你所在国家的适用规定。",
-  "LaunchChecklist.legend":
-    "标有“Seed 已内置”的事项随 Seed 提供。链接说明了实现方式，以及你还需要自己设置的部分。",
-  "LaunchChecklist.copyLink": "复制链接",
-  "LaunchChecklist.linkCopied": "链接已复制。",
-  "LaunchChecklist.copyFailed": "无法复制链接。请从地址栏复制。",
-  "LaunchChecklist.print": "打印清单",
-  "LaunchChecklist.printLine": "SaaS 上线检查清单，{address}",
-  "LaunchChecklist.printed": "打印于 {date}",
-  "LaunchChecklist.noScript": "勾选会保留到你离开本页为止。",
-  "LaunchChecklist.static": {
-    "other": "{sections} 个部分，共 {count} 项",
-  },
-  "LaunchChecklist.progress": {
-    "other": "已勾选 {done}/{count} 项",
-  },
-  "LaunchChecklist.progressLabel": "清单进度",
-  "LaunchChecklist.sectionItems": {
-    "other": "{count} 项",
-  },
-  "LaunchChecklist.sectionProgress": {
-    "other": "已勾选 {done}/{count} 项",
-  },
-  "LaunchChecklist.storageOk": "你的勾选只保存在此浏览器中，不会发送给我们。",
-  "LaunchChecklist.storageBlocked": "此浏览器不允许本页保存勾选，所以勾选只保留到你离开本页为止。",
-  "LaunchChecklist.empty": "还没有勾选任何事项。可以从法务与隐私开始，或跳到任意部分。",
-  "LaunchChecklist.allChecked": {
-    "other": "全部 {count} 项已勾选。保存本页留作下次上线使用，或分享给你的团队。",
-  },
-  "LaunchChecklist.clear": "清除勾选",
-  "LaunchChecklist.cleared": "勾选已清除。",
-  "LaunchChecklist.undo": "撤销",
-  "LaunchChecklist.restored": "勾选已恢复。",
-  "LaunchChecklist.builtIn": "Seed 已内置",
-  "LaunchChecklist.partly": "Seed 已部分内置",
-  "LaunchChecklist.builtInLabel": "Seed 已内置：{doc}",
-  "LaunchChecklist.partlyLabel": "Seed 已部分内置：{doc}",
-  "LaunchChecklist.itemLink": "此项的链接：{title}",
-  "LaunchChecklist.source": "官方来源：",
-  "LaunchChecklist.ctaTitle": "用 Seed 开始你的下一个 SaaS，清单的一部分已经完成",
-  "LaunchChecklist.ctaLead":
-    "Seed 是一个免费的 SaaS 启动模板，采用 MIT 许可证。标有“Seed 已内置”的事项随它一起提供，你要勾选的项目会更少。",
-  "LaunchChecklist.getStarted": "开始使用 Seed",
-  "LaunchChecklistSource.gdpr": "EUR-Lex 上的 GDPR 原文",
-  "LaunchChecklistSource.eprivacy": "EUR-Lex 上的电子隐私指令",
-  "LaunchChecklistSource.vat": "欧盟增值税一站式服务（OSS）",
-  "LaunchChecklistSection.legal": "法务与隐私",
-  "LaunchChecklistSection.billing": "计费",
-  "LaunchChecklistSection.security": "安全",
-  "LaunchChecklistSection.backups": "数据与备份",
-  "LaunchChecklistSection.monitoring": "监控",
-  "LaunchChecklistSection.email": "邮件",
-  "LaunchChecklistSection.search": "搜索与分享",
-  "LaunchChecklistSection.analytics": "数据分析",
-  "LaunchChecklistSection.support": "支持与运维",
-  "LaunchChecklistItem.legalPrivacyPolicy": "发布与你实际收集的数据相符的隐私政策。",
-  "LaunchChecklistItem.legalPrivacyPolicyWhy":
-    "用户和监管机构会拿它对照产品的实际行为，照抄的隐私政策比没有还糟。",
-  "LaunchChecklistItem.legalPrivacyPolicyLeft": "页面已经有了；内容需要你按自己的数据和服务重写。",
-  "LaunchChecklistItem.legalTerms": "发布服务条款。",
-  "LaunchChecklistItem.legalTermsWhy":
-    "条款写明你对客户负有和不负有的责任，免得由第一次纠纷来决定。",
-  "LaunchChecklistItem.legalTermsLeft": "页面已经有了；条款内容由你来定。",
-  "LaunchChecklistItem.legalCookieBanner": "只有在使用非必要 Cookie 时才显示同意横幅。",
-  "LaunchChecklistItem.legalCookieBannerWhy":
-    "多余的横幅会让注册变少，而该有却没有的横幅就是违规。",
-  "LaunchChecklistItem.legalDataExport": "让用户能导出自己的数据。",
-  "LaunchChecklistItem.legalDataExportWhy":
-    "用户有权获得自己数据的副本，一个按钮几秒钟就能满足这项请求。",
-  "LaunchChecklistItem.legalAccountDeletion": "让用户能删除账号，并清楚数据何时真正被清除。",
-  "LaunchChecklistItem.legalAccountDeletionWhy": "账号删了数据却还在，等于在不知情中违背了承诺。",
-  "LaunchChecklistItem.legalAccountDeletionLeft":
-    "备份会保留数据直到过期；请在隐私政策中写明期限。",
-  "LaunchChecklistItem.legalProcessors": "列出保存用户数据的外部服务，并与每一家签订数据处理协议。",
-  "LaunchChecklistItem.legalProcessorsWhy":
-    "隐私政策必须写明这些服务，而它们如何处理数据由你负责。",
-  "LaunchChecklistItem.legalEntityContact": "在法务页面写明运营主体和联系地址。",
-  "LaunchChecklistItem.legalEntityContactWhy":
-    "客户、支付服务商和监管机构都需要知道谁在运营这项服务，以及如何联系你。",
-  "LaunchChecklistItem.billingTestLive": "先在测试模式下完整走一遍付款流程，再在正式环境试一次。",
-  "LaunchChecklistItem.billingTestLiveWhy":
-    "正式环境的密钥、Webhook 和税务设置都与测试模式不同，不该让第一位真实客户替你发现问题。",
-  "LaunchChecklistItem.billingPricingMatches": "确保定价页与结账时的实际收费一致。",
-  "LaunchChecklistItem.billingPricingMatchesWhy":
-    "价格在页面和结账之间变了，会同时丢掉订单和信任。",
-  "LaunchChecklistItem.billingFailedPayments": "处理扣款失败和重试。",
-  "LaunchChecklistItem.billingFailedPaymentsWhy":
-    "每个月都有银行卡过期，没有重试和宽限期，你会失去本来愿意付款的客户。",
-  "LaunchChecklistItem.billingCancelRefund": "确定取消订阅和退款的规则。",
-  "LaunchChecklistItem.billingCancelRefundWhy":
-    "能轻松取消的客户会平静离开，取消不了的客户会发起拒付。",
-  "LaunchChecklistItem.billingTax": "确定如何处理销售税和增值税。",
-  "LaunchChecklistItem.billingTaxWhy": "面向海外销售，可能从第一笔订单起就要在客户所在国纳税。",
-  "LaunchChecklistItem.billingTaxLeft":
-    "计费指南说明了 Stripe 中价格的含税设置；税务登记和申报由你负责。",
-  "LaunchChecklistItem.billingReceipts": "为每笔付款发送收据和发票。",
-  "LaunchChecklistItem.billingReceiptsWhy": "企业客户没有发票就无法报销，他们一定会来要。",
-  "LaunchChecklistItem.securityHttpsHsts": "所有页面都通过 HTTPS 提供，并启用 HSTS。",
-  "LaunchChecklistItem.securityHttpsHstsWhy":
-    "HSTS 让浏览器永远不尝试明文 HTTP，网络上的任何人都无法剥掉加密。",
-  "LaunchChecklistItem.securityHeadersCsp": "发送安全响应头和内容安全策略（CSP）。",
-  "LaunchChecklistItem.securityHeadersCspWhy":
-    "即使某个漏洞让脚本注入进来，CSP 也能阻止大多数注入的脚本运行。",
-  "LaunchChecklistItem.securityTwoFactorPasskeys": "提供双因素登录和通行密钥（Passkey）。",
-  "LaunchChecklistItem.securityTwoFactorPasskeysWhy":
-    "重复使用的密码是账号被盗最常见的入口，第二重验证能把它堵上。",
-  "LaunchChecklistItem.securityRateLimits": "为登录和所有可能被滥用的接口设置频率限制。",
-  "LaunchChecklistItem.securityRateLimitsWhy":
-    "没有限制，脚本一夜之间就能猜出密码或耗尽你的邮件额度。",
-  "LaunchChecklistItem.securitySecrets": "使用高强度密钥，并且不要放进 git。",
-  "LaunchChecklistItem.securitySecretsWhy": "进入仓库历史的密钥，任何拿到副本的人都能读到。",
-  "LaunchChecklistItem.securitySecretsLeft": "部署会从 env 文件读取密钥；生成和保管它们由你负责。",
-  "LaunchChecklistItem.securityAuditLog": "把运营人员的操作记入审计日志。",
-  "LaunchChecklistItem.securityAuditLogWhy": "客户问是谁改了他的账号时，由日志来回答，而不是靠猜。",
-  "LaunchChecklistItem.securityDependencies": "及时更新依赖，并接收漏洞告警。",
-  "LaunchChecklistItem.securityDependenciesWhy":
-    "大多数攻击利用的是早已修复、却没人升级的版本中的漏洞。",
-  "LaunchChecklistItem.securityDependenciesLeft": "Seed 会列出过时的包；漏洞告警需要你自己开启。",
-  "LaunchChecklistItem.backupsAutomated": "做自动、加密、异地的备份。",
-  "LaunchChecklistItem.backupsAutomatedWhy":
-    "放在同一台服务器上的备份会和服务器一起丢失，手动备份偏偏会在你最需要的那一周被漏掉。",
-  "LaunchChecklistItem.backupsAutomatedLeft": "默认关闭，需要你手动开启。",
-  "LaunchChecklistItem.backupsRestoreTested": "在一台全新的服务器上恢复一次备份。",
-  "LaunchChecklistItem.backupsRestoreTestedWhy":
-    "没真正恢复过备份，就不知道它能不能用、要花多长时间。",
-  "LaunchChecklistItem.backupsMissingAlert": "备份缺失时收到告警。",
-  "LaunchChecklistItem.backupsMissingAlertWhy":
-    "备份会悄无声息地失败，等你发现时往往正是需要它的那天。",
-  "LaunchChecklistItem.monitoringErrors": "追踪服务器和浏览器中的错误。",
-  "LaunchChecklistItem.monitoringErrorsWhy": "大多数遇到错误的人会直接离开，不会告诉你。",
-  "LaunchChecklistItem.monitoringAlerts": "收集指标和日志，并把告警推送到手机。",
-  "LaunchChecklistItem.monitoringAlertsWhy": "磁盘写满或队列卡住，应该先叫醒你，而不是先惊动客户。",
-  "LaunchChecklistItem.monitoringUptimeStatus": "从外部检查可用性，并公开状态页。",
-  "LaunchChecklistItem.monitoringUptimeStatusWhy":
-    "宕机的服务器没法报告自己宕机了，状态页能帮你省掉上百封相同的邮件。",
-  "LaunchChecklistItem.monitoringLoadTest": "按预期流量做压力测试。",
-  "LaunchChecklistItem.monitoringLoadTestWhy": "上线当天流量会集中涌来，最好提前知道系统的极限。",
-  "LaunchChecklistItem.emailTransactional": "通过正规的邮件服务器发送事务邮件。",
-  "LaunchChecklistItem.emailTransactionalWhy":
-    "登录链接和收据一旦进了垃圾邮件，用户就进不了你的产品。",
-  "LaunchChecklistItem.emailDomainAuth": "为发信域名配置 SPF、DKIM 和 DMARC。",
-  "LaunchChecklistItem.emailDomainAuthWhy":
-    "大型邮箱服务商会拒收或埋没没有这些记录的域名发来的邮件。",
-  "LaunchChecklistItem.emailReplySender": "用可以回复的地址发信。",
-  "LaunchChecklistItem.emailReplySenderWhy":
-    "一封回信往往就是第一个支持请求，no-reply 地址会把它直接丢掉。",
-  "LaunchChecklistItem.emailReplySenderLeft": "发件人是一项设置；有人查看的收件箱需要你来准备。",
-  "LaunchChecklistItem.emailNewsletter": "邮件订阅采用双重确认，并提供退订。",
-  "LaunchChecklistItem.emailNewsletterWhy":
-    "确认过的订阅者能维护发信域名的信誉，而可用的退订在许多国家是法律要求。",
-  "LaunchChecklistItem.searchBasics": "提供 sitemap、robots.txt、llms.txt 和链接预览卡片。",
-  "LaunchChecklistItem.searchBasicsWhy":
-    "搜索引擎、AI 助手和聊天应用最先读取这些文件，没有预览卡片的分享链接点击更少。",
-  "LaunchChecklistItem.searchHreflang": "用 hreflang 标注每个语言版本。",
-  "LaunchChecklistItem.searchHreflangWhy":
-    "没有它，搜索引擎会给用户展示错误的语言，或把译文当成重复内容。",
-  "LaunchChecklistItem.searchLighthouseConsole":
-    "在 CI 中设置 Lighthouse 预算，并在 Search Console 中验证网站。",
-  "LaunchChecklistItem.searchLighthouseConsoleWhy":
-    "预算能拦住慢页面上线，Search Console 会告诉你搜索引擎无法收录哪些页面。",
-  "LaunchChecklistItem.searchLighthouseConsoleLeft":
-    "预算检查在 CI 中运行；在 Search Console 中验证网站由你负责。",
-  "LaunchChecklistItem.analyticsGoals": "使用注重隐私的分析工具，为关键操作设置目标和漏斗。",
-  "LaunchChecklistItem.analyticsGoalsWhy":
-    "浏览量只说明有人来过；漏斗能看出他们在注册或付款前停在了哪一步。",
-  "LaunchChecklistItem.analyticsGoalsLeft": "事件已经在发送；目标和漏斗由你来设定。",
-  "LaunchChecklistItem.supportContact": "给用户一个能联系到真人的方式。",
-  "LaunchChecklistItem.supportContactWhy": "联系不上任何人的客户，会转而写差评或发起拒付。",
-  "LaunchChecklistItem.supportContactLeft": "联系方式链接是一项设置；回复由你来做。",
-  "LaunchChecklistItem.supportAdminLookup": "准备一个能查找客户的管理后台。",
-  "LaunchChecklistItem.supportAdminLookupWhy": "没有后台，做支持就得手动查数据库，风险随之而来。",
-  "LaunchChecklistItem.supportErrorPages": "提供有帮助的 404 和 500 页面。",
-  "LaunchChecklistItem.supportErrorPagesWhy":
-    "简陋的错误页会让产品看起来坏了，有帮助的错误页能把用户带回正轨。",
-  "LaunchChecklistItem.supportDeployRollback": "写下部署和回滚的步骤。",
-  "LaunchChecklistItem.supportDeployRollbackWhy":
-    "最不适合琢磨怎么回滚的时刻，就是部署出问题的时候。",
   "Catalog.title": "商品目录",
   "Catalog.intro": "在售的全部商品，附价格、尺码和颜色。",
   "Catalog.categories": "分类",
