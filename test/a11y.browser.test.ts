@@ -409,6 +409,7 @@ Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async
     "opus-5-5-vs-sonnet-5-agent-costs",
     "preact-component-library-without-shadcn",
     "how-much-does-a-saas-mvp-cost",
+    "claude-code-vs-antigravity-vs-codex",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
