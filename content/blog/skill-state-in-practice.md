@@ -7,7 +7,7 @@ tldr:
   - "The briefs were clean, but every run needed hand fixes, such as patches that failed the schema, invented timestamps, and a state folder that broke the linter."
   - "The problem it solves, context that grows until it is compacted, mostly went away when I moved to Opus 5.5: 2 of 48 units of work were compacted."
   - "The part worth keeping, a fresh agent per step with a self-contained brief, I already use without the state file."
-intro: "I ran my own version of SKILL.state on four real tasks and stopped after four days. Every run needed hand fixes, and the growing context it solves mostly went away when I moved to Opus 5.5."
+intro: "I ran my own version of SKILL.state on real tasks and stopped after four days. Every run needed hand fixes, and the growing context it solves mostly went away when I moved to Opus 5.5."
 publishedAt: "2026-10-30"
 readTime: 5
 coverImage: "/img/blog/skill-state-in-practice/cover.png"
@@ -21,8 +21,8 @@ most about long agent tasks: the conversation grows until the agent forgets what
 it was doing. I built my own version of it into my coding-agent setup, ran it on
 real tasks, and switched it off four days later.
 
-It belongs to my **Scars** series: things I tried or got wrong, and what I
-changed after.
+This post belongs to my **Scars** series: things I tried or got wrong, and what
+I changed after.
 
 ## What is SKILL.state?
 

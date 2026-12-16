@@ -30,8 +30,8 @@ OpenCode or Open WebUI calls tools you give it. Most guides start with
 MCP server in TypeScript that has no SDK at all. It lets an assistant read and
 change events and tasks on your own CalDAV server.
 
-It shows what goes over the wire and how much code an MCP integration really is.
-Every snippet below is quoted from the public repository at commit
+Its code shows what goes over the wire and how much code an MCP integration
+really is. Every snippet below is quoted from the public repository at commit
 [`54b014c`](https://github.com/spy4x/caldav-mcp/tree/54b014cd5306aa11824f085a7cd07141d55cb259),
 release 1.6.0.
 
