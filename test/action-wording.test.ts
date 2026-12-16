@@ -23,8 +23,9 @@ const BRIEF_WORDINGS = [BRIEF_LABEL, decapitalize(BRIEF_LABEL)]
 /**
  * The navigation's entry for the booking page (#529), on every page in the
  * rail, the More sheet and the phone header: it names a place, not the
- * action, so it is allowed site-wide here rather than page by page in
- * `EXCEPTIONS`. It goes to `/book`, or to the brief without a scheduler.
+ * action, so it is allowed only in the navigation, on every page, rather
+ * than page by page in `EXCEPTIONS`; in the page or the footer it fails
+ * (#534). It goes to `/book`, or to the brief without a scheduler.
  */
 const NAV_WORDINGS = [CONTACT_LABEL]
 
@@ -43,15 +44,15 @@ const EXCEPTIONS: Record<string, string> = {
     "the team set-up line's own ask (#615): a brief about a different offer than the call",
   "/pay | From outside US? Contact me":
     "a payment question, not a booking; it links the page that lists email and Telegram",
-  "/tools | Open the booking page":
+  "/tools | Open my live booking page":
     "mig's running instance, the hub card's live link",
-  "/tools/mig | Open the booking page":
+  "/tools/mig | Open my live booking page":
     "mig's running instance, the tool page's live link",
   "/tools/mig | Load my calendar here":
     "loads the same calendar in place on the tool page (#457); without JavaScript it opens /book#book",
-  "/blog/mig-tiny-self-hosted-scheduler | Open the booking page":
+  "/blog/mig-tiny-self-hosted-scheduler | Open my live booking page":
     "mig's running instance, the post's live link read from lib/tools.ts",
-  "/blog/code-audit-ai-built-app | Open the booking page":
+  "/blog/code-audit-ai-built-app | Open my live booking page":
     "mig's running instance, the post's live link read from lib/tools.ts",
   "/blog/mig-tiny-self-hosted-scheduler | /book":
     "a post's own prose, which prints the path",
@@ -79,13 +80,15 @@ function kind(href: string | undefined, label: string): Kind {
 }
 
 /** Every `<a>` and `<button>` whose words or target book the call or open the brief. */
-function actionControls(html: string): Array<{ kind: Kind; label: string }> {
-  const found: Array<{ kind: Kind; label: string }> = []
+function actionControls(
+  html: string,
+): Array<{ kind: Kind; label: string; at: number }> {
+  const found: Array<{ kind: Kind; label: string; at: number }> = []
   for (const m of html.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
     const label = visibleText(m[3]).replace(/\s*\(opens in a new tab\)$/, "")
     const href = m[2].match(/\shref="([^"]*)"/)?.[1]
     const k = kind(href, label)
-    if (k !== "other") found.push({ kind: k, label })
+    if (k !== "other") found.push({ kind: k, label, at: m.index })
   }
   return found
 }
@@ -110,8 +113,17 @@ async function strayWordings(
   for (const path of await pagePaths(site)) {
     const res = await site.get(path)
     const html = await res.text()
-    for (const { kind, label } of actionControls(html)) {
-      if (allowed[kind as "book" | "brief"].includes(label)) continue
+    // The page and the footer, as `mainContent()` in test/html.ts cuts them:
+    // Contact is allowed only outside it, in the navigation.
+    const pageStart = html.indexOf(`id="main-content"`)
+    const pageEnd = html.indexOf(`data-e2e="rail-shell-dock"`, pageStart)
+    assert(pageStart > 0 && pageEnd > pageStart, `${path}: no page content`)
+    for (const { kind, label, at } of actionControls(html)) {
+      const inPage = at > pageStart && at < pageEnd
+      const words = inPage
+        ? allowed[kind as "book" | "brief"]
+        : [...allowed[kind as "book" | "brief"], ...NAV_WORDINGS]
+      if (words.includes(label)) continue
       const key = `${path} | ${label}`
       if (key in EXCEPTIONS) {
         seenExceptions.add(key)
@@ -131,7 +143,7 @@ Deno.test("every booking and brief control uses one of the two wordings, with a 
       site,
       {
         // The scheduler's own page in a new tab is the one other booking link.
-        book: [...BOOK_WORDINGS, ...NAV_WORDINGS, NEW_TAB_LABEL],
+        book: [...BOOK_WORDINGS, NEW_TAB_LABEL],
         brief: BRIEF_WORDINGS,
       },
       seen,
@@ -154,7 +166,7 @@ Deno.test("without a scheduler, the nav's Contact opens the brief and the brief 
       site,
       {
         book: BOOK_WORDINGS,
-        brief: [...BRIEF_WORDINGS, ...NAV_WORDINGS],
+        brief: BRIEF_WORDINGS,
       },
       new Set(),
     )

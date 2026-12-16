@@ -39,6 +39,13 @@ export function findWorkProject(slug: string): Project | undefined {
   return workProjects().find((p) => p.slug === slug)
 }
 
+/** {@link findWorkProject} for a slug the code names itself: throws on a typo. */
+export function requireWorkProject(slug: string): Project {
+  const p = findWorkProject(slug)
+  if (!p) throw new Error(`lib/work.ts: no client project "${slug}"`)
+  return p
+}
+
 /** True when `slug` is a client project. */
 export function isClientWork(slug: string): boolean {
   return projects.freelance.some((p) => p.slug === slug)

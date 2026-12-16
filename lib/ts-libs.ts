@@ -2,8 +2,9 @@
 // line and one example from its own README, and the README's "Why ts-libs"
 // points. Every string is copied from the ts-libs repository at
 // `TS_LIBS_TAG`; `test/tools/ts-libs.test.ts` fails when one no longer
-// appears in the READMEs at that tag. A later upstream change is caught only
-// when the tag is bumped.
+// appears in the READMEs at that tag, read from the copies in
+// `test/fixtures/ts-libs/`. A later upstream change is caught only when the tag
+// is bumped and `deno task pull:ts-libs-readmes` refreshes those copies.
 
 /** The ts-libs release whose READMEs these strings are copied from. */
 export const TS_LIBS_TAG = "v1.83.0"

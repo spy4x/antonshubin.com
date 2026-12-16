@@ -222,7 +222,7 @@ card's), `cta` (`place: hero` for "See Seed", `card` for a card's name, `body`
 for a Being built or archive line's name, `band` for Services), `outbound`
 (`to: live` or `github`, `item`, `place: hero` or `card`) for a link to another
 site, `book` for an on-site link to `/book` (`place: card` and `item: mig` for
-mig's "Open the booking page", `place: band` for the band's Book), and
+mig's "Open my live booking page", `place: band` for the band's Book), and
 `tool-install-copy` (`item`). The hub has no lightbox, so no `zoom`. The number
 the hub should move: the share of hub visits with a `cta` to a tool page or a
 `demo-play`.
@@ -275,9 +275,10 @@ None yet.
 - The calendar it loads is `/book`'s `MeetEmbed`, so `calendar-shown`,
   `calendar-failed` and `call-booked` come from this page too; a booking made
   here is a real one and counts toward the goal.
-- "Open the calendar in a new tab" and "open issues" send `outbound` (`to`
-  `live` or `issues`, `place: body`); both copy buttons (the compose file, the
-  embed snippet) send `tool-install-copy`.
+- "open issues" sends `outbound` (`to: issues`, `place: body`); the page has no
+  new-tab link to the calendar since #507, the hero's "Open my live booking
+  page" is its one way there. Both copy buttons (the compose file, the embed
+  snippet) send `tool-install-copy`.
 
 ### oko
 

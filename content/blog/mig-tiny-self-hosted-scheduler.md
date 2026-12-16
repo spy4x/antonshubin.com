@@ -7,7 +7,7 @@ tldr:
   - "It leaves out accounts, teams, payments, several event types and reading your calendar's busy times; if you need those, use Cal.com."
   - "Every time is shown on two clocks: the visitor sees their own zone, and my emails show my time with the visitor's beside it."
   - "A booking is saved before any email goes out, so two people racing for one slot never both get a confirmation."
-intro: "I wanted a \"book a call with me\" link on my own site without a Calendly subscription or a database to run, so I built mig. This post shows what it does, what it leaves out on purpose, and the few design choices that make a small scheduler safe to put in front of strangers. It is for developers and founders who want a booking page they own."
+intro: "I wanted a \"book a call with me\" link on my own site without a Calendly subscription or a database to run, so I built mig. It leaves out almost everything on purpose, and a few design choices make that small scheduler safe to put in front of strangers."
 publishedAt: "2026-08-26"
 updatedAt: "2026-10-30"
 readTime: 8
@@ -30,16 +30,12 @@ email with a calendar invite. So I built **mig** (миг, Russian for "moment"),
 lightweight self-hosted meeting scheduler. I book my own calls through it at
 [meet.antonshubin.com](https://meet.antonshubin.com).
 
-This post shows what mig does, what it leaves out on purpose, and the design
-choices behind it: two clocks for time zones, save before send, and the embed on
-my Book page.
+## One owner, one booking link
 
-## Who is it for?
-
-mig is for one owner and one booking link. There are no accounts and no login:
-the owner is whoever the `HOST_NAME` and `HOST_EMAIL` settings name. Working
-hours, days off, slot length and the meeting link are environment variables.
-Change one, restart the container, done.
+mig is for developers and founders who want a booking page they own. There are
+no accounts and no login: the owner is whoever the `HOST_NAME` and `HOST_EMAIL`
+settings name. Working hours, days off, slot length and the meeting link are
+environment variables. Change one, restart the container, done.
 
 That one-owner rule is what keeps it small. With one calendar there is nothing
 to share, assign or bill, so there is no admin UI, no user table and no

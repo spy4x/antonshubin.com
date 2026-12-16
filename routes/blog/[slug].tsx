@@ -403,6 +403,7 @@ export default define.page(function BlogPost(ctx) {
                 loading="eager"
                 fetchpriority="high"
                 decoding="async"
+                data-zoom-src={cover.zoom}
                 style={{ aspectRatio: `${coverWidth} / ${coverHeight}` }}
                 class="block w-full h-auto rounded-lg border border-rule bg-paper"
               />

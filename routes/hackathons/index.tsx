@@ -31,7 +31,7 @@ function HackathonCard({ h }: { h: Hackathon }) {
         {/* Win/loss badge */}
         {h.won
           ? (
-            <div class="absolute top-3 right-3 flex items-center gap-1 px-3 py-1.5 bg-lamp text-mist text-xs font-bold rounded-full">
+            <div class="absolute top-3 right-3 flex items-center gap-1 px-3 py-1.5 bg-lamp text-mist text-xs font-semibold rounded-full">
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -137,7 +137,7 @@ export default define.page(function Hackathons(ctx) {
       <div class="max-w-6xl mx-auto px-2 sm:px-4 py-8 sm:py-12">
         {/* Hero section — marketing-driven */}
         <div class="mb-12">
-          <h1 class="text-3xl sm:text-4xl font-bold text-parchment mb-3">
+          <h1 class="text-3xl sm:text-4xl font-semibold text-parchment mb-3">
             Hackathons & competitive engineering
           </h1>
           <p class="text-graphite text-base sm:text-lg leading-relaxed max-w-2xl">
@@ -151,23 +151,23 @@ export default define.page(function Hackathons(ctx) {
         {/* Stats bar */}
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-12">
           <div class="bg-paper rounded-xl border border-rule p-4 text-center">
-            <div class="text-2xl font-bold text-parchment">
+            <div class="text-2xl font-semibold text-parchment">
               {hackathons.length}
             </div>
             <div class="text-xs text-graphite mt-1">Hackathons Competed</div>
           </div>
           <div class="bg-paper rounded-xl border border-rule p-4 text-center">
-            <div class="text-2xl font-bold text-sage">{wins}</div>
+            <div class="text-2xl font-semibold text-sage">{wins}</div>
             <div class="text-xs text-graphite mt-1">Wins</div>
           </div>
           <div class="bg-paper rounded-xl border border-rule p-4 text-center">
-            <div class="text-2xl font-bold text-mist">
+            <div class="text-2xl font-semibold text-mist">
               {hackathons.filter((h) => !h.won).length}
             </div>
             <div class="text-xs text-graphite mt-1">Finalist/Placed</div>
           </div>
           <div class="bg-paper rounded-xl border border-rule p-4 text-center">
-            <div class="text-lg font-bold text-mist truncate text-sm sm:text-base">
+            <div class="text-lg font-semibold text-mist truncate text-sm sm:text-base">
               {prizes.length > 20 ? prizes.slice(0, 25) + "..." : prizes}
             </div>
             <div class="text-xs text-graphite mt-1">Prize Pool</div>
@@ -201,7 +201,7 @@ export default define.page(function Hackathons(ctx) {
         {/* Bottom CTA — convert interest into action */}
         <div class="text-center bg-paper rounded-xl border border-rule p-8">
           <CodeIcon class="w-10 h-10 text-graphite mx-auto mb-4" />
-          <h2 class="text-2xl font-bold text-parchment mb-3">
+          <h2 class="text-2xl font-semibold text-parchment mb-3">
             Ready to build something that wins?
           </h2>
           <p class="text-graphite mb-6 max-w-lg mx-auto">

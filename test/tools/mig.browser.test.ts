@@ -50,12 +50,19 @@ Deno.test("Load my calendar here requests nothing from the scheduler until press
         scheduler.push(route.request().url())
         return route.fulfill({ status: 204 })
       })
+      const embedCode: string[] = []
+      page.on("request", (request) => {
+        if (request.url().includes("fresh-island__MeetEmbed")) {
+          embedCode.push(request.url())
+        }
+      })
       await recordUmami(page)
       const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/tools/mig`, { waitUntil: "networkidle" })
       // Before hydration the button is a plain link to /book.
       await waitUntilHydrated(page, "[data-mig-try=button]", problems)
       assertEquals(scheduler, [], "a scheduler request before the press")
+      assertEquals(embedCode, [], "the calendar's code loaded before the press")
       assertEquals(await page.locator("iframe").count(), 0)
 
       await page.locator("[data-mig-try=button]").click({ timeout: WAIT_MS })
@@ -63,6 +70,7 @@ Deno.test("Load my calendar here requests nothing from the scheduler until press
         state: "attached",
         timeout: WAIT_MS,
       })
+      assert(embedCode.length > 0, "the press did not load the calendar's code")
       assertEquals(
         page.url(),
         `${site.origin}/tools/mig`,
@@ -84,6 +92,38 @@ Deno.test("Load my calendar here requests nothing from the scheduler until press
         (await trackedCalls(page)).filter(([name]) => name === "tool-try"),
         [["tool-try", { item: "mig", part: "calendar" }]],
       )
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("Load my calendar here sends the visitor to /book#book when the calendar's code fails to load", async () => {
+  const site = await startSite({ env: { SCHEDULE_URL: SCHEDULE } })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 800 },
+    })
+    try {
+      await page.route(
+        SCHEDULE + "/**",
+        (route) => route.fulfill({ status: 204 }),
+      )
+      await page.route(
+        "**/fresh-island__MeetEmbed-*.js",
+        (route) => route.abort(),
+      )
+      const problems = watchProblems(page, site.origin)
+      await page.goto(`${site.origin}/tools/mig`, { waitUntil: "networkidle" })
+      await waitUntilHydrated(page, "[data-mig-try=button]", problems)
+      await page.locator("[data-mig-try=button]").click({ timeout: WAIT_MS })
+      await page.waitForURL(`${site.origin}/book#book`, { timeout: WAIT_MS })
+      assertEquals(page.url(), `${site.origin}/book#book`)
     } finally {
       await page.close()
     }

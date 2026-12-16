@@ -13,6 +13,7 @@ import {
   startSteps,
 } from "./catalog.ts"
 import { promise } from "./promises.ts"
+import { blogArticles } from "./data.ts"
 
 Deno.test("the catalog holds the four decided items at the decided prices", () => {
   assertEquals(
@@ -86,6 +87,14 @@ Deno.test("every retired slug that points at a fragment points at a heading the 
     startSteps(build.slug),
     "the build page has the How it starts section",
   )
+})
+
+Deno.test("every kind of work that links a post links one that exists", () => {
+  const slugs = new Set(blogArticles.map((a) => a.slug))
+  const posts = catalogItems.flatMap((i) => i.alsoCovers ?? [])
+    .flatMap((c) => c.post ? [c.post] : [])
+  assert(posts.length > 0)
+  for (const post of posts) assert(slugs.has(post), `no blog post ${post}`)
 })
 
 Deno.test("every item has an SEO title and a service type, and no title repeats", () => {

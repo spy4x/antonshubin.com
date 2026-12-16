@@ -32,11 +32,11 @@ Anton uploads it in Settings → General → Social preview.
 
 ## Project screenshots
 
-No project screenshot WebP is wider than `MAX_SCREENSHOT_WIDTH` (1600px,
-`lib/image-path.ts`, #336): the lightbox decodes every pixel before it paints,
-so a 2500px shot lagged. `deno task optimize:screenshots` scales PNG sources and
-oversized WebP-only files down to it, and `test/screenshot-width.test.ts` fails
-on a wider one.
+No project or tool screenshot WebP (`static/img/projects/`, `static/img/tools/`)
+is wider than `MAX_SCREENSHOT_WIDTH` (1600px, `lib/image-path.ts`, #336): the
+lightbox decodes every pixel before it paints, so a 2500px shot lagged.
+`deno task optimize:screenshots` scales PNG sources and oversized WebP-only
+files down to it, and `test/screenshot-width.test.ts` fails on a wider one.
 
 A brief that asks for new screenshots of a project names every screenshot in
 that project's folder, not only the ones the issue mentions, so the environment

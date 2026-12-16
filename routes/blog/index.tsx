@@ -35,10 +35,11 @@ export const handler = define.handlers({
 })
 
 /**
- * One post as a row (#274, UX 6 and 7; cover #594): date first, the title is
- * the link and stretches over the row, so the cover is not a second Tab stop.
- * Below 640px the cover sits on top; from 640px it is a 224px column on the
- * right, after the text in the DOM.
+ * One post as a row (#274, UX 6 and 7; cover #594): date first, then the
+ * update date of a rewritten post (#587); the title is the link and stretches
+ * over the row, so the cover is not a second Tab stop. Below 640px the cover
+ * sits on top; from 640px it is a 224px column on the right, after the text in
+ * the DOM.
  */
 function PostRow(
   { article, first = false }: { article: BlogArticle; first?: boolean },
@@ -50,10 +51,21 @@ function PostRow(
     >
       <div class="min-w-0 flex-1">
         <p class="text-sm text-graphite">
-          <time datetime={article.publishedAt}>
+          <time datetime={article.publishedAt} class="whitespace-nowrap">
             {postDate(article.publishedAt)}
-          </time>{" "}
-          · {article.readTime} min read
+          </time>
+          {article.updatedAt && (
+            <>
+              {" "}·{" "}
+              <span class="whitespace-nowrap">
+                Updated{" "}
+                <time datetime={article.updatedAt}>
+                  {postDate(article.updatedAt)}
+                </time>
+              </span>
+            </>
+          )} ·{" "}
+          <span class="whitespace-nowrap">{article.readTime} min read</span>
           {article.youtubeVideoId && " · Video"}
         </p>
         <h3 class="mt-1 text-xl text-parchment">

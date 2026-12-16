@@ -330,7 +330,7 @@ export const tools: Tool[] = [
     proofLinks: [
       { label: "The booking page on this site", href: "/book" },
     ],
-    live: { label: "Open the booking page", href: "/book" },
+    live: { label: "Open my live booking page", href: "/book" },
     ci: { provider: "woodpecker", repoId: 12 },
     headline: "One owner, one link, no database.",
     // The README's "Why mig", less "Web standards" (#457 keeps six).
@@ -602,7 +602,7 @@ export const tools: Tool[] = [
     runtime:
       "Deno on the server; @spy4x/time, @spy4x/validation and @spy4x/caldav use no Deno.* API, so they also run in a browser, untested there",
     usedFor:
-      "Seed, my SaaS starter, imports nine of these packages; mig, my meeting scheduler, and this site import six each.",
+      "Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site six.",
     proofLinks: [
       {
         label: "Seed's imports in deno.jsonc",
@@ -930,6 +930,7 @@ export const tools: Tool[] = [
       "Runs Claude Code agents on GitHub issues unattended and shows what they did and what they cost. Each run takes one issue, a reviewer agent checks every change before it merges, and a daily budget caps the spend. Being rebuilt on Seed, the SaaS starter; it takes no new users and its source is not public yet.",
     kind: "app",
     status: "wip",
+    posts: ["background-lead-ai-agents"],
     runtime: "My own machine, on my own Claude Code subscription",
     builtOn: "seed",
     usedFor: "Runs the agent work on my own projects.",
@@ -1261,26 +1262,26 @@ export const tools: Tool[] = [
       {
         src: "/img/tools/toread-today/1.webp",
         srcset:
-          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 2206w",
+          "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 1600w",
         alt: "Screenshot 1 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
       {
         src: "/img/tools/toread-today/2.webp",
         srcset:
-          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 2204w",
+          "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 1600w",
         alt: "Screenshot 2 of 3",
-        width: 2204,
-        height: 1800,
+        width: 1600,
+        height: 1307,
       },
       {
         src: "/img/tools/toread-today/3.webp",
         srcset:
-          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 2206w",
+          "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 1600w",
         alt: "Screenshot 3 of 3",
-        width: 2206,
-        height: 1800,
+        width: 1600,
+        height: 1306,
       },
     ],
   },

@@ -130,14 +130,10 @@ Deno.test("the hero is the first screenshot as WebP, sized, in a phone frame onl
 Deno.test("only projects from 2018 or before put their reviews first", () => {
   assertEquals(reviewsFirst({ ...base, period: { from: 2018 } }), true)
   assertEquals(reviewsFirst({ ...base, period: { from: 2019 } }), false)
-})
-
-Deno.test("Corecircle and Connectful put their reviews first though they are from after 2018", () => {
-  for (const slug of ["corecircle", "connectful"]) {
-    const p = projects.freelance.find((x) => x.slug === slug)!
-    assertEquals(reviewsFirst(p), true, slug)
+  // No client project is an exception to the year rule.
+  for (const p of projects.freelance) {
+    assertEquals(reviewsFirst(p), (p.period?.from ?? 0) <= 2018, p.slug)
   }
-  assertEquals(reviewsFirst({ ...base, period: { from: 2021 } }), false)
 })
 
 Deno.test("sameFounder links each of the founder's two projects to the other, with one sentence", () => {

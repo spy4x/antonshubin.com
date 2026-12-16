@@ -223,7 +223,7 @@ export const projects = {
       catalogSlug: "cto-advisory-retainer",
       externalURL: "https://foodrazor.com",
       description:
-        "FoodRazor lets restaurants digitize paper invoices, automating orders to suppliers and tracking price fluctuations. I joined a team that had no developers and hired them from my own pool of senior developers. The client, Michael Distel, and I became close friends.",
+        "FoodRazor lets restaurants digitize paper invoices, automating orders to suppliers and tracking price fluctuations. I joined a team that had no developers and hired its developers from my own pool of senior developers. The client, Michael Distel, and I became close friends.",
       role: "Tech Lead",
       tags: [
         "Angular",
@@ -430,7 +430,7 @@ export const projects = {
       externalURL: "https://microwork.io",
       externalURLDead: true,
       description:
-        "Microwork was a human text classification platform. Freelancers used it to earn money by classifying things. It was early senior-level work for me: in a team with other developers, I led the frontend, built it in AngularJS and built part of the backend.",
+        "Microwork was a human text classification platform. Freelancers used Microwork to earn money by classifying things. It was early senior-level work for me: in a team with other developers, I led the frontend, built it in AngularJS and built part of the backend.",
       role: "Team lead & tech lead (full-stack)",
       tags: ["AngularJS", "Node.js", "Express.js", "MongoDB", "AWS EC2"],
       logoImageURL: "/img/projects/microwork/logo.svg",

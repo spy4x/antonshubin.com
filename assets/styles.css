@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Raw benchmark data; words in it must not become utility classes. */
+@source not "../content/blog/data";
 /* Seed's copy has its own stylesheet; its classes must not reach this one. */
 @source not "../seed-site";
 @import "@spy4x/preact-theme/preset.css";
@@ -121,7 +123,7 @@
 @layer base {
   a:focus-visible {
     outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
     border-radius: 2px;
   }
 }
@@ -891,6 +893,26 @@ kbd {
 .blog-content > .well.well--warning > p:before {
   @apply text-brick font-semibold;
   content: "Warning: ";
+}
+
+/* A list in <div class="post-cards"> shows each item as a card: one column on
+   a phone, up to three on a wide screen, so a comparison never scrolls
+   sideways. In a feed or on Dev.to it stays a plain list. */
+.blog-content > .post-cards > ul {
+  @apply grid gap-4 my-6;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.blog-content > .post-cards > ul > li {
+  @apply m-0 px-4 py-3 border border-rule rounded-lg bg-paper leading-snug;
+}
+
+.blog-content > .post-cards li > ul {
+  @apply mt-2 pl-0 flex flex-col gap-1.5 text-sm;
+}
+
+.blog-content > .post-cards li > ul > li {
+  @apply m-0;
 }
 
 /* Images: a figure with a real button that opens the lightbox (UX 5, 8). */

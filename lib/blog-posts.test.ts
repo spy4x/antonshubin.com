@@ -143,14 +143,16 @@ const ALL_COVER_FILES = [
   "cover.png",
   "cover.webp",
   "cover-480.webp",
+  "cover-720.webp",
   "cover-full.webp",
   "cover-full-480.webp",
+  "cover-zoom.webp",
 ]
 
 const WITH_COVER = (path: string) =>
   VALID.replace("/img/blog/ship-it-today/cover.png", path)
 
-Deno.test("a cover PNG under static/img with its four WebP copies beside it is kept", () => {
+Deno.test("a cover PNG under static/img with its six WebP copies beside it is kept", () => {
   const dir = coverDir({ ok: ALL_COVER_FILES })
   try {
     const post = parseBlogArticle(
@@ -162,8 +164,10 @@ Deno.test("a cover PNG under static/img with its four WebP copies beside it is k
     assertEquals(coverWebp(post.coverImage), {
       full: "/img/blog/ok/cover.webp",
       small: "/img/blog/ok/cover-480.webp",
+      mid: "/img/blog/ok/cover-720.webp",
       whole: "/img/blog/ok/cover-full.webp",
       wholeSmall: "/img/blog/ok/cover-full-480.webp",
+      zoom: "/img/blog/ok/cover-zoom.webp",
     })
   } finally {
     Deno.removeSync(dir, { recursive: true })
@@ -175,10 +179,12 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
     ok: ALL_COVER_FILES,
     "no-webp": ALL_COVER_FILES.filter((f) => f !== "cover.webp"),
     "no-small": ALL_COVER_FILES.filter((f) => f !== "cover-480.webp"),
+    "no-mid": ALL_COVER_FILES.filter((f) => f !== "cover-720.webp"),
     "no-whole": ALL_COVER_FILES.filter((f) => f !== "cover-full.webp"),
     "no-whole-small": ALL_COVER_FILES.filter(
       (f) => f !== "cover-full-480.webp",
     ),
+    "no-zoom": ALL_COVER_FILES.filter((f) => f !== "cover-zoom.webp"),
   })
   Deno.writeFileSync(`${dir}/secret.png`, new Uint8Array([1]))
   try {
@@ -199,12 +205,20 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
         "/img/blog/no-small/cover-480.webp is not a file under",
       ],
       [
+        WITH_COVER("/img/blog/no-mid/cover.png"),
+        "/img/blog/no-mid/cover-720.webp is not a file under",
+      ],
+      [
         WITH_COVER("/img/blog/no-whole/cover.png"),
         "/img/blog/no-whole/cover-full.webp is not a file under",
       ],
       [
         WITH_COVER("/img/blog/no-whole-small/cover.png"),
         "/img/blog/no-whole-small/cover-full-480.webp is not a file under",
+      ],
+      [
+        WITH_COVER("/img/blog/no-zoom/cover.png"),
+        "/img/blog/no-zoom/cover-zoom.webp is not a file under",
       ],
       [
         variant('coverImage: "/img/blog/ship-it-today/cover.png"\n', ""),

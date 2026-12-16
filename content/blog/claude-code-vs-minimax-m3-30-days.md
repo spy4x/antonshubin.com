@@ -204,7 +204,9 @@ Cost per pull request only means something if the pull requests are good. My
 quality guard is the reviewer agent's first-pass rate, and in
 [the Opus 5.5 vs Sonnet post](/blog/opus-5-5-vs-sonnet-5-agent-costs) I showed
 how much it varies by model: a cheaper implementer that fails its first review
-more often gives part of the saving back in fix rounds.
+more often gives part of the saving back in fix rounds. Later I ran
+[Claude Code, Antigravity and Codex on the same ten issues](/blog/claude-code-vs-antigravity-vs-codex)
+to see how many finished tasks each $200 plan buys.
 
 ![The Change My Mind meme: a man at a table with a "Change my mind" sign. Top: "The pricier plan was cheaper per pull request"](/img/blog/claude-code-vs-minimax-m3-30-days/change-my-mind-cost.webp "Per pull request, the pricier plan wins.")
 
