@@ -7,7 +7,7 @@ tldr:
   - "I replaced Fresh by copying its API: 419 of 423 responses came out identical, and every page shipped less JavaScript."
   - "My first release of that layer made the slider post block input for 119 ms against Fresh's 51.5 ms. CI missed it: none of its pages has an island."
   - "Don't rewrite. Put each `Deno.*` behind a small adapter, run the build on Node and Bun in CI, and diff every response before and after."
-intro: "Deno's team is joining Cloudflare, and the runtime's development ends after one more year of fixes. Seed, my SaaS starter, ran on Deno and Fresh, so I moved it to run on Deno, Node and Bun. This post is the honest account: what was hard, what wasn't, and the slowdown I shipped on the way."
+intro: "When I moved Seed, my SaaS starter, from Deno to Deno, Node and Bun, the `Deno.*` calls were the easy part. Serving files, Deno types in public signatures and Fresh's internals were the hard part, and my Fresh replacement shipped a slowdown that CI missed."
 coverImage: "/img/blog/migrate-from-deno-to-node-and-bun/cover.png"
 coverAlt: "The \"They're the same picture\" meme from The Office: corporate asks to find the differences between \"Fresh 2: App, ctx.render, fsRoutes\" and \"My new layer: App, ctx.render, fsRoutes\", and Pam answers \"They're the same picture.\""
 coverSize: "720x805"
@@ -23,12 +23,6 @@ web standards (`fetch`, `Request`, `Response`), put every `Deno.*` call behind a
 small adapter, and replace what only runs on Deno, such as Fresh. I did exactly
 that for [Seed](/blog/seed-saas-starter), the SaaS starter every new project of
 mine starts from. The pull requests that finished it merged on 4 November 2026.
-
-This post is for a developer or a tech lead with a Deno codebase who read the
-news and now has to decide: stay, fork or move. Short version of the worry "my
-code is full of `Deno.*`": those calls were the easy part. It shows what was
-really tied to Deno in a tested codebase, what replaced each piece, and the
-mistake I shipped on the way.
 
 ## What happened to Deno?
 
@@ -63,8 +57,8 @@ nothing is lost. If it doesn't, the switch is a start file, not a rewrite.
 
 ## "But my code is full of `Deno.*`"
 
-That is the usual worry, and it was mine too. Here is the honest answer: the
-`Deno.*` calls were the easy part.
+That is the usual worry, and it was mine too. The `Deno.*` calls were the easy
+part.
 
 Reading an environment variable, serving a request, opening a file: each has an
 obvious twin on Node, and Bun implements Node's `node:fs` and `node:net`
@@ -258,9 +252,9 @@ design reviewer gated it too, in a real browser. They earned their place: the
 weak-ETag `If-Range` bug was a reviewer's find, and the 13.11.0 slowdown was the
 design reviewer's measurement.
 
-One honest lesson. When a session stopped halfway, the coordinator first only
-passed its report on to me instead of carrying the work on. I had to point that
-out. Now a coordinator continues a stopped session's work itself.
+One lesson. When a session stopped halfway, the coordinator first only passed
+its report on to me instead of carrying the work on. I had to point that out.
+Now a coordinator continues a stopped session's work itself.
 
 ![The Monkey Puppet meme: the puppet glances sideways, then looks away. Caption: "My coordinator after forwarding a half-done session's report"](/img/blog/migrate-from-deno-to-node-and-bun/monkey.webp "Very helpful. Thank you for the report.")
 
@@ -309,7 +303,7 @@ make the switch cheap, then decide when you have to:
 3. **Run the build on Node and Bun in CI.** A smoke test that starts the server
    on each runtime and requests a page catches the rest.
 4. **Replace the framework last, by copying its API.** Then diff every response
-   before and after, so "it works" is a number, not a feeling.
+   before and after, so "it works" is a number you can check.
 5. **Measure your heaviest page.** The one with the most islands, not the one
    that's easiest to measure.
 

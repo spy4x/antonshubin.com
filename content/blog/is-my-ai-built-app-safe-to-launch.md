@@ -7,7 +7,7 @@ tldr:
   - "Six checks stop the launch when they fail: other people's data, open database rules, secret keys in the browser, payments the page decides and unsigned webhooks."
   - "Six more can wait a week: spending limits, rate limits, billing alerts, a restored backup, a staging copy and a down alert."
   - "A browser check can't see what the code does where you can't click. That part needs someone who reads the code."
-intro: "This post is for a founder whose app, built with Lovable, Bolt, Replit, v0, Base44, Cursor, Claude Code or Codex, works, and who has a bad feeling about launching it. Instead of telling you it's unsafe, I give you twelve checks you can run in your own browser in about 15 minutes, and a checklist that turns your answers into a verdict. Some apps pass, and then the honest answer is: launch."
+intro: "You can catch the worst holes in an AI-built app in your own browser in about 15 minutes, without reading code: sign in as a second user, change an id in a link, search the page for secret keys. Some apps pass, and then my answer is: launch."
 coverImage: "/img/blog/is-my-ai-built-app-safe-to-launch/cover.png"
 coverAlt: "The This Is Fine meme: a dog in a hat sits in a burning room with a cup of coffee. Captions: \"Launch day\", \"Row-level security: off\" and the dog's own \"This is fine.\""
 coverSize: "580x282"
@@ -17,17 +17,13 @@ topic: "founders"
 catalogSlug: "codebase-health-audit"
 ---
 
-Is my AI-built app safe to launch? You can answer most of that yourself in about
-15 minutes, in your browser, without reading a line of code. Twelve checks find
-the holes that cost the most: a stranger reading your users' data, a secret key
-in the page, a bill someone else runs up, paid features for free, and no way
-back when something breaks. Six of them stop the launch when they fail; six can
-wait a week. At the end, a checklist turns your answers into a verdict.
-
-This is for a founder with a working vibe-coded app from Lovable, Bolt, Replit,
-v0, Base44, Cursor, Claude Code or Codex, before launch or before turning on
-payments. I sell code audits, so you may expect me to say your app is unsafe.
-The checklist below can say "launch", and when it does, I mean it.
+You can find out most of whether your AI-built app is safe to launch yourself,
+in about 15 minutes in your browser, without reading a line of code. Do it
+before launch or before you turn on payments. The checks below find the holes
+that cost the most: a stranger reading your users' data, a secret key in the
+page, a bill someone else runs up, paid features for free, and no way back when
+something breaks. Some of them stop the launch when they fail, the rest can wait
+a week, and at the end a checklist turns your answers into a verdict.
 
 ## Can you tell without reading code?
 
@@ -38,14 +34,16 @@ and access to the dashboards of the services you pay for.
 
 What a browser check can't see is everything the code does where you can't
 click: an admin route nobody linked, a background job, a file upload, the code's
-own dependencies. That gets its own section at the end, so this post never
-claims more than it checks. Reading that part is what a
-[code and security audit][audit] is for.
+own dependencies. That gets its own section at the end. Reading that part is
+what a [code and security audit][audit] is for. I sell code audits, so you may
+expect me to say your app is unsafe. The checklist below can say "launch", and
+when it does, I mean it.
 
-The holes themselves are rarely the tool's fault. Every platform below can be
-set up safely; the trouble comes from how one app was set up, usually by an AI
-that wrote what it was asked for, and nobody asked it who may see what. That's
-the part [AI can't decide for you](/why-not-just-ai).
+The holes themselves are rarely the tool's fault, whether you built with
+Lovable, Bolt, Replit, v0, Base44, Cursor, Claude Code or Codex. Every platform
+below can be set up safely; the trouble comes from how one app was set up,
+usually by an AI that wrote what it was asked for, and nobody asked it who may
+see what. That's the part [AI can't decide for you](/why-not-just-ai).
 
 ## Can a stranger see your users' data?
 
