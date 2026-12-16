@@ -145,8 +145,8 @@ Four stories behind those rows.
 December. But the run never left the marker that tells the merge tick "this one
 passed". Then CI went red on page-load timeouts in tests the change did not
 touch, and the finished pull request sat for about two days, 2,880 minutes. Now
-a gated pull request always gets the marker and ends "parked" with a merge
-entry, so a tick restarts a red that was only a timeout.
+the merge tick restarts a red pull request whose failures sit only in tests the
+change leaves alone, and the run that passes the gate must leave the marker.
 
 **A queue that was not stuck.** A library's release tag build sat queued, never
 started, for over three hours. About 85 to 98 pipelines were ahead of it on my
