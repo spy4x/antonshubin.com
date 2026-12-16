@@ -535,6 +535,12 @@ Deno.test("the open palette lists a component named as typed above a command tha
   }
 })
 
+/** The idle callbacks the palette demo queued, held back by the test. */
+interface Idle {
+  idleCallbacks: (() => void)[]
+  requestIdleCallback: (cb: () => void) => number
+}
+
 Deno.test("the palette demo loads its chunk only after the page has loaded and the browser is idle, never at mount", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -544,8 +550,7 @@ Deno.test("the palette demo loads its chunk only after the page has loaded and t
     try {
       // The idle callback is held back until the test runs it.
       await page.addInitScript(() => {
-        // deno-lint-ignore no-explicit-any
-        const w = globalThis as any
+        const w = globalThis as unknown as Idle
         w.idleCallbacks = []
         w.requestIdleCallback = (cb: () => void) => w.idleCallbacks.push(cb)
       })
@@ -560,8 +565,7 @@ Deno.test("the palette demo loads its chunk only after the page has loaded and t
       const trigger = page.locator("[data-palette-demo] [aria-haspopup=dialog]")
       // The island has hydrated once its idle callback is waiting.
       await page.waitForFunction(
-        // deno-lint-ignore no-explicit-any
-        () => (globalThis as any).idleCallbacks.length > 0,
+        () => (globalThis as unknown as Idle).idleCallbacks.length > 0,
         undefined,
         { timeout: WAIT_MS },
       )
@@ -569,8 +573,7 @@ Deno.test("the palette demo loads its chunk only after the page has loaded and t
       assert(await trigger.isDisabled(), "the demo is live before idle")
 
       await page.evaluate(() =>
-        // deno-lint-ignore no-explicit-any
-        (globalThis as any).idleCallbacks.forEach((cb: () => void) => cb())
+        (globalThis as unknown as Idle).idleCallbacks.forEach((cb) => cb())
       )
       await liveTrigger(page)
       assertEquals(chunks.length, 1, "the idle callback did not load the demo")
