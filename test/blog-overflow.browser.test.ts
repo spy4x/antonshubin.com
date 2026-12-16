@@ -281,7 +281,7 @@ Deno.test("the post lightbox closes on a tap beside the image, clear of the notc
   }
 })
 
-Deno.test("a post's cover fills the phone's column and opens whole in the lightbox", async () => {
+Deno.test("a post's cover fills the phone's column and opens its zoom copy, loaded only then, in the lightbox", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -299,6 +299,10 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
     await page.route(/\/cover-full[^/]*\.webp/, async (route) => {
       await held
       await route.continue()
+    })
+    const zoomRequests: string[] = []
+    page.on("request", (req) => {
+      if (/\/cover-zoom\.webp/.test(req.url())) zoomRequests.push(req.url())
     })
     // A 580x282 meme: at 390px its width, not the 28rem cap, limits it.
     await page.goto(`${site.origin}/blog/zond-sso-probe-bridge`, {
@@ -325,11 +329,54 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
       cover.width >= column.width - 1,
       `the cover is ${cover.width}px wide in a ${column.width}px column`,
     )
+    assertEquals(zoomRequests, [], "the page loaded the zoom copy early")
     await trigger.click()
     const dialog = page.getByRole("dialog")
     await dialog.waitFor({ state: "visible" })
     const src = await dialog.locator("img").getAttribute("src")
-    assert(src?.includes("/cover-full.webp"), `the lightbox shows ${src}`)
+    assert(src?.includes("/cover-zoom.webp"), `the lightbox shows ${src}`)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 1440px the cover's lightbox shows a sharper, wider image than the cover on the page", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/claude-code-vs-minimax-m3-30-days`, {
+      waitUntil: "networkidle",
+    })
+    const trigger = page.locator("[data-post-cover] [data-lightbox]")
+    const cover = trigger.locator("img")
+    await cover.evaluate((img: HTMLImageElement) => img.decode())
+    const [pageBox, pageNatural] = await Promise.all([
+      cover.boundingBox(),
+      cover.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ])
+    await trigger.click()
+    const dialog = page.getByRole("dialog")
+    await dialog.waitFor({ state: "visible" })
+    const zoom = dialog.locator("img")
+    await zoom.evaluate((img: HTMLImageElement) => img.decode())
+    const [zoomBox, zoomNatural] = await Promise.all([
+      zoom.boundingBox(),
+      zoom.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ])
+    assert(pageBox && zoomBox, "the cover or the lightbox image has no box")
+    assert(
+      zoomBox.width >= pageBox.width,
+      `the lightbox image is ${zoomBox.width}px wide, the page cover ${pageBox.width}px`,
+    )
+    assert(
+      zoomNatural > pageNatural,
+      `the lightbox file is ${zoomNatural}px wide, the page cover's ${pageNatural}px`,
+    )
   } finally {
     await browser?.close()
     await site.stop()
