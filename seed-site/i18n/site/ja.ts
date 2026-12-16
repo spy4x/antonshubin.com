@@ -171,7 +171,7 @@ export default {
     "はい。MITライセンスなので、商用・非商用を問わずいくつのプロダクトにも使えますし、フォークの公開も自由で、アカウントも不要です。かかる費用は、借りるサーバー1台分と、Stripeやメール配信サービスなど自分で有効にしたサービスの料金だけです。",
   "HomeFaq.stackQuestion": "なぜNext.jsではなくHonoとPreactなのですか？",
   "HomeFaq.stackAnswer":
-    "Web標準（<code>fetch</code>、<code>Request</code>、Web Crypto、ESモジュール）の上で動き、起動が速く、依存関係も少ないため、更新するものも壊れるものも少なくて済みます。Next.jsのエコシステムで開発しているなら、Next.jsのスターターのほうが合っているでしょう。おすすめは<compare>比較ページ</compare>で紹介しています。",
+    "Web標準（<code>fetch</code>、<code>Request</code>、Web Crypto、ESモジュール）の上で動き、起動が速く、依存関係も少ないため、更新するものも壊れるものも少なくて済みます。Next.jsのエコシステムで開発しているなら、Next.jsのスターターのほうが合っているでしょう。",
   "HomeFaq.clientQuestion": "受託開発に使えますか？",
   "HomeFaq.clientAnswer":
     "はい。MITライセンスで認められていますし、私自身もそうして使っています。クライアント側で別途ライセンスを用意する必要はありません。",

@@ -170,7 +170,7 @@ export default {
     "É. A licença é MIT: use em quantos produtos quiser, comerciais ou não, publique seu fork, sem precisar de conta. Você só paga o servidor que alugar e os serviços que ativar, como o Stripe ou um provedor de e-mail.",
   "HomeFaq.stackQuestion": "Por que Hono e Preact em vez de Next.js?",
   "HomeFaq.stackAnswer":
-    "Eles se apoiam em padrões da web (<code>fetch</code>, <code>Request</code>, Web Crypto, módulos ES), iniciam rápido e precisam de poucas dependências, então há menos para atualizar e menos para quebrar. Se você trabalha no ecossistema do Next.js, um starter de Next.js vai servir melhor; <compare>a comparação</compare> indica bons exemplos.",
+    "Eles se apoiam em padrões da web (<code>fetch</code>, <code>Request</code>, Web Crypto, módulos ES), iniciam rápido e precisam de poucas dependências, então há menos para atualizar e menos para quebrar. Se você trabalha no ecossistema do Next.js, um starter de Next.js vai servir melhor.",
   "HomeFaq.clientQuestion": "Posso usar em projetos para clientes?",
   "HomeFaq.clientAnswer":
     "Pode. A licença MIT permite, e é assim que eu uso. Seu cliente não precisa de licença própria.",

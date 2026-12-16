@@ -17,7 +17,6 @@ apps/mpa/routes/[[lang]]/compare.tsx
 apps/mpa/routes/[[lang]]/compare/[slug].tsx
 apps/mpa/routes/[[lang]]/for-founders.tsx
 apps/mpa/routes/[[lang]]/saas-launch-checklist.tsx
-apps/mpa/routes/features/admin.ts
 apps/mpa/routes/mvp.ts
 apps/mpa/static/anton/photo-320.webp
 apps/mpa/static/anton/photo-big.webp

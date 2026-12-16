@@ -153,7 +153,7 @@ export default {
     "是的。它采用 MIT 许可证：可以用于任意数量的产品，商用或非商用都行，也可以公开你的分支，无需任何账号。你只需为租用的一台服务器，以及你开启的服务（例如 Stripe 或邮件服务商）付费。",
   "HomeFaq.stackQuestion": "为什么选 Hono 和 Preact，而不是 Next.js？",
   "HomeFaq.stackAnswer":
-    "它们基于 Web 标准（<code>fetch</code>、<code>Request</code>、Web Crypto、ES 模块），启动快、依赖少，所以需要更新的东西更少，出问题的地方也更少。如果你在 Next.js 生态里工作，Next.js 启动模板会更适合你；<compare>对比页面</compare>列出了一些不错的选择。",
+    "它们基于 Web 标准（<code>fetch</code>、<code>Request</code>、Web Crypto、ES 模块），启动快、依赖少，所以需要更新的东西更少，出问题的地方也更少。如果你在 Next.js 生态里工作，Next.js 启动模板会更适合你。",
   "HomeFaq.clientQuestion": "可以用来做客户项目吗？",
   "HomeFaq.clientAnswer":
     "可以。MIT 许可证允许这样做，我自己就是这么用的。你的客户也不需要单独获取许可。",
