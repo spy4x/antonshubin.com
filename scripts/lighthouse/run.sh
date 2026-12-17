@@ -74,8 +74,8 @@ read -r SITE_PORT NGINX_PORT < <(deno eval --no-config \
 [ -n "${NGINX_PORT:-}" ] || { echo "no free ports"; exit 1; }
 echo "site on 127.0.0.1:$SITE_PORT, nginx on 127.0.0.1:$NGINX_PORT"
 
-# Each server's timeout is only a backstop for a cleanup that never ran: it matches the CI step's
-# 60-minute limit, as a loaded host stretches the runs past 20 minutes (pipeline 2800 ran 1222 s).
+# Each server's timeout is only a backstop for a cleanup that never ran: it matches the pipeline's
+# 60-minute limit, as a loaded host stretches a run past 20 minutes (pipeline 2800's took 1222 s).
 SERVER_LIMIT=3600
 timeout "$SERVER_LIMIT" deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fresh/server.js \
   >"$SCRATCH/site.log" 2>&1 &
