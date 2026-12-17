@@ -17,10 +17,10 @@ topic: "ai-mcp"
 
 SVG generation with AI is good now, and it surprised me. I asked Claude Opus
 5.5, GPT-6.3 Astra and Gemini 4 Neon to hand-write the same three blog covers as
-SVG code, with no image tools at all. One attempt each, no edits. All nine files
-were valid, on-style and had no stray text or pixels inside. My verdict on the
-spot: "All SVGs look great actually, better than I imagined. Astra did the best
-in my opinion."
+SVG code, with no image generator. One attempt each, no edits by me. All nine
+files were valid, on-style and had no stray text or pixels inside. My verdict on
+the spot: "All SVGs look great actually, better than I imagined. Astra did the
+best in my opinion."
 
 ![A three-by-three grid of flat isometric illustrations in violet and lavender. Rows: Claude, Codex, Antigravity. Columns: a plant in a glass terrarium linked to a cloud, two rocky islands joined by a bridge with a ferry below, a violet scaffolding tower around a seedling next to a grown plant](/img/blog/ai-svg-generation/sheet.webp "All nine covers, as each model wrote them. Rows: Claude, Codex, Antigravity.")
 
@@ -31,7 +31,7 @@ and every post there gets a cover in one house style: a flat vector look, a
 gentle isometric view, one violet accent (#59168B) with lavender tints on a
 muted lavender-grey background. No text, no logos, no people.
 
-Those covers used to come from OpenAI's image API. On 17 December I moved them
+Those covers used to come from OpenAI's image API. On 15 December I moved them
 to my Google AI Ultra subscription, through the Antigravity CLI (`agy`). Its
 image tool outputs exactly one size, 1344×756, so every cover then got upscaled
 to 1600×900.
@@ -44,7 +44,7 @@ itself, as code, and skip the pixels?
 
 ## How did I test it?
 
-Same day, a small experiment. Three providers, each through its own coding
+Two days later, a small experiment. Three providers, each through its own coding
 agent:
 
 - **Claude**: Opus 5.5, in Claude Code;
@@ -69,7 +69,8 @@ And three scenes, one cover each:
    growing on its own.
 
 One attempt per cover. No edits, and no retries because I didn't like the
-result. All nine ran in parallel.
+result. Codex even rendered its own drafts to a picture, looked at them and
+fixed what it saw before handing the file over.
 
 Two things went wrong, both mine. The Claude CLI on that box was not signed in,
 so Claude's three covers ran as subagents inside Claude Code instead of
@@ -88,22 +89,21 @@ zoom in as far as you like.
 
 ![Claude's bridge: two small grey rocky islands on a round violet water disc, joined by a violet arch bridge, with a small white ferry below and a lot of empty space around](/img/blog/ai-svg-generation/claude-bridge.svg "Claude Opus 5.5: calm, small, lots of air.")
 
-**Claude** was the calmest. Small subjects, lots of empty space, very tidy. Its
-one miss: the terrarium's arrow to the cloud reads one-way, while the brief
-asked for both directions. Files of 16-19 KB, about 3-6 minutes each.
+**Claude** was the calmest. Small subjects, lots of empty space, very tidy.
+Files of 16-19 KB, about 3-6 minutes each.
 
-![Codex's bridge: a big violet suspension bridge with two towers and hanging cables between two rocky islands with small pine trees, and a violet and white ferry on the water below](/img/blog/ai-svg-generation/codex-bridge.svg "GPT-6.3 Astra: the suspension bridge, my favourite of all nine.")
+![Codex's bridge: a big violet suspension bridge with two towers and hanging cables between two rocky islands with small pine trees, and a violet and white ferry on the water below](/img/blog/ai-svg-generation/codex-bridge.svg "GPT-6.3 Astra: the suspension bridge, from the set I liked best.")
 
-**Codex** was the boldest and stuck closest to the brief. Big subjects, strong
-violet, nothing wasted. This suspension bridge was the best single piece of the
-nine. It also wrote the smallest files, 10-11 KB, and was the fastest, about 2.5
-minutes and about 40,000 tokens per image.
+**Codex** was the boldest. Big subjects, strong violet, nothing wasted. This
+suspension bridge was the best single piece of the nine. It also wrote the
+smallest files, 10-11 KB, and was the fastest, about 2.5 minutes and about
+40,000 tokens per image.
 
-![Antigravity's bridge: two pale rocky islands seen from further away, joined by a violet arch bridge with a soft glow, a small ferry and a pier below, over soft background shapes](/img/blog/ai-svg-generation/agy-bridge.svg "Gemini 4 Neon: the most detail, the subject a bit off-centre.")
+![Antigravity's bridge: two pale rocky islands seen from further away, joined by a violet arch bridge with a soft glow, a small ferry and a pier below, over soft background shapes](/img/blog/ai-svg-generation/agy-bridge.svg "Gemini 4 Neon: the most detail, the subject further away.")
 
 **Antigravity** put in the most detail: soft background shapes, charcoal
-accents, little piers and rocks. Its subjects came out smaller and off-centre,
-and its files were the biggest at 30-33 KB, about 3-6 minutes each.
+accents, little piers and rocks. Its subjects came out smaller, and its files
+were the biggest at 30-33 KB, about 3-6 minutes each.
 
 ## What does a hand-written SVG look like inside?
 
