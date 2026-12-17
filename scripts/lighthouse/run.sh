@@ -74,14 +74,17 @@ read -r SITE_PORT NGINX_PORT < <(deno eval --no-config \
 [ -n "${NGINX_PORT:-}" ] || { echo "no free ports"; exit 1; }
 echo "site on 127.0.0.1:$SITE_PORT, nginx on 127.0.0.1:$NGINX_PORT"
 
-timeout 900 deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fresh/server.js \
+# Each server's timeout is only a backstop for a cleanup that never ran: it matches the CI step's
+# 60-minute limit, as a loaded host stretches the runs past 20 minutes (pipeline 2800 ran 1222 s).
+SERVER_LIMIT=3600
+timeout "$SERVER_LIMIT" deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fresh/server.js \
   >"$SCRATCH/site.log" 2>&1 &
 SERVER_GROUPS+=($!)
 wait_for site "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$SITE_PORT/"
 
 sed -e "s/@NGINX_PORT@/$NGINX_PORT/" -e "s/@SITE_PORT@/$SITE_PORT/" "$HERE/nginx.conf" \
   >"$SCRATCH/nginx.conf"
-timeout 900 nginx -p "$SCRATCH" -e stderr -c "$SCRATCH/nginx.conf" -g 'daemon off;' \
+timeout "$SERVER_LIMIT" nginx -p "$SCRATCH" -e stderr -c "$SCRATCH/nginx.conf" -g 'daemon off;' \
   >"$SCRATCH/nginx.log" 2>&1 &
 SERVER_GROUPS+=($!)
 wait_for nginx "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$NGINX_PORT/"
