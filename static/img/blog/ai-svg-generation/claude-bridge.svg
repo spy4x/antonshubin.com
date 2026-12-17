@@ -1,358 +1,441 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600"
+  height="900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ECE9F1"/>
-      <stop offset="0.6" stop-color="#E2DEE9"/>
-      <stop offset="1" stop-color="#D6D1DF"/>
+      <stop offset="0" stop-color="#ECE9F1" />
+      <stop offset="0.6" stop-color="#E2DEE9" />
+      <stop offset="1" stop-color="#D6D1DF" />
     </linearGradient>
-    <radialGradient id="halo" cx="1000" cy="400" r="620" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.65"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    <radialGradient id="halo" cx="1000" cy="400" r="620"
+      gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.65" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="disc" cx="0.4" cy="0.35" r="0.75">
-      <stop offset="0" stop-color="#F6F1FB"/>
-      <stop offset="1" stop-color="#DCCFEB"/>
+      <stop offset="0" stop-color="#F6F1FB" />
+      <stop offset="1" stop-color="#DCCFEB" />
     </radialGradient>
     <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#D9D0E6"/>
-      <stop offset="0.55" stop-color="#C6B8DA"/>
-      <stop offset="1" stop-color="#B3A2CC"/>
+      <stop offset="0" stop-color="#D9D0E6" />
+      <stop offset="0.55" stop-color="#C6B8DA" />
+      <stop offset="1" stop-color="#B3A2CC" />
     </linearGradient>
     <linearGradient id="slabSide" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9E8FB5"/>
-      <stop offset="0.5" stop-color="#7E6C9A"/>
-      <stop offset="1" stop-color="#5F4F7A"/>
+      <stop offset="0" stop-color="#9E8FB5" />
+      <stop offset="0.5" stop-color="#7E6C9A" />
+      <stop offset="1" stop-color="#5F4F7A" />
     </linearGradient>
     <linearGradient id="lf" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#B2ACAB"/>
-      <stop offset="1" stop-color="#8E8789"/>
+      <stop offset="0" stop-color="#B2ACAB" />
+      <stop offset="1" stop-color="#8E8789" />
     </linearGradient>
     <linearGradient id="ff" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#857E80"/>
-      <stop offset="1" stop-color="#635C61"/>
+      <stop offset="0" stop-color="#857E80" />
+      <stop offset="1" stop-color="#635C61" />
     </linearGradient>
     <linearGradient id="rf" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#5E575B"/>
-      <stop offset="1" stop-color="#3F3A40"/>
+      <stop offset="0" stop-color="#5E575B" />
+      <stop offset="1" stop-color="#3F3A40" />
     </linearGradient>
     <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F2ECF7"/>
-      <stop offset="1" stop-color="#DCD0EA"/>
+      <stop offset="0" stop-color="#F2ECF7" />
+      <stop offset="1" stop-color="#DCD0EA" />
     </linearGradient>
     <linearGradient id="deckTop" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#F4ECFB"/>
-      <stop offset="0.5" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#EADCF6"/>
+      <stop offset="0" stop-color="#F4ECFB" />
+      <stop offset="0.5" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#EADCF6" />
     </linearGradient>
     <linearGradient id="deckSide" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6A2A9C"/>
-      <stop offset="0.5" stop-color="#8A52BA"/>
-      <stop offset="1" stop-color="#59168B"/>
+      <stop offset="0" stop-color="#6A2A9C" />
+      <stop offset="0.5" stop-color="#8A52BA" />
+      <stop offset="1" stop-color="#59168B" />
     </linearGradient>
     <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4A4448"/>
-      <stop offset="1" stop-color="#2E2A2D"/>
+      <stop offset="0" stop-color="#4A4448" />
+      <stop offset="1" stop-color="#2E2A2D" />
     </linearGradient>
     <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="6"/>
+      <feGaussianBlur stdDeviation="6" />
     </filter>
     <filter id="blur12" x="-30%" y="-60%" width="160%" height="220%">
-      <feGaussianBlur stdDeviation="12"/>
+      <feGaussianBlur stdDeviation="12" />
     </filter>
     <filter id="blur24" x="-30%" y="-100%" width="160%" height="300%">
-      <feGaussianBlur stdDeviation="22"/>
+      <feGaussianBlur stdDeviation="22" />
     </filter>
     <filter id="glow" x="-20%" y="-80%" width="140%" height="260%">
-      <feGaussianBlur stdDeviation="9"/>
+      <feGaussianBlur stdDeviation="9" />
     </filter>
     <clipPath id="waterClip">
-      <ellipse cx="900" cy="545" rx="560" ry="190"/>
+      <ellipse cx="900" cy="545" rx="560" ry="190" />
     </clipPath>
   </defs>
 
   <!-- background -->
-  <rect width="1600" height="900" fill="url(#bg)"/>
-  <rect width="1600" height="900" fill="url(#halo)"/>
-  <circle cx="1170" cy="270" r="160" fill="url(#disc)" opacity="0.85"/>
-  <circle cx="1170" cy="270" r="196" fill="none" stroke="#DCD3E8" stroke-width="1.5" opacity="0.7"/>
+  <rect width="1600" height="900" fill="url(#bg)" />
+  <rect width="1600" height="900" fill="url(#halo)" />
+  <circle cx="1170" cy="270" r="160" fill="url(#disc)" opacity="0.85" />
+  <circle cx="1170" cy="270" r="196" fill="none" stroke="#DCD3E8"
+    stroke-width="1.5" opacity="0.7" />
 
   <!-- clouds -->
   <g fill="#F5F2F8" opacity="0.85">
-    <rect x="250" y="238" width="230" height="26" rx="13"/>
-    <rect x="300" y="214" width="120" height="30" rx="15"/>
-    <rect x="1330" y="176" width="170" height="20" rx="10"/>
-    <rect x="1370" y="158" width="86" height="24" rx="12"/>
+    <rect x="250" y="238" width="230" height="26" rx="13" />
+    <rect x="300" y="214" width="120" height="30" rx="15" />
+    <rect x="1330" y="176" width="170" height="20" rx="10" />
+    <rect x="1370" y="158" width="86" height="24" rx="12" />
   </g>
   <g fill="#E7E2EE" opacity="0.9">
-    <rect x="200" y="262" width="120" height="10" rx="5"/>
-    <rect x="1300" y="196" width="90" height="8" rx="4"/>
+    <rect x="200" y="262" width="120" height="10" rx="5" />
+    <rect x="1300" y="196" width="90" height="8" rx="4" />
   </g>
 
   <!-- birds -->
-  <g fill="none" stroke="#6E6873" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1296 236 l7 -5 l7 5 l7 -5 l7 5"/>
-    <path d="M1338 218 l5 -4 l5 4 l5 -4 l5 4"/>
-    <path d="M1272 214 l4 -3 l4 3 l4 -3 l4 3" opacity="0.7"/>
+  <g fill="none" stroke="#6E6873" stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M1296 236 l7 -5 l7 5 l7 -5 l7 5" />
+    <path d="M1338 218 l5 -4 l5 4 l5 -4 l5 4" />
+    <path d="M1272 214 l4 -3 l4 3 l4 -3 l4 3" opacity="0.7" />
   </g>
 
   <!-- slab shadow -->
-  <ellipse cx="915" cy="790" rx="520" ry="34" fill="#3A3240" opacity="0.22" filter="url(#blur24)"/>
+  <ellipse cx="915" cy="790" rx="520" ry="34" fill="#3A3240" opacity="0.22"
+    filter="url(#blur24)" />
 
   <!-- water slab -->
-  <path d="M340 545 L340 581 A560 190 0 0 0 1460 581 L1460 545 Z" fill="url(#slabSide)"/>
-  <path d="M340 581 A560 190 0 0 0 1460 581" fill="none" stroke="#4E406A" stroke-width="2" opacity="0.5"/>
-  <ellipse cx="900" cy="545" rx="560" ry="190" fill="url(#water)"/>
-  <ellipse cx="900" cy="545" rx="558" ry="188" fill="none" stroke="#EDE6F5" stroke-width="2.5" opacity="0.9"/>
+  <path d="M340 545 L340 581 A560 190 0 0 0 1460 581 L1460 545 Z"
+    fill="url(#slabSide)" />
+  <path d="M340 581 A560 190 0 0 0 1460 581" fill="none" stroke="#4E406A"
+    stroke-width="2" opacity="0.5" />
+  <ellipse cx="900" cy="545" rx="560" ry="190" fill="url(#water)" />
+  <ellipse cx="900" cy="545" rx="558" ry="188" fill="none" stroke="#EDE6F5"
+    stroke-width="2.5" opacity="0.9" />
 
   <g clip-path="url(#waterClip)">
     <!-- soft depth band on water -->
-    <ellipse cx="900" cy="700" rx="620" ry="70" fill="#A592C2" opacity="0.35" filter="url(#blur24)"/>
+    <ellipse cx="900" cy="700" rx="620" ry="70" fill="#A592C2" opacity="0.35"
+      filter="url(#blur24)" />
 
     <!-- island shadows -->
-    <path d="M742 492 L780 456 L880 498 L846 540 L720 528 Z" fill="#3B2E4D" opacity="0.22" filter="url(#blur12)"/>
-    <path d="M1205 505 L1252 466 L1360 508 L1320 552 L1180 540 Z" fill="#3B2E4D" opacity="0.22" filter="url(#blur12)"/>
+    <path d="M742 492 L780 456 L880 498 L846 540 L720 528 Z" fill="#3B2E4D"
+      opacity="0.22" filter="url(#blur12)" />
+    <path d="M1205 505 L1252 466 L1360 508 L1320 552 L1180 540 Z" fill="#3B2E4D"
+      opacity="0.22" filter="url(#blur12)" />
 
     <!-- bridge light on water -->
-    <ellipse cx="905" cy="522" rx="150" ry="20" fill="#F3EAFB" opacity="0.7" filter="url(#blur12)"/>
-    <path d="M800 548 Q915 524 1050 560" fill="none" stroke="#5A3F7A" stroke-width="10" opacity="0.12" filter="url(#blur6)"/>
+    <ellipse cx="905" cy="522" rx="150" ry="20" fill="#F3EAFB" opacity="0.7"
+      filter="url(#blur12)" />
+    <path d="M800 548 Q915 524 1050 560" fill="none" stroke="#5A3F7A"
+      stroke-width="10" opacity="0.12" filter="url(#blur6)" />
     <g stroke="#F7F1FC" stroke-linecap="round" opacity="0.75">
-      <line x1="860" y1="516" x2="890" y2="516" stroke-width="3"/>
-      <line x1="905" y1="524" x2="955" y2="524" stroke-width="3"/>
-      <line x1="878" y1="532" x2="912" y2="532" stroke-width="2.5"/>
-      <line x1="930" y1="540" x2="952" y2="540" stroke-width="2"/>
-      <line x1="890" y1="547" x2="906" y2="547" stroke-width="2"/>
+      <line x1="860" y1="516" x2="890" y2="516" stroke-width="3" />
+      <line x1="905" y1="524" x2="955" y2="524" stroke-width="3" />
+      <line x1="878" y1="532" x2="912" y2="532" stroke-width="2.5" />
+      <line x1="930" y1="540" x2="952" y2="540" stroke-width="2" />
+      <line x1="890" y1="547" x2="906" y2="547" stroke-width="2" />
     </g>
 
     <!-- ripples -->
-    <g fill="none" stroke="#EEE7F6" stroke-width="2" stroke-linecap="round" opacity="0.7">
-      <path d="M430 560 q30 -6 60 0"/>
-      <path d="M470 600 q22 -5 44 0"/>
-      <path d="M520 470 q26 -5 52 0"/>
-      <path d="M560 650 q34 -6 68 0"/>
-      <path d="M690 690 q26 -5 52 0"/>
-      <path d="M1290 600 q30 -6 60 0"/>
-      <path d="M1340 540 q20 -4 40 0"/>
-      <path d="M1230 650 q34 -6 68 0"/>
-      <path d="M1100 690 q24 -5 48 0"/>
-      <path d="M980 430 q22 -4 44 0"/>
-      <path d="M820 420 q18 -4 36 0"/>
-      <path d="M1310 450 q20 -4 40 0"/>
-      <path d="M640 600 q18 -4 36 0"/>
-      <path d="M1180 600 q18 -4 36 0"/>
+    <g fill="none" stroke="#EEE7F6" stroke-width="2" stroke-linecap="round"
+      opacity="0.7">
+      <path d="M430 560 q30 -6 60 0" />
+      <path d="M470 600 q22 -5 44 0" />
+      <path d="M520 470 q26 -5 52 0" />
+      <path d="M560 650 q34 -6 68 0" />
+      <path d="M690 690 q26 -5 52 0" />
+      <path d="M1290 600 q30 -6 60 0" />
+      <path d="M1340 540 q20 -4 40 0" />
+      <path d="M1230 650 q34 -6 68 0" />
+      <path d="M1100 690 q24 -5 48 0" />
+      <path d="M980 430 q22 -4 44 0" />
+      <path d="M820 420 q18 -4 36 0" />
+      <path d="M1310 450 q20 -4 40 0" />
+      <path d="M640 600 q18 -4 36 0" />
+      <path d="M1180 600 q18 -4 36 0" />
     </g>
   </g>
 
   <!-- boulders -->
   <g>
-    <path d="M552 498 L566 484 L584 488 L590 502 L574 510 Z" fill="#8E8789"/>
-    <path d="M566 484 L584 488 L590 502 L578 496 Z" fill="#5E575B"/>
-    <path d="M552 498 L574 510 L590 502" fill="none" stroke="#EEE7F6" stroke-width="2" opacity="0.8"/>
-    <path d="M1268 486 L1286 470 L1306 476 L1312 492 L1290 500 Z" fill="#8E8789"/>
-    <path d="M1286 470 L1306 476 L1312 492 L1296 486 Z" fill="#4F494D"/>
-    <path d="M1268 486 L1290 500 L1312 492" fill="none" stroke="#EEE7F6" stroke-width="2" opacity="0.8"/>
-    <path d="M1318 508 L1328 500 L1338 503 L1340 512 L1328 516 Z" fill="#7E7779"/>
+    <path d="M552 498 L566 484 L584 488 L590 502 L574 510 Z" fill="#8E8789" />
+    <path d="M566 484 L584 488 L590 502 L578 496 Z" fill="#5E575B" />
+    <path d="M552 498 L574 510 L590 502" fill="none" stroke="#EEE7F6"
+      stroke-width="2" opacity="0.8" />
+    <path d="M1268 486 L1286 470 L1306 476 L1312 492 L1290 500 Z"
+      fill="#8E8789" />
+    <path d="M1286 470 L1306 476 L1312 492 L1296 486 Z" fill="#4F494D" />
+    <path d="M1268 486 L1290 500 L1312 492" fill="none" stroke="#EEE7F6"
+      stroke-width="2" opacity="0.8" />
+    <path d="M1318 508 L1328 500 L1338 503 L1340 512 L1328 516 Z"
+      fill="#7E7779" />
   </g>
 
   <!-- ===== left island ===== -->
   <g>
     <!-- base skirt -->
-    <path d="M584 470 L600 462 L656 492 L744 486 L782 455 L796 470 L752 508 L656 516 L594 488 Z" fill="#4A4448"/>
+    <path
+      d="M584 470 L600 462 L656 492 L744 486 L782 455 L796 470 L752 508 L656 516 L594 488 Z"
+      fill="#4A4448" />
     <!-- faces -->
-    <path d="M588 332 L652 362 L656 500 L600 470 L592 410 Z" fill="url(#lf)"/>
-    <path d="M652 362 L738 356 L742 492 L656 500 Z" fill="url(#ff)"/>
-    <path d="M738 356 L776 326 L780 440 L778 460 L742 492 Z" fill="url(#rf)"/>
+    <path d="M588 332 L652 362 L656 500 L600 470 L592 410 Z" fill="url(#lf)" />
+    <path d="M652 362 L738 356 L742 492 L656 500 Z" fill="url(#ff)" />
+    <path d="M738 356 L776 326 L780 440 L778 460 L742 492 Z" fill="url(#rf)" />
     <!-- facets -->
-    <path d="M588 332 L626 350 L612 420 L592 410 Z" fill="#BDB7B6" opacity="0.7"/>
-    <path d="M626 350 L652 362 L654 440 L612 420 Z" fill="#A29B9C" opacity="0.6"/>
-    <path d="M652 362 L700 359 L688 432 L655 446 Z" fill="#938C8E" opacity="0.7"/>
-    <path d="M700 359 L738 356 L740 420 L688 432 Z" fill="#6F686C" opacity="0.6"/>
-    <path d="M688 432 L740 420 L742 492 L700 496 Z" fill="#575054" opacity="0.6"/>
-    <path d="M738 356 L776 326 L778 390 L752 420 Z" fill="#6A6367" opacity="0.6"/>
+    <path d="M588 332 L626 350 L612 420 L592 410 Z" fill="#BDB7B6"
+      opacity="0.7" />
+    <path d="M626 350 L652 362 L654 440 L612 420 Z" fill="#A29B9C"
+      opacity="0.6" />
+    <path d="M652 362 L700 359 L688 432 L655 446 Z" fill="#938C8E"
+      opacity="0.7" />
+    <path d="M700 359 L738 356 L740 420 L688 432 Z" fill="#6F686C"
+      opacity="0.6" />
+    <path d="M688 432 L740 420 L742 492 L700 496 Z" fill="#575054"
+      opacity="0.6" />
+    <path d="M738 356 L776 326 L778 390 L752 420 Z" fill="#6A6367"
+      opacity="0.6" />
     <!-- strata -->
-    <g fill="none" stroke="#2E2A2D" stroke-width="1.5" opacity="0.22" stroke-linejoin="round">
-      <polyline points="592,398 654,428 740,422 779,392"/>
-      <polyline points="596,440 655,468 741,462 779,432"/>
+    <g fill="none" stroke="#2E2A2D" stroke-width="1.5" opacity="0.22"
+      stroke-linejoin="round">
+      <polyline points="592,398 654,428 740,422 779,392" />
+      <polyline points="596,440 655,468 741,462 779,432" />
     </g>
     <g fill="none" stroke="#F4F2F0" stroke-width="1.2" opacity="0.35">
-      <polyline points="594,402 654,432"/>
-      <polyline points="598,444 655,472"/>
+      <polyline points="594,402 654,432" />
+      <polyline points="598,444 655,472" />
     </g>
     <!-- top -->
-    <path d="M588 332 L640 302 L718 298 L776 326 L738 356 L652 362 Z" fill="url(#top)"/>
-    <path d="M612 332 L648 312 L712 309 L752 328 L726 346 L658 350 Z" fill="#E6DCF0" opacity="0.8"/>
-    <path d="M588 332 L652 362 L738 356 L776 326" fill="none" stroke="#FBF8FD" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M588 332 L640 302 L718 298 L776 326 L738 356 L652 362 Z"
+      fill="url(#top)" />
+    <path d="M612 332 L648 312 L712 309 L752 328 L726 346 L658 350 Z"
+      fill="#E6DCF0" opacity="0.8" />
+    <path d="M588 332 L652 362 L738 356 L776 326" fill="none" stroke="#FBF8FD"
+      stroke-width="2.5" stroke-linejoin="round" />
     <!-- waterline foam -->
-    <path d="M590 486 L656 518 L752 510 L798 472" fill="none" stroke="#F3EEF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <path d="M590 486 L656 518 L752 510 L798 472" fill="none" stroke="#F3EEF8"
+      stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+      opacity="0.85" />
     <!-- trees -->
-    <ellipse cx="628" cy="330" rx="16" ry="5" fill="#8F7BA8" opacity="0.35"/>
-    <path d="M622 284 L608 328 L622 332 Z" fill="#BFA3DD"/>
-    <path d="M622 284 L636 328 L622 332 Z" fill="#9B6CC4"/>
-    <ellipse cx="664" cy="320" rx="12" ry="4" fill="#8F7BA8" opacity="0.35"/>
-    <path d="M660 290 L650 318 L660 321 Z" fill="#CDB6E6"/>
-    <path d="M660 290 L670 318 L660 321 Z" fill="#A47CCB"/>
-    <ellipse cx="712" cy="318" rx="14" ry="4.5" fill="#8F7BA8" opacity="0.35"/>
-    <circle cx="706" cy="304" r="13" fill="#B89BD8"/>
-    <path d="M706 291 A13 13 0 0 1 706 317 Z" fill="#9468C1"/>
-    <rect x="704.5" y="315" width="3" height="5" fill="#6E6873"/>
+    <ellipse cx="628" cy="330" rx="16" ry="5" fill="#8F7BA8" opacity="0.35" />
+    <path d="M622 284 L608 328 L622 332 Z" fill="#BFA3DD" />
+    <path d="M622 284 L636 328 L622 332 Z" fill="#9B6CC4" />
+    <ellipse cx="664" cy="320" rx="12" ry="4" fill="#8F7BA8" opacity="0.35" />
+    <path d="M660 290 L650 318 L660 321 Z" fill="#CDB6E6" />
+    <path d="M660 290 L670 318 L660 321 Z" fill="#A47CCB" />
+    <ellipse cx="712" cy="318" rx="14" ry="4.5" fill="#8F7BA8" opacity="0.35" />
+    <circle cx="706" cy="304" r="13" fill="#B89BD8" />
+    <path d="M706 291 A13 13 0 0 1 706 317 Z" fill="#9468C1" />
+    <rect x="704.5" y="315" width="3" height="5" fill="#6E6873" />
   </g>
 
   <!-- left jetty -->
   <g>
-    <line x1="710" y1="526" x2="710" y2="540" stroke="#3F3A40" stroke-width="3"/>
-    <line x1="728" y1="518" x2="728" y2="532" stroke="#3F3A40" stroke-width="3"/>
-    <path d="M684 512 L706 504 L732 518 L710 528 Z" fill="#B7B0AE"/>
-    <path d="M710 528 L732 518 L732 522 L710 532 Z" fill="#6E6770"/>
-    <path d="M684 512 L710 528 L710 532 L684 516 Z" fill="#8E8789"/>
+    <line x1="710" y1="526" x2="710" y2="540" stroke="#3F3A40"
+      stroke-width="3" />
+    <line x1="728" y1="518" x2="728" y2="532" stroke="#3F3A40"
+      stroke-width="3" />
+    <path d="M684 512 L706 504 L732 518 L710 528 Z" fill="#B7B0AE" />
+    <path d="M710 528 L732 518 L732 522 L710 532 Z" fill="#6E6770" />
+    <path d="M684 512 L710 528 L710 532 L684 516 Z" fill="#8E8789" />
   </g>
 
   <!-- ===== right island ===== -->
   <g>
-    <path d="M1022 478 L1034 470 L1100 502 L1206 496 L1252 460 L1266 474 L1212 520 L1100 528 L1028 496 Z" fill="#4A4448"/>
-    <path d="M1028 302 L1096 336 L1100 512 L1034 480 L1026 400 Z" fill="url(#lf)"/>
-    <path d="M1096 336 L1200 328 L1205 505 L1100 512 Z" fill="url(#ff)"/>
-    <path d="M1200 328 L1246 292 L1252 420 L1250 470 L1205 505 Z" fill="url(#rf)"/>
+    <path
+      d="M1022 478 L1034 470 L1100 502 L1206 496 L1252 460 L1266 474 L1212 520 L1100 528 L1028 496 Z"
+      fill="#4A4448" />
+    <path d="M1028 302 L1096 336 L1100 512 L1034 480 L1026 400 Z"
+      fill="url(#lf)" />
+    <path d="M1096 336 L1200 328 L1205 505 L1100 512 Z" fill="url(#ff)" />
+    <path d="M1200 328 L1246 292 L1252 420 L1250 470 L1205 505 Z"
+      fill="url(#rf)" />
     <!-- facets -->
-    <path d="M1028 302 L1064 320 L1050 410 L1026 400 Z" fill="#BDB7B6" opacity="0.7"/>
-    <path d="M1064 320 L1096 336 L1098 430 L1050 410 Z" fill="#A29B9C" opacity="0.55"/>
-    <path d="M1026 400 L1050 410 L1066 496 L1034 480 Z" fill="#9C9597" opacity="0.5"/>
-    <path d="M1096 336 L1150 332 L1136 420 L1098 436 Z" fill="#938C8E" opacity="0.7"/>
-    <path d="M1150 332 L1200 328 L1202 400 L1136 420 Z" fill="#6F686C" opacity="0.6"/>
-    <path d="M1136 420 L1202 400 L1205 505 L1150 508 Z" fill="#575054" opacity="0.55"/>
-    <path d="M1200 328 L1246 292 L1250 370 L1220 400 Z" fill="#6A6367" opacity="0.6"/>
-    <path d="M1220 400 L1250 370 L1251 450 L1228 470 Z" fill="#363136" opacity="0.4"/>
-    <g fill="none" stroke="#2E2A2D" stroke-width="1.5" opacity="0.22" stroke-linejoin="round">
-      <polyline points="1027,372 1098,406 1202,398 1250,362"/>
-      <polyline points="1030,432 1099,464 1204,456 1251,420"/>
+    <path d="M1028 302 L1064 320 L1050 410 L1026 400 Z" fill="#BDB7B6"
+      opacity="0.7" />
+    <path d="M1064 320 L1096 336 L1098 430 L1050 410 Z" fill="#A29B9C"
+      opacity="0.55" />
+    <path d="M1026 400 L1050 410 L1066 496 L1034 480 Z" fill="#9C9597"
+      opacity="0.5" />
+    <path d="M1096 336 L1150 332 L1136 420 L1098 436 Z" fill="#938C8E"
+      opacity="0.7" />
+    <path d="M1150 332 L1200 328 L1202 400 L1136 420 Z" fill="#6F686C"
+      opacity="0.6" />
+    <path d="M1136 420 L1202 400 L1205 505 L1150 508 Z" fill="#575054"
+      opacity="0.55" />
+    <path d="M1200 328 L1246 292 L1250 370 L1220 400 Z" fill="#6A6367"
+      opacity="0.6" />
+    <path d="M1220 400 L1250 370 L1251 450 L1228 470 Z" fill="#363136"
+      opacity="0.4" />
+    <g fill="none" stroke="#2E2A2D" stroke-width="1.5" opacity="0.22"
+      stroke-linejoin="round">
+      <polyline points="1027,372 1098,406 1202,398 1250,362" />
+      <polyline points="1030,432 1099,464 1204,456 1251,420" />
     </g>
     <g fill="none" stroke="#F4F2F0" stroke-width="1.2" opacity="0.35">
-      <polyline points="1028,376 1098,410"/>
-      <polyline points="1031,436 1099,468"/>
+      <polyline points="1028,376 1098,410" />
+      <polyline points="1031,436 1099,468" />
     </g>
     <!-- top -->
-    <path d="M1028 302 L1086 266 L1180 262 L1246 292 L1200 328 L1096 336 Z" fill="url(#top)"/>
-    <path d="M1056 302 L1094 278 L1174 275 L1220 294 L1190 316 L1102 322 Z" fill="#E6DCF0" opacity="0.8"/>
-    <path d="M1028 302 L1096 336 L1200 328 L1246 292" fill="none" stroke="#FBF8FD" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M1028 302 L1086 266 L1180 262 L1246 292 L1200 328 L1096 336 Z"
+      fill="url(#top)" />
+    <path d="M1056 302 L1094 278 L1174 275 L1220 294 L1190 316 L1102 322 Z"
+      fill="#E6DCF0" opacity="0.8" />
+    <path d="M1028 302 L1096 336 L1200 328 L1246 292" fill="none"
+      stroke="#FBF8FD" stroke-width="2.5" stroke-linejoin="round" />
     <!-- stepping stones -->
     <g fill="#CFC3DE">
-      <ellipse cx="1066" cy="304" rx="7" ry="3"/>
-      <ellipse cx="1084" cy="300" rx="6" ry="2.6"/>
-      <ellipse cx="1102" cy="297" rx="6" ry="2.6"/>
-      <ellipse cx="1120" cy="295" rx="5" ry="2.2"/>
+      <ellipse cx="1066" cy="304" rx="7" ry="3" />
+      <ellipse cx="1084" cy="300" rx="6" ry="2.6" />
+      <ellipse cx="1102" cy="297" rx="6" ry="2.6" />
+      <ellipse cx="1120" cy="295" rx="5" ry="2.2" />
     </g>
-    <path d="M1022 492 L1100 530 L1214 522 L1268 476" fill="none" stroke="#F3EEF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <path d="M1022 492 L1100 530 L1214 522 L1268 476" fill="none"
+      stroke="#F3EEF8" stroke-width="3" stroke-linecap="round"
+      stroke-linejoin="round" opacity="0.85" />
     <!-- trees -->
-    <ellipse cx="1146" cy="292" rx="18" ry="5.5" fill="#8F7BA8" opacity="0.35"/>
-    <path d="M1140 238 L1124 288 L1140 292 Z" fill="#BFA3DD"/>
-    <path d="M1140 238 L1156 288 L1140 292 Z" fill="#9B6CC4"/>
-    <ellipse cx="1184" cy="296" rx="14" ry="4.5" fill="#8F7BA8" opacity="0.35"/>
-    <path d="M1180 260 L1168 292 L1180 295 Z" fill="#CDB6E6"/>
-    <path d="M1180 260 L1192 292 L1180 295 Z" fill="#A47CCB"/>
-    <ellipse cx="1212" cy="282" rx="12" ry="4" fill="#8F7BA8" opacity="0.35"/>
-    <circle cx="1206" cy="268" r="12" fill="#B89BD8"/>
-    <path d="M1206 256 A12 12 0 0 1 1206 280 Z" fill="#9468C1"/>
-    <rect x="1204.5" y="278" width="3" height="5" fill="#6E6873"/>
-    <ellipse cx="1112" cy="278" rx="10" ry="3.5" fill="#8F7BA8" opacity="0.3"/>
-    <circle cx="1108" cy="268" r="9" fill="#C8B2E2"/>
-    <path d="M1108 259 A9 9 0 0 1 1108 277 Z" fill="#A47CCB"/>
+    <ellipse cx="1146" cy="292" rx="18" ry="5.5" fill="#8F7BA8"
+      opacity="0.35" />
+    <path d="M1140 238 L1124 288 L1140 292 Z" fill="#BFA3DD" />
+    <path d="M1140 238 L1156 288 L1140 292 Z" fill="#9B6CC4" />
+    <ellipse cx="1184" cy="296" rx="14" ry="4.5" fill="#8F7BA8"
+      opacity="0.35" />
+    <path d="M1180 260 L1168 292 L1180 295 Z" fill="#CDB6E6" />
+    <path d="M1180 260 L1192 292 L1180 295 Z" fill="#A47CCB" />
+    <ellipse cx="1212" cy="282" rx="12" ry="4" fill="#8F7BA8" opacity="0.35" />
+    <circle cx="1206" cy="268" r="12" fill="#B89BD8" />
+    <path d="M1206 256 A12 12 0 0 1 1206 280 Z" fill="#9468C1" />
+    <rect x="1204.5" y="278" width="3" height="5" fill="#6E6873" />
+    <ellipse cx="1112" cy="278" rx="10" ry="3.5" fill="#8F7BA8" opacity="0.3" />
+    <circle cx="1108" cy="268" r="9" fill="#C8B2E2" />
+    <path d="M1108 259 A9 9 0 0 1 1108 277 Z" fill="#A47CCB" />
   </g>
 
   <!-- right jetty -->
   <g>
-    <line x1="1134" y1="536" x2="1134" y2="550" stroke="#3F3A40" stroke-width="3"/>
-    <line x1="1150" y1="528" x2="1150" y2="542" stroke="#3F3A40" stroke-width="3"/>
-    <path d="M1108 520 L1128 512 L1154 528 L1134 538 Z" fill="#B7B0AE"/>
-    <path d="M1134 538 L1154 528 L1154 532 L1134 542 Z" fill="#6E6770"/>
-    <path d="M1108 520 L1134 538 L1134 542 L1108 524 Z" fill="#8E8789"/>
+    <line x1="1134" y1="536" x2="1134" y2="550" stroke="#3F3A40"
+      stroke-width="3" />
+    <line x1="1150" y1="528" x2="1150" y2="542" stroke="#3F3A40"
+      stroke-width="3" />
+    <path d="M1108 520 L1128 512 L1154 528 L1134 538 Z" fill="#B7B0AE" />
+    <path d="M1134 538 L1154 528 L1154 532 L1134 542 Z" fill="#6E6770" />
+    <path d="M1108 520 L1134 538 L1134 542 L1108 524 Z" fill="#8E8789" />
   </g>
 
   <!-- ferry route -->
-  <path d="M712 534 Q900 642 1132 544" fill="none" stroke="#F6F1FB" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 10" opacity="0.95"/>
+  <path d="M712 534 Q900 642 1132 544" fill="none" stroke="#F6F1FB"
+    stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 10"
+    opacity="0.95" />
 
   <!-- ===== bridge ===== -->
   <g>
-    <path d="M760 338 Q902 262 1044 306" fill="none" stroke="#D2B9EE" stroke-width="30" stroke-linecap="round" opacity="0.75" filter="url(#glow)"/>
-    <path d="M775 420 Q905 250 1035 400" fill="none" stroke="#C7AAE8" stroke-width="18" opacity="0.5" filter="url(#glow)"/>
+    <path d="M760 338 Q902 262 1044 306" fill="none" stroke="#D2B9EE"
+      stroke-width="30" stroke-linecap="round" opacity="0.75"
+      filter="url(#glow)" />
+    <path d="M775 420 Q905 250 1035 400" fill="none" stroke="#C7AAE8"
+      stroke-width="18" opacity="0.5" filter="url(#glow)" />
     <!-- arch -->
-    <path d="M775 420 Q905 250 1035 400" fill="none" stroke="#59168B" stroke-width="10" stroke-linecap="round"/>
-    <path d="M778 414 Q905 246 1030 394" fill="none" stroke="#BFA3DD" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+    <path d="M775 420 Q905 250 1035 400" fill="none" stroke="#59168B"
+      stroke-width="10" stroke-linecap="round" />
+    <path d="M778 414 Q905 246 1030 394" fill="none" stroke="#BFA3DD"
+      stroke-width="2.5" stroke-linecap="round" opacity="0.9" />
     <!-- hangers -->
     <g stroke="#7A3DAA" stroke-width="3" stroke-linecap="round">
-      <line x1="820" y1="323" x2="820" y2="366"/>
-      <line x1="860" y1="311" x2="860" y2="339"/>
-      <line x1="900" y1="304" x2="900" y2="326"/>
-      <line x1="940" y1="302" x2="940" y2="329"/>
-      <line x1="980" y1="304" x2="980" y2="346"/>
+      <line x1="820" y1="323" x2="820" y2="366" />
+      <line x1="860" y1="311" x2="860" y2="339" />
+      <line x1="900" y1="304" x2="900" y2="326" />
+      <line x1="940" y1="302" x2="940" y2="329" />
+      <line x1="980" y1="304" x2="980" y2="346" />
     </g>
     <!-- deck side and top -->
-    <path d="M760 338 Q902 262 1044 306 L1044 318 Q902 274 760 350 Z" fill="url(#deckSide)"/>
-    <path d="M760 338 Q902 262 1044 306 L1058 298 Q916 254 774 330 Z" fill="url(#deckTop)"/>
-    <path d="M760 338 Q902 262 1044 306" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M760 338 Q902 262 1044 306 L1044 318 Q902 274 760 350 Z"
+      fill="url(#deckSide)" />
+    <path d="M760 338 Q902 262 1044 306 L1058 298 Q916 254 774 330 Z"
+      fill="url(#deckTop)" />
+    <path d="M760 338 Q902 262 1044 306" fill="none" stroke="#FFFFFF"
+      stroke-width="1.5" />
     <!-- back rail -->
-    <path d="M774 320 Q916 244 1058 288" fill="none" stroke="#9B6CC4" stroke-width="2"/>
+    <path d="M774 320 Q916 244 1058 288" fill="none" stroke="#9B6CC4"
+      stroke-width="2" />
     <g stroke="#9B6CC4" stroke-width="1.6">
-      <line x1="834" y1="303" x2="834" y2="293"/>
-      <line x1="874" y1="291" x2="874" y2="281"/>
-      <line x1="914" y1="284" x2="914" y2="274"/>
-      <line x1="954" y1="282" x2="954" y2="272"/>
-      <line x1="994" y1="284" x2="994" y2="274"/>
+      <line x1="834" y1="303" x2="834" y2="293" />
+      <line x1="874" y1="291" x2="874" y2="281" />
+      <line x1="914" y1="284" x2="914" y2="274" />
+      <line x1="954" y1="282" x2="954" y2="272" />
+      <line x1="994" y1="284" x2="994" y2="274" />
     </g>
     <!-- front rail -->
-    <path d="M760 328 Q902 252 1044 296" fill="none" stroke="#59168B" stroke-width="2.4"/>
+    <path d="M760 328 Q902 252 1044 296" fill="none" stroke="#59168B"
+      stroke-width="2.4" />
     <g stroke="#59168B" stroke-width="2">
-      <line x1="820" y1="311" x2="820" y2="301"/>
-      <line x1="860" y1="299" x2="860" y2="289"/>
-      <line x1="900" y1="292" x2="900" y2="282"/>
-      <line x1="940" y1="290" x2="940" y2="280"/>
-      <line x1="980" y1="292" x2="980" y2="282"/>
+      <line x1="820" y1="311" x2="820" y2="301" />
+      <line x1="860" y1="299" x2="860" y2="289" />
+      <line x1="900" y1="292" x2="900" y2="282" />
+      <line x1="940" y1="290" x2="940" y2="280" />
+      <line x1="980" y1="292" x2="980" y2="282" />
     </g>
     <!-- end posts with lamps -->
     <g>
-      <path d="M756 312 L764 308 L768 311 L768 342 L760 346 L756 343 Z" fill="#59168B"/>
-      <path d="M756 312 L764 308 L768 311 L760 315 Z" fill="#BFA3DD"/>
-      <circle cx="762" cy="302" r="10" fill="#E9DAF8" opacity="0.8" filter="url(#blur6)"/>
-      <circle cx="762" cy="303" r="3.5" fill="#FFFFFF"/>
-      <path d="M1040 280 L1048 276 L1052 279 L1052 310 L1044 314 L1040 311 Z" fill="#59168B"/>
-      <path d="M1040 280 L1048 276 L1052 279 L1044 283 Z" fill="#BFA3DD"/>
-      <circle cx="1046" cy="270" r="10" fill="#E9DAF8" opacity="0.8" filter="url(#blur6)"/>
-      <circle cx="1046" cy="271" r="3.5" fill="#FFFFFF"/>
+      <path d="M756 312 L764 308 L768 311 L768 342 L760 346 L756 343 Z"
+        fill="#59168B" />
+      <path d="M756 312 L764 308 L768 311 L760 315 Z" fill="#BFA3DD" />
+      <circle cx="762" cy="302" r="10" fill="#E9DAF8" opacity="0.8"
+        filter="url(#blur6)" />
+      <circle cx="762" cy="303" r="3.5" fill="#FFFFFF" />
+      <path d="M1040 280 L1048 276 L1052 279 L1052 310 L1044 314 L1040 311 Z"
+        fill="#59168B" />
+      <path d="M1040 280 L1048 276 L1052 279 L1044 283 Z" fill="#BFA3DD" />
+      <circle cx="1046" cy="270" r="10" fill="#E9DAF8" opacity="0.8"
+        filter="url(#blur6)" />
+      <circle cx="1046" cy="271" r="3.5" fill="#FFFFFF" />
     </g>
   </g>
 
   <!-- ===== ferry ===== -->
   <g>
-    <ellipse cx="908" cy="616" rx="100" ry="14" fill="#3B2E4D" opacity="0.25" filter="url(#blur6)"/>
-    <g fill="none" stroke="#F1EAF8" stroke-width="2" stroke-linecap="round" opacity="0.7">
-      <path d="M800 620 Q905 650 1010 612"/>
-      <path d="M780 628 Q905 668 1030 618" opacity="0.6"/>
-      <path d="M768 636 Q905 684 1046 624" opacity="0.35"/>
+    <ellipse cx="908" cy="616" rx="100" ry="14" fill="#3B2E4D" opacity="0.25"
+      filter="url(#blur6)" />
+    <g fill="none" stroke="#F1EAF8" stroke-width="2" stroke-linecap="round"
+      opacity="0.7">
+      <path d="M800 620 Q905 650 1010 612" />
+      <path d="M780 628 Q905 668 1030 618" opacity="0.6" />
+      <path d="M768 636 Q905 684 1046 624" opacity="0.35" />
     </g>
     <!-- hull -->
-    <path d="M828 596 L850 606 L965 598 L987 582 L980 597 L962 614 L852 621 L832 609 Z" fill="url(#hull)"/>
-    <path d="M832 604 L851 613 L963 606 L982 590" fill="none" stroke="#7A3DAA" stroke-width="3" stroke-linejoin="round"/>
+    <path
+      d="M828 596 L850 606 L965 598 L987 582 L980 597 L962 614 L852 621 L832 609 Z"
+      fill="url(#hull)" />
+    <path d="M832 604 L851 613 L963 606 L982 590" fill="none" stroke="#7A3DAA"
+      stroke-width="3" stroke-linejoin="round" />
     <!-- deck -->
-    <path d="M835 585 L955 570 L987 582 L965 598 L850 606 L828 596 Z" fill="#EFEAF2"/>
-    <path d="M828 596 L850 606 L965 598 L987 582" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M835 585 L955 570 L987 582" fill="none" stroke="#A39E99" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M835 585 L955 570 L987 582 L965 598 L850 606 L828 596 Z"
+      fill="#EFEAF2" />
+    <path d="M828 596 L850 606 L965 598 L987 582" fill="none" stroke="#FFFFFF"
+      stroke-width="1.5" stroke-linejoin="round" />
+    <path d="M835 585 L955 570 L987 582" fill="none" stroke="#A39E99"
+      stroke-width="1.5" stroke-linejoin="round" />
     <!-- cabin -->
-    <path d="M868 584 L886 592 L886 574 L868 566 Z" fill="#B7B0AE"/>
-    <path d="M886 592 L934 586 L934 568 L886 574 Z" fill="#DCD6DA"/>
-    <path d="M864 564 L912 557 L938 566 L888 573 Z" fill="#59168B"/>
-    <path d="M864 564 L888 573 L888 576 L864 567 Z" fill="#3F0F66"/>
-    <path d="M888 573 L938 566 L938 569 L888 576 Z" fill="#7A3DAA"/>
+    <path d="M868 584 L886 592 L886 574 L868 566 Z" fill="#B7B0AE" />
+    <path d="M886 592 L934 586 L934 568 L886 574 Z" fill="#DCD6DA" />
+    <path d="M864 564 L912 557 L938 566 L888 573 Z" fill="#59168B" />
+    <path d="M864 564 L888 573 L888 576 L864 567 Z" fill="#3F0F66" />
+    <path d="M888 573 L938 566 L938 569 L888 576 Z" fill="#7A3DAA" />
     <g fill="#F3EAFB">
-      <path d="M892 577 L900 576 L900 584 L892 585 Z"/>
-      <path d="M905 575 L913 574 L913 582 L905 583 Z"/>
-      <path d="M918 573 L926 572 L926 580 L918 581 Z"/>
+      <path d="M892 577 L900 576 L900 584 L892 585 Z" />
+      <path d="M905 575 L913 574 L913 582 L905 583 Z" />
+      <path d="M918 573 L926 572 L926 580 L918 581 Z" />
     </g>
-    <path d="M872 572 L880 575 L880 584 L872 581 Z" fill="#8E8789"/>
+    <path d="M872 572 L880 575 L880 584 L872 581 Z" fill="#8E8789" />
     <!-- mast and lamp -->
-    <line x1="900" y1="560" x2="900" y2="536" stroke="#2E2A2D" stroke-width="2"/>
-    <circle cx="900" cy="534" r="9" fill="#E9DAF8" opacity="0.85" filter="url(#blur6)"/>
-    <circle cx="900" cy="534" r="3" fill="#FFFFFF"/>
+    <line x1="900" y1="560" x2="900" y2="536" stroke="#2E2A2D"
+      stroke-width="2" />
+    <circle cx="900" cy="534" r="9" fill="#E9DAF8" opacity="0.85"
+      filter="url(#blur6)" />
+    <circle cx="900" cy="534" r="3" fill="#FFFFFF" />
     <!-- bow rail -->
-    <path d="M950 576 L978 584 L962 594" fill="none" stroke="#7A746F" stroke-width="1.4"/>
+    <path d="M950 576 L978 584 L962 594" fill="none" stroke="#7A746F"
+      stroke-width="1.4" />
     <!-- mooring dots -->
-    <circle cx="842" cy="590" r="2.2" fill="#4F4A48"/>
-    <circle cx="952" cy="586" r="2.2" fill="#4F4A48"/>
+    <circle cx="842" cy="590" r="2.2" fill="#4F4A48" />
+    <circle cx="952" cy="586" r="2.2" fill="#4F4A48" />
   </g>
 </svg>
