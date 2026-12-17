@@ -3,7 +3,7 @@ title: "SVG generation with AI got good, and I didn't see it coming"
 description: "I asked Claude, Codex and Gemini to hand-write nine blog covers as SVG code. All nine came out valid and on-style, so my sites' covers are moving to code."
 tldr:
   - "Claude Opus 5.5, GPT-6.3 Astra and Gemini 4 Neon each hand-wrote three blog covers as SVG code, one attempt each. All nine were valid and on-style."
-  - "Astra on Codex was the boldest and the fastest: 10-11 KB files in about 2.5 minutes each. Its suspension bridge was the best single piece."
+  - "Astra on Codex was the boldest and the fastest: 10-11 KB files in about 2.5 minutes each. Its suspension bridge stood out for me."
   - "SVG stays sharp at any size, ships as one small file and diffs in git. The cost: it looks like clean icon-style illustration, never like a painting."
   - "Seed's blog covers are moving to Codex-drawn SVG. Memes stay raster, so this blog keeps its covers."
 intro: "I asked three AI models to hand-write blog covers as SVG code. All nine came out valid, on-style and better than I imagined, so my sites' covers are becoming code."
@@ -69,8 +69,8 @@ And three scenes, one cover each:
    growing on its own.
 
 One attempt per cover. No edits, and no retries because I didn't like the
-result. Codex even rendered its own drafts to a picture, looked at them and
-fixed what it saw before handing the file over.
+result. Codex even rendered two of its three drafts to a picture, looked at them
+and fixed what it saw before handing the file over.
 
 Two things went wrong, both mine. The Claude CLI on that box was not signed in,
 so Claude's three covers ran as subagents inside Claude Code instead of
@@ -95,9 +95,8 @@ Files of 16-19 KB, about 3-6 minutes each.
 ![Codex's bridge: a big violet suspension bridge with two towers and hanging cables between two rocky islands with small pine trees, and a violet and white ferry on the water below](/img/blog/ai-svg-generation/codex-bridge.svg "GPT-6.3 Astra: the suspension bridge, from the set I liked best.")
 
 **Codex** was the boldest. Big subjects, strong violet, nothing wasted. This
-suspension bridge was the best single piece of the nine. It also wrote the
-smallest files, 10-11 KB, and was the fastest, about 2.5 minutes and about
-40,000 tokens per image.
+suspension bridge stood out for me. It also wrote the smallest files, 10-11 KB,
+and was the fastest, about 2.5 minutes and about 40,000 tokens per image.
 
 ![Antigravity's bridge: two pale rocky islands seen from further away, joined by a violet arch bridge with a soft glow, a small ferry and a pier below, over soft background shapes](/img/blog/ai-svg-generation/agy-bridge.svg "Gemini 4 Neon: the most detail, the subject further away.")
 
