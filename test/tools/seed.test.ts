@@ -6,6 +6,7 @@ import { type Site, startSite } from "../harness.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { tool } from "../../lib/tools.ts"
+import { readFixture } from "../tool-fixtures.ts"
 import {
   DEV_COMMANDS,
   SETUP_COMMANDS,
@@ -18,6 +19,13 @@ import {
 } from "../../components/tools/seed/demo.ts"
 
 const seed = tool("seed")
+
+/** The lines of the `sh` block under `### Deno` in the README's quick start. */
+const readmeCommands = (
+  /^## Quick start\b[\s\S]*?^### Deno\s*```sh\n([\s\S]*?)```/m.exec(
+    await readFixture(`seed`, `README.md`),
+  )?.[1] ?? ``
+).split(`\n`).filter(Boolean)
 
 /** Registers a test that gets the built Seed page's body and always stops the site. */
 function seedTest(name: string, fn: (page: string, html: string) => void) {
@@ -203,6 +211,12 @@ seedTest(
       ["seed-setup-commands", SETUP_COMMANDS.join("\n")],
       ["seed-dev-command", DEV_COMMANDS.join("\n")],
     ])
+    assert(readmeCommands.length, `no sh block under "### Deno" in the README`)
+    assertEquals(
+      [seed.quickStart!.command, ...SETUP_COMMANDS, ...DEV_COMMANDS],
+      readmeCommands,
+      "the README's commands",
+    )
     // init asks for the project name, so a pasted dev behind it would answer it.
     assertEquals(SETUP_COMMANDS.at(-1), "deno task init")
     assertEquals(DEV_COMMANDS, ["deno task dev"])

@@ -139,7 +139,7 @@ file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
 fails when that tag differs from `TS_LIBS_TAG`, and
 `deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
 quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
-tool files, Seed's `deno.jsonc`) are checked the same way against
+tool files, Seed's `deno.jsonc` and README) are checked the same way against
 `test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
 with the ref in the path, so a version bump without
 `deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
