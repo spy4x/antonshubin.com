@@ -7,7 +7,7 @@ tldr:
   - "The briefs were clean, but every run needed hand fixes, such as patches that failed the schema, invented timestamps, and a state folder that broke the linter."
   - "The problem it solves, context that grows until it is compacted, mostly went away when I moved to Opus 5.5: 2 of 48 units of work were compacted."
   - "The part worth keeping, a fresh agent per step with a self-contained brief, I already use without the state file."
-intro: "A friend sent me the SKILL.state paper and later asked how it worked out. This is the answer: what I built from it, the four tasks I ran, and why I stopped. It is for anyone who runs coding agents on long tasks and wonders whether an explicit state file is worth it."
+intro: "I ran my own version of SKILL.state on real tasks and stopped after four days. Every run needed hand fixes, and the growing context it solves mostly went away when I moved to Opus 5.5."
 publishedAt: "2026-10-30"
 readTime: 5
 coverImage: "/img/blog/skill-state-in-practice/cover.png"
@@ -21,9 +21,8 @@ most about long agent tasks: the conversation grows until the agent forgets what
 it was doing. I built my own version of it into my coding-agent setup, ran it on
 real tasks, and switched it off four days later.
 
-This is a post in my **Scars** series: things I tried or got wrong, and what I
-changed after. If you run AI coding agents on long tasks and wonder whether an
-explicit state file is worth it, it's for you.
+This post belongs to my **Scars** series: things I tried or got wrong, and what
+I changed after.
 
 ## What is SKILL.state?
 

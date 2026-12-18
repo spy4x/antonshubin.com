@@ -15,12 +15,12 @@ topic: "ai-mcp"
 youtubeVideoId: "Ri3TLTKvSYQ"
 ---
 
-Designing system architecture for your applications can be a daunting task,
-especially if you are new to software development or if you are not sure if the
-approach you are taking is the right one. Fortunately, with the help of ChatGPT,
-you can simplify and streamline the process of designing system architecture. In
-this article, we will explore how ChatGPT can assist you in designing system
-architecture and highlight its key features.
+ChatGPT can review the system architecture you have in mind. When I described
+the design of my first browser extension in detail and asked for pros and cons,
+it spotted scaling and data sync problems. It can also draw the design as
+diagrams in code, such as a PlantUML sequence diagram. If you are new to
+software development, or not sure the approach you are taking is the right one,
+that is where it helps.
 
 ## Understanding System Architecture
 

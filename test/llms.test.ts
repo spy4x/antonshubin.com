@@ -34,7 +34,7 @@ Deno.test("both llms files give the email address from lib/profiles.ts", async (
   }
 })
 
-Deno.test("both llms files keep the free intro call apart from the paid strategy session", async () => {
+Deno.test("both llms files keep the free intro call apart from the paid Should I build this? session", async () => {
   const site = await startSite()
   try {
     for (const llmsPath of ["/llms.txt", "/llms-full.txt"]) {
@@ -45,7 +45,7 @@ Deno.test("both llms files keep the free intro call apart from the paid strategy
       )
       // A line that names the session and says "free" must say "paid" too.
       for (const line of text.split("\n")) {
-        if (!/strategy session|strategy-call/i.test(line)) continue
+        if (!/should i build this|strategy-call/i.test(line)) continue
         if (!/\bfree\b/i.test(line)) continue
         assert(/\bpaid\b/.test(line), `${llmsPath}: ${line}`)
       }

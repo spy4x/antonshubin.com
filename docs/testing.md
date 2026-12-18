@@ -143,7 +143,8 @@ tool files, Seed's `deno.jsonc`) are checked the same way against
 `test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
 with the ref in the path, so a version bump without
 `deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
-commits are bumped by hand. Any test that looks network-shaped stubs
+commits are bumped by hand. A pull deletes the copies its list no longer names
+(`scripts/pull-fixtures.ts`). Any test that looks network-shaped stubs
 `globalThis.fetch` itself. The browser-driven tests below need `-A`, so
 `test:unit` ignores every `*.browser.test.ts` and they run separately, via
 `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
@@ -351,7 +352,11 @@ viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
 (CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
 service worker blocked so every sample is a genuine first load) — both by
 default, since a regression can show up in only one of them. Reports every
-sample plus the median, min and max.
+sample plus the median, min and max. Each build is loaded through nginx with
+gzip, with the Lighthouse check's `scripts/lighthouse/nginx.conf`, because
+production serves pages compressed: measured uncompressed, a page that grew by
+14.5 KB of HTML and CSS showed a 132 ms network gap that was 12 ms behind gzip.
+So it needs `nginx`, like `deno task lighthouse`.
 
 `--ab <dirA> <dirB>` compares two already-built site directories (each needs its
 own `deno task build` first) instead of only the current worktree — alternating
