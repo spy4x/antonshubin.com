@@ -236,6 +236,16 @@ rm -rf /tmp/antonshubin-restore
 
 The app reads the file on every request, so no restart is needed.
 
+## Trusted proxy
+
+`compose.yml` sets `TRUSTED_PROXIES` on `web` to Traefik's fixed address on the
+`proxy` network (`172.18.255.254/32`, rostok's traefik stack
+`TRAEFIK_PROXY_IP`). The app reads `X-Real-IP` only from that peer, because any
+other container on `proxy` can reach port 8000 and forge it. If Traefik's
+address changes and this value does not, every visitor shares Traefik's rate
+limit bucket and the `[request]` log shows Traefik's address. Unset, `X-Real-IP`
+is trusted from any peer (dev server and tests).
+
 ## Env files
 
 | File            | Git       | Use                          |
