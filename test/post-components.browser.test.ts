@@ -138,7 +138,10 @@ Deno.test("openPost returns only after the fonts and the images in view have loa
       await page.route("**/*", async (route) => {
         const type = route.request().resourceType()
         if (type !== "font" && type !== "image") return route.fallback()
-        await new Promise((done) => setTimeout(done, 1_500))
+        // Images answer after the fonts, so the fonts wait alone cannot
+        // cover for a missing image wait.
+        const ms = type === "image" ? 3_000 : 1_500
+        await new Promise((done) => setTimeout(done, ms))
         await route.continue()
       })
       await openPost(page, site.origin, TRAIL, "how-many-tasks-figure")
