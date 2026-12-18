@@ -1,4 +1,4 @@
-// #585: every WebP and PNG picture in a post body carries the file's own
+// #585, #866: every WebP, PNG and SVG picture in a post body carries the file's own
 // `width` and `height`, so the page reserves its space before it loads.
 // Each test is one row of the decision table in `postImageSizes()`.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
@@ -115,13 +115,43 @@ Deno.test("a PNG gets the file's width and height", async () => {
   assertEquals(imgs(html).map(attrs), [{ width: 1000, height: 420 }])
 })
 
-Deno.test("an SVG gets no width or height yet (#866)", async () => {
+const svg = (text: string) => new Uint8Array(ascii(text))
+
+Deno.test("an SVG whose root has width and height gets them, after a long prolog too", async () => {
+  const prolog =
+    `<?xml version="1.0" encoding="UTF-8"?>\n<!-- made by hand -->\n`
   const { sizes } = fakeStatic({
-    "static/img/diagram.svg": new Uint8Array(ascii(`<svg viewBox="0 0 8 4">`)),
+    "static/img/a.svg": svg(`<svg width="640" height="372">`),
+    "static/img/b.svg": svg(`${prolog}<svg width="640" height="372">`),
+  })
+  const md = "![a](/img/a.svg)\n\n![b](/img/b.svg)\n"
+  const html = await render(md, await sizes(md))
+  assertEquals(imgs(html).map(attrs), [
+    { width: 640, height: 372 },
+    { width: 640, height: 372 },
+  ])
+})
+
+Deno.test("an SVG with only a viewBox gets the viewBox's width and height", async () => {
+  const { sizes } = fakeStatic({
+    "static/img/diagram.svg": svg(`<svg viewBox="0 0 8 4">`),
   })
   const md = "![diagram](/img/diagram.svg)\n"
   const html = await render(md, await sizes(md))
-  assertEquals(imgs(html).map(attrs), [undefined])
+  assertEquals(imgs(html).map(attrs), [{ width: 8, height: 4 }])
+})
+
+Deno.test("an SVG whose root has no size, or whose root tag starts past 4096 bytes, gets no size and the post still renders", async () => {
+  const { sizes } = fakeStatic({
+    "static/img/bare.svg": svg(`<svg xmlns="http://www.w3.org/2000/svg">`),
+    "static/img/late.svg": svg(
+      `<!--${"x".repeat(4096)}--><svg width="640" height="372">`,
+    ),
+  })
+  const md = "Before.\n\n![a](/img/bare.svg)\n\n![b](/img/late.svg)\n\nAfter.\n"
+  const html = await render(md, await sizes(md))
+  assertEquals(imgs(html).map(attrs), [undefined, undefined])
+  assert(html.includes("<p>After.</p>"), html)
 })
 
 Deno.test("an image on another site gets no size and is never read", async () => {
@@ -219,7 +249,7 @@ Deno.test("an image alone in its figure and one inline in a paragraph both get a
   )
 })
 
-Deno.test("every WebP and PNG picture in every post gets its file's width and height", async () => {
+Deno.test("every WebP, PNG and SVG picture in every post gets its file's width and height", async () => {
   // A post that names a missing, misnamed or broken picture fails here: fix
   // the path in content/blog/<slug>.md or re-export the file under static/img/.
   let sized = 0
@@ -231,14 +261,14 @@ Deno.test("every WebP and PNG picture in every post gets its file's width and he
     const { html } = await renderBlogPost(body, { slug, imageSizes })
     for (const img of imgs(html)) {
       const src = img.match(/ src="([^"]+)"/)?.[1] ?? ""
-      if (!/\.(webp|png)$/i.test(src)) continue
+      if (!/\.(webp|png|svg)$/i.test(src)) continue
       assert(
         attrs(img),
         `content/blog/${entry.name}: ${src} got no width and height; ` +
-          `check that static${src} exists and is a valid WebP or PNG`,
+          `check that static${src} exists and is a valid WebP, PNG or SVG`,
       )
       sized++
     }
   }
-  assert(sized >= 159, `only ${sized} post pictures were found and sized`)
+  assert(sized >= 217, `only ${sized} post pictures were found and sized`)
 })
