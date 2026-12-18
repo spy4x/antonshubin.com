@@ -1118,15 +1118,45 @@ kbd {
     max(1rem, env(safe-area-inset-left));
 }
 
-.lightbox-close {
-  position: absolute;
+.lightbox-close,
+.lightbox-zoom {
+  position: fixed;
   top: max(1rem, env(safe-area-inset-top));
+}
+
+.lightbox-close {
   right: max(1rem, env(safe-area-inset-right));
+}
+
+.lightbox-zoom {
+  left: max(1rem, env(safe-area-inset-left));
 }
 
 .lightbox-image {
   max-width: 100%;
   max-height: calc(100% - 4rem);
+  cursor: zoom-in;
+}
+
+/* Zoomed (#867): the picture at its natural size, the frame scrolls both
+ * ways, and the auto margins centre a side that is smaller than the screen
+ * without cutting off the start of a larger one. */
+.lightbox-frame[data-zoomed] {
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: auto;
+}
+
+.lightbox-frame[data-zoomed] .lightbox-image {
+  max-width: none;
+  max-height: none;
+  flex: none;
+  margin: auto;
+  cursor: zoom-out;
+}
+
+.lightbox-frame[data-zoomed] figcaption {
+  margin-inline: auto;
 }
 
 /* Image Gallery Lightbox */

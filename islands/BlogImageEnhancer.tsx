@@ -14,7 +14,10 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
  *   cover's sharper copy, loaded only now) when it has one. The close
  *   button clears the notch and home bar (`env(safe-area-inset-*)`, the
  *   site sets `viewport-fit=cover`), and a tap anywhere but the image
- *   closes it.
+ *   closes it. The image opens fitted to the screen; when its file is
+ *   larger than that, an "Actual size" button (top left, #867) or a tap on
+ *   the image shows it at its natural size, scrolling both ways, and "Fit to
+ *   screen" undoes it. Every opening starts fitted.
  * - Each code block's Copy button (`[data-copy-code]`) is `hidden` in the
  *   HTML, since it does nothing without JS; this shows it and copies the
  *   block's text. `islands/CopyButton.tsx` can't be used here: an island
@@ -22,7 +25,20 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
  */
 export default function BlogImageEnhancer() {
   const activeImage = useSignal<{ src: string; alt: string } | null>(null)
+  // Shown at the picture's natural size, and whether it is larger than its
+  // fitted box, set once it loads, so the toggle is hidden until then.
+  const zoomed = useSignal(false)
+  const canZoom = useSignal(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const frameRef = useRef<HTMLElement>(null)
+  // Set by the toggle, so the arrow keys scroll the zoomed picture next.
+  const focusFrame = useRef(false)
+  useEffect(() => {
+    if (zoomed.value && focusFrame.current) {
+      frameRef.current?.focus({ preventScroll: true })
+    }
+    focusFrame.current = false
+  }, [zoomed.value])
   // The button that opened the lightbox, so closing it returns keyboard
   // focus there instead of dropping it to <body>.
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -86,8 +102,11 @@ export default function BlogImageEnhancer() {
   // Every way the dialog closes (Escape, the Close button, a tap outside the
   // image, a script calling `close()`) ends here through its `close` event.
   const closeLightbox = () => dialogRef.current?.close()
+  const toggleZoom = () => zoomed.value = !zoomed.value
   const onClosed = () => {
     activeImage.value = null
+    zoomed.value = false
+    canZoom.value = false
     triggerRef.current?.focus()
   }
 
@@ -105,7 +124,21 @@ export default function BlogImageEnhancer() {
       }}
     >
       {activeImage.value && (
-        <figure class="lightbox-frame">
+        <figure
+          ref={frameRef}
+          class="lightbox-frame"
+          data-zoomed={zoomed.value ? "" : undefined}
+          {
+            // Arrow keys scroll only a focused scroller, so zoomed it is one.
+            ...(zoomed.value
+              ? {
+                tabIndex: 0,
+                role: "region",
+                "aria-label": "Zoomed image, scroll to pan",
+              }
+              : {})
+          }
+        >
           <button
             type="button"
             onClick={(e) => {
@@ -117,10 +150,31 @@ export default function BlogImageEnhancer() {
           >
             <IconXMark class="w-8 h-8" />
           </button>
+          {canZoom.value && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                focusFrame.current = !zoomed.value
+                toggleZoom()
+              }}
+              class="lightbox-zoom z-10 px-4 min-h-12 text-sm font-semibold text-parchment bg-desk border border-rule-strong rounded-full hover:bg-lamp transition-colors"
+            >
+              {zoomed.value ? "Fit to screen" : "Actual size"}
+            </button>
+          )}
           <img
+            onLoad={(e) => {
+              // Measured while fitted, which is how every opening starts.
+              const img = e.currentTarget
+              const box = img.getBoundingClientRect()
+              canZoom.value = img.naturalWidth > box.width + 1 ||
+                img.naturalHeight > box.height + 1
+            }}
             src={activeImage.value.src}
             alt={activeImage.value.alt}
             class="lightbox-image object-contain"
+            onClick={toggleZoom}
           />
           <figcaption class="mt-3 text-center text-sm text-graphite">
             {activeImage.value.alt}
