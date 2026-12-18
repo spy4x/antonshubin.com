@@ -6,12 +6,14 @@
 // tool page. Needs a built site and Chromium; see docs/testing.md
 // "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import type { Browser, Page } from "playwright"
-import { encodeBase64 } from "jsr:@std/encoding@^1.0.0/base64"
+import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
 import {
+  colourShare,
+  INK,
   launchChromium,
   newPage,
+  PARCHMENT,
   recordUmami,
   trackedCalls,
   WAIT_MS,
@@ -161,36 +163,6 @@ Deno.test("a screenshot below the hero opens full size from the keyboard", async
     await site.stop()
   }
 })
-
-const PARCHMENT = [0xef, 0xeb, 0xe2]
-const INK = [0x15, 0x12, 0x0f]
-
-/** The share of pixels in a PNG screenshot within 24 per channel of `rgb`, decoded on a canvas in `page`. */
-async function colourShare(
-  page: Page,
-  png: Uint8Array,
-  rgb: number[],
-): Promise<number> {
-  const url = `data:image/png;base64,${encodeBase64(new Uint8Array(png))}`
-  return await page.evaluate(async ([src, ring]) => {
-    const img = new Image()
-    img.src = src as string
-    await img.decode()
-    const canvas = document.createElement("canvas")
-    canvas.width = img.width
-    canvas.height = img.height
-    const context = canvas.getContext("2d")!
-    context.drawImage(img, 0, 0)
-    const { data } = context.getImageData(0, 0, img.width, img.height)
-    let near = 0
-    for (let i = 0; i < data.length; i += 4) {
-      if (
-        (ring as number[]).every((c, k) => Math.abs(data[i + k] - c) <= 24)
-      ) near++
-    }
-    return near / (data.length / 4)
-  }, [url, rgb] as const)
-}
 
 Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring inside its own edge, which its frame does not clip", async () => {
   const site = await startSite()

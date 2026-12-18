@@ -7,6 +7,40 @@
 // plain `deno task test` glob.
 import { chromium } from "playwright"
 import type { Browser, BrowserContextOptions, Page } from "playwright"
+import { encodeBase64 } from "jsr:@std/encoding@^1.0.0/base64"
+
+/** The site's Parchment, the focus ring's colour (`--color-ring`). */
+export const PARCHMENT = [0xef, 0xeb, 0xe2]
+
+/** The site's Ink, the dark line a focus ring pairs with Parchment. */
+export const INK = [0x15, 0x12, 0x0f]
+
+/** The share of pixels in a PNG screenshot within 24 per channel of `rgb`, decoded on a canvas in `page`. */
+export async function colourShare(
+  page: Page,
+  png: Uint8Array,
+  rgb: number[],
+): Promise<number> {
+  const url = `data:image/png;base64,${encodeBase64(new Uint8Array(png))}`
+  return await page.evaluate(async ([src, ring]) => {
+    const img = new Image()
+    img.src = src as string
+    await img.decode()
+    const canvas = document.createElement("canvas")
+    canvas.width = img.width
+    canvas.height = img.height
+    const context = canvas.getContext("2d")!
+    context.drawImage(img, 0, 0)
+    const { data } = context.getImageData(0, 0, img.width, img.height)
+    let near = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (
+        (ring as number[]).every((c, k) => Math.abs(data[i + k] - c) <= 24)
+      ) near++
+    }
+    return near / (data.length / 4)
+  }, [url, rgb] as const)
+}
 
 /**
  * Must match the `"playwright"` entry in deno.json's import map and the

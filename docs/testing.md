@@ -294,8 +294,20 @@ page. Never retry a test on this error.
   past its own indent, never at column 0. It checks that the post image
   lightbox, on a phone turned sideways, keeps its close button clear of a 47px
   safe-area inset, closes on a tap beside the image and returns focus to the
-  image button. It blocks service workers, like every test that opens pages
-  through `newPage()`.
+  image button. Since #867 it also checks that at 390px a post picture larger
+  than the lightbox's fitted box offers "Actual size" (a button or a tap on the
+  picture shows it at its natural width, scrolling both ways, with Close and the
+  toggle kept in view; the arrow keys scroll it; every opening starts fitted),
+  that zoomed at scroll 0 the picture starts inside the screen and below both
+  equal-height buttons with its caption hidden, that after keyboard zoom the
+  scroller's Parchment and Ink focus ring still shows on all four edges once
+  panned (read from the drawn pixels), and Shift+Tab reaches Close, then the
+  toggle, that a tap on the picture un-zooms and moves focus to the toggle, that
+  a picture which fits (no click zoom, no zoom cursor), has not loaded, failed,
+  or was closed before it loaded and then replaced by a fitting one, offers
+  none, and that the zoomed dialog has no axe violation, best-practice rules
+  included. It blocks service workers, like every test that opens pages through
+  `newPage()`.
 - `test/post-components.browser.test.ts` (#537): a post's interactive components
   render disabled with the post's own numbers, then hydrate and follow the
   keyboard (the runs calculator on the Trail-code post, the cached share slider
