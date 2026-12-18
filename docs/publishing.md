@@ -142,8 +142,8 @@ the brief before the pull request opens.
    repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup. The
    site serves a blog SVG from its own origin, so it must be self-contained: no
    script, event attribute, `foreignObject`, `image`, `meta`, `javascript:`,
-   `@import`, `&#` character reference, backslash, or `href` or `url(` other
-   than `#…`; `test/blog-svg-fonts.test.ts` refuses anything else.
+   `@import`, `&#` character reference, backslash, animated `href`, or `href` or
+   `url(` other than `#…`; `test/blog-svg-fonts.test.ts` refuses each.
 7. **A cover: a meme or an SVG illustration, never a plain screenshot or text
    card** (Anton, 1 November 2026: covers "make each blog post feel individual
    and live"). `/blog` shows the 1000×420 banner beside the post, the post page

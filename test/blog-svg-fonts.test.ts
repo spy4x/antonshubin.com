@@ -43,6 +43,8 @@ const FORBIDDEN: [RegExp, string][] = [
   [/javascript:/i, "no javascript:"],
   [/href\s*=(?!\s*["']?#)/i, "no href that does not start with #"],
   [/url\((?!\s*["']?#)/i, "no url( that does not point to #…"],
+  // `<set attributeName="href" to="https://…">` swaps in an outside file.
+  [/attributeName\s*=\s*["']?([\w.-]+:)?href/i, "no animated href"],
   [/@import/i, "no @import"],
   [/<([\w.-]+:)?meta\b/i, "no <meta"],
   [
@@ -78,6 +80,10 @@ Deno.test("unsafeSvgRule names the broken rule and passes self-contained SVGs", 
     [
       '<svg><rect fill="url(https://example.com/g)"/></svg>',
       "no url( that does not point to #…",
+    ],
+    [
+      '<svg><use><set attributeName="xlink:href" to="x.svg#a"/></use></svg>',
+      "no animated href",
     ],
     ["<svg><style>@import 'x.css';</style></svg>", "no @import"],
     ["<svg><meta/></svg>", "no <meta"],
