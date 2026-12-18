@@ -6,10 +6,11 @@
 // tool page. Needs a built site and Chromium; see docs/testing.md
 // "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import type { Browser, Page } from "playwright"
+import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   colourShare,
+  INK,
   launchChromium,
   newPage,
   PARCHMENT,
@@ -162,8 +163,6 @@ Deno.test("a screenshot below the hero opens full size from the keyboard", async
     await site.stop()
   }
 })
-
-const INK = [0x15, 0x12, 0x0f]
 
 Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring inside its own edge, which its frame does not clip", async () => {
   const site = await startSite()

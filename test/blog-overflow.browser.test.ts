@@ -12,7 +12,13 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page, Route } from "playwright"
 import axeCore from "axe-core"
 import { startSite } from "./harness.ts"
-import { colourShare, launchChromium, newPage, PARCHMENT } from "./browser.ts"
+import {
+  colourShare,
+  INK,
+  launchChromium,
+  newPage,
+  PARCHMENT,
+} from "./browser.ts"
 
 /** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
 async function axeViolations(
@@ -529,22 +535,51 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           w.lastPan = at
           return still && el.scrollLeft > 0 && el.scrollTop > 0
         })
+        // Each edge: the outer 2px band is Parchment and the next 2px Ink, so
+        // the ring shows over a light picture as well as a dark one.
         const edges = {
-          left: { x: 0, y: 400, width: 2, height: 40 },
-          right: { x: 388, y: 400, width: 2, height: 40 },
-          top: { x: 175, y: 0, width: 40, height: 2 },
-          bottom: { x: 175, y: 842, width: 40, height: 2 },
+          left: [{ x: 0, y: 400, width: 2, height: 40 }, {
+            x: 2,
+            y: 400,
+            width: 2,
+            height: 40,
+          }],
+          right: [{ x: 388, y: 400, width: 2, height: 40 }, {
+            x: 386,
+            y: 400,
+            width: 2,
+            height: 40,
+          }],
+          top: [{ x: 175, y: 0, width: 40, height: 2 }, {
+            x: 175,
+            y: 2,
+            width: 40,
+            height: 2,
+          }],
+          bottom: [{ x: 175, y: 842, width: 40, height: 2 }, {
+            x: 175,
+            y: 840,
+            width: 40,
+            height: 2,
+          }],
         }
-        for (const [edge, clip] of Object.entries(edges)) {
-          const share = await colourShare(
-            page,
-            await page.screenshot({ clip }),
-            PARCHMENT,
-          )
-          assert(
-            share > 0.9,
-            `the focus ring shows on ${share} of the ${edge} edge after panning`,
-          )
+        for (const [edge, [outer, inner]] of Object.entries(edges)) {
+          for (
+            const [clip, rgb, colour] of [
+              [outer, PARCHMENT, "Parchment"],
+              [inner, INK, "Ink"],
+            ] as const
+          ) {
+            const share = await colourShare(
+              page,
+              await page.screenshot({ clip }),
+              [...rgb],
+            )
+            assert(
+              share > 0.9,
+              `the ring's ${colour} line shows on ${share} of the ${edge} edge after panning`,
+            )
+          }
         }
         const name = () =>
           page.evaluate(() =>
