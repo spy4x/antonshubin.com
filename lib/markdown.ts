@@ -1,5 +1,6 @@
 import { Marked, Parser, Renderer, TextRenderer } from "marked"
 import type { Tokens } from "marked"
+import type { ImageSize } from "@spy4x/platform/universal/image-size"
 import { outboundTo } from "./analytics.ts"
 import {
   POST_COMPONENTS,
@@ -52,6 +53,17 @@ let componentRegistry: PostComponentRegistry = POST_COMPONENTS
 let componentUses: PostComponentUse[] = []
 /** The first bad component tag this render met. */
 let componentError: Error | undefined
+/** Each picture's pixel size by its source, for this render (#585). */
+let imageSizes: ReadonlyMap<string, ImageSize> = new Map()
+
+/**
+ * The width a picture of `size` is drawn at: the column's, or less where
+ * the 28rem height cap or the file's own width binds, as the cover's
+ * (#604). With the ratio, it gives the picture's height before it loads.
+ */
+function fitWidth({ width, height }: ImageSize): string {
+  return `width: min(100%, ${width}px, calc(28rem * ${width} / ${height}))`
+}
 
 /**
  * The longest table cell text, in characters, kept on one line (#609). The
@@ -459,7 +471,9 @@ blogMarked.use({
       const caption = image.title
         ? `<figcaption>${escapeNoEncode(image.title)}</figcaption>`
         : ""
-      return `<figure class="post-figure"><button type="button" class="post-image" data-lightbox aria-label="${name}">${img}</button>${caption}</figure>\n`
+      const size = imageSizes.get(image.href)
+      const fit = size ? ` style="${fitWidth(size)}"` : ""
+      return `<figure class="post-figure"><button type="button" class="post-image" data-lightbox aria-label="${name}"${fit}>${img}</button>${caption}</figure>\n`
     },
     /**
      * The only renderer method this module overrides — everything else
@@ -500,6 +514,13 @@ blogMarked.use({
       if (cleanHref === null) return alt
       let out = `<img src="${cleanHref}" alt="${alt}"`
       if (title) out += ` title="${escapeNoEncode(title)}"`
+      const size = imageSizes.get(href)
+      if (size) {
+        const { width, height } = size
+        out += ` width="${width}" height="${height}" style="${
+          fitWidth(size)
+        }; aspect-ratio: ${width} / ${height}"`
+      }
       out += ">"
       return out
     },
@@ -610,6 +631,12 @@ export interface RenderOptions {
   slug?: string
   /** The components a tag may name; `POST_COMPONENTS` unless a test passes its own. */
   components?: PostComponentRegistry
+  /**
+   * Each picture's pixel size by its Markdown source, from
+   * `postImageSizes()` (#585). A picture found here gets `width`, `height`
+   * and a style that keeps its ratio; any other renders without them.
+   */
+  imageSizes?: ReadonlyMap<string, ImageSize>
 }
 
 /**
@@ -620,8 +647,13 @@ export interface RenderOptions {
  */
 export function renderBlogPost(
   markdown: string,
-  { slug = "post", components = POST_COMPONENTS }: RenderOptions = {},
+  {
+    slug = "post",
+    components = POST_COMPONENTS,
+    imageSizes: sizes = new Map(),
+  }: RenderOptions = {},
 ): Promise<RenderedPost> {
+  imageSizes = sizes
   headingIds = new Map()
   headings = []
   lastHeading = ""
@@ -667,6 +699,7 @@ export function renderBlogPost(
     componentUses = []
     componentError = undefined
     componentRegistry = POST_COMPONENTS
+    imageSizes = new Map()
   }
 }
 

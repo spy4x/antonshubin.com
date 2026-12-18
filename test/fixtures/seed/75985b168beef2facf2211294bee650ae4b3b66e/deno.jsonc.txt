@@ -1,0 +1,662 @@
+{
+  "workspace": [
+    "./apps/api",
+    "./apps/spa",
+    "./apps/admin",
+    "./apps/mpa",
+    "./apps/worker",
+    "./libs/platform",
+    "./libs/domain/api-tokens",
+    "./libs/domain/attachments",
+    "./libs/domain/billing",
+    "./libs/domain/groups",
+    "./libs/domain/identity",
+    "./libs/domain/blog",
+    "./libs/domain/contact-links",
+    "./libs/domain/catalog",
+    "./libs/domain/imports",
+    "./libs/domain/notes",
+    "./libs/domain/operator-tokens",
+    "./libs/domain/tags",
+    "./libs/domain/notifications",
+    "./libs/domain/subscribers",
+    "./libs/domain/errors",
+    "./libs/server/api-tokens",
+    "./libs/server/attachments",
+    "./libs/server/auth",
+    "./libs/server/billing",
+    "./libs/server/files",
+    "./libs/server/groups",
+    "./libs/server/jobs",
+    "./libs/server/mail",
+    "./libs/server/blog",
+    "./libs/server/contact-links",
+    "./libs/server/catalog",
+    "./libs/server/imports",
+    "./libs/server/notes",
+    "./libs/server/tags",
+    "./libs/server/notifications",
+    "./libs/server/subscribers",
+    "./libs/server/telegram",
+    "./libs/server/push",
+    "./libs/server/signals",
+    "./libs/ui"
+  ],
+  "nodeModulesDir": "auto",
+  "allowScripts": ["npm:@tailwindcss/oxide@4.1.18"],
+  // `@deno/loader` 0.5.0, which the Vite dev servers resolve through, ignores the globs and matches
+  // only exact names, so every @spy4x package in deno.lock is listed too.
+  // tests/dependency-age.test.ts fails when one is missing.
+  "minimumDependencyAge": {
+    "age": "1440",
+    "exclude": [
+      "jsr:@spy4x/*",
+      "npm:@jsr/spy4x__*",
+      "jsr:@spy4x/billing",
+      "jsr:@spy4x/email",
+      "jsr:@spy4x/integrations",
+      "jsr:@spy4x/net",
+      "jsr:@spy4x/platform",
+      "jsr:@spy4x/preact-charts",
+      "jsr:@spy4x/preact-cn",
+      "jsr:@spy4x/preact-icons",
+      "jsr:@spy4x/preact-playwright",
+      "jsr:@spy4x/preact-server",
+      "jsr:@spy4x/preact-signals",
+      "jsr:@spy4x/preact-system",
+      "jsr:@spy4x/preact-theme",
+      "jsr:@spy4x/preact-ui",
+      "jsr:@spy4x/realtime",
+      "jsr:@spy4x/search",
+      "jsr:@spy4x/server",
+      "jsr:@spy4x/time",
+      "jsr:@spy4x/validation",
+      "npm:@jsr/spy4x__email",
+      "npm:@jsr/spy4x__net",
+      "npm:@jsr/spy4x__platform",
+      "npm:@jsr/spy4x__preact-cn",
+      "npm:@jsr/spy4x__preact-icons",
+      "npm:@jsr/spy4x__preact-playwright",
+      "npm:@jsr/spy4x__preact-system",
+      "npm:@jsr/spy4x__preact-theme",
+      "npm:@jsr/spy4x__preact-ui",
+      "npm:@jsr/spy4x__search",
+      "npm:@jsr/spy4x__time",
+      "npm:@jsr/spy4x__validation"
+    ]
+  },
+  "tasks": {
+    "init": {
+      "command": "deno run -R=. -W=infra/envs/.env,infra/envs/.env.tmp,infra/configs/vapid.json,infra/configs/vapid.json.tmp,.seed --allow-run=docker,podman,git ./infra/scripts/init.ts",
+      "description": "Once after cloning: checks Docker, writes the env file with generated secrets and the web push keys"
+    },
+    "dev": {
+      "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts --start && deno run compose up -d --build",
+      "description": "Starts Traefik unless one runs, then builds and starts the whole development stack"
+    },
+    "build": {
+      "command": "deno task spa:build",
+      "description": "Builds the SPA for production"
+    },
+
+    // #region apps/api
+    "api:dev": {
+      "command": "deno run --allow-all --watch apps/api/+main.ts",
+      "description": "Starts the API and reloads it on change; Compose runs it"
+    },
+    "api:prod": {
+      "command": "deno run --allow-all apps/api/+main.ts",
+      "description": "Starts the API without reloading"
+    },
+    // the bundles read the demo's blog posts from dist/server/seed-posts (apps/api/dockerfile.node, apps/api/dockerfile.bun)
+    "server:build": {
+      "command": "deno bundle --platform deno -o dist/server/api.js apps/api/+main.ts && deno bundle --platform deno -o dist/server/worker.js apps/worker/+main.ts && deno bundle --platform deno -o dist/server/migrate.js infra/scripts/db-migrate.ts && deno bundle --platform deno -o dist/server/healthcheck.js apps/healthcheck.ts && rm -rf dist/server/seed-posts && cp -r libs/server/blog/seed-posts dist/server/seed-posts",
+      "description": "Bundles the API, worker, migration and healthcheck into dist/server for Node and Bun"
+    },
+    "api:node": {
+      "command": "deno task server:build && node dist/server/api.js",
+      "description": "Runs the API on Node, from the bundle"
+    },
+    "api:bun": {
+      "command": "deno task server:build && bun dist/server/api.js",
+      "description": "Runs the API on Bun, from the bundle"
+    },
+    "worker:node": {
+      "command": "deno task server:build && node dist/server/worker.js",
+      "description": "Runs the worker on Node, from the bundle"
+    },
+    "worker:bun": {
+      "command": "deno task server:build && bun dist/server/worker.js",
+      "description": "Runs the worker on Bun, from the bundle"
+    },
+    // #endregion apps/api
+
+    // #region apps/spa
+    "spa:dev": {
+      "command": "deno task --cwd apps/spa dev",
+      "description": "Starts the SPA in development mode; Compose runs it"
+    },
+    "spa:build": {
+      "command": "deno task --cwd apps/spa build",
+      "description": "Builds the SPA"
+    },
+    // #endregion apps/spa
+
+    // #region apps/admin
+    "admin:dev": {
+      "command": "deno task --cwd apps/admin dev",
+      "description": "Starts the admin app in development mode; Compose runs it"
+    },
+    "admin:build": {
+      "command": "deno task --cwd apps/admin build",
+      "description": "Builds the admin app"
+    },
+    // #endregion apps/admin
+
+    // #region apps/mpa
+    "mpa:dev": {
+      "command": "deno task --cwd apps/mpa dev",
+      "description": "Starts the public website in development mode"
+    },
+    "mpa:build": {
+      "command": "deno task --cwd apps/mpa build",
+      "description": "Builds the public website"
+    },
+    "mpa:start": {
+      "command": "deno task --cwd apps/mpa start",
+      "description": "Serves the built public website"
+    },
+    "mpa:check": {
+      "command": "deno task --cwd apps/mpa check",
+      "description": "Checks the public website"
+    },
+    "mpa:node": {
+      "command": "deno task mpa:build && node apps/mpa/dist/start.js",
+      "description": "Builds the public website and serves it on Node (apps/mpa/start.ts)"
+    },
+    "mpa:bun": {
+      "command": "deno task mpa:build && bun apps/mpa/dist/start.js",
+      "description": "Builds the public website and serves it on Bun"
+    },
+    // runs before every MPA image build
+    "changelog": {
+      "command": "deno run -R=. -W=apps/mpa/changelog.json -E=CI --allow-run=git apps/mpa/changelog-write.ts",
+      "description": "Reads the git history into apps/mpa/changelog.json for /changelog and the docs' dates"
+    },
+    "lighthouse": {
+      "command": "bash infra/scripts/heavy.sh apps/mpa/lighthouse/run.sh",
+      "description": "Measures the built website against its Lighthouse budget (apps/mpa/lighthouse/run.sh), in a heavy.sh slot when the machine has one"
+    },
+    // #endregion apps/mpa
+
+    // apps/android: needs JDK 21 and the Android SDK, or the CI image (docs/android.md)
+    "android:build": {
+      "command": "cd apps/android && deno install --frozen && deno run -A npm:@capacitor/cli@8.6.3 sync android && cd android && ./gradlew assembleDebug --no-daemon && echo 'APK: apps/android/android/app/build/outputs/apk/debug/app-debug.apk'",
+      "description": "Builds the Android app's debug APK, which loads the hosted SPA (docs/android.md)"
+    },
+    // apps/ios: needs macOS with Xcode (docs/ios.md)
+    "ios:build": {
+      "command": "cd apps/ios && deno install --frozen && deno run -A npm:@capacitor/cli@8.6.3 sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build && echo 'App: apps/ios/ios/build/Build/Products/Debug-iphonesimulator/App.app'",
+      "description": "Builds the iOS app for the simulator, unsigned, which loads the hosted SPA (docs/ios.md)"
+    },
+
+    // #region Scripts
+    "db:migrate": {
+      "command": "deno run -N=$DB_HOST:$DB_PORT -E -R=./libs/server/db/migrations ./infra/scripts/db-migrate.ts",
+      "description": "Applies the SQL migrations in libs/server/db/migrations"
+    },
+    "db:reset": {
+      "command": "deno run -N -E -R=./infra/envs --allow-run=deno ./infra/scripts/db-reset.ts",
+      "description": "Drops, migrates and seeds a development database (ENV=dev only)"
+    },
+    "db:seed": {
+      "command": "deno run -N=$DB_HOST:$DB_PORT -E -R=./libs/server/blog/seed-posts ./infra/scripts/seed-data.ts",
+      "description": "Adds the demo data and the development administrator"
+    },
+    "subscribers:send": {
+      "command": "deno run -N -E -R ./apps/worker/subscribers-send.ts",
+      "description": "Queues an issue for a mailing list; run it in the worker container (docs/development.md)"
+    },
+    "user:role": {
+      "command": "deno run -N -E -R ./apps/worker/user-role.ts",
+      "description": "Gives a person a role by their address, such as operator (docs/apps.md)"
+    },
+    "operator:create": {
+      "command": "deno run -N -E -R ./apps/worker/operator-create.ts",
+      "description": "Creates an administrator with a password typed at a prompt, or makes a person one (docs/operator-access.md)"
+    },
+    "i18n:stamp": {
+      "command": "deno run -R=i18n -W=i18n i18n/stamp.ts",
+      "description": "Records which English each translation was made from (i18n/TRANSLATING.md)"
+    },
+    "blog:cover": {
+      "command": "deno run -R=libs/server/blog/seed-posts/covers -W=libs/server/blog/seed-posts/covers --allow-run=agy,magick libs/server/blog/seed-posts/covers/blog-cover.ts",
+      "description": "Makes a blog post's cover with the Antigravity CLI (agy): <slug> <scene> (libs/server/blog/seed-posts/covers/README.md)"
+    },
+    "blog:social": {
+      "command": "deno run -R=./libs/server/blog/seed-posts -E=MPA_DOMAIN ./infra/scripts/blog-social.ts",
+      "description": "Prints the LinkedIn, Telegram and X texts of one of Seed's own posts: <slug> (docs/blog.md)"
+    },
+    "deps:check": {
+      "command": "deno outdated -r",
+      "description": "Lists outdated dependencies"
+    },
+    "deps:update": {
+      "command": "deno outdated -r -u -i",
+      "description": "Updates outdated dependencies, asking for each"
+    },
+    "update:ubuntu": {
+      "command": "sudo apt update && sudo apt full-upgrade -y && sudo apt autoremove -y && sudo apt clean && sudo apt --fix-broken install && sudo do-release-upgrade",
+      "description": "Upgrades the packages of an Ubuntu server, with sudo"
+    },
+    "linkedin:sign-in": {
+      "command": "deno run -E=LINKEDIN_CLIENT_ID,LINKEDIN_CLIENT_SECRET,LINKEDIN_REDIRECT_PORT -N=www.linkedin.com,api.linkedin.com,127.0.0.1 ./infra/scripts/linkedin-sign-in.ts",
+      "description": "Signs in to LinkedIn for the blog's automatic posts and prints the three env lines (docs/blog.md)"
+    },
+    // reaches the configured Umami and Postgres, whose hosts vary, writes --out, which can be
+    // anywhere, and reads every env variable because the Postgres driver reads its own PG* ones.
+    // It loads infra/envs/.env.signals when that file exists; a value already set wins.
+    "signals": {
+      "command": "deno run --no-prompt -N -W -E --env-file=infra/envs/.env.signals libs/server/signals/signals-cli.ts",
+      "description": "Gathers the product's signals for a period into a scrubbed bundle: [--days 1] [--out <dir>] (docs/self-improving.md)"
+    },
+    "signals:notify": {
+      "command": "deno run --no-prompt -N -E=SIGNALS_NOTIFY,ALERT_NTFY_URL,ALERT_NTFY_TOPIC,ALERT_NTFY_TOKEN libs/server/signals/notify-cli.ts",
+      "description": "Sends the owner a notice through SIGNALS_NOTIFY's channel: --title <title> --body <body> (docs/self-improving.md)"
+    },
+    "vapid-key:create": {
+      "command": "deno run -W=infra/configs/vapid.json ./infra/scripts/vapid-keys-create.ts",
+      "description": "Writes new web push keys to infra/configs/vapid.json"
+    },
+    "load": {
+      "command": "deno run -R=./infra/envs --allow-run=docker,podman ./tests/load/run.ts",
+      "description": "Runs the k6 load scenarios against the local stack, and the Postgres numbers (docs/load-tests.md)"
+    },
+    "load:group": {
+      "command": "deno run --no-prompt -R=./infra/envs -N=127.0.0.1 -E ./tests/load/group.ts",
+      "description": "Builds, removes or explains the large load-test group of a tier (docs/load-tests.md)"
+    },
+    "video:admin": {
+      "command": "deno run -A docs/screenshots/admin-video.ts",
+      "description": "Records the website's admin panel video from a local stack"
+    },
+    // reads the recording and writes its cut folder, which can be anywhere, hence -R and -W
+    "video:cut": {
+      "command": "deno run --no-prompt -R -W --allow-run=ffmpeg,ffprobe,whisper-cli,claude --allow-env=WHISPER_MODEL,HOME infra/scripts/video-cut.ts",
+      "description": "Cuts a talking-head recording: transcript, silences, Claude's edit list, the long cut, one Short, levelled audio and drafts (docs/video.md)"
+    },
+    // reads the cut folder, which can be anywhere, hence -R; the network for the admin host and
+    // the file store the signed part URLs name
+    "video:send": {
+      "command": "deno run --no-prompt -R -N --allow-env=SEED_ADMIN_URL,SEED_UPLOAD_TOKEN infra/scripts/video-send.ts",
+      "description": "Sends a video:cut folder's video, Short and texts to a blog post as a draft, resuming a broken upload (docs/video.md)"
+    },
+    "video:test": {
+      "command": "deno test --no-prompt -R -W --allow-run=deno,ffmpeg,ffprobe --allow-env=PATH infra/scripts/video-cut-flow.test.ts",
+      "description": "Runs video:cut end to end on a generated clip with fake whisper-cli and claude; needs ffmpeg (CI step video)"
+    },
+    "demo-video": {
+      "command": "deno run -A media/demo/recipe/record.ts",
+      "description": "Records the README's demo video into media/demo; --encode re-encodes the last take (media/demo/recipe/README.md)"
+    },
+    // reads .volumes to refuse starting the current Postgres beside an older version's unmoved data; binds the host ports the project publishes, for a moment, to refuse a start when one is taken
+    "compose": {
+      "command": "deno run -R=./infra,./.volumes --allow-run=docker,podman --allow-net=127.0.0.1,0.0.0.0 ./infra/scripts/compose.ts",
+      "description": "Runs Compose for the project; refuses a start when a host port it needs is taken"
+    },
+    "errors:setup": {
+      "command": "deno run -R=./infra -W=infra/envs/.env,infra/envs/.env.tmp --allow-run=docker,podman ./infra/scripts/errors-setup.ts",
+      "description": "With the errors profile running: makes GlitchTip's superuser and two projects, and writes their DSNs into the env file"
+    },
+    "db:upgrade": {
+      "command": "deno run -R=./infra,./.volumes,./.db-upgrade -W=./.db-upgrade --allow-run=docker,podman ./infra/scripts/db-upgrade.ts",
+      "description": "Once per server and Postgres major version: moves the data from the older version to the current one (docs/postgres-upgrade.md)"
+    },
+    "proxy:network": {
+      "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts",
+      "description": "Creates the shared proxy network when it is missing"
+    },
+    // keep in step with PROXY_UP in infra/scripts/proxy-network.ts
+    "proxy:start": {
+      "command": "deno task proxy:network && docker compose -f ./infra/compose/compose.proxy.yml --env-file ./infra/envs/.env up -d",
+      "description": "Starts Traefik on its own"
+    },
+    "proxy:stop": {
+      "command": "docker compose -f ./infra/compose/compose.proxy.yml --env-file ./infra/envs/.env down",
+      "description": "Stops Traefik"
+    },
+    // the server builds the MPA image from the files sent, so the changelog is written first
+    "deploy": {
+      "command": "deno task changelog && deno run -R=./infra --allow-run=git,rsync,ssh ./infra/scripts/deploy.ts",
+      "description": "Writes the changelog, then copies the production files to the server and starts them"
+    },
+    "env:encrypt": {
+      "command": "deno run --no-prompt -R -W=. @spy4x/server/env-age64/cli encrypt",
+      "description": "Encrypts the env files"
+    },
+    "env:decrypt": {
+      "command": "deno run --no-prompt -R -W=. @spy4x/server/env-age64/cli decrypt",
+      "description": "Decrypts the env files"
+    },
+    "env:status": {
+      "command": "deno run --no-prompt -R -W=. @spy4x/server/env-age64/cli status",
+      "description": "Lists the env files and whether a key is present"
+    },
+    "env:keygen": {
+      "command": "deno run --no-prompt -R -W=. @spy4x/server/env-age64/cli keygen",
+      "description": "Makes a new key for the env files"
+    },
+    // #endregion Scripts
+
+    // #region Checks
+    "check": {
+      "command": "bash infra/scripts/heavy.sh deno task check:all",
+      "description": "Runs check:all, in a heavy.sh slot when the machine has one"
+    },
+    "check:all": {
+      "command": "echo 'Checks passed!'",
+      "description": "Runs all checks: lint, format, types and unit tests",
+      "dependencies": [
+        "lint:check",
+        "fmt:check",
+        "ts:check",
+        "test"
+      ]
+    },
+    "fmt:fix": {
+      "command": "deno fmt",
+      "description": "Formats every file"
+    },
+    "fmt:check": {
+      "command": "deno fmt --check",
+      "description": "Checks the format"
+    },
+    "lint:fix": {
+      "command": "deno lint --fix",
+      "description": "Lints and fixes what it can"
+    },
+    "lint:check": {
+      "command": "deno lint",
+      "description": "Lints"
+    },
+    // CI's `audit` step runs the same command, without `deno task`, which would first install
+    // every npm package into node_modules. It accepts no advisory: `deno audit --ignore` matches
+    // only CVE ids the npm registry does not send, so it ignores nothing
+    // (https://github.com/denoland/deno/issues/36338). Until it works, an advisory is fixed, not
+    // accepted.
+    "audit": {
+      "command": "deno audit",
+      "description": "Lists known vulnerabilities in the locked npm packages; fails on any"
+    },
+    "ts:check": {
+      "command": "deno run --allow-read --allow-run=deno infra/scripts/type-check.ts",
+      "description": "Type check; prints only errors"
+    },
+    "test": {
+      "command": "deno run --allow-run=deno,git --allow-env=CI,CI_PIPELINE_EVENT,CI_COMMIT_TARGET_BRANCH infra/scripts/test.ts",
+      "description": "Unit tests in parallel; prints failures and one summary line. Paths run only those files; CI=true or --verbose prints everything"
+    },
+    "test:integration": {
+      "command": "deno run --allow-run=deno,git --allow-env=CI_PIPELINE_EVENT,CI_COMMIT_TARGET_BRANCH infra/scripts/test-integration.ts",
+      "description": "Integration tests against your Postgres and Valkey. Paths run only those files; none runs tests/integration"
+    },
+    "test:integration:throwaway": {
+      "command": "bash tests/integration/run-throwaway.sh",
+      "description": "test:integration against a Postgres and Valkey of its own, removed when it ends"
+    },
+    "e2e": {
+      "command": "bash infra/scripts/heavy.sh env PLAYWRIGHT_HTML_OUTPUT_DIR=./e2e/report deno run -A --node-modules-dir npm:playwright@1.57.0 test",
+      "description": "Browser tests against the stack `dev` started, in a heavy.sh slot when the machine has one"
+    },
+    "test:backup": {
+      "command": "bash infra/backup/test-local.sh",
+      "description": "Backs a database up and restores it, in containers of its own"
+    },
+    "test:files": {
+      "command": "bash tests/files/run.sh",
+      "description": "Tests the file store against a Garage container of its own"
+    },
+    "agent-bench": {
+      "command": "deno run --allow-run --allow-read --allow-write --allow-env --allow-sys=loadavg bench/agent-bench.ts",
+      "description": "Runs a standard task with a fresh Claude Code agent and records its cost in bench/results.csv (bench/README.md)"
+    },
+    "e2e:local": {
+      "command": "bash infra/scripts/heavy.sh bash infra/scripts/e2e-local.sh",
+      "description": "Browser tests against a stack of their own on spare ports, in a heavy.sh slot when the machine has one"
+    },
+    "screens": {
+      "command": "bash infra/scripts/heavy.sh deno run --allow-read --allow-run=bash infra/scripts/screen-walk.ts",
+      "description": "Screenshots of one route in English and Arabic, light and dark, at 390, 360 and 1440 px, on a stack of its own, in a heavy.sh slot when the machine has one"
+    },
+    "test:runtimes": {
+      "command": "bash tests/runtimes/smoke.sh",
+      "description": "The API, the worker and the website on Deno, Node and Bun, against a running Postgres and Valkey"
+    },
+    // a download that stalls kept the install waiting forever; `timeout` ends it after ten minutes
+    "e2e:browser": {
+      "command": "timeout 600 deno run -A --node-modules-dir npm:playwright@1.57.0 install chromium",
+      "description": "Installs the Chromium of the pinned Playwright, or stops after ten minutes"
+    },
+    "e2e:report": {
+      "command": "PLAYWRIGHT_HTML_OUTPUT_DIR=./e2e/report deno run -A --node-modules-dir npm:playwright@1.57.0 show-report",
+      "description": "Opens the report of the last browser test run"
+    },
+    "fix": {
+      "command": "echo 'Fixes applied!'",
+      "description": "Run all fixes",
+      "dependencies": [
+        "lint:fix",
+        "fmt:fix"
+      ]
+    },
+    "fix-n-check": {
+      "command": "echo 'Fixes applied and checks passed!'",
+      "description": "Run all fixes and checks",
+      "dependencies": [
+        "fix",
+        "check"
+      ]
+    },
+    // #endregion Checks
+
+    // #region Git Hooks
+    "hooks:install": {
+      "command": "git config core.hooksPath .githooks",
+      "description": "Turns on .githooks/pre-push, which refuses a push while check is red, in every worktree"
+    }
+    // #endregion Git Hooks
+  },
+  "imports": {
+    // #region Aliases
+    "@api/services/": "./apps/api/services/",
+    "@api/cqrs/": "./apps/api/cqrs/",
+    "@spa/state/": "./apps/spa/src/state/",
+    "@ui/": "./libs/ui/",
+    "@domain/api-tokens": "./libs/domain/api-tokens/+lib.ts",
+    "@domain/attachments": "./libs/domain/attachments/+lib.ts",
+    "@domain/billing": "./libs/domain/billing/+lib.ts",
+    "@domain/groups": "./libs/domain/groups/+lib.ts",
+    "@domain/identity": "./libs/domain/identity/+lib.ts",
+    "@domain/blog": "./libs/domain/blog/+lib.ts",
+    "@domain/contact-links": "./libs/domain/contact-links/+lib.ts",
+    "@domain/catalog": "./libs/domain/catalog/+lib.ts",
+    "@domain/imports": "./libs/domain/imports/+lib.ts",
+    "@domain/notes": "./libs/domain/notes/+lib.ts",
+    "@domain/operator-tokens": "./libs/domain/operator-tokens/+lib.ts",
+    "@domain/tags": "./libs/domain/tags/+lib.ts",
+    "@domain/notifications": "./libs/domain/notifications/+lib.ts",
+    "@domain/subscribers": "./libs/domain/subscribers/+lib.ts",
+    "@domain/errors": "./libs/domain/errors/+lib.ts",
+    "@server/api-tokens/": "./libs/server/api-tokens/",
+    "@server/attachments/": "./libs/server/attachments/",
+    "@server/auth/": "./libs/server/auth/",
+    "@server/billing/": "./libs/server/billing/",
+    "@server/files/": "./libs/server/files/",
+    "@server/groups/": "./libs/server/groups/",
+    "@server/jobs/": "./libs/server/jobs/",
+    "@server/mail/": "./libs/server/mail/",
+    "@server/blog/": "./libs/server/blog/",
+    "@server/contact-links/": "./libs/server/contact-links/",
+    "@server/catalog/": "./libs/server/catalog/",
+    "@server/imports/": "./libs/server/imports/",
+    "@server/notes/": "./libs/server/notes/",
+    "@server/tags/": "./libs/server/tags/",
+    "@server/notifications/": "./libs/server/notifications/",
+    "@server/subscribers/": "./libs/server/subscribers/",
+    "@server/telegram/": "./libs/server/telegram/",
+    "@server/push/": "./libs/server/push/",
+    "@server/signals/": "./libs/server/signals/",
+    "@platform/": "./libs/platform/",
+    "@i18n/": "./i18n/",
+    // #endregion Aliases
+
+    // #region Dependencies
+    // spy4x/ts-libs 1.143.1 (cron schedules, passkeys, idempotency, keyset cursor, lockout, offline
+    // outbox and its channel to other tabs, e-mail proof, the redirect-path check of sign-in's
+    // `next`, the password check without a session, billing, the provider's name and picture,
+    // the healthcheck's HTTP mode, a key giving up its address, safe Markdown and reading time, copying an object inside the S3
+    // store, an error's reason and per-field codes, contact channels and the words of a contact
+    // link, HEIC by its bytes, image processing, translator-aware formats, the changes pull of a
+    // group, process adapters for Node and Bun, signals, the port-only healthcheck, and the default
+    // environment, `runCommand` and file storage on Node and Bun, serving HTTP and WebSockets,
+    // Redis and DNS on Node and Bun, a billing period per plan price, the locale an "Automatic"
+    // region format means, a cap on work in flight per key and in total).
+    // hono, postgres and arktype below must stay on the exact versions these packages were
+    // published with, or two copies load and their types stop matching. `@spy4x/server` stays on
+    // 1.141.0: from 1.142.0 it is built on postgres 4, whose transaction type no longer passes
+    // where Seed's code expects `Sql`.
+    "@spy4x/validation": "jsr:@spy4x/validation@1.143.1",
+    "@spy4x/platform": "jsr:@spy4x/platform@1.143.1",
+    "@spy4x/server": "jsr:@spy4x/server@1.141.0",
+    "@spy4x/realtime": "jsr:@spy4x/realtime@1.143.1",
+    "@spy4x/integrations": "jsr:@spy4x/integrations@1.143.1",
+    "@spy4x/email": "jsr:@spy4x/email@1.143.1",
+    "@spy4x/net": "jsr:@spy4x/net@1.143.1",
+    "@spy4x/billing": "jsr:@spy4x/billing@1.143.1",
+    // preact-components 18.1.4 imports these as caret ranges (^1.126.0), which resolve to this
+    // version, so Seed's own imports and theirs share one copy and the screens' `Formatters` match
+    // theirs. Keep them on a version inside those ranges.
+    "@spy4x/time": "jsr:@spy4x/time@1.143.1",
+    "@spy4x/search": "jsr:@spy4x/search@1.143.1",
+
+    // apps/api
+    "hono": "jsr:@hono/hono@4.13.8",
+    "@hectorm/otpauth": "jsr:@hectorm/otpauth@9.5.2",
+    "qrcode": "jsr:@libs/qrcode@3.1.0",
+
+    // apps/tgbot
+
+    // client
+    // spy4x/preact-components 18.1.4. Every package is published at one version together, so all
+    // seven move in one change, and so does the npm copy of `@spy4x/preact-system` further down
+    // (the Playwright config imports it under that name). They take preact and the signals
+    // packages as caret ranges, so the versions below are the one copy that loads. wouter-preact
+    // must stay on the version they pin, or two copies load.
+    "@spy4x/preact-charts": "jsr:@spy4x/preact-charts@18.1.4",
+    "@spy4x/preact-icons": "jsr:@spy4x/preact-icons@18.1.4",
+    "@spy4x/preact-server": "jsr:@spy4x/preact-server@18.1.4",
+    "@spy4x/preact-signals": "jsr:@spy4x/preact-signals@18.1.4",
+    "@spy4x/preact-system": "jsr:@spy4x/preact-system@18.1.4",
+    "@spy4x/preact-theme": "jsr:@spy4x/preact-theme@18.1.4",
+    "@spy4x/preact-ui": "jsr:@spy4x/preact-ui@18.1.4",
+    "preact": "npm:preact@10.29.8",
+    "wouter-preact": "npm:wouter-preact@3.9.0",
+    "@preact/signals": "npm:@preact/signals@2.5.1",
+    "@preact/signals-core": "npm:@preact/signals-core@1.12.1",
+
+    // shared
+    "@std/async": "jsr:@std/async@1.5.1",
+    "@std/path": "jsr:@std/path@1.1.6",
+    "@std/fs": "jsr:@std/fs@1.0.24",
+    "@std/expect": "jsr:@std/expect@1.0.17",
+    "@std/testing": "jsr:@std/testing@1.0.16",
+    // docs/screenshots/admin-video.ts renders the video's cards; the same version as apps/spa and
+    // libs/ui.
+    "preact-render-to-string": "npm:preact-render-to-string@6.7.0",
+    "@std/encoding": "jsr:@std/encoding@1.0.11",
+    "@std/jsonc": "jsr:@std/jsonc@1.0.3",
+    "@std/yaml": "jsr:@std/yaml@1.3.0",
+    // Seed's own blog posts are Markdown files with YAML front matter (libs/server/blog/seed-posts).
+    "@std/front-matter": "jsr:@std/front-matter@1.0.9",
+    "@playwright/test": "npm:@playwright/test@1.57.0",
+    "playwright": "npm:playwright@1.57.0",
+    // The website's browser tests check each page with axe-core (e2e/mpa).
+    "@axe-core/playwright": "npm:@axe-core/playwright@4.13.0",
+    // The npm name of `@spy4x/preact-system` above, for Playwright's loader; it moves with the seven.
+    "@jsr/spy4x__preact-system": "npm:@jsr/spy4x__preact-system@18.1.4",
+    // The npm name of `@spy4x/platform` above, for the same reason: every e2e spec takes `uuidV7`
+    // from it. It moves with the `@spy4x/*` packages.
+    "@jsr/spy4x__platform": "npm:@jsr/spy4x__platform@1.143.1",
+
+    // shared/types — 2.2.3 matches spy4x/ts-libs and spy4x/preact-components
+    // (spy4x/preact-components#121)
+    "arktype": "npm:arktype@2.2.3",
+
+    // server/kv
+    "@iuioiua/redis": "jsr:@iuioiua/redis@1.1.10",
+
+    // server/db
+    "postgres": "npm:postgres@3.4.7",
+
+    // server/jobs: the person's data export is a ZIP (#229); no shared library writes one.
+    "fflate": "npm:fflate@0.8.3",
+
+    // Nothing imports it: postcss and @tailwindcss/node ask for `^1.2.1`, and the lock keeps
+    // 1.2.1 (GHSA-68fv-2mgg-jv7q) until a direct pin makes Deno resolve both to this version.
+    // Drop it once neither of them resolves to a version below 1.2.2 without it.
+    "source-map-js": "npm:source-map-js@1.2.2"
+    // #endregion Dependencies
+  },
+  "exclude": [
+    "**/.cache/*",
+    "**/dist/*",
+    ".volumes",
+    ".git",
+    "node_modules",
+    "dist",
+    "build",
+    // Only the recording scripts under docs and media/demo are checked; their Markdown and
+    // drawings keep their hand wrapping.
+    "docs/**/*.md",
+    "docs/**/*.svg",
+    "media/demo/**/*.md",
+    "infra",
+    // Capacitor generates the native project; `deno task android:build` installs its packages here.
+    "apps/android/android",
+    "apps/android/node_modules",
+    // The same for the iOS app and `deno task ios:build`.
+    "apps/ios/ios",
+    "apps/ios/node_modules",
+    "*.lock"
+  ],
+  // Everything under infra stays out of fmt, lint and type checks; only infra/scripts' tests run.
+  "test": {
+    "exclude": ["!infra/scripts"]
+  },
+  "lint": {
+    "rules": {
+      "tags": [
+        "recommended"
+      ],
+      "exclude": [
+        "require-await"
+      ]
+    }
+  },
+  "fmt": {
+    "useTabs": false,
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "singleQuote": false,
+    "proseWrap": "preserve",
+    "semiColons": false
+  },
+
+  // #region Preact Configs
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+  // #endregion Preact Configs
+}

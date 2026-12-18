@@ -354,7 +354,10 @@ including what happens to your code.
 If you run agents yourself, start with two things: one rules source with a check
 that fails on drift, and a reviewer that has to break your code before it
 believes your tests. The [dotfiles tool page](/tools/dotfiles) has a one-minute
-clip of the first.
+clip of the first. When you want the agents to work through a backlog without
+you watching each session,
+[how I run a background lead](/blog/background-lead-ai-agents) shows what a
+queue adds on top.
 
 Do you run coding agents in parallel? Tell me what broke for you at
 [hi@antonshubin.com](mailto:hi@antonshubin.com). It comes straight to me.
