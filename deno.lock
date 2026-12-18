@@ -20,11 +20,11 @@
     "jsr:@spy4x/email@^1.127.0": "1.148.0",
     "jsr:@spy4x/email@^1.146.0": "1.148.0",
     "jsr:@spy4x/integrations@1.37.0": "1.37.0",
-    "jsr:@spy4x/net@1.146.0": "1.146.0",
+    "jsr:@spy4x/net@1.148.0": "1.148.0",
     "jsr:@spy4x/net@^1.127.0": "1.148.0",
     "jsr:@spy4x/net@^1.146.0": "1.148.0",
     "jsr:@spy4x/net@^1.148.0": "1.148.0",
-    "jsr:@spy4x/net@^1.37.0": "1.146.0",
+    "jsr:@spy4x/net@^1.37.0": "1.148.0",
     "jsr:@spy4x/platform@1.126.0": "1.126.0",
     "jsr:@spy4x/platform@1.146.0": "1.146.0",
     "jsr:@spy4x/platform@^1.127.0": "1.146.0",
@@ -75,6 +75,7 @@
     "jsr:@std/fmt@^1.0.7": "1.0.10",
     "jsr:@std/fmt@^1.0.8": "1.0.10",
     "jsr:@std/front-matter@^1.0.9": "1.0.9",
+    "jsr:@std/fs@1": "1.0.24",
     "jsr:@std/fs@^1.0.19": "1.0.24",
     "jsr:@std/fs@^1.0.24": "1.0.24",
     "jsr:@std/html@1.0.7": "1.0.7",
@@ -292,9 +293,6 @@
         "jsr:@std/encoding@1.0.11",
         "npm:arktype"
       ]
-    },
-    "@spy4x/net@1.146.0": {
-      "integrity": "2d7fd8107fe3e70c3310c52be5ecf0955fde0c6119e34151747662f994df9a0a"
     },
     "@spy4x/net@1.148.0": {
       "integrity": "56cadd43b9de0d368c11fd0f59c18ed0b382ec943d0660d6a568d934c7a996ee"
@@ -538,6 +536,7 @@
     "@std/fs@1.0.24": {
       "integrity": "f3061b45b81673a2bece689da041df32d174be064c89eb6397fb5718d3fb7877",
       "dependencies": [
+        "jsr:@std/internal@^1.0.14",
         "jsr:@std/path@^1.1.5"
       ]
     },
@@ -2230,7 +2229,7 @@
       "jsr:@fresh/plugin-vite@^1.0.8",
       "jsr:@spy4x/email@1.148.0",
       "jsr:@spy4x/integrations@1.37.0",
-      "jsr:@spy4x/net@1.146.0",
+      "jsr:@spy4x/net@1.148.0",
       "jsr:@spy4x/platform@1.146.0",
       "jsr:@spy4x/preact-charts@14.7.0",
       "jsr:@spy4x/preact-cn@14.7.0",
