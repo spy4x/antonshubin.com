@@ -817,6 +817,7 @@ export async function fetchYoutubeSection(
 export async function sendNtfy(
   message: string,
   env: EnvReader = Deno.env,
+  title = "Weekly numbers",
 ): Promise<void> {
   const url = env.get("NTFY_URL")
   const topic = env.get("NTFY_TOPIC")
@@ -829,7 +830,7 @@ export async function sendNtfy(
     const res = await fetch(`${url.replace(/\/$/, "")}/${topic}`, {
       method: "POST",
       headers: {
-        Title: "Weekly numbers",
+        Title: title,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: message,

@@ -177,9 +177,13 @@ siteTest(
   "every price in the llms files equals lib/catalog.ts",
   async (site) => {
     for (const path of ["/llms.txt", "/llms-full.txt"]) {
-      // Blog post descriptions are article text, not my prices, so they are left out.
-      const text = (await site.html(path))
-        .split("\n").filter((line) => !line.includes("/blog/")).join("\n")
+      // A blog post's line and its indented TL;DR are article text, not my
+      // prices, so they are left out.
+      let inPost = false
+      const text = (await site.html(path)).split("\n").filter((line) => {
+        if (!line.startsWith("  ")) inPost = line.includes("/blog/")
+        return !inPost
+      }).join("\n")
       const amounts = dollarAmounts(text)
       for (const amount of amounts) {
         assert(

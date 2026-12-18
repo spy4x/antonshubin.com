@@ -187,7 +187,7 @@ export function ConfigToCard() {
               }),
             }))}
           />
-          <div class="relative mt-4 max-w-sm">
+          <div class="relative mt-4 max-w-sm rounded-xl">
             {STATES.map((s) => (
               <img
                 key={s.value}
@@ -233,14 +233,20 @@ export function ConfigToCard() {
                 tabIndex={l.field ? 0 : undefined}
                 class="block"
               >
-                {/* A wrapped URL breaks after a slash, never mid-name. */}
-                {l.text.split(/(?<=\/)/).map((part, j) => (
-                  <Fragment key={j}>
-                    {j > 0 && <wbr />}
-                    {part}
-                  </Fragment>
-                ))}
-                {"\n"}
+                {
+                  /* A wrapped URL breaks after a slash, never mid-name. The
+                    text is the line grid's one item: Firefox makes a bare
+                    <wbr> a grid cell of its own (#768). */
+                }
+                <span>
+                  {l.text.split(/(?<=\/)/).map((part, j) => (
+                    <Fragment key={j}>
+                      {j > 0 && <wbr />}
+                      {part}
+                    </Fragment>
+                  ))}
+                  {"\n"}
+                </span>
               </span>
             ))}
           </CodeBlock>

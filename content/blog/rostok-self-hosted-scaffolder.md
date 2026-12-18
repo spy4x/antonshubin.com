@@ -7,7 +7,7 @@ tldr:
   - "Once you generate a key, every .env value is encrypted on its own into .env.age, so the repo is safe to push; the key stays on your machine."
   - "rostok deploy copies a server's files over SSH and starts them with Docker Compose. The server needs only SSH, rsync and Docker."
   - "Install with deno install -g -A -n rostok jsr:@rostok/cli. Release 1.21.0 ships 50 stacks."
-intro: "rostok grew out of the repo that runs my own servers, and I still deploy with it. This post walks through it from an empty folder to a service live on HTTPS, with the real commands and their output, for anyone who runs Docker on one to a few machines."
+intro: "rostok is the CLI I built to stop copying compose files between homelabs. It grew out of the repo that runs my own servers, and I still deploy with it: from an empty folder to a service live on HTTPS."
 publishedAt: "2026-08-26"
 updatedAt: "2026-10-30"
 readTime: 7
@@ -26,11 +26,9 @@ Every homelab I stood up started the same way: a folder, a README, and a pile of
 and the note on where they lived drifted from reality right away.
 
 rostok is the CLI I built to stop doing that. It grew out of the repository that
-runs my own servers, and I still deploy my services with it. This post is for
-anyone who runs Docker on one to a few machines (an old PC, a homelab, or a
-small company replacing SaaS) and wants the whole setup in a Git repo. I'll show
-what it does, then walk through it from an empty folder to a service live on
-HTTPS.
+runs my own servers, and I still deploy my services with it. It suits anyone who
+runs Docker on one to a few machines (an old PC, a homelab, or a small company
+replacing SaaS) and wants the whole setup in a Git repo.
 
 ## What is rostok?
 

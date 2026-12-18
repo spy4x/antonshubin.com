@@ -16,6 +16,7 @@ import {
 } from "./letter.ts"
 import { BOOK_LABEL } from "./nav.ts"
 import { ROLE } from "./head.ts"
+import { ACCENT, INK } from "./brand-colors.ts"
 
 const BASE = "https://example.com"
 const HOSTILE = `<script>alert("x")</script> & 'q'`
@@ -98,8 +99,8 @@ Deno.test("the preheader is hidden text first in the body, and absent when none 
 })
 
 Deno.test("the button is the accent fill with ink text and refuses a javascript: link", () => {
-  assertStringIncludes(button(`${BASE}/x`, "Go").html, "#f97316")
-  assertStringIncludes(button(`${BASE}/x`, "Go").html, "#0b0d10")
+  assertStringIncludes(button(`${BASE}/x`, "Go").html, ACCENT)
+  assertStringIncludes(button(`${BASE}/x`, "Go").html, INK)
   assertThrows(() => button("javascript:alert(1)", "Go"), TypeError)
 })
 
@@ -134,7 +135,7 @@ Deno.test("a post's letter is 600px wide with the cover first, then the intro, t
   assertStringIncludes(letter.html, "Why I wrote it.")
   assertEquals(letter.html.includes("Search snippet"), false)
   assertEquals(letter.html.split("Read the article · 5 min").length - 1, 1)
-  assertStringIncludes(letter.html, "#f97316")
+  assertStringIncludes(letter.html, ACCENT)
 })
 
 Deno.test("a post's letter never ends in a sales pitch: no P.S. and no link to the booking page", () => {

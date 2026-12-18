@@ -30,14 +30,21 @@ export type Fetcher = typeof fetch
  * The latest push pipeline on `branch`, as a snapshot entry, or null when the
  * list has none. Pull-request, tag and cron pipelines are skipped: a failing
  * pull request says nothing about the code that is on the default branch.
- * Woodpecker lists newest first, so the first match is the latest.
+ * Woodpecker lists newest first. A pending or running pipeline says nothing
+ * about the code yet, so the newest finished one wins; with none finished,
+ * the newest one is kept.
  */
 export function latestBranchPipeline(
   pipelines: WoodpeckerPipeline[],
   branch: string,
   repoId: number,
 ): CiSnapshot | null {
-  const run = pipelines.find((p) => p.event === "push" && p.branch === branch)
+  const runs = pipelines.filter((p) =>
+    p.event === "push" && p.branch === branch
+  )
+  const run =
+    runs.find((p) => p.status !== "pending" && p.status !== "running") ??
+      runs[0]
   if (!run) return null
   const seconds = run.finished || run.started
   return {

@@ -243,6 +243,15 @@ Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring i
         )
         assert(after[0] > 0.9, `${where}: no Parchment outer ring (${after})`)
         assert(after[1] > 0.9, `${where}: no Ink inner ring (${after})`)
+        // A rounded image's ring follows its corners (#768); a square one
+        // sits in a rounded frame that clips it, so the ring keeps the frame's.
+        const radii = await image.evaluate((el) => [
+          getComputedStyle(el).borderRadius,
+          getComputedStyle(el.parentElement!, "::after").borderRadius,
+        ])
+        if (radii[0] !== "0px") {
+          assertEquals(radii[1], radii[0], `${where}: ring and image corners`)
+        }
       } finally {
         await page.close()
       }

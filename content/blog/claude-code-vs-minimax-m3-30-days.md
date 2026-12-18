@@ -7,7 +7,7 @@ tldr:
   - "Much of the jump is not the model alone. My agents worked 6.3 times as many hours, and I stopped reviewing every pull request myself."
   - "Per hour of work the gain was 3 times, and pull requests got slightly smaller, not bigger. Volume is not value: 227 released versions are the better number."
   - "The plan costs four times as much, yet the subscription cost per merged pull request fell to about a fifth."
-intro: "For three months my coding agents ran on MiniMax M3, then I moved to Claude Code. This post counts what changed on my GitHub account, and is honest about how much of it the model did and how much came from changing how I work. It's for developers choosing an AI coding setup, and for anyone who wants to measure theirs."
+intro: "After I moved my coding agents from MiniMax M3 to Claude Code, my GitHub account merged about 19 times as many pull requests a day. The model did only part of it: my agents also worked more hours, and I stopped reviewing every pull request myself."
 publishedAt: "2026-10-20"
 readTime: 9
 coverImage: "/img/blog/claude-code-vs-minimax-m3-30-days/cover.png"
@@ -24,14 +24,11 @@ months before, it merged 295.
 
 That's about 19 times as many per day. It's also the kind of number that gets a
 post laughed off Hacker News, because it hides almost everything that matters.
-So this post gives you the number, and then takes it apart. Gently, and with
-more numbers.
+Below I take it apart, with the other things that changed at the same time.
 
-**What is it about?** Real counts from my own GitHub account, two periods, and
-the other things that changed at the same time, named. **Who is it for?**
-Developers deciding whether a $200 subscription is worth it over a $50 one, and
-anyone who runs AI agents and wants to measure what they actually get. At the
-end there's a way to count your own.
+If you are deciding whether a $200 subscription is worth it over a $50 one, or
+you run AI agents and want to measure what they actually get, the end has a way
+to count your own.
 
 ## The two periods
 
@@ -204,7 +201,9 @@ Cost per pull request only means something if the pull requests are good. My
 quality guard is the reviewer agent's first-pass rate, and in
 [the Opus 5.5 vs Sonnet post](/blog/opus-5-5-vs-sonnet-5-agent-costs) I showed
 how much it varies by model: a cheaper implementer that fails its first review
-more often gives part of the saving back in fix rounds.
+more often gives part of the saving back in fix rounds. Later I ran
+[Claude Code, Antigravity and Codex on the same ten issues](/blog/claude-code-vs-antigravity-vs-codex)
+to see how many finished tasks each $200 plan buys.
 
 ![The Change My Mind meme: a man at a table with a "Change my mind" sign. Top: "The pricier plan was cheaper per pull request"](/img/blog/claude-code-vs-minimax-m3-30-days/change-my-mind-cost.webp "Per pull request, the pricier plan wins.")
 

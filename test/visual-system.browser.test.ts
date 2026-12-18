@@ -1131,7 +1131,7 @@ Deno.test("the page asks for dark native controls and drops transitions under re
   }
 })
 
-Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring, not Chromium's own outline (#765)", async () => {
+Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring 1px off its text, not Chromium's own outline (#765, #768)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -1152,7 +1152,7 @@ Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring
       "solid",
       "2px",
       "rgb(239, 235, 226)",
-      "2px",
+      "1px",
     ])
   } finally {
     await browser?.close()
@@ -1160,7 +1160,7 @@ Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring
   }
 })
 
-Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its last word (#765)', async () => {
+Deno.test('at 390px /about\'s "What it costs" link stays on one line, its arrow with its last word (#765, #768)', async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -1192,6 +1192,11 @@ Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its las
       icon.top >= word.top - 1 && icon.bottom <= word.bottom + 1,
       `the arrow (${icon.top}–${icon.bottom}) is off the line of "costs" (${word.top}–${word.bottom})`,
     )
+    // The whole link stays on one line, never breaking after "it" (#768).
+    const lines = await page.locator("a:has([data-costs-arrow])").evaluate(
+      (el) => new Set([...el.getClientRects()].map((r) => r.top)).size,
+    )
+    assertEquals(lines, 1, `"What it costs" spans ${lines} lines`)
   } finally {
     await browser?.close()
     await site.stop()
