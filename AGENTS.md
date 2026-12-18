@@ -46,7 +46,9 @@ What this site adds to that flow:
   with today's wording meanwhile.
 - Screenshots: `deno task build` in a throwaway worktree, then a throwaway
   script with `test/harness.ts`'s `startSite()` and `test/browser.ts`'s
-  `launchChromium()` at 390px and 1440px, closing both in a `finally`.
+  `launchChromium()` at 390px and 1440px, closing both in a `finally`. A script
+  kept outside the repository runs with `--config deno.json`, or its imports do
+  not resolve.
 - Reuse `FactCard`, `PromiseTimeline`, `ClosingBand`, `ProjectFactCard`,
   `ImageGallery`, `ProjectReviews`, `StatusMark` and `Button` before drawing.
 - Tests guard the H1, the first-screen elements, the JSON-LD, and axe plus no
@@ -83,12 +85,14 @@ deno task links                 # print a page's tagged (UTM) URL for every chan
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit
+deno task pull:tool-fixtures    # copy the upstream files the tool pages quote (READMEs, task file, MCP tools, deno.json imports) at their pinned refs into test/fixtures/
 deno task pull:ts-libs-readmes  # copy the ts-libs READMEs at TS_LIBS_TAG into the ts-libs page test's fixture
 deno task optimize:screenshots  # compress portfolio screenshots
 deno task og [slug...]          # the 1200x630 OG PNGs: the named ones, else only those whose text changed
 deno task social-preview        # build, then regenerate docs/social-preview.png (1280x640, GitHub)
-deno task lcp                   # home page LCP, CPU + network modes, n=15 (needs a build; --ab for A/B, --path for another page)
+deno task lcp                   # home page LCP, CPU + network modes, n=15, behind nginx gzip (needs a build and nginx; --ab for A/B, --path for another page)
 deno task lighthouse            # the Lighthouse budget on the pages in scripts/lighthouse/lighthouserc.json, median of three runs, a third only when two disagree (needs a build, nginx and Chromium; CI step lighthouse; paths as arguments measure only those pages)
+deno task lighthouse:live       # the live site's Lighthouse, mobile then desktop, ~15-20 min; NTFY push on a miss; deploy starts it detached (docs/deploy.md)
 deno task strip-metadata        # strip EXIF/XMP/text chunks from every image under static/ and assets/
 ```
 
@@ -134,10 +138,10 @@ git fetch https://github.com/spy4x/seed main
 git diff --binary "$(cat seed-site/.seed/commit)" FETCH_HEAD -- . ':!AGENTS.md' $(sed '/^$/d; s/^/:!/' seed-site/.seed/skip) | git apply --3way --directory=seed-site && git rev-parse FETCH_HEAD > seed-site/.seed/commit
 ```
 
-When the sync changes the `install`, `check` or `integration` step or a service
-of `seed-site/.woodpecker/ci.yml`, make the same change in
-`.woodpecker/seed-site.yml` in the same pull request, keeping its `cd seed-site`
-and `diff.relative` lines (its comments say why).
+When the sync changes the `install`, `check` or `integration` step, a service or
+the `markdown_only` list of `seed-site/.woodpecker/ci.yml`, make the same change
+in `.woodpecker/seed-site.yml` in the same pull request, keeping its
+`cd seed-site` and `diff.relative` lines (its comments say why).
 
 ## Code style
 

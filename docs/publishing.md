@@ -154,15 +154,17 @@ the brief before the pull request opens.
    and `cover-480.webp` for the banner, plus `cover-full.webp` (the whole
    picture, at most 720px wide at WebP quality 60, so the post page's largest
    paint stays inside the Lighthouse budget) and, when that is wider than 480px,
-   `cover-full-480.webp` into `static/img/blog/<slug>/`, and prints the
-   `coverSize` line; open both and check every caption fits before committing.
-   Set `coverImage` to the PNG's site path, `coverSize` to the printed size, and
-   `coverAlt` to one sentence naming the meme and quoting its captions.
-   `lib/blog-posts.ts` fails on a missing cover, alt text, size or WebP sibling,
-   a path outside `/img/` or a non-PNG, and `lib/blog-posts.test.ts` on a cover
-   that is not 1000×420. The body gets the same kind of picture, about one per
-   `##` section (Anton, 1 November 2026: posts should be fun, with memes "into
-   articles, bodies themselves"):
+   `cover-full-480.webp` and `cover-zoom.webp` (the lightbox copy, at most
+   1000px, never loaded by the page; the loader fails without it) into
+   `static/img/blog/<slug>/`, and prints the `coverSize` line; open both and
+   check every caption fits before committing. Set `coverImage` to the PNG's
+   site path, `coverSize` to the printed size, and `coverAlt` to one sentence
+   naming the meme and quoting its captions. `lib/blog-posts.ts` fails on a
+   missing cover, alt text, size or WebP sibling, a path outside `/img/` or a
+   non-PNG, and `lib/blog-posts.test.ts` on a cover that is not 1000×420. The
+   body gets the same kind of picture, about one per `##` section (Anton, 1
+   November 2026: posts should be fun, with memes "into articles, bodies
+   themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
@@ -172,6 +174,12 @@ the brief before the pull request opens.
    [seo-ai-crawlers.md](seo-ai-crawlers.md). The sitemap, the RSS feed and both
    llms files read `blogArticles`, so they update themselves; the doc rows may
    still need a line.
+
+**Fonts cost bytes (#585).** A blockquote is set in Literata italic, and a page
+with one loads that font file (21 KB,
+`assets/fonts/literata-latin-400-italic.woff2`). A single Cyrillic word loads
+the Cyrillic file of each font it is set in (6–12 KB each). Leave them out
+unless the post needs them.
 
 **Archiving a post.** Set `archived: true`. The post moves under Archive on
 `/blog`, leaves "Read next" and the RSS feed, drops to sitemap priority 0.3 and
@@ -336,15 +344,19 @@ Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 `DeveloperNeedQuiz` (the post on whether you need a developer),
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
 SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
-`SaasPlumbingChecklist` (the Seed post for founders) and `LaunchCheck` (the post
-on whether an AI-built app is safe to launch). Each sits in the library's
-`Explorable` frame. `TaskCostChart` is a server component with no island; it
-reads the post's dated data file, `content/blog/data/<slug>.json`, through
-`lib/task-cost.ts`, which also writes its summary sentence and its Dev.to table,
-so no number in the chart is typed by hand. The arithmetic of the other nine
-lives in `lib/post-math.ts`, `lib/framework-checklist.ts`, `lib/deno-ties.ts`,
-`lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`,
-`lib/saas-plumbing.ts` and `lib/launch-check.ts`, next to their fallbacks.
+`SaasPlumbingChecklist` (the Seed post for founders), `LaunchCheck` (the post on
+whether an AI-built app is safe to launch) and `SubscriptionTaskCalculator` (the
+Claude Code vs Antigravity vs Codex post; its arithmetic and Dev.to table in
+`lib/subscription-tasks.ts`, its numbers read from the post's data file by the
+server-only `lib/subscription-data.ts` and passed in as a prop, so the island
+never bundles the file). Each sits in the library's `Explorable` frame.
+`TaskCostChart` is a server component with no island; it reads the post's dated
+data file, `content/blog/data/<slug>.json`, through `lib/task-cost.ts`, which
+also writes its summary sentence and its Dev.to table, so no number in the chart
+is typed by hand. The arithmetic of the other nine lives in `lib/post-math.ts`,
+`lib/framework-checklist.ts`, `lib/deno-ties.ts`, `lib/proposal-checklist.ts`,
+`lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and
+`lib/launch-check.ts`, next to their fallbacks.
 
 On the reader's first input the component calls
 `trackPostTry(post, "<TagName>")` from `lib/analytics.ts`, which sends one

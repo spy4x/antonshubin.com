@@ -171,7 +171,12 @@ async function main() {
     fail(err instanceof Error ? err.message : String(err))
   }
 
-  const sender = createSiteSender(smtp)
+  // `@spy4x/email` logs each send with its recipient; this script never
+  // prints a subscriber's address, so the line keeps only outcome and id.
+  const sender = createSiteSender({
+    ...smtp,
+    log: (line) => console.log(line.replace(/ to=\S*$/, "")),
+  })
   const common = {
     letter,
     crypto,

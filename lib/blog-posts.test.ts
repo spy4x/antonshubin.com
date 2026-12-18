@@ -146,12 +146,13 @@ const ALL_COVER_FILES = [
   "cover-720.webp",
   "cover-full.webp",
   "cover-full-480.webp",
+  "cover-zoom.webp",
 ]
 
 const WITH_COVER = (path: string) =>
   VALID.replace("/img/blog/ship-it-today/cover.png", path)
 
-Deno.test("a cover PNG under static/img with its five WebP copies beside it is kept", () => {
+Deno.test("a cover PNG under static/img with its six WebP copies beside it is kept", () => {
   const dir = coverDir({ ok: ALL_COVER_FILES })
   try {
     const post = parseBlogArticle(
@@ -166,6 +167,7 @@ Deno.test("a cover PNG under static/img with its five WebP copies beside it is k
       mid: "/img/blog/ok/cover-720.webp",
       whole: "/img/blog/ok/cover-full.webp",
       wholeSmall: "/img/blog/ok/cover-full-480.webp",
+      zoom: "/img/blog/ok/cover-zoom.webp",
     })
   } finally {
     Deno.removeSync(dir, { recursive: true })
@@ -182,6 +184,7 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
     "no-whole-small": ALL_COVER_FILES.filter(
       (f) => f !== "cover-full-480.webp",
     ),
+    "no-zoom": ALL_COVER_FILES.filter((f) => f !== "cover-zoom.webp"),
   })
   Deno.writeFileSync(`${dir}/secret.png`, new Uint8Array([1]))
   try {
@@ -212,6 +215,10 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
       [
         WITH_COVER("/img/blog/no-whole-small/cover.png"),
         "/img/blog/no-whole-small/cover-full-480.webp is not a file under",
+      ],
+      [
+        WITH_COVER("/img/blog/no-zoom/cover.png"),
+        "/img/blog/no-zoom/cover-zoom.webp is not a file under",
       ],
       [
         variant('coverImage: "/img/blog/ship-it-today/cover.png"\n', ""),

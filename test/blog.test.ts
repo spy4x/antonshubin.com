@@ -7,7 +7,7 @@ import { type Site, startSite } from "./harness.ts"
 import { count, jsonLd, visibleText } from "./html.ts"
 import { blogArticles } from "../lib/data.ts"
 import { coverWebp } from "../lib/blog-posts.ts"
-import { NEWSLETTER_HEADING, TOC_MIN_MINUTES } from "../lib/blog.ts"
+import { NEWSLETTER_HEADING, postDate, TOC_MIN_MINUTES } from "../lib/blog.ts"
 import { BOOK_LABEL } from "../lib/nav.ts"
 import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 import { findTool } from "../lib/tools.ts"
@@ -270,6 +270,17 @@ siteTest(
   },
 )
 
+/** A link to a priced page (/catalog or /book), relative or on the site's host. */
+const PRICED_LINK =
+  /href="(?:https:\/\/antonshubin\.com)?\/(?:catalog|book)[/?#"]/
+
+Deno.test("a priced link counts after the article with or without the host, an unpriced one does not", () => {
+  const after = `<a href="https://antonshubin.com/book">Talk</a>` +
+    `<a href="/catalog/audit">Audit</a><a href="/book#brief">Book</a>` +
+    `<a href="https://antonshubin.com/blog/x">Post</a><a href="/bookmarks">B</a>`
+  assertEquals(count(after, PRICED_LINK), 3)
+})
+
 siteTest(
   "no post page ends in a sales pitch: no Book, no sales heading and no service link after the article, founder posts included",
   async (site) => {
@@ -278,8 +289,7 @@ siteTest(
       if (article.topic === "founders") founders++
       const after = afterArticle(await site.html(`/blog/${article.slug}`))
       assertEquals(count(after, /data-primary-book/), 0, article.slug)
-      assertEquals(count(after, /href="\/book[#"?]/), 0, article.slug)
-      assertEquals(count(after, /href="\/catalog/), 0, article.slug)
+      assertEquals(count(after, PRICED_LINK), 0, article.slug)
       assertEquals(
         count(after, /Need this for your product\?/),
         0,
@@ -310,8 +320,7 @@ function textBlocks(body: string): string[] {
 
 /** Whether `html` links to a priced page, relative or on the site's host. */
 function linksPricedPage(html: string): boolean {
-  return /href="(?:https:\/\/antonshubin\.com)?\/(?:catalog|book)[/?#"]/
-    .test(html)
+  return count(html, PRICED_LINK) > 0
 }
 
 /** The last two text blocks of a post body that link to a priced page. */
@@ -774,5 +783,46 @@ siteTest(
     }
     assert(videos > 0, "no post has a video to check")
     assert(videos < blogArticles.length, "no post without a video to check")
+  },
+)
+
+siteTest(
+  "a /blog row shows its update date only when its post was updated (#587)",
+  async (site) => {
+    const html = await site.html("/blog")
+    const rows = html.split("data-post-row").slice(1)
+      .map((row) => row.slice(0, row.indexOf("</li>")))
+    let updated = 0
+    for (const article of blogArticles) {
+      const row = rows.find((r) => r.includes(`href="/blog/${article.slug}"`))
+      assert(row, `${article.slug} has no row`)
+      const metaHtml = block(row, "<p", "p")
+      const meta = visibleText(metaHtml)
+      assertEquals(
+        meta.includes("Updated"),
+        Boolean(article.updatedAt),
+        `${article.slug}: meta line "${meta}"`,
+      )
+      if (!article.updatedAt) continue
+      updated++
+      assert(
+        meta.startsWith(
+          `${postDate(article.publishedAt)} · Updated ${
+            postDate(article.updatedAt)
+          } · `,
+        ),
+        `${article.slug}: meta line "${meta}"`,
+      )
+      // Raw HTML, since visibleText() hides a missing or doubled space; the
+      // span keeps "Updated <date>" on one line on a phone.
+      assert(
+        metaHtml.includes(
+          `</time> · <span class="whitespace-nowrap">Updated <time datetime="${article.updatedAt}">`,
+        ),
+        `${article.slug}: the update date must follow " · " as one unbroken <time>`,
+      )
+    }
+    assert(updated > 0, "no updated post to check")
+    assert(updated < blogArticles.length, "no post without an update to check")
   },
 )

@@ -151,7 +151,8 @@ Deno.test("mails the confirmation link to the address that asked, in the letter 
   )
   assertEquals(String(mail.html).includes("Unsubscribe"), false)
   assertEquals(String(mail.html).includes("P.S."), false)
-  assertEquals(mail.headers, undefined)
+  // No List-Unsubscribe: the one extra header is `@spy4x/email`'s request id.
+  assertEquals(Object.keys(mail.headers ?? {}), ["X-Request-Id"])
   assertEquals(mail.replyTo, undefined)
 })
 
@@ -168,7 +169,7 @@ Deno.test("the welcome carries a one-click List-Unsubscribe to the subscriber's 
   assertEquals(headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
   assertEquals(relay.mails[0].replyTo, undefined)
   assertEquals(relay.mails[1].replyTo, undefined)
-  assertEquals(relay.mails[1].headers, undefined)
+  assertEquals(Object.keys(relay.mails[1].headers ?? {}), ["X-Request-Id"])
   assertEquals(relay.mails[1].html, undefined)
 })
 
