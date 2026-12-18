@@ -6,7 +6,7 @@ tldr:
   - "Seed is the SaaS starter I build client MVPs on: groups from sign-up, billing per member, realtime, an offline app and an admin area, on one server you own."
   - "My first Seed (2019–2022) failed because I over-engineered it: 52 of its 134 commits went to setup, and groups, billing and offline never shipped."
   - "It is a template, not a framework: you clone it and change it. The reusable parts ship as @spy4x packages on JSR."
-intro: "Seed is the groundwork a SaaS needs before its first real feature, done once and kept in one repository. This post walks through how it is built: groups as tenancy, commands and queries as plain functions, an outbox and an app that works offline."
+intro: "Seed is the groundwork a SaaS needs before its first real feature, done once and kept in one repository: groups as tenancy, commands and queries as plain functions, an outbox and an app that works offline."
 publishedAt: "2026-08-26"
 updatedAt: "2026-11-05"
 readTime: 9

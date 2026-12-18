@@ -4,64 +4,26 @@
  * rely on, created or updated through Umami's reports API so they can be
  * rebuilt from the repository instead of clicked together in the UI.
  *
- * Idempotent: it lists the website's saved reports, matches each definition
- * below by name, updates a match whose settings differ, creates a missing one
- * and leaves every other report alone. The one deletion it makes is a report
- * it once managed and has since retired (`RETIRED_REPORTS`): matched by exact
- * name and only when its description still carries this script's marker, so a
- * report made by hand is never removed.
+ * The sync is `syncUmamiReports` from `@spy4x/integrations/umami`: it lists the
+ * website's saved reports, matches each definition below by name, updates a
+ * match whose settings differ, creates a missing one and leaves every other
+ * report alone, so a second run changes nothing. This file keeps only the
+ * site's report list, its retirements and the CLI.
  *
- * `--dry-run` still lists the saved reports (a read), then prints the create
- * and update calls it would send instead of sending them.
+ * The one deletion is a report this script once managed and has since retired
+ * (`RETIRED_REPORTS`): matched by exact name and only when its description
+ * still carries `MANAGED`, so a report made by hand is never removed.
  *
- * API shape (umami-software/umami v3.4.0, commit ec0ff50, and v3.3.1):
- * `GET /api/reports?websiteId=&page=&pageSize=` lists, `POST /api/reports`
- * creates, `POST /api/reports/<id>` updates and `DELETE /api/reports/<id>`
- * deletes (answering `{ ok: true }`), each write body checked by
- * `reportSchema` in `src/lib/schema.ts` (`websiteId`, `type`, `name`,
- * `description`, `parameters`). A saved goal's parameters are `{ type, value }`
- * and a saved funnel's `{ window, steps }` (`goalParametersSchema` and
- * `funnelParametersSchema` in `src/lib/analytics-schema.ts`). See
- * docs/analytics.md.
+ * `--dry-run` still lists the saved reports (a read), then prints the changes
+ * it would make instead of sending them. See docs/analytics.md.
  */
-
-/** How long one Umami API call may take before it is abandoned. */
-export const UMAMI_TIMEOUT_MS = 10_000
-
-/** The report types this script manages. */
-export type ManagedReportType = "goal" | "funnel"
-
-/** One saved report, as this script wants it to exist in Umami. */
-export interface ReportDefinition {
-  name: string
-  type: ManagedReportType
-  description: string
-  parameters: Record<string, unknown>
-}
-
-/** A saved report as `GET /api/reports` returns it (only the fields used here). */
-export interface SavedReport {
-  id: string
-  name: string
-  type: string
-  description: string
-  parameters: unknown
-}
+import { syncUmamiReports, type UmamiReport } from "@spy4x/integrations/umami"
 
 /** Where and as whom the script talks to Umami. */
 export interface UmamiConfig {
   apiUrl: string
   token: string
   websiteId: string
-}
-
-/** One API call the script sends, or would send under `--dry-run`. */
-export interface PlannedCall {
-  action: "create" | "update" | "delete" | "unchanged"
-  name: string
-  method: "POST" | "DELETE" | "NONE"
-  path: string
-  body?: Record<string, unknown>
 }
 
 /** The structured result of a run. */
@@ -78,7 +40,7 @@ export const MANAGED =
 /** Minutes a visitor has to complete a funnel, from its first step. */
 export const FUNNEL_WINDOW_MINUTES = 60
 
-function goal(event: string, question: string): ReportDefinition {
+function goal(event: string, question: string): UmamiReport {
   return {
     name: `Goal: ${event}`,
     type: "goal",
@@ -96,7 +58,7 @@ function goal(event: string, question: string): ReportDefinition {
  * direct landing on `/book` counts for both `/*` and `/book`.
  * The two-step booking funnel is the same question without the entry step.
  */
-export const REPORTS: ReportDefinition[] = [
+export const REPORTS: UmamiReport[] = [
   goal("book", "How many Book clicks, across every place they sit?"),
   goal("brief-sent", "How many written briefs actually reached Anton?"),
   goal("call-booked", "How many intro calls were actually booked?"),
@@ -185,203 +147,36 @@ export function readConfig(
   }
 }
 
-/** Serializes a value with object keys sorted, so key order never counts as a change. */
-export function stableJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    return `{${
-      entries.map(([k, v]) => `${JSON.stringify(k)}:${stableJson(v)}`).join(",")
-    }}`
-  }
-  return JSON.stringify(value)
-}
-
-function parseParameters(value: unknown): unknown {
-  if (typeof value !== "string") return value
-  try {
-    return JSON.parse(value)
-  } catch {
-    return value
-  }
-}
-
 /**
- * Decides, for each definition, whether to create it, update the saved report
- * with the same name, or leave that report as it is, then deletes each saved
- * report named in `retired` that still carries this script's marker. Every
- * other report is never touched.
- */
-export function planReportCalls(
-  saved: SavedReport[],
-  definitions: ReportDefinition[],
-  websiteId: string,
-  retired: readonly string[] = RETIRED_REPORTS,
-): PlannedCall[] {
-  const deletions: PlannedCall[] = saved
-    .filter((r) =>
-      retired.includes(r.name) &&
-      !definitions.some((d) => d.name === r.name) &&
-      r.description.includes(MANAGED)
-    )
-    .map((r) => ({
-      action: "delete",
-      name: r.name,
-      method: "DELETE",
-      path: `/api/reports/${r.id}`,
-    }))
-  return [
-    ...definitions.map((def): PlannedCall => {
-      const body = {
-        websiteId,
-        type: def.type,
-        name: def.name,
-        description: def.description,
-        parameters: def.parameters,
-      }
-      const match = saved.find((r) => r.name === def.name)
-      if (!match) {
-        return {
-          action: "create",
-          name: def.name,
-          method: "POST",
-          path: "/api/reports",
-          body,
-        }
-      }
-      const same = match.type === def.type &&
-        match.description === def.description &&
-        stableJson(parseParameters(match.parameters)) ===
-          stableJson(def.parameters)
-      if (same) {
-        return {
-          action: "unchanged",
-          name: def.name,
-          method: "NONE",
-          path: `/api/reports/${match.id}`,
-        }
-      }
-      return {
-        action: "update",
-        name: def.name,
-        method: "POST",
-        path: `/api/reports/${match.id}`,
-        body,
-      }
-    }),
-    ...deletions,
-  ]
-}
-
-async function umamiFetch(
-  config: UmamiConfig,
-  fetchFn: typeof fetch,
-  path: string,
-  init: RequestInit = {},
-): Promise<unknown> {
-  const res = await fetchFn(`${config.apiUrl}${path}`, {
-    ...init,
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${config.token}`,
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-    },
-    signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
-  })
-  if (!res.ok) {
-    await res.body?.cancel()
-    throw new Error(
-      `${
-        init.method ?? "GET"
-      } ${path} answered ${res.status} ${res.statusText}`,
-    )
-  }
-  return await res.json()
-}
-
-/** Page size for listing saved reports. */
-export const LIST_PAGE_SIZE = 100
-/** A safety cap on listing pages, so a server that never ends a list can't loop forever. */
-export const MAX_LIST_PAGES = 20
-
-/** Lists every saved report of the website, following Umami's paging. */
-export async function listReports(
-  config: UmamiConfig,
-  fetchFn: typeof fetch = fetch,
-): Promise<SavedReport[]> {
-  const all: SavedReport[] = []
-  for (let page = 1; page <= MAX_LIST_PAGES; page++) {
-    const query = new URLSearchParams({
-      websiteId: config.websiteId,
-      page: String(page),
-      pageSize: String(LIST_PAGE_SIZE),
-    })
-    const res = await umamiFetch(config, fetchFn, `/api/reports?${query}`) as {
-      data?: SavedReport[]
-      count?: number
-    }
-    const data = res.data ?? []
-    all.push(...data)
-    if (data.length === 0 || all.length >= Number(res.count ?? 0)) return all
-  }
-  throw new Error(`Umami listed more than ${MAX_LIST_PAGES} pages of reports`)
-}
-
-/** One line describing a planned call, with no token in it. */
-export function describeCall(call: PlannedCall): string {
-  if (call.action === "unchanged") return `unchanged  ${call.name}`
-  if (call.action === "delete") {
-    return `delete     ${call.method} ${call.path}  ${call.name}`
-  }
-  return `${call.action.padEnd(9)}  ${call.method} ${call.path}  ${
-    JSON.stringify(call.body)
-  }`
-}
-
-/**
- * Lists the saved reports, plans the calls and, unless `dryRun`, sends them.
- * Never throws: a failed call ends the run with `success: false` and the
- * calls already sent stay applied (running again finishes the rest).
+ * Syncs `REPORTS` and returns one line per change (`[dry-run] ` first on a
+ * change that is not `unchanged`, when `dryRun`). Never throws: a failed call
+ * ends the run with `success: false`, and the calls already sent stay applied
+ * (running again finishes the rest).
  */
 export async function syncReports(
   config: UmamiConfig,
-  options: {
-    dryRun?: boolean
-    fetchFn?: typeof fetch
-    definitions?: ReportDefinition[]
-  } = {},
+  options: { dryRun?: boolean; fetchFn?: typeof fetch } = {},
 ): Promise<RunResult> {
-  const { dryRun = false, fetchFn = fetch, definitions = REPORTS } = options
-  const output: string[] = []
-  try {
-    const saved = await listReports(config, fetchFn)
-    output.push(`Umami has ${saved.length} saved report(s) for this website.`)
-    const calls = planReportCalls(saved, definitions, config.websiteId)
-    for (const call of calls) {
-      if (call.action === "unchanged" || dryRun) {
-        output.push(
-          `${dryRun && call.action !== "unchanged" ? "[dry-run] " : ""}${
-            describeCall(call)
-          }`,
-        )
-        continue
-      }
-      await umamiFetch(
-        config,
-        fetchFn,
-        call.path,
-        call.action === "delete" ? { method: "DELETE" } : {
-          method: "POST",
-          body: JSON.stringify(call.body),
-        },
-      )
-      output.push(describeCall(call))
-    }
-    return { success: true, output }
-  } catch (err) {
-    return { success: false, output, error: (err as Error).message }
+  const { dryRun = false, fetchFn } = options
+  const result = await syncUmamiReports({
+    baseUrl: config.apiUrl,
+    token: config.token,
+    websiteId: config.websiteId,
+    reports: REPORTS,
+    dryRun,
+    retire: { names: [...RETIRED_REPORTS], marker: MANAGED },
+    fetch: fetchFn,
+  })
+  if (!result.success) {
+    return { success: false, output: [], error: result.error }
+  }
+  return {
+    success: true,
+    output: result.output.map(({ action, name }) =>
+      `${dryRun && action !== "unchanged" ? "[dry-run] " : ""}${
+        action.padEnd(9)
+      }  ${name}`
+    ),
   }
 }
 

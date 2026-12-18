@@ -29,10 +29,6 @@ the self-hosted web UI I built for that gap. It opens the same lists in a
 browser, on the same CalDAV server, and writes your edits back the way Tasks.org
 wrote them.
 
-This post is for people who already run a CalDAV server and use Tasks.org. I'll
-show what the app does, how it keeps the phone's data intact, which servers it
-is known to work with, and how to run it.
-
 ![The "Is this a pigeon?" meme: a man labelled "Me at my desk" points at a butterfly labelled "My phone" and asks "Is this a web UI for my tasks?"](/img/blog/self-hosted-caldav-web-ui-tasks-org/pigeon.webp "A year of desk work, one phone in hand")
 
 ## What changed since the first version

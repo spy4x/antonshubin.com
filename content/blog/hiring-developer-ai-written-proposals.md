@@ -162,7 +162,7 @@ version one, a single small feature. Check three things: whether it came when
 promised, whether you could understand it without a dictionary, and whether they
 pushed back on anything. If you'd like a senior engineer to read your shortlist
 or your plan with you before you hire anyone, that's the kind of thing I do in a
-[strategy session](/catalog/strategy-call).
+["Should I build this?" session](/catalog/strategy-call).
 
 Why paid and not free is in the takeover post's
 [paid audit section](/blog/hire-developer-take-over-ai-built-app#why-does-a-paid-audit-beat-a-free-call),

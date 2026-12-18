@@ -175,6 +175,12 @@ the brief before the pull request opens.
    llms files read `blogArticles`, so they update themselves; the doc rows may
    still need a line.
 
+**Fonts cost bytes (#585).** A blockquote is set in Literata italic, and a page
+with one loads that font file (21 KB,
+`assets/fonts/literata-latin-400-italic.woff2`). A single Cyrillic word loads
+the Cyrillic file of each font it is set in (6–12 KB each). Leave them out
+unless the post needs them.
+
 **Archiving a post.** Set `archived: true`. The post moves under Archive on
 `/blog`, leaves "Read next" and the RSS feed, drops to sitemap priority 0.3 and
 opens with "Written in <Month Year>. Kept as written." An optional `archiveNote`

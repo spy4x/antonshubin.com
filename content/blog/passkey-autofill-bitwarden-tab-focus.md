@@ -7,7 +7,7 @@ tldr:
   - "Bitwarden's code (version 2026.10.0) switches to the tab and focuses its window when any passkey request it handles ends, a cancel included."
   - "The fix: start and renew passkey autofill only while document.hasFocus() is true. A renewal that falls due in the background waits for the focus event."
   - "My first guess, the \"new version\" banner, was wrong. The timer was the clue."
-intro: "A friend told me my app's tab kept jumping to the front by itself, and a few days later it did it to me in the middle of a YouTube video. This post is the hunt, from the wrong first guess to the timer in my own sign-in page, and the two lines in Bitwarden's code it kept triggering. It is for anyone who ships passkey sign-in, or who ever wondered whether a web page can switch your tab."
+intro: "My app's tab kept jumping to the front by itself, even in the middle of a YouTube video. The cause was a passkey autofill request that renews on a timer, and Bitwarden switches to the tab whenever such a request ends. The fix is to renew only while the page has focus."
 coverImage: "/img/blog/passkey-autofill-bitwarden-tab-focus/cover.png"
 coverAlt: "The Scooby-Doo unmasking meme: Fred holds a captured ghost captioned \"The ghost that keeps switching my tab\", then pulls off the sheet to reveal a scowling man captioned \"My own passkey renewal timer\"."
 coverSize: "720x960"

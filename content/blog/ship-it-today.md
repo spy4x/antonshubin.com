@@ -16,21 +16,15 @@ archived: true
 archiveNote: "I still ship this way: the tools on my Tools page each went out small and early."
 ---
 
-## What is it about?
-
-Today I'll share my approach to shipping an app idea. It's a compilation of my
-mistakes while working on my projects and what my freelance clients did.
-
-I'll motivate you to start right where you are, and with skills you already
-have.
+Start shipping your app idea right where you are, with the skills you already
+have. That is my approach, a compilation of my mistakes while working on my
+projects and what my freelance clients did.
 
 Future articles will cover marketing, fundraising, technical infrastructure, and
 other topics vital for the next steps.
 
-## Who is it for?
-
-Software and application developers that have built dozens of applications for
-their clients, but not sure how to apply the experience collected along the way.
+If you have built dozens of applications for your clients but are not sure how
+to apply the experience collected along the way, start here.
 
 Perhaps you have started dreaming about launching your startup: your big thing,
 your rules, no more confusing tasks from your clients.
