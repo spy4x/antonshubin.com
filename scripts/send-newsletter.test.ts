@@ -5,7 +5,25 @@
 // instead of mailing anyone.
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
 import { createSubscriptionCrypto } from "@spy4x/server/subscribers"
-import { ALREADY_SENT_EXIT_CODE, testSubject } from "./send-newsletter.ts"
+import {
+  ALREADY_SENT_EXIT_CODE,
+  testSubject,
+  withoutRecipients,
+} from "./send-newsletter.ts"
+
+Deno.test("withoutRecipients drops the whole to= field, spaces in a quoted address included", () => {
+  const head = "[email:smtp] outcome=sent requestId=x"
+  for (
+    const to of [
+      `"john smith"@example.com`,
+      "a@example.com",
+      `a@x.com,"b c"@y.com`,
+    ]
+  ) {
+    assertEquals(withoutRecipients(`${head} to=${to}`), head, to)
+  }
+  assertEquals(withoutRecipients(head), head)
+})
 
 const SECRET = "t".repeat(32)
 const CRYPTO = createSubscriptionCrypto({ secret: SECRET })

@@ -14,6 +14,7 @@ function run(
   path: string,
   headers: Record<string, string> = {},
   route = () => Promise.resolve(new Response(null, { status: 200 })),
+  trustedProxies?: string[],
 ) {
   const lines: string[] = []
   const state: State = {}
@@ -26,7 +27,7 @@ function run(
     state,
     next: route,
   }
-  const done = traceRequests((line) => lines.push(line))(ctx)
+  const done = traceRequests((line) => lines.push(line), trustedProxies)(ctx)
   return { done, lines, state }
 }
 
@@ -62,6 +63,17 @@ Deno.test("never takes the address from CF-Connecting-IP or X-Forwarded-For when
   })
   await done
   assertEquals(state.trace?.ip, "198.51.100.7")
+})
+
+Deno.test("logs the socket peer, not a forged X-Real-IP, when the peer is not a trusted proxy", async () => {
+  const forged = { "x-real-ip": "192.0.2.1" }
+  const ok = () => Promise.resolve(new Response(null, { status: 200 }))
+  const other = run("/api/lead", forged, ok, ["10.0.0.99/32"])
+  const trusted = run("/api/lead", forged, ok, ["10.0.0.2/32"])
+  await Promise.all([other.done, trusted.done])
+  assertEquals(other.state.trace?.ip, "10.0.0.2")
+  assert(other.lines[0].includes(" ip=10.0.0.2 "), other.lines[0])
+  assertEquals(trusted.state.trace?.ip, "192.0.2.1")
 })
 
 Deno.test("logs outcome=error when the route throws, and lets the error through", async () => {

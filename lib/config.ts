@@ -18,6 +18,22 @@ export const UPWORK_URL = Deno.env.get("UPWORK_URL") ||
   "https://www.upwork.com/freelancers/ashubin"
 export const UMAMI_URL = Deno.env.get("UMAMI_URL") || ""
 export const UMAMI_ID = Deno.env.get("UMAMI_ID") || ""
+/** The CIDR ranges in a comma-separated list; `undefined` when it has none. */
+export function parseTrustedProxies(
+  raw: string | undefined,
+): string[] | undefined {
+  const ranges = (raw ?? "").split(",").map((s) => s.trim()).filter(Boolean)
+  return ranges.length ? ranges : undefined
+}
+/**
+ * The proxies whose `X-Real-IP` the app believes (env `TRUSTED_PROXIES`,
+ * comma-separated CIDRs): in production Traefik's fixed address on the `proxy`
+ * network (`compose.yml`). Unset or empty means `undefined`, which trusts
+ * `X-Real-IP` from any peer: the dev server and the tests run without Traefik.
+ */
+export const TRUSTED_PROXIES = parseTrustedProxies(
+  Deno.env.get("TRUSTED_PROXIES"),
+)
 /**
  * Origin (scheme + host) of the Umami script URL, for `<link rel="preconnect">`
  * and `dns-prefetch` — but only when it is genuinely cross-origin.
