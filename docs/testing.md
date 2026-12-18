@@ -16,12 +16,6 @@ Removing `[WIP]` from the title starts the full workflow without a push. The top
 of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
 them.
 
-A change under `seed-site/` also runs `.woodpecker/seed-site.yml`: Seed's own
-`install`, `check` and `integration` steps, with Postgres and Valkey, inside
-that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). It reports
-`ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
-pull request that changes only the old site never gets it.
-
 - `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
@@ -55,10 +49,11 @@ To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
 `scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
 
-The check does not cover the desktop form factor, and it cannot judge the audits
-that depend on production headers, such as `is-crawlable` and
-`http-status-code`: a local server sends none of the live site's headers.
-Neither has its own run yet.
+The CI check is mobile only, and it cannot judge the audits that depend on
+production headers, such as `is-crawlable` and `http-status-code`: a local
+server sends none of the live site's headers. `deno task lighthouse:live` covers
+both gaps after a deploy: the live site, mobile and desktop (docs/deploy.md,
+"Live Lighthouse after a deploy").
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
@@ -79,6 +74,15 @@ A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`; every other step names the `nightly`
 cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
 vars it needs and the one-time Woodpecker cron setup.
+
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
+apart from the steps above: Seed's own `install`, `check` and `integration`
+steps, with Postgres and Valkey, inside that folder ("Seed site" in
+[AGENTS.md](../AGENTS.md)). As in Seed, a change of only the Markdown Seed's
+`markdown_only` list names (its docs and READMEs, not its blog posts) skips
+`integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
+branch protection does not require, since a pull request that changes only the
+old site never gets it.
 
 ## Rendered-page tests
 
@@ -133,11 +137,18 @@ apply to every file it runs, so the unit tier runs offline.
 from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
 file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
 fails when that tag differs from `TS_LIBS_TAG`, and
-`deno task pull:ts-libs-readmes` refreshes the copies. Any test that looks
-network-shaped stubs `globalThis.fetch` itself. The browser-driven tests below
-need `-A`, so `test:unit` ignores every `*.browser.test.ts` and they run
-separately, via `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of
-them in one process), which doesn't build either — it relies on running after
+`deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
+quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
+tool files, Seed's `deno.jsonc`) are checked the same way against
+`test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
+with the ref in the path, so a version bump without
+`deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
+commits are bumped by hand. A pull deletes the copies its list no longer names
+(`scripts/pull-fixtures.ts`). Any test that looks network-shaped stubs
+`globalThis.fetch` itself. The browser-driven tests below need `-A`, so
+`test:unit` ignores every `*.browser.test.ts` and they run separately, via
+`deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
+process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
@@ -343,7 +354,11 @@ viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
 (CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
 service worker blocked so every sample is a genuine first load) — both by
 default, since a regression can show up in only one of them. Reports every
-sample plus the median, min and max.
+sample plus the median, min and max. Each build is loaded through nginx with
+gzip, with the Lighthouse check's `scripts/lighthouse/nginx.conf`, because
+production serves pages compressed: measured uncompressed, a page that grew by
+14.5 KB of HTML and CSS showed a 132 ms network gap that was 12 ms behind gzip.
+So it needs `nginx`, like `deno task lighthouse`.
 
 `--ab <dirA> <dirB>` compares two already-built site directories (each needs its
 own `deno task build` first) instead of only the current worktree — alternating

@@ -32,6 +32,31 @@ Deno.test("latestBranchPipeline skips pull-request runs and other branches", () 
   })
 })
 
+Deno.test("latestBranchPipeline keeps the last finished run over newer unfinished ones", () => {
+  const got = latestBranchPipeline(
+    [
+      run(9, "push", "main", "pending"),
+      run(8, "push", "main", "running"),
+      run(7, "push", "main", "failure"),
+      run(6, "push", "main"),
+    ],
+    "main",
+    10,
+  )
+  assertEquals(got?.pipeline, 7)
+  assertEquals(got?.status, "failure")
+})
+
+Deno.test("latestBranchPipeline falls back to the newest run when none finished", () => {
+  const got = latestBranchPipeline(
+    [run(9, "push", "main", "pending"), run(8, "push", "main", "running")],
+    "main",
+    10,
+  )
+  assertEquals(got?.pipeline, 9)
+  assertEquals(got?.status, "pending")
+})
+
 Deno.test("latestBranchPipeline returns null when the branch has no push run", () => {
   assertEquals(
     latestBranchPipeline([run(1, "pull_request", "main")], "main", 9),

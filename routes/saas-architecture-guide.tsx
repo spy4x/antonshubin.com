@@ -148,7 +148,7 @@ export default define.page(function SaasArchGuide() {
         items={getBreadcrumb(head.value.canonical, "SaaS Architecture Guide")}
       />
       <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-        <h1 class="text-3xl sm:text-4xl font-bold text-parchment mb-4">
+        <h1 class="text-3xl sm:text-4xl font-semibold text-parchment mb-4">
           SaaS Architecture Guide
         </h1>
         <p class="text-graphite text-lg mb-8 leading-relaxed">
@@ -189,7 +189,7 @@ export default define.page(function SaasArchGuide() {
         }
         {SCHEDULE_URL && (
           <div class="mt-12 p-6 bg-paper rounded-xl border border-rule text-center">
-            <h2 class="text-xl font-bold text-parchment mb-3">
+            <h2 class="text-xl font-semibold text-parchment mb-3">
               Need help with your architecture?
             </h2>
             <p class="text-graphite mb-5">

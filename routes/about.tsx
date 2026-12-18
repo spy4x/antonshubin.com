@@ -91,11 +91,11 @@ export default define.page(function About(ctx) {
             <a
               href="/catalog"
               {...eventAttrs("cta", { place: "top", target: "/catalog" })}
-              class={LINK}
+              class={`${LINK} whitespace-nowrap`}
             >
+              {/* Never wraps inside: moves whole to the next line (#768). */}
               What it{" "}
-              {/* The arrow never wraps alone onto its own line (#765). */}
-              <span data-costs-arrow class="whitespace-nowrap">
+              <span data-costs-arrow>
                 costs
                 <ArrowRightIcon class="inline w-3.5 h-3.5 ml-1" />
               </span>

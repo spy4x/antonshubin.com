@@ -7,10 +7,9 @@ import { upperFirst } from "../lib/case-page.ts"
  * One tool in a tool page's "More tools" strip: the name linking its page,
  * the job line and the status, the same fields for every tool. The status
  * sits at the card's bottom, so the three marks line up when one job line
- * wraps (#757). The name's
- * link is stretched over the card (#336). A tool's `credit` shows on its own
- * page and on the `/tools` hub's card (`components/tools/hub/`), not here
- * (#676).
+ * wraps (#757). The name's link is stretched over the card (#336). A tool's
+ * `credit` shows on its own page and on the `/tools` hub's card
+ * (`components/tools/hub/`), not here (#676).
  */
 export function ToolCard({ tool }: { tool: Tool }) {
   return (

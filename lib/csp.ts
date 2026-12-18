@@ -57,9 +57,9 @@ export function originOf(url: string): string {
  * design decision D-007):
  * - `script-src`/`connect-src` add the Umami origin only when it's
  *   cross-origin.
- * - `style-src` keeps `'unsafe-inline'` — 14 server-rendered `style="..."`
- *   attributes exist, and a nonce only covers `<style>` elements, not
- *   attributes.
+ * - `style-src` keeps `'unsafe-inline'` — server-rendered `style="..."`
+ *   attributes exist (a post picture's size among them, #585), and a nonce
+ *   only covers `<style>` elements, not attributes.
  * - `frame-src` always allows YouTube: `www.youtube.com` and `youtube.com`
  *   for the blog's embeds, `www.youtube-nocookie.com` for the player a case
  *   page loads only when its video is pressed (#523). It adds the booking

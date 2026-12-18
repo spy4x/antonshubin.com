@@ -6,6 +6,7 @@ import { startSite } from "../harness.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { tool } from "../../lib/tools.ts"
+import { readFixture } from "../tool-fixtures.ts"
 import {
   fieldOf,
   TASK_FIELDS,
@@ -169,4 +170,35 @@ Deno.test("the field switch's rules are in one style element on the caldav-tasks
   } finally {
     await site.stop()
   }
+})
+
+/** The non-empty backtick literals of `code`; throws when there is none, so a moved shape fails loudly. */
+function literals(code: string | undefined, what: string): string[] {
+  const found = [...(code ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1])
+  if (found.length === 0) throw new Error(`no string literals found in ${what}`)
+  return found
+}
+
+Deno.test("the page's task file is the Buy seeds task of caldav-tasks-web's Tasks.org fixture", async () => {
+  const source = await readFixture(
+    `caldav-tasks-web`,
+    `libs/tasks/fixtures/tasksorg.ts`,
+  )
+  const vtodo = source.match(/function vtodo\([^]*?\n {2}\]/)?.[0]
+  const [head, tail] = vtodo?.split(`...lines,`) ?? []
+  const stamps = source.match(/const STAMPS = \[([^\]]*)\]/)?.[1]
+  const rest = source.match(
+    /"100200301": task\(`100200301`, `Buy seeds`, \[([^\]]*)\]\)/,
+  )?.[1]
+  assertEquals(
+    [
+      ...literals(head, `vtodo's lines before the task's own`),
+      ...literals(stamps, `STAMPS`),
+      `UID:100200301`,
+      `SUMMARY:Buy seeds`,
+      ...literals(rest, `the 100200301 entry of ERRANDS`),
+      ...literals(tail, `vtodo's lines after the task's own`),
+    ],
+    TASK_FILE,
+  )
 })

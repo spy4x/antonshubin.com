@@ -94,6 +94,25 @@ article (`scripts/devto.ts`).
 To purge by hand, in the Cloudflare dashboard: antonshubin.com → Caching →
 Configuration → Custom Purge → URL.
 
+## Live Lighthouse after a deploy
+
+Last, the deploy starts `scripts/lighthouse/live.ts`
+(`deno task
+lighthouse:live`) as the transient user unit
+`antonshubin-lighthouse-live` (`systemd-run --user`, stopped after 45 minutes at
+most) and does not wait for it. It measures every page of
+`scripts/lighthouse/lighthouserc.json` on the live site, first in the mobile and
+then in the desktop profile, about 15 to 20 minutes in all, with the budget and
+the retry of docs/testing.md. A new deploy stops a check still running. Follow
+it with `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are
+in `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
+
+It fails open: if `systemd-run` or Chromium is missing the deploy only warns,
+and the script itself always exits 0. A page below budget, or a profile that
+could not be measured, is pushed through NTFY. That needs `NTFY_URL`,
+`NTFY_TOPIC` and `NTFY_TOKEN` in `.env.deploy` or the environment (the keys are
+in `.env.deploy.example`); without them it only logs that it skipped the push.
+
 ## Subscriber data
 
 The newsletter list is one file, `data/subscribers.json`. It lives on the host,
@@ -147,12 +166,19 @@ Three senders share the `noreply@antonshubin.com` mailbox and its one password:
 - Vaultwarden: `VAULTWARDEN_SMTP_PASSWORD` in rostok's `servers/cloud/.env`.
 
 This site left that login (#364): it sends as
-`Anton Shubin <hi@antonshubin.com>` with that mailbox's own credentials
-(`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env), so
-replies reach Anton and a rotation of the noreply password no longer touches it.
-Rotate the noreply password in the three places above together, or the ones left
-behind stop mailing. Rostok's `stacks/mig/README.md`, "Rotate the SMTP
-password", holds the full list and the steps.
+`Anton Shubin <hi@antonshubin.com>` with its own login, `site@antonshubin.com`,
+which Stalwart lets send only as `hi@antonshubin.com` (spy4x/homelab#334;
+`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env). Replies
+reach Anton, the mail server's log names this site as the sender, and a rotation
+of the noreply password no longer touches it. Rotate the noreply password in the
+three places above together, or the ones left behind stop mailing. Rostok's
+`stacks/mig/README.md`, "Rotate the SMTP password", holds the full list and the
+steps.
+
+Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
+`X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
+cloudlab to find the `[request]` line with the visitor's address and the answer,
+and the `[email:smtp]` line of each mail that request sent.
 
 ### Backup
 

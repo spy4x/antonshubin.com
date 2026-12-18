@@ -53,6 +53,7 @@ export const handler = define.handlers({
       sender: SENDER,
       contactEmail: CONTACT_EMAIL,
       relay: SMTP_HOST + ":" + SMTP_PORT,
+      trace: ctx.state.trace,
       keep: (lead) => appendFailedLead(lead, failedLeadsPath()),
     })
     return Response.json(outcome.body, { status: outcome.status })
