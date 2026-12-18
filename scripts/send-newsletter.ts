@@ -98,13 +98,13 @@ export function rowsWithoutKey(rows: readonly Subscriber[]): number {
   return rows.filter((row) => !row.key).length
 }
 
-/** The subject of the one copy `--test` sends to `CONTACT_EMAIL`. */
 /** `line` without its last field `to=<recipients>`, which can hold spaces
  * (a quoted local part such as `"john smith"@example.com`). */
 export function withoutRecipients(line: string): string {
   return line.replace(/ to=.*$/, "")
 }
 
+/** The subject of the one copy `--test` sends to `CONTACT_EMAIL`. */
 export function testSubject(subject: string): string {
   return `[Test] ${subject}`
 }
