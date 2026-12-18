@@ -305,8 +305,8 @@ page. Never retry a test on this error.
   a picture which fits (no click zoom, no zoom cursor), has not loaded, failed,
   or was closed before it loaded and then replaced by a fitting one, offers
   none, and that the zoomed dialog has no axe violation, best-practice rules
-  included. It blocks service workers, like every
-  test that opens pages through `newPage()`.
+  included. It blocks service workers, like every test that opens pages through
+  `newPage()`.
 - `test/post-components.browser.test.ts` (#537): a post's interactive components
   render disabled with the post's own numbers, then hydrate and follow the
   keyboard (the runs calculator on the Trail-code post, the cached share slider
