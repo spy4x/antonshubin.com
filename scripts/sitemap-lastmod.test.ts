@@ -4,7 +4,20 @@ import {
   newestCommitDate,
   ownSources,
   routeModule,
+  withoutGitVars,
 } from "./sitemap-lastmod.ts"
+
+Deno.test("a hook's git variables are dropped and the rest is kept", () => {
+  assertEquals(
+    withoutGitVars({
+      GIT_DIR: "/hook/.git",
+      GIT_WORK_TREE: "/hook",
+      GIT_INDEX_FILE: "/hook/.git/index",
+      HOME: "/home/me",
+    }),
+    { HOME: "/home/me" },
+  )
+})
 
 const ROOT = "file:///repo/"
 
