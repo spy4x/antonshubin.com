@@ -38,6 +38,7 @@ import {
 } from "../lib/how-i-work.ts"
 import { proof } from "../lib/proof.ts"
 import {
+  REVIEW_LINE,
   RINGMASTER_LINE_AFTER,
   RINGMASTER_LINE_BEFORE,
   RINGMASTER_PATH,
@@ -211,9 +212,9 @@ export default define.page(function HowIWork() {
                   and every change starts with a written spec.
                 </p>
                 <p>
-                  A separate reviewer agent checks every change, security
-                  included, before it reaches you. {WEEKLY_AUDIT}{" "}
-                  {RINGMASTER_LINE_BEFORE}{" "}
+                  {REVIEW_LINE} Nothing reaches you until it passes that review.
+                  {" "}
+                  {WEEKLY_AUDIT} {RINGMASTER_LINE_BEFORE}{" "}
                   <a
                     href={RINGMASTER_PATH}
                     {...linkEvent(RINGMASTER_PATH)}

@@ -36,7 +36,7 @@ export default define.page(function Catalog() {
     title:
       "Services and prices: SaaS MVP, code audit, fractional CTO — Anton Shubin",
     pageName: "Services",
-    description: `Services and prices: ${
+    description: `Prices: ${
       catalogItems.map((i) => `${i.shortTitle} (${priceLabel(i)})`).join(", ")
     }.`,
     canonical: CANONICAL,

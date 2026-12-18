@@ -2,8 +2,8 @@
  * Decides which link-preview PNGs `deno task og` renders (#686, #611): the
  * cards the command line names, or else only the cards whose inputs changed
  * since the hashes recorded in `scripts/og-hashes.json`. Comparing inputs,
- * not PNG bytes, keeps an unchanged card untouched even when Chromium or the
- * system fonts render the same card a pixel differently.
+ * not PNG bytes, keeps an unchanged card untouched even when Chromium renders
+ * the same card a pixel differently.
  */
 
 /** One card: its file under `static/img/og/` and the HTML it is rendered from. */

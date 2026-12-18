@@ -54,7 +54,7 @@ All tasks are defined in `deno.json`; this list mirrors it.
 | `deno task optimize:screenshots` | Compress portfolio screenshots                                             |
 | `deno task video-cut`            | Cut a recording: `prepare` an edit brief, then `render` (needs ffmpeg)     |
 | `deno task links`                | Print a page's tagged URL for every channel (docs/utm.md)                  |
-| `deno task lcp`                  | Home page LCP, CPU + network modes (needs a build; `--ab`, `--path`)       |
+| `deno task lcp`                  | LCP behind gzip, CPU + network (needs a build, nginx; `--ab`, `--path`)    |
 | `deno task og`                   | Regenerate the 1200x630 OG link-preview PNGs                               |
 | `deno task social-preview`       | Build, then regenerate `docs/social-preview.png` (1280x640)                |
 | `deno task strip-metadata`       | Strip EXIF/XMP/text chunks from images under `static/`, `assets/`          |

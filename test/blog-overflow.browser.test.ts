@@ -2,7 +2,7 @@
 // is wider than the screen, and no "Read next" row ends past its right edge
 // (the old Previous/Next cards once ran 335px past it while an ancestor
 // clipped them, so only each row's own box shows such an overflow). #274:
-// /blog and five sample posts have no horizontal scroll and no axe
+// /blog and six sample posts have no horizontal scroll and no axe
 // violations at 390 and 1440px, and the image lightbox closes on a tap
 // beside the image. #609: the tables of two posts with long prose cells
 // wrap to fit the column at both widths, and a short value stays on one
@@ -122,6 +122,8 @@ Deno.test("/blog and six sample posts have no horizontal scroll and no axe viola
     // The two posts with wide tables (#334).
     "/blog/opus-5-5-vs-sonnet-5-agent-costs",
     "/blog/preact-component-library-without-shadcn",
+    // The step-vs-rate explorer's table.
+    "/blog/neon-hydrogen-carbon-fable-agent-costs",
     // Cards in place of a wide table, and a calculator (#820).
     "/blog/claude-code-vs-antigravity-vs-codex",
   ]
@@ -281,7 +283,7 @@ Deno.test("the post lightbox closes on a tap beside the image, clear of the notc
   }
 })
 
-Deno.test("a post's cover fills the phone's column and opens whole in the lightbox", async () => {
+Deno.test("a post's cover fills the phone's column and opens its zoom copy, loaded only then, in the lightbox", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -299,6 +301,10 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
     await page.route(/\/cover-full[^/]*\.webp/, async (route) => {
       await held
       await route.continue()
+    })
+    const zoomRequests: string[] = []
+    page.on("request", (req) => {
+      if (/\/cover-zoom\.webp/.test(req.url())) zoomRequests.push(req.url())
     })
     // A 580x282 meme: at 390px its width, not the 28rem cap, limits it.
     await page.goto(`${site.origin}/blog/zond-sso-probe-bridge`, {
@@ -325,11 +331,54 @@ Deno.test("a post's cover fills the phone's column and opens whole in the lightb
       cover.width >= column.width - 1,
       `the cover is ${cover.width}px wide in a ${column.width}px column`,
     )
+    assertEquals(zoomRequests, [], "the page loaded the zoom copy early")
     await trigger.click()
     const dialog = page.getByRole("dialog")
     await dialog.waitFor({ state: "visible" })
     const src = await dialog.locator("img").getAttribute("src")
-    assert(src?.includes("/cover-full.webp"), `the lightbox shows ${src}`)
+    assert(src?.includes("/cover-zoom.webp"), `the lightbox shows ${src}`)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 1440px the cover's lightbox shows a sharper, wider image than the cover on the page", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/claude-code-vs-minimax-m3-30-days`, {
+      waitUntil: "networkidle",
+    })
+    const trigger = page.locator("[data-post-cover] [data-lightbox]")
+    const cover = trigger.locator("img")
+    await cover.evaluate((img: HTMLImageElement) => img.decode())
+    const [pageBox, pageNatural] = await Promise.all([
+      cover.boundingBox(),
+      cover.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ])
+    await trigger.click()
+    const dialog = page.getByRole("dialog")
+    await dialog.waitFor({ state: "visible" })
+    const zoom = dialog.locator("img")
+    await zoom.evaluate((img: HTMLImageElement) => img.decode())
+    const [zoomBox, zoomNatural] = await Promise.all([
+      zoom.boundingBox(),
+      zoom.evaluate((img: HTMLImageElement) => img.naturalWidth),
+    ])
+    assert(pageBox && zoomBox, "the cover or the lightbox image has no box")
+    assert(
+      zoomBox.width >= pageBox.width,
+      `the lightbox image is ${zoomBox.width}px wide, the page cover ${pageBox.width}px`,
+    )
+    assert(
+      zoomNatural > pageNatural,
+      `the lightbox file is ${zoomNatural}px wide, the page cover's ${pageNatural}px`,
+    )
   } finally {
     await browser?.close()
     await site.stop()
@@ -410,6 +459,76 @@ Deno.test("a post's cover is drawn as wide as the column, its file or the 28rem 
         )
       }
       await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a post's pictures keep their own shape at 390 and 1440px, and hold their space before they load", async () => {
+  // #585: the claude-code post holds a 1792x426 wide picture and a 298x403
+  // tall one. A `height` attribute with no `height: auto` stretched the wide
+  // one once `max-width` narrowed it.
+  const path = "/blog/claude-code-vs-minimax-m3-30-days"
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 1440]) {
+      for (const blocked of [false, true]) {
+        const page = await newPage(browser, {
+          viewport: { width, height: 900 },
+        })
+        // Held, never answered: an aborted request turns the picture into
+        // its alt text, a box sized by that text, not one still loading.
+        if (blocked) await page.route(/\/img\/blog\//, () => {})
+        await page.goto(`${site.origin}${path}`, {
+          waitUntil: blocked ? "domcontentloaded" : "load",
+        })
+        const shapes = await page.locator(".blog-content img[width]")
+          .evaluateAll(
+            async (imgs: HTMLImageElement[], blocked: boolean) => {
+              const out = []
+              for (const img of imgs) {
+                if (!blocked) {
+                  img.loading = "eager"
+                  await img.decode()
+                }
+                const box = img.getBoundingClientRect()
+                out.push({
+                  src: img.getAttribute("src"),
+                  drawn: box.width / box.height,
+                  height: box.height,
+                  file: img.naturalWidth / img.naturalHeight,
+                  attr: Number(img.getAttribute("width")) /
+                    Number(img.getAttribute("height")),
+                })
+              }
+              return out
+            },
+            blocked,
+          )
+        assert(
+          shapes.some((s) => s.attr > 4) && shapes.some((s) => s.attr < 1),
+          `${path} no longer holds both a wide and a tall picture`,
+        )
+        for (const s of shapes) {
+          const where = `${s.src} at ${width}px${
+            blocked ? " before it loads" : ""
+          }`
+          assert(s.height > 0, `${where}: its box has no height`)
+          const want = blocked ? s.attr : s.file
+          assert(
+            Math.abs(s.drawn / want - 1) < 0.01,
+            `${where}: drawn at ${s.drawn.toFixed(3)}:1, its file is ${
+              want.toFixed(3)
+            }:1`,
+          )
+        }
+        await page.unrouteAll({ behavior: "ignoreErrors" })
+        await page.close()
+      }
     }
   } finally {
     await browser?.close()

@@ -61,6 +61,43 @@ function conventionPaths(): Set<string> {
   return derived
 }
 
+/** Site paths under `/img/` that `text` names, such as a post's images. */
+function imagePaths(text: string): string[] {
+  return text.match(/(?<![\w.-])\/img\/[^\s"'`()<>\[\]]+/g) ?? []
+}
+
+Deno.test("an image path is read from Markdown, HTML and front matter", () => {
+  assertEquals(
+    imagePaths(
+      `![A](/img/blog/a/one.webp) <img src="/img/tools/b.webp">\n` +
+        `coverImage: "/img/blog/a/cover.png"`,
+    ),
+    ["/img/blog/a/one.webp", "/img/tools/b.webp", "/img/blog/a/cover.png"],
+  )
+})
+
+Deno.test("every image a post names is a file under static/img", async () => {
+  const missing: string[] = []
+  let named = 0
+  for (const file of await files("content/blog")) {
+    if (!file.endsWith(".md")) continue
+    const text = await Deno.readTextFile(new URL(file, root))
+    for (const path of imagePaths(text)) {
+      named++
+      try {
+        if (!(await Deno.stat(new URL(`static${path}`, root))).isFile) {
+          missing.push(`${file}: ${path}`)
+        }
+      } catch (err) {
+        if (!(err instanceof Deno.errors.NotFound)) throw err
+        missing.push(`${file}: ${path}`)
+      }
+    }
+  }
+  assert(named > 100, `posts name only ${named} images`)
+  assertEquals(missing, [], "add these files or fix the paths")
+})
+
 Deno.test("every file under static/img/blog is referenced", async () => {
   const images = await files("static/img/blog")
   assert(images.length > 100, `found only ${images.length} blog images`)

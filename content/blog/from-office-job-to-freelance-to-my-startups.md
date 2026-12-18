@@ -18,28 +18,18 @@ archiveNote: "Today most of my time goes to client work. The current story is on
 
 _Who I am and what I do today: [About me](/about)._
 
-## What is it about?
+I progressively switched from an office job to freelance and then to personal
+projects, as my way to allocate more time to my projects. It's not ideal, it's
+not the only way, and it's definitely not the easiest one (I'll write another
+article on how I would do it now). Along the way I met obstacles, learned
+lessons and saw my income change each year.
 
 In my [previous blog post](/blog/ship-it-today), I shared my opinion on why you
 should be brave and publish your project straight away.
 
-Today I share:
-
-- My story of progressively switching from office job to freelance and then to
-  personal projects.
-- Obstacles I met and lessons learned.
-- My income levels for each year of the journey.
-
-Please note that it's just my way to allocate more time to my projects. It's not
-ideal, it's not the only one, and it's definitely not the easiest one (I'll
-write another article on how I would do it now).
-
-## Who is it for?
-
-It would be interesting for those who love making things themselves and want
-more spare time. Also, suppose you are considering moving from an office job to
-a freelance one. In that case, you may be wondering what benefits and downsides
-are hiding in the shadows.
+If you love making things yourself and want more spare time, or you are
+considering moving from an office job to a freelance one, you may be wondering
+what benefits and downsides are hiding in the shadows.
 
 Let me tell you about myself to better understand my character and determine if
 my goals and values are relevant to you. Far before I became a developer - I was

@@ -170,12 +170,19 @@ Three senders share the `noreply@antonshubin.com` mailbox and its one password:
 - Vaultwarden: `VAULTWARDEN_SMTP_PASSWORD` in rostok's `servers/cloud/.env`.
 
 This site left that login (#364): it sends as
-`Anton Shubin <hi@antonshubin.com>` with that mailbox's own credentials
-(`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env), so
-replies reach Anton and a rotation of the noreply password no longer touches it.
-Rotate the noreply password in the three places above together, or the ones left
-behind stop mailing. Rostok's `stacks/mig/README.md`, "Rotate the SMTP
-password", holds the full list and the steps.
+`Anton Shubin <hi@antonshubin.com>` with its own login, `site@antonshubin.com`,
+which Stalwart lets send only as `hi@antonshubin.com` (spy4x/homelab#334;
+`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env). Replies
+reach Anton, the mail server's log names this site as the sender, and a rotation
+of the noreply password no longer touches it. Rotate the noreply password in the
+three places above together, or the ones left behind stop mailing. Rostok's
+`stacks/mig/README.md`, "Rotate the SMTP password", holds the full list and the
+steps.
+
+Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
+`X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
+cloudlab to find the `[request]` line with the visitor's address and the answer,
+and the `[email:smtp]` line of each mail that request sent.
 
 ### Backup
 

@@ -6,7 +6,7 @@
 // either goes to the site's sender address, which is Anton's own mailbox, so
 // none sets `Reply-To`.
 import type { MailOutcome, SubscriberMail } from "@spy4x/server/subscribers"
-import type { EmailMessage, EmailSender, MailLog } from "./mail.ts"
+import type { EmailMessage, EmailSender, EmailTrace, MailLog } from "./mail.ts"
 import { WELCOME_LINE } from "./blog.ts"
 import {
   button,
@@ -24,6 +24,8 @@ export interface SubscribeMailDeps {
   sender: EmailSender | null
   contactEmail: string
   baseUrl: string
+  /** The request that caused the mails; each mail carries it. */
+  trace?: EmailTrace
   log?: MailLog
 }
 
@@ -49,12 +51,14 @@ export function subscriberMailer(
       return
     }
     const sender = deps.sender
+    const send = (message: EmailMessage) =>
+      sender.send({ ...message, trace: deps.trace })
     if (mail.kind === "confirm") {
-      return await sender.send(confirmationMessage(mail, deps.baseUrl))
+      return await send(confirmationMessage(mail, deps.baseUrl))
     }
     const sent = await Promise.all([
-      sender.send(welcomeMessage(mail, deps.baseUrl)),
-      sender.send(ownerNotice(mail, deps.contactEmail)),
+      send(welcomeMessage(mail, deps.baseUrl)),
+      send(ownerNotice(mail, deps.contactEmail)),
     ])
     const failures = sent.flatMap((result, i) =>
       result.ok ? [] : [`${i === 0 ? "welcome" : "notify"}: ${result.error}`]

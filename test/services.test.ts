@@ -300,6 +300,7 @@ siteTest(
     const text = visibleText(pageBody(html))
     assert(text.includes("AI development workflow for your team"))
     assert(text.includes("a separate reviewer agent checks every change"))
+    assert(html.includes(`href="/blog/background-lead-ai-agents"`))
     for (
       const slug of ["codebase-health-audit", "zero-to-production-saas-mvp"]
     ) {
@@ -557,7 +558,8 @@ siteTest(
         assertFalse(text.includes(inc), `${item.slug}: card shows "${inc}"`)
       }
     }
-    // The strategy session and the audit carry the refund alone (#301).
+    // The "Should I build this?" session and the audit carry the refund alone
+    // (#301).
     const audit = visibleText(catalogCard(html, "codebase-health-audit"))
     assertFalse(audit.includes(promise("first-milestone").title))
   },

@@ -11,9 +11,11 @@ import { HOW_I_WORK_TITLE, PRICING_RULE } from "../lib/how-i-work.ts"
 import { promises } from "../lib/promises.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
 import {
+  REVIEW_LINE,
   RINGMASTER_LINE_AFTER,
   RINGMASTER_LINE_BEFORE,
   WEEKLY_AUDIT,
+  WHY_NOT_JUST_AI_PATH,
 } from "../lib/why-not-just-ai.ts"
 
 /** Registers a test that gets a running copy of the built site and always stops it. */
@@ -182,7 +184,10 @@ siteTest(
     assert(rules, "dotfiles")
     assert(rules.includes('data-umami-event="cta"'), rules)
     assert(rules.includes('data-umami-event-target="/tools/dotfiles"'), rules)
-    assert(ai.includes('href="/infrastructure"'), "infrastructure")
+    const infra = ai.match(/<a href="\/infrastructure"[^>]*>/)?.[0]
+    assert(infra, "infrastructure")
+    assert(infra.includes('data-umami-event="cta"'), infra)
+    assert(infra.includes('data-umami-event-target="/infrastructure"'), infra)
     // The Ringmaster line reads whole, its name linked to the tool page.
     const ringmaster = ai.match(
       /<a href="\/tools\/ringmaster"[^>]*>Ringmaster<\/a>/,
@@ -196,12 +201,17 @@ siteTest(
       "Ringmaster line",
     )
     assert(ai.includes('href="#faq-ai-and-your-code"'), "AI-provider answer")
-    assert(ai.includes("data-why-not-just-ai-link"), "why-not-just-ai link")
+    const whyNot = ai.match(/<a [^>]*data-why-not-just-ai-link[^>]*>/)?.[0]
+    assert(whyNot, "why-not-just-ai link")
+    assert(whyNot.includes('data-umami-event="cta"'), whyNot)
+    assert(
+      whyNot.includes(`data-umami-event-target="${WHY_NOT_JUST_AI_PATH}"`),
+      whyNot,
+    )
     const text = visibleText(ai)
     for (
       const w of [
-        "separate reviewer agent",
-        "security included",
+        REVIEW_LINE,
         WEEKLY_AUDIT,
         "I answer for the result",
       ]
