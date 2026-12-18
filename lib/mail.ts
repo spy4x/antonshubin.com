@@ -8,9 +8,9 @@ import {
   type SendResult,
   type SmtpTransportFactory,
 } from "@spy4x/email/smtp"
-import type { EmailMessage } from "@spy4x/email/message"
+import type { EmailMessage, EmailTrace } from "@spy4x/email/message"
 
-export type { EmailMessage, EmailSender, SendResult }
+export type { EmailMessage, EmailSender, EmailTrace, SendResult }
 
 /** The SMTP relay the site sends through. */
 export interface SmtpSettings {

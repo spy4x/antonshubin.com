@@ -18,6 +18,8 @@ export interface Site {
 export interface StartedSite extends Site {
   /** Everything the server wrote to stderr; complete once `stop()` resolves. */
   stderr(): string
+  /** Everything the server wrote to stdout; complete once `stop()` resolves. */
+  stdout(): string
 }
 
 const ROOT_URL = new URL("../", import.meta.url)
@@ -123,21 +125,30 @@ export async function startSite(
     cwd: urlToPath(ROOT_URL),
     env: options.env,
     stdin: "null",
-    stdout: "null",
+    stdout: "piped",
     stderr: "piped",
   })
   const child = command.spawn()
 
   let stderrText = ""
-  const stderrDrain = child.stderr
-    .pipeTo(
-      new WritableStream<Uint8Array>({
-        write(chunk) {
-          stderrText += new TextDecoder().decode(chunk)
-        },
-      }),
-    )
-    .catch(() => {})
+  let stdoutText = ""
+  const drain = (
+    stream: ReadableStream<Uint8Array>,
+    add: (s: string) => void,
+  ) => {
+    const decoder = new TextDecoder()
+    return stream
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write(chunk) {
+            add(decoder.decode(chunk, { stream: true }))
+          },
+        }),
+      )
+      .catch(() => {})
+  }
+  const stderrDrain = drain(child.stderr, (s) => stderrText += s)
+  const stdoutDrain = drain(child.stdout, (s) => stdoutText += s)
 
   let stopped = false
   const stop = async (): Promise<void> => {
@@ -148,7 +159,7 @@ export async function startSite(
     } catch {
       // Already exited — nothing to kill.
     }
-    await Promise.all([child.status, stderrDrain])
+    await Promise.all([child.status, stderrDrain, stdoutDrain])
   }
 
   let hasExited = false
@@ -170,7 +181,14 @@ export async function startSite(
         signal: AbortSignal.timeout(1000),
       })
       await res.body?.cancel()
-      return { origin, get, html, stop, stderr: () => stderrText }
+      return {
+        origin,
+        get,
+        html,
+        stop,
+        stderr: () => stderrText,
+        stdout: () => stdoutText,
+      }
     } catch {
       await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
     }
