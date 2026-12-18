@@ -5,7 +5,11 @@ import { startSite } from "../harness.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { findTool } from "../../lib/tools.ts"
-import { composeFile } from "../../components/tools/mig/MigMiddle.tsx"
+import {
+  composeFile,
+  EMBED_SNIPPET,
+} from "../../components/tools/mig/MigMiddle.tsx"
+import { readFixture } from "../tool-fixtures.ts"
 
 const mig = findTool("mig")!
 // RFC 2606 host, so no test can reach the real calendar.
@@ -20,6 +24,10 @@ Deno.test("/tools/mig wears the frame with the README's claim as its h1 and the 
     assertEquals(mig.headline, "One owner, one link, no database.")
     assert(page.includes('src="/video/tools/mig/poster.webp'), "poster")
     assert(page.includes("/video/tools/mig/demo.webm"), "clip sources")
+    assert(
+      page.includes('href="https://github.com/spy4x/mig/issues"'),
+      "the open issues link does not go to mig's issues",
+    )
   } finally {
     await site.stop()
   }
@@ -132,4 +140,59 @@ Deno.test("/tools/mig lists the README's six reasons, the email card with its la
   } finally {
     await site.stop()
   }
+})
+
+const README = await readFixture(`mig`, `README.md`)
+
+/** The text of the first fenced `lang` block after the `## heading` line; throws when none. */
+function fenced(lang: string, heading: string): string {
+  const section = README.split(`\n## `).find((s) => s.startsWith(heading))
+  const block = section?.match(
+    new RegExp(`^\`\`\`${lang}\\n([\\s\\S]*?)^\`\`\`$`, "m"),
+  )
+  if (!block) throw new Error(`no \`${lang}\` block under "${heading}"`)
+  return block[1].replace(/\n$/, "")
+}
+
+/** `text` on one line, without the README's backticks and bold marks. */
+const plain = (text: string) =>
+  text.replace(/[`*]/g, "").replace(/\s+/g, " ").trim()
+
+Deno.test("mig's embed snippet is the one in the README's Embed it block", () => {
+  assert(
+    fenced("html", "Embed it").includes(EMBED_SNIPPET),
+    "EMBED_SNIPPET is not in the README's html block",
+  )
+})
+
+Deno.test("mig's compose file is the README's quick start at the pinned version", () => {
+  assertEquals(
+    composeFile(mig.registry!.version),
+    fenced("yaml", "Quick start"),
+  )
+})
+
+Deno.test("each mig feature is a README Why mig bullet, and only Web standards is left out", () => {
+  const section = README.split(`\n## `).find((s) => s.startsWith("Why mig"))!
+  const bullets = section.split(/^- /m).slice(1).map((b) => plain(b))
+  const quoted = mig.features!.map((f) => plain(`${f.title}. ${f.text}`))
+  assertEquals(bullets.filter((b) => !quoted.includes(b)).length, 1)
+  assertEquals(quoted.filter((q) => !bullets.includes(q)), [])
+  assert(
+    bullets.find((b) => !quoted.includes(b))!.startsWith("Web standards."),
+    "the bullet the page leaves out is not Web standards",
+  )
+})
+
+Deno.test("mig's Use it if and Skip it if lines are the README's sentence", () => {
+  const paragraph = README.split(/\n\n/).find((p) =>
+    p.startsWith("**Use it if**")
+  )
+  const [, use, skip] = plain(paragraph ?? "").match(
+    /^Use it if (.+?\.) Skip it if (.+)$/,
+  ) ?? []
+  assert(use && skip, "no Use it if / Skip it if paragraph in the README")
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+  assertEquals(mig.useIf, [cap(use)])
+  assertEquals(mig.dontUseIf, [cap(skip)])
 })

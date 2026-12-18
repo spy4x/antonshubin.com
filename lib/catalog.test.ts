@@ -13,6 +13,7 @@ import {
   startSteps,
 } from "./catalog.ts"
 import { promise } from "./promises.ts"
+import { blogArticles } from "./data.ts"
 
 Deno.test("the catalog holds the four decided items at the decided prices", () => {
   assertEquals(
@@ -88,6 +89,14 @@ Deno.test("every retired slug that points at a fragment points at a heading the 
   )
 })
 
+Deno.test("every kind of work that links a post links one that exists", () => {
+  const slugs = new Set(blogArticles.map((a) => a.slug))
+  const posts = catalogItems.flatMap((i) => i.alsoCovers ?? [])
+    .flatMap((c) => c.post ? [c.post] : [])
+  assert(posts.length > 0)
+  for (const post of posts) assert(slugs.has(post), `no blog post ${post}`)
+})
+
 Deno.test("every item has an SEO title and a service type, and no title repeats", () => {
   for (const item of catalogItems) {
     assert(item.seoTitle.length > 0 && item.category.length > 0, item.slug)
@@ -104,11 +113,13 @@ Deno.test("each item goes by one name: its short title is in its H1 and its page
   }
 })
 
-Deno.test("the llms line says the strategy session is paid, at its price", () => {
+Deno.test("the llms line says the Should I build this? session is paid, at its price", () => {
   const line = paidSessionLine()
   const session = catalogItems.find((i) => i.slug === "strategy-call")!
   assert(
-    line.startsWith(`The strategy session is paid (${priceLabel(session)}): `),
+    line.startsWith(
+      `The "${session.shortTitle}" session is paid (${priceLabel(session)}): `,
+    ),
     line,
   )
 })
@@ -166,7 +177,7 @@ Deno.test("the written brief link carries the service into the brief form", () =
 Deno.test("the free call and the paid session are two different things side by side", () => {
   const { free, paid } = callVersusSession()
   assert(free.title.includes("30-minute"))
-  assertEquals(paid.title, "Strategy session")
+  assertEquals(paid.title, "Should I build this?")
   assertEquals(paid.desc, catalogItems[0].summary)
   assertEquals(
     free.desc,
@@ -212,7 +223,7 @@ Deno.test("no 'Projects this fits' line is written in the first person", () => {
   }
 })
 
-Deno.test("no item but the strategy session calls its call a strategy call", () => {
+Deno.test("no item but the Should I build this? session calls its call a strategy call", () => {
   for (const item of catalogItems) {
     if (item.slug === "strategy-call") continue
     const text = [item.desc, item.outcome, ...item.cardPoints, ...item.includes]

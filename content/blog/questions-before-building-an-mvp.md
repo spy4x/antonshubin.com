@@ -7,7 +7,7 @@ tldr:
   - "Test the idea without code first if you can: a landing page, a spreadsheet, or you doing the job by hand."
   - "Cut teams, admin panels, phone apps and custom design from version one; buy sign-in, payments and email instead of building them."
   - "Never cut keeping users' data apart, backups, payments that charge correctly, or accounts in your own name."
-intro: "Most founders arrive with a feature list and ask what it costs. I answer with questions first, and the answers often make the list shorter and the quote smaller. These are the questions, in the order I ask them, so you can ask them yourself before you pay anyone, me included."
+intro: "Most founders arrive with a feature list and ask what it costs. I answer with questions first, and the answers often make the list shorter and the quote smaller. Ask yourself the same questions before you pay anyone, me included."
 coverImage: "/img/blog/questions-before-building-an-mvp/cover.png"
 coverAlt: "The Distracted Boyfriend meme: a man labelled \"Founder\" turns to stare at a passing woman labelled \"Teams, roles and a phone app\" while his girlfriend, labelled \"The feature customers pay for\", glares at him."
 coverSize: "720x480"
@@ -28,9 +28,7 @@ I'm a developer, so every feature you cut is work I don't get paid for. I ask
 anyway, because a smaller first version that ships beats a big one that's still
 "almost done" when the money runs out. Yes, if it works you might hire me for
 version two. If the test says nobody wants it, you keep the money, and that's
-the outcome I'd want if it were my budget. This post is for a founder with an
-idea, a budget and a feature list, about to hire someone or start building with
-AI.
+the outcome I'd want if it were my budget.
 
 ## Why start with questions instead of a quote?
 
@@ -94,9 +92,9 @@ come to the build with real customers telling you what matters.
 ## 4. What breaks if we leave this out?
 
 Cut every feature whose absence breaks nothing for your first customers. I ask
-this about every feature on the list, and if the honest answer is "nothing, for
-the first customers", it goes on the cut list. Not deleted: written down, with
-the reason, so it can come back the day a customer asks for it.
+this about every feature on the list, and if the answer is "nothing, for the
+first customers", it goes on the cut list. Not deleted: written down, with the
+reason, so it can come back the day a customer asks for it.
 
 The usual cut list for a first version, and why:
 
@@ -144,9 +142,9 @@ folder" means you're paying to rebuild a password reset.
 ![The Roll Safe meme: a man in a leather jacket taps his temple with a knowing grin. Captions: "Can't leak card numbers" and "If your app never sees them"](/img/blog/questions-before-building-an-mvp/roll-safe.webp "Security through not having the thing")
 
 If you'd like someone to go through these questions with you on your own idea,
-that's what my [strategy session](/catalog/strategy-call) is for: an hour on
-your project, with notes afterwards. You can also do it alone with this page,
-which is cheaper.
+that's what my ["Should I build this?" session](/catalog/strategy-call) is for:
+an hour on your project, with notes afterwards. You can also do it alone with
+this page, which is cheaper.
 
 ## 6. What never gets cut from an MVP?
 

@@ -1,7 +1,6 @@
 // Rendered-page test harness: boots the production build and hands tests a
 // running server to fetch pages from. See docs/testing.md "Rendered-page tests"
 // for the design this implements (build-before-test, design A) and why.
-import { getAvailablePort } from "@std/net"
 
 /** A running copy of the production server, for guard tests to fetch pages from. */
 export interface Site {
@@ -19,6 +18,8 @@ export interface Site {
 export interface StartedSite extends Site {
   /** Everything the server wrote to stderr; complete once `stop()` resolves. */
   stderr(): string
+  /** Everything the server wrote to stdout; complete once `stop()` resolves. */
+  stdout(): string
 }
 
 const ROOT_URL = new URL("../", import.meta.url)
@@ -46,6 +47,15 @@ async function assertBuilt(): Promise<void> {
         `both of which build before testing.`,
     )
   }
+}
+
+/**
+ * The port in the `Listening on http://<host>:<port>/` line `deno serve`
+ * prints to stderr once it is bound, or `null` before that line is complete.
+ */
+export function listeningPort(stderr: string): number | null {
+  const match = /Listening on https?:\/\/[^\s/]+:(\d+)\//.exec(stderr)
+  return match ? Number(match[1]) : null
 }
 
 /** Options for {@link startSite}. */
@@ -88,8 +98,9 @@ export async function startSite(
 ): Promise<StartedSite> {
   await assertBuilt()
 
-  const port = options.port ?? getAvailablePort()
-  const origin = `http://127.0.0.1:${port}`
+  // Port 0 lets the server's own bind pick a free port, which no other test
+  // file can take first; a port picked here and passed on could be (#943).
+  let origin = ""
 
   const get = (path: string, init?: RequestInit): Promise<Response> =>
     fetch(new URL(path, origin), { redirect: "manual", ...init })
@@ -104,25 +115,40 @@ export async function startSite(
   }
 
   const command = new Deno.Command(Deno.execPath(), {
-    args: ["serve", "-A", "--port", String(port), urlToPath(SERVER_ENTRY_URL)],
+    args: [
+      "serve",
+      "-A",
+      "--port",
+      String(options.port ?? 0),
+      urlToPath(SERVER_ENTRY_URL),
+    ],
     cwd: urlToPath(ROOT_URL),
     env: options.env,
     stdin: "null",
-    stdout: "null",
+    stdout: "piped",
     stderr: "piped",
   })
   const child = command.spawn()
 
   let stderrText = ""
-  const stderrDrain = child.stderr
-    .pipeTo(
-      new WritableStream<Uint8Array>({
-        write(chunk) {
-          stderrText += new TextDecoder().decode(chunk)
-        },
-      }),
-    )
-    .catch(() => {})
+  let stdoutText = ""
+  const drain = (
+    stream: ReadableStream<Uint8Array>,
+    add: (s: string) => void,
+  ) => {
+    const decoder = new TextDecoder()
+    return stream
+      .pipeTo(
+        new WritableStream<Uint8Array>({
+          write(chunk) {
+            add(decoder.decode(chunk, { stream: true }))
+          },
+        }),
+      )
+      .catch(() => {})
+  }
+  const stderrDrain = drain(child.stderr, (s) => stderrText += s)
+  const stdoutDrain = drain(child.stdout, (s) => stdoutText += s)
 
   let stopped = false
   const stop = async (): Promise<void> => {
@@ -133,7 +159,7 @@ export async function startSite(
     } catch {
       // Already exited — nothing to kill.
     }
-    await Promise.all([child.status, stderrDrain])
+    await Promise.all([child.status, stderrDrain, stdoutDrain])
   }
 
   let hasExited = false
@@ -144,12 +170,25 @@ export async function startSite(
   const deadline = Date.now() + READY_TIMEOUT_MS
   while (Date.now() < deadline) {
     if (hasExited) break
+    const port = listeningPort(stderrText)
+    if (port === null) {
+      await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
+      continue
+    }
+    origin = `http://127.0.0.1:${port}`
     try {
       const res = await fetch(`${origin}/`, {
         signal: AbortSignal.timeout(1000),
       })
       await res.body?.cancel()
-      return { origin, get, html, stop, stderr: () => stderrText }
+      return {
+        origin,
+        get,
+        html,
+        stop,
+        stderr: () => stderrText,
+        stdout: () => stdoutText,
+      }
     } catch {
       await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS))
     }
@@ -160,7 +199,7 @@ export async function startSite(
     : `the server did not answer within ${READY_TIMEOUT_MS}ms`
   await stop()
   throw new Error(
-    `startSite(): ${reason} (tried ${origin}).\nstderr:\n${
+    `startSite(): ${reason} (tried ${origin || "no port yet"}).\nstderr:\n${
       stderrText.trim() || "(empty)"
     }`,
   )
