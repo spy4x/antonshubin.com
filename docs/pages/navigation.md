@@ -25,10 +25,10 @@ the portrait is the current page on Home and the current section
 list (`portraitCurrent()` in `lib/nav.ts`). The icons come from
 `@spy4x/preact-icons`. Keep the markup small, because under `scripts/lcp.ts`'s
 network profile every extra KB on every page measurably delays the home page's
-LCP image. The phone header (photo and name on the left, a quiet Contact link on
-the right) is plain markup in `components/Layout.tsx`; the time zone is in the
-footer. Contact (`CONTACT_LABEL`, `contactHref()`) goes to `/book` in the same
-tab, is current in the rail and the sheet only there, and carries
+LCP element. The phone header (photo and name on the left, a quiet Contact link
+on the right) is plain markup in `components/Layout.tsx`; the time zone is in
+the footer. Contact (`CONTACT_LABEL`, `contactHref()`) goes to `/book` in the
+same tab, is current in the rail and the sheet only there, and carries
 `data-nav-contact` (`data-header-contact` in the header), never
 `data-primary-book`; with `SCHEDULE_URL` unset it goes to that page's written
 brief (`/book#brief`). The footer's Contact group links the same page.
