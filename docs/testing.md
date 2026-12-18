@@ -180,6 +180,11 @@ itself (`Promise.all([page.waitForNavigation(), click])` or `page.waitForURL`)
 instead of a bare `waitForLoadState` after it, which can resolve on the old
 page. Never retry a test on this error.
 
+Playwright's `:visible` checks only the element it is attached to, so
+`section:visible .c` still matches a `.c` that is `display:none`. Put it on the
+last compound of the selector (`section .c:visible`) or use
+`.filter({ visible: true })`; both treat `opacity: 0` as visible.
+
 - `test/lead-form.browser.test.ts` (#157): submits the lead form (stubbing
   `/api/lead`), asserts focus lands on the success heading without scrolling the
   page, and that the form/success panels swap `inert`. The success heading needs
