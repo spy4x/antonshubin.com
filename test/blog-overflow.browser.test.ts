@@ -15,17 +15,18 @@ import { startSite } from "./harness.ts"
 import { launchChromium, newPage } from "./browser.ts"
 
 /** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
-async function axeViolations(page: Page): Promise<string[]> {
+async function axeViolations(
+  page: Page,
+  tags = ["wcag2a", "wcag2aa"],
+): Promise<string[]> {
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
-  const results = await page.evaluate(async () => {
+  const results = await page.evaluate(async (values) => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe
-    return await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
-    })
-  }) as { violations: { id: string; nodes: { html: string }[] }[] }
+    return await axe.run(document, { runOnly: { type: "tag", values } })
+  }, tags) as { violations: { id: string; nodes: { html: string }[] }[] }
   return results.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 160)}`)
   )
@@ -301,7 +302,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
     const metrics = (page: Page) =>
       page.evaluate(() => {
         const img = document.querySelector<HTMLImageElement>(".lightbox-image")!
-        const frame = document.querySelector(".lightbox-frame")!
+        const frame = document.querySelector(".lightbox-scroll")!
         return {
           width: img.getBoundingClientRect().width,
           natural: img.naturalWidth,
@@ -354,7 +355,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
         await page.keyboard.press("ArrowRight")
         await page.keyboard.press("ArrowDown")
         await page.waitForFunction(() => {
-          const f = document.querySelector(".lightbox-frame")!
+          const f = document.querySelector(".lightbox-scroll")!
           return f.scrollLeft > 0 && f.scrollTop > 0
         })
         // Space toggles back too.
@@ -374,7 +375,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
         const dialog = await open(page)
         await dialog.getByRole("button", { name: "Actual size" }).click()
         await page.evaluate(() => {
-          const f = document.querySelector(".lightbox-frame")!
+          const f = document.querySelector(".lightbox-scroll")!
           f.scrollTo(f.scrollWidth, f.scrollHeight)
         })
         for (const name of ["Close", "Fit to screen"]) {
@@ -438,16 +439,168 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
       },
     )
 
-    await t.step("a zoomed lightbox has no axe violations", async () => {
-      const page = await newPage(browser!, {
-        viewport: { width: 390, height: 844 },
-      })
-      const dialog = await open(page)
-      await dialog.getByRole("button", { name: "Actual size" }).click()
-      await dialog.getByRole("button", { name: "Fit to screen" }).waitFor()
-      assertEquals(await axeViolations(page), [])
-      await page.close()
-    })
+    await t.step(
+      "a zoomed lightbox has no axe violation, best-practice rules included",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 390, height: 844 },
+        })
+        const dialog = await open(page)
+        await dialog.getByRole("button", { name: "Actual size" }).click()
+        await dialog.getByRole("button", { name: "Fit to screen" }).waitFor()
+        assertEquals(
+          await axeViolations(page, ["wcag2a", "wcag2aa", "best-practice"]),
+          [],
+        )
+        await page.close()
+      },
+    )
+
+    await t.step(
+      "zoomed at scroll 0, the picture starts below both buttons and inside the screen",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 390, height: 844 },
+        })
+        const dialog = await open(page)
+        await dialog.getByRole("button", { name: "Actual size" }).click()
+        await dialog.getByRole("button", { name: "Fit to screen" }).waitFor()
+        const toggle = await dialog.getByRole("button", {
+          name: "Fit to screen",
+        }).boundingBox()
+        const close = await dialog.getByRole("button", { name: "Close" })
+          .boundingBox()
+        const img = await page.locator(".lightbox-image").boundingBox()
+        assert(toggle && close && img, "a box is missing")
+        assertEquals(
+          toggle.height,
+          close.height,
+          "the buttons differ in height",
+        )
+        assertEquals(toggle.y, close.y, "the buttons' tops differ")
+        assert(
+          img.x >= 0 && img.y >= 0,
+          `the picture starts at ${img.x},${img.y}`,
+        )
+        assert(
+          img.y >= toggle.y + toggle.height && img.y >= close.y + close.height,
+          `the picture's top ${img.y} is under a button`,
+        )
+        const caption = await page.locator(".lightbox-scroll figcaption")
+          .isVisible()
+        assertEquals(caption, false, "the caption shows while zoomed")
+        await page.close()
+      },
+    )
+
+    await t.step(
+      "after keyboard zoom the scroller shows the focus ring inside the edge, and Shift+Tab reaches Close then the toggle",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 390, height: 844 },
+        })
+        const dialog = await open(page)
+        await dialog.getByRole("button", { name: "Actual size" }).press("Enter")
+        await dialog.getByRole("region", {
+          name: "Zoomed image, scroll to pan",
+        })
+          .waitFor()
+        const ring = await page.evaluate(() => {
+          const probe = document.createElement("i")
+          probe.style.color = "var(--color-ring)"
+          document.body.append(probe)
+          const colour = getComputedStyle(probe).color
+          probe.remove()
+          const s = getComputedStyle(document.activeElement!)
+          return {
+            colour,
+            shadow: s.boxShadow,
+            outlineStyle: s.outlineStyle,
+            scroller: document.activeElement?.classList.contains(
+              "lightbox-scroll",
+            ),
+          }
+        })
+        assert(ring.scroller, "the scroller does not have focus")
+        assert(
+          ring.shadow.includes(ring.colour) && ring.shadow.includes("inset"),
+          `the focus ring is ${ring.shadow}, not an inset ${ring.colour}`,
+        )
+        const name = () =>
+          page.evaluate(() =>
+            document.activeElement?.getAttribute("aria-label") ??
+              document.activeElement?.textContent
+          )
+        await page.keyboard.press("Shift+Tab")
+        assertEquals(await name(), "Close")
+        await page.keyboard.press("Shift+Tab")
+        assertEquals(await name(), "Fit to screen")
+        await page.keyboard.press("Tab")
+        assertEquals(await name(), "Close")
+        await page.keyboard.press("Tab")
+        assertEquals(
+          await page.evaluate(() =>
+            document.activeElement?.classList.contains("lightbox-scroll")
+          ),
+          true,
+          "Tab from Close does not reach the scroller",
+        )
+        await page.close()
+      },
+    )
+
+    await t.step(
+      "a tap on the picture while the scroller has focus un-zooms and moves focus to the toggle, not <body>",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 390, height: 844 },
+        })
+        const dialog = await open(page)
+        await dialog.getByRole("button", { name: "Actual size" }).press("Enter")
+        await dialog.getByRole("region", {
+          name: "Zoomed image, scroll to pan",
+        })
+          .waitFor()
+        await page.locator(".lightbox-image").click()
+        await dialog.getByRole("button", { name: "Actual size" }).waitFor()
+        assertEquals(
+          await page.evaluate(() => document.activeElement?.textContent),
+          "Actual size",
+        )
+        await page.close()
+      },
+    )
+
+    await t.step(
+      "a picture that fits does not zoom on a click, and shows no zoom cursor",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 1440, height: 900 },
+        })
+        const dialog = await open(
+          page,
+          `[data-lightbox]:has(img[src*="no-admin-ui"])`,
+        )
+        await page.waitForFunction(() =>
+          document.querySelector<HTMLImageElement>(".lightbox-image")?.complete
+        )
+        assertEquals(
+          await page.locator(".lightbox-image").evaluate((el) =>
+            getComputedStyle(el).cursor
+          ),
+          "auto",
+        )
+        await page.locator(".lightbox-image").click()
+        await page.waitForTimeout(300)
+        assertEquals(await dialog.isVisible(), true, "the click closed it")
+        assertEquals(await dialog.getByRole("region").count(), 0)
+        assertEquals(
+          await page.locator(".lightbox-scroll[data-zoomed]").count(),
+          0,
+        )
+        await page.close()
+      },
+    )
 
     await t.step(
       "a 702px picture that fits a 1440px screen offers no zoom",
@@ -503,6 +656,44 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           }
           await page.close()
         }
+      },
+    )
+
+    await t.step(
+      "a picture closed before it loaded does not switch the toggle on for the next one",
+      async () => {
+        const page = await newPage(browser!, {
+          viewport: { width: 1440, height: 900 },
+        })
+        const held: Route[] = []
+        await page.route(/slots-new-york/, (route) => {
+          held.push(route)
+        })
+        await page.goto(`${site.origin}${post}`, { waitUntil: "load" })
+        await page.locator(slots).click()
+        const dialog = page.getByRole("dialog")
+        await dialog.waitFor({ state: "visible" })
+        await page.waitForFunction(() =>
+          document.querySelector(".lightbox-image")
+        )
+        assert(held.length, "the lightbox did not request the picture")
+        await page.keyboard.press("Escape")
+        await dialog.waitFor({ state: "hidden" })
+        await page.locator(`[data-lightbox]:has(img[src*="no-admin-ui"])`)
+          .click()
+        await page.waitForFunction(() =>
+          document.querySelector<HTMLImageElement>(".lightbox-image")?.complete
+        )
+        for (const route of held) await route.continue()
+        // A fixed pause: the proof is that nothing appears.
+        await page.waitForTimeout(500)
+        assertEquals(
+          await dialog.getByRole("button").evaluateAll((bs) =>
+            bs.map((b) => b.textContent || b.getAttribute("aria-label"))
+          ),
+          ["Close"],
+        )
+        await page.close()
       },
     )
   } finally {
