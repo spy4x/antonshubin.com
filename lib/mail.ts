@@ -23,6 +23,8 @@ export interface SmtpSettings {
   /** Name announced in EHLO; the site's own hostname. Absent: nodemailer
    * uses the machine's, which inside a container is `[127.0.0.1]`. */
   ehloName?: string
+  /** Sink for `@spy4x/email`'s one line per send; `console.log` when absent. */
+  log?: (line: string) => void
 }
 
 /** Raw SMTP_* values, as `lib/config.ts` or a script reads them. */
