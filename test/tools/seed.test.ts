@@ -133,6 +133,14 @@ seedTest(
   },
 )
 
+seedTest("no image on the Seed page has sizes without srcset", (page) => {
+  // Browsers ignore `sizes` on an image with no `srcset` to pick from (#856).
+  const orphans = [...page.matchAll(/<img\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => /\ssizes=/.test(tag) && !/\ssrcset=/.test(tag))
+  assertEquals(orphans, [])
+})
+
 seedTest(
   "the Seed page sends no visitor to the admin panel",
   (page) => {
