@@ -1,14 +1,15 @@
 /**
  * The pixel size of each picture a post body shows (#585), so the renderer
- * can give every WebP and PNG `<img>` its `width` and `height` and the page
- * reserves the picture's space before the file loads.
+ * can give every WebP, PNG and SVG `<img>` its `width` and `height` and the
+ * page reserves the picture's space before the file loads.
  *
  * Only a site path under `/img/` with no `..` segment is read, from
  * `static/` relative to the working directory, the same place
  * `lib/blog-posts.ts` checks each cover. Anything else, a file that is
- * missing or unreadable, and a format `imageSize()` does not know (SVG until
- * #866) gets no size, so the post still renders. Each file's first bytes are
- * read once per process: the files do not change within a deploy.
+ * missing or unreadable, a format `imageSize()` does not know, and an SVG
+ * whose root has no size get no size, so the post still renders. Each file's
+ * first bytes are read once per process: the files do not change within a
+ * deploy.
  */
 import { marked } from "marked"
 import { type ImageSize, imageSize } from "@spy4x/platform/universal/image-size"
@@ -22,8 +23,11 @@ export interface PostImageSizeOptions {
   readHead?: (path: string) => Promise<Uint8Array | null>
 }
 
-/** `imageSize()` reads at most this many bytes of a header. */
-const HEADER_BYTES = 30
+/**
+ * `imageSize()` reads at most 30 bytes of a WebP or PNG header and the first
+ * 4096 of an SVG.
+ */
+const HEADER_BYTES = 4096
 
 const sizeCache = new Map<string, Promise<ImageSize | undefined>>()
 
@@ -46,7 +50,7 @@ function imageSources(markdown: string): Set<string> {
 }
 
 /**
- * The size of each local WebP or PNG picture in a post's `markdown`, by its
+ * The size of each local WebP, PNG or SVG picture in a post's `markdown`, by its
  * source as written, for `renderBlogPost()`'s `imageSizes` option.
  */
 export async function postImageSizes(
