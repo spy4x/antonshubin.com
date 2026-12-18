@@ -12,7 +12,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page, Route } from "playwright"
 import axeCore from "axe-core"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import { colourShare, launchChromium, newPage, PARCHMENT } from "./browser.ts"
 
 /** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
 async function axeViolations(
@@ -352,6 +352,10 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           name: "Zoomed image, scroll to pan",
         })
           .waitFor()
+        // Focus moves to the scroller in an effect after the render.
+        await page.waitForFunction(() =>
+          document.activeElement?.classList.contains("lightbox-scroll")
+        )
         await page.keyboard.press("ArrowRight")
         await page.keyboard.press("ArrowDown")
         await page.waitForFunction(() => {
@@ -494,7 +498,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
     )
 
     await t.step(
-      "after keyboard zoom the scroller shows the focus ring inside the edge, and Shift+Tab reaches Close then the toggle",
+      "after keyboard zoom and panning the scroller's focus ring still shows on all four edges, and Shift+Tab reaches Close then the toggle",
       async () => {
         const page = await newPage(browser!, {
           viewport: { width: 390, height: 844 },
@@ -505,27 +509,43 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           name: "Zoomed image, scroll to pan",
         })
           .waitFor()
-        const ring = await page.evaluate(() => {
-          const probe = document.createElement("i")
-          probe.style.color = "var(--color-ring)"
-          document.body.append(probe)
-          const colour = getComputedStyle(probe).color
-          probe.remove()
-          const s = getComputedStyle(document.activeElement!)
-          return {
-            colour,
-            shadow: s.boxShadow,
-            outlineStyle: s.outlineStyle,
-            scroller: document.activeElement?.classList.contains(
-              "lightbox-scroll",
-            ),
-          }
-        })
-        assert(ring.scroller, "the scroller does not have focus")
-        assert(
-          ring.shadow.includes(ring.colour) && ring.shadow.includes("inset"),
-          `the focus ring is ${ring.shadow}, not an inset ${ring.colour}`,
+        await page.waitForFunction(() =>
+          document.activeElement?.classList.contains("lightbox-scroll")
         )
+        // Pan into the middle of the picture, so it covers every edge, then
+        // read the drawn pixels: the ring must still show on all four.
+        for (let i = 0; i < 6; i++) {
+          await page.keyboard.press("ArrowRight")
+          await page.keyboard.press("ArrowDown")
+        }
+        // Arrow keys scroll smoothly: wait until the scroller has panned and
+        // held still for one poll, still holding focus.
+        await page.waitForFunction(() => {
+          const el = document.activeElement
+          if (!el?.classList.contains("lightbox-scroll")) return false
+          const at = `${el.scrollLeft},${el.scrollTop}`
+          const w = globalThis as unknown as { lastPan?: string }
+          const still = w.lastPan === at
+          w.lastPan = at
+          return still && el.scrollLeft > 0 && el.scrollTop > 0
+        })
+        const edges = {
+          left: { x: 0, y: 400, width: 2, height: 40 },
+          right: { x: 388, y: 400, width: 2, height: 40 },
+          top: { x: 175, y: 0, width: 40, height: 2 },
+          bottom: { x: 175, y: 842, width: 40, height: 2 },
+        }
+        for (const [edge, clip] of Object.entries(edges)) {
+          const share = await colourShare(
+            page,
+            await page.screenshot({ clip }),
+            PARCHMENT,
+          )
+          assert(
+            share > 0.9,
+            `the focus ring shows on ${share} of the ${edge} edge after panning`,
+          )
+        }
         const name = () =>
           page.evaluate(() =>
             document.activeElement?.getAttribute("aria-label") ??
@@ -561,6 +581,9 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           name: "Zoomed image, scroll to pan",
         })
           .waitFor()
+        await page.waitForFunction(() =>
+          document.activeElement?.classList.contains("lightbox-scroll")
+        )
         await page.locator(".lightbox-image").click()
         await dialog.getByRole("button", { name: "Actual size" }).waitFor()
         assertEquals(

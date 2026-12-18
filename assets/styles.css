@@ -1174,11 +1174,11 @@ kbd {
   display: none;
 }
 
-/* The scroller fills the screen, so its ring sits inside the edge. */
+/* The scroller fills the screen, so its ring sits inside the edge. An
+   outline, not an inset shadow: a shadow paints under the zoomed picture. */
 .lightbox-scroll:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--color-ring), inset 0 0 0 4px
-    var(--color-ink);
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
 }
 
 /* Image Gallery Lightbox */
