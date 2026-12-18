@@ -123,9 +123,9 @@ the brief before the pull request opens.
 5. Posts of 8 minutes or more get a contents list of their `##` headings, so
    give a long post real section headings. Every `##` and `###` gets an id from
    its text.
-6. Add any figures the post uses under `static/img/blog/<slug>/` as WebP, run
-   `deno task strip-metadata` on them, then run `deno task og <slug>` for the
-   1200×630 preview and commit `static/img/og/blog/<slug>.png` together with
+6. Add any figures the post uses under `static/img/blog/<slug>/` as SVG or WebP,
+   run `deno task strip-metadata` on them, then run `deno task og <slug>` for
+   the 1200×630 preview and commit `static/img/og/blog/<slug>.png` together with
    `scripts/og-hashes.json`. It writes only that post's PNG, needs no build and
    no `deno install` first, and leaves `docs/social-preview.png` alone (that one
    is `deno task social-preview`). `deno task og` without a slug writes only the
@@ -139,16 +139,20 @@ the brief before the pull request opens.
    (`deno task lcp --ab`, preact-components post). Every image has an alt text
    that says what it shows and a caption (the Markdown title), and sits next to
    the text that talks about it. Real screenshots only, captured at 2x with the
-   repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup.
-7. **A cover: a meme or an AI picture, never a plain screenshot or text card**
-   (Anton, 1 November 2026: covers "make each blog post feel individual and
-   live"). `/blog` shows the 1000×420 banner beside the post, the post page
+   repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup. The
+   site serves a blog SVG from its own origin, so it must be self-contained: no
+   script, event attribute, `foreignObject`, `image`, `meta`, `javascript:`,
+   `@import`, `&#` character reference, backslash, animated `href`, or `href` or
+   `url(` other than `#…`; `test/blog-svg-fonts.test.ts` refuses each.
+7. **A cover: a meme or an SVG illustration, never a plain screenshot or text
+   card** (Anton, 1 November 2026: covers "make each blog post feel individual
+   and live"). `/blog` shows the 1000×420 banner beside the post, the post page
    shows the whole picture at its own shape under its header (opening in the
    lightbox on a tap), and `publish:blog` sends it to Dev.to as `main_image` and
    in the newsletter mail. Pick a well-known meme template whose joke is the
-   post's point, or generate a picture when an image model is at hand, and
-   caption it only with what the post itself says (AGENTS.md "Content rule": no
-   new number or claim).
+   post's point, or draw an SVG illustration (the `design` skill, "Pictures are
+   code"), and caption it only with what the post itself says (AGENTS.md
+   "Content rule": no new number or claim).
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
    captions and writes `cover.png` (1000×420), `cover.webp`, `cover-720.webp`
    and `cover-480.webp` for the banner, plus `cover-full.webp` (the whole
