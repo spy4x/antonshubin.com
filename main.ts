@@ -5,6 +5,7 @@ import { SCHEDULE_URL, UMAMI_PRECONNECT_ORIGIN } from "./lib/config.ts"
 import { cacheControlFor } from "./lib/cache-control.ts"
 import { redirectTarget } from "./lib/redirects.ts"
 import { siteCsrf } from "./lib/csrf.ts"
+import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
 
@@ -76,6 +77,10 @@ app.use(async (ctx) => {
     headers: { Location: target + ctx.url.search },
   })
 })
+
+// One log line, with an id and the visitor's address, per request to a route
+// that sends mail; before the CSRF guard, so its refusals are logged too.
+app.use(traceRequests())
 
 // Cross-site POSTs to the mailing and unsubscribe routes answer 403 (#253).
 app.use(siteCsrf())

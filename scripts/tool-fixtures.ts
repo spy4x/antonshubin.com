@@ -7,10 +7,12 @@
  *   deno task pull:tool-fixtures
  *
  * Idempotent: the same refs write the same bytes. Any answer outside 2xx stops
- * the run with the URL before a file is written. `.txt` keeps `deno fmt` away.
+ * the run with the URL before a file is written or deleted. Copies the list no
+ * longer names are deleted. `.txt` keeps `deno fmt` away.
  */
 import { tool } from "../lib/tools.ts"
 import { CONFIG_VERSION } from "../components/tools/caldav-mcp/data.ts"
+import { pullFixtures } from "./pull-fixtures.ts"
 
 /** One upstream file of a spy4x repository, at a tag or a commit. */
 export interface ToolFixture {
@@ -46,24 +48,18 @@ export function fixturePath({ repo, ref, path }: ToolFixture): string {
   return `test/fixtures/${repo}/${ref}/${path}.txt`
 }
 
-if (import.meta.main) {
-  const files = await Promise.all(FIXTURES.map(async (f) => {
-    const url =
-      `https://raw.githubusercontent.com/spy4x/${f.repo}/${f.ref}/${f.path}`
-    const res = await fetch(url)
-    if (!res.ok) {
-      await res.body?.cancel()
-      throw new Error(`${url} answered ${res.status}`)
-    }
-    return {
+/** Pulls every fixture; prunes only the repo folders, never `rostok/`. */
+export function pull(fetch?: typeof globalThis.fetch, dir?: string) {
+  return pullFixtures({
+    files: FIXTURES.map((f) => ({
+      url:
+        `https://raw.githubusercontent.com/spy4x/${f.repo}/${f.ref}/${f.path}`,
       target: fixturePath(f),
-      bytes: new Uint8Array(await res.arrayBuffer()),
-    }
-  }))
-  for (const { target, bytes } of files) {
-    await Deno.mkdir(target.slice(0, target.lastIndexOf(`/`)), {
-      recursive: true,
-    })
-    await Deno.writeFile(target, bytes)
-  }
+    })),
+    roots: [...new Set(FIXTURES.map((f) => `test/fixtures/${f.repo}`))],
+    fetch,
+    dir,
+  })
 }
+
+if (import.meta.main) await pull()

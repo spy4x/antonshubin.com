@@ -38,20 +38,22 @@ export function isCloudflareAddress(address: string): boolean {
 export const clientKey: (address: string) => string = clientIpBucket
 
 /**
- * The key to rate-limit a request by ({@link clientKey}): X-Real-IP (written
- * by Traefik), or, when that is a Cloudflare edge, the visitor Cloudflare
- * names in CF-Connecting-IP. X-Forwarded-For is never read. A header that is
- * not exactly one IP address counts as absent. Without X-Real-IP (only when
- * the app runs without Traefik, as in a test) it falls back to the socket
- * address.
+ * The visitor's address: X-Real-IP (written by Traefik), or, when that is a
+ * Cloudflare edge, the visitor Cloudflare names in CF-Connecting-IP.
+ * X-Forwarded-For is never read. A header that is not exactly one IP address
+ * counts as absent. Without X-Real-IP (only when the app runs without Traefik,
+ * as in a test) it falls back to the socket address.
  */
-export function requestClientIp(req: Request, socketAddress?: string): string {
+export function requestIp(req: Request, socketAddress?: string): string {
   const peer = clientIp(req, socketAddress, "x-real-ip")
-  return clientKey(
-    clientIp(req, peer, "cf-connecting-ip", {
-      trustedProxies: CLOUDFLARE_IP_RANGES,
-    }),
-  )
+  return clientIp(req, peer, "cf-connecting-ip", {
+    trustedProxies: CLOUDFLARE_IP_RANGES,
+  })
+}
+
+/** The key to rate-limit a request by: {@link clientKey} of {@link requestIp}. */
+export function requestClientIp(req: Request, socketAddress?: string): string {
+  return clientKey(requestIp(req, socketAddress))
 }
 
 /** The socket address from Deno's serve info, when the transport has one. */

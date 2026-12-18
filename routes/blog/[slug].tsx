@@ -9,6 +9,7 @@ import {
   type PostSegment,
   renderBlogPost,
 } from "../../lib/markdown.ts"
+import { postImageSizes } from "../../lib/post-image-sizes.ts"
 import { PostBody } from "../../components/PostBody.tsx"
 import { coverWebp } from "../../lib/blog-posts.ts"
 import BlogImageEnhancer from "../../islands/BlogImageEnhancer.tsx"
@@ -81,7 +82,12 @@ export const handler = define.handlers({
 
     const markdown = await getArticleContent(slug)
     const body = markdown ? postBody(markdown) : null
-    const rendered = body ? await renderBlogPost(body, { slug }) : null
+    const rendered = body
+      ? await renderBlogPost(body, {
+        slug,
+        imageSizes: await postImageSizes(body),
+      })
+      : null
 
     return page<PageData>({
       article,

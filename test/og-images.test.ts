@@ -5,6 +5,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { blogArticles, projects } from "../lib/data.ts"
 import { tools } from "../lib/tools.ts"
+import { cardHtml, ogFonts } from "../scripts/og-card.ts"
 
 const OG_ROOT = new URL("../static/img/og/", import.meta.url)
 
@@ -177,4 +178,25 @@ Deno.test("the GitHub social preview is a 1280x640 PNG", async () => {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
   assertEquals(view.getUint32(16), 1280, `${relative}: width`)
   assertEquals(view.getUint32(20), 640, `${relative}: height`)
+})
+
+Deno.test("a card declares only the site's Literata and Geist faces", async () => {
+  const html = cardHtml("Заголовок", "Подзаголовок", await ogFonts())
+  const families = new Set(
+    [...html.matchAll(/font-family:\s*([^;}]+)/g)].map((m) => m[1]),
+  )
+  for (const family of families) {
+    assert(
+      /^"(Literata|Geist)"(, (serif|sans-serif))?$/.test(family.trim()),
+      `card names a font the site does not ship: ${family}`,
+    )
+  }
+  for (
+    const face of [
+      /"Literata"[^}]*font-weight: 600/,
+      /"Geist"[^}]*font-weight: 400/,
+    ]
+  ) {
+    assert(face.test(html), `card lacks an @font-face matching ${face}`)
+  }
 })

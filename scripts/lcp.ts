@@ -12,7 +12,11 @@
  *   - `network`: CDP `Network.emulateNetworkConditions` (150ms latency,
  *     200 KB/s down/up — a slow-3G-ish profile).
  * Both block service workers on the browser context, so a cached worker
- * never masks a real first-load regression.
+ * never masks a real first-load regression, and both load the page through
+ * nginx with gzip (the Lighthouse check's `scripts/lighthouse/nginx.conf`),
+ * because production serves it compressed: measured uncompressed, a page
+ * that grew by 14.5 KB of HTML and CSS showed a 132 ms gap that was 12 ms
+ * behind gzip (#549, #556). Needs `nginx` on the PATH.
  * Default runs both and reports each separately — a fix that only shows up
  * under one of the two (font preloads competing for a slow connection's
  * limited bandwidth, for instance) would otherwise hide in the other.
@@ -40,6 +44,7 @@ import { type Site, startSite } from "../test/harness.ts"
 import { launchChromium } from "../test/browser.ts"
 import type { Browser } from "playwright"
 import { resolve } from "@std/path"
+import { getAvailablePort } from "@std/net"
 
 type Mode = "cpu" | "network"
 
@@ -98,7 +103,6 @@ async function startSiteAt(relativeDir: string): Promise<Site> {
       `${serverEntry} not found — run "deno task build" in ${dir} first.`,
     )
   }
-  const { getAvailablePort } = await import("@std/net")
   const port = getAvailablePort()
   const origin = `http://127.0.0.1:${port}`
   const command = new Deno.Command(Deno.execPath(), {
@@ -108,15 +112,16 @@ async function startSiteAt(relativeDir: string): Promise<Site> {
     stderr: "null",
   })
   const process = command.spawn()
-  const deadline = Date.now() + 20_000
-  while (Date.now() < deadline) {
+  try {
+    await waitForOrigin(origin)
+  } catch (error) {
     try {
-      const res = await fetch(origin)
-      await res.body?.cancel()
-      break
+      process.kill()
     } catch {
-      await new Promise((r) => setTimeout(r, 100))
+      // already stopped
     }
+    await process.status
+    throw error
   }
   return {
     origin,
@@ -134,6 +139,86 @@ async function startSiteAt(relativeDir: string): Promise<Site> {
       await process.status
     },
   }
+}
+
+/** Waits up to 20 s for a server to answer at `origin`. */
+async function waitForOrigin(origin: string): Promise<void> {
+  const deadline = Date.now() + 20_000
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(origin, { signal: AbortSignal.timeout(2_000) })
+      await res.body?.cancel()
+      return
+    } catch {
+      await new Promise((r) => setTimeout(r, 100))
+    }
+  }
+  throw new Error(`${origin} did not answer within 20 s`)
+}
+
+/** A server the samples load from: the site itself, or nginx in front of it. */
+interface Proxy {
+  origin: string
+  stop(): Promise<void>
+}
+
+/** Puts nginx with gzip in front of a running site, with the config the
+ * Lighthouse check uses (`scripts/lighthouse/nginx.conf`): production serves
+ * every page compressed, so an uncompressed sample measures bytes no reader
+ * downloads (#556). Needs `nginx` on the PATH. */
+async function gzipProxy(siteOrigin: string): Promise<Proxy> {
+  const port = getAvailablePort()
+  const origin = `http://127.0.0.1:${port}`
+  const dir = await Deno.makeTempDir({ prefix: "lcp-nginx-" })
+  const template = await Deno.readTextFile(
+    new URL("lighthouse/nginx.conf", import.meta.url),
+  )
+  await Deno.writeTextFile(
+    `${dir}/nginx.conf`,
+    template.replaceAll("@NGINX_PORT@", String(port))
+      .replaceAll("@SITE_PORT@", new URL(siteOrigin).port),
+  )
+  let child: Deno.ChildProcess
+  try {
+    child = new Deno.Command("nginx", {
+      args: [
+        "-p",
+        dir,
+        "-e",
+        "stderr",
+        "-c",
+        `${dir}/nginx.conf`,
+        "-g",
+        "daemon off;",
+      ],
+      stdout: "null",
+      stderr: "null",
+    }).spawn()
+  } catch (error) {
+    await Deno.remove(dir, { recursive: true })
+    throw new Error(
+      `cannot start nginx (install it, as for deno task lighthouse)`,
+      {
+        cause: error,
+      },
+    )
+  }
+  const stop = async () => {
+    try {
+      child.kill()
+    } catch {
+      // already stopped
+    }
+    await child.status
+    await Deno.remove(dir, { recursive: true })
+  }
+  try {
+    await waitForOrigin(origin)
+  } catch (error) {
+    await stop()
+    throw error
+  }
+  return { origin, stop }
 }
 
 /** One LCP sample: a fresh Chromium instance, a fresh page, navigate, read
@@ -217,17 +302,24 @@ if (args.ab) {
   console.log(
     `A/B: A=${dirA}  B=${dirB}  path=${args.path}  n=${args.n} per build per mode`,
   )
-  const siteA = await startSiteAt(dirA)
-  const siteB = await startSiteAt(dirB)
+  const servers: Proxy[] = []
   try {
+    const siteA = await startSiteAt(dirA)
+    servers.push(siteA)
+    const siteB = await startSiteAt(dirB)
+    servers.push(siteB)
+    const proxyA = await gzipProxy(siteA.origin)
+    servers.push(proxyA)
+    const proxyB = await gzipProxy(siteB.origin)
+    servers.push(proxyB)
     for (const mode of args.modes) {
       const samplesA: number[] = []
       const samplesB: number[] = []
       for (let i = 0; i < args.n; i++) {
         // Alternate A, B, A, B, ... so neither build is consistently
         // measured earlier or later in the run.
-        const lcpA = await sampleOnce(siteA.origin, mode, args.path)
-        const lcpB = await sampleOnce(siteB.origin, mode, args.path)
+        const lcpA = await sampleOnce(proxyA.origin, mode, args.path)
+        const lcpB = await sampleOnce(proxyB.origin, mode, args.path)
         samplesA.push(lcpA)
         samplesB.push(lcpB)
         console.log(
@@ -240,22 +332,24 @@ if (args.ab) {
       report(`[${mode}] B (${dirB})`, samplesB)
     }
   } finally {
-    await siteA.stop()
-    await siteB.stop()
+    for (const server of servers.reverse()) await server.stop()
   }
 } else {
   const site = await startSite()
+  const servers: Proxy[] = [site]
   try {
+    const proxy = await gzipProxy(site.origin)
+    servers.push(proxy)
     for (const mode of args.modes) {
       const samples: number[] = []
       for (let i = 0; i < args.n; i++) {
-        const lcp = await sampleOnce(site.origin, mode, args.path)
+        const lcp = await sampleOnce(proxy.origin, mode, args.path)
         samples.push(lcp)
         console.log(`[${mode}] sample ${i + 1}/${args.n}: ${lcp.toFixed(1)}ms`)
       }
       report(`[${mode}]`, samples)
     }
   } finally {
-    await site.stop()
+    for (const server of servers.reverse()) await server.stop()
   }
 }

@@ -558,7 +558,8 @@ siteTest(
         assertFalse(text.includes(inc), `${item.slug}: card shows "${inc}"`)
       }
     }
-    // The strategy session and the audit carry the refund alone (#301).
+    // The "Should I build this?" session and the audit carry the refund alone
+    // (#301).
     const audit = visibleText(catalogCard(html, "codebase-health-audit"))
     assertFalse(audit.includes(promise("first-milestone").title))
   },

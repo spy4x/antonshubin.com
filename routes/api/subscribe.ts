@@ -16,11 +16,11 @@ import { readJsonBody, SMALL_FORM_MAX_BYTES } from "../../lib/request-body.ts"
 // client is identified.
 const LIMITER = createSubmissionLimiter()
 
-const SEND_MAIL = subscriberMailer({
+const MAIL = {
   sender: SITE_SENDER,
   contactEmail: CONTACT_EMAIL,
   baseUrl: BASE_URL,
-})
+}
 
 /** The JSON body for each status the package's flow answers with. */
 const BODIES: Record<number, Record<string, unknown>> = {
@@ -53,7 +53,7 @@ export const handler = define.handlers({
     // so a misconfigured site never says "check your inbox".
     let deps
     try {
-      deps = flowDeps(SEND_MAIL)
+      deps = flowDeps(subscriberMailer({ ...MAIL, trace: ctx.state.trace }))
     } catch (error) {
       // A bad address still answers 400 first, as it did before #405.
       if (parseBareAddress(body?.email) === null) {
