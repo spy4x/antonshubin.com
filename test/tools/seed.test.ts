@@ -161,6 +161,9 @@ seedTest(
       }
       assertEquals(tries.length, 1, `${f.title}: try links`)
       assert(tries[0].includes(`href="${link.href}"`), tries[0])
+      assert(tries[0].includes('href="https://app.seedsaas.com"'), tries[0])
+      assert(tries[0].includes('target="_blank"'), tries[0])
+      assert(tries[0].includes('rel="noopener"'), tries[0])
       assert(tries[0].includes(`data-umami-event-to="${link.to}"`), tries[0])
       assert(tries[0].includes('data-umami-event-place="card"'), tries[0])
       assert(visibleText(card).includes(link.label), `${f.title}: label`)
