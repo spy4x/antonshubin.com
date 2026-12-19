@@ -50,7 +50,7 @@ test.describe("the home page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 
   for (const width of [360, 390, 1440]) {
-    test(`fits ${width} px with no sideways scroll, and solo-line links are 44 px tall`, async ({ page }) => {
+    test(`fits ${width} px with no sideways scroll, and the hero links have 44 px tap areas`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto("/")
 

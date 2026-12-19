@@ -241,7 +241,7 @@ export default define.page(function Home({ state }) {
                 {ARROW}
               </a>
             </p>
-            <p data-home-upwork class="text-sm">
+            <p data-home-upwork class="mt-1.5 text-sm">
               {WORDS.foundOnUpwork}{" "}
               <a
                 href={UPWORK_URL}
