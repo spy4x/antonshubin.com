@@ -203,8 +203,8 @@ measure on real issues, then change the rule.
    Antigravity 1.6.0, an agent file that asks for `flash` still gets a Hydrogen
    model, so my leads now name Gemini Helium (Medium) on every implementer call.
 2. **Security work stays on reviewer-tier models**, Neon or Opus 5.5: Helium won
-   neither security task, and Hydrogen made the same flag guess in December. So
-   do my shared component library and articles like this one.
+   neither security task, and Hydrogen made the same flag guess on 15 December.
+   So do my shared component library and articles like this one.
 3. **Implementers must check every CLI flag and library API against `--help` or
    the installed source** before they use it. That is T3, turned into a rule.
 
