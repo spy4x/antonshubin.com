@@ -137,9 +137,6 @@ export default {
   "Architecture.captionBottom": "avec Valkey et Grafana",
   "Architecture.label":
     "Comment Seed s’articule : l’application web et le site web appellent l’API, l’API écrit chaque modification et ses événements dans Postgres, et le worker envoie les e-mails et les notifications push à partir de ces événements. Tout tourne sur un seul serveur.",
-  "Home.title": "Seed : le starter SaaS gratuit bâti sur les standards du web",
-  "Home.description":
-    "Seed est un starter SaaS gratuit sous licence MIT : inscription, groupes, paiements, un espace d’administration et une application hors ligne. Pursekin et Ringmaster sont construits dessus.",
   "HomeStatus.signIn":
     "Inscription, connexion, vérification de l’adresse e-mail, réinitialisation du mot de passe, connexion avec Google et GitHub, clés d’accès, codes de connexion par e-mail, 2FA avec une application d’authentification",
   "HomeStatus.guests":
@@ -162,72 +159,19 @@ export default {
     "L’application, l’espace d’administration et ce site web en neuf langues : {languages}",
   "HomeStatus.notBuiltAndroid": "Une application Android sur le Play Store",
   "HomeStatus.notBuiltDesktop": "Une application de bureau pour Windows, macOS et Linux",
-  "HomeFaq.tryQuestion": "Puis-je l’essayer sans compte ?",
-  "HomeFaq.tryAnswer":
-    "Oui. « Essayer la démo en ligne » ouvre l’application dans un compte invité avec des données d’exemple, sans adresse e-mail ni mot de passe. Vous pouvez ajouter une méthode de connexion, mais la démo est quand même effacée chaque nuit. Seed lui-même ne demande aucun compte : clonez-le depuis GitHub.",
   "HomeFaq.fastQuestion": "Pourquoi une application Seed paraît-elle si rapide ?",
   "HomeFaq.fastAnswer":
     "Une fois ouverte, elle n’attend pas le serveur pour vous montrer ce que vous avez déjà vu. L’application garde une copie de chaque liste sur l’appareil, affiche un écran à partir d’elle tout de suite, puis la remplace par la réponse du serveur dès qu’elle arrive. La recherche et les filtres de la liste des notes tournent sur l’appareil. À l’ouverture, l’application vérifie d’abord votre session auprès du serveur, la première visite télécharge les données, et l’enregistrement d’une modification attend le serveur.",
-  "HomeFaq.freeQuestion": "Seed est-il vraiment gratuit ?",
-  "HomeFaq.freeAnswer":
-    "Oui. Il est sous licence MIT : utilisez-le pour autant de produits que vous voulez, commerciaux ou non, publiez votre fork, sans aucun compte. Vous ne payez que le serveur que vous louez et les services que vous activez, comme Stripe ou un fournisseur d’e-mail.",
-  "HomeFaq.stackQuestion": "Pourquoi Hono et Preact plutôt que Next.js ?",
-  "HomeFaq.stackAnswer":
-    "Ils reposent sur les standards du web (<code>fetch</code>, <code>Request</code>, Web Crypto, modules ES), démarrent vite et ont peu de dépendances : il y a moins à mettre à jour et moins de choses qui cassent. Si vous travaillez dans l’écosystème Next.js, un starter Next.js vous conviendra mieux.",
-  "HomeFaq.clientQuestion": "Puis-je l’utiliser pour des projets clients ?",
-  "HomeFaq.clientAnswer":
-    "Oui. La licence MIT le permet, et c’est ainsi que je l’utilise. Votre client n’a besoin d’aucune licence.",
-  "HomeFaq.productionQuestion": "Est-il prêt pour la production ?",
-  "HomeFaq.productionAnswer":
-    "Oui. J’y fais tourner deux de mes propres produits, Pursekin et Ringmaster, et chaque modification est testée avant et après son intégration. Quelques parties ne sont pas encore construites : <status>voir la liste</status>.",
-  "HomeHero.title": "Tout ce qu’il faut avant votre première fonctionnalité",
   "HomeHero.lead":
     "Seed est le starter SaaS gratuit sur lequel tournent de vrais produits. Inscription, paiements, groupes et espace d’administration fonctionnent déjà : vous ne construisez que ce qui rend votre produit unique.",
-  "HomeHero.stack": "Licence MIT · Deno, Node ou Bun · un serveur avec Docker Compose",
   "HomeHero.github": "Voir sur GitHub",
-  "HomeHero.demoTitle": "Seed en une minute, de git clone au panneau d’administration",
-  "HomeHero.demoCaption":
-    "Démo d’une minute avec sous-titres et musique : cloner, lancer, écrire une note, ouvrir le panneau d’administration.",
-  "HomeHero.aiPrompt":
-    "Crée mon nouveau produit « Acme » à partir de https://github.com/spy4x/seed et lance-le en local",
-  "HomeFeatures.eyebrow": "Ce que vous obtenez",
-  "HomeFeatures.title": "Ce qui fonctionne déjà",
-  "HomeFeatures.lead":
-    "Chaque partie ci-dessous fonctionne aujourd’hui et est testée en CI. La connexion avec Google et GitHub et la facturation Stripe demandent vos propres clés : elles sont donc désactivées dans la démo.",
-  "HomeFeatures.signInTitle": "Inscription et connexion",
-  "HomeFeatures.signInLink": "Comment fonctionne la connexion",
   "HomeFeatures.signInAlt":
     "La page de sécurité d’un profil : le mot de passe, un bouton Ajouter une clé d’accès, la double authentification activée, et le haut de la liste des appareils connectés.",
-  "HomeFeatures.signInText":
-    "Vos utilisateurs s’inscrivent avec une adresse e-mail, Google, GitHub ou une clé d’accès. Ils peuvent ajouter une deuxième étape avec une application d’authentification et déconnecter n’importe quel appareil.",
-  "HomeFeatures.billingTitle": "Paiements",
-  "HomeFeatures.billingLink": "Comment fonctionne la facturation",
-  "HomeFeatures.billingText":
-    "Chaque groupe paie par membre via Stripe, avec un forfait Gratuit, des périodes d’essai et un délai supplémentaire quand une carte est refusée. Le propriétaire voit le nouveau prix avant d’inviter qui que ce soit.",
-  "HomeFeatures.realtimeTitle": "En direct, même hors ligne",
-  "HomeFeatures.realtimeLink": "Comment fonctionnent le temps réel et le hors-ligne",
-  "HomeFeatures.realtimeText":
-    "Une modification apparaît aussitôt sur chaque écran ouvert. L’application s’installe sur un téléphone ou un ordinateur, s’ouvre sans internet et envoie vos modifications dès que la connexion revient.",
-  "HomeFeatures.groupsTitle": "Groupes avec rôles",
-  "HomeFeatures.groupsLink": "Comment fonctionnent les groupes",
-  "HomeFeatures.groupsText":
-    "Chaque compte commence avec un groupe. Invitez des personnes, donnez à chacune un rôle, de lecteur à propriétaire, et restaurez un groupe supprimé dans les 30 jours.",
-  "HomeFeatures.adminTitle": "Espace d’administration",
-  "HomeFeatures.adminLink": "Visiter le panneau d’administration",
-  "HomeFeatures.adminText":
-    "Retrouvez n’importe quelle personne, voyez ce qui s’est passé sur son compte, remboursez un paiement ou bloquez-la. Les actions risquées demandent confirmation, et chaque action est journalisée.",
-  "HomeFeatures.websiteTitle": "Site web public",
-  "HomeFeatures.websiteLink": "Ce que contient le site web",
-  "HomeFeatures.websiteText":
-    "Ce site en est l’exemple : une page d’accueil, des tarifs, des pages légales et une newsletter, en neuf langues.",
-  "HomeFeatures.all": "Toutes les fonctionnalités, avec captures d’écran et état",
   "HomeServer.text":
     "Seed tourne sur n’importe quel serveur Linux que vous louez. Compose démarre l’API, le worker, l’application web, Postgres, Valkey et Traefik avec des certificats automatiques. Les métriques et les logs partent vers VictoriaMetrics et VictoriaLogs, avec Grafana par-dessus, et un conteneur de sauvegarde enregistre chaque jour une copie chiffrée de la base de données. Plusieurs produits peuvent partager un même serveur. Rien n’est facturé à la requête : un pic de trafic ne vous coûte rien de plus.",
   "HomeServer.skip":
     "Seed n’est pas fait pour vous si vous voulez des fonctions serverless ou Vercel : il est conçu pour un serveur que vous contrôlez.",
-  "HomeQuickStart.agent": "Ou demandez à votre agent IA : <prompt></prompt>.",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeQuickStart.guide": "Lire le guide pas à pas",
   "HomeStatus.eyebrow": "Un état des lieux honnête",
   "HomeStatus.title": "Où en est le projet aujourd’hui",
   "HomeStatus.lead":
@@ -235,15 +179,7 @@ export default {
   "HomeStatus.works": "Fonctionne aujourd’hui",
   "HomeStatus.notBuilt": "Pas encore développé",
   "HomeStatus.follow": "Suivre l’avancement sur GitHub",
-  "HomeWho.eyebrow": "Qui développe Seed",
-  "HomeWho.title": "Développé par un ingénieur, pour de vrais projets clients",
-  "HomeWho.text":
-    "Je suis Anton Shubin, ingénieur full-stack senior et tech lead, freelance depuis 2013 via ma société NeatSoft à Singapour. Seed, ce sont les fondations que je reconstruisais sans cesse pour mes clients, enfin réunies au même endroit. J’y fais tourner mes propres produits : quand quelque chose casse, je le répare.",
-  "HomeWho.about": "À propos de moi",
-  "HomeWho.upwork": "Profil Upwork",
-  "HomeWho.issues": "Issues GitHub",
   "HomeFaq.eyebrow": "Questions",
-  "HomeFaq.title": "Avant de commencer",
   "Pricing.title": "Tarifs de Seed : un starter SaaS gratuit sous licence MIT",
   "Pricing.description":
     "Seed est gratuit sous licence MIT, sans offre payante. Le faire tourner coûte un serveur Linux au prix de votre hébergeur, plus les services que vous activez.",
@@ -279,14 +215,6 @@ export default {
   "PricingWays.runAction": "Lire le guide de déploiement",
   "PricingWays.runText":
     "Seed tourne sur un serveur Linux que vous louez ; plusieurs produits peuvent le partager. Stripe, un fournisseur d’e-mail et la connexion avec Google ou GitHub sont facultatifs, et chacun vous facture directement.",
-  "TwoPaths.title": "Deux façons de commencer",
-  "TwoPaths.selfTitle": "Construisez-le vous-même",
-  "TwoPaths.selfText": "Gratuit sous licence MIT, avec toutes les fonctionnalités.",
-  "TwoPaths.tests": {
-    "one": "{count} fichier de test, lancé en CI",
-    "many": "{count} fichiers de test, tous lancés en CI",
-    "other": "{count} fichiers de test, tous lancés en CI",
-  },
   "DemoPlans.eyebrow": "La facturation, en action",
   "DemoPlans.title": "Les forfaits de la démo : un exemple de la facturation que vous obtenez",
   "DemoPlans.noticeTitle": "Ce ne sont pas les prix de Seed",

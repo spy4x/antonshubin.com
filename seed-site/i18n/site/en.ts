@@ -129,9 +129,6 @@ export default {
   "Architecture.captionBottom": "with Valkey and Grafana",
   "Architecture.label":
     "How Seed fits together: the web app and the website call the API, the API writes every change and its events to Postgres, and the worker sends mail and push from those events. Everything runs on one server.",
-  "Home.title": "Seed: the free SaaS starter on web standards",
-  "Home.description":
-    "Seed is a free, MIT-licensed SaaS starter: sign-up, groups, payments, an admin panel and an offline app. Pursekin and Ringmaster are built on it.",
   "HomeStatus.signIn":
     "Sign-up, sign-in, email verification, password reset, Google and GitHub sign-in, passkeys, email sign-in codes, 2FA with an authenticator app",
   "HomeStatus.guests":
@@ -153,72 +150,19 @@ export default {
     "The app, the admin panel and this website in nine languages: {languages}",
   "HomeStatus.notBuiltAndroid": "An Android app in the Play Store",
   "HomeStatus.notBuiltDesktop": "A desktop app for Windows, macOS and Linux",
-  "HomeFaq.tryQuestion": "Can I try it without an account?",
-  "HomeFaq.tryAnswer":
-    "Yes. “Try the live demo” opens the app in a guest account with demo data, no email or password needed. You can add a sign-in method, but the demo is still wiped every night. Seed itself needs no account at all: clone it from GitHub.",
   "HomeFaq.fastQuestion": "Why does a Seed app feel fast?",
   "HomeFaq.fastAnswer":
     "Once it is open, it does not wait on the server to show what you have already seen. The app keeps a copy of each list on the device, paints a screen from it at once and replaces it with the server's answer when that arrives. The notes list's search and filters run on the device. Opening the app checks your sign-in with the server first, the first visit downloads the data, and saving a change waits on the server.",
-  "HomeFaq.freeQuestion": "Is Seed really free?",
-  "HomeFaq.freeAnswer":
-    "Yes. It is MIT-licensed: use it for any number of products, commercial or not, publish your fork, no account needed. You pay only for one server you rent and for services you turn on, such as Stripe or an email provider.",
-  "HomeFaq.stackQuestion": "Why Hono and Preact instead of Next.js?",
-  "HomeFaq.stackAnswer":
-    "They run on web standards (<code>fetch</code>, <code>Request</code>, Web Crypto, ES modules), start fast and need few dependencies, so there is less to update and less that breaks. If you work in the Next.js ecosystem, a Next.js starter will suit you better.",
-  "HomeFaq.clientQuestion": "Can I use it for client work?",
-  "HomeFaq.clientAnswer":
-    "Yes. MIT allows it, and that is how I use it. Your client needs no licence of their own.",
-  "HomeFaq.productionQuestion": "Is it production-ready?",
-  "HomeFaq.productionAnswer":
-    "Yes. I run two of my own products on it, Pursekin and Ringmaster, and every change is tested before and after it goes in. A few parts are not built yet: <status>see the list</status>.",
-  "HomeHero.title": "Everything your app needs before its first feature",
   "HomeHero.lead":
     "Seed is the free SaaS starter that real products run on. Sign-up, payments, groups and an admin panel already work, so you build only the part that makes your product yours.",
-  "HomeHero.stack": "MIT licence · Deno, Node or Bun · one server with Docker Compose",
   "HomeHero.github": "View on GitHub",
-  "HomeHero.demoTitle": "Seed in one minute, from git clone to the admin panel",
-  "HomeHero.demoCaption":
-    "1-minute demo with captions and music: clone, run, write a note, open the admin panel.",
-  "HomeHero.aiPrompt":
-    'Create my new product "Acme" from https://github.com/spy4x/seed and run it locally',
-  "HomeFeatures.eyebrow": "What you get",
-  "HomeFeatures.title": "What already works",
-  "HomeFeatures.lead":
-    "Each part below works today and is tested in CI. Google and GitHub sign-in and Stripe billing need your own keys, so they are off in the demo.",
-  "HomeFeatures.signInTitle": "Sign-up and sign-in",
-  "HomeFeatures.signInLink": "How sign-in works",
   "HomeFeatures.signInAlt":
     "The security page of a profile: the password, an Add a passkey button, two-factor sign-in turned on, and the top of the list of signed-in devices.",
-  "HomeFeatures.signInText":
-    "People sign up with email, Google, GitHub or a passkey. They can add a second step with an authenticator app and sign out any device.",
-  "HomeFeatures.billingTitle": "Payments",
-  "HomeFeatures.billingLink": "How billing works",
-  "HomeFeatures.billingText":
-    "Each group pays per member through Stripe, with a free plan, trials and extra time when a card fails. The owner sees the new price before inviting anyone.",
-  "HomeFeatures.realtimeTitle": "Live, even offline",
-  "HomeFeatures.realtimeLink": "How realtime and offline work",
-  "HomeFeatures.realtimeText":
-    "A change shows up at once on every open screen. The app installs on a phone or computer, opens without internet and sends your changes when the connection is back.",
-  "HomeFeatures.groupsTitle": "Groups with roles",
-  "HomeFeatures.groupsLink": "How groups work",
-  "HomeFeatures.groupsText":
-    "Every account starts with a group. Invite people, give each one a role from viewer to owner, and restore a deleted group within 30 days.",
-  "HomeFeatures.adminTitle": "Admin panel",
-  "HomeFeatures.adminLink": "Tour the admin panel",
-  "HomeFeatures.adminText":
-    "Find any person, see what happened on their account, refund a payment or block them. Risky actions ask first, and every action is logged.",
-  "HomeFeatures.websiteTitle": "Public website",
-  "HomeFeatures.websiteLink": "What the website includes",
-  "HomeFeatures.websiteText":
-    "This site is the example: a home page, pricing, legal pages and a newsletter, in nine languages.",
-  "HomeFeatures.all": "All features, with screenshots and status",
   "HomeServer.text":
     "Seed runs on any Linux server you rent. Compose starts the API, the worker, the web app, Postgres, Valkey and Traefik with automatic certificates. Metrics and logs go to VictoriaMetrics and VictoriaLogs with Grafana on top, and a backup container saves an encrypted copy of the database every day. Several products can share one server. Nothing bills you per request, so a traffic spike costs you nothing extra.",
   "HomeServer.skip":
     "Skip Seed if you want serverless functions or Vercel: it is built for a server you control.",
-  "HomeQuickStart.agent": "Or ask your AI agent: <prompt></prompt>.",
   "HomeQuickStart.terminal": "Terminal",
-  "HomeQuickStart.guide": "Read the step-by-step guide",
   "HomeStatus.eyebrow": "Honest status",
   "HomeStatus.title": "Where it stands today",
   "HomeStatus.lead":
@@ -226,15 +170,7 @@ export default {
   "HomeStatus.works": "Works today",
   "HomeStatus.notBuilt": "Not built yet",
   "HomeStatus.follow": "Follow progress on GitHub",
-  "HomeWho.eyebrow": "Who builds Seed",
-  "HomeWho.title": "Built by one engineer, for real client work",
-  "HomeWho.text":
-    "I'm Anton Shubin, a senior full-stack engineer and tech lead, freelancing since 2013 through my company NeatSoft in Singapore. Seed is the groundwork I kept rebuilding for clients, now in one place. I run my own products on it, so when something breaks, I fix it.",
-  "HomeWho.about": "About me",
-  "HomeWho.upwork": "Upwork profile",
-  "HomeWho.issues": "GitHub issues",
   "HomeFaq.eyebrow": "Questions",
-  "HomeFaq.title": "Before you start",
   "Pricing.title": "Seed pricing: free and MIT-licensed",
   "Pricing.description":
     "Seed is free under MIT, with no paid tier. Running it costs one Linux server at your host's price, plus any services you turn on.",
@@ -269,13 +205,6 @@ export default {
   "PricingWays.runAction": "Read the deploy guide",
   "PricingWays.runText":
     "Seed runs on one Linux server you rent; several products can share it. Stripe, an email provider and Google or GitHub sign-in are optional, and each bills you directly.",
-  "TwoPaths.title": "Two ways to start",
-  "TwoPaths.selfTitle": "Build it yourself",
-  "TwoPaths.selfText": "Free under the MIT licence, with every feature.",
-  "TwoPaths.tests": {
-    "one": "{count} test file, all run in CI",
-    "other": "{count} test files, all run in CI",
-  },
   "DemoPlans.eyebrow": "Billing, working",
   "DemoPlans.title": "The demo's plans: an example of the billing you get",
   "DemoPlans.noticeTitle": "These are not Seed's prices",

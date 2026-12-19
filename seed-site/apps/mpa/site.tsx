@@ -266,6 +266,7 @@ export interface SiteFrameProps {
     | "webAppOrigin"
     | "spaOrigin"
     | "demoOrigin"
+    | "scheduleUrl"
     | "newsletter"
     | "notes"
     | "blog"

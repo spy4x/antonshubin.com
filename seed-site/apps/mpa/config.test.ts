@@ -116,6 +116,19 @@ describe("readMpaConfig", () => {
       .toBe("https://demo.example.com")
   })
 
+  it("reads SCHEDULE_URL as an https address, and leaves it out when empty or unset", () => {
+    expect(readMpaConfig(env(prod)).scheduleUrl).toBeUndefined()
+    expect(readMpaConfig(env({ ...prod, SCHEDULE_URL: "" })).scheduleUrl).toBeUndefined()
+    expect(
+      readMpaConfig(env({ ...prod, SCHEDULE_URL: "https://meet.example.com/intro" })).scheduleUrl,
+    ).toBe("https://meet.example.com/intro")
+    for (const value of ["http://meet.example.com", "meet.example.com", "javascript:alert(1)"]) {
+      expect(() => readMpaConfig(env({ ...prod, SCHEDULE_URL: value })), value).toThrow(
+        "SCHEDULE_URL must be an https:// address",
+      )
+    }
+  })
+
   it("refuses to start with a DEMO_ORIGIN that is not a bare https origin", () => {
     for (
       const origin of [

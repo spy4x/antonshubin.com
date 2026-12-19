@@ -193,6 +193,20 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
+  it("lets the home page, and no other page, frame the video player", async () => {
+    const app = await securedApp()
+    const frameSrc = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
+    }
+
+    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    for (const path of ["/page", "/blog", "/blog/a-post", "/pricing", "/how-i-work"]) {
+      expect(await frameSrc(path), path).toBeUndefined()
+    }
+  })
+
   it("sends the policy, nosniff, no-referrer, the frame ban and HSTS with a page", async () => {
     const response = await (await securedApp())(new Request(`${config.webAppOrigin}/page`), info)
 

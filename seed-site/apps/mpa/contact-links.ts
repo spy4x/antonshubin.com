@@ -1,7 +1,6 @@
 import { type } from "arktype"
 import {
   contactHref,
-  contactJsonLd,
   contactKind,
   contactText,
   contactValueProblem,
@@ -9,7 +8,6 @@ import {
 import type { PublicContactLink } from "@domain/contact-links"
 import { createApiValue } from "./api-flag.ts"
 import type { MpaConfig } from "./config.ts"
-import { SITE_NAME } from "./brand.ts"
 import { define } from "./utils.ts"
 
 const linksAnswer = type({
@@ -40,32 +38,8 @@ export function contactFooterLinks(
   })
 }
 
-/** The id of the organization behind the website, in its structured data. */
-export function organizationId(origin: string): string {
-  return `${origin}/#organization`
-}
-
 /**
- * The organization behind the website, with its contact links: profiles in `sameAs`, numbers and
- * addresses in `contactPoint`. `null` while there are no links, so the page draws no empty node.
- */
-export function organizationJsonLd(
-  origin: string,
-  links: readonly PublicContactLink[],
-): unknown | null {
-  if (links.length === 0) return null
-  return {
-    "@type": `Organization`,
-    "@id": organizationId(origin),
-    name: SITE_NAME,
-    url: `${origin}/`,
-    ...contactJsonLd(links),
-  }
-}
-
-/**
- * Hands every page the contact links (`State.contactLinks`), for the footer and the home page's
- * structured data. The API is asked once before the first page, then at most once a minute in the
+ * Hands every page the contact links (`State.contactLinks`), for the footer. The API is asked once before the first page, then at most once a minute in the
  * background, so a change in the admin app shows within a minute without a deploy. Until it has
  * answered, and while it cannot be reached before its first answer, there are none.
  */
