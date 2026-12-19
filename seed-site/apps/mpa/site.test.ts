@@ -255,7 +255,7 @@ describe("the public website", () => {
     expect(hrefOf(linkNamed(html, "Try the live demo"))).toBe(`${spa}/try`)
     expect(hrefOf(linkNamed(html, "View on GitHub"))).toBe(REPOSITORY_URL)
     expect(html).toContain(
-      `<title>Seed: the free SaaS starter on web standards ·${SITE_NAME}</title>`,
+      `<title>Seed: the free SaaS starter on web standards · ${SITE_NAME}</title>`,
     )
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)

@@ -885,7 +885,7 @@ export default {
   "FeaturePageBilling.cutQuestion": "Does Seed take a cut of payments?",
   "FeaturePageBilling.cutAnswer": "No. Seed is MIT-licensed; you pay only Stripe's own fees.",
   "FeaturePageRealtime.name": "Realtime sync",
-  "FeaturePageRealtime.title": "Realtime sync for your SaaS, self-hosted",
+  "FeaturePageRealtime.title": "Realtime sync for your SaaS, no vendor",
   "FeaturePageRealtime.description":
     "A change saved in one tab shows in every other open tab of the group within a second, over a WebSocket from your own API. Free and MIT-licensed.",
   "FeaturePageRealtime.h1": "Realtime updates for your SaaS, without a hosted realtime service",

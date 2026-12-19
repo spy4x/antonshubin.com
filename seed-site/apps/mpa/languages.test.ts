@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
+import { SITE_NAME } from "./brand.ts"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
@@ -218,7 +219,7 @@ describe("a page's head in each language", () => {
     const { html } = await get(pages, `/de/pricing`)
 
     expect(html).toContain(
-      `<title>Seed-Preise: ein kostenloser SaaS-Starter unter MIT-Lizenz</title>`,
+      `<title>Seed-Preise: ein kostenloser SaaS-Starter unter MIT-Lizenz · ${SITE_NAME}</title>`,
     )
     expect(html).not.toContain(`Seed pricing: free and MIT-licensed`)
   })
