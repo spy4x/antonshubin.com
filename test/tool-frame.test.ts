@@ -74,8 +74,41 @@ Deno.test("no tool page repeats its lede under What it is", async () => {
 // #539: the owner does not want media in a drawn browser window with a fake
 // address bar. The library's `WindowFrame variant="browser"` draws that bar as
 // a `bg-surface` pill, so any page carrying it draws one.
-const ADDRESS_BAR =
-  /class="[^"]*\brounded-md bg-surface px-3 py-1 text-center\b/
+const ADDRESS_BAR_TOKENS = [
+  "rounded-md",
+  "bg-surface",
+  "px-3",
+  "py-1",
+  "text-center",
+]
+
+/** Whether one `class` attribute carries every address-bar token, in any order. */
+function drawsAddressBar(html: string): boolean {
+  return [...html.matchAll(/\sclass="([^"]*)"/g)].some(([, value]) => {
+    const classes = value.split(/\s+/)
+    return ADDRESS_BAR_TOKENS.every((token) => classes.includes(token))
+  })
+}
+
+Deno.test("the address-bar detector matches the library's class string in any order and misses one with a token gone", () => {
+  // `frame-chrome.tsx` in @spy4x/preact-ui 14.7.0.
+  const library =
+    "min-w-0 flex-1 truncate rounded-md bg-surface px-3 py-1 text-center text-xs text-muted"
+  const reordered =
+    "text-center py-1 px-3 text-xs bg-surface min-w-0 rounded-md flex-1"
+  assert(drawsAddressBar(`<div class="${library}">x</div>`))
+  assert(drawsAddressBar(`<div class="${reordered}">x</div>`))
+  for (const token of ADDRESS_BAR_TOKENS) {
+    const without = library.split(" ").filter((c) => c !== token).join(" ")
+    assert(!drawsAddressBar(`<div class="${without}">x</div>`), token)
+  }
+  // The tokens split over two elements are no address bar.
+  assert(
+    !drawsAddressBar(
+      `<i class="rounded-md bg-surface px-3"></i><b class="py-1 text-center"></b>`,
+    ),
+  )
+})
 
 Deno.test("no page draws a browser window's address bar around media", async () => {
   const site = await startSite()
@@ -87,7 +120,7 @@ Deno.test("no page draws a browser window's address bar around media", async () 
     const framed = []
     for (const path of paths) {
       const html = await site.html(path)
-      if (ADDRESS_BAR.test(html)) framed.push(path)
+      if (drawsAddressBar(html)) framed.push(path)
     }
     assertEquals(framed, [])
   } finally {
