@@ -60,7 +60,7 @@ No judge came from Google. In my
 scored every Gemini model higher than a Claude judge did on the same blind
 diffs, so this time Google's models only took the exam.
 
-![A flow diagram: the same brief and an offline repository copy go to Helium and Hydrogen at medium effort; checks must be green and new tests must fail without the fix, up to 3 rounds; names are stripped to Candidate A and B; Claude Opus 5.5 High and GPT-6.3 Astra High judge. Underneath: "Judges from Google on the jury: 0"](/img/blog/gemini-helium-vs-hydrogen/method.svg "Last time a Gemini judge liked Gemini. This time it stayed home.")
+![A flow diagram titled "How each task ran": the same brief and an offline repository copy go to Helium and Hydrogen at medium effort; checks must be green and new tests must fail without the fix, up to 3 rounds; names are stripped to Candidate A and B; Claude Opus 5.5 High and GPT-6.3 Astra High judge. Underneath: "Judges from Google on the jury: 0"](/img/blog/gemini-helium-vs-hydrogen/method.svg "Last time a Gemini judge liked Gemini. This time it stayed home.")
 
 Costs are API prices for every token: $1.50 per million input tokens, $7.50 per
 million output and $0.075 per million cached reads, the same for both models.
@@ -203,8 +203,9 @@ measure on real issues, then change the rule.
    Antigravity 1.6.0, an agent file that asks for `flash` still gets a Hydrogen
    model, so my leads now name Gemini Helium (Medium) on every implementer call.
 2. **Security work stays on reviewer-tier models**, Neon or Opus 5.5: Helium won
-   neither security task, and Hydrogen made the same flag guess on 15 December.
-   So do my shared component library and articles like this one.
+   neither security task, and Hydrogen made the same flag guess in the runs
+   behind my 15 December post. So do my shared component library and articles
+   like this one.
 3. **Implementers must check every CLI flag and library API against `--help` or
    the installed source** before they use it. That is T3, turned into a rule.
 
