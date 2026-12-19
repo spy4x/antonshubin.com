@@ -107,7 +107,7 @@ A second round fixed it, for $1.11 in total.
 
 So Hydrogen is a real trade, not a trap: half the bill, and a reviewer who has
 to read the edge cases for it. Three days later Google launched Gemini Helium,
-and [Helium beat Hydrogen on ten new issues](/blog/gemini-helium-vs-hydrogen).
+and [Helium beat Hydrogen on ten issues](/blog/gemini-helium-vs-hydrogen).
 
 ## Carbon vs Fable 5.2: 2x pricier tokens, 3.6x fewer calls, 2.8x lower bill
 
