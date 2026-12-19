@@ -138,7 +138,7 @@ function Services(): JSX.Element {
           <li
             key={offer.slug}
             data-home-offer={offer.slug}
-            class="flex flex-col gap-1 rounded-xl border border-subtle bg-surface p-5"
+            class="flex flex-col gap-1 rounded-xl border border-subtle bg-surface p-6"
           >
             <h3 class="text-lg font-semibold">
               <a
@@ -173,9 +173,9 @@ export default define.page(function Home({ state }) {
       <Band tone="glow" labelledBy="home-hero">
         <div
           data-home-section="hero"
-          class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-5"
+          class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-6"
         >
-          <div class="flex min-w-0 flex-col gap-5">
+          <div class="flex min-w-0 flex-col gap-6">
             <h1
               id="home-hero"
               data-home-h1
@@ -223,7 +223,7 @@ export default define.page(function Home({ state }) {
               length={HOME_VIDEO_LENGTH}
             />
           </div>
-          <div class="flex min-w-0 flex-col gap-5">
+          <div class="flex min-w-0 flex-col gap-6">
             <div data-home-proof>
               <WithNote id="upwork-profile" note={PROOF_NOTE}>
                 <ProofLine />
@@ -241,7 +241,7 @@ export default define.page(function Home({ state }) {
                 {ARROW}
               </a>
             </p>
-            <p data-home-upwork class="mt-1.5 text-sm">
+            <p data-home-upwork class="mt-2 text-sm">
               {WORDS.foundOnUpwork}{" "}
               <a
                 href={UPWORK_URL}

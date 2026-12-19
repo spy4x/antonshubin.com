@@ -16,11 +16,11 @@ export function PromiseTimeline(): JSX.Element {
         <li
           key={p.id}
           id={p.id}
-          class="relative scroll-mt-8 border-l-2 border-border-strong pl-6 lg:border-l-0 lg:border-t-2 lg:pl-0 lg:pt-6"
+          class="relative scroll-mt-8 border-s-2 border-border-strong ps-6 lg:border-s-0 lg:border-t-2 lg:ps-0 lg:pt-6"
         >
           <span
             aria-hidden="true"
-            class="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-border-strong bg-canvas lg:left-0 lg:-top-[7px]"
+            class="absolute -start-[7px] top-1 h-3 w-3 rounded-full border-2 border-border-strong bg-canvas lg:start-0 lg:-top-[7px]"
           />
           <p class="text-sm text-muted">{p.when}</p>
           <h3 class="mt-1 text-lg font-semibold leading-snug">

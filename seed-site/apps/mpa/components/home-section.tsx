@@ -16,7 +16,7 @@ export const TAP_AREA =
   `relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2`
 
 /** The arrow after a section link or a "more" link. */
-export const ARROW = <IconArrowRight class="ml-1 inline size-3.5" aria-hidden="true" />
+export const ARROW = <IconArrowRight class="ms-1 inline size-3.5" aria-hidden="true" />
 
 /** A section's one "All …" link: where it goes, its words and its event. */
 export interface SectionLink {

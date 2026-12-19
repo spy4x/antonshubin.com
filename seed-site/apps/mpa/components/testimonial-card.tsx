@@ -21,7 +21,7 @@ function Rating({ value }: { value: number }): JSX.Element {
           />
         ),
       )}
-      <span class="ml-1 text-sm font-semibold text-foreground">
+      <span class="ms-1 text-sm font-semibold text-foreground">
         <span class="sr-only">{ratedText(label)}</span>
         <span aria-hidden="true">{label}</span>
       </span>
