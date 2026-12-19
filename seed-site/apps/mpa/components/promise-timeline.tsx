@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { eventAttrs } from "../content/analytics.ts"
 import { PROMISES } from "../content/home.ts"
-import { TEXT_LINK } from "./home-section.tsx"
+import { STANDALONE_LINK, TEXT_LINK } from "./home-section.tsx"
 
 /**
  * The five promises as a timeline, in the order a project meets them: the `when` label, the title
@@ -27,7 +27,7 @@ export function PromiseTimeline(): JSX.Element {
             <a
               href={`/how-i-work#${p.id}`}
               {...eventAttrs(`cta`, { place: `body`, target: `/how-i-work#${p.id}` })}
-              class={TEXT_LINK}
+              class={`${STANDALONE_LINK} ${TEXT_LINK}`}
             >
               {p.title}
             </a>

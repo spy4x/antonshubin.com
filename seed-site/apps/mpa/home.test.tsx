@@ -72,6 +72,15 @@ function jsonLdTypes(html: string): string[] {
   return [...types].sort()
 }
 
+/** Each `data-umami-event*` set inside `<main>`, as `event key=value ...`, in page order. */
+function events(html: string): string[] {
+  const main = html.match(/<main[\s\S]*?<\/main>/)![0]
+  return [...main.matchAll(/<(?:a|button)\s[^>]*data-umami-event[^>]*>/g)].map((tag) => {
+    const attrs = [...tag[0].matchAll(/data-umami-event(?:-([a-z]+))?="([^"]*)"/g)]
+    return attrs.map(([, key, value]) => key ? `${key}=${value}` : value).join(` `)
+  })
+}
+
 describe(`the home page`, () => {
   it(`says its claim in the one <h1>, in two spans`, async () => {
     const html = await home()
@@ -90,17 +99,17 @@ describe(`the home page`, () => {
     expect(HOME_H1_CLAIM).toBe(`I take the whole software side off your plate.`)
   })
 
-  it(`puts the first screen in reading order`, async () => {
+  it(`puts the first screen in reading order, the video after the actions and before the proof`, async () => {
     const html = await home()
     const hooks = [
       `data-home-h1`,
       `data-home-lead`,
       `data-home-actions`,
+      `data-home-video`,
       `data-home-proof`,
       `data-home-direct`,
       `data-home-promises`,
       `data-home-upwork`,
-      `data-home-video`,
     ]
     const at = hooks.map((hook) => html.indexOf(hook))
 
@@ -179,5 +188,44 @@ describe(`the home page`, () => {
     for (const section of [`testimonials`, `why-ai`, `work`, `how-it-works`, `services`, `cta`]) {
       expect(html, section).toContain(`data-home-section="${section}"`)
     }
+  })
+})
+
+describe(`the home page's analytics events`, () => {
+  it(`sets the events the old home set, on the same links`, async () => {
+    const html = await home(`https://meet.example.com/intro`)
+
+    // The old home's events (routes/index.tsx and the live page), in this page's source order:
+    // a section's "All ..." link follows its content. The closing band's brief button stands in
+    // for the lead form, which is not ported.
+    expect(events(html)).toEqual([
+      `book place=hero`,
+      `brief place=hero`,
+      `outbound to=youtube place=hero`,
+      `cta place=hero target=/how-i-work`,
+      `outbound to=upwork place=hero`,
+      `outbound to=upwork`,
+      `brief place=body`,
+      `cta place=body target=/why-not-just-ai`,
+      `cta place=body target=/work/smartlite`,
+      `cta place=body target=/work/foodrazor`,
+      `cta place=body target=/work/corecircle`,
+      `cta place=body target=/work/sogroya`,
+      `cta place=body target=/work/truth-or-dare`,
+      `cta place=body target=/work`,
+      `cta place=body target=/how-i-work#ownership`,
+      `cta place=body target=/how-i-work#refund`,
+      `cta place=body target=/how-i-work#first-milestone`,
+      `cta place=body target=/how-i-work#weekly-software`,
+      `cta place=body target=/how-i-work#free-bugfixes`,
+      `cta place=body target=/how-i-work`,
+      `cta place=card target=/catalog/strategy-call`,
+      `cta place=card target=/catalog/codebase-health-audit`,
+      `cta place=card target=/catalog/zero-to-production-saas-mvp`,
+      `cta place=card target=/catalog/cto-advisory-retainer`,
+      `cta place=body target=/catalog`,
+      `book place=band`,
+      `brief place=band`,
+    ])
   })
 })

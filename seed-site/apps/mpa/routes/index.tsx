@@ -3,7 +3,13 @@ import { IconCalendar } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { Band } from "../components/band.tsx"
 import { ClosingBand } from "../components/closing-band.tsx"
-import { ARROW, HomeSection, TEXT_LINK } from "../components/home-section.tsx"
+import {
+  ARROW,
+  HomeSection,
+  IN_TEXT_LINK,
+  STANDALONE_LINK,
+  TEXT_LINK,
+} from "../components/home-section.tsx"
 import { NewTabHint } from "../components/new-tab-hint.tsx"
 import { PromiseTimeline } from "../components/promise-timeline.tsx"
 import { TestimonialCard } from "../components/testimonial-card.tsx"
@@ -100,13 +106,14 @@ function Work(): JSX.Element {
                 href={`/work/${project.slug}`}
                 data-e2e={`home-view-${project.slug}`}
                 {...eventAttrs(`cta`, { place: `body`, target: `/work/${project.slug}` })}
-                class={TEXT_LINK}
+                class={`${STANDALONE_LINK} ${TEXT_LINK}`}
               >
-                {project.title}
+                {project.outcome}
               </a>
             </h3>
-            <p>{project.outcome}</p>
-            <p class="text-sm text-muted">{project.role} · {project.period}</p>
+            <p class="text-sm text-muted">
+              {project.title} · {project.role} · {project.period}
+            </p>
           </li>
         ))}
       </ul>
@@ -114,7 +121,13 @@ function Work(): JSX.Element {
         {WORDS.otherWork} {ALSO_WORK.map((work, index) => (
           <>
             {index > 0 && `, `}
-            <a href={`/work/${work.slug}`} class={TEXT_LINK}>{work.label}</a>
+            <a
+              href={`/work/${work.slug}`}
+              {...eventAttrs(`cta`, { place: `body`, target: `/work/${work.slug}` })}
+              class={TEXT_LINK}
+            >
+              {work.label}
+            </a>
           </>
         ))}
       </p>
@@ -136,8 +149,8 @@ function Services(): JSX.Element {
             <h3 class="text-lg font-semibold">
               <a
                 href={`/catalog/${offer.slug}`}
-                {...eventAttrs(`cta`, { place: `body`, target: `/catalog/${offer.slug}` })}
-                class={TEXT_LINK}
+                {...eventAttrs(`cta`, { place: `card`, target: `/catalog/${offer.slug}` })}
+                class={`${STANDALONE_LINK} ${TEXT_LINK}`}
               >
                 {offer.shortTitle}
               </a>
@@ -166,7 +179,7 @@ export default define.page(function Home({ state }) {
       <Band tone="glow" labelledBy="home-hero">
         <div
           data-home-section="hero"
-          class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-12"
+          class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-5"
         >
           <div class="flex min-w-0 flex-col gap-5">
             <h1
@@ -174,7 +187,10 @@ export default define.page(function Home({ state }) {
               data-home-h1
               class="text-4xl font-bold tracking-tight text-balance sm:text-5xl"
             >
-              <span data-home-h1-name class="block text-base font-medium text-muted sm:text-lg">
+              <span
+                data-home-h1-name
+                class="block text-base font-medium tracking-normal text-muted sm:text-lg"
+              >
                 {HOME_H1_NAME}
               </span>
               <span data-home-h1-claim class="mt-2 block">{HOME_H1_CLAIM}</span>
@@ -204,6 +220,16 @@ export default define.page(function Home({ state }) {
                 {BRIEF_LABEL}
               </Button>
             </div>
+          </div>
+          <div class="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <HomeVideo
+              videoId={HOME_VIDEO_ID}
+              label={HOME_VIDEO_LABEL}
+              caption={HOME_VIDEO_CAPTION}
+              length={HOME_VIDEO_LENGTH}
+            />
+          </div>
+          <div class="flex min-w-0 flex-col gap-5">
             <div data-home-proof>
               <WithNote id="upwork-profile" note={PROOF_NOTE}>
                 <ProofLine />
@@ -215,7 +241,7 @@ export default define.page(function Home({ state }) {
               <a
                 href="/how-i-work"
                 {...eventAttrs(`cta`, { place: `hero`, target: `/how-i-work` })}
-                class={`inline-flex min-h-11 items-center ${TEXT_LINK}`}
+                class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
               >
                 {WORDS.howTheseWork}
                 {ARROW}
@@ -228,19 +254,13 @@ export default define.page(function Home({ state }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 {...eventAttrs(`outbound`, { to: `upwork`, place: `hero` })}
-                class={`inline-flex min-h-11 items-center ${TEXT_LINK}`}
+                class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
               >
                 {WORDS.hireOnUpwork}
                 <NewTabHint />
               </a>
             </p>
           </div>
-          <HomeVideo
-            videoId={HOME_VIDEO_ID}
-            label={HOME_VIDEO_LABEL}
-            caption={HOME_VIDEO_CAPTION}
-            length={HOME_VIDEO_LENGTH}
-          />
         </div>
       </Band>
 
@@ -251,7 +271,7 @@ export default define.page(function Home({ state }) {
           href: UPWORK_URL,
           label: `All reviews on Upwork`,
           external: true,
-          event: eventAttrs(`outbound`, { to: `upwork`, place: `reviews` }),
+          event: eventAttrs(`outbound`, { to: `upwork` }),
         }}
       >
         <ul class="grid gap-6 lg:grid-cols-3">
@@ -279,7 +299,7 @@ export default define.page(function Home({ state }) {
             <a
               href={BRIEF_HREF}
               {...eventAttrs(`brief`, { place: `body` })}
-              class={`inline-flex min-h-11 items-center ${TEXT_LINK}`}
+              class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
             >
               {HOME_TEAM_LINK_LABEL}
               {ARROW}
@@ -288,7 +308,15 @@ export default define.page(function Home({ state }) {
         </div>
       </HomeSection>
 
-      <HomeSection id="work" heading="Client work">
+      <HomeSection
+        id="work"
+        heading="Client work"
+        link={{
+          href: `/work`,
+          label: `All client work`,
+          event: eventAttrs(`cta`, { place: `body`, target: `/work` }),
+        }}
+      >
         <Work />
       </HomeSection>
 
