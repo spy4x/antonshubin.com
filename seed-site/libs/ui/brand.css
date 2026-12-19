@@ -113,3 +113,12 @@
   --color-primary-foreground: oklch(0.1 0 0);
   --color-accent: oklch(0.705 0.187 47.6);
 }
+
+/* Light palette only: the current tab and rail item, and every `text-selected` or `border-selected`
+   use the text colour, as preact-components docs/design-language.md asks of the personal sites
+   ("focus and current in the text colour"). The orange reads only ~2.4:1 on the pale tint of the
+   current item. This file is unlayered and would beat the library's layered `.dark` rule, so
+   `:not(.dark)` leaves the dark palette, ink included, to the library. */
+:root:not(.dark) {
+  --color-selected-text: var(--color-foreground);
+}
