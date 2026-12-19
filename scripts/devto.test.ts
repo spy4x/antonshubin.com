@@ -549,6 +549,39 @@ Deno.test("publishOnDevTo sends the key from .env.deploy when the environment ha
   }
 })
 
+Deno.test("devToApiKey reads .env.deploy in the working directory by default", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(`${dir}/.env.deploy`, "DEVTO_API_KEY=dummy-key\n")
+    // A child process, because the working directory and the environment are
+    // shared by every test file in this process. Importing devto.ts loads the
+    // posts from `content/` and checks their covers in `static/`, both in the
+    // working directory, so the temporary directory links to the repository's.
+    const root = new URL("..", import.meta.url)
+    for (const name of ["content", "static"]) {
+      await Deno.symlink(new URL(name, root).pathname, `${dir}/${name}`)
+    }
+    const env = Deno.env.toObject()
+    delete env.DEVTO_API_KEY
+    const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
+      args: [
+        "eval",
+        `--config=${new URL("deno.json", root).pathname}`,
+        `import { devToApiKey } from "${new URL("scripts/devto.ts", root).href}"
+        console.log(devToApiKey())`,
+      ],
+      cwd: dir,
+      env,
+      clearEnv: true,
+    }).output()
+    const err = new TextDecoder().decode(stderr)
+    assertEquals(code, 0, err)
+    assertEquals(new TextDecoder().decode(stdout).trim(), "dummy-key", err)
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
 const OPENING_ARTICLE: BlogArticle = {
   title: "A post",
   slug: "a-post",
