@@ -149,29 +149,19 @@ export interface StripTile {
 }
 
 /**
- * The strip's largest slide from 1024px (#562): the hero picture's height,
- * and its width, so no slide outgrows it. A portrait hero is the exception
- * for a strip that starts with a landscape picture (the library's slide
- * width follows the strip's first image): its slides keep the landscape
- * width, or a wide screenshot shrinks to the phone's 16rem and is unreadable.
- * Undefined when the hero has no known size, and the strip keeps the
- * library's own widths.
+ * The strip's largest slide from 1024px (#562): the hero picture's width
+ * and height, so no slide outgrows it. Undefined when the hero has no known
+ * size, and the strip keeps the library's own widths.
  */
-export function stripTile(
-  shot: HeroShot | undefined,
-  first?: { width?: number; height?: number },
-): StripTile | undefined {
+export function stripTile(shot: HeroShot | undefined): StripTile | undefined {
   if (!shot?.width || !shot.height) return undefined
-  const heroWidth = shot.portrait
+  const width = shot.portrait
     ? HERO_WIDTH_REM.portrait
     : HERO_WIDTH_REM.landscape
-  const portraitStrip = (first?.height ?? 0) > (first?.width ?? 0)
   // The hero's frame takes 1px a side, so its picture is 2px narrower.
-  const inner = heroWidth - 0.125
+  const inner = width - 0.125
   return {
-    width: shot.portrait && portraitStrip
-      ? HERO_WIDTH_REM.portrait
-      : HERO_WIDTH_REM.landscape,
+    width,
     height: Math.round(inner * shot.height / shot.width * 100) / 100,
   }
 }
