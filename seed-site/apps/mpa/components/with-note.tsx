@@ -38,7 +38,7 @@ export function WithNote(
           target="_blank"
           rel="noopener noreferrer"
           aria-label={sourceLabel(new URL(note.href).hostname)}
-          class="-my-3.5 inline-flex min-h-11 items-center not-italic underline underline-offset-4"
+          class="relative not-italic underline underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3.5"
         >
           {WORDS.source}
         </a>{" "}

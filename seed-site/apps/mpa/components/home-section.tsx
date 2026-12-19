@@ -9,13 +9,14 @@ export const TEXT_LINK =
   `underline decoration-border-strong underline-offset-4 hover:decoration-current`
 
 /**
- * A text link alone on its line, in a heading of 24px lines: 44px tall to tap, and the negative
- * margin gives the extra height back so the text keeps its rhythm.
+ * A text link alone on its line, in a heading of 24px or taller lines: an invisible box reaching
+ * 10px above and below makes it at least 44px tall to tap, while the text keeps its layout and
+ * rhythm on any number of lines.
  */
-export const STANDALONE_LINK = `inline-flex min-h-11 items-center -my-2.5`
+export const STANDALONE_LINK = `relative after:absolute after:inset-x-0 after:-inset-y-2.5`
 
 /** The same for a link inside a sentence of 20px lines. */
-export const IN_TEXT_LINK = `inline-flex min-h-11 items-center -my-3`
+export const IN_TEXT_LINK = `relative after:absolute after:inset-x-0 after:-inset-y-3`
 
 /** The arrow after a section link or a "more" link. */
 export const ARROW = <IconArrowRight class="ml-1 inline size-3.5" aria-hidden="true" />

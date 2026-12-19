@@ -87,6 +87,7 @@ export function HomeVideo(
               width={POSTER.width}
               height={POSTER.height}
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
               allowFullScreen
               class="block h-full w-full border-0"
             />
