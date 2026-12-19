@@ -1,5 +1,5 @@
 // #454: the shared browser check a custom tool page's own test calls
-// (`toolPageProblems()` in test/tool-frame.ts), run here on a frame page with
+// (`toolPageProblems()` in test/tool-frame-browser.ts), run here on a frame page with
 // no hero media (air-quality-sensor) and on one with a hero still
 // (toread-today).
 // test/a11y.browser.test.ts runs axe and the sideways-scroll check over every
@@ -18,7 +18,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "./browser.ts"
-import { heroOverdraw, toolPageProblems } from "./tool-frame.ts"
+import { heroOverdraw, toolPageProblems } from "./tool-frame-browser.ts"
 import { tools } from "../lib/tools.ts"
 
 /**

@@ -14,6 +14,6 @@ ranges by `lib/video-files.ts`. Like the hub, a tool page's response carries no
 `modulepreload` `Link` header (`hasLateScripts()` in `lib/late-scripts.ts`,
 #508), so its island scripts load after the HTML instead of beside the
 stylesheet and the hero poster. Each page's events are listed in
-docs/analytics.md "Tool pages". The shared checks are `test/tool-frame.ts`'s
-`assertToolFrame()` and `toolPageProblems()`. The API is in
-docs/tools-registry.md "The tool frame".
+docs/analytics.md "Tool pages". The shared checks are `assertToolFrame()` in
+`test/tool-frame.ts` and `toolPageProblems()` in `test/tool-frame-browser.ts`.
+The API is in docs/tools-registry.md "The tool frame".

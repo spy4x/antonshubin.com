@@ -7,7 +7,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 /** The tools whose "Not offered" mark is visible now, in page order. */
 function markedTools(page: Page): Promise<string[]> {
