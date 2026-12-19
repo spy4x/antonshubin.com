@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="350"
+  viewBox="0 0 640 350" role="img"
+  aria-label="The command gh issue edit 1 --remove-milestone -F .env, read two ways. gh reads --remove-milestone as a flag with no value and -F .env as the body file. Helium's guard read --remove-milestone -F as a flag and its value, and .env as just a word. Result: .env is posted, and the secret scan never reads it.">
+  <rect width="640" height="350" rx="12" fill="#25211d" />
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+    <text x="24" y="38" font-size="19" font-weight="600"
+      fill="#efebe2">One guessed flag, one unscanned file</text>
+    <text x="24" y="60" font-size="14"
+      fill="#bcb7af">dotfiles#567, Helium's first patch</text>
+    <rect x="24" y="80" width="592" height="48" rx="8" fill="#2f2a26" />
+    <text x="40" y="110"
+      font-family="'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, monospace"
+      font-size="15" fill="#efebe2"
+      xml:space="preserve">$ gh issue edit 1 --remove-milestone -F .env</text>
+
+    <text x="24" y="160" font-size="14" font-weight="600"
+      fill="#efebe2">What gh does</text>
+    <path d="M202 168v6h163v-6M374 168v6h63v-6" stroke="#8ec5ec"
+      stroke-width="2" fill="none" />
+    <g font-size="13" fill="#bcb7af" text-anchor="middle">
+      <text x="283" y="194">takes no value</text>
+      <text x="405" y="194">body from .env</text>
+    </g>
+
+    <text x="24" y="236" font-size="14" font-weight="600"
+      fill="#efebe2">What Helium's guard read</text>
+    <path d="M202 244v6h190v-6M401 244v6h36v-6" stroke="#cf7a1f"
+      stroke-width="2" fill="none" />
+    <g font-size="13" fill="#bcb7af" text-anchor="middle">
+      <text x="297" y="270">a flag and its value</text>
+      <text x="425" y="270">just a word</text>
+    </g>
+
+    <text x="24" y="318" font-size="15" font-weight="600"
+      fill="#cf7a1f">Result: .env is posted, and the secret scan never reads it.</text>
+  </g>
+</svg>
