@@ -220,7 +220,7 @@ describe("a page's head in each language", () => {
     expect(html).toContain(
       `<title>Seed-Preise: ein kostenloser SaaS-Starter unter MIT-Lizenz</title>`,
     )
-    expect(html).not.toContain(`Seed pricing: a free, MIT-licensed SaaS starter`)
+    expect(html).not.toContain(`Seed pricing: free and MIT-licensed`)
   })
 
   it("writes the free card's zero the way the page's language writes money", async () => {

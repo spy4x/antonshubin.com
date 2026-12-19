@@ -255,7 +255,7 @@ describe("the public website", () => {
     expect(hrefOf(linkNamed(html, "Try the live demo"))).toBe(`${spa}/try`)
     expect(hrefOf(linkNamed(html, "View on GitHub"))).toBe(REPOSITORY_URL)
     expect(html).toContain(
-      `<title>Seed: the free SaaS starter built on web standards · ${SITE_NAME}</title>`,
+      `<title>Seed: the free SaaS starter on web standards ·${SITE_NAME}</title>`,
     )
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)
@@ -433,7 +433,7 @@ describe("the public website", () => {
     }
   })
 
-  it("names a page after its own title, then the site, when the title does not name Seed", async () => {
+  it("names a page after its own title, then the site, when the title does not name the site", async () => {
     const { html } = await page("/admin")
 
     expect(html).toContain(`<title>${ADMIN_HEAD.title} · ${SITE_NAME}</title>`)
@@ -453,16 +453,14 @@ describe("the public website", () => {
     expect(off).not.toContain(PUBLIC_DEMO_ADMIN.password)
   })
 
-  it("keeps every title within 60 characters and naming Seed at most once, and every description within 155", async () => {
+  it("keeps every title within 60 characters and naming the site once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
-      // The site's name after ` · ` is not counted: the titles name Seed or nothing until #911.
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
-        .replace(new RegExp(`(?: · |: )${SITE_NAME}(?: docs)?$`), "")
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
-      expect(title.match(/Seed/g)?.length ?? 0, `${path}: ${title}`).toBeLessThanOrEqual(1)
+      expect(title.split(SITE_NAME).length - 1, `${path}: ${title}`).toBe(1)
       expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(155)
     }
   })

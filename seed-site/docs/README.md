@@ -8,7 +8,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Get started](get-started.md): run Seed on your machine in four commands.
 - [Building a product on Seed](products.md): start a product, take Seed's later changes, give
   back to Seed.
-- [Start a product: what belongs to Seed's own website](start-a-product.md): what a new product
+- [Start a product: what to replace](start-a-product.md): what a new product
   deletes, replaces or sets.
 - [Run the local stack](local-stack.md): run Seed on your machine with demo data, and reset it.
 - [Add your first feature](first-feature.md): a new kind of record, from the database to the screen.

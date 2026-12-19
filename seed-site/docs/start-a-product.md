@@ -1,4 +1,4 @@
-# Start a product: what belongs to Seed's own website
+# Start a product: what to replace
 
 > Also on the website: [seedsaas.com/docs/start-a-product](https://seedsaas.com/docs/start-a-product).
 

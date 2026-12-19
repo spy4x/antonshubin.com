@@ -133,5 +133,5 @@ It never ships a local version to move later.
 
 ## Next
 
-- [Start a product: what belongs to Seed's own website](start-a-product.md)
+- [Start a product: what to replace](start-a-product.md)
 - [Deploy](deploy.md)

@@ -222,7 +222,7 @@ export interface SitePageHead {
 
 /**
  * A page's `<title>`: its own title, then the site's name, unless the title names the site
- * already, so no title says "Seed" twice.
+ * already, so no title names the site twice.
  */
 export function pageTitle(title: string): string {
   return title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`

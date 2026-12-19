@@ -129,7 +129,7 @@ export default {
   "Architecture.captionBottom": "with Valkey and Grafana",
   "Architecture.label":
     "How Seed fits together: the web app and the website call the API, the API writes every change and its events to Postgres, and the worker sends mail and push from those events. Everything runs on one server.",
-  "Home.title": "Seed: the free SaaS starter built on web standards",
+  "Home.title": "Seed: the free SaaS starter on web standards",
   "Home.description":
     "Seed is a free, MIT-licensed SaaS starter: sign-up, groups, payments, an admin panel and an offline app. Pursekin and Ringmaster are built on it.",
   "HomeStatus.signIn":
@@ -235,7 +235,7 @@ export default {
   "HomeWho.issues": "GitHub issues",
   "HomeFaq.eyebrow": "Questions",
   "HomeFaq.title": "Before you start",
-  "Pricing.title": "Seed pricing: a free, MIT-licensed SaaS starter",
+  "Pricing.title": "Seed pricing: free and MIT-licensed",
   "Pricing.description":
     "Seed is free under MIT, with no paid tier. Running it costs one Linux server at your host's price, plus any services you turn on.",
   "Pricing.crumb": "Pricing",
@@ -576,7 +576,7 @@ export default {
     "The notifications page: three unread notices about a new group owner, a role change and an invitation, each row opening what it is about.",
   "FeatureBilling.catalog":
     "Plans live in one catalog file; <pricing>the pricing page</pricing> reads it",
-  "Features.title": "Seed features: auth, groups, billing, offline, admin",
+  "Features.title": "Seed features: auth, groups, billing, offline",
   "Features.description":
     "What Seed ships: 2FA and social sign-in, groups with roles, per-member Stripe billing, realtime, an offline app, an admin area, monitoring and backups.",
   "FeaturesHero.title": "Everything Seed ships, and what it doesn't yet",
@@ -628,7 +628,7 @@ export default {
   "Outbox.label":
     "The outbox: a change and its event are written in one database transaction; the worker reads the event and sends mail, push notifications and live updates to other tabs.",
   "Outbox.transaction": "One transaction: both are saved, or neither",
-  "AdminTour.title": "Admin panel for your SaaS: users, billing, audit log",
+  "AdminTour.title": "SaaS admin panel: users, billing, audit log",
   "AdminTour.description":
     "Seed's admin panel: find a person, end their sessions, refund a payment, run a failed job again. Risky actions ask first; all are logged. Free, MIT.",
   "AdminTour.heroTitle": "An admin panel for the people who run your product",
@@ -811,7 +811,7 @@ export default {
     "It may have moved. Every feature Seed ships is on the features page.",
   "FeaturePageMissing.action": "See all features",
   "FeaturePageSignIn.name": "Sign-in",
-  "FeaturePageSignIn.title": "Sign-in for your SaaS, without an auth service",
+  "FeaturePageSignIn.title": "Sign-in for your SaaS, no auth service",
   "FeaturePageSignIn.description":
     "Passkeys, sign-in codes by email, Google, GitHub and two-factor, checked by your own API with no auth service or fee per user. Free and MIT-licensed.",
   "FeaturePageSignIn.h1": "Passkeys and sign-in for your SaaS, without an auth service",
@@ -836,7 +836,7 @@ export default {
   "FeaturePageSignIn.providersOffAnswer":
     "Yes. Each one is off until both of its variables are set in the env file, so leaving them out turns it off.",
   "FeaturePageGroups.name": "Groups and roles",
-  "FeaturePageGroups.title": "Groups and roles for your SaaS, without the plumbing",
+  "FeaturePageGroups.title": "Groups and roles for your SaaS, no plumbing",
   "FeaturePageGroups.description":
     "Groups with roles from viewer to owner, invitations, ownership transfer and an activity log, with one tenancy check for all data. Free and MIT-licensed.",
   "FeaturePageGroups.h1": "Groups and roles for your SaaS, without building multi-tenancy",
@@ -862,7 +862,7 @@ export default {
   "FeaturePageGroups.secondModelAnswer":
     "No. A new aggregate copies the notes aggregate and its group check, so there is one permission model to keep.",
   "FeaturePageBilling.name": "Billing",
-  "FeaturePageBilling.title": "Stripe billing for your SaaS, without webhook work",
+  "FeaturePageBilling.title": "Stripe billing for your SaaS, no webhooks",
   "FeaturePageBilling.description":
     "Per-member Stripe billing with a free plan, a 14-day trial, a grace period and server-side limits, kept in sync by webhooks. Free and MIT-licensed.",
   "FeaturePageBilling.h1": "Per-member Stripe billing for your SaaS, without writing it yourself",
@@ -885,7 +885,7 @@ export default {
   "FeaturePageBilling.cutQuestion": "Does Seed take a cut of payments?",
   "FeaturePageBilling.cutAnswer": "No. Seed is MIT-licensed; you pay only Stripe's own fees.",
   "FeaturePageRealtime.name": "Realtime sync",
-  "FeaturePageRealtime.title": "Realtime sync for your SaaS, without a hosted service",
+  "FeaturePageRealtime.title": "Realtime sync for your SaaS, self-hosted",
   "FeaturePageRealtime.description":
     "A change saved in one tab shows in every other open tab of the group within a second, over a WebSocket from your own API. Free and MIT-licensed.",
   "FeaturePageRealtime.h1": "Realtime updates for your SaaS, without a hosted realtime service",
@@ -911,7 +911,7 @@ export default {
   "FeaturePageRealtime.realtimeOffAnswer":
     "Yes. Set SPA_REALTIME=false: the app then checks for changes every 30 seconds and works the same.",
   "FeaturePageOffline.name": "Offline app",
-  "FeaturePageOffline.title": "Offline app for your SaaS, without building sync",
+  "FeaturePageOffline.title": "Offline app for your SaaS, no sync to build",
   "FeaturePageOffline.description":
     "An installable app that opens with no network, keeps every list on the device and queues edits until the connection returns. Free and MIT-licensed.",
   "FeaturePageOffline.h1": "An offline-first app for your SaaS, without a sync engine to build",
@@ -936,7 +936,7 @@ export default {
   "FeaturePageOffline.removeOfflineAnswer":
     "Yes. Turn it off with one switch, or delete one folder and follow the written checklist; a test fails when a step is missed.",
   "FeaturePageShortcuts.name": "Keyboard shortcuts",
-  "FeaturePageShortcuts.title": "Keyboard shortcuts for your SaaS, without a library",
+  "FeaturePageShortcuts.title": "Keyboard shortcuts for your SaaS, no library",
   "FeaturePageShortcuts.description":
     "Ctrl+K search that forgives typos, Cyrillic and the wrong keyboard layout, and a key for each section of the app. Free and MIT-licensed.",
   "FeaturePageShortcuts.h1": "A command palette and keyboard shortcuts for your SaaS, built in",
@@ -958,7 +958,7 @@ export default {
   "FeaturePageShortcuts.shortcutsTypingAnswer":
     "No. Single-key shortcuts stay quiet in a field, and each device can turn them off; Ctrl+K and Esc keep working.",
   "FeaturePageDeploy.name": "Deploy",
-  "FeaturePageDeploy.title": "Deploy your SaaS, without a cloud platform bill",
+  "FeaturePageDeploy.title": "Deploy your SaaS, no cloud platform bill",
   "FeaturePageDeploy.description":
     "Docker Compose on one Linux server you rent: Traefik, Postgres, Valkey, S3 files, monitoring and backups, deployed in one command. Free and MIT-licensed.",
   "FeaturePageDeploy.h1": "Self-host your SaaS on one server, without a cloud platform bill",
