@@ -11,7 +11,8 @@
     <rect x="24" y="80" width="592" height="48" rx="8" fill="#2f2a26" />
     <text x="40" y="110"
       font-family="'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, monospace"
-      font-size="15" fill="#efebe2"
+      font-size="15" fill="#efebe2" textLength="397"
+      lengthAdjust="spacingAndGlyphs"
       xml:space="preserve">$ gh issue edit 1 --remove-milestone -F .env</text>
 
     <text x="24" y="160" font-size="14" font-weight="600"
