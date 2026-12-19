@@ -38,7 +38,6 @@ import type { Navigate } from "./progressive.tsx"
 export const ADMIN_STATS_PATH = `/stats`
 
 /** Where turning Stats on is described, for the "Stats are off" state. */
-// Seed's own site: see docs/start-a-product.md
 export const ADMIN_STATS_SETUP_URL =
   `https://github.com/spy4x/seed/blob/main/docs/analytics.md#stats-in-the-admin-app`
 

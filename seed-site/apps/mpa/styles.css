@@ -10,7 +10,7 @@
    why the @source line lives there. */
 @import "../../libs/ui/sources.css";
 
-/* Seed's fonts and purple, shared with the product and the admin app. */
+/* The fonts and orange, shared with the product and the admin app. */
 @import "../../libs/ui/brand.css";
 
 /* A faint 32 px line grid behind the hero, fading out downwards. Decoration only. */

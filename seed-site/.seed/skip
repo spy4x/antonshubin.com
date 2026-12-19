@@ -27,3 +27,11 @@ e2e/mpa/compare.mpa.ts
 e2e/mpa/founders.mpa.ts
 e2e/mpa/launch-checklist.mpa.ts
 e2e/mpa/mvp.mpa.ts
+apps/mpa/brand.ts
+libs/ui/brand.ts
+apps/spa/public/favicon.svg
+apps/admin/public/favicon.svg
+apps/mpa/static/favicon.svg
+apps/spa/public/favicon.ico
+apps/spa/public/favicon-96x96.png
+apps/spa/public/apple-touch-icon.png

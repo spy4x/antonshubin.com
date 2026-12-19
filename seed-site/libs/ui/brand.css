@@ -101,10 +101,12 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Seed's one hue, purple at 305°, in every app. `--color-accent` is set too, so the dark palette,
-   ink included, draws its buttons, rings and selected states from the same purple. The admin app
-   differs from the product only by the "Admin" badge beside the mark. */
+/* The one hue, orange at 38°, in every app: Tailwind's orange-700 (#c2410c). The old site's
+   #f97316 fill takes dark text, but the buttons here take white, which reads on step 700 at 5.18:1.
+   `--color-accent` is set too, so the dark palette, ink included, draws its buttons, rings and
+   selected states from the same orange. The admin app differs from the product only by the "Admin"
+   badge beside the mark. */
 :root {
-  --color-primary: oklch(0.381 0.176 305);
-  --color-accent: oklch(0.381 0.176 305);
+  --color-primary: oklch(0.553 0.174 38.4);
+  --color-accent: oklch(0.553 0.174 38.4);
 }

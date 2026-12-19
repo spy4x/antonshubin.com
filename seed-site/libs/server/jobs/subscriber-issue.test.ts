@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { PRODUCT_NAME } from "@ui/brand.ts"
 import { blogTeaserIssue } from "../blog/blog-publish-job.ts"
 import { MAIL_ACCENT, renderSubscriberIssue } from "./subscriber-issue.ts"
 
@@ -32,11 +33,12 @@ describe(`renderSubscriberIssue`, () => {
 
   it(`opens with the app's icon and name`, () => {
     expect(issue.letter.html).toContain(`src="${BRAND.webAppUrl}/favicon-96x96.png"`)
-    expect(issue.letter.html).toContain(`>Seed</div>`)
-    expect(issue.letter.text.startsWith(`Seed\n`)).toBe(true)
+    expect(issue.letter.html).toContain(`>${PRODUCT_NAME}</div>`)
+    expect(issue.letter.text.startsWith(`${PRODUCT_NAME}\n`)).toBe(true)
   })
 
   it(`draws the button in the brand colour`, () => {
+    expect(MAIL_ACCENT).toBe(`#c2410c`)
     expect(issue.letter.html).toContain(`background:${MAIL_ACCENT}`)
   })
 

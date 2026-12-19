@@ -13,7 +13,7 @@ import {
   staticFilesMiddleware,
   UNVERSIONED_FILE_CACHE,
 } from "./middleware.ts"
-import { REPOSITORY_URL } from "./brand.ts"
+import { REPOSITORY_URL, SITE_NAME } from "./brand.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 
@@ -584,7 +584,7 @@ describe("the subscription pages while subscriptions are off", () => {
       expect(response.status).toBe(503)
       const page = await response.text()
       expect(page).toContain("The newsletter is off")
-      expect(page).toMatch(/<h1\b[^>]*>The Seed newsletter<\/h1>/)
+      expect(page).toMatch(new RegExp(`<h1\\b[^>]*>The ${SITE_NAME} newsletter</h1>`))
       expect(page.match(/<a [^>]*data-e2e="newsletter-off-releases"[^>]*>/)?.[0]).toContain(
         `href="${REPOSITORY_URL}/releases"`,
       )

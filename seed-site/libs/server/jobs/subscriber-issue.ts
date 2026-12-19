@@ -54,7 +54,7 @@ export type SubscriberIssue = typeof subscriberIssueSchema.infer
  * The brand colour of every issue's button, `--color-primary` of `libs/ui/brand.css` in hex: mail
  * clients read no `oklch()`. A product sets its own with its brand colour.
  */
-export const MAIL_ACCENT = `#59168b`
+export const MAIL_ACCENT = `#c2410c`
 
 /** The app's icon in mail: the PNG favicon the app serves, 96×96, shown at 40×40. */
 const ICON_PATH = `/favicon-96x96.png`

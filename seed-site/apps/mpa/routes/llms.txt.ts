@@ -65,12 +65,11 @@ export const handler = define.handlers({
           })),
         }]),
         {
-          // Seed's own site: see docs/start-a-product.md
           title: `Source code`,
           links: [{
             title: `${SITE_NAME} on GitHub`,
             url: REPOSITORY_URL,
-            description: `The code, the README and the docs, under the MIT licence.`,
+            description: `The site's code, the README and the docs.`,
           }],
         },
       ],

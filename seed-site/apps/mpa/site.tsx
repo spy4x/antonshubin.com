@@ -105,7 +105,6 @@ export function spaLinks(
 /** The `rel` of every link to the app's `/try`: opening it makes an account, so no crawler should. */
 export const TRY_REL = `nofollow`
 
-// Seed's own site: see docs/start-a-product.md
 /**
  * The author as a JSON-LD entity, with the id other entities point at. `sameAs` and the company
  * match the Person antonshubin.com publishes, so engines join the two into one person.
@@ -115,7 +114,7 @@ export const PERSON_JSON_LD = {
   "@id": `${AUTHOR_URL}/#person`,
   name: `Anton Shubin`,
   url: AUTHOR_URL,
-  jobTitle: `Senior full-stack engineer`,
+  jobTitle: `Senior Full-Stack Engineer & Tech Lead`,
   sameAs: [
     `https://www.upwork.com/freelancers/ashubin`,
     `https://github.com/spy4x`,
@@ -125,10 +124,14 @@ export const PERSON_JSON_LD = {
     `https://x.com/spy4x`,
   ],
   worksFor: {
-    "@type": `Organization`,
-    "@id": `https://neatsoft.dev/#org`,
-    name: `NeatSoft PTE LTD`,
-    url: `https://neatsoft.dev`,
+    "@type": `Role`,
+    roleName: `Co-Founder and CEO`,
+    worksFor: {
+      "@type": `Organization`,
+      "@id": `https://neatsoft.dev/#org`,
+      name: `NeatSoft PTE LTD`,
+      url: `https://neatsoft.dev`,
+    },
   },
 } as const
 

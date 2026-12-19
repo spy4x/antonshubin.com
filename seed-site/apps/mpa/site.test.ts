@@ -254,7 +254,9 @@ describe("the public website", () => {
     expect(headingOne(html)).toBe("Everything your app needs before its first feature")
     expect(hrefOf(linkNamed(html, "Try the live demo"))).toBe(`${spa}/try`)
     expect(hrefOf(linkNamed(html, "View on GitHub"))).toBe(REPOSITORY_URL)
-    expect(html).toContain(`<title>Seed: the free SaaS starter built on web standards</title>`)
+    expect(html).toContain(
+      `<title>Seed: the free SaaS starter built on web standards · ${SITE_NAME}</title>`,
+    )
     expect(html).toContain(`<link rel="canonical" href="${site}/"`)
     expect(metaContent(html, "og:url")).toBe(`${site}/`)
     expect(metaContent(html, "description")).toBe(HOME_HEAD.description)
@@ -321,7 +323,7 @@ describe("the public website", () => {
     const teams = html.slice(html.indexOf(`id="teams"`))
 
     expect(teams.slice(0, teams.indexOf(`/shots/activity-`))).toContain(
-      `app.seedsaas.com/groups/…/activity`,
+      `antonshubin.com/groups/…/activity`,
     )
   })
 
@@ -434,7 +436,7 @@ describe("the public website", () => {
   it("names a page after its own title, then the site, when the title does not name Seed", async () => {
     const { html } = await page("/admin")
 
-    expect(html).toContain(`<title>${ADMIN_HEAD.title} · Seed</title>`)
+    expect(html).toContain(`<title>${ADMIN_HEAD.title} · ${SITE_NAME}</title>`)
   })
 
   it("shows the demo's admin account on /admin only while the demo is on", async () => {
@@ -451,14 +453,16 @@ describe("the public website", () => {
     expect(off).not.toContain(PUBLIC_DEMO_ADMIN.password)
   })
 
-  it("keeps every title within 60 characters and naming Seed once, and every description within 155", async () => {
+  it("keeps every title within 60 characters and naming Seed at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
+      // The site's name after ` · ` is not counted: the titles name Seed or nothing until #911.
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
+        .replace(new RegExp(`(?: · |: )${SITE_NAME}(?: docs)?$`), "")
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
-      expect(title.match(/Seed/g), `${path}: ${title}`).toHaveLength(1)
+      expect(title.match(/Seed/g)?.length ?? 0, `${path}: ${title}`).toBeLessThanOrEqual(1)
       expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(155)
     }
   })
@@ -577,7 +581,7 @@ describe("the public website", () => {
       expect(metaContent(html, "og:image:width")).toBe("1200")
       expect(metaContent(html, "og:image:height")).toBe("630")
       expect(metaContent(html, "og:image:alt")).toBe(ogImageAlt(key))
-      expect(metaContent(html, "og:site_name")).toBe("Seed")
+      expect(metaContent(html, "og:site_name")).toBe(SITE_NAME)
     })
   }
 
@@ -937,10 +941,16 @@ describe("the public website", () => {
       "https://www.linkedin.com/in/anton-shubin",
       "https://www.upwork.com/freelancers/ashubin",
     ]))
-    expect(person.worksFor).toMatchObject({
-      "@type": "Organization",
-      "@id": "https://neatsoft.dev/#org",
-      name: "NeatSoft PTE LTD",
+    expect(person.jobTitle).toBe("Senior Full-Stack Engineer & Tech Lead")
+    expect(person.worksFor).toEqual({
+      "@type": "Role",
+      roleName: "Co-Founder and CEO",
+      worksFor: {
+        "@type": "Organization",
+        "@id": "https://neatsoft.dev/#org",
+        name: "NeatSoft PTE LTD",
+        url: "https://neatsoft.dev",
+      },
     })
   })
 
@@ -970,7 +980,7 @@ describe("the public website", () => {
       expect((crumbs!.itemListElement as unknown[])[0], path).toEqual({
         "@type": "ListItem",
         position: 1,
-        name: "Seed",
+        name: SITE_NAME,
         item: `${site}/`,
       })
     }
@@ -987,7 +997,7 @@ describe("the public website", () => {
       })
       const crumbs = graph.find((entity) => entity["@type"] === "BreadcrumbList")
       expect(crumbs?.itemListElement, path).toEqual([
-        { "@type": "ListItem", position: 1, name: "Seed", item: `${site}/` },
+        { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${site}/` },
         { "@type": "ListItem", position: 2, name, item: `${site}${path}` },
       ])
     }
@@ -1008,7 +1018,7 @@ describe("the public website", () => {
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("Seed is free. Here is what it costs to run.")
-    expect(html).toContain(`<title>${PRICING_HEAD.title}</title>`)
+    expect(html).toContain(`<title>${PRICING_HEAD.title} · ${SITE_NAME}</title>`)
     for (const card of ["way-use", "way-run"]) expect(html).toContain(`id="${card}"`)
     expect(html).toContain(">US$0</span>")
     expect(html).not.toContain(`id="way-hire"`)
@@ -1615,7 +1625,9 @@ describe("the public website", () => {
     const text = await response.text()
 
     expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8")
-    expect(text).toMatch(/^# Seed\n\n> Seed is a free, MIT-licensed SaaS starter/)
+    expect(text).toMatch(
+      new RegExp(`^# ${SITE_NAME}\\n\\n> Seed is a free, MIT-licensed SaaS starter`),
+    )
     for (const { path, title, description } of SITE_PAGES) {
       expect(text, path).toContain(`- [${title}](${site}${path}): ${description}\n`)
     }
@@ -1641,10 +1653,24 @@ describe("the public website", () => {
     const text = await (await handler(new Request(`${site}/robots.txt`), info)).text()
     const rules = "Disallow: /subscribe/confirm\nDisallow: /unsubscribe\nAllow: /\n"
 
-    for (const agent of ["*", "OAI-SearchBot", "PerplexityBot", "Claude-SearchBot", "Bingbot"]) {
+    const agents = [
+      "*",
+      "OAI-SearchBot",
+      "PerplexityBot",
+      "Claude-SearchBot",
+      "ChatGPT-User",
+      "Perplexity-User",
+      "Claude-User",
+      "GPTBot",
+      "ClaudeBot",
+      "anthropic-ai",
+      "Google-Extended",
+      "Applebot-Extended",
+      "CCBot",
+    ]
+    for (const agent of agents) {
       expect(text, agent).toContain(`User-agent: ${agent}\n${rules}`)
     }
-    expect(text).not.toContain("Google-Extended")
     expect(text).not.toMatch(/Disallow: \/\n/)
     expect(text).toContain(`Sitemap: ${site}/video-sitemap.xml`)
   })
