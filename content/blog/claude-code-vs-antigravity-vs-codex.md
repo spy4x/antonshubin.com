@@ -162,7 +162,8 @@ Hydrogen is the interesting one. It cost about half as much as Neon in total,
 was cheaper on every one of the ten tasks, and all ten of its first tries passed
 the checks. Yet Neon beat it on seven tasks out of ten, and the reviewers
 flagged 19 wrong behaviours in Hydrogen's patches against 13 in Neon's. Cheap
-and green is not the same as right.
+and green is not the same as right. Later I ran
+[Hydrogen against Gemini Helium](/blog/gemini-helium-vs-hydrogen) on ten issues.
 
 ![The Two Buttons meme: one button says "Half the price", the other "Fewer missed edge cases", and a sweating man below is labelled "Me picking Hydrogen or Neon"](/img/blog/claude-code-vs-antigravity-vs-codex/two-buttons.webp "Hydrogen or Neon: the choice is price or edge cases.")
 
