@@ -50,9 +50,9 @@ const TILE_CLASS = [
 
 /**
  * The screenshots after the hero's first one, as the strip gallery (every
- * image lazy; the counter numbers the strip's own slides), sized from 1024px
- * by the hero (`stripTile()`). Nothing for a project with one screenshot or
- * none.
+ * image lazy; the counter numbers each slide among all the screenshots, the
+ * hero's being the first, like the captions), sized from 1024px by the hero
+ * (`stripTile()`). Nothing for a project with one screenshot or none.
  */
 export function CaseGallery({ project }: { project: Project }) {
   const rest = projectScreenshots(project).slice(1)

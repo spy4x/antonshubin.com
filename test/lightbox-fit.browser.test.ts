@@ -167,8 +167,9 @@ Deno.test("the lightbox fits every screenshot in the viewport with its controls 
               (n) =>
                 document.querySelector("dialog[open] p")?.textContent
                   ?.startsWith(`${n} /`),
-              // The counter numbers the strip's own slides (#562).
-              i + 2,
+              // A strip's counter numbers its slides among all the screenshots,
+              // the hero's being the first (#863); a tour's counts its own.
+              gallery === STRIP ? i + 3 : i + 2,
             )
           }
         }
