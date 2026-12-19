@@ -25,12 +25,21 @@ export interface BodyError {
   /** 413 over the cap, 408 when the body stalls, 400 when it does not parse. */
   status: 400 | 408 | 413
   error: string
+  /** Headers the answer must carry: a 413 closes the connection, because
+   * after the body is cancelled `Deno.serve` does not always add
+   * `connection: close` itself. */
+  headers?: { connection: "close" }
 }
 
 /** Maps a failed bounded read onto its HTTP answer. */
 function bodyError(err: unknown, invalid: string): BodyError {
   if (err instanceof PayloadTooLargeError) {
-    return { ok: false, status: 413, error: "Request body too large" }
+    return {
+      ok: false,
+      status: 413,
+      error: "Request body too large",
+      headers: { connection: "close" },
+    }
   }
   if (err instanceof BodyReadTimeoutError) {
     return { ok: false, status: 408, error: "Request body timed out" }

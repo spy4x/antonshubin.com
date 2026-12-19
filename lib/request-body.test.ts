@@ -37,11 +37,12 @@ Deno.test("reads a JSON body under the cap", async () => {
   assertEquals(read, { ok: true, value: { email: "a@example.com" } })
 })
 
-Deno.test("answers 413 to a JSON body over the cap, in one chunk or many", async () => {
+Deno.test("answers 413 with connection: close to a JSON body over the cap, in one chunk or many", async () => {
   const over: BodyError = {
     ok: false,
     status: 413,
     error: "Request body too large",
+    headers: { connection: "close" },
   }
   const whole = post(`{"email":"${"a".repeat(100)}"}`, "application/json")
   assertEquals(await readJsonBody(whole, 64), over)
@@ -98,11 +99,12 @@ Deno.test("answers 400 to a form body with no Content-Type or one that does not 
   }
 })
 
-Deno.test("answers 413 to a form body over the cap, in one chunk or many", async () => {
+Deno.test("answers 413 with connection: close to a form body over the cap, in one chunk or many", async () => {
   const over: BodyError = {
     ok: false,
     status: 413,
     error: "Request body too large",
+    headers: { connection: "close" },
   }
   const whole = post(
     `token=${"a".repeat(100)}`,
