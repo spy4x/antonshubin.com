@@ -120,15 +120,15 @@ describe(`the home page`, () => {
     )
   })
 
-  it(`links the Book buttons to the scheduler when SCHEDULE_URL is set, else to /book`, async () => {
+  it(`shows the Book buttons, linking /book, only when SCHEDULE_URL is set`, async () => {
     const href = (html: string, hook: string) => tagWith(html, hook).match(/href="([^"]*)"/)![1]
     const unset = await home()
     const set = await home(`https://meet.example.com/intro`)
 
-    expect(href(unset, `data-e2e="hero-book-call"`)).toBe(`/book`)
-    expect(href(set, `data-e2e="hero-book-call"`)).toBe(`https://meet.example.com/intro`)
-    expect(href(unset, `data-primary-cta`)).toBe(`/book`)
-    expect(href(set, `data-primary-cta`)).toBe(`https://meet.example.com/intro`)
+    expect(href(set, `data-e2e="hero-book-call"`)).toBe(`/book`)
+    expect(href(set, `data-primary-cta`)).toBe(`/book`)
+    expect(unset).not.toContain(`data-e2e="hero-book-call"`)
+    expect(unset).not.toContain(`data-primary-cta`)
   })
 
   it(`points the brief button at /book#brief, not at the unported form`, async () => {

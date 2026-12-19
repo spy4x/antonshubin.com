@@ -108,7 +108,14 @@ const UMAMI = {
   origin: "https://stats.example.com",
   websiteId: "0199f1a2-0000-7000-8000-000000000001",
 }
-const withAnalytics = siteWith(() => true, { ...config, analytics: UMAMI })
+/** The home page shows its Book buttons only with a scheduler (`SCHEDULE_URL`). */
+const SCHEDULE_URL = "https://meet.example.com/intro"
+const withSchedule = siteWith(() => true, { ...config, scheduleUrl: SCHEDULE_URL })
+const withAnalytics = siteWith(() => true, {
+  ...config,
+  analytics: UMAMI,
+  scheduleUrl: SCHEDULE_URL,
+})
 
 async function page(path: string, app = handler): Promise<{ status: number; html: string }> {
   const response = await app(new Request(`${site}${path}`), info)
@@ -206,7 +213,7 @@ function statusOf(html: string): string {
 
 describe("the public website", () => {
   it("answers the home page with its heading, the Book link and its head tags", async () => {
-    const { status, html } = await page("/")
+    const { status, html } = await page("/", withSchedule)
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe(

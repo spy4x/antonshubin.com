@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { eventAttrs } from "../content/analytics.ts"
-import { BOOK_LABEL, bookHref, BRIEF_HREF, BRIEF_LABEL, promise } from "../content/home.ts"
+import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise } from "../content/home.ts"
 import { Band } from "./band.tsx"
 
 /** The promises the band shows: the two that lower a first engagement's risk. */
@@ -29,14 +29,16 @@ export function ClosingBand(
           ))}
         </ul>
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <Button
-            href={bookHref(scheduleUrl)}
-            size="lg"
-            data-primary-cta=""
-            {...eventAttrs(`book`, { place: `band` })}
-          >
-            {BOOK_LABEL}
-          </Button>
+          {scheduleUrl && (
+            <Button
+              href={BOOK_HREF}
+              size="lg"
+              data-primary-cta=""
+              {...eventAttrs(`book`, { place: `band` })}
+            >
+              {BOOK_LABEL}
+            </Button>
+          )}
           <Button
             href={BRIEF_HREF}
             variant="outline"

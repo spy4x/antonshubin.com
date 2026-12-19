@@ -132,11 +132,6 @@ export const BRIEF_LABEL = `Send a written brief`
 export const BOOK_HREF = `/book`
 export const BRIEF_HREF = `${BOOK_HREF}#brief`
 
-/** Where the Book action goes: the scheduler when `scheduleUrl` is set, else the booking page. */
-export function bookHref(scheduleUrl?: string): string {
-  return scheduleUrl || BOOK_HREF
-}
-
 /** The three promises named under the actions: the risk reducers a buyer weighs first. */
 export const HERO_PROMISES = [`refund`, `first-milestone`, `ownership`].map((id) =>
   promise(id).title

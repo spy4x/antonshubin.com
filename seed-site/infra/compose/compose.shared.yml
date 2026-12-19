@@ -1293,7 +1293,7 @@ services:
       - ADMIN_DOMAIN=${ADMIN_DOMAIN:-}
       # A demo on its own host (docs/demo.md): the try links go to its /try. Empty: the app's.
       - DEMO_ORIGIN=${DEMO_ORIGIN:-}
-      # The home page's Book buttons go to this scheduler, an https address. Empty: to /book.
+      # The scheduler /book embeds, an https address. Empty: the home page hides its Book buttons.
       - SCHEDULE_URL=${SCHEDULE_URL:-}
       # The notes example (docs/start-a-product.md): `false` takes the notes' token-API reference away.
       - NOTES=${NOTES:-}

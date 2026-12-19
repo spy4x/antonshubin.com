@@ -11,8 +11,8 @@ import { WithNote } from "../components/with-note.tsx"
 import { eventAttrs } from "../content/analytics.ts"
 import {
   ALSO_WORK,
+  BOOK_HREF,
   BOOK_LABEL,
-  bookHref,
   BRIEF_HREF,
   BRIEF_LABEL,
   CASE_STUDIES,
@@ -184,15 +184,17 @@ export default define.page(function Home({ state }) {
               data-home-actions
               class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
             >
-              <Button
-                href={bookHref(state.scheduleUrl)}
-                size="lg"
-                data-e2e="hero-book-call"
-                {...eventAttrs(`book`, { place: `hero` })}
-              >
-                <IconCalendar class="size-5" aria-hidden="true" />
-                {BOOK_LABEL}
-              </Button>
+              {state.scheduleUrl && (
+                <Button
+                  href={BOOK_HREF}
+                  size="lg"
+                  data-e2e="hero-book-call"
+                  {...eventAttrs(`book`, { place: `hero` })}
+                >
+                  <IconCalendar class="size-5" aria-hidden="true" />
+                  {BOOK_LABEL}
+                </Button>
+              )}
               <Button
                 href={BRIEF_HREF}
                 variant="outline"

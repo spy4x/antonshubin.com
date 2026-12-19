@@ -24,7 +24,7 @@ export interface MpaConfig {
   demoOrigin?: string
   /**
    * The scheduler's address from `SCHEDULE_URL`, such as `https://meet.example.com/intro`: the
-   * home page's Book buttons go there. `undefined` sends them to the site's `/book`.
+   * home page shows its Book buttons, which go to `/book`, only when it is set.
    */
   scheduleUrl?: string
   /** Where page views and events go, or `undefined` when the website runs without analytics. */
