@@ -9,7 +9,8 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { existsSync } from "jsr:@std/fs@^1.0.0/exists"
 import { type Site, startSite } from "./harness.ts"
 import { count, jsonLd, mainContent, visibleText } from "./html.ts"
-import { formatPeriod, projects } from "../lib/data.ts"
+import { formatPeriod, projects, projectScreenshots } from "../lib/data.ts"
+import { webpForPng } from "../lib/image-path.ts"
 import { catalogItems } from "../lib/catalog.ts"
 import { firstSentence, projectLead } from "../lib/llms.ts"
 import { projectTestimonials } from "../lib/testimonials.ts"
@@ -194,7 +195,7 @@ siteTest(
       // A page that places its reviews itself (`ownReviews`, marked on the
       // middle) gets no second copy from the frame.
       if (/<div\b[^>]*data-case-own-reviews/.test(html)) {
-        assert(count(html, /data-project-reviews/) <= 1, `${p.slug}: twice`)
+        assertEquals(count(html, /data-project-reviews/), 1, p.slug)
         continue
       }
       const reviews = at("data-project-reviews")
@@ -365,9 +366,17 @@ siteTest(
   },
 )
 
+/**
+ * Tour heroes that start at another screenshot than the project's first: the
+ * slug and the caption of the screenshot the page starts at. Roley's tour
+ * starts at "Scripts", not at the home screen its files list first.
+ */
+const TOUR_STARTS_AT: Record<string, string> = { roley: "Scripts (mobile)" }
+
 siteTest(
   "only the hero, the page's first screenshot, loads with high priority, and it is not lazy",
   async (site) => {
+    const tourStarts = new Set<string>()
     for (const p of clients) {
       const html = await site.html(`/work/${p.slug}`)
       // Corecircle's story replaces the hero picture and its tour sits below
@@ -385,18 +394,35 @@ siteTest(
       )![0]
       assertEquals(tag, first, `${p.slug}: the hero is not the first picture`)
       // Fresh may append a cache key (`?__frsh_c=`) to the path.
-      // FoodRazor's hero is its video's poster, not a screenshot.
       const heroTab = html.includes("data-case-hero-media")
         ? region(html, "data-case-hero-media", "header")
           .match(/<button\b[^>]*role="tab"[^>]*\sid="([^"]+)-tab"/)
         : null
       if (p.slug === "foodrazor") {
+        // FoodRazor's hero is its video's poster, not a screenshot.
         assert(tag.includes(`src="${FOODRAZOR_POSTER}`), tag)
       } else if (heroTab) {
-        // A tour as the hero (Roley's starts at "Scripts", not at the
-        // first screenshot): its first tab's step image.
+        // A tour as the hero: its first tab's step image, which is the
+        // project's first screenshot unless the page names another start.
         const step = `data-screen-tour-image="${heroTab[1]}"`
         assert(tag.includes(step), `${p.slug}: hero is not ${step}`)
+        const first = heroShot(p)!.src
+        const start = TOUR_STARTS_AT[p.slug!]
+        let expected = first
+        if (start) {
+          tourStarts.add(p.slug!)
+          const shot = projectScreenshots(p).find((s) => s.alt === start)
+          assert(shot, `${p.slug}: no screenshot "${start}"`)
+          expected = webpForPng(shot.src) ?? shot.src
+          assert(
+            expected !== first,
+            `${p.slug}: starts at its first screenshot`,
+          )
+        }
+        assert(
+          tag.includes(`src="${expected}`),
+          `${p.slug}: hero is not ${expected}`,
+        )
       } else {
         assert(tag.includes(`src="${heroShot(p)!.src}`), tag)
       }
@@ -419,6 +445,11 @@ siteTest(
         `${p.slug}: not every other screenshot is lazy`,
       )
     }
+    assertEquals(
+      [...tourStarts].sort(),
+      Object.keys(TOUR_STARTS_AT).sort(),
+      "a TOUR_STARTS_AT page has no tour hero",
+    )
   },
 )
 
@@ -452,16 +483,32 @@ siteTest(
     const tabs = [...html.matchAll(/role="tab"[^>]*>([\s\S]*?)<\/button>/g)]
       .map((m) => visibleText(m[1]))
     assertEquals(tabs, ["1 Home", "2 Consent", "3 Schedule", "4 Download"])
-    const text = visibleText(html)
-    for (
-      const line of [
+    // The step ids are the `step` values `trackCaseTry` sends; each step's
+    // panel carries its own caption and line.
+    const steps = [
+      [
+        "sogroya-home",
+        "Home",
         "Five languages: English, French, German, Portuguese and Japanese.",
-        "Privacy consent.",
-        "Dose, day and time selection.",
+      ],
+      ["sogroya-consent", "Consent", "Privacy consent."],
+      ["sogroya-schedule", "Schedule", "Dose, day and time selection."],
+      [
+        "sogroya-download",
+        "Download",
         "In-browser ICS generation for mobile and desktop calendars.",
-      ]
-    ) {
-      assert(text.includes(line), line)
+      ],
+    ]
+    assertEquals(
+      [...html.matchAll(/role="tab" id="([^"]+)-tab"/g)].map((m) => m[1]),
+      steps.map(([id]) => id),
+    )
+    for (const [id, caption, line] of steps) {
+      const panel = html.match(
+        new RegExp(`role="tabpanel" id="${id}-panel"[^>]*>([\\s\\S]*?)</div>`),
+      )
+      assert(panel, `${id}: no panel`)
+      assertEquals(visibleText(panel[1]), `${caption} ${line}`, id)
     }
     assert(!html.includes("data-gallery-strip"), "a second gallery")
   },
