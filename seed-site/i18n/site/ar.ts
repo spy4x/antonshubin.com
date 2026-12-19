@@ -5,9 +5,7 @@ export default {
   "SiteNav.features": "الميزات",
   "SiteNav.docs": "التوثيق",
   "SiteNav.blog": "المدونة",
-  "SiteNav.compare": "المقارنة",
   "SiteNav.pricing": "الأسعار",
-  "SiteNav.hire": "للمؤسسين",
   "SiteNav.hireHint": "(يفتح antonshubin.com)",
   "SiteNav.github": "GitHub",
   "SiteFrame.skip": "انتقل إلى المحتوى",
@@ -27,7 +25,6 @@ export default {
   "SiteFooter.changelog": "سجل التغييرات",
   "SiteFooter.status": "ما يعمل اليوم",
   "SiteFooter.company": "الشركة",
-  "SiteFooter.hire": "للمؤسسين",
   "SiteFooter.about": "عن أنطون",
   "SiteFooter.privacy": "الخصوصية",
   "SiteFooter.terms": "الشروط",
@@ -53,7 +50,6 @@ export default {
     "ربما الرابط قديم، أو نُقلت الصفحة إلى مكان آخر. هذه هي الوجهات التي يقصدها معظم الزوار:",
   "ErrorPage.home": "العودة إلى الصفحة الرئيسية",
   "ErrorPage.features": "استعرض الميزات",
-  "ErrorPage.hire": "دعني أبني منتجك",
   "ErrorPage.report": "إذا أوصلك إلى هنا رابطٌ في هذا الموقع، <issues>فأخبرني على GitHub</issues>.",
   "ErrorPage.retry": "إعادة المحاولة",
   "SubscribeFailure.subscribe": "تعذّر إرسال الرابط",
@@ -164,21 +160,16 @@ export default {
     "نعم. ترخيصه MIT: استخدمه في أي عدد من المنتجات، تجارية أو غير تجارية، وانشر نسختك المعدّلة، دون الحاجة إلى حساب. لا تدفع إلا ثمن الخادم الذي تستأجره والخدمات التي تفعّلها، مثل Stripe أو مزوّد البريد الإلكتروني.",
   "HomeFaq.stackQuestion": "لماذا Hono وPreact بدلًا من Next.js؟",
   "HomeFaq.stackAnswer":
-    "لأنهما مبنيّان على معايير الويب (<code>fetch</code> و<code>Request</code> وWeb Crypto ووحدات ES)، ويبدآن بسرعة، ويحتاجان إلى القليل من التبعيات، فيقلّ ما يحتاج إلى تحديث وما قد يتعطّل. وإذا كنت تعمل في منظومة Next.js، فقالب مبني على Next.js سيناسبك أكثر، و<compare>المقارنة</compare> تذكر قوالب جيدة منها.",
+    "لأنهما مبنيّان على معايير الويب (<code>fetch</code> و<code>Request</code> وWeb Crypto ووحدات ES)، ويبدآن بسرعة، ويحتاجان إلى القليل من التبعيات، فيقلّ ما يحتاج إلى تحديث وما قد يتعطّل. وإذا كنت تعمل في منظومة Next.js، فقالب مبني على Next.js سيناسبك أكثر.",
   "HomeFaq.clientQuestion": "هل يمكنني استخدامه في مشاريع العملاء؟",
   "HomeFaq.clientAnswer":
     "نعم. ترخيص MIT يسمح بذلك، وهكذا أستخدمه أنا أيضًا. ولا يحتاج عميلك إلى ترخيص خاص به.",
   "HomeFaq.productionQuestion": "هل هو جاهز للإنتاج؟",
   "HomeFaq.productionAnswer":
     "نعم. أشغّل عليه اثنين من منتجاتي، Pursekin وRingmaster، وكل تغيير يُختبَر قبل دمجه وبعده. بعض الأجزاء لم تُبنَ بعد: <status>اطّلع على القائمة</status>.",
-  "HomeFaq.buildQuestion": "لست مطوّرًا. هل يمكنك أن تبنيه لي؟",
-  "HomeFaq.buildAnswer":
-    "نعم. أبني منتجات على Seed ابتداءً من {price}، وكل شيء فيها باسمك. <link>اطّلع على ما تحصل عليه</link>",
   "HomeHero.title": "كل ما يحتاجه تطبيقك قبل ميزته الأولى",
   "HomeHero.lead":
     "Seed قالب SaaS مجاني تعمل عليه منتجات حقيقية. إنشاء الحساب والمدفوعات والمجموعات ولوحة الإدارة تعمل من الآن، فلا تبني إلا ما يميّز منتجك عن غيره.",
-  "HomeHero.founders":
-    "لست مطوّرًا؟ أبني منتجات على Seed لروّاد الأعمال. <link>اطّلع على ما تحصل عليه وكم يكلّف</link>",
   "HomeHero.stack": "ترخيص MIT · Deno أو Node أو Bun · خادم واحد مع Docker Compose",
   "HomeHero.github": "عرض على GitHub",
   "HomeHero.demoTitle": "Seed في دقيقة، من git clone إلى لوحة الإدارة",
@@ -235,7 +226,6 @@ export default {
   "HomeWho.title": "يبنيه مهندس واحد، لمشاريع عملاء حقيقية",
   "HomeWho.text":
     "أنا أنطون شوبين، مهندس full-stack أول وقائد تقني، أعمل مستقلًا منذ 2013 عبر شركتي NeatSoft في سنغافورة. Seed هو الأساس الذي ظللت أعيد بناءه لعملائي، وقد جمعته الآن في مكان واحد. وأشغّل عليه منتجاتي الخاصة، لذا حين يتعطل فيه شيء، أصلحه بنفسي.",
-  "HomeWho.build": "دعني أبني منتجك",
   "HomeWho.about": "عني",
   "HomeWho.upwork": "ملفي على Upwork",
   "HomeWho.issues": "المشكلات على GitHub",
@@ -255,10 +245,6 @@ export default {
     "ما يطلبه مزوّد الاستضافة مقابل جهاز Linux واحد عليه Docker. ليس لـSeed أي رسوم خاصة به لكل مستخدم أو لكل طلب.",
   "PricingFaq.oweQuestion": "هل أدين بشيء إذا حقق منتجي أرباحًا؟",
   "PricingFaq.oweAnswer": "لا. لا يشترط ترخيص MIT إلا أن تُبقي إشعار حقوق النشر والترخيص مع الشيفرة.",
-  "PricingFaq.mvpQuestion": "من أين جاء مبلغ {price}؟",
-  "PricingFaq.mvpAnswer":
-    "إنه سعر البداية لمنتج MVP نموذجي: إنشاء الحساب، والمدفوعات، وواجهة API، ولوحة إدارة، والنشر. ويعتمد عرض السعر الخاص بك على ميزاتك، ويُثبَّت قبل بدء العمل.",
-  "PricingFaq.mvpLink": "كيف يتم بناء MVP",
   "PricingHero.eyebrow": "الأسعار",
   "PricingHero.title": "Seed مجاني. وهذه تكلفة تشغيله.",
   "PricingHero.lead":
@@ -278,96 +264,6 @@ export default {
   "PricingWays.runAction": "اقرأ دليل النشر",
   "PricingWays.runText":
     "يعمل Seed على خادم Linux واحد تستأجره، ويمكن لعدة منتجات أن تتشاركه. أما Stripe ومزوّد البريد وتسجيل الدخول عبر Google أو GitHub فاختيارية، وكل منها يحاسبك مباشرة.",
-  "PricingWays.hireTitle": "دعني أبني منتجك عليه",
-  "PricingWays.hirePrice": "ابتداءً من {price}",
-  "PricingWays.hireUnit": "من {weeks} حتى إطلاق المنتج",
-  "PricingWays.hireAction": "اعرف كيف يتم العمل",
-  "PricingWays.hireText":
-    "منتجك من الفكرة حتى الإطلاق، على خوادم مسجّلة باسمك. وعرض سعر لنطاق عملك قبل بدء أي عمل.",
-  "PricingWays.other":
-    "أسعار المساعدة الأخرى معلنة أيضًا: جلسة استراتيجية مدتها 60 دقيقة بسعر {session}، والعمل المستمر بسعر {hourly} للساعة أو ابتداءً من {retainer} شهريًا. السعر الذي يبدأ بـ«ابتداءً من» يتحول إلى عرض سعر ثابت بعد مكالمة مجانية وقبل بدء أي عمل، وأي تغيير في النطاق يحصل على عرض سعر خاص به أولًا.",
-  "Hire.weeks": {
-    "zero": "{count} أسبوع",
-    "one": "أسبوع واحد",
-    "two": "أسبوعين",
-    "few": "{count} أسابيع",
-    "many": "{count} أسبوعًا",
-    "other": "{count} أسبوع",
-  },
-  "Hire.seedFree": "يبقى Seed مجانيًا وبترخيص MIT، سواء تعاقدت معي أم لا.",
-  "ForFounders.title": "منتجك، مبني على Seed",
-  "ForFounders.description":
-    "يبني أنطون شوبين منتج الويب الخاص بك على Seed، حيث يعمل التسجيل والمدفوعات والمجموعات ولوحة الإدارة مسبقًا. ابتداءً من {price}، ونسخة أولى ابتداءً من {weeks}.",
-  "ForFounders.crumb": "للمؤسسين",
-  "ForFounders.eyebrow": "للمؤسسين",
-  "ForFounders.heading": "منتجك، مبني على أجزاء تعمل بالفعل",
-  "ForFounders.lead":
-    "أنا أنطون. أبني منتجك على Seed، فيعمل التسجيل والمدفوعات ولوحة الإدارة من اليوم الأول. وتذهب ميزانيتك إلى الجزء الذي لا يملكه إلا منتجك.",
-  "ForFounders.price": "ابتداءً من {price} · نسخة أولى ابتداءً من {weeks}",
-  "ForFounders.book": "احجز مكالمة مجانية مدتها 30 دقيقة",
-  "ForFounders.byline": "أنطون شوبين · أعمل مستقلًا منذ 2013 · NeatSoft، سنغافورة",
-  "ForFounders.getsTitle": "ما يحصل عليه عملاؤك، وما تحصل عليه أنت",
-  "ForFounders.getSignUp":
-    "<b>يسجّل الناس في دقيقة:</b> بالبريد الإلكتروني أو Google، أو ببصمة الإصبع أو بفتح القفل بالوجه على هواتفهم.",
-  "ForFounders.getPay":
-    "<b>يدفعون لك:</b> خطط شهرية عبر Stripe، خدمة الدفع التي تستخدمها معظم الأعمال على الإنترنت. ويصل المال إلى حساب Stripe الخاص بك.",
-  "ForFounders.getTeams":
-    "<b>يعملون معًا في مجموعات:</b> يدعون زملاءهم، ويحصل كل شخص على دور، مثل قارئ أو مسؤول.",
-  "ForFounders.getPhone":
-    "<b>على هواتفهم:</b> يعمل في متصفح أي هاتف، ويُثبَّت مثل التطبيق، ويفتح دون اتصال بالإنترنت.",
-  "ForFounders.getLanguages": "<b>بلغتهم:</b> تسع لغات جاهزة: {languages}.",
-  "ForFounders.getAdmin":
-    "<b>تديره من لوحة الإدارة:</b> ابحث عن أي عميل، واطّلع على ما جرى في حسابه، واسترد مبلغ دفعة أو احظر أي شخص.",
-  "ForFounders.priceTitle": "ابتداءً من {price}",
-  "ForFounders.priceText":
-    "يشمل ذلك نسخة أولى معتادة: التسجيل والمدفوعات ولوحة الإدارة، ومنتجك يعمل على خادم مسجّل باسمك. يبدأ السعر بـ«ابتداءً من» لأنه يعتمد على ما يحتاجه منتجك. تحصل على عرض سعر لنطاق عملك قبل بدء أي عمل، وإذا ظهر عمل جديد، نتفق على سعره قبل أن أبنيه.",
-  "ForFounders.session": "لست مستعدًا للبناء بعد؟ جلسة استراتيجية مدتها 60 دقيقة بسعر {session}.",
-  "ForFounders.offer": "العرض الكامل على antonshubin.com",
-  "ForFounders.promisesTitle": "ما أعدك به",
-  "ForFounders.promiseRefund":
-    "<b>استرداد المبلغ في الأيام الخمسة الأولى:</b> إذا شعرت في الأيام الخمسة الأولى أن الأمر لا ينجح، فأخبرني وسأعيد إليك ما دفعته.",
-  "ForFounders.promiseMilestone":
-    "<b>مرحلة أولى صغيرة:</b> نبدأ بأسبوع أو أسبوعين من العمل. إذا أراد أيٌّ منا التوقف في نهايتها، نتوقف، وتحتفظ بكل ما بُني حتى ذلك الحين.",
-  "ForFounders.promiseOwned":
-    "<b>ملكك من اليوم الأول:</b> الشيفرة والحسابات والخوادم والمفاتيح كلها مسجّلة باسمك.",
-  "ForFounders.promiseFixes":
-    "<b>إصلاح الأخطاء مجانًا لمدة 30 يومًا:</b> إذا وجدت خطأً فيما سلّمته، أصلحه دون أي مقابل.",
-  "ForFounders.howTitle": "كيف نبدأ",
-  "ForFounders.step1Title": "احجز مكالمة مجانية مدتها 30 دقيقة",
-  "ForFounders.step1Text":
-    "أخبرني بفكرتك. سأقول لك بصراحة إن كان Seed مناسبًا لها، وكم تكلّف تقريبًا.",
-  "ForFounders.step2Title": "احصل على عرض سعر لنطاق عملك",
-  "ForFounders.step2Text": "خطة مكتوبة قصيرة بكلمات بسيطة، فيها السعر والموعد.",
-  "ForFounders.step3Title": "ابدأ بالمرحلة الأولى",
-  "ForFounders.step3Text": "أسبوع أو أسبوعان من العمل، ثم ترى برنامجًا يعمل كل أسبوع.",
-  "ForFounders.whoTitle": "من يبنيه",
-  "ForFounders.whoText":
-    "أنا أنطون شوبين، أعمل مستقلًا منذ 2013. شركتي NeatSoft PTE LTD في سنغافورة هي التي توقّع العقد وترسل الفواتير. يكتب وكلاء الذكاء الاصطناعي معظم الشيفرة وفق قواعدي، وتفحص مراجعة منفصلة كل تغيير قبل دمجه، وأراجع العمل بنفسي كل أسبوع. ومهما كانت طريقة كتابة الشيفرة، فأنا المسؤول عن النتيجة.",
-  "ForFounders.about": "نبذة عني",
-  "ForFounders.faqTitle": "أسئلة",
-  "ForFounders.techQuestion": "هل أحتاج إلى فهم التقنية؟",
-  "ForFounders.techAnswer":
-    "لا. أشرح لك كل قرار بكلمات بسيطة، مع تكلفته وما يكسبه وما يخسره، وأنت من يختار.",
-  "ForFounders.realQuestion": "هل يمكنني رؤية شيء حقيقي أولًا؟",
-  "ForFounders.realAnswer":
-    "نعم. <demo>جرّب العرض الحي</demo> دون تسجيل، أو افتح <pursekin>العرض التجريبي لـPursekin</pursekin>، وهو تطبيق لتتبّع الأموال مبني على Seed.",
-  "ForFounders.handoverQuestion": "هل يستطيع مطوّر آخر أن يتولى العمل لاحقًا؟",
-  "ForFounders.handoverAnswer":
-    "نعم. الشيفرة والإعدادات وخطوات النشر موثّقة ومسجّلة باسمك، فيستطيع أي مطوّر أن يكمل العمل.",
-  "ForFounders.runningQuestion": "كم يكلّف التشغيل بعد الإطلاق؟",
-  "ForFounders.runningAnswer":
-    "الخادم بسعر مزوّد الاستضافة، ورسوم Stripe على كل دفعة، وخدمة بريد إلكتروني إن احتجت إليها. أما Seed نفسه فمجاني.",
-  "ForFounders.endTitle": "أخبرني بفكرتك",
-  "ForFounders.endText": "مكالمة مجانية مدتها 30 دقيقة. وإن لم يكن Seed مناسبًا لك، فسأقول لك ذلك.",
-  "BuiltOnSeed.eyebrow": "يعمل على Seed",
-  "BuiltOnSeed.title": "منتجان من منتجاتي مبنيان عليه",
-  "BuiltOnSeed.pursekin":
-    "تطبيق لتتبّع الأموال لشخص أو لعائلة، بأي مزيج من العملات. عرضه التجريبي مفتوح، والتسجيل بدعوة فقط حاليًا.",
-  "BuiltOnSeed.pursekinDemo": "افتح العرض التجريبي لـPursekin",
-  "BuiltOnSeed.ringmaster":
-    "يشغّل وكلاء البرمجة بالذكاء الاصطناعي لديّ على مشكلات GitHub، مع مراجعة قبل دمج أي تغيير. أستخدمه كل يوم، ولا يقبل مستخدمين جددًا بعد.",
-  "BuiltOnSeed.ringmasterLink": "عن Ringmaster",
-  "BuiltOnSeed.status": "ما يعمل اليوم وما لم يُبنَ بعد",
   "TwoPaths.title": "طريقتان للبدء",
   "TwoPaths.selfTitle": "ابنِه بنفسك",
   "TwoPaths.selfText": "مجاني بترخيص MIT، مع كل الميزات.",
@@ -379,12 +275,6 @@ export default {
     "many": "{count} ملف اختبار، تعمل كلها في CI",
     "other": "{count} ملف اختبار، تعمل كلها في CI",
   },
-  "TwoPaths.hireTitle": "دعني أبنيه لك",
-  "TwoPaths.hirePrice": "منتجك على Seed ابتداءً من {price}، ونسخة أولى ابتداءً من {weeks}.",
-  "TwoPaths.hireOwned": "الشيفرة والحسابات والخوادم باسمك من اليوم الأول",
-  "TwoPaths.hireRefund": "استرداد المبلغ في الأيام الخمسة الأولى إذا لم ينجح الأمر",
-  "TwoPaths.hireFixes": "إصلاح الأخطاء مجانًا لمدة 30 يومًا",
-  "TwoPaths.hireAction": "اطّلع على ما تحصل عليه",
   "DemoPlans.eyebrow": "الفوترة تعمل",
   "DemoPlans.title": "خطط العرض: مثال على الفوترة التي تحصل عليها",
   "DemoPlans.noticeTitle": "هذه ليست أسعار Seed",
@@ -690,7 +580,6 @@ export default {
     "Seed قالب SaaS جاهز ومجاني بترخيص MIT، فيه تسجيل الدخول بالبريد الإلكتروني وGoogle وGitHub، ومفاتيح المرور، ورموز تسجيل الدخول عبر البريد، وحسابات الضيوف، والتحقق بخطوتين، ومجموعات بأدوار، وفوترة Stripe لكل عضو، وتحديثات فورية، وتطبيق يعمل دون اتصال، ولوحة إدارة، ومراقبة، ونسخ احتياطي يومي مشفّر عند تفعيله. كل قسم أدناه يربط إلى شيفرته.",
   "FeaturesHero.note":
     "Seed صالح للاستخدام اليوم، ويُبنى علنًا. كل ما ينقصه موسوم بـ«لم يُبنَ بعد» بجانب الميزة التي يخصها، مع رابط إلى المشكلة على GitHub إن كانت مفتوحة.",
-  "Features.compare": "كيف يُقارن Seed بغيره",
   "FeaturesFaq.title": "هل يستطيع Seed ذلك؟",
   "FeatureSection.issue": "المشكلة #{number}",
   "FeatureSection.forDevelopers": "للمطورين",
@@ -823,142 +712,6 @@ export default {
   "AdminVideo.label": "لوحة إدارة Seed، فيديو مدته {seconds} ثانية {sound}",
   "AdminVideo.stillAlt":
     "شاهد فيديو لوحة الإدارة: صفحة المستخدمين، تعرض أشخاصًا مختلقين مع دور كل منهم وحالته وآخر ظهور له.",
-  "Compare.title": "Seed مقابل ShipFast وSupastarter وMakerkit وOpen SaaS",
-  "Compare.description":
-    "مقارنة صريحة ومؤرخة بين قوالب SaaS الجاهزة: السعر، والترخيص، والاستضافة، والتحقق بخطوتين، والمجموعات، والفوترة لكل عضو، ولوحة الإدارة، والعمل دون اتصال. مع روابط المصادر.",
-  "CompareRow.free": "مجاني الاستخدام",
-  "CompareRow.makerkitLite": "Makerkit: حزمة Lite فقط",
-  "CompareRow.openSource": "مفتوح المصدر (MIT)",
-  "CompareRow.password": "تسجيل الدخول بكلمة مرور",
-  "CompareRow.magicLinks": "تسجيل الدخول عبر البريد دون كلمة مرور",
-  "CompareRow.social": "تسجيل الدخول عبر الحسابات الاجتماعية",
-  "CompareRow.socialNote": "Seed: Google وGitHub",
-  "CompareRow.totp": "التحقق بخطوتين عبر تطبيق",
-  "CompareRow.passkeys": "مفاتيح المرور",
-  "CompareRow.groups": "مجموعات بأدوار",
-  "CompareRow.groupsNote": "Next.js SaaS Starter: المالك والعضو فقط",
-  "CompareRow.perMember": "فوترة لكل عضو",
-  "CompareRow.nonStripe": "مدفوعات عبر غير Stripe",
-  "CompareRow.admin": "لوحة إدارة",
-  "CompareRow.adminNote": "Next.js SaaS Starter: لوحة معلومات لكل مجموعة",
-  "CompareRow.i18n": "الترجمات (i18n)",
-  "CompareRow.i18nNote": "Seed: {languages}",
-  "CompareRow.jobs": "مهام في الخلفية",
-  "CompareRow.uploads": "رفع الملفات",
-  "CompareRow.uploadsNote":
-    "Seed: صور وملفات PDF في الملاحظات، وصور الملفات الشخصية. Makerkit: حزمة Supabase فقط",
-  "CompareRow.blog": "مدونة",
-  "CompareRow.audit": "سجل التدقيق",
-  "CompareRow.realtime": "تحديثات فورية",
-  "CompareRow.instant": "بيانات على الجهاز",
-  "CompareRow.instantNote": "نسخة من كل قائمة محفوظة على الجهاز",
-  "CompareRow.offline": "تطبيق يعمل دون اتصال",
-  "CompareRow.offlineNote": "يحفظ التعديلات دون اتصال في قائمة انتظار",
-  "CompareRow.ops": "المراقبة والنسخ الاحتياطي",
-  "CompareRow.opsNote": "Supastarter وMakerkit: Sentry، دون ذكر للنسخ الاحتياطي",
-  "CompareAlt.shipfastPrice": "199 $ أو 249 $ مرة واحدة، و299 $ مع CodeFast",
-  "CompareAlt.shipfastLicence": "مدفوع، ولا يُسمح بإعادة توزيع القالب",
-  "CompareAlt.shipfastStack": "Next.js، وMongoDB أو Supabase",
-  "CompareAlt.shipfastHosting": "Vercel مذكور كخيار مجاني",
-  "CompareAlt.shipfastPick":
-    "تريد صفحة هبوط على Next.js مع المدفوعات ومدونة جاهزة هذا الأسبوع، وتبيع لمستخدمين أفراد لا لمجموعات.",
-  "CompareAlt.supastarterPrice": "349 $ أو 799 $ أو 1,499 $ مرة واحدة",
-  "CompareAlt.supastarterLicence": "مدفوع، ولا إعادة توزيع دون إذن صاحبه",
-  "CompareAlt.supastarterStack": "Next.js أو Nuxt أو TanStack Start، وPrisma أو Drizzle",
-  "CompareAlt.supastarterHosting": "Vercel والدوال بلا خادم، أو Docker",
-  "CompareAlt.supastarterPick": "تحتاج الآن إلى مزوّد دفع غير Stripe، وتريد دعمًا مدفوعًا.",
-  "CompareAlt.makerkitPrice":
-    "299 $ أو 599 $ مرة واحدة حاليًا (السعر المعلن 349 $ و649 $)، وحزمة Lite مجانية",
-  "CompareAlt.makerkitLicence":
-    "حزم مدفوعة، وكل عميل لدى المستقل يحتاج إلى ترخيص. أما Lite فبترخيص MIT",
-  "CompareAlt.makerkitStack":
-    "Next.js أو React Router أو TanStack Start، وSupabase أو Drizzle أو Prisma",
-  "CompareAlt.makerkitHosting": "غير مذكورة في الصفحات التي قرأتها",
-  "CompareAlt.makerkitPick":
-    "تريد قالبًا متعدد المستأجرين على Supabase أو Next.js مع الترجمات ونظام إدارة محتوى، ولا مانع لديك من ترخيص مدفوع.",
-  "CompareAlt.free": "مجاني",
-  "CompareAlt.nextStack": "Next.js وPostgres وDrizzle",
-  "CompareAlt.nextHosting": "Vercel، في دليل الإنتاج الخاص به",
-  "CompareAlt.nextPick":
-    "تريد أساسًا صغيرًا وسهل القراءة على Next.js مع Stripe والمجموعات، وتنوي بناء الباقي بنفسك.",
-  "CompareAlt.openSaasStack": "Wasp: React وNode.js وPrisma",
-  "CompareAlt.openSaasHosting": "Fly.io أو Railway بأمر واحد، أو يدويًا على أي استضافة",
-  "CompareAlt.openSaasPick":
-    "معجبًا بإطار Wasp، وتريد رفع الملفات وموقع توثيق وعدة مزوّدي دفع لمنتجات المستخدم الواحد.",
-  "CompareAlt.diy": "ابنه بنفسك",
-  "CompareAlt.diyPrice": "شيفرة مجانية، وأسابيع من وقتك",
-  "CompareAlt.diyLicence": "ملكك",
-  "CompareAlt.diyChoice": "حسب اختيارك",
-  "CompareAlt.diyPick":
-    "تبني منتجًا يحتاج إلى نموذج غير معتاد لتسجيل الدخول أو تعدد المستأجرين أو الفوترة لا يناسبه أي قالب، أو ترى أن بناء الأساس هو الهدف بحد ذاته.",
-  "CompareAlt.salesPage": "صفحة المبيعات",
-  "CompareAlt.licencePage": "الترخيص",
-  "CompareAlt.docs": "التوثيق",
-  "CompareAlt.pricing": "الأسعار",
-  "CompareAlt.deployGuide": "دليل النشر",
-  "CompareAlt.pickWhen": "اختره إذا كنت",
-  "CompareAlt.price": "السعر",
-  "CompareAlt.licence": "الترخيص",
-  "CompareAlt.stack": "التقنيات",
-  "CompareAlt.hosting": "الاستضافة",
-  "CompareAlt.pagesRead": "الصفحات التي قرأتها في {date}:",
-  "CompareFaq.neutralQuestion": "هل هذه المقارنة مدفوعة أو برعاية أحد؟",
-  "CompareFaq.neutralAnswer":
-    "لا. أنا من يبني Seed، لذا لست محايدًا، ولم يدفع أي منتج في الجدول مقابل صفّه أو يراجعه. ولهذا يربط كل صف إلى الصفحة التي أُخذ منها.",
-  "CompareFaq.wrongQuestion": "أحد الصفوف خاطئ أو قديم. ماذا أفعل؟",
-  "CompareFaq.wrongAnswer":
-    "<issue>افتح مشكلة على GitHub</issue> مع الصفحة التي تُظهر ذلك، وسأصحح الصف وتاريخ التحقق.",
-  "CompareFaq.paidQuestion": "هل جرّبت القوالب المدفوعة بنفسك؟",
-  "CompareFaq.paidAnswer":
-    "لا. لم أشترِها، لذا تذكر صفوفها ما تنشره صفحاتها، لا ما شغّلته أنا. والميزة الموجودة فيها لكنها غير مذكورة تظهر بـ«لا».",
-  "Compare.crumb": "المقارنة",
-  "Compare.heroTitle": "كيف يُقارن Seed بقوالب SaaS الأخرى",
-  "Compare.heroLead":
-    "Seed قالب SaaS جاهز ومجاني بترخيص MIT، للمنتجات التي تستخدمها مجموعات من الناس، ويعمل على خادم واحد تستأجره. وهنا تجده جنبًا إلى جنب مع خمسة قوالب SaaS جاهزة أخرى.",
-  "Compare.checked": "تاريخ التحقق",
-  "Compare.heroNote":
-    "أنا من يبني Seed، لذا لست محايدًا. كل معلومة عن منتج آخر مرتبطة بمصدرها، والجدول يُظهر أين يتأخر Seed. صف قديم؟ <issue>افتح مشكلة</issue>.",
-  "Compare.github": "عرض على GitHub",
-  "Compare.tableEyebrow": "جنبًا إلى جنب",
-  "Compare.tableTitle": "ما يتضمنه كل قالب",
-  "Compare.tableLead":
-    "الصفوف هي القدرات كما تصفها صفحات كل منتج. عمود Seed مميَّز، ونواقصه مذكورة كغيره تمامًا.",
-  "Compare.caption": "قدرات Seed وخمسة قوالب SaaS جاهزة أخرى، تم التحقق منها في {date}",
-  "Compare.checkedOn": "تم التحقق في {date}.",
-  "Compare.yesMeaning": "صفحات المنتج نفسه تقول إنها مضمّنة",
-  "Compare.partialMeaning": "مضمّنة مع القيد المذكور تحت الصف",
-  "Compare.noMeaning": "صفحاته لا تذكرها، وقد تكون موجودة دون توثيق أو تأتي لاحقًا",
-  "Compare.method":
-    "قرأت صفحة المبيعات وصفحة الأسعار والترخيص والتوثيق العام أو ملف README لكل منتج. عمود Seed يتبع ملف README والشيفرة. لم أشترِ القوالب المدفوعة، لذا تذكر صفوفها ما تنشره، لا ما شغّلته أنا. وكل صفحة قرأتها مرتبطة تحت «حين يناسبك قالب آخر أكثر».",
-  "Compare.fit":
-    "Seed لا يناسبك إذا أردت النشر على Vercel أو على الدوال بلا خادم، أو إذا كنت تعمل بـNext.js وReact وتريد البقاء عليهما، أو إذا احتجت إلى مزوّد دفع غير Stripe هذا الشهر. وهو أيضًا مشروع حديث بمطوّر واحد ودون منتدى مجتمعي بعد، بينما لكل من Next.js SaaS Starter وOpen SaaS أكثر من 16,000 نجمة على GitHub. ويناسبك Seed إذا كنت تبني منتجًا لمجموعات من الناس، وتريد أن يكون تسجيل الدخول والأدوار والفوترة لكل عضو والتشغيل محسومة قبل ميزتك الأولى، وتريد التحكم في الخادم وامتلاك الشيفرة بالكامل.",
-  "Compare.gap":
-    "نقص Seed، أي مزوّدو الدفع غير Stripe، لم يُبنَ بعد، فلا تختر Seed لهذا السبب اليوم. <status>قائمة الحالة</status> تبيّن ما يعمل.",
-  "Compare.shipfastPrices": "أسعار ShipFast هي التي عرضتها <sales>صفحة مبيعاته</sales> في {date}.",
-  "Compare.more":
-    "لتفاصيل ميزات Seed، راجع <features>صفحة الميزات</features>، ولتكلفة تشغيله، راجع <pricing>الأسعار</pricing>.",
-  "Compare.fitEyebrow": "الملاءمة",
-  "Compare.fitTitle": "حين يناسبك قالب آخر أكثر",
-  "Compare.fitLead":
-    "إذا كان أحد هذه القوالب يناسبك أكثر، فاستخدمه. كل بطاقة تذكر السعر والترخيص والتقنيات والاستضافة، وتربط إلى الصفحات التي أُخذت منها.",
-  "Compare.faqEyebrow": "أسئلة",
-  "Compare.faqTitle": "عن هذه المقارنة",
-  "Compare.ctaTitle": "شاهد ما يفعله Seed خلال دقيقة",
-  "Compare.ctaLead": "العرض هو التطبيق نفسه الذي تحصل عليه من اليوم الأول. قارن الجدول به بنفسك.",
-  "ComparePage.vs": "Seed مقابل {product}",
-  "ComparePage.title": "Seed مقابل {product}: أي قالب SaaS يناسبك",
-  "ComparePage.description":
-    "Seed و{product} جنبًا إلى جنب: السعر والترخيص والاستضافة وتسجيل الدخول والتحقق بخطوتين والمجموعات والفوترة ولوحة الإدارة. مؤرخة، مع رابط لكل مصدر.",
-  "ComparePage.lead":
-    "Seed قالب SaaS مجاني بترخيص MIT للمنتجات التي تستخدمها مجموعات من الناس؛ وهنا تجده مقارنًا بـ {product} صفًا بصف، مع مصدر لكل معلومة.",
-  "ComparePage.caption": "إمكانات Seed و{product}، تم التحقق منها في {date}",
-  "ComparePage.factsTitle": "متى يناسبك {product} أكثر",
-  "ComparePage.factsLead":
-    "إن كان يناسبك أكثر، فاستخدمه. سعره وترخيصه وتقنياته واستضافته، مع الصفحات التي أُخذت منها.",
-  "ComparePage.all": "كل القوالب في مقارنة واحدة",
-  "ComparePage.missingTitle": "لا توجد مقارنة هنا",
-  "ComparePage.missingDescription":
-    "هذا العنوان لا يقارن Seed بأي شيء. صفحة المقارنة تعرض كل القوالب التي يُقارن بها.",
   "Blog.title": "المدونة",
   "Blog.intro": "ما نبنيه، وما نتعلمه في الطريق.",
   "Blog.rssLabel": "اشترك في موجز RSS للمدونة",
@@ -1220,273 +973,6 @@ export default {
   "FeaturePageDeploy.backupQuestion": "هل يوجد نسخ احتياطي؟",
   "FeaturePageDeploy.backupAnswer":
     "نعم. نسخة احتياطية يومية مشفّرة لقاعدة البيانات عبر restic عند تفعيلها، مع خطوات استعادة مكتوبة.",
-  "SiteFooter.checklist": "قائمة التحقق قبل الإطلاق",
-  "LaunchChecklist.seoTitle": {
-    "zero": "قائمة التحقق لإطلاق منتج SaaS",
-    "one": "قائمة التحقق لإطلاق منتج SaaS: بند واحد قبل الإطلاق",
-    "two": "قائمة التحقق لإطلاق منتج SaaS: بندان قبل الإطلاق",
-    "few": "قائمة التحقق لإطلاق منتج SaaS: {count} بنود قبل الإطلاق",
-    "many": "قائمة التحقق لإطلاق منتج SaaS: {count} بندًا قبل الإطلاق",
-    "other": "قائمة التحقق لإطلاق منتج SaaS: {count} بند قبل الإطلاق",
-  },
-  "LaunchChecklist.description": {
-    "zero":
-      "راجِع ما يلزم قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل.",
-    "one":
-      "راجِع بندًا واحدًا قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل. يغطي Seed {covered} منها.",
-    "two":
-      "راجِع بندين قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل. يغطي Seed {covered} منها.",
-    "few":
-      "راجِع {count} بنود قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل. يغطي Seed {covered} منها.",
-    "many":
-      "راجِع {count} بندًا قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل. يغطي Seed {covered} منها.",
-    "other":
-      "راجِع {count} بند قبل إطلاق منتج SaaS: الأمان والفوترة والنسخ الاحتياطي والجوانب القانونية والبحث. مجانًا ودون تسجيل. يغطي Seed {covered} منها.",
-  },
-  "LaunchChecklist.eyebrow": "قائمة تحقق",
-  "LaunchChecklist.title": "قائمة التحقق لإطلاق منتج SaaS",
-  "LaunchChecklist.crumb": "قائمة التحقق قبل الإطلاق",
-  "LaunchChecklist.lead": {
-    "zero":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية.",
-    "one":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية. تضم هذه القائمة بندًا واحدًا في {sections} أقسام، ويمكنك تحديده هنا دون حساب.",
-    "two":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية. تضم هذه القائمة بندين في {sections} أقسام، ويمكنك تحديدهما هنا دون حساب.",
-    "few":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية. تضم هذه القائمة {count} بنود في {sections} أقسام، ويمكنك تحديدها هنا دون حساب.",
-    "many":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية. تضم هذه القائمة {count} بندًا في {sections} أقسام، ويمكنك تحديدها هنا دون حساب.",
-    "other":
-      "قائمة التحقق لإطلاق منتج SaaS هي ما يجب مراجعته قبل وصول المستخدمين والمدفوعات الحقيقية. تضم هذه القائمة {count} بند في {sections} أقسام، ويمكنك تحديدها هنا دون حساب.",
-  },
-  "LaunchChecklist.coverage":
-    "يغطي Seed ‏{covered} من {count} جاهزةً، وهي معلَّمة أدناه. والباقي عليك.",
-  "LaunchChecklist.disclaimer":
-    "قائمة عملية، وليست استشارة قانونية أو ضريبية أو أمنية. تحقق مما ينطبق في بلدك.",
-  "LaunchChecklist.legend":
-    "البنود المعلَّمة بـ«مدمج في Seed» تأتي مع Seed. يوضح الرابط كيف، وما الذي يبقى عليك إعداده بنفسك.",
-  "LaunchChecklist.copyLink": "نسخ الرابط",
-  "LaunchChecklist.linkCopied": "تم نسخ الرابط.",
-  "LaunchChecklist.copyFailed": "تعذّر نسخ الرابط. انسخه من شريط العنوان.",
-  "LaunchChecklist.print": "طباعة القائمة",
-  "LaunchChecklist.printLine": "قائمة التحقق لإطلاق منتج SaaS، {address}",
-  "LaunchChecklist.printed": "طُبعت في {date}",
-  "LaunchChecklist.noScript": "تبقى العلامات حتى تغادر هذه الصفحة.",
-  "LaunchChecklist.static": {
-    "zero": "لا بنود",
-    "one": "بند واحد في {sections} أقسام",
-    "two": "بندان في {sections} أقسام",
-    "few": "{count} بنود في {sections} أقسام",
-    "many": "{count} بندًا في {sections} أقسام",
-    "other": "{count} بند في {sections} أقسام",
-  },
-  "LaunchChecklist.progress": {
-    "zero": "تم تحديد {done} من {count}",
-    "one": "تم تحديد {done} من {count}",
-    "two": "تم تحديد {done} من {count}",
-    "few": "تم تحديد {done} من {count}",
-    "many": "تم تحديد {done} من {count}",
-    "other": "تم تحديد {done} من {count}",
-  },
-  "LaunchChecklist.progressLabel": "التقدم في القائمة",
-  "LaunchChecklist.sectionItems": {
-    "zero": "لا بنود",
-    "one": "بند واحد",
-    "two": "بندان",
-    "few": "{count} بنود",
-    "many": "{count} بندًا",
-    "other": "{count} بند",
-  },
-  "LaunchChecklist.sectionProgress": {
-    "zero": "تم تحديد {done} من {count}",
-    "one": "تم تحديد {done} من {count}",
-    "two": "تم تحديد {done} من {count}",
-    "few": "تم تحديد {done} من {count}",
-    "many": "تم تحديد {done} من {count}",
-    "other": "تم تحديد {done} من {count}",
-  },
-  "LaunchChecklist.storageOk": "تُحفظ علاماتك في هذا المتصفح فقط. لا يُرسل إلينا أي شيء.",
-  "LaunchChecklist.storageBlocked":
-    "لا يسمح هذا المتصفح للصفحة بحفظ علاماتك، لذا تبقى حتى تغادر هذه الصفحة فقط.",
-  "LaunchChecklist.empty":
-    "لم تحدد شيئًا بعد. ابدأ بالجوانب القانونية والخصوصية، أو انتقل إلى أي قسم.",
-  "LaunchChecklist.allChecked": {
-    "zero": "تم تحديد كل البنود. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-    "one": "تم تحديد البند الوحيد. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-    "two": "تم تحديد البندين. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-    "few": "تم تحديد البنود الـ{count} كلها. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-    "many": "تم تحديد البنود الـ{count} كلها. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-    "other": "تم تحديد البنود الـ{count} كلها. احتفظ بهذه الصفحة لإطلاقك القادم، أو شاركها مع فريقك.",
-  },
-  "LaunchChecklist.clear": "إزالة العلامات",
-  "LaunchChecklist.cleared": "أُزيلت العلامات.",
-  "LaunchChecklist.undo": "تراجع",
-  "LaunchChecklist.restored": "أُعيدت العلامات.",
-  "LaunchChecklist.builtIn": "مدمج في Seed",
-  "LaunchChecklist.partly": "مدمج جزئيًا في Seed",
-  "LaunchChecklist.builtInLabel": "مدمج في Seed: {doc}",
-  "LaunchChecklist.partlyLabel": "مدمج جزئيًا في Seed: {doc}",
-  "LaunchChecklist.itemLink": "رابط هذا البند: {title}",
-  "LaunchChecklist.source": "المصدر الرسمي:",
-  "LaunchChecklist.ctaTitle": "ابدأ منتج SaaS القادم وجزء من هذه القائمة منجز",
-  "LaunchChecklist.ctaLead":
-    "Seed قالب مجاني لبدء منتجات SaaS بترخيص MIT. البنود المعلَّمة بـ«مدمج في Seed» تأتي معه، فتبدأ ومربعات أقل تنتظر التحديد.",
-  "LaunchChecklist.getStarted": "ابدأ مع Seed",
-  "LaunchChecklistSource.gdpr": "اللائحة العامة لحماية البيانات (GDPR) على EUR-Lex",
-  "LaunchChecklistSource.eprivacy": "توجيه الخصوصية الإلكترونية على EUR-Lex",
-  "LaunchChecklistSource.vat": "نافذة الاتحاد الأوروبي الموحدة لضريبة القيمة المضافة",
-  "LaunchChecklistSection.legal": "القانون والخصوصية",
-  "LaunchChecklistSection.billing": "الفوترة",
-  "LaunchChecklistSection.security": "الأمان",
-  "LaunchChecklistSection.backups": "البيانات والنسخ الاحتياطي",
-  "LaunchChecklistSection.monitoring": "المراقبة",
-  "LaunchChecklistSection.email": "البريد الإلكتروني",
-  "LaunchChecklistSection.search": "البحث والمشاركة",
-  "LaunchChecklistSection.analytics": "التحليلات",
-  "LaunchChecklistSection.support": "الدعم والتشغيل",
-  "LaunchChecklistItem.legalPrivacyPolicy": "انشر سياسة خصوصية تطابق ما تجمعه فعلًا.",
-  "LaunchChecklistItem.legalPrivacyPolicyWhy":
-    "يقارنها الناس والجهات الرقابية بما يفعله منتجك حقًا، لذا فالسياسة المنسوخة أسوأ من عدمها.",
-  "LaunchChecklistItem.legalPrivacyPolicyLeft":
-    "الصفحة موجودة؛ وعليك إعادة كتابتها لبياناتك وخدماتك.",
-  "LaunchChecklistItem.legalTerms": "انشر شروط الخدمة.",
-  "LaunchChecklistItem.legalTermsWhy":
-    "تحدد الشروط ما تدين به للعميل وما لا تدين به، قبل أن يحدده أول نزاع.",
-  "LaunchChecklistItem.legalTermsLeft": "الصفحة موجودة؛ أما الشروط نفسها فعليك.",
-  "LaunchChecklistItem.legalCookieBanner":
-    "اعرض شريط موافقة فقط إذا كنت تضع ملفات تعريف ارتباط غير ضرورية.",
-  "LaunchChecklistItem.legalCookieBannerWhy":
-    "الشريط غير اللازم يكلّفك تسجيلات، وتجاوز الشريط اللازم مخالفة.",
-  "LaunchChecklistItem.legalDataExport": "اسمح للناس بتصدير بياناتهم.",
-  "LaunchChecklistItem.legalDataExportWhy":
-    "من حق الناس الحصول على نسخة من بياناتهم، وزرّ واحد يلبي هذا الطلب في ثوانٍ.",
-  "LaunchChecklistItem.legalAccountDeletion":
-    "اسمح للناس بحذف حساباتهم، واعرف متى تُمحى بياناتهم فعلًا.",
-  "LaunchChecklistItem.legalAccountDeletionWhy":
-    "الحساب المحذوف الذي تبقى بياناته وعدٌ أخلفته دون أن تدري.",
-  "LaunchChecklistItem.legalAccountDeletionLeft":
-    "تبقى البيانات في النسخ الاحتياطية حتى تنتهي صلاحيتها؛ اذكر المدة في سياستك.",
-  "LaunchChecklistItem.legalProcessors":
-    "اكتب قائمة بالخدمات الخارجية التي تحتفظ ببيانات مستخدميك، مع اتفاقية معالجة بيانات لكل منها.",
-  "LaunchChecklistItem.legalProcessorsWhy":
-    "يجب أن تسميها سياسة الخصوصية، وأنت مسؤول عما تفعله بالبيانات.",
-  "LaunchChecklistItem.legalEntityContact":
-    "اذكر كيانك القانوني وعنوانًا للتواصل في الصفحات القانونية.",
-  "LaunchChecklistItem.legalEntityContactWhy":
-    "يحتاج العملاء ومزودو الدفع والجهات الرقابية إلى معرفة من يدير الخدمة وكيف يصلون إليك.",
-  "LaunchChecklistItem.billingTestLive":
-    "اختبر المدفوعات من البداية إلى النهاية في وضع الاختبار، ثم مرة واحدة في الوضع الحقيقي.",
-  "LaunchChecklistItem.billingTestLiveWhy":
-    "المفاتيح الحقيقية وخطافات الويب وإعدادات الضرائب تختلف عن وضع الاختبار، ولا ينبغي أن يكتشف ذلك أول عميل حقيقي نيابةً عنك.",
-  "LaunchChecklistItem.billingPricingMatches": "اجعل صفحة الأسعار مطابقة لما يُحصَّل عند الدفع.",
-  "LaunchChecklistItem.billingPricingMatchesWhy":
-    "السعر الذي يتغير بين الصفحة وصفحة الدفع يضيّع البيع والثقة معًا.",
-  "LaunchChecklistItem.billingFailedPayments": "تعامل مع المدفوعات الفاشلة وإعادة المحاولة.",
-  "LaunchChecklistItem.billingFailedPaymentsWhy":
-    "تنتهي صلاحية البطاقات كل شهر، ودون إعادة المحاولة ومهلة سماح تخسر عملاء كانوا ينوون الدفع.",
-  "LaunchChecklistItem.billingCancelRefund": "حدّد كيف يعمل الإلغاء واسترداد الأموال.",
-  "LaunchChecklistItem.billingCancelRefundWhy":
-    "العميل الذي يلغي بسهولة يغادر بهدوء، ومن لا يستطيع يقدّم اعتراضًا على الدفع.",
-  "LaunchChecklistItem.billingTax": "قرّر كيف تتعامل مع ضريبة المبيعات وضريبة القيمة المضافة.",
-  "LaunchChecklistItem.billingTaxWhy":
-    "البيع إلى الخارج قد يُلزمك بالضريبة في بلدان عملائك منذ أول عملية بيع.",
-  "LaunchChecklistItem.billingTaxLeft":
-    "يشرح دليل الفوترة سلوك السعر الضريبي في Stripe؛ أما التسجيل والإقرارات فعليك.",
-  "LaunchChecklistItem.billingReceipts": "أرسل إيصالات وفواتير لكل دفعة.",
-  "LaunchChecklistItem.billingReceiptsWhy":
-    "لا تستطيع الشركات تسجيل دفعة في حساباتها دون فاتورة، وستطلبها.",
-  "LaunchChecklistItem.securityHttpsHsts": "قدّم كل صفحة عبر HTTPS مع HSTS.",
-  "LaunchChecklistItem.securityHttpsHstsWhy":
-    "يخبر HSTS المتصفحات ألا تجرب HTTP غير المشفّر أبدًا، فلا يستطيع أحد على الشبكة نزع التشفير.",
-  "LaunchChecklistItem.securityHeadersCsp": "أرسل ترويسات الأمان وسياسة أمان المحتوى (CSP).",
-  "LaunchChecklistItem.securityHeadersCspWhy":
-    "تمنع سياسة أمان المحتوى معظم السكربتات المحقونة من العمل، حتى لو سمح خطأ بدخول أحدها.",
-  "LaunchChecklistItem.securityTwoFactorPasskeys": "وفّر تسجيل الدخول بعاملين ومفاتيح المرور.",
-  "LaunchChecklistItem.securityTwoFactorPasskeysWhy":
-    "كلمة المرور المعاد استخدامها أكثر الطرق شيوعًا لاختراق الحسابات، والعامل الثاني يغلقها.",
-  "LaunchChecklistItem.securityRateLimits":
-    "حدّد معدل الطلبات لتسجيل الدخول ولكل مسار يمكن إساءة استخدامه.",
-  "LaunchChecklistItem.securityRateLimitsWhy":
-    "دون حدود، يستطيع سكربت تخمين كلمات المرور أو استنزاف حصة بريدك في ليلة واحدة.",
-  "LaunchChecklistItem.securitySecrets": "استخدم أسرارًا قوية وأبقِها خارج git.",
-  "LaunchChecklistItem.securitySecretsWhy":
-    "السر الموجود في سجل المستودع يبقى مقروءًا لكل من يحصل على نسخة منه يومًا.",
-  "LaunchChecklistItem.securitySecretsLeft":
-    "يقرأ النشر الأسرار من ملف env؛ أما إنشاؤها وحمايتها فعليك.",
-  "LaunchChecklistItem.securityAuditLog": "سجّل إجراءات المشغّلين في سجل تدقيق.",
-  "LaunchChecklistItem.securityAuditLogWhy":
-    "عندما يسأل عميل من غيّر حسابه، يجيب السجل بدل التخمين.",
-  "LaunchChecklistItem.securityDependencies": "حدّث الاعتماديات باستمرار واستقبل تنبيهات الثغرات.",
-  "LaunchChecklistItem.securityDependenciesWhy":
-    "تستغل معظم الهجمات ثغرات أُصلحت بالفعل في إصدار لم يثبّته أحد.",
-  "LaunchChecklistItem.securityDependenciesLeft":
-    "يعرض Seed الحزم القديمة؛ أما تنبيهات الثغرات فتفعّلها أنت.",
-  "LaunchChecklistItem.backupsAutomated": "شغّل نسخًا احتياطية تلقائية ومشفّرة وخارج الخادم.",
-  "LaunchChecklistItem.backupsAutomatedWhy":
-    "النسخة على الخادم نفسه تضيع معه، والنسخة اليدوية تُنسى في الأسبوع الذي تحتاجها فيه بالذات.",
-  "LaunchChecklistItem.backupsAutomatedLeft": "معطّلة حتى تفعّلها.",
-  "LaunchChecklistItem.backupsRestoreTested": "استعِد نسخة احتياطية مرة واحدة على خادم جديد.",
-  "LaunchChecklistItem.backupsRestoreTestedWhy":
-    "إلى أن تستعيد نسخة احتياطية، لا تعرف هل تعمل ولا كم تستغرق.",
-  "LaunchChecklistItem.backupsMissingAlert": "احصل على تنبيه عندما تغيب نسخة احتياطية.",
-  "LaunchChecklistItem.backupsMissingAlertWhy":
-    "تفشل النسخ الاحتياطية بصمت، وتكتشف ذلك يوم تحتاج إليها.",
-  "LaunchChecklistItem.monitoringErrors": "تتبّع الأخطاء في الخادم والمتصفح.",
-  "LaunchChecklistItem.monitoringErrorsWhy": "معظم من يصادفون خطأً يغادرون دون أن يخبروك.",
-  "LaunchChecklistItem.monitoringAlerts": "اجمع المقاييس والسجلات، مع تنبيهات إلى هاتفك.",
-  "LaunchChecklistItem.monitoringAlertsWhy":
-    "القرص الممتلئ أو الطابور العالق يجب أن يوقظك قبل أن يزعج عملاءك.",
-  "LaunchChecklistItem.monitoringUptimeStatus": "راقب التوفر من الخارج، وانشر صفحة حالة.",
-  "LaunchChecklistItem.monitoringUptimeStatusWhy":
-    "الخادم المتوقف لا يستطيع الإبلاغ عن توقفه، وصفحة الحالة توفر عليك مئة رسالة متطابقة.",
-  "LaunchChecklistItem.monitoringLoadTest": "أجرِ اختبار حمل للحركة التي تتوقعها.",
-  "LaunchChecklistItem.monitoringLoadTestWhy":
-    "يوم الإطلاق تأتي الحركة دفعة واحدة، ومن الأفضل أن تعرف الحد قبلها.",
-  "LaunchChecklistItem.emailTransactional": "أرسل رسائل المعاملات عبر خادم بريد حقيقي.",
-  "LaunchChecklistItem.emailTransactionalWhy":
-    "روابط تسجيل الدخول والإيصالات التي تقع في البريد المزعج تحجب الناس عن منتجك.",
-  "LaunchChecklistItem.emailDomainAuth": "اضبط SPF وDKIM وDMARC على نطاق الإرسال.",
-  "LaunchChecklistItem.emailDomainAuthWhy":
-    "يرفض كبار مزودي البريد الرسائل من النطاقات التي تفتقدها أو يدفنونها.",
-  "LaunchChecklistItem.emailReplySender": "أرسل من عنوان يمكن الرد عليه.",
-  "LaunchChecklistItem.emailReplySenderWhy":
-    "الرد كثيرًا ما يكون أول طلب دعم، وعنوان no-reply يرميه.",
-  "LaunchChecklistItem.emailReplySenderLeft": "المرسِل إعداد؛ أما صندوق بريد يقرؤه أحد فعليك.",
-  "LaunchChecklistItem.emailNewsletter": "شغّل النشرة البريدية بتأكيد مزدوج وإلغاء اشتراك.",
-  "LaunchChecklistItem.emailNewsletterWhy":
-    "المشتركون المؤكَّدون يحافظون على ثقة نطاق الإرسال، وإلغاء الاشتراك الفعّال إلزامي قانونًا في بلدان كثيرة.",
-  "LaunchChecklistItem.searchBasics":
-    "انشر خريطة الموقع وrobots.txt وllms.txt وبطاقات معاينة الروابط.",
-  "LaunchChecklistItem.searchBasicsWhy":
-    "تقرأ محركات البحث ومساعدات الذكاء الاصطناعي وتطبيقات الدردشة هذه الملفات أولًا، والرابط المشارَك دون بطاقة يحصد نقرات أقل.",
-  "LaunchChecklistItem.searchHreflang": "علّم كل نسخة لغوية بوسم hreflang.",
-  "LaunchChecklistItem.searchHreflangWhy":
-    "دونه تعرض محركات البحث اللغة الخطأ أو تعامل الترجمات كنسخ مكررة.",
-  "LaunchChecklistItem.searchLighthouseConsole":
-    "احتفظ بميزانية Lighthouse في التكامل المستمر، وتحقق من الموقع في Search Console.",
-  "LaunchChecklistItem.searchLighthouseConsoleWhy":
-    "الميزانية تمنع نشر صفحة بطيئة، وSearch Console يخبرك بما لا تستطيع محركات البحث فهرسته.",
-  "LaunchChecklistItem.searchLighthouseConsoleLeft":
-    "تعمل الميزانية في التكامل المستمر؛ أما التحقق من الموقع في Search Console فعليك.",
-  "LaunchChecklistItem.analyticsGoals":
-    "استخدم تحليلات تحترم الخصوصية، مع هدف ومسار تحويل حتى الإجراء الأهم.",
-  "LaunchChecklistItem.analyticsGoalsWhy":
-    "مشاهدات الصفحة تقول إن الناس جاؤوا؛ ومسار التحويل يبيّن أين يتوقفون قبل التسجيل أو الدفع.",
-  "LaunchChecklistItem.analyticsGoalsLeft": "الأحداث تُرسَل؛ وأنت تختار الهدف وتبني مسار التحويل.",
-  "LaunchChecklistItem.supportContact": "امنح الناس طريقة للوصول إلى إنسان.",
-  "LaunchChecklistItem.supportContactWhy":
-    "العميل الذي لا يصل إلى أحد يكتب تقييمًا سيئًا أو يعترض على الدفع بدلًا من ذلك.",
-  "LaunchChecklistItem.supportContactLeft": "روابط التواصل إعداد؛ أما الرد فعليك.",
-  "LaunchChecklistItem.supportAdminLookup": "جهّز لوحة إدارة للبحث عن عميل.",
-  "LaunchChecklistItem.supportAdminLookupWhy":
-    "دونها يعني الدعم قراءة قاعدة البيانات يدويًا، بكل ما في ذلك من مخاطر.",
-  "LaunchChecklistItem.supportErrorPages": "اعرض صفحات 404 و500 مفيدة.",
-  "LaunchChecklistItem.supportErrorPagesWhy":
-    "صفحة الخطأ المجردة توحي بأن المنتج معطّل، والصفحة المفيدة تعيد الناس إلى عملهم.",
-  "LaunchChecklistItem.supportDeployRollback": "دوّن كيف تنشر التحديثات وكيف تتراجع عنها.",
-  "LaunchChecklistItem.supportDeployRollbackWhy":
-    "أسوأ وقت لاكتشاف طريقة التراجع هو في منتصف نشر فاشل.",
   "Catalog.title": "الكتالوج",
   "Catalog.intro": "كل ما نبيعه، مع الأسعار والمقاسات والألوان.",
   "Catalog.categories": "الفئات",

@@ -17,7 +17,6 @@ import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
 import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { Band } from "../components/band.tsx"
-import { BuiltOnSeed } from "../components/built-on-seed.tsx"
 import { CtaBand } from "../components/cta-band.tsx"
 import { TwoPaths } from "../components/two-paths.tsx"
 import { SectionIntro } from "../components/section-intro.tsx"
@@ -25,7 +24,6 @@ import { HeroDemo } from "../islands/videos.tsx"
 import { shotSrcset } from "../components/shot.tsx"
 import { asset, Head } from "@spy4x/preact-server"
 import { organizationId, organizationJsonLd } from "../contact-links.ts"
-import { HIRE_PRICES, hirePrice } from "../hire.ts"
 import {
   AUTHOR_URL,
   PERSON_JSON_LD,
@@ -91,21 +89,14 @@ const FAQ = [
   { id: `faq-free`, question: `HomeFaq.freeQuestion`, answer: `HomeFaq.freeAnswer` },
   { id: `faq-client-work`, question: `HomeFaq.clientQuestion`, answer: `HomeFaq.clientAnswer` },
   { id: `faq-stack`, question: `HomeFaq.stackQuestion`, answer: `HomeFaq.stackAnswer` },
-  // Seed's own site: see docs/start-a-product.md
-  { id: `faq-build`, question: `HomeFaq.buildQuestion`, answer: `HomeFaq.buildAnswer` },
 ] as const
-
-/** The values the answers fill in: the starting price of a build. */
-function faqValues(t: Translator<string>) {
-  return { price: hirePrice(HIRE_PRICES.mvpFrom, t.language) }
-}
 
 /** The questions in the language of `t`, each answer as plain text for the structured data. */
 function faqItems(t: Translator<string>) {
   return FAQ.map(({ id, question, answer }) => ({
     id,
     question: t.t(question),
-    answerText: plainText(t, answer, faqValues(t)),
+    answerText: plainText(t, answer),
   }))
 }
 
@@ -189,7 +180,7 @@ function HeroPosterPreload(): JSX.Element {
 const TEXT_LINK = `text-primary underline`
 
 function Hero({ demoHref }: { demoHref: string }): JSX.Element {
-  const { t, rich, href } = useSite()
+  const { t, href } = useSite()
   return (
     <section id="hero" aria-labelledby="hero-title" class="relative overflow-hidden">
       <HeroPosterPreload />
@@ -225,21 +216,6 @@ function Hero({ demoHref }: { demoHref: string }): JSX.Element {
                 <IconGitHub class="size-5" /> {t.t(`HomeHero.github`)}
               </Button>
             </div>
-            {/* Seed's own site: see docs/start-a-product.md */}
-            <p class="text-pretty" data-e2e="home-founders-line">
-              {rich(`HomeHero.founders`, {
-                link: (text) => (
-                  <a
-                    href={href(`/for-founders`)}
-                    class={`font-medium ${TEXT_LINK}`}
-                    data-umami-event="founders-page"
-                    data-umami-event-from="hero"
-                  >
-                    {text}
-                  </a>
-                ),
-              })}
-            </p>
             <p class="text-sm text-muted">
               <a
                 href={href(`/features#runtime`)}
@@ -373,9 +349,9 @@ function Features(): JSX.Element {
 }
 
 // Seed's own site: see docs/start-a-product.md
-/** Who builds Seed: the owner's photo, a few sentences and four links. */
+/** Who builds Seed: the owner's photo, a few sentences and three links. */
 function WhoBuilds(): JSX.Element {
-  const { t, href } = useSite()
+  const { t } = useSite()
   return (
     <Band id="who" labelledBy="who-title" width="3xl">
       <div class="flex flex-col gap-6">
@@ -390,17 +366,6 @@ function WhoBuilds(): JSX.Element {
         </div>
         <p class="text-lg text-muted text-pretty">{t.t(`HomeWho.text`)}</p>
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-medium">
-          <li>
-            <a
-              href={href(`/for-founders`)}
-              class={TEXT_LINK}
-              data-e2e="home-who-founders"
-              data-umami-event="founders-page"
-              data-umami-event-from="who"
-            >
-              {t.t(`HomeWho.build`)}
-            </a>
-          </li>
           <li>
             <a href={`${AUTHOR_URL}/about`} class={TEXT_LINK}>{t.t(`HomeWho.about`)}</a>
           </li>
@@ -420,15 +385,7 @@ function WhoBuilds(): JSX.Element {
 
 function Questions(): JSX.Element {
   const { t, href, rich } = useSite()
-  const link = (to: string, from?: string) => (text: string) => (
-    <a
-      href={href(to)}
-      class={TEXT_LINK}
-      {...(from ? { "data-umami-event": `founders-page`, "data-umami-event-from": from } : {})}
-    >
-      {text}
-    </a>
-  )
+  const link = (to: string) => (text: string) => <a href={href(to)} class={TEXT_LINK}>{text}</a>
   return (
     <Band id="faq" labelledBy="faq-title" width="3xl" tone="alt">
       <div class="flex flex-col gap-8">
@@ -446,10 +403,7 @@ function Questions(): JSX.Element {
                 {rich(answer, {
                   code: (text) => <code>{text}</code>,
                   status: link(`/features#status`),
-                  // Seed's own site: see docs/start-a-product.md
-                  compare: link(`/compare`),
-                  link: link(`/for-founders`, `faq`),
-                }, faqValues(t))}
+                })}
               </p>
             ),
           }))}
@@ -477,8 +431,6 @@ export default define.page(function Home({ state }) {
   return (
     <SiteFrame state={state} path="/" head={head}>
       <Hero demoHref={spa.try} />
-      {/* Seed's own site: see docs/start-a-product.md */}
-      <BuiltOnSeed id="status" />
       <TwoPaths />
       <Features />
       <WhoBuilds />

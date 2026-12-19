@@ -26,7 +26,6 @@ import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY } from "./brand.ts"
 import { API_DOCS_PATH } from "./api-docs.ts"
 import { CHANGELOG_PATH } from "./changelog.ts"
-import { CHECKLIST_PATH } from "./launch-checklist.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
 import SiteSearchIsland, { SITE_SEARCH_KEY_PREFIXES } from "./islands/site-search.tsx"
@@ -49,9 +48,7 @@ export type OgImageKey =
   | `home`
   | `features`
   | `admin`
-  | `compare`
   | `pricing`
-  | `founders`
   | `subscribe`
 
 /**
@@ -71,16 +68,7 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
     headline: `An admin panel for your SaaS.`,
     line: `Users · billing · audit log · roles`,
   },
-  // Seed's own site: see docs/start-a-product.md
-  compare: {
-    headline: `Seed vs ShipFast, Supastarter, Makerkit, Open SaaS`,
-    line: `Honest, sourced, checked 16 Oct 2026`,
-  },
   pricing: { headline: `Seed is free.`, line: `MIT licence · you pay for one server` },
-  founders: {
-    headline: `Your product, built on parts that already work.`,
-    line: `Sign-up, payments and an admin panel from day one`,
-  },
   subscribe: {
     headline: `What shipped in Seed, briefly.`,
     line: `A short email when it changes`,
@@ -295,15 +283,12 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
-// Seed's own site: see docs/start-a-product.md (the "For founders" link)
 /** The header's links, in display order, by catalog key. The Blog link joins them once a post is live. */
 export const NAV_LINKS = [
   { label: `SiteNav.features`, href: `/features` },
   { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
-  { label: `SiteNav.compare`, href: `/compare` }, // Seed's own site: see docs/start-a-product.md
   { label: `SiteNav.pricing`, href: `/pricing` },
-  { label: `SiteNav.hire`, href: `/for-founders` },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
 ] as const
 
@@ -617,8 +602,6 @@ function footerGroups(
         { label: t.t(`SiteNav.features`), href: href(`/features`) },
         { label: t.t(`SiteFooter.admin`), href: href(`/admin`) },
         ...(blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
-        // Seed's own site: see docs/start-a-product.md
-        { label: t.t(`SiteNav.compare`), href: href(`/compare`) },
         { label: t.t(`SiteNav.pricing`), href: href(`/pricing`) },
         // The library's footer links take no `rel`; the app's robots.txt keeps crawlers off `/try`.
         { label: t.t(`SiteFrame.tryDemo`), href: spa.try },
@@ -634,7 +617,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
         ...(notes ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }] : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
-        { label: t.t(`SiteFooter.checklist`), href: href(CHECKLIST_PATH) },
         { label: t.t(`SiteFooter.status`), href: section(`/features`, `status`) },
       ],
     },
@@ -642,7 +624,6 @@ function footerGroups(
       // Seed's own site: see docs/start-a-product.md
       title: t.t(`SiteFooter.company`),
       links: [
-        { label: t.t(`SiteFooter.hire`), href: href(`/for-founders`) },
         {
           label: t.t(`SiteFooter.about`),
           href: AUTHOR_URL,

@@ -5,9 +5,7 @@ export default {
   "SiteNav.features": "Возможности",
   "SiteNav.docs": "Документация",
   "SiteNav.blog": "Блог",
-  "SiteNav.compare": "Сравнение",
   "SiteNav.pricing": "Цены",
-  "SiteNav.hire": "Для основателей",
   "SiteNav.hireHint": "(откроется antonshubin.com)",
   "SiteNav.github": "GitHub",
   "SiteFrame.skip": "Перейти к содержимому",
@@ -27,7 +25,6 @@ export default {
   "SiteFooter.changelog": "Список изменений",
   "SiteFooter.status": "Что уже работает",
   "SiteFooter.company": "Автор",
-  "SiteFooter.hire": "Для основателей",
   "SiteFooter.about": "Об Антоне",
   "SiteFooter.privacy": "Конфиденциальность",
   "SiteFooter.terms": "Условия",
@@ -53,7 +50,6 @@ export default {
     "Возможно, ссылка устарела или страница переехала. Вот куда обычно идут дальше:",
   "ErrorPage.home": "На главную",
   "ErrorPage.features": "Посмотреть возможности",
-  "ErrorPage.hire": "Заказать у меня разработку продукта",
   "ErrorPage.report":
     "Если сюда вас привела ссылка с этого сайта, <issues>напишите мне на GitHub</issues>.",
   "ErrorPage.retry": "Попробовать ещё раз",
@@ -169,21 +165,16 @@ export default {
     "Да. Он под лицензией MIT: делайте на нём сколько угодно продуктов, коммерческих и нет, публикуйте свой форк, никаких аккаунтов. Платите вы только за арендованный сервер и за сервисы, которые подключите сами, например Stripe или почтовый сервис.",
   "HomeFaq.stackQuestion": "Почему Hono и Preact, а не Next.js?",
   "HomeFaq.stackAnswer":
-    "Они построены на веб-стандартах (<code>fetch</code>, <code>Request</code>, Web Crypto, ES-модули), быстро запускаются и обходятся малым числом зависимостей — меньше обновлять и меньше ломается. Если вы живёте в экосистеме Next.js, вам лучше подойдёт стартер на Next.js; хорошие перечислены в <compare>сравнении</compare>.",
+    "Они построены на веб-стандартах (<code>fetch</code>, <code>Request</code>, Web Crypto, ES-модули), быстро запускаются и обходятся малым числом зависимостей — меньше обновлять и меньше ломается. Если вы живёте в экосистеме Next.js, вам лучше подойдёт стартер на Next.js.",
   "HomeFaq.clientQuestion": "Можно ли использовать его в работе на заказ?",
   "HomeFaq.clientAnswer":
     "Да. MIT это разрешает, и я сам так работаю. Отдельная лицензия вашему клиенту не нужна.",
   "HomeFaq.productionQuestion": "Он готов к продакшену?",
   "HomeFaq.productionAnswer":
     "Да. На нём работают два моих собственных продукта, Pursekin и Ringmaster, и каждое изменение проверяется тестами до и после того, как попадает в код. Несколько частей ещё не сделаны: <status>смотрите список</status>.",
-  "HomeFaq.buildQuestion": "Я не разработчик. Можете сделать продукт для меня?",
-  "HomeFaq.buildAnswer":
-    "Да. Я делаю продукты на Seed от {price}, и всё оформлено на вас. <link>Посмотреть, что вы получите</link>",
   "HomeHero.title": "Всё, что нужно вашему приложению, ещё до первой фичи",
   "HomeHero.lead":
     "Seed — бесплатный стартер SaaS, на котором работают настоящие продукты. Регистрация, оплата, группы и админ-панель уже готовы, так что вы делаете только то, что отличает ваш продукт от других.",
-  "HomeHero.founders":
-    "Не разработчик? Я делаю продукты на Seed для предпринимателей. <link>Что вы получите и сколько это стоит</link>",
   "HomeHero.stack": "Лицензия MIT · Deno, Node или Bun · один сервер с Docker Compose",
   "HomeHero.github": "Открыть на GitHub",
   "HomeHero.demoTitle": "Seed за минуту: от git clone до админ-панели",
@@ -240,7 +231,6 @@ export default {
   "HomeWho.title": "Один инженер, для настоящих клиентских проектов",
   "HomeWho.text":
     "Я Антон Шубин, senior full-stack-инженер и техлид. С 2013 года работаю фрилансером через свою компанию NeatSoft в Сингапуре. Seed — это основа, которую я раз за разом заново строил для клиентов, а теперь собрал в одном месте. На нём работают мои собственные продукты, так что если что-то ломается, я это чиню.",
-  "HomeWho.build": "Заказать у меня продукт",
   "HomeWho.about": "Обо мне",
   "HomeWho.upwork": "Профиль на Upwork",
   "HomeWho.issues": "Issues на GitHub",
@@ -261,10 +251,6 @@ export default {
   "PricingFaq.oweQuestion": "Должен ли я что-то, если мой продукт зарабатывает?",
   "PricingFaq.oweAnswer":
     "Нет. MIT просит только сохранить в коде уведомление об авторских правах и текст лицензии.",
-  "PricingFaq.mvpQuestion": "Откуда цифра {price}?",
-  "PricingFaq.mvpAnswer":
-    "Это стартовая цена типичного MVP: регистрация, оплата, API, админ-панель и запуск на сервере. Цена для вас зависит от нужных функций, и я фиксирую её до начала работы.",
-  "PricingFaq.mvpLink": "Как я делаю MVP",
   "PricingHero.eyebrow": "Цены",
   "PricingHero.title": "Seed бесплатный. Вот во что обходится его запуск.",
   "PricingHero.lead":
@@ -284,96 +270,6 @@ export default {
   "PricingWays.runAction": "Читать инструкцию по деплою",
   "PricingWays.runText":
     "Seed работает на одном арендованном Linux-сервере, и на нём могут жить несколько продуктов. Stripe, почтовый сервис и вход через Google или GitHub подключаются по желанию, и каждый выставляет вам счёт напрямую.",
-  "PricingWays.hireTitle": "Закажите у меня продукт на нём",
-  "PricingWays.hirePrice": "От {price}",
-  "PricingWays.hireUnit": "от {weeks} до запуска",
-  "PricingWays.hireAction": "Как это устроено",
-  "PricingWays.hireText":
-    "Ваш продукт от идеи до запуска, на серверах, оформленных на вас. Цену под ваш объём работ я называю до её начала.",
-  "PricingWays.other":
-    "Остальная помощь тоже с открытыми ценами: 60-минутная стратегическая сессия стоит {session}, постоянная работа — {hourly} в час или от {retainer} в месяц. Цена «от» после бесплатного созвона превращается в фиксированную ещё до начала работы, а если объём меняется, я сначала называю новую цену.",
-  "Hire.weeks": {
-    "one": "{count} недели",
-    "few": "{count} недель",
-    "many": "{count} недель",
-    "other": "{count} недели",
-  },
-  "Hire.seedFree": "Seed остаётся бесплатным и под лицензией MIT, наймёте вы меня или нет.",
-  "ForFounders.title": "Ваш продукт на Seed",
-  "ForFounders.description":
-    "Антон Шубин сделает ваш веб-продукт на Seed, где регистрация, оплата, группы и админ-панель уже работают. От {price}, первая версия — от {weeks}.",
-  "ForFounders.crumb": "Для основателей",
-  "ForFounders.eyebrow": "Для основателей",
-  "ForFounders.heading": "Ваш продукт на частях, которые уже работают",
-  "ForFounders.lead":
-    "Я Антон. Я делаю ваш продукт на Seed, поэтому регистрация, оплата и админ-панель работают с первого дня. Ваш бюджет уходит на то, что есть только у вашего продукта.",
-  "ForFounders.price": "От {price} · первая версия — от {weeks}",
-  "ForFounders.book": "Записаться на бесплатный 30-минутный созвон",
-  "ForFounders.byline": "Антон Шубин · фрилансер с 2013 года · NeatSoft, Сингапур",
-  "ForFounders.getsTitle": "Что получают ваши клиенты и что получаете вы",
-  "ForFounders.getSignUp":
-    "<b>Регистрация за минуту:</b> по почте, через Google или по отпечатку пальца или лицу на телефоне.",
-  "ForFounders.getPay":
-    "<b>Клиенты платят вам:</b> ежемесячные тарифы через Stripe — платёжный сервис, которым пользуется большинство онлайн-бизнесов. Деньги приходят на ваш собственный аккаунт Stripe.",
-  "ForFounders.getTeams":
-    "<b>Работают вместе в группах:</b> приглашают коллег, и у каждого своя роль, например читатель или администратор.",
-  "ForFounders.getPhone":
-    "<b>С телефона:</b> работает в браузере любого телефона, устанавливается как приложение и открывается без интернета.",
-  "ForFounders.getLanguages": "<b>На их языке:</b> готово девять языков: {languages}.",
-  "ForFounders.getAdmin":
-    "<b>Вы управляете всем из админ-панели:</b> найдёте любого клиента, увидите, что происходило в его аккаунте, вернёте платёж или заблокируете кого-то.",
-  "ForFounders.priceTitle": "От {price}",
-  "ForFounders.priceText":
-    "Сюда входит типичная первая версия: регистрация, оплата, админ-панель и ваш продукт, запущенный на сервере, оформленном на вас. Цена указана «от», потому что зависит от того, что нужно вашему продукту. Цену под ваш объём работ вы узнаете до их начала, а если появится новая работа, мы договоримся о её цене до того, как я за неё возьмусь.",
-  "ForFounders.session":
-    "Пока не готовы начинать? 60-минутная стратегическая сессия стоит {session}.",
-  "ForFounders.offer": "Всё предложение — на antonshubin.com",
-  "ForFounders.promisesTitle": "Что я обещаю",
-  "ForFounders.promiseRefund":
-    "<b>Возврат денег в первые пять дней:</b> если в первые пять дней вы почувствуете, что не получается, скажите мне, и я верну то, что вы заплатили.",
-  "ForFounders.promiseMilestone":
-    "<b>Небольшой первый этап:</b> начинаем с одной-двух недель работы. Если в конце кто-то из нас захочет остановиться, мы останавливаемся, а всё, что уже сделано, остаётся у вас.",
-  "ForFounders.promiseOwned":
-    "<b>Ваше с первого дня:</b> код, аккаунты, серверы и ключи оформлены на вас.",
-  "ForFounders.promiseFixes":
-    "<b>Бесплатное исправление ошибок 30 дней:</b> если вы найдёте ошибку в том, что я сдал, я исправлю её бесплатно.",
-  "ForFounders.howTitle": "С чего начнём",
-  "ForFounders.step1Title": "Запишитесь на бесплатный 30-минутный созвон",
-  "ForFounders.step1Text":
-    "Расскажите свою идею. Я прямо скажу, подходит ли Seed и сколько это примерно стоит.",
-  "ForFounders.step2Title": "Получите цену под ваш объём работ",
-  "ForFounders.step2Text": "Короткий письменный план простыми словами, с ценой и сроком.",
-  "ForFounders.step3Title": "Начнём с первого этапа",
-  "ForFounders.step3Text":
-    "Одна-две недели работы, а дальше вы каждую неделю видите работающую программу.",
-  "ForFounders.whoTitle": "Кто это делает",
-  "ForFounders.whoText":
-    "Я Антон Шубин, фрилансер с 2013 года. Моя компания NeatSoft PTE LTD в Сингапуре подписывает договор и выставляет счета. Большую часть кода пишут ИИ-агенты по моим правилам, отдельная проверка смотрит каждое изменение, прежде чем оно попадёт в продукт, а я каждую неделю проверяю работу. Как бы ни был написан код, за результат отвечаю я.",
-  "ForFounders.about": "Обо мне",
-  "ForFounders.faqTitle": "Вопросы",
-  "ForFounders.techQuestion": "Мне нужно разбираться в технологиях?",
-  "ForFounders.techAnswer":
-    "Нет. Каждое решение я объясняю простыми словами: сколько оно стоит, что вы выигрываете и что теряете. А выбираете вы.",
-  "ForFounders.realQuestion": "Можно сначала увидеть что-то настоящее?",
-  "ForFounders.realAnswer":
-    "Да. <demo>Попробуйте живое демо</demo> без регистрации или откройте <pursekin>демо Pursekin</pursekin> — трекер финансов, сделанный на Seed.",
-  "ForFounders.handoverQuestion": "Сможет ли потом продолжить другой разработчик?",
-  "ForFounders.handoverAnswer":
-    "Да. Код, настройки и шаги для запуска на сервере записаны и оформлены на вас, так что любой разработчик сможет подхватить работу.",
-  "ForFounders.runningQuestion": "Сколько стоит содержать продукт после запуска?",
-  "ForFounders.runningAnswer":
-    "Сервер по цене вашего хостинга, плюс комиссия Stripe с каждого платежа и почтовый сервис, если он нужен. Сам Seed бесплатный.",
-  "ForFounders.endTitle": "Расскажите свою идею",
-  "ForFounders.endText": "Бесплатный 30-минутный созвон. Если Seed не подходит, я так и скажу.",
-  "BuiltOnSeed.eyebrow": "Работает на Seed",
-  "BuiltOnSeed.title": "На нём сделаны два моих собственных продукта",
-  "BuiltOnSeed.pursekin":
-    "Трекер финансов для одного человека или семьи, в любых валютах вперемешку. Демо открыто, а регистрация пока по приглашениям.",
-  "BuiltOnSeed.pursekinDemo": "Открыть демо Pursekin",
-  "BuiltOnSeed.ringmaster":
-    "Запускает моих ИИ-агентов, которые пишут код по задачам на GitHub, и проверяет каждое изменение, прежде чем оно попадёт в код. Я пользуюсь им каждый день, новых пользователей он пока не принимает.",
-  "BuiltOnSeed.ringmasterLink": "Подробнее о Ringmaster",
-  "BuiltOnSeed.status": "Что уже работает и что ещё не сделано",
   "TwoPaths.title": "Два способа начать",
   "TwoPaths.selfTitle": "Сделать самому",
   "TwoPaths.selfText": "Бесплатно по лицензии MIT, со всеми возможностями.",
@@ -383,12 +279,6 @@ export default {
     "many": "{count} файлов с тестами, и все они запускаются в CI",
     "other": "{count} файла с тестами, и все они запускаются в CI",
   },
-  "TwoPaths.hireTitle": "Заказать у меня",
-  "TwoPaths.hirePrice": "Ваш продукт на Seed — от {price}. Первая версия — от {weeks}.",
-  "TwoPaths.hireOwned": "Код, аккаунты и серверы оформлены на вас с первого дня",
-  "TwoPaths.hireRefund": "Возврат денег в первые пять дней, если не получается",
-  "TwoPaths.hireFixes": "Бесплатное исправление ошибок 30 дней",
-  "TwoPaths.hireAction": "Посмотреть, что вы получите",
   "DemoPlans.eyebrow": "Оплата в деле",
   "DemoPlans.title": "Тарифы демо: пример оплаты, которую вы получаете",
   "DemoPlans.noticeTitle": "Это не цены Seed",
@@ -710,7 +600,6 @@ export default {
     "Seed — бесплатный стартер SaaS под MIT: вход по почте, через Google и GitHub, ключи доступа, вход по коду из письма, гостевые аккаунты, 2FA, группы с ролями, оплата за участника через Stripe, обновления в реальном времени, офлайн-приложение, админ-панель, мониторинг и ежедневные зашифрованные резервные копии по желанию. В каждом разделе ниже есть ссылка на код.",
   "FeaturesHero.note":
     "Seed уже можно использовать, и я делаю его в открытую. Всё, чего не хватает, помечено «Ещё не сделано» рядом с функцией, к которой относится, и со ссылкой на issue, если он открыт.",
-  "Features.compare": "Сравнение Seed с другими",
   "FeaturesFaq.title": "А Seed так умеет?",
   "FeatureSection.issue": "issue #{number}",
   "FeatureSection.forDevelopers": "Для разработчиков",
@@ -843,145 +732,6 @@ export default {
   "AdminVideo.label": "Админ-панель Seed: видео длиной {seconds} с, {sound}",
   "AdminVideo.stillAlt":
     "Смотреть видео об админ-панели: страница «Пользователи» со списком выдуманных людей, их ролями, статусом и временем последнего визита.",
-  "Compare.title": "Seed против ShipFast, Supastarter, Makerkit и Open SaaS",
-  "Compare.description":
-    "Честное сравнение стартеров и шаблонов SaaS с датой проверки: цена, лицензия, хостинг, 2FA, группы, оплата за участника, админ-панель, офлайн. Со ссылками на источники.",
-  "CompareRow.free": "Бесплатно",
-  "CompareRow.makerkitLite": "Makerkit: только набор Lite",
-  "CompareRow.openSource": "Открытый код (MIT)",
-  "CompareRow.password": "Вход по паролю",
-  "CompareRow.magicLinks": "Вход по почте без пароля",
-  "CompareRow.social": "Вход через соцсети",
-  "CompareRow.socialNote": "Seed: Google, GitHub",
-  "CompareRow.totp": "2FA через приложение",
-  "CompareRow.passkeys": "Ключи доступа",
-  "CompareRow.groups": "Группы с ролями",
-  "CompareRow.groupsNote": "Next.js SaaS Starter: только Owner и Member",
-  "CompareRow.perMember": "Оплата за участника",
-  "CompareRow.nonStripe": "Оплата не через Stripe",
-  "CompareRow.admin": "Админ-панель",
-  "CompareRow.adminNote": "Next.js SaaS Starter: дашборд для каждой группы",
-  "CompareRow.i18n": "Переводы (i18n)",
-  "CompareRow.i18nNote": "Seed: {languages}",
-  "CompareRow.jobs": "Фоновые задачи",
-  "CompareRow.uploads": "Загрузка файлов",
-  "CompareRow.uploadsNote":
-    "Seed: изображения и PDF в заметках, фото профиля. Makerkit: только в наборе для Supabase",
-  "CompareRow.blog": "Блог",
-  "CompareRow.audit": "Журнал аудита",
-  "CompareRow.realtime": "Обновления в реальном времени",
-  "CompareRow.instant": "Данные на устройстве",
-  "CompareRow.instantNote": "Копия каждого списка хранится на устройстве",
-  "CompareRow.offline": "Офлайн-приложение",
-  "CompareRow.offlineNote": "Копит изменения, сделанные офлайн",
-  "CompareRow.ops": "Мониторинг и резервные копии",
-  "CompareRow.opsNote": "Supastarter, Makerkit: Sentry, о резервных копиях не сказано",
-  "CompareAlt.shipfastPrice": "$199 или $249 разово; $299 с CodeFast",
-  "CompareAlt.shipfastLicence": "Платная; распространять шаблон нельзя",
-  "CompareAlt.shipfastStack": "Next.js; MongoDB или Supabase",
-  "CompareAlt.shipfastHosting": "Vercel как бесплатный вариант",
-  "CompareAlt.shipfastPick":
-    "вам нужен лендинг на Next.js с оплатой и блогом уже в эти выходные, и вы продаёте отдельным людям, а не группам.",
-  "CompareAlt.supastarterPrice": "$349, $799 или $1,499 разово",
-  "CompareAlt.supastarterLicence": "Платная; распространять нельзя без разрешения автора",
-  "CompareAlt.supastarterStack": "Next.js, Nuxt или TanStack Start; Prisma или Drizzle",
-  "CompareAlt.supastarterHosting": "Vercel и serverless или Docker",
-  "CompareAlt.supastarterPick":
-    "вам уже сейчас нужен платёжный сервис помимо Stripe и платная поддержка.",
-  "CompareAlt.makerkitPrice":
-    "Сейчас $299 или $599 разово (обычная цена $349 и $649); бесплатный набор Lite",
-  "CompareAlt.makerkitLicence":
-    "Платные наборы; фрилансеру нужна отдельная лицензия на каждого клиента. Lite — под MIT",
-  "CompareAlt.makerkitStack":
-    "Next.js, React Router или TanStack Start; Supabase, Drizzle или Prisma",
-  "CompareAlt.makerkitHosting": "На прочитанных страницах не указано",
-  "CompareAlt.makerkitPick":
-    "вам нужен мультитенантный набор на Supabase или Next.js с переводами и CMS, и платная лицензия вас устраивает.",
-  "CompareAlt.free": "Бесплатно",
-  "CompareAlt.nextStack": "Next.js, Postgres, Drizzle",
-  "CompareAlt.nextHosting": "Vercel, по руководству для продакшена",
-  "CompareAlt.nextPick":
-    "вам нужна небольшая понятная основа на Next.js со Stripe и группами, а остальное вы собираетесь писать сами.",
-  "CompareAlt.openSaasStack": "Wasp: React, Node.js, Prisma",
-  "CompareAlt.openSaasHosting": "Fly.io или Railway одной командой либо вручную на любой хостинг",
-  "CompareAlt.openSaasPick":
-    "вам нравится фреймворк Wasp и нужны загрузка файлов, сайт документации и несколько платёжных сервисов для продуктов, где один пользователь — один аккаунт.",
-  "CompareAlt.diy": "Сделать самому",
-  "CompareAlt.diyPrice": "Код бесплатно, недели вашего времени",
-  "CompareAlt.diyLicence": "Ваша",
-  "CompareAlt.diyChoice": "На ваш выбор",
-  "CompareAlt.diyPick":
-    "вашему продукту нужна необычная модель входа, доступа или оплаты, которая не ложится ни на один стартер, или вам важно построить фундамент самому.",
-  "CompareAlt.salesPage": "Страница продаж",
-  "CompareAlt.licencePage": "Лицензия",
-  "CompareAlt.docs": "Документация",
-  "CompareAlt.pricing": "Цены",
-  "CompareAlt.deployGuide": "Руководство по деплою",
-  "CompareAlt.pickWhen": "Выбирайте, если",
-  "CompareAlt.price": "Цена",
-  "CompareAlt.licence": "Лицензия",
-  "CompareAlt.stack": "Стек",
-  "CompareAlt.hosting": "Хостинг",
-  "CompareAlt.pagesRead": "Страницы, прочитанные {date}:",
-  "CompareFaq.neutralQuestion": "Это сравнение проплачено или спонсировано?",
-  "CompareFaq.neutralAnswer":
-    "Нет. Я делаю Seed, так что я не нейтрален, но ни один продукт из таблицы не платил за свою строку и не проверял её. Поэтому каждая строка ссылается на страницу, откуда взяты данные.",
-  "CompareFaq.wrongQuestion": "В строке ошибка или она устарела. Что делать?",
-  "CompareFaq.wrongAnswer":
-    "<issue>Откройте issue на GitHub</issue> со ссылкой на страницу, где это видно, — я исправлю строку и дату проверки.",
-  "CompareFaq.paidQuestion": "Вы запускали платные наборы?",
-  "CompareFaq.paidAnswer":
-    "Нет. Я их не покупал, поэтому в их строках написано то, что они публикуют на своих страницах, а не то, что я запускал. Если функция у них есть, но не указана, она отмечена как «Нет».",
-  "Compare.crumb": "Сравнение",
-  "Compare.heroTitle": "Seed в сравнении с другими стартерами SaaS",
-  "Compare.heroLead":
-    "Seed — бесплатный стартер SaaS под MIT для продуктов, которыми пользуются группы людей, и работает он на одном арендованном сервере. Здесь он рядом с пятью другими стартерами и шаблонами SaaS.",
-  "Compare.checked": "Проверено",
-  "Compare.heroNote":
-    "Я делаю Seed, так что я не нейтрален. Каждое утверждение о другом продукте ссылается на источник, а таблица показывает, где Seed слабее. Строка устарела? <issue>Откройте issue</issue>.",
-  "Compare.github": "Открыть на GitHub",
-  "Compare.tableEyebrow": "Бок о бок",
-  "Compare.tableTitle": "Что есть в каждом стартере",
-  "Compare.tableLead":
-    "Строки — это возможности, как их описывают страницы самих продуктов. Столбец Seed выделен, а его пробелы указаны так же, как у остальных.",
-  "Compare.caption": "Возможности Seed и пяти других стартеров SaaS, проверено {date}",
-  "Compare.checkedOn": "Дата проверки: {date}",
-  "Compare.yesMeaning": "на страницах продукта сказано, что это есть",
-  "Compare.partialMeaning": "есть, с ограничением, указанным под строкой",
-  "Compare.noMeaning":
-    "на страницах продукта этого нет; возможно, оно есть без документации или появится позже",
-  "Compare.method":
-    "Я прочитал у каждого продукта страницу продаж, страницу цен, лицензию и публичную документацию или README. Столбец Seed основан на его README и коде. Платные наборы я не покупал, поэтому в их строках то, что они публикуют, а не то, что я запускал. Все прочитанные страницы перечислены в разделе «Когда другой стартер подойдёт лучше».",
-  "Compare.fit":
-    "Seed вам не подойдёт, если вы хотите деплоить на Vercel или в serverless-функции, если вы пишете на Next.js и React и хотите на них остаться или если вам уже в этом месяце нужен платёжный сервис помимо Stripe. К тому же это молодой проект с одним мейнтейнером и пока без форума сообщества, а у Next.js SaaS Starter и Open SaaS больше чем по 16 000 звёзд на GitHub. Seed для вас, если вы делаете продукт для групп людей, хотите, чтобы вход, роли, оплата за участника и эксплуатация были решены до первой фичи, и хотите сами управлять сервером и полностью владеть кодом.",
-  "Compare.gap":
-    "Пробел Seed — платёжные сервисы помимо Stripe — ещё не закрыт, так что ради этого сегодня Seed не выбирайте. Что работает, видно в <status>списке статусов</status>.",
-  "Compare.shipfastPrices": "Цены ShipFast мы взяли {date} с его <sales>страницы продаж</sales>.",
-  "Compare.more":
-    "Подробнее о возможностях Seed — на <features>странице возможностей</features>, а сколько стоит его запуск — на странице <pricing>цен</pricing>.",
-  "Compare.fitEyebrow": "Кому подходит",
-  "Compare.fitTitle": "Когда другой стартер подойдёт лучше",
-  "Compare.fitLead":
-    "Если один из них подходит вам лучше, берите его. На каждой карточке есть цена, лицензия, стек и хостинг и ссылки на страницы, откуда это взято.",
-  "Compare.faqEyebrow": "Вопросы",
-  "Compare.faqTitle": "Об этом сравнении",
-  "Compare.ctaTitle": "Посмотрите, что умеет Seed, за минуту",
-  "Compare.ctaLead":
-    "Демо — это то самое приложение, которое вы получите в первый же день. Сверьте с ним таблицу сами.",
-  "ComparePage.vs": "Seed и {product}",
-  "ComparePage.title": "Seed и {product}: какой SaaS-стартер вам подойдёт",
-  "ComparePage.description":
-    "Seed и {product} рядом: цена, лицензия, хостинг, вход, 2FA, группы, оплата и админка. С датой проверки и ссылкой на каждый источник.",
-  "ComparePage.lead":
-    "Seed — бесплатный SaaS-стартер под лицензией MIT для продуктов, которыми пользуются группы людей; здесь он сравнивается с {product} строка за строкой, с источником для каждого утверждения.",
-  "ComparePage.caption": "Возможности Seed и {product}, проверено {date}",
-  "ComparePage.factsTitle": "Когда {product} подходит лучше",
-  "ComparePage.factsLead":
-    "Если он подходит вам лучше, берите его. Цена, лицензия, стек и хостинг — со ссылками на страницы, откуда они взяты.",
-  "ComparePage.all": "Все стартеры в сравнении",
-  "ComparePage.missingTitle": "Здесь нет сравнения",
-  "ComparePage.missingDescription":
-    "По этому адресу Seed ни с чем не сравнивается. На странице сравнения перечислены все стартеры, с которыми его сравнивают.",
   "Blog.title": "Блог",
   "Blog.intro": "Что мы делаем и чему учимся по дороге.",
   "Blog.rssLabel": "Подписаться на RSS-ленту блога",
@@ -1250,269 +1000,6 @@ export default {
   "FeaturePageDeploy.backupQuestion": "Есть ли резервное копирование?",
   "FeaturePageDeploy.backupAnswer":
     "Да. Ежедневная зашифрованная резервная копия базы данных через restic, включается по желанию, с инструкцией по восстановлению.",
-  "SiteFooter.checklist": "Чек-лист запуска",
-  "LaunchChecklist.seoTitle": {
-    "one": "Чек-лист запуска SaaS: {count} проверка перед релизом",
-    "few": "Чек-лист запуска SaaS: {count} проверки перед релизом",
-    "many": "Чек-лист запуска SaaS: {count} проверок перед релизом",
-    "other": "Чек-лист запуска SaaS: {count} проверки перед релизом",
-  },
-  "LaunchChecklist.description": {
-    "one":
-      "{count} проверка перед запуском SaaS: безопасность, оплата, бэкапы, юридические вопросы, поиск. Бесплатно и без регистрации. Seed закрывает {covered} из них.",
-    "few":
-      "{count} проверки перед запуском SaaS: безопасность, оплата, бэкапы, юридические вопросы, поиск. Бесплатно и без регистрации. Seed закрывает {covered} из них.",
-    "many":
-      "{count} проверок перед запуском SaaS: безопасность, оплата, бэкапы, юридические вопросы, поиск. Бесплатно и без регистрации. Seed закрывает {covered} из них.",
-    "other":
-      "{count} проверки перед запуском SaaS: безопасность, оплата, бэкапы, юридические вопросы, поиск. Бесплатно и без регистрации. Seed закрывает {covered} из них.",
-  },
-  "LaunchChecklist.eyebrow": "Чек-лист",
-  "LaunchChecklist.title": "Чек-лист запуска SaaS",
-  "LaunchChecklist.crumb": "Чек-лист запуска",
-  "LaunchChecklist.lead": {
-    "one":
-      "Чек-лист запуска SaaS — это то, что стоит проверить до прихода настоящих пользователей и платежей. Здесь {count} пункт, разделов: {sections}. Отмечайте их прямо на странице, без аккаунта.",
-    "few":
-      "Чек-лист запуска SaaS — это то, что стоит проверить до прихода настоящих пользователей и платежей. Здесь {count} пункта, разделов: {sections}. Отмечайте их прямо на странице, без аккаунта.",
-    "many":
-      "Чек-лист запуска SaaS — это то, что стоит проверить до прихода настоящих пользователей и платежей. Здесь {count} пунктов, разделов: {sections}. Отмечайте их прямо на странице, без аккаунта.",
-    "other":
-      "Чек-лист запуска SaaS — это то, что стоит проверить до прихода настоящих пользователей и платежей. Здесь {count} пункта, разделов: {sections}. Отмечайте их прямо на странице, без аккаунта.",
-  },
-  "LaunchChecklist.coverage":
-    "Seed закрывает {covered} из {count} пунктов из коробки, они отмечены ниже. Остальное — ваше.",
-  "LaunchChecklist.disclaimer":
-    "Это практический чек-лист, а не консультация юриста, налогового консультанта или специалиста по безопасности. Уточните, что действует в вашей стране.",
-  "LaunchChecklist.legend":
-    "Пункты с пометкой «Есть в Seed» уже входят в Seed. По ссылке видно, как именно, и что вам ещё нужно настроить самим.",
-  "LaunchChecklist.copyLink": "Скопировать ссылку",
-  "LaunchChecklist.linkCopied": "Ссылка скопирована.",
-  "LaunchChecklist.copyFailed": "Не удалось скопировать ссылку. Скопируйте её из адресной строки.",
-  "LaunchChecklist.print": "Распечатать чек-лист",
-  "LaunchChecklist.printLine": "Чек-лист запуска SaaS, {address}",
-  "LaunchChecklist.printed": "распечатано {date}",
-  "LaunchChecklist.noScript": "Отметки сохранятся, пока вы на этой странице.",
-  "LaunchChecklist.static": {
-    "one": "{count} пункт, разделов: {sections}",
-    "few": "{count} пункта, разделов: {sections}",
-    "many": "{count} пунктов, разделов: {sections}",
-    "other": "{count} пункта, разделов: {sections}",
-  },
-  "LaunchChecklist.progress": {
-    "one": "Отмечено {done} из {count}",
-    "few": "Отмечено {done} из {count}",
-    "many": "Отмечено {done} из {count}",
-    "other": "Отмечено {done} из {count}",
-  },
-  "LaunchChecklist.progressLabel": "Прогресс по чек-листу",
-  "LaunchChecklist.sectionItems": {
-    "one": "{count} пункт",
-    "few": "{count} пункта",
-    "many": "{count} пунктов",
-    "other": "{count} пункта",
-  },
-  "LaunchChecklist.sectionProgress": {
-    "one": "Отмечено {done} из {count}",
-    "few": "Отмечено {done} из {count}",
-    "many": "Отмечено {done} из {count}",
-    "other": "Отмечено {done} из {count}",
-  },
-  "LaunchChecklist.storageOk":
-    "Отметки хранятся только в этом браузере. Нам ничего не отправляется.",
-  "LaunchChecklist.storageBlocked":
-    "Этот браузер не даёт странице сохранить отметки, поэтому они пропадут, когда вы уйдёте со страницы.",
-  "LaunchChecklist.empty":
-    "Пока ничего не отмечено. Начните с юридических вопросов или перейдите к любому разделу.",
-  "LaunchChecklist.allChecked": {
-    "one":
-      "Отмечен {count} пункт из {count}. Сохраните страницу для следующего запуска или отправьте её команде.",
-    "few":
-      "Отмечены все {count} пункта. Сохраните страницу для следующего запуска или отправьте её команде.",
-    "many":
-      "Отмечены все {count} пунктов. Сохраните страницу для следующего запуска или отправьте её команде.",
-    "other":
-      "Отмечены все {count} пункта. Сохраните страницу для следующего запуска или отправьте её команде.",
-  },
-  "LaunchChecklist.clear": "Снять отметки",
-  "LaunchChecklist.cleared": "Отметки сняты.",
-  "LaunchChecklist.undo": "Отменить",
-  "LaunchChecklist.restored": "Отметки возвращены.",
-  "LaunchChecklist.builtIn": "Есть в Seed",
-  "LaunchChecklist.partly": "Частично есть в Seed",
-  "LaunchChecklist.builtInLabel": "Есть в Seed: {doc}",
-  "LaunchChecklist.partlyLabel": "Частично есть в Seed: {doc}",
-  "LaunchChecklist.itemLink": "Ссылка на этот пункт: {title}",
-  "LaunchChecklist.source": "Официальный источник:",
-  "LaunchChecklist.ctaTitle": "Начните следующий SaaS с частью списка, которая уже готова",
-  "LaunchChecklist.ctaLead":
-    "Seed — бесплатный SaaS-стартер с лицензией MIT. Пункты с пометкой «Есть в Seed» идут вместе с ним, так что отмечать придётся меньше.",
-  "LaunchChecklist.getStarted": "Начать работу с Seed",
-  "LaunchChecklistSource.gdpr": "GDPR на EUR-Lex",
-  "LaunchChecklistSource.eprivacy": "Директива ePrivacy на EUR-Lex",
-  "LaunchChecklistSource.vat": "единое окно ЕС по НДС (One Stop Shop)",
-  "LaunchChecklistSection.legal": "Право и приватность",
-  "LaunchChecklistSection.billing": "Оплата",
-  "LaunchChecklistSection.security": "Безопасность",
-  "LaunchChecklistSection.backups": "Данные и бэкапы",
-  "LaunchChecklistSection.monitoring": "Мониторинг",
-  "LaunchChecklistSection.email": "Почта",
-  "LaunchChecklistSection.search": "Поиск и ссылки",
-  "LaunchChecklistSection.analytics": "Аналитика",
-  "LaunchChecklistSection.support": "Поддержка и эксплуатация",
-  "LaunchChecklistItem.legalPrivacyPolicy":
-    "Опубликуйте политику конфиденциальности, которая совпадает с тем, что вы собираете.",
-  "LaunchChecklistItem.legalPrivacyPolicyWhy":
-    "Пользователи и регуляторы сверяют её с тем, что продукт делает на самом деле, поэтому скопированная политика хуже, чем никакой.",
-  "LaunchChecklistItem.legalPrivacyPolicyLeft":
-    "Страница есть; текст под ваши данные и сервисы пишете вы.",
-  "LaunchChecklistItem.legalTerms": "Опубликуйте пользовательское соглашение.",
-  "LaunchChecklistItem.legalTermsWhy":
-    "Соглашение определяет, что вы должны клиенту, а что нет, до того как это решит первый спор.",
-  "LaunchChecklistItem.legalTermsLeft": "Страница есть; сами условия — ваши.",
-  "LaunchChecklistItem.legalCookieBanner":
-    "Показывайте баннер согласия, только если ставите необязательные cookie.",
-  "LaunchChecklistItem.legalCookieBannerWhy":
-    "Лишний баннер стоит вам регистраций, а нужный, но пропущенный — это нарушение.",
-  "LaunchChecklistItem.legalDataExport": "Дайте людям выгрузить свои данные.",
-  "LaunchChecklistItem.legalDataExportWhy":
-    "У людей есть право на копию своих данных, и кнопка отвечает на такой запрос за секунды.",
-  "LaunchChecklistItem.legalAccountDeletion":
-    "Дайте людям удалить аккаунт и знайте, когда данные стираются по-настоящему.",
-  "LaunchChecklistItem.legalAccountDeletionWhy":
-    "Удалённый аккаунт, чьи данные живут дальше, — это нарушенное обещание, о котором вы не знаете.",
-  "LaunchChecklistItem.legalAccountDeletionLeft":
-    "В бэкапах данные остаются до их истечения; укажите срок в политике.",
-  "LaunchChecklistItem.legalProcessors":
-    "Составьте список внешних сервисов, где хранятся данные пользователей, и заключите с каждым договор об обработке данных.",
-  "LaunchChecklistItem.legalProcessorsWhy":
-    "Политика конфиденциальности должна их назвать, а за то, что они делают с данными, отвечаете вы.",
-  "LaunchChecklistItem.legalEntityContact":
-    "Укажите юрлицо и контактный адрес на юридических страницах.",
-  "LaunchChecklistItem.legalEntityContactWhy":
-    "Клиентам, платёжным провайдерам и регуляторам нужно знать, кто стоит за сервисом и как с вами связаться.",
-  "LaunchChecklistItem.billingTestLive":
-    "Проверьте оплату от начала до конца в тестовом режиме, а затем один раз вживую.",
-  "LaunchChecklistItem.billingTestLiveWhy":
-    "Боевые ключи, вебхуки и налоговые настройки отличаются от тестовых, и первый настоящий клиент не должен узнать об этом за вас.",
-  "LaunchChecklistItem.billingPricingMatches":
-    "Проверьте, что страница цен совпадает с суммой на оплате.",
-  "LaunchChecklistItem.billingPricingMatchesWhy":
-    "Цена, которая меняется между страницей и оплатой, стоит и продажи, и доверия.",
-  "LaunchChecklistItem.billingFailedPayments":
-    "Обработайте неудачные платежи и повторные списания.",
-  "LaunchChecklistItem.billingFailedPaymentsWhy":
-    "Карты истекают каждый месяц, и без повторных попыток и льготного периода вы теряете клиентов, которые собирались платить.",
-  "LaunchChecklistItem.billingCancelRefund": "Решите, как работают отмена подписки и возвраты.",
-  "LaunchChecklistItem.billingCancelRefundWhy":
-    "Клиент, который легко отменил подписку, уходит спокойно; тот, кто не смог, оформляет чарджбэк.",
-  "LaunchChecklistItem.billingTax": "Решите, как вы платите НДС и налог с продаж.",
-  "LaunchChecklistItem.billingTaxWhy":
-    "Продажи за рубеж могут обязать вас платить налог в странах клиентов с первой же продажи.",
-  "LaunchChecklistItem.billingTaxLeft":
-    "Инструкция по оплате описывает налоговое поведение цены в Stripe; регистрация и отчётность — ваши.",
-  "LaunchChecklistItem.billingReceipts": "Отправляйте чеки и счета за каждый платёж.",
-  "LaunchChecklistItem.billingReceiptsWhy":
-    "Компании не могут провести платёж без счёта, и они его попросят.",
-  "LaunchChecklistItem.securityHttpsHsts": "Отдавайте каждую страницу по HTTPS с HSTS.",
-  "LaunchChecklistItem.securityHttpsHstsWhy":
-    "HSTS запрещает браузеру пробовать обычный HTTP, и никто в сети не сможет снять шифрование.",
-  "LaunchChecklistItem.securityHeadersCsp":
-    "Отправляйте заголовки безопасности и политику безопасности контента (CSP).",
-  "LaunchChecklistItem.securityHeadersCspWhy":
-    "CSP не даёт запуститься большинству внедрённых скриптов, даже если ошибка пропустила один из них.",
-  "LaunchChecklistItem.securityTwoFactorPasskeys":
-    "Предложите двухфакторный вход и ключи доступа (passkeys).",
-  "LaunchChecklistItem.securityTwoFactorPasskeysWhy":
-    "Повторно использованный пароль — самый частый путь в чужой аккаунт, и второй фактор его закрывает.",
-  "LaunchChecklistItem.securityRateLimits":
-    "Ограничьте частоту запросов на вход и на всех маршрутах, которыми можно злоупотребить.",
-  "LaunchChecklistItem.securityRateLimitsWhy":
-    "Без лимитов скрипт за ночь подберёт пароли или израсходует ваш почтовый лимит.",
-  "LaunchChecklistItem.securitySecrets": "Используйте стойкие секреты и не храните их в git.",
-  "LaunchChecklistItem.securitySecretsWhy":
-    "Секрет в истории репозитория остаётся доступен всем, у кого когда-либо была его копия.",
-  "LaunchChecklistItem.securitySecretsLeft":
-    "Деплой читает секреты из env-файла; создать и уберечь их — ваша задача.",
-  "LaunchChecklistItem.securityAuditLog": "Записывайте действия операторов в журнал аудита.",
-  "LaunchChecklistItem.securityAuditLogWhy":
-    "Когда клиент спросит, кто изменил его аккаунт, ответит журнал, а не догадка.",
-  "LaunchChecklistItem.securityDependencies":
-    "Обновляйте зависимости и получайте оповещения об уязвимостях.",
-  "LaunchChecklistItem.securityDependenciesWhy":
-    "Большинство атак использует дыры, давно исправленные в новой версии, которую никто не поставил.",
-  "LaunchChecklistItem.securityDependenciesLeft":
-    "Seed показывает устаревшие пакеты; оповещения об уязвимостях включаете вы.",
-  "LaunchChecklistItem.backupsAutomated":
-    "Настройте автоматические зашифрованные бэкапы на другой площадке.",
-  "LaunchChecklistItem.backupsAutomatedWhy":
-    "Бэкап на том же сервере пропадёт вместе с ним, а ручной забудут сделать именно в ту неделю, когда он понадобится.",
-  "LaunchChecklistItem.backupsAutomatedLeft": "Выключено, пока вы не включите.",
-  "LaunchChecklistItem.backupsRestoreTested": "Один раз восстановите бэкап на чистом сервере.",
-  "LaunchChecklistItem.backupsRestoreTestedWhy":
-    "Пока вы не восстановили бэкап, вы не знаете, работает ли он и сколько это займёт.",
-  "LaunchChecklistItem.backupsMissingAlert": "Получайте оповещение, если бэкапа нет.",
-  "LaunchChecklistItem.backupsMissingAlertWhy":
-    "Бэкапы ломаются молча, и вы узнаёте об этом в тот день, когда бэкап нужен.",
-  "LaunchChecklistItem.monitoringErrors": "Отслеживайте ошибки на сервере и в браузере.",
-  "LaunchChecklistItem.monitoringErrorsWhy":
-    "Большинство людей, наткнувшись на ошибку, уходят молча.",
-  "LaunchChecklistItem.monitoringAlerts": "Собирайте метрики и логи и шлите оповещения на телефон.",
-  "LaunchChecklistItem.monitoringAlertsWhy":
-    "Переполненный диск или застрявшая очередь должны разбудить вас раньше, чем клиентов.",
-  "LaunchChecklistItem.monitoringUptimeStatus":
-    "Проверяйте доступность снаружи и опубликуйте страницу статуса.",
-  "LaunchChecklistItem.monitoringUptimeStatusWhy":
-    "Упавший сервер не сообщит о своём падении, а страница статуса избавит вас от сотни одинаковых писем.",
-  "LaunchChecklistItem.monitoringLoadTest": "Проведите нагрузочный тест под ожидаемый трафик.",
-  "LaunchChecklistItem.monitoringLoadTestWhy":
-    "В день запуска трафик приходит одной волной, и предел лучше узнать заранее.",
-  "LaunchChecklistItem.emailTransactional":
-    "Отправляйте транзакционные письма через настоящий почтовый сервер.",
-  "LaunchChecklistItem.emailTransactionalWhy":
-    "Ссылки для входа и чеки, попавшие в спам, отрезают людей от продукта.",
-  "LaunchChecklistItem.emailDomainAuth": "Настройте SPF, DKIM и DMARC для домена отправки.",
-  "LaunchChecklistItem.emailDomainAuthWhy":
-    "Крупные почтовые сервисы отклоняют или прячут письма с доменов без них.",
-  "LaunchChecklistItem.emailReplySender": "Отправляйте с адреса, на который можно ответить.",
-  "LaunchChecklistItem.emailReplySenderWhy":
-    "Ответ на письмо часто и есть первое обращение в поддержку, а адрес no-reply его выбрасывает.",
-  "LaunchChecklistItem.emailReplySenderLeft":
-    "Отправитель задаётся в настройках; ящик, который кто-то читает, — ваш.",
-  "LaunchChecklistItem.emailNewsletter": "Ведите рассылку с двойным подтверждением и отпиской.",
-  "LaunchChecklistItem.emailNewsletterWhy":
-    "Подтверждённые подписчики берегут репутацию домена, а рабочая отписка во многих странах обязательна по закону.",
-  "LaunchChecklistItem.searchBasics":
-    "Опубликуйте sitemap, robots.txt, llms.txt и карточки превью ссылок.",
-  "LaunchChecklistItem.searchBasicsWhy":
-    "Поисковики, ИИ-ассистенты и мессенджеры читают их первыми, а ссылка без карточки собирает меньше кликов.",
-  "LaunchChecklistItem.searchHreflang": "Отметьте каждую языковую версию через hreflang.",
-  "LaunchChecklistItem.searchHreflangWhy":
-    "Без него поисковики показывают людям не тот язык или считают переводы копиями.",
-  "LaunchChecklistItem.searchLighthouseConsole":
-    "Держите бюджет Lighthouse в CI и подтвердите сайт в Search Console.",
-  "LaunchChecklistItem.searchLighthouseConsoleWhy":
-    "Бюджет не даст выпустить медленную страницу, а Search Console покажет, что поисковик не может проиндексировать.",
-  "LaunchChecklistItem.searchLighthouseConsoleLeft":
-    "Бюджет проверяется в CI; подтвердить сайт в Search Console — ваша задача.",
-  "LaunchChecklistItem.analyticsGoals":
-    "Подключите аналитику без слежки, с целью и воронкой до ключевого действия.",
-  "LaunchChecklistItem.analyticsGoalsWhy":
-    "Просмотры говорят, что люди пришли; воронка показывает, где они останавливаются перед регистрацией или оплатой.",
-  "LaunchChecklistItem.analyticsGoalsLeft": "События отправляются; цель и воронку выбираете вы.",
-  "LaunchChecklistItem.supportContact": "Дайте людям способ связаться с живым человеком.",
-  "LaunchChecklistItem.supportContactWhy":
-    "Клиент, который ни до кого не достучался, вместо письма пишет отзыв или оформляет чарджбэк.",
-  "LaunchChecklistItem.supportContactLeft": "Контакты задаются в настройках; отвечать — вам.",
-  "LaunchChecklistItem.supportAdminLookup": "Заведите админку, где можно найти клиента.",
-  "LaunchChecklistItem.supportAdminLookupWhy":
-    "Без неё поддержка означает ручные запросы к базе со всеми их рисками.",
-  "LaunchChecklistItem.supportErrorPages": "Сделайте понятные страницы 404 и 500.",
-  "LaunchChecklistItem.supportErrorPagesWhy":
-    "Голая страница ошибки выглядит как сломанный продукт, а полезная возвращает людей к работе.",
-  "LaunchChecklistItem.supportDeployRollback": "Запишите, как вы деплоите и как откатываетесь.",
-  "LaunchChecklistItem.supportDeployRollbackWhy":
-    "Хуже всего разбираться с откатом посреди неудачного деплоя.",
   "Catalog.title": "Каталог",
   "Catalog.intro": "Всё, что есть в продаже: цены, размеры и цвета.",
   "Catalog.categories": "Категории",

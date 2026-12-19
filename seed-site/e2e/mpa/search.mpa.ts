@@ -91,7 +91,6 @@ test.describe(`the search palette`, () => {
       path: `/features`,
       heading: `deploy-title`,
     },
-    { query: `supastarter`, label: `Supastarter`, path: `/compare`, heading: `supastarter-title` },
   ] as const
   for (const { query, label, path, heading } of CASES) {
     test(`“${query}” opens ${path}${heading ? `#${heading}` : ``} below the sticky header`, async ({ page }) => {

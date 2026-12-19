@@ -1,6 +1,6 @@
 // Seed's own site: see docs/start-a-product.md
 import type { JSX } from "preact"
-import { IconArrowRight, IconGitHub } from "@spy4x/preact-icons"
+import { IconGitHub } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { FaqList } from "@spy4x/preact-ui/faq-list"
 import { OnThisPage } from "@spy4x/preact-ui/on-this-page"
@@ -196,7 +196,7 @@ function Status(): JSX.Element {
  */
 export default define.page(function Features({ state }) {
   const site = useSite()
-  const { t, href } = site
+  const { t } = site
   const spa = spaLinks(state)
   const head: SitePageHead = {
     ...featuresHead(t),
@@ -237,14 +237,6 @@ export default define.page(function Features({ state }) {
           ))}
           <RuntimePlan />
           <Status />
-          {/* Seed's own site: see docs/start-a-product.md */}
-          <a
-            href={href(`/compare`)}
-            class="inline-flex items-center gap-1 self-start py-2 text-lg font-medium text-primary hover:underline"
-            data-e2e="features-compare"
-          >
-            {t.t(`Features.compare`)} <IconArrowRight class="size-5" aria-hidden="true" />
-          </a>
         </div>
       </div>
       <Band tone="alt" id="faq" labelledBy="faq-title" width="3xl">

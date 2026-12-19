@@ -54,9 +54,9 @@ const MOVED: ReadonlyMap<string, string> = new Map([[`admin`, `/admin`]])
 
 /**
  * One feature's page, built from {@link FEATURE_PAGES} and the feature of the same id that
- * `/features` draws. `/de/features/admin` answers 301 to `/de/admin` (`/features/admin` never gets
- * here: `routes/features/admin.ts` answers it); every other page answers in the address's
- * language, naming its version in every language; an unknown slug, `constructor` too, answers 404.
+ * `/features` draws. `/de/features/admin` answers 301 to `/de/admin`; every other page answers in the
+ * address's language, naming its version in every language; an unknown slug, `constructor` too,
+ * answers 404.
  */
 export const handler = define.handlers({
   GET(ctx) {
@@ -319,9 +319,6 @@ function OtherFeatures({ current }: { current: string }): JSX.Element {
         <p class="flex flex-wrap gap-x-6">
           <a href={href(`/features`)} class={LINK} data-e2e="feature-page-all">
             {t.t(`FeaturePage.all`)} <IconArrowRight class="size-4" aria-hidden="true" />
-          </a>
-          <a href={href(`/compare`)} class={LINK} data-e2e="feature-page-compare">
-            {t.t(`Features.compare`)} <IconArrowRight class="size-4" aria-hidden="true" />
           </a>
         </p>
       </div>

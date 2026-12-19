@@ -1,14 +1,9 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
 import { ADMIN_UPDATED, adminHead } from "./routes/[[lang]]/admin.tsx"
-import { compareHead } from "./routes/[[lang]]/compare.tsx"
-import { CHECKED_ON, COMPARE_PAGES, comparePageHead, comparePath } from "./compare-data.tsx"
-import { CHECKLIST_UPDATED, checklistHead } from "./routes/[[lang]]/saas-launch-checklist.tsx"
-import { CHECKLIST_PATH } from "./launch-checklist.ts"
 import { FEATURES_UPDATED, featuresHead } from "./routes/[[lang]]/features.tsx"
 import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { PRICING_UPDATED, pricingHead } from "./routes/[[lang]]/pricing.tsx"
-import { FOR_FOUNDERS_UPDATED, forFoundersHead } from "./routes/[[lang]]/for-founders.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
@@ -97,15 +92,7 @@ export const SITE_PAGES: readonly SitePage[] = [
     sitePage(featurePath(page.slug), (t) => featurePageIn(t, page), page.updated)
   ),
   sitePage(`/admin`, adminHead, ADMIN_UPDATED),
-  // Seed's own site: see docs/start-a-product.md
-  sitePage(`/compare`, compareHead, CHECKED_ON),
-  ...COMPARE_PAGES.map((page) =>
-    sitePage(comparePath(page.slug), (t) => comparePageHead(t, page), CHECKED_ON)
-  ),
   sitePage(`/pricing`, pricingHead, PRICING_UPDATED),
-  // Seed's own site: see docs/start-a-product.md
-  sitePage(`/for-founders`, forFoundersHead, FOR_FOUNDERS_UPDATED),
-  sitePage(CHECKLIST_PATH, checklistHead, CHECKLIST_UPDATED),
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
   sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
   ...DOC_PAGES,

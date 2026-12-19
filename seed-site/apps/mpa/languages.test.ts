@@ -9,7 +9,6 @@ import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { localePath, pathLanguage, segmentLanguage, SITE_LANGUAGES } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
-import { hirePrice } from "./hire.ts"
 import { catalogPrice } from "./components/catalog.tsx"
 
 const config: MpaConfig = {
@@ -224,25 +223,17 @@ describe("a page's head in each language", () => {
     expect(html).not.toContain(`Seed pricing: a free, MIT-licensed SaaS starter`)
   })
 
-  it("writes the hire prices the way the page's language writes money", async () => {
+  it("writes the free card's zero the way the page's language writes money", async () => {
     const german = (await get(pages, `/de/pricing`)).html
     const arabic = (await get(pages, `/ar/pricing`)).html
 
-    expect(german).toContain(`8.000\u00a0$`)
-    expect(german).toContain(`150\u00a0$`)
-    expect(german).not.toContain(`$8,000`)
-    // A left-to-right mark after "US$" keeps the dollar sign beside "US" in a right-to-left line;
-    // without it the browser draws "$US 8,000".
-    expect(arabic).toContain(`\u200f8,000\u00a0US$\u200e`)
+    // A left-to-right mark after "US$" keeps the dollar sign beside "US" in a right-to-left line.
     expect(arabic).not.toMatch(/US\$(?!\u200e)/)
-    // The free card writes its zero the same way as the prices beside it.
     expect(german).toContain(`>0\u00a0$</span>`)
     expect(arabic).toContain(`>\u200f0\u00a0US$\u200e</span>`)
   })
 
   it("ends only a right-to-left price with a left-to-right mark", () => {
-    expect(hirePrice(800_000, `de`)).toBe(`8.000\u00a0$`)
-    expect(hirePrice(800_000, `en`)).toBe(`US$8,000`)
     expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`\u200f8,000\u00a0\u20ac\u200e`)
   })
 

@@ -75,19 +75,6 @@ test("at 1440 px the home page is under 6,000 px tall and What already works und
   expect(features / total).toBeLessThan(0.25)
 })
 
-test("the two paths' buttons sit on one line at 1024, 1280 and 1440 px (#1367)", async ({ page }) => {
-  await page.goto("/")
-  for (const width of [1024, 1280, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    const [guide, hire] = await Promise.all(
-      [`home-get-started`, `home-founders`].map((id) =>
-        page.locator(`[data-e2e="${id}"]`).evaluate((node) => node.getBoundingClientRect().top)
-      ),
-    )
-    expect(Math.abs(guide - hire), `${width}`).toBeLessThanOrEqual(1)
-  }
-})
-
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
   await page.goto("/privacy")
 

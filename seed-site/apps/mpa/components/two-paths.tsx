@@ -1,12 +1,9 @@
 import { type ComponentChildren, Fragment, type JSX } from "preact"
-import { IconArrowRight, IconCheck, IconGitHub } from "@spy4x/preact-icons"
-import { Avatar } from "@spy4x/preact-ui/avatar"
+import { IconGitHub } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
-import { HIRE_PRICES, hirePrice } from "../hire.ts"
 import { DOCS_PATH } from "../docs-site.ts"
 import { REPOSITORY_URL } from "../brand.ts"
-import { SITE_AUTHOR } from "../site.tsx"
 import { TEST_FILE_COUNT } from "../repo-facts.ts"
 import { TerminalText, useSite } from "../use-site.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
@@ -125,56 +122,7 @@ function BuildItYourself(): JSX.Element {
   )
 }
 
-/** The three promises of the founder's card, by their catalog keys. */
-const PROMISES = [`TwoPaths.hireOwned`, `TwoPaths.hireRefund`, `TwoPaths.hireFixes`] as const
-
-// Seed's own site: see docs/start-a-product.md
-/** The founder's way: the owner builds the product, from the price in `hire.ts`. */
-function HaveMeBuildIt(): JSX.Element {
-  const { t, href } = useSite()
-  return (
-    <PathCard titleId="paths-hire-title" title={t.t(`TwoPaths.hireTitle`)}>
-      <p class="text-muted text-pretty">
-        {t.t(`TwoPaths.hirePrice`, {
-          price: hirePrice(HIRE_PRICES.mvpFrom, t.language),
-          weeks: t.t(`Hire.weeks`, { count: HIRE_PRICES.mvpWeeks }),
-        })}
-      </p>
-      <ul class="grid gap-3">
-        {PROMISES.map((key) => (
-          <li key={key} class="flex items-start gap-3">
-            <IconCheck class="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-            <span class="text-pretty">{t.t(key)}</span>
-          </li>
-        ))}
-      </ul>
-      {/* Who builds it fills the space the shorter card leaves above its button. */}
-      <p class="mt-auto flex items-center gap-3 text-sm text-muted" data-e2e="home-founders-byline">
-        <Avatar src="/anton/photo-64.webp" name={SITE_AUTHOR.name} alt="" size="lg" />
-        <span>{t.t(`ForFounders.byline`)}</span>
-      </p>
-      <div class="flex flex-col sm:flex-row">
-        <Button
-          href={href(`/for-founders`)}
-          variant="secondary"
-          size="lg"
-          data-e2e="home-founders"
-          data-umami-event="founders-page"
-          data-umami-event-from="paths"
-        >
-          {t.t(`TwoPaths.hireAction`)} <IconArrowRight class="size-5" />
-        </Button>
-      </div>
-    </PathCard>
-  )
-}
-
-/**
- * "Two ways to start", side by side from 1024 px: build it yourself (`#quick-start`) or have the
- * owner build it. A product deletes the second card, and the first then spans the row. The
- * founder's card holds less, so it gets 2 parts of 5 and its text wraps more; the owner's byline
- * fills the rest of the space above its button.
- */
+/** The way to start: build it yourself (`#quick-start`). Its one card spans the row. */
 export function TwoPaths(): JSX.Element {
   const { t } = useSite()
   return (
@@ -183,8 +131,6 @@ export function TwoPaths(): JSX.Element {
         <SectionIntro id="paths-title" title={t.t(`TwoPaths.title`)} />
         <div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
           <BuildItYourself />
-          {/* Seed's own site: see docs/start-a-product.md */}
-          <HaveMeBuildIt />
         </div>
       </div>
     </Band>
