@@ -38,7 +38,7 @@ import { SiteLanguage } from "./use-site.tsx"
 import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { DOC_SLUGS, DOCS_INDEX, PUBLISHED_DOCS, PUBLISHED_GUIDES, readDoc } from "./docs-site.ts"
 import { SITE_NAME } from "./brand.ts"
-import { localePath, pathLanguage, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 
@@ -99,16 +99,6 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .handler()
 }
 const handler = siteWith(() => true)
-/**
- * The home page in another language (`/de`, `/fr`). `siteWith` has no `/:lang` route, since one
- * would answer every unknown address with the home page.
- */
-const languageHome = new App<State>()
-  .use(pageMiddleware(config, neverCalled, () => true))
-  .appWrapper(view(AppWrapper))
-  .layout("*", view(Layout))
-  .route("/:lang", { component: view(Home) })
-  .handler()
 /** The same website while the API takes no subscriptions. */
 const withoutNewsletter = siteWith(() => false)
 /** The same website of a product that turns the notes example off (`NOTES=false`). */
@@ -413,7 +403,7 @@ describe("the public website", () => {
   })
 
   it("links each home feature card to its feature page, or to /features where it has none, in the page's language (#675)", async () => {
-    const pages = [["", (await page("/")).html], ["/de", (await page("/de", languageHome)).html]]
+    const pages = [["", (await page("/")).html]]
     for (const [prefix, html] of pages) {
       for (
         const [id, path] of [
@@ -538,8 +528,8 @@ describe("the public website", () => {
 
   it("marks the header's Docs as the current page on the docs index, and as its section on every guide", async () => {
     const pages = [["/docs", "Docs", "page"], [`/docs/${DOC_SLUGS[0]}`, "Docs", "true"], [
-      `/de/docs/${LINKING.from.slug}`,
-      "Doku",
+      `/docs/${LINKING.from.slug}`,
+      "Docs",
       "true",
     ]]
     for (const [path, docs, current] of pages) {
@@ -653,12 +643,12 @@ describe("the public website", () => {
     expect(links).toEqual([{ href: tracked.issue, number: `215` }])
   })
 
-  it("says on /features that Seed is translated, and names every language (#276)", async () => {
+  it("says on /features that Seed is translated, and names the site's language only (#276, #974)", async () => {
     const { html } = await page("/features")
 
     expect(html).toContain(`In nine languages from the start`)
     expect(html).toContain(
-      `speak English, Russian, Spanish, German, Brazilian Portuguese, Arabic, French, Japanese, and Simplified Chinese.`,
+      `speak English. People choose`,
     )
   })
 
@@ -693,7 +683,6 @@ describe("the public website", () => {
     for (
       const [path, off, guide] of [
         [`/features`, `Off until you set CATALOG=true`, `/docs/catalog`],
-        [`/de/features`, `Aus, bis du CATALOG=true setzt`, `/de/docs/catalog`],
       ]
     ) {
       const { html } = await page(path)
@@ -767,15 +756,6 @@ describe("the public website", () => {
     expect(labels.indexOf(`>A usual app</span>`)).toBeGreaterThan(-1)
     expect(labels.indexOf(`>Seed</span>`)).toBeGreaterThan(labels.indexOf(`>A usual app</span>`))
     expect(loop).toMatch(/<figcaption[^>]*>The same clicks in both windows\./)
-  })
-
-  it("names the speed loop's two halves in the page's language on /de/features#fast", async () => {
-    const { html } = await page("/de/features")
-    const start = html.indexOf(`<section id="fast"`)
-    const section = html.slice(start, html.indexOf(`</section>`, start))
-
-    expect(section).toContain(`data-e2e="loop-speed"`)
-    expect(section).toContain(`>Eine typische App</span>`)
   })
 
   it("shows the one-server text, the serverless line and the architecture diagram under /features#deploy's terminal (#1341)", async () => {
@@ -854,17 +834,13 @@ describe("the public website", () => {
 
   it("sends every link to the status lists to /features#status in the page's language (#1341)", async () => {
     const home = (await page("/")).html
-    const german = (await page("/de", languageHome)).html
 
     expect(hrefOf(linkNamed(home, "see the list"))).toBe(`/features#status`)
     expect(hrefOf(linkNamed(element(home, `footer`)!, "What works today"))).toBe(
       `/features#status`,
     )
-    expect(element(german, `footer`)).toContain(`href="/de/features#status"`)
-    // No link to the home page's old anchor: `#status`, `/#status` or `/de#status`.
-    for (const html of [home, german]) {
-      expect(html).not.toMatch(/href="(\/[a-zA-Z-]{2,5})?\/?#status"/)
-    }
+    // No link to the home page's old anchor: `#status` or `/#status`.
+    expect(home).not.toMatch(/href="\/?#status"/)
   })
 
   it("names the offline app in the home page's description and in llms.txt", async () => {
@@ -1166,15 +1142,14 @@ describe("the public website", () => {
     expect(html).not.toContain("Also on the website")
   })
 
-  it("draws a guide in English at a translated address, with its canonical in English", async () => {
+  it("draws a guide at its English address, with no language banner", async () => {
     const { from, to } = LINKING
-    const { status, html } = await page(`/de/docs/${from.slug}`)
+    const { status, html } = await page(`/docs/${from.slug}`)
 
     expect(status).toBe(200)
-    expect(html).toContain(`data-e2e="english-only"`)
-    expect(html).toMatch(/<div lang="en" dir="ltr"/)
+    expect(html).not.toContain(`data-e2e="english-only"`)
     expect(html).toContain(`<link rel="canonical" href="${site}/docs/${from.slug}"`)
-    expect(html).toMatch(new RegExp(`href="/de/docs/${to.slug}[#"]`))
+    expect(html).toMatch(new RegExp(`href="/docs/${to.slug}[#"]`))
   })
 
   it("answers 404 for an internal doc, as for an unknown one, with the way to the docs", async () => {
@@ -1188,20 +1163,13 @@ describe("the public website", () => {
     }
   })
 
-  for (const prefix of [``, `/ru`, `/de`]) {
-    it(`names one language prefix in the canonical address and language links of a missing doc at ${prefix}/docs (#1475)`, async () => {
-      const { status, html } = await page(`${prefix}/docs/no-such-xyz`)
+  it(`names the canonical address of a missing doc and draws no language links (#1475)`, async () => {
+    const { status, html } = await page(`/docs/no-such-xyz`)
 
-      expect(status).toBe(404)
-      expect(html).toContain(`<link rel="canonical" href="${site}${prefix}/docs/no-such-xyz"`)
-      const languageLinks = [...html.matchAll(/<a [^>]*hreflang="([^"]+)"[^>]*>/g)]
-      expect(languageLinks.length).toBeGreaterThan(0)
-      for (const [link, language] of languageLinks) {
-        const own = language === `en` ? `` : `/${language}`
-        expect(link).toContain(`href="${own}/docs/no-such-xyz"`)
-      }
-    })
-  }
+    expect(status).toBe(404)
+    expect(html).toContain(`<link rel="canonical" href="${site}/docs/no-such-xyz"`)
+    expect(html).not.toMatch(/<a [^>]*hreflang=/)
+  })
 
   it("shows the changelog's empty state when the build read no history", async () => {
     const { status, html } = await page("/changelog")
@@ -1235,8 +1203,7 @@ describe("the public website", () => {
   it("never announces a footer link to a part of a page as the current page", async () => {
     const sections = [
       [`/`, handler, `#`, `/features#status`],
-      [`/fr`, languageHome, `#`, `/fr/features#status`],
-      [`/fr/features`, handler, `/fr#`, `#status`],
+      [`/features`, handler, `/#`, `#status`],
     ] as const
     for (const [path, app, prefix, status] of sections) {
       const { html } = await page(path, app)
@@ -1380,121 +1347,25 @@ describe("the public website", () => {
 
     expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8")
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
-    // A translated page is listed in every language; an English-only one once.
+    // Every page is listed once, in English.
     expect(locs).toEqual(
       [
         "/",
-        "/ru",
-        "/es",
-        "/de",
-        "/pt-BR",
-        "/ar",
-        "/fr",
-        "/ja",
-        "/zh-CN",
         "/features",
-        "/ru/features",
-        "/es/features",
-        "/de/features",
-        "/pt-BR/features",
-        "/ar/features",
-        "/fr/features",
-        "/ja/features",
-        "/zh-CN/features",
         "/features/sign-in",
-        "/ru/features/sign-in",
-        "/es/features/sign-in",
-        "/de/features/sign-in",
-        "/pt-BR/features/sign-in",
-        "/ar/features/sign-in",
-        "/fr/features/sign-in",
-        "/ja/features/sign-in",
-        "/zh-CN/features/sign-in",
         "/features/groups",
-        "/ru/features/groups",
-        "/es/features/groups",
-        "/de/features/groups",
-        "/pt-BR/features/groups",
-        "/ar/features/groups",
-        "/fr/features/groups",
-        "/ja/features/groups",
-        "/zh-CN/features/groups",
         "/features/billing",
-        "/ru/features/billing",
-        "/es/features/billing",
-        "/de/features/billing",
-        "/pt-BR/features/billing",
-        "/ar/features/billing",
-        "/fr/features/billing",
-        "/ja/features/billing",
-        "/zh-CN/features/billing",
         "/features/realtime",
-        "/ru/features/realtime",
-        "/es/features/realtime",
-        "/de/features/realtime",
-        "/pt-BR/features/realtime",
-        "/ar/features/realtime",
-        "/fr/features/realtime",
-        "/ja/features/realtime",
-        "/zh-CN/features/realtime",
         "/features/offline",
-        "/ru/features/offline",
-        "/es/features/offline",
-        "/de/features/offline",
-        "/pt-BR/features/offline",
-        "/ar/features/offline",
-        "/fr/features/offline",
-        "/ja/features/offline",
-        "/zh-CN/features/offline",
         "/features/shortcuts",
-        "/ru/features/shortcuts",
-        "/es/features/shortcuts",
-        "/de/features/shortcuts",
-        "/pt-BR/features/shortcuts",
-        "/ar/features/shortcuts",
-        "/fr/features/shortcuts",
-        "/ja/features/shortcuts",
-        "/zh-CN/features/shortcuts",
         "/features/deploy",
-        "/ru/features/deploy",
-        "/es/features/deploy",
-        "/de/features/deploy",
-        "/pt-BR/features/deploy",
-        "/ar/features/deploy",
-        "/fr/features/deploy",
-        "/ja/features/deploy",
-        "/zh-CN/features/deploy",
         "/admin",
-        "/ru/admin",
-        "/es/admin",
-        "/de/admin",
-        "/pt-BR/admin",
-        "/ar/admin",
-        "/fr/admin",
-        "/ja/admin",
-        "/zh-CN/admin",
         "/pricing",
-        "/ru/pricing",
-        "/es/pricing",
-        "/de/pricing",
-        "/pt-BR/pricing",
-        "/ar/pricing",
-        "/fr/pricing",
-        "/ja/pricing",
-        "/zh-CN/pricing",
         "/docs/api",
         "/docs",
         ...DOC_SLUGS.map((slug) => `/docs/${slug}`),
         "/changelog",
         "/subscribe",
-        "/ru/subscribe",
-        "/es/subscribe",
-        "/de/subscribe",
-        "/pt-BR/subscribe",
-        "/ar/subscribe",
-        "/fr/subscribe",
-        "/ja/subscribe",
-        "/zh-CN/subscribe",
         "/privacy",
         "/terms",
       ]
@@ -1509,14 +1380,8 @@ describe("the public website", () => {
         .map((match) => [match[1].slice(site.length), match[2]]),
     )
 
-    // Every language of a page carries the English page's date: the translation says the same.
-    expect(lastmods["/de/pricing"]).toBe("2026-12-03T00:00:00.000Z")
-    expect(lastmods["/ar"]).toBe("2026-12-03T00:00:00.000Z")
     expect(Object.values(lastmods)).not.toContain(undefined)
-    const english = Object.fromEntries(
-      Object.entries(lastmods).filter(([path]) => pathLanguage(path).language === "en"),
-    )
-    expect(english).toEqual({
+    expect(lastmods).toEqual({
       "/": "2026-12-03T00:00:00.000Z",
       "/features": "2026-12-03T00:00:00.000Z",
       "/features/sign-in": "2026-11-02T00:00:00.000Z",

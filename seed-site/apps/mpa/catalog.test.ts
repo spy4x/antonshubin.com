@@ -17,7 +17,7 @@ import { handler as photoFile } from "./routes/catalog/photos/[id]/[file].ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { itemPath } from "./catalog.ts"
-import { pageMiddleware } from "./middleware.ts"
+import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 
 const config = {
@@ -129,11 +129,11 @@ function catalogSite(answers: Answers) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .get("/catalog/photos/:id/:file", photoFile.GET!)
-    .get("{/:lang}?/catalog", catalogIndex.GET!)
-    .get("{/:lang}?/catalog/:category", categoryPage.GET!)
+    .get("{/:lang}?/catalog", languageMiddleware, catalogIndex.GET!)
+    .get("{/:lang}?/catalog/:category", languageMiddleware, categoryPage.GET!)
     .get("/sitemap.xml", sitemap.GET!)
     .get("/llms.txt", llms.GET!)
-    .get("{/:lang}?/:category/:slug", itemPage.GET!)
+    .get("{/:lang}?/:category/:slug", languageMiddleware, itemPage.GET!)
     .handler()
   const get = async (path: string) => {
     const response = await handler(new Request(`${site}${path}`), info)
@@ -205,19 +205,14 @@ describe("the catalog page", () => {
     expect(node(body, `BreadcrumbList`)).toBeDefined()
   })
 
-  it("speaks a language both the site and the catalog keep, and no other", async () => {
+  it("speaks English only, though the catalog has German, and names no other version (#974)", async () => {
     const { get } = catalogSite(catalogOn())
-    const german = await get(`/de/catalog`)
-    const french = await get(`/fr/catalog`)
+    const english = await get(`/catalog`)
 
-    expect(german.status).toBe(200)
-    expect(main(german.body)).toContain(`href="/de/jackets/zip-jacket"`)
-    expect(textOf(main(german.body))).toContain(`Braune Zip-Jacke`)
-    // A text the catalog has only in its default language is shown in it, marked as such.
-    expect(main(german.body)).toMatch(/lang="en"[^>]*>[^<]*Shirts/)
-    expect(german.body).toContain(`<link rel="alternate" hreflang="de" href="${site}/de/catalog"`)
-    expect(german.body).not.toContain(`<link rel="alternate" hreflang="fr"`)
-    expect(french.status).toBe(404)
+    expect(english.status).toBe(200)
+    expect(english.body).not.toContain(`hreflang=`)
+    expect((await get(`/de/catalog`)).status).toBe(404)
+    expect((await get(`/fr/catalog`)).status).toBe(404)
   })
 
   it("says nothing is for sale yet and keeps out of search while no item is published", async () => {
@@ -384,15 +379,15 @@ describe("an item page", () => {
     expect((await get(`/shirts/zip-jacket`)).status).toBe(404)
     expect((await get(`/jackets/no-such-item`)).status).toBe(404)
     expect((await get(`/fr/jackets/zip-jacket`)).status).toBe(404)
-    expect((await get(`/de/jackets/zip-jacket`)).status).toBe(200)
+    expect((await get(`/de/jackets/zip-jacket`)).status).toBe(404)
   })
 
-  it("is the 404 page for an item whose category is named like a language", async () => {
+  it("serves an item whose category is named like a language the site no longer serves (#974)", async () => {
     const shadowed = { ...JACKET, categorySlug: `de` }
     const { get } = catalogSite(catalogOn(shadowed))
 
-    // `/de/zip-jacket` is German for the address `/zip-jacket`, never the category `de`.
-    expect((await get(`/de/zip-jacket`)).status).toBe(404)
+    // `/de` is no language prefix any more, so `/de/zip-jacket` is the category `de`.
+    expect((await get(`/de/zip-jacket`)).status).toBe(200)
   })
 
   it("asks the API nothing for an address whose item slug climbs out of the catalog", async () => {
@@ -441,18 +436,16 @@ describe("the sitemap and llms.txt", () => {
   it("list the catalog's, each category's and each item's page, items with their cover", async () => {
     const map = (await catalogSite(catalogOn()).get(`/sitemap.xml`)).body
 
-    for (const path of [`/catalog`, `/de/catalog`, `/catalog/jackets`, `/jackets/zip-jacket`]) {
+    for (const path of [`/catalog`, `/catalog/jackets`, `/jackets/zip-jacket`]) {
       expect(map).toContain(`<loc>${site}${path}</loc>`)
     }
+    expect(map).not.toContain(`${site}/de/`)
     expect(map).toMatch(
       new RegExp(
         `<loc>${site}/jackets/zip-jacket</loc>[\\s\\S]*?<image:loc>${site}/catalog/photos/${COVER_ID}/960.webp</image:loc>`,
       ),
     )
-    expect(map).toContain(
-      `<xhtml:link rel="alternate" hreflang="de" href="${site}/de/jackets/zip-jacket"/>`,
-    )
-    expect(map).not.toContain(`${site}/fr/catalog`)
+    expect(map).not.toContain(`hreflang=`)
   })
 
   it("names the catalog and each category in a Catalog section of llms.txt", async () => {

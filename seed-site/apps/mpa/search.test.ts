@@ -13,7 +13,7 @@ import { handler as searchJson } from "./routes/[[lang]]/search.json.ts"
 import { API_DOCS_PATH } from "./api-docs.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
-import { pageMiddleware } from "./middleware.ts"
+import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { SITE_PAGES } from "./pages.ts"
 import {
   markupText,
@@ -49,8 +49,8 @@ function siteWith(newsletter: boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/features", { component: view(Features) })
     .route("{/:lang}?/admin", { component: view(Admin) })
     .route("{/:lang}?/pricing", { component: view(Pricing), handler: pricing })
-    .get("{/:lang}?/search", searchPage.GET!)
-    .get("{/:lang}?/search.json", searchJson.GET!)
+    .get("{/:lang}?/search", languageMiddleware, searchPage.GET!)
+    .get("{/:lang}?/search.json", languageMiddleware, searchJson.GET!)
     .handler()
 }
 const handler = siteWith(true)
@@ -107,11 +107,8 @@ describe("the site search index", () => {
     }
   })
 
-  it("finds a German section heading in the German index", async () => {
-    const { body } = await get(`/de/search.json`)
-    const hit = loadIndex(body).search(`Produktivbetrieb`, { limit: 1 }).hits[0]?.entry
-    expect(hit?.href).toBe(`/de/pricing#way-run`)
-    expect(hit?.label).toBe(`Im Produktivbetrieb laufen lassen`)
+  it("has no index in another language (#974)", async () => {
+    expect((await get(`/de/search.json`)).status).toBe(404)
   })
 
   it("titles a translated page in the visitor's language, and a page that is English everywhere in English", () => {
@@ -199,13 +196,13 @@ describe("searchQuery", () => {
 })
 
 describe("/search.json", () => {
-  it("serves an index the browser can load, cacheable, with links in the address's language", async () => {
-    const { status, headers, body } = await get(`/de/search.json`)
+  it("serves an index the browser can load, cacheable", async () => {
+    const { status, headers, body } = await get(`/search.json`)
     expect(status).toBe(200)
     expect(headers.get(`content-type`)).toContain(`application/json`)
     expect(headers.get(`cache-control`)).toBe(`public, max-age=3600`)
     const hits = loadIndex(body).search(`stripe`, { limit: 1 }).hits
-    expect(hits[0]?.entry.href).toBe(`/de/features#billing-title`)
+    expect(hits[0]?.entry.href).toBe(`/features#billing-title`)
   })
 
   it("leaves the newsletter page out while subscriptions are off", async () => {
@@ -247,9 +244,7 @@ describe("/search", () => {
     expect(results(body)[0]).toBe(`/features#billing-title`)
   })
 
-  it("links the results to the address's language", async () => {
-    const { body } = await get(`/de/search?q=stripe`)
-    expect(results(body)[0]).toBe(`/de/features#billing-title`)
-    expect(body).toMatch(/action="\/de\/search"/)
+  it("answers 404 at another language's address (#974)", async () => {
+    expect((await get(`/de/search?q=stripe`)).status).toBe(404)
   })
 })
