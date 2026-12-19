@@ -101,12 +101,15 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* The one hue, orange at 38°, in every app: Tailwind's orange-700 (#c2410c). The old site's
-   #f97316 fill takes dark text, but the buttons here take white, which reads on step 700 at 5.18:1.
-   `--color-accent` is set too, so the dark palette, ink included, draws its buttons, rings and
-   selected states from the same orange. The admin app differs from the product only by the "Admin"
-   badge beside the mark. */
+/* The one hue in every app: #f97316, the owner's personal-sites orange (preact-components
+   docs/design-language.md) and the favicon's fill. The library gives a light accent the near-black
+   label `oklch(0.1 0 0)` on buttons and the brand tile by itself (7.34:1 on #f97316);
+   `--color-primary-foreground` is set to the same value for what the primary draws without that
+   rule, such as the skip-to-content link. `--color-accent` is set too, so the dark palette, ink
+   included, draws its buttons, rings and selected states from the same orange. The admin app
+   differs from the product only by the "Admin" badge beside the mark. */
 :root {
-  --color-primary: oklch(0.553 0.174 38.4);
-  --color-accent: oklch(0.553 0.174 38.4);
+  --color-primary: oklch(0.705 0.187 47.6);
+  --color-primary-foreground: oklch(0.1 0 0);
+  --color-accent: oklch(0.705 0.187 47.6);
 }

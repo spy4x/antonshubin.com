@@ -54,7 +54,10 @@ export type SubscriberIssue = typeof subscriberIssueSchema.infer
  * The brand colour of every issue's button, `--color-primary` of `libs/ui/brand.css` in hex: mail
  * clients read no `oklch()`. A product sets its own with its brand colour.
  */
-export const MAIL_ACCENT = `#c2410c`
+export const MAIL_ACCENT = `#f97316`
+
+/** The button's label: near-black, 7.34:1 on `MAIL_ACCENT` (white would read 2.8:1). */
+export const MAIL_ACCENT_LABEL = `#0a0a0a`
 
 /** The app's icon in mail: the PNG favicon the app serves, 96×96, shown at 40×40. */
 const ICON_PATH = `/favicon-96x96.png`
@@ -100,7 +103,7 @@ export function renderSubscriberIssue(
     if (`image` in block) return linkedImage(block.image)
     return button(block.button.href, block.button.label, {
       background: MAIL_ACCENT,
-      color: `#ffffff`,
+      color: MAIL_ACCENT_LABEL,
     })
   })
   const letter = renderLetter({

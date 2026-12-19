@@ -38,8 +38,13 @@ describe(`renderSubscriberIssue`, () => {
   })
 
   it(`draws the button in the brand colour`, () => {
-    expect(MAIL_ACCENT).toBe(`#c2410c`)
+    expect(MAIL_ACCENT).toBe(`#f97316`)
     expect(issue.letter.html).toContain(`background:${MAIL_ACCENT}`)
+  })
+
+  it(`draws the button's label near-black, readable on the orange`, () => {
+    expect(issue.letter.html).toContain(`color:#0a0a0a`)
+    expect(issue.letter.html).not.toContain(`color:#ffffff`)
   })
 
   it(`draws an image block as a linked picture`, () => {
