@@ -36,6 +36,11 @@ Deno.test("every POST route answers 413 to an over-cap body, streamed or not", a
         ["/api/subscribe", "application/json", big],
         ["/api/lead", "application/json", big],
         ["/unsubscribe", "application/x-www-form-urlencoded", `token=${big}`],
+        [
+          "/subscribe/confirm",
+          "application/x-www-form-urlencoded",
+          `token=${big}`,
+        ],
         ["/api/subscribe", "application/json", streamedBody(1024 * 1024)],
         ["/api/lead", "application/json", streamedBody(1024 * 1024)],
         [
@@ -54,6 +59,7 @@ Deno.test("every POST route answers 413 to an over-cap body, streamed or not", a
           body,
         })
         assertEquals(res.status, 413, `${path} #${i}`)
+        assertEquals(res.headers.get("connection"), "close", `${path} #${i}`)
         await res.body?.cancel()
       }
       // The site still answers after all of them.
