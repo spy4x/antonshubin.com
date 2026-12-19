@@ -600,6 +600,8 @@ test.describe("the notes list", () => {
   })
 
   test("the current tab and rail item pass axe-core contrast in both palettes, and read in the text colour in light", async ({ browser, request }) => {
+    // Four views, each signed in and checked with axe-core: 48 s locally, near the 60 s default.
+    test.slow()
     const owner = "e2e_notes_nav_contrast@example.com"
     await cleanup(request, owner)
     const context = await browser.newContext({ baseURL: test.info().project.use.baseURL })
