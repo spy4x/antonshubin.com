@@ -14,6 +14,7 @@ import {
 } from "./features-data.tsx"
 import { SITE_LANGUAGES } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
+import { REPOSITORY_URL } from "./brand.ts"
 import type { State } from "./utils.ts"
 import { siteEnglishText } from "@ui/site-text.ts"
 
@@ -185,7 +186,7 @@ describe("the feature pages", () => {
     expect(guide((await get(`/fr/features/billing`)).html)).toBe(`/fr/docs/billing`)
     expect(guide((await get(`/features/offline`)).html)).toBe(`/docs/offline`)
     expect(guide((await get(`/fr/features/sign-in`)).html)).toMatch(
-      /^https:\/\/github\.com\/spy4x\/seed\/blob\/main\/docs\//,
+      new RegExp(`^${REPOSITORY_URL}/blob/main/docs/`),
     )
   })
 

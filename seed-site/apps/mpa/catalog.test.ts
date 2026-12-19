@@ -1,3 +1,4 @@
+import { SITE_NAME } from "./brand.ts"
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App, fsRoutes } from "@spy4x/preact-server"
@@ -252,7 +253,7 @@ describe("a category page", () => {
       { "@type": `ListItem`, position: 1, url: `${site}/jackets/zip-jacket` },
     ])
     expect(node(body, `BreadcrumbList`)?.itemListElement).toEqual([
-      { "@type": `ListItem`, position: 1, name: `Seed`, item: `${site}/` },
+      { "@type": `ListItem`, position: 1, name: SITE_NAME, item: `${site}/` },
       { "@type": `ListItem`, position: 2, name: `Catalog`, item: `${site}/catalog` },
       { "@type": `ListItem`, position: 3, name: `Jackets`, item: `${site}/catalog/jackets` },
     ])
@@ -288,8 +289,8 @@ describe("an item page", () => {
     expect(content).toContain(`fill="#7a5230"`)
     expect(content).toContain(`href="?colour=${BROWN}#options"`)
     expect(content).toContain(`id="options"`)
-    expect(body).toContain(`<title>Brown zip jacket · Seed</title>`)
-    expect(body).toContain(`<meta property="og:title" content="Brown zip jacket · Seed"`)
+    expect(body).toContain(`<title>Brown zip jacket · ${SITE_NAME}</title>`)
+    expect(body).toContain(`<meta property="og:title" content="Brown zip jacket · ${SITE_NAME}"`)
     expect(text).toContain(`A warm jacket with a zip. Lined.`)
     expect(text).toContain(`Material Wool Care Dry clean only`)
     expect(text).not.toContain(`Fit`)
@@ -315,7 +316,7 @@ describe("an item page", () => {
       })
     }
     expect(node(body, `BreadcrumbList`)?.itemListElement).toEqual([
-      { "@type": `ListItem`, position: 1, name: `Seed`, item: `${site}/` },
+      { "@type": `ListItem`, position: 1, name: SITE_NAME, item: `${site}/` },
       { "@type": `ListItem`, position: 2, name: `Catalog`, item: `${site}/catalog` },
       { "@type": `ListItem`, position: 3, name: `Jackets`, item: `${site}/catalog/jackets` },
       {

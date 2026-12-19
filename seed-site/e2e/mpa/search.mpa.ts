@@ -75,7 +75,7 @@ test.describe(`the search palette`, () => {
   const CASES = [
     {
       query: `free`,
-      label: `Seed pricing: a free, MIT-licensed SaaS starter`,
+      label: `Seed pricing: free and MIT-licensed`,
       path: `/pricing`,
       heading: null,
     },
