@@ -179,7 +179,7 @@ describe("securityHeadersMiddleware", () => {
     )
   }
 
-  it("allows https: images on a blog post's page in every language, and nowhere else (#416)", async () => {
+  it("allows https: images on a blog post's page, and nowhere else (#416)", async () => {
     const app = await securedApp()
     const imgSrc = async (path: string) => {
       const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
@@ -187,10 +187,8 @@ describe("securityHeadersMiddleware", () => {
       return response.headers.get("content-security-policy")?.match(/img-src [^;]*/)?.[0]
     }
 
-    for (const path of ["/blog/a-post", "/de/blog/a-post"]) {
-      expect(await imgSrc(path)).toBe("img-src 'self' data: https:")
-    }
-    for (const path of ["/", "/page", "/blog", "/de/blog", "/pricing", "/blogs/a-post"]) {
+    expect(await imgSrc("/blog/a-post")).toBe("img-src 'self' data: https:")
+    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/pricing", "/blogs/a-post"]) {
       expect(await imgSrc(path)).toBe("img-src 'self' data:")
     }
   })
@@ -352,17 +350,17 @@ describe("the subscription pages", () => {
     const { apiCalls, fetch } = subscribersApi(() => Response.json({}, { status: 202 }))
     const app = appWith(fetch)
 
-    const page = await (await app(new Request(`${config.webAppOrigin}/de/subscribe`), info)).text()
-    expect(page).toMatch(/<input[^>]*name="language"[^>]*value="de"/)
+    const page = await (await app(new Request(`${config.webAppOrigin}/subscribe`), info)).text()
+    expect(page).toMatch(/<input[^>]*name="language"[^>]*value="en"/)
     await app(
-      formPost("/de/subscribe", { email: "ada@example.com", list: "news", language: "de" }),
+      formPost("/subscribe", { email: "ada@example.com", list: "news", language: "en" }),
       info,
     )
 
     expect(apiCalls()).toEqual([{
       method: "POST",
       url: "/api/subscribers",
-      body: { email: "ada@example.com", list: "news", language: "de" },
+      body: { email: "ada@example.com", list: "news", language: "en" },
     }])
   })
 
@@ -483,16 +481,16 @@ describe("the subscription pages", () => {
     expect(response.headers.get("location")).toBe("/unsubscribe?state=done")
   })
 
-  it("keeps the page's language prefix in the address each finished step redirects to", async () => {
+  it("redirects each finished step to the page's own address", async () => {
     const { fetch } = subscribersApi(() => Response.json({ state: "done" }, { status: 202 }))
     const app = appWith(fetch)
     const steps = [
       [
-        formPost("/de/subscribe", { email: "ada@example.com", list: "news" }),
-        "/de/subscribe?state=sent",
+        formPost("/subscribe", { email: "ada@example.com", list: "news" }),
+        "/subscribe?state=sent",
       ],
-      [formPost("/ar/subscribe/confirm", token), "/ar/subscribe/confirm?state=done"],
-      [formPost("/pt-BR/unsubscribe", token), "/pt-BR/unsubscribe?state=done"],
+      [formPost("/subscribe/confirm", token), "/subscribe/confirm?state=done"],
+      [formPost("/unsubscribe", token), "/unsubscribe?state=done"],
     ] as const
 
     for (const [request, location] of steps) {

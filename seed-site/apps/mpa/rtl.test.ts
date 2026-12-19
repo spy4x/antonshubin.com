@@ -9,7 +9,7 @@ import Admin from "./routes/[[lang]]/admin.tsx"
 import Features from "./routes/[[lang]]/features.tsx"
 import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
 import Home from "./routes/index.tsx"
-import { DEFAULT_LANGUAGE, localePath, siteTranslator } from "./languages.ts"
+import { localePath, SITE_LANGUAGES, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 import { type Language, LANGUAGES } from "@domain/identity"
@@ -41,12 +41,10 @@ const handler = new App<State>()
   )
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
-  // Before `/:lang`, which would take `admin` for a language.
+  .route("/", { component: view(Home) })
   .route("/admin", { component: view(Admin) })
-  .route("/:lang", { component: view(Home) })
-  .route("/:lang/features", { component: view(Features) })
-  .route("/:lang/admin", { component: view(Admin) })
-  .get("/:lang/features/:slug", featurePage.GET!)
+  .route("/features", { component: view(Features) })
+  .get("/features/:slug", featurePage.GET!)
   .handler()
 
 /** The page at `path`, as the website answers it. */
@@ -76,11 +74,11 @@ const CONFLICT_TEXTS = [
   `FeaturePageOffline.conflictAnswer`,
 ] as const
 
-/** The Arabic pages that draw arrows in their own content. */
-const ARABIC_PAGES = [
-  `/ar`,
-  `/ar/features`,
-  `/ar/admin`,
+/** The pages that draw arrows in their own content. */
+const ARROW_PAGES = [
+  `/`,
+  `/features`,
+  `/admin`,
 ]
 
 /**
@@ -103,14 +101,13 @@ function sidewaysArrows(html: string): string[] {
     )
 }
 
-describe("the website in a right-to-left language", () => {
-  it("draws every sideways arrow as an icon that flips in Arabic, and no text arrow", async () => {
-    for (const path of ARABIC_PAGES) {
+describe("the website's arrows and shortcuts, which a right-to-left language would need (#974)", () => {
+  it("draws every sideways arrow as an icon that flips in a right-to-left page, and no text arrow", async () => {
+    for (const path of ARROW_PAGES) {
       const response = await handler(new Request(`${config.webAppOrigin}${path}`), info)
       const html = await response.text()
 
       expect(response.status, path).toBe(200)
-      expect(html, path).toMatch(/<html lang="ar" dir="rtl"/)
       const arrows = sidewaysArrows(html)
       expect(arrows.length, path).toBeGreaterThan(0)
       for (const classes of arrows) {
@@ -124,8 +121,8 @@ describe("the website in a right-to-left language", () => {
     }
   })
 
-  it("keeps ⌘K in its order in Arabic, each Mac shortcut in a left-to-right <kbd>", async () => {
-    for (const path of [`/ar/features`, `/ar/features/shortcuts`]) {
+  it("keeps ⌘K in its order, each Mac shortcut in a left-to-right <kbd>", async () => {
+    for (const path of [`/features`, `/features/shortcuts`]) {
       const body = (await page(path)).replace(
         /<head>[\s\S]*?<\/head>|<script[\s\S]*?<\/script>/g,
         ``,
@@ -138,20 +135,7 @@ describe("the website in a right-to-left language", () => {
   })
 })
 
-describe("the website in every language", () => {
-  it("names the deploy's file store and backups in the page's language on /features/deploy", async () => {
-    const english = siteTranslator(DEFAULT_LANGUAGE)
-    for (const language of LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE)) {
-      const html = await page(`/${language}/features/deploy`)
-      const t = siteTranslator(language)
-
-      for (const key of [`FeatureVisuals.serviceFiles`, `FeatureVisuals.serviceBackups`] as const) {
-        expect(html, language).toContain(`>${t.t(key)}</li>`)
-        expect(html, language).not.toContain(english.t(key))
-      }
-    }
-  })
-
+describe("the website's catalogs", () => {
   it("names the conflict button the way the app labels it, in every language", () => {
     for (const language of LANGUAGES) {
       const label = APP_CATALOGS[language][`OfflineStatus.useServers`] as string
@@ -162,7 +146,7 @@ describe("the website in every language", () => {
   })
 
   it("gives the /admin page's video the address of the page's own language", async () => {
-    for (const language of LANGUAGES) {
+    for (const language of SITE_LANGUAGES) {
       const path = localePath(language, `/admin`)
       const html = await page(path)
       const graph = [

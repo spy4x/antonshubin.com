@@ -46,11 +46,9 @@ test("the website sends the security headers with a page, its stylesheet and an 
   expect(await unknown.text()).toContain("Main navigation")
 
   // A post's page, here one that is not live, may show the post's https: images.
-  for (const path of ["/blog/no-such-post", "/de/blog/no-such-post"]) {
-    const post = await request.get(path)
-    expect(post.status()).toBe(404)
-    expectSecurityHeaders(post, true)
-  }
+  const post = await request.get("/blog/no-such-post")
+  expect(post.status()).toBe(404)
+  expectSecurityHeaders(post, true)
   expectSecurityHeaders(await request.get("/blog"))
 })
 

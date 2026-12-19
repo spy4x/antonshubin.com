@@ -8,7 +8,7 @@ import { localePath, SITE_LANGUAGES } from "../languages.ts"
 
 /**
  * Lists the website's public pages, each at its address on this website's own origin, with the
- * day it last changed. A page is listed once per language (`/pricing`,
+ * day it last changed. A page is listed once per language the site serves (`/pricing`,
  * `/de/pricing`, …), except one that is English at every address: the legal pages and the API
  * reference, the docs and the changelog are listed at their English address only; every other page
  * names its language versions (`hreflang`), as its own head does. The newsletter page is left out while

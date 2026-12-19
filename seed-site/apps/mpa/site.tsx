@@ -371,14 +371,16 @@ export function SiteFrame(
         }))}
         actions={
           <>
-            <div data-e2e="site-header-languages">
-              <LanguagePicker
-                mode="menu"
-                languages={SITE_LANGUAGES}
-                current={language}
-                href={languageHref}
-              />
-            </div>
+            {SITE_LANGUAGES.length > 1 && (
+              <div data-e2e="site-header-languages">
+                <LanguagePicker
+                  mode="menu"
+                  languages={SITE_LANGUAGES}
+                  current={language}
+                  href={languageHref}
+                />
+              </div>
+            )}
             <div class="flex items-center gap-2">
               <SiteSearchIsland
                 language={language}
@@ -437,14 +439,16 @@ export function SiteFrame(
                 }}
               />
             </p>
-            <div data-e2e="site-languages">
-              <LanguagePicker
-                mode="links"
-                languages={SITE_LANGUAGES}
-                current={language}
-                href={languageHref}
-              />
-            </div>
+            {SITE_LANGUAGES.length > 1 && (
+              <div data-e2e="site-languages">
+                <LanguagePicker
+                  mode="links"
+                  languages={SITE_LANGUAGES}
+                  current={language}
+                  href={languageHref}
+                />
+              </div>
+            )}
           </div>
         }
       />
