@@ -1,7 +1,7 @@
 // Rendered-site guard for the POST body cap (#251). Boots the built site
 // through test/harness.ts with a temp SUBSCRIBERS_FILE, a throwaway
 // UNSUBSCRIBE_SECRET and SMTP switched off, so nothing is mailed.
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 
 /** A body of `bytes` bytes that fetch sends as a stream, with no
@@ -59,7 +59,15 @@ Deno.test("every POST route answers 413 to an over-cap body, streamed or not", a
           body,
         })
         assertEquals(res.status, 413, `${path} #${i}`)
-        assertEquals(res.headers.get("connection"), "close", `${path} #${i}`)
+        // Deno.serve sometimes adds its own `close`, so the value can be
+        // `close, close`: check the token list, not the exact value.
+        const connection = res.headers.get("connection")?.split(",").map((t) =>
+          t.trim()
+        )
+        assert(
+          connection?.includes("close"),
+          `${path} #${i}: connection ${connection}`,
+        )
         await res.body?.cancel()
       }
       // The site still answers after all of them.

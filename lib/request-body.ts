@@ -26,7 +26,8 @@ export interface BodyError {
   status: 400 | 408 | 413
   error: string
   /** Headers the answer must carry: a 413 closes the connection, because
-   * cancelling the body makes `Deno.serve` leave `connection: close` out. */
+   * after the body is cancelled `Deno.serve` does not always add
+   * `connection: close` itself. */
   headers?: { connection: "close" }
 }
 
