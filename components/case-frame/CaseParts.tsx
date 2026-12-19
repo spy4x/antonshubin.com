@@ -29,7 +29,9 @@ function splitParagraphs(text: string): string[] {
 /**
  * From 1024px no slide is wider than the hero and no screenshot taller
  * (#562), so the strip never outgrows the page's main picture and a tall
- * phone screen never towers over it. Every slide keeps one width, since the
+ * phone screen never towers over it; only a strip of landscape pictures
+ * under a portrait hero gets the landscape hero's width (`stripTile()`).
+ * Every slide keeps one width, since the
  * library steps Previous and Next by the first slide's width; a narrower
  * picture and its caption sit centred in it. Slides snap to the row's start
  * from 1024px: several fit in the row, and centring one would make Next
@@ -50,14 +52,14 @@ const TILE_CLASS = [
 
 /**
  * The screenshots after the hero's first one, as the strip gallery (every
- * image lazy; the counter numbers the strip's own slides), sized from 1024px
- * by the hero (`stripTile()`). Nothing for a project with one screenshot or
- * none.
+ * image lazy; the counter numbers each slide among all the screenshots, the
+ * hero's being the first, like the captions), sized from 1024px by the hero
+ * (`stripTile()`). Nothing for a project with one screenshot or none.
  */
 export function CaseGallery({ project }: { project: Project }) {
   const rest = projectScreenshots(project).slice(1)
   if (rest.length === 0) return null
-  const tile = stripTile(heroShot(project))
+  const tile = stripTile(heroShot(project), rest[0])
   return (
     <section
       aria-labelledby="project-screenshots"

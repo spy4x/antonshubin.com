@@ -424,7 +424,7 @@ export const projects = {
     {
       title: "Microwork",
       slug: "microwork",
-      kind: "earn money classifying text",
+      kind: "classification platform for freelancers",
       heroSize: { width: 1600, height: 1049 },
       catalogSlug: "cto-advisory-retainer",
       externalURL: "https://microwork.io",
