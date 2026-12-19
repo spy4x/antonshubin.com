@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { IconStar } from "@spy4x/preact-icons"
 import { ratedText, type Testimonial, WORDS } from "../content/home.ts"
-import { IN_TEXT_LINK } from "./home-section.tsx"
+import { TAP_AREA } from "./home-section.tsx"
 import { NewTabHint } from "./new-tab-hint.tsx"
 
 const SOURCE_LINK = `text-muted underline underline-offset-4 hover:text-foreground`
@@ -65,7 +65,7 @@ export function TestimonialCard({ t }: { t: Testimonial }): JSX.Element {
       <figcaption class="text-sm">
         <a
           href={`/work/${project.slug}`}
-          class={`${IN_TEXT_LINK} font-semibold underline decoration-border-strong underline-offset-4 hover:decoration-current`}
+          class={`${TAP_AREA} font-semibold underline decoration-border-strong underline-offset-4 hover:decoration-current`}
         >
           {project.title}
         </a>

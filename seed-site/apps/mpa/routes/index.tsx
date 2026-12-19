@@ -3,13 +3,7 @@ import { IconCalendar } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
 import { Band } from "../components/band.tsx"
 import { ClosingBand } from "../components/closing-band.tsx"
-import {
-  ARROW,
-  HomeSection,
-  IN_TEXT_LINK,
-  STANDALONE_LINK,
-  TEXT_LINK,
-} from "../components/home-section.tsx"
+import { ARROW, HomeSection, TAP_AREA, TEXT_LINK } from "../components/home-section.tsx"
 import { NewTabHint } from "../components/new-tab-hint.tsx"
 import { PromiseTimeline } from "../components/promise-timeline.tsx"
 import { TestimonialCard } from "../components/testimonial-card.tsx"
@@ -106,7 +100,7 @@ function Work(): JSX.Element {
                 href={`/work/${project.slug}`}
                 data-e2e={`home-view-${project.slug}`}
                 {...eventAttrs(`cta`, { place: `body`, target: `/work/${project.slug}` })}
-                class={`${STANDALONE_LINK} ${TEXT_LINK}`}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
                 {project.outcome}
               </a>
@@ -150,7 +144,7 @@ function Services(): JSX.Element {
               <a
                 href={`/catalog/${offer.slug}`}
                 {...eventAttrs(`cta`, { place: `card`, target: `/catalog/${offer.slug}` })}
-                class={`${STANDALONE_LINK} ${TEXT_LINK}`}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
                 {offer.shortTitle}
               </a>
@@ -241,7 +235,7 @@ export default define.page(function Home({ state }) {
               <a
                 href="/how-i-work"
                 {...eventAttrs(`cta`, { place: `hero`, target: `/how-i-work` })}
-                class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
                 {WORDS.howTheseWork}
                 {ARROW}
@@ -254,7 +248,7 @@ export default define.page(function Home({ state }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 {...eventAttrs(`outbound`, { to: `upwork`, place: `hero` })}
-                class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
                 {WORDS.hireOnUpwork}
                 <NewTabHint />
@@ -299,7 +293,7 @@ export default define.page(function Home({ state }) {
             <a
               href={BRIEF_HREF}
               {...eventAttrs(`brief`, { place: `body` })}
-              class={`${IN_TEXT_LINK} ${TEXT_LINK}`}
+              class={`${TAP_AREA} ${TEXT_LINK}`}
             >
               {HOME_TEAM_LINK_LABEL}
               {ARROW}

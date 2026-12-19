@@ -1,5 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { sourceLabel, WORDS } from "../content/home.ts"
+import { TAP_AREA } from "./home-section.tsx"
 
 /** "2026-09-26" → "26 Sep 2026" (en-GB would print "Sept"). */
 function formatCheckedOn(iso: string): string {
@@ -38,7 +39,7 @@ export function WithNote(
           target="_blank"
           rel="noopener noreferrer"
           aria-label={sourceLabel(new URL(note.href).hostname)}
-          class="relative not-italic underline underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3.5"
+          class={`not-italic underline underline-offset-4 ${TAP_AREA}`}
         >
           {WORDS.source}
         </a>{" "}

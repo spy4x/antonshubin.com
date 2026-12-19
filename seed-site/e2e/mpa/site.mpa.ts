@@ -57,9 +57,18 @@ test.describe("the home page with JavaScript", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       )
+      // The tap area is an invisible box around the link: a tap 21 px above or below the
+      // link's centre must still land on it.
       for (const selector of ["[data-home-upwork] a", "[data-home-promises] a"]) {
-        const box = (await page.locator(selector).first().boundingBox())!
-        expect(box.height, selector).toBeGreaterThanOrEqual(44)
+        const link = page.locator(selector).first()
+        await link.scrollIntoViewIfNeeded()
+        const hits = await link.evaluate((a) => {
+          const { x, y, width, height } = a.getBoundingClientRect()
+          return [-21, 21].map((dy) =>
+            a.contains(document.elementFromPoint(x + width / 2, y + height / 2 + dy))
+          )
+        })
+        expect(hits, selector).toEqual([true, true])
       }
     })
   }
