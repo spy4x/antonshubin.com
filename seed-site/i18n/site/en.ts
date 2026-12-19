@@ -862,7 +862,7 @@ export default {
   "FeaturePageGroups.secondModelAnswer":
     "No. A new aggregate copies the notes aggregate and its group check, so there is one permission model to keep.",
   "FeaturePageBilling.name": "Billing",
-  "FeaturePageBilling.title": "Stripe billing for your SaaS, no webhooks",
+  "FeaturePageBilling.title": "Stripe billing for your SaaS, no webhook code",
   "FeaturePageBilling.description":
     "Per-member Stripe billing with a free plan, a 14-day trial, a grace period and server-side limits, kept in sync by webhooks. Free and MIT-licensed.",
   "FeaturePageBilling.h1": "Per-member Stripe billing for your SaaS, without writing it yourself",
