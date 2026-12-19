@@ -236,7 +236,7 @@ describe("the feature pages", () => {
     }
   })
 
-  it("links each feature on /features that has a page of its own, ", async () => {
+  it("links each feature on /features that has a page of its own", async () => {
     const { html } = await get(`/features`)
     for (const page of FEATURE_PAGES) {
       expect(html).toMatch(

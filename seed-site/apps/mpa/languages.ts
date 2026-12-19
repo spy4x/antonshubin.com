@@ -6,7 +6,8 @@
  *
  * A product whose main language is not English, or that adds one, changes `LANGUAGES` and
  * `DEFAULT_LANGUAGE` in `libs/domain/identity/preferences.ts`, and gives each language a catalog
- * set in {@link CATALOGS} here.
+ * set in {@link CATALOGS} here. Only the languages in {@link SITE_LANGUAGES} are served: this
+ * site serves English alone, so every other prefix answers 404.
  *
  * @module
  */
