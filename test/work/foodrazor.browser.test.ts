@@ -1,7 +1,8 @@
 // /work/foodrazor (#523) in a browser: axe and no sideways scroll at 390 and
 // 1440px; the video asks YouTube for nothing until it is pressed, then plays
 // in the nocookie player the CSP allows; the device switch swaps the
-// walkthrough and sends case-try. Needs a built site and Chromium; see
+// walkthrough and sends case-try; a 390px phone loads the 640px poster
+// (#862). Needs a built site and Chromium; see
 // docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
@@ -96,6 +97,47 @@ Deno.test("the FoodRazor video asks YouTube for nothing until pressed, then play
       assertEquals(
         (await trackedCalls(page)).filter(([name]) => name === "demo-play"),
         [["demo-play", { item: "foodrazor", place: "hero" }]],
+      )
+    } finally {
+      await context.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+// #862: the poster's `sizes` must match its box, so a phone picks the 640w
+// file. 1.75 is Lighthouse's mobile density (lib/blog-posts.ts:128); phones at
+// 2x or 3x correctly take the 1280w file, as 358 x 2 is over 640.
+Deno.test("a 390px phone at 1.75x loads the 640px FoodRazor poster, and the poster's sizes match its width", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1.75,
+    })
+    try {
+      const page = await context.newPage()
+      await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
+      const poster = await page.locator('img[srcset*="video-poster"]').evaluate(
+        (img: HTMLImageElement) => ({
+          src: img.currentSrc,
+          width: img.getBoundingClientRect().width,
+          viewport: innerWidth,
+        }),
+      )
+      assertEquals(
+        new URL(poster.src).pathname,
+        "/img/projects/foodrazor/video-poster-640.webp",
+      )
+      assert(
+        Math.abs(poster.width - (poster.viewport - 32)) <= 1,
+        `poster is ${poster.width}px wide, sizes says ${
+          poster.viewport - 32
+        }px`,
       )
     } finally {
       await context.close()
