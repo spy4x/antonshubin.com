@@ -179,12 +179,8 @@ test.describe(`without JavaScript`, () => {
     await expect(page.locator(`main`).getByText(`Not built yet`)).toBeVisible()
   })
 
-  test(`the home page's admin card and the footer lead to /admin`, async ({ page }) => {
+  test(`the footer leads to /admin`, async ({ page }) => {
     await page.goto(`/`)
-    await expect(page.locator(`[role=article][aria-labelledby=feature-admin] a`)).toHaveAttribute(
-      `href`,
-      `/admin`,
-    )
     await expect(page.locator(`footer`).getByRole(`link`, { name: `Admin panel` }))
       .toHaveAttribute(`href`, `/admin`)
   })

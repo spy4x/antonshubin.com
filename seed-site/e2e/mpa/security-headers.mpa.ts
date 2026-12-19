@@ -59,8 +59,8 @@ test("a visitor walks the website and its forms without a refusal under the cont
   const stylesheet = page.waitForResponse((response) => response.url().includes("/assets/"))
   await page.goto("/")
   expect((await stylesheet).status()).toBe(200)
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Everything your app needs before its first feature",
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "I take the whole software side off your plate.",
   )
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
 

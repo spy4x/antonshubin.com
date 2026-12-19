@@ -74,7 +74,6 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | `admin-video-download`    | `from` (`player`, `transcript`) | A link to the MP4                                                                  |
 | `admin-transcript-jump`   |                               | "Read what the video shows" on `/admin`                                              |
 | `features-admin-video`    | `from` (`lead`, `still`)      | A link from `/features` to the video on `/admin`                                     |
-| `home-admin-card`         |                               | The admin card on the home page                                                      |
 | `search`                  | `query`, `count`              | A header search that listed something: the trimmed query (at most 64 characters) and how many rows it listed |
 | `search-no-results`       | `query`, `count` (0)          | A header search that found nothing and offered the fallback commands                 |
 
