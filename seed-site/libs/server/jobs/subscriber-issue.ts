@@ -56,7 +56,7 @@ export type SubscriberIssue = typeof subscriberIssueSchema.infer
  */
 export const MAIL_ACCENT = `#f97316`
 
-/** The button's label: near-black, 7.34:1 on `MAIL_ACCENT` (white would read 2.8:1). */
+/** The button's label: near-black, 7.07:1 on `MAIL_ACCENT` (white would read 2.8:1). */
 export const MAIL_ACCENT_LABEL = `#0a0a0a`
 
 /** The app's icon in mail: the PNG favicon the app serves, 96×96, shown at 40×40. */
