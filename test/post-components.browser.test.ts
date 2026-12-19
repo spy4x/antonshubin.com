@@ -16,6 +16,7 @@ import { startSite } from "./harness.ts"
 import {
   launchChromium,
   newPage,
+  notReady,
   recordUmami,
   trackedCalls,
   WAIT_MS,
@@ -40,10 +41,13 @@ const STEP = "neon-hydrogen-carbon-fable-agent-costs"
 const PLANS = "claude-code-vs-antigravity-vs-codex"
 
 /**
- * Loads a post and waits until the figure with `id` has hydrated. It waits
- * for the DOM, not the `load` event: the Trail post's images kept `load`
- * past the timeout under CPU load (#586), and the figure's `data-live` is
- * the signal that its island ran. A timeout names the page's problems.
+ * Loads a post and waits until the figure with `id` has hydrated, the web
+ * fonts have loaded and the images in the first viewport are done (loaded or
+ * broken), so a layout check measures a page that has stopped moving (#920).
+ * It waits for the DOM, not the `load` event: the Trail post's images below
+ * the fold kept `load` past the timeout under CPU load (#586), and the
+ * figure's `data-live` is the signal that its island ran. A timeout names the
+ * page's problems.
  */
 async function openPost(page: Page, origin: string, slug: string, id: string) {
   const problems = watchProblems(page, origin)
@@ -52,6 +56,30 @@ async function openPost(page: Page, origin: string, slug: string, id: string) {
     timeout: WAIT_MS,
   })
   await waitUntilReady(page, `#${id}[data-live="true"]`, problems)
+  try {
+    await page.waitForFunction(
+      async () => {
+        await document.fonts.ready
+        await Promise.all(
+          [...document.images].filter((img) => {
+            const box = img.getBoundingClientRect()
+            return box.bottom > 0 && box.top < innerHeight &&
+              box.right > 0 && box.left < innerWidth
+          }).map((img) =>
+            img.complete || new Promise((done) => {
+              img.addEventListener("load", done, { once: true })
+              img.addEventListener("error", done, { once: true })
+            })
+          ),
+        )
+        return true
+      },
+      undefined,
+      { timeout: WAIT_MS },
+    )
+  } catch (error) {
+    throw notReady("fonts and images in view", problems, error)
+  }
 }
 
 /**
@@ -94,6 +122,44 @@ Deno.test("the server renders each component disabled, with the post's own numbe
       "At these settings a passed task costs $5.21, the same as Carbon's measured bill.",
     )
   } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("openPost returns only after the fonts and the images in view have loaded (#920)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.route("**/*", async (route) => {
+        const type = route.request().resourceType()
+        if (type !== "font" && type !== "image") return route.fallback()
+        // Images answer after the fonts, so the fonts wait alone cannot
+        // cover for a missing image wait.
+        const ms = type === "image" ? 3_000 : 1_500
+        await new Promise((done) => setTimeout(done, ms))
+        await route.continue()
+      })
+      await openPost(page, site.origin, TRAIL, "how-many-tasks-figure")
+      const state = await page.evaluate(() => ({
+        fonts: document.fonts.status,
+        images: [...document.images].filter((img) => {
+          const box = img.getBoundingClientRect()
+          return box.bottom > 0 && box.top < innerHeight
+        }).map((img) => img.complete && img.naturalWidth > 0),
+      }))
+      assertEquals(state.fonts, "loaded")
+      assert(state.images.length > 0, "no image is in the first viewport")
+      assert(state.images.every(Boolean), "an image in view is not loaded")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
     await site.stop()
   }
 })

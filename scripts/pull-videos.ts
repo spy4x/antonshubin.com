@@ -43,6 +43,15 @@ export async function pullVideos(
   root: string,
   fetchFile: typeof fetch = fetch,
 ): Promise<PullResult[]> {
+  for (const { slug, files } of sources) {
+    for (const name of [slug, ...Object.keys(files)]) {
+      if (!name || name === "." || name === ".." || /[/\\]/.test(name)) {
+        throw new Error(
+          `${slug}: ${JSON.stringify(name)} is not a plain file name`,
+        )
+      }
+    }
+  }
   const results: PullResult[] = []
   for (const source of sources) {
     const dir = `${root}/${source.slug}`
