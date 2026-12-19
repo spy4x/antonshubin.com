@@ -6,12 +6,13 @@
  *
  * A product whose main language is not English, or that adds one, changes `LANGUAGES` and
  * `DEFAULT_LANGUAGE` in `libs/domain/identity/preferences.ts`, and gives each language a catalog
- * set in {@link CATALOGS} here.
+ * set in {@link CATALOGS} here. Only the languages in {@link SITE_LANGUAGES} are served: this
+ * site serves English alone, so every other prefix answers 404.
  *
  * @module
  */
 import { type Catalog, createTranslator, type Translator } from "@spy4x/platform/universal/i18n"
-import { DEFAULT_LANGUAGE, type Language, LANGUAGES } from "@domain/identity"
+import { DEFAULT_LANGUAGE, type Language } from "@domain/identity"
 import uiEn from "@spy4x/preact-ui/i18n/en"
 import uiRu from "@spy4x/preact-ui/i18n/ru"
 import uiEs from "@spy4x/preact-ui/i18n/es"
@@ -41,8 +42,12 @@ import siteJa from "@i18n/site/ja.ts"
 import siteZhCn from "@i18n/site/zh-CN.ts"
 import { figureMessages } from "./post-figures.tsx"
 
-/** The languages the website is served in, the default first. */
-export const SITE_LANGUAGES: readonly Language[] = LANGUAGES
+/**
+ * The languages the website is served in, the default first. This site is English only: every
+ * other language's address answers 404 and no page links one. A language is added by listing it
+ * here (its catalogs are kept in {@link CATALOGS}).
+ */
+export const SITE_LANGUAGES: readonly Language[] = [DEFAULT_LANGUAGE]
 
 /**
  * The language served without a prefix, and the one `x-default` points at: the product's main

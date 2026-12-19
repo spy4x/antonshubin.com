@@ -1,7 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
-import { SITE_NAME } from "./brand.ts"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
@@ -59,11 +58,8 @@ async function get(app: typeof guarded, path: string) {
 }
 
 describe("the language segment of an address (#276)", () => {
-  it("serves each language at its own prefix and the default one without a prefix", () => {
+  it("serves the default language without a prefix", () => {
     expect(segmentLanguage(undefined)).toEqual({ kind: `serve`, language: `en` })
-    for (const language of SITE_LANGUAGES.filter((language) => language !== `en`)) {
-      expect(segmentLanguage(language)).toEqual({ kind: `serve`, language })
-    }
   })
 
   it("redirects the default language's own prefix", () => {
@@ -95,8 +91,7 @@ describe("the language segment of an address (#276)", () => {
   })
 
   it("reads a page's language and its path from the address alone", () => {
-    expect(pathLanguage(`/de/pricing`)).toEqual({ language: `de`, path: `/pricing` })
-    expect(pathLanguage(`/pt-BR`)).toEqual({ language: `pt-BR`, path: `/` })
+    expect(pathLanguage(`/de/pricing`)).toEqual({ language: `en`, path: `/de/pricing` })
     expect(pathLanguage(`/pricing`)).toEqual({ language: `en`, path: `/pricing` })
     expect(pathLanguage(`/PT-br/pricing`)).toEqual({ language: `en`, path: `/PT-br/pricing` })
     expect(pathLanguage(`/__proto__/pricing`)).toEqual({
@@ -162,8 +157,7 @@ describe("an address that ends in a slash", () => {
     for (
       const [path, target] of [
         [`/pricing/`, `/pricing`],
-        [`/de/pricing/?plan=team`, `/de/pricing?plan=team`],
-        [`/de/`, `/de`],
+        [`/pricing/?plan=team`, `/pricing?plan=team`],
       ]
     ) {
       const { status, location } = await get(routed, path)
@@ -196,55 +190,54 @@ describe("an address that ends in a slash", () => {
 describe("a page's head in each language", () => {
   it("names the page's language and direction on <html>", async () => {
     expect((await get(pages, `/pricing`)).html).toContain(`<html lang="en" dir="ltr"`)
-    expect((await get(pages, `/de/pricing`)).html).toContain(`<html lang="de" dir="ltr"`)
-    expect((await get(pages, `/ar/pricing`)).html).toContain(`<html lang="ar" dir="rtl"`)
   })
 
-  it("links every language version and x-default, and points the canonical at its own language", async () => {
-    const { html } = await get(pages, `/de/pricing`)
+  it("points the canonical at the page, names no other version and keeps the English title", async () => {
+    const { html } = await get(pages, `/pricing`)
 
-    for (const language of SITE_LANGUAGES) {
-      expect(html).toContain(
-        `<link rel="alternate" hreflang="${language}" href="${site}${
-          localePath(language, `/pricing`)
-        }"`,
-      )
-    }
-    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/pricing"`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/de/pricing"`)
-    expect(html).toContain(`<meta property="og:locale" content="de_DE"`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/pricing"`)
+    expect(html).toContain(`<meta property="og:locale" content="en_US"`)
+    expect(html).toContain(`<title>Seed pricing: free and MIT-licensed`)
   })
 
-  it("translates the title and description", async () => {
-    const { html } = await get(pages, `/de/pricing`)
-
-    expect(html).toContain(
-      `<title>Seed-Preise: ein kostenloser SaaS-Starter unter MIT-Lizenz · ${SITE_NAME}</title>`,
-    )
-    expect(html).not.toContain(`Seed pricing: free and MIT-licensed`)
-  })
-
-  it("writes the free card's zero the way the page's language writes money", async () => {
-    const german = (await get(pages, `/de/pricing`)).html
-    const arabic = (await get(pages, `/ar/pricing`)).html
-
-    // A left-to-right mark after "US$" keeps the dollar sign beside "US" in a right-to-left line.
-    expect(arabic).not.toMatch(/US\$(?!\u200e)/)
-    expect(german).toContain(`>0\u00a0$</span>`)
-    expect(arabic).toContain(`>\u200f0\u00a0US$\u200e</span>`)
+  it("writes the free card's zero the way English writes money", async () => {
+    expect((await get(pages, `/pricing`)).html).toContain(`>US$0</span>`)
   })
 
   it("ends only a right-to-left price with a left-to-right mark", () => {
     expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`\u200f8,000\u00a0\u20ac\u200e`)
   })
+})
 
-  it("keeps a legal page English at a translated address, says so, and names no alternates", async () => {
-    const { status, html } = await get(pages, `/de/terms`)
+describe("the site is English only (#974)", () => {
+  it("answers 404 for every other language's prefix, with or without a path", async () => {
+    for (
+      const path of [
+        `/de`,
+        `/de/pricing`,
+        `/zh-CN/pricing`,
+        `/ar/pricing`,
+        `/de/blog/hallo`,
+      ]
+    ) {
+      expect((await get(routed, path)).status, path).toBe(404)
+    }
+    // `/de/` first drops its slash, then `/de` answers 404.
+    expect((await get(routed, `/de/`)).location).toBe(`/de`)
+  })
 
-    expect(status).toBe(200)
-    expect(html).toContain(`<html lang="de" dir="ltr"`)
-    expect(html).toContain(`Diese Seite gibt es nur auf Englisch.`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/terms"`)
-    expect(html).not.toContain(`rel="alternate" hreflang=`)
+  it("serves English at its own address and sends /en/… there", async () => {
+    expect((await get(routed, `/pricing`)).status).toBe(200)
+    expect((await get(routed, `/en/pricing`)).location).toBe(`/pricing`)
+  })
+
+  it("draws no language menu, no language links and no hreflang or og:locale:alternate", async () => {
+    const { html } = await get(pages, `/pricing`)
+
+    expect(SITE_LANGUAGES).toEqual([`en`])
+    expect(html).not.toContain(`data-e2e="site-header-languages"`)
+    expect(html).not.toContain(`data-e2e="site-languages"`)
+    expect(html).not.toContain(`hreflang=`)
+    expect(html).not.toContain(`og:locale:alternate`)
   })
 })

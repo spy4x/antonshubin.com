@@ -66,10 +66,9 @@ test("the first guide and the one with the widest table fit a 390 px phone, in b
     )
     if (table > widest.width) widest = { path, width: table }
   }
-  // The guide with the widest table is the first guide when none has a table; /ar/ is the
-  // right-to-left frame around English.
+  // The guide with the widest table is the first guide when none has a table.
   const misfits: string[] = []
-  for (const path of new Set([paths[0], widest.path, `/ar${widest.path}`])) {
+  for (const path of new Set([paths[0], widest.path])) {
     await page.goto(path)
     const width = await page.evaluate(() => document.documentElement.scrollWidth)
     if (width > 390) misfits.push(`${path}: ${width} px`)
@@ -189,8 +188,8 @@ test.describe("with JavaScript off", () => {
     await expect(buttons.filter({ visible: true })).toHaveCount(0)
   })
 
-  test("the API reference names its copy buttons in English at every language's address", async ({ page }) => {
-    await page.goto("/de/docs/api")
+  test("the API reference names its copy buttons in English", async ({ page }) => {
+    await page.goto("/docs/api")
 
     await expect(page.locator("main button[data-prose-copy]").first()).toHaveAttribute(
       "aria-label",
