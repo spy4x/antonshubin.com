@@ -4,7 +4,6 @@
 // walkthrough and sends case-try. Needs a built site and Chromium; see
 // docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import {
@@ -14,9 +13,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "../browser.ts"
-
-// @axe-core/playwright types its page with its own playwright-core.
-type AxePage = ConstructorParameters<typeof AxeBuilder>[0]["page"]
+import { casePageProblems } from "./browser.ts"
 
 const PATH = "/work/foodrazor"
 const YOUTUBE =
@@ -52,41 +49,7 @@ async function stubYouTube(page: Page): Promise<string[]> {
 const HYDRATED = "#foodrazor-device-desktop:enabled"
 
 Deno.test("/work/foodrazor has no axe violations and no sideways scroll at 390 and 1440px", async () => {
-  const site = await startSite({
-    env: { SCHEDULE_URL: "https://meet.example.com/book" },
-  })
-  let browser: Browser | undefined
-  try {
-    browser = await launchChromium()
-    const found: string[] = []
-    for (const width of [390, 1440]) {
-      const context = await browser.newContext({
-        viewport: { width, height: 900 },
-        serviceWorkers: "block",
-      })
-      try {
-        const page = await context.newPage()
-        await stubYouTube(page)
-        await page.goto(site.origin + PATH, { waitUntil: "load" })
-        const wide = await page.evaluate(() =>
-          document.documentElement.scrollWidth - innerWidth
-        )
-        if (wide > 0) found.push(`${width}px: ${wide}px of sideways scroll`)
-        const { violations } = await new AxeBuilder({
-          page: page as unknown as AxePage,
-        }).withTags(["wcag2a", "wcag2aa"]).analyze()
-        for (const v of violations) {
-          found.push(`${width}px: ${v.id} ${v.nodes[0]?.html.slice(0, 120)}`)
-        }
-      } finally {
-        await context.close()
-      }
-    }
-    assertEquals(found, [])
-  } finally {
-    await browser?.close()
-    await site.stop()
-  }
+  assertEquals(await casePageProblems(PATH), [])
 })
 
 Deno.test("the FoodRazor video asks YouTube for nothing until pressed, then plays in the nocookie player with focus inside it", async () => {
@@ -130,6 +93,43 @@ Deno.test("the FoodRazor video asks YouTube for nothing until pressed, then play
         `the player was not loaded: ${asked.join(", ")}`,
       )
       assertEquals(blocked, [])
+      assertEquals(
+        (await trackedCalls(page)).filter(([name]) => name === "demo-play"),
+        [["demo-play", { item: "foodrazor", place: "hero" }]],
+      )
+    } finally {
+      await context.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a mouse press on the FoodRazor video sends demo-play once, and pressing the player sends no more", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      const page = await context.newPage()
+      await recordUmami(page)
+      await stubYouTube(page)
+      const problems = watchProblems(page, site.origin)
+      await page.goto(site.origin + PATH, { waitUntil: "networkidle" })
+      await waitUntilReady(page, HYDRATED, problems, "attached")
+      await page.getByRole("link", {
+        name: "Play video: FoodRazor video overview",
+      }).click()
+      const player = page.locator("iframe[src*='youtube-nocookie.com/embed/']")
+      await player.waitFor()
+      // A press on the player, and Enter and Space inside it, send nothing more.
+      await player.click()
+      await page.keyboard.press("Enter")
+      await page.keyboard.press(" ")
       assertEquals(
         (await trackedCalls(page)).filter(([name]) => name === "demo-play"),
         [["demo-play", { item: "foodrazor", place: "hero" }]],
