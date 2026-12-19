@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 
-const REPOSITORY = `https://github.com/spy4x/seed`
+const REPOSITORY = `https://github.com/spy4x/antonshubin.com`
 /** What the page says about the video: its length, its sound, and one line per shot. */
 const SECONDS = 54
 const SHOTS = 12
@@ -109,7 +109,7 @@ test.describe(`without JavaScript`, () => {
 
     const crumbs = graph.find((entity) => entity[`@type`] === `BreadcrumbList`)!
     const items = crumbs.itemListElement as { name: string }[]
-    expect(items.map((item) => item.name)).toEqual([`Seed`, `Admin panel`])
+    expect(items.map((item) => item.name)).toEqual([`Anton Shubin`, `Admin panel`])
   })
 
   test(`the sitemap lists /admin with when it changed, and the video sitemap its video`, async ({ request, baseURL }) => {
