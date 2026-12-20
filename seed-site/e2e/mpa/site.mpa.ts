@@ -116,6 +116,23 @@ test.describe("the why-not-just-ai page with JavaScript", () => {
   }
 })
 
+test.describe("the how-i-work page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const width of [390, 1440]) {
+    test(`fits ${width} px with no sideways scroll and has no accessibility violations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/how-i-work")
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      const result = await new AxeBuilder({ page }).analyze()
+      expect(result.violations.map((v) => v.id)).toEqual([])
+    })
+  }
+})
+
 test.describe("the work page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 

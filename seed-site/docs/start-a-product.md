@@ -54,7 +54,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Delete  | `/saas-launch-checklist`, with its footer link and privacy line | `[[lang]]/saas-launch-checklist.tsx`, `launch-checklist.ts`, `islands/launch-checklist.tsx`, `islands/checklist-actions.tsx`, `LaunchChecklist*` keys in `i18n/site/` |
 | Delete  | Seed's blog posts, except `README.md`  | `libs/server/blog/seed-posts/`                           |
 | Delete  | The link cards of Seed's posts         | `libs/server/blog/seed-posts/og/`, drawn by `screenshots/blog-og.ts` and `screenshots/blog-og.html` |
-| Replace | Home, about, features, admin and pricing copy | `routes/index.tsx` (its copy is in `content/home.ts`), `[[lang]]/about.tsx` (its copy is in `content/about.ts`), `[[lang]]/features.tsx`, `[[lang]]/admin.tsx`, `[[lang]]/pricing.tsx` |
+| Replace | Home, about, how I work, features, admin and pricing copy | `routes/index.tsx` (its copy is in `content/home.ts`), `[[lang]]/about.tsx` (its copy is in `content/about.ts`), `[[lang]]/how-i-work.tsx` (its copy is in `content/how-i-work.ts`), `[[lang]]/features.tsx`, `[[lang]]/admin.tsx`, `[[lang]]/pricing.tsx` |
 | Replace | The `/why-not-just-ai` page | `[[lang]]/why-not-just-ai.tsx` (its copy is in `content/why-not-just-ai.ts`) |
 | Replace | The `/work` page and its client projects | `routes/work/index.tsx`, `content/work.ts`, `content/projects.ts`, `content/testimonials.ts` |
 | Rewrite | Every feature and feature page         | `features-data.tsx`, `[[lang]]/features/[slug].tsx`      |
