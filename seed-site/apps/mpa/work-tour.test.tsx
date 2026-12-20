@@ -260,7 +260,7 @@ describe(`a screen-tour case page`, () => {
   it(`/work/corecircle shows its four screens as a plain-frame tour with no hero picture`, async () => {
     const html = await page(`corecircle`)
 
-    expect(tabs(html).length).toBe(4)
+    expect(tabs(html)).toEqual([`Screen 1`, `Screen 2`, `Screen 3`, `Screen 4`])
     expect(html).toContain(`aria-label="Corecircle screens"`)
     expect(html).not.toMatch(/data-case-hero(?![-\w])/)
     expect(html).not.toContain(`fetchpriority="high"`)

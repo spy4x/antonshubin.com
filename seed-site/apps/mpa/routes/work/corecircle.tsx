@@ -74,7 +74,13 @@ export default define.page(function CorecirclePage({ state }) {
       <div class="space-y-8">
         <WhatIBuilt project={project} />
         <div class="mx-auto max-w-72 lg:mx-0 lg:max-w-[36rem]">
-          <CaseScreenTour item="corecircle" steps={steps} frame="plain" label={label} />
+          <CaseScreenTour
+            item="corecircle"
+            steps={steps}
+            frame="plain"
+            label={label}
+            numbered={false}
+          />
         </div>
       </div>
       <SameFounder project={project} />
