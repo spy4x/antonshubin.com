@@ -79,7 +79,7 @@ export default define.page(function Book({ state }) {
         </Head>
       )}
       <Band labelledBy="book-title">
-        <div class="grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)] lg:items-start">
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)] lg:items-start">
           <div class="min-w-0 lg:col-start-1 lg:row-start-1">
             <h1
               id="book-title"
@@ -127,7 +127,7 @@ export default define.page(function Book({ state }) {
 
           <div class="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24">
             <FactCard label="Contact details" data-contact-facts>
-              <div class="mb-5 flex items-center gap-4">
+              <div class="mb-4 flex items-center gap-4">
                 <img
                   src="/img/photo-192.webp"
                   alt="Photo of Anton Shubin"
