@@ -7,6 +7,7 @@ import { NEW_TAB_LABEL } from "../content/book.ts"
 import {
   EMBED_TIMEOUT_MS,
   type EmbedState,
+  embedUrl,
   INITIAL_EMBED_HEIGHT_PX,
   isEmbedBookedMessage,
   isEmbedHeightMessage,
@@ -28,8 +29,10 @@ function track(name: string): void {
  * fires `load`, so the message, not `load`, is the only proof); a message that arrives later
  * still shows the calendar. Without JavaScript the box shows the new-tab link instead.
  */
-export function MeetEmbed({ url, scheduleUrl }: { url: string; scheduleUrl: string }) {
-  const [inserted, setInserted] = useState(false)
+export function MeetEmbed({ scheduleUrl }: { scheduleUrl: string }) {
+  // The frame's address, set once on mount from the page's theme: the server cannot know it.
+  // A later theme toggle does not reload the frame, which would drop the visitor's chosen slot.
+  const [url, setUrl] = useState<string | null>(null)
   const [state, setShown] = useState<EmbedState>(`loading`)
   const [height, setHeight] = useState(INITIAL_EMBED_HEIGHT_PX)
   // What the listener and the timer read: the state they would otherwise see stale.
@@ -39,7 +42,7 @@ export function MeetEmbed({ url, scheduleUrl }: { url: string; scheduleUrl: stri
     setShown(next)
   }
   const iframeRef = useRef<HTMLIFrameElement>(null)
-  const embedOrigin = URL.parse(url)?.origin ?? ``
+  const embedOrigin = URL.parse(scheduleUrl)?.origin ?? ``
 
   // The listener is attached here and the iframe is inserted by the effect's last line, so the
   // frame can never load before the listener exists.
@@ -67,12 +70,13 @@ export function MeetEmbed({ url, scheduleUrl }: { url: string; scheduleUrl: stri
       setState(`failed`)
       track(`calendar-failed`)
     }, EMBED_TIMEOUT_MS)
-    setInserted(true)
+    const dark = document.documentElement.classList.contains(`dark`)
+    setUrl(embedUrl(scheduleUrl, dark ? `dark` : `light`))
     return () => {
       clearTimeout(timer)
       globalThis.removeEventListener(`message`, onMessage)
     }
-  }, [embedOrigin])
+  }, [embedOrigin, scheduleUrl])
 
   const ready = state === `ready`
   const failed = state === `failed`
@@ -107,7 +111,7 @@ export function MeetEmbed({ url, scheduleUrl }: { url: string; scheduleUrl: stri
           </p>
         </div>
       )}
-      {inserted && (
+      {url && (
         <iframe
           ref={iframeRef}
           src={url}

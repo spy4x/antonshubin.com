@@ -21,7 +21,6 @@ import {
 import { promise, ROLE, UPWORK_URL } from "../../content/home.ts"
 import { EMAIL, SITE_JSON_LD } from "../../content/home-json-ld.ts"
 import { MeetEmbed } from "../../islands/meet-embed.tsx"
-import { embedUrl } from "../../meet-embed.ts"
 import { AUTHOR_URL, siteBreadcrumbsJsonLd, SiteFrame } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
@@ -45,6 +44,9 @@ function bookJsonLd(origin: string, title: string): readonly unknown[] {
     breadcrumb,
   ]
 }
+
+/** The heading around "30-minute", which stays whole instead of breaking at its hyphen. */
+const [HEADING_BEFORE, HEADING_AFTER] = BOOK_HEADING.split(`30-minute`)
 
 /** The style of a link inside a sentence: underlined, with a 44 px tap area. */
 const LINK = `${TAP_AREA} ${TEXT_LINK}`
@@ -83,14 +85,22 @@ export default define.page(function Book({ state }) {
               id="book-title"
               class="text-4xl font-bold tracking-tight text-balance sm:text-5xl"
             >
-              {scheduleUrl ? BOOK_HEADING : CONTACT_HEADING}
+              {scheduleUrl
+                ? (
+                  <>
+                    {HEADING_BEFORE}
+                    <span class="whitespace-nowrap">30-minute</span>
+                    {HEADING_AFTER}
+                  </>
+                )
+                : CONTACT_HEADING}
             </h1>
             {scheduleUrl
               ? (
                 <>
                   <p class="mt-3 text-lg text-muted">No pitch, just advice.</p>
                   <section id="book" aria-label="Booking calendar" class="mt-6 scroll-mt-16">
-                    <MeetEmbed url={embedUrl(scheduleUrl)} scheduleUrl={scheduleUrl} />
+                    <MeetEmbed scheduleUrl={scheduleUrl} />
                     <p class="mt-3 text-sm">
                       <a
                         href={scheduleUrl}
@@ -119,11 +129,13 @@ export default define.page(function Book({ state }) {
             <FactCard label="Contact details" data-contact-facts>
               <div class="mb-5 flex items-center gap-4">
                 <img
-                  src="/img/photo-64.webp"
+                  src="/img/photo-mobile.webp"
+                  srcset="/img/photo-mobile.webp 640w, /img/photo-big.webp 1200w"
+                  sizes="64px"
                   alt="Photo of Anton Shubin"
                   width="64"
                   height="64"
-                  class="size-16 rounded-full border border-subtle"
+                  class="size-16 rounded-full border border-subtle object-cover"
                 />
                 <p>
                   <span class="block font-semibold">Anton Shubin</span>

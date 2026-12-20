@@ -40,7 +40,7 @@ test.describe("the booking page with JavaScript", () => {
     await expect(page.locator("[data-meet-embed=ready]")).toBeVisible()
 
     const iframe = page.locator("[data-meet-embed] iframe")
-    await expect(iframe).toHaveAttribute("src", `${SCHEDULER_ORIGIN}/embed?theme=dark`)
+    await expect(iframe).toHaveAttribute("src", `${SCHEDULER_ORIGIN}/embed?theme=light`)
     await expect.poll(async () => (await iframe.boundingBox())?.height).toBe(640)
     await expect(page.frameLocator("[data-meet-embed] iframe").getByRole("heading")).toHaveText(
       "Pick a time",
@@ -48,6 +48,20 @@ test.describe("the booking page with JavaScript", () => {
     expect(violations).toEqual([])
     expect(problems).toEqual([])
   })
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`the calendar frame asks the scheduler for the ${colorScheme} theme when the page is ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.goto("/book")
+
+      if (colorScheme === "dark") await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+      else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/)
+      await expect(page.locator("[data-meet-embed] iframe")).toHaveAttribute(
+        "src",
+        `${SCHEDULER_ORIGIN}/embed?theme=${colorScheme}`,
+      )
+    })
+  }
 
   test("the calendar that never reports its height gives way to the new-tab link after the wait", async ({ page }) => {
     await page.route(`${SCHEDULER_ORIGIN}/embed*`, (route) =>

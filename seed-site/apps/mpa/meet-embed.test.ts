@@ -20,9 +20,10 @@ const height = (data: unknown, over: { origin?: string; source?: Window } = {}) 
   )
 
 describe(`embedUrl`, () => {
-  it(`appends the embed path and the dark theme, and strips a trailing slash`, () => {
-    expect(embedUrl(`${ORIGIN}/intro`)).toBe(`${ORIGIN}/intro/embed?theme=dark`)
-    expect(embedUrl(`${ORIGIN}/intro///`)).toBe(`${ORIGIN}/intro/embed?theme=dark`)
+  it(`appends the embed path and the theme asked for, and strips a trailing slash`, () => {
+    expect(embedUrl(`${ORIGIN}/intro`, `light`)).toBe(`${ORIGIN}/intro/embed?theme=light`)
+    expect(embedUrl(`${ORIGIN}/intro`, `dark`)).toBe(`${ORIGIN}/intro/embed?theme=dark`)
+    expect(embedUrl(`${ORIGIN}/intro///`, `light`)).toBe(`${ORIGIN}/intro/embed?theme=light`)
   })
 })
 

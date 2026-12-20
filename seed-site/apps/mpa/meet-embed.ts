@@ -23,10 +23,11 @@ export type EmbedState = `loading` | `ready` | `failed`
 
 /**
  * The iframe-friendly scheduler address: `scheduleUrl` without a trailing slash, then `/embed`
- * with `?theme=dark`, which the scheduler honours through the whole booking flow.
+ * with `?theme=light` or `?theme=dark`, which the scheduler honours through the whole booking
+ * flow. Without a theme it follows the visitor's device, not this page.
  */
-export function embedUrl(scheduleUrl: string): string {
-  return `${scheduleUrl.replace(/\/+$/, ``)}/embed?theme=dark`
+export function embedUrl(scheduleUrl: string, theme: `light` | `dark`): string {
+  return `${scheduleUrl.replace(/\/+$/, ``)}/embed?theme=${theme}`
 }
 
 type EmbedEvent = Pick<MessageEvent, `origin` | `source` | `data`>
