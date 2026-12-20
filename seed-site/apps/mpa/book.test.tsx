@@ -133,6 +133,8 @@ describe(`the booking page with a scheduler`, () => {
 
     expect(panel).toContain(`aria-label="Contact details"`)
     expect(panel).toContain(`alt="Photo of Anton Shubin"`)
+    // Three times its 64 px box, so a phone screen shows it sharp (Lighthouse "image size").
+    expect(tagWith(panel, `alt="Photo of Anton Shubin"`)).toContain(`src="/img/photo-192.webp`)
     expect(textOf(panel, `aside`)).toContain(`Anton ShubinSenior Full-Stack Engineer & Tech Lead`)
     expect(textOf(panel, `aside`)).toContain(`Time zoneUTC+8`)
     expect(panel).toContain(`href="mailto:hi@antonshubin.com"`)

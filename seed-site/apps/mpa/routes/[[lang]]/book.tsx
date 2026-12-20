@@ -129,9 +129,7 @@ export default define.page(function Book({ state }) {
             <FactCard label="Contact details" data-contact-facts>
               <div class="mb-5 flex items-center gap-4">
                 <img
-                  src="/img/photo-mobile.webp"
-                  srcset="/img/photo-mobile.webp 640w, /img/photo-big.webp 1200w"
-                  sizes="64px"
+                  src="/img/photo-192.webp"
                   alt="Photo of Anton Shubin"
                   width="64"
                   height="64"
