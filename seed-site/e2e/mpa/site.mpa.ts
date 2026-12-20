@@ -5,7 +5,7 @@ import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 // The public website is plain links and forms: a visitor needs no script to get through it.
 test.use({ javaScriptEnabled: false })
 
-test("a visitor without JavaScript goes from the home page to the privacy page and subscribes", async ({ page }) => {
+test("a visitor without JavaScript goes from the home page to the terms page and subscribes", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "I take the whole software side off your plate.",
@@ -13,7 +13,7 @@ test("a visitor without JavaScript goes from the home page to the privacy page a
 
   // A fresh address each run: the per-address limit allows three confirm mails an hour.
   const email = `mpa-site-${uuidV7().slice(-8)}@example.com`
-  await page.goto("/privacy")
+  await page.goto("/terms")
   await page.locator("[data-e2e=footer-subscribe-email]").fill(email)
   await page.locator("[data-e2e=footer-subscribe-submit]").click()
   // The website answered the post with a redirect, so a reload asks for no second mail.
@@ -241,7 +241,7 @@ test("a keyboard user skips the header: the first Tab shows the skip link and En
   await expect(page.getByRole("main")).toBeFocused()
 })
 
-for (const path of ["/privacy", "/terms"]) {
+for (const path of ["/terms"]) {
   test(`${path} keeps "On this page" in view below the sticky header at 1440 px, and in the text's flow at 390 px (#832)`, async ({ page }) => {
     const toc = page.locator(`nav[data-e2e="on-this-page"]`)
     const article = page.locator("main article")
@@ -262,7 +262,7 @@ for (const path of ["/privacy", "/terms"]) {
 }
 
 test("a legal page underlines links in its text but not a heading's anchor or a link inside a heading (#832)", async ({ page }) => {
-  await page.goto("/privacy")
+  await page.goto("/terms")
   // Prose with `anchors` puts `<a data-prose-anchor>` right after each heading, outside it.
   await page.evaluate(() => {
     const heading = document.querySelector("main article h2")!
@@ -278,4 +278,47 @@ test("a legal page underlines links in its text but not a heading's anchor or a 
   expect(await line(`main article p a[href*="antonshubin.com"]`)).toBe("underline")
   expect(await line(`[data-e2e="anchor"]`)).not.toBe("underline")
   expect(await line(`[data-e2e="heading-link"]`)).not.toBe("underline")
+})
+
+test.describe("the privacy, payment and not-found pages with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (
+    const [path, status] of [["/privacy", 200], ["/pay", 200], ["/no-such-page", 404]] as const
+  ) {
+    for (const width of [390, 1440]) {
+      test(`${path} fits ${width} px with no sideways scroll and has no accessibility violations`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        const response = await page.goto(path)
+
+        expect(response!.status()).toBe(status)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        )
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.map((v) => v.id)).toEqual([])
+      })
+    }
+  }
+
+  test("the analytics switch keeps the choice across a reload, and says so when the browser refuses it", async ({ page }) => {
+    await page.goto("/privacy")
+    const status = page.locator("[data-analytics-opt-out] [role=status]")
+    await expect(status).toHaveText("Visits from this browser are counted.")
+
+    await page.getByRole("button", { name: "Stop counting my visits" }).click()
+    await expect(status).toHaveText("Visits from this browser are not counted.")
+    await page.reload()
+    await expect(status).toHaveText("Visits from this browser are not counted.")
+    await page.getByRole("button", { name: "Count my visits again" }).click()
+    await expect(status).toHaveText("Visits from this browser are counted.")
+
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error("blocked")
+      }
+    })
+    await page.getByRole("button", { name: "Stop counting my visits" }).click()
+    await expect(status).toHaveText("This browser refused to save the choice, so nothing changed.")
+  })
 })

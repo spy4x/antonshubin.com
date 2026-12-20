@@ -58,7 +58,7 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | `sign-in`                 | `from`                        | The footer's link to the demo's sign-in                                              |
 | `github`                  | `from`                        | A link into the GitHub repository that names no other event                          |
 | `read-code`               | `from`                        | A link to a part of the code or its docs ("Read the code", the deploy guide)         |
-| `on-this-page`            | `section`                     | A link of the "On this page" list (`/privacy`, `/terms`)                |
+| `on-this-page`            | `section`                     | A link of the "On this page" list (`/terms`)                       |
 | `outbound-link`           | `url`, `from`                 | Any other link to another site                                                       |
 | `internal-link`           | `to`, `from`                  | A link within the website that names no event (header, footer, cards, text links)    |
 | `newsletter-subscribe`    |                               | A newsletter form submitted (home page, footer, `/subscribe`)                        |
