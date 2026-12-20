@@ -221,7 +221,7 @@ describe(`the How I work page`, () => {
     }
   })
 
-  it(`sends no frame-src and embeds nothing`, async () => {
+  it(`embeds no frame or outside script, so the page needs no frame-src`, async () => {
     const html = await howIWork()
 
     expect(html).not.toContain(`<iframe`)
