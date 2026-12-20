@@ -19,7 +19,7 @@ export const PRIVACY_HEAD = {
 /** One titled section of the policy. */
 function Section({ title, children }: { title: string; children: ComponentChildren }) {
   return (
-    <section class="mt-10 flex flex-col gap-3">
+    <section class="mt-8 flex flex-col gap-3">
       <h2 class="text-xl font-semibold sm:text-2xl">{title}</h2>
       {children}
     </section>
@@ -27,7 +27,7 @@ function Section({ title, children }: { title: string; children: ComponentChildr
 }
 
 /**
- * What the site collects (#192). Every sentence is something the site's code shows, except "How
+ * What the site collects. Every sentence is something the site's code shows, except "How
  * long things are kept" and the mail-server line, which are Anton's own rule and setup. Change a
  * sentence only together with the code or the rule it describes.
  */

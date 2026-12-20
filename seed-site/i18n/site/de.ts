@@ -38,17 +38,6 @@ export default {
     "Diese Seite gilt für die Live-Demo von {site}. Wenn du ein Produkt auf {site} aufbaust, passe sie an das an, was dein Produkt speichert und tut, und lass sie von einem Anwalt prüfen.",
   "OnThisPage.title": "Auf dieser Seite",
   "Blog.name": "{site}-Blog",
-  "ErrorPage.notFoundTitle": "Seite nicht gefunden",
-  "ErrorPage.notFoundDescription": "Unter dieser Adresse gibt es keine Seite.",
-  "ErrorPage.errorTitle": "Etwas ist schiefgelaufen",
-  "ErrorPage.errorDescription":
-    "Die Seite ließ sich nicht laden. Versuche es in einer Minute noch einmal.",
-  "ErrorPage.notFoundLead":
-    "Vielleicht ist der Link veraltet, oder die Seite ist umgezogen. Hier geht es für die meisten weiter:",
-  "ErrorPage.home": "Zurück zur Startseite",
-  "ErrorPage.report":
-    "Hat dich ein Link auf dieser Website hierher geführt? <issues>Sag mir auf GitHub Bescheid</issues>.",
-  "ErrorPage.retry": "Erneut versuchen",
   "SubscribeFailure.subscribe": "Der Link konnte nicht gesendet werden",
   "SubscribeFailure.confirm":
     "Dein Abo konnte nicht bestätigt werden. Versuche es in einer Minute noch einmal.",

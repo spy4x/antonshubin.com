@@ -38,16 +38,6 @@ export default {
     "Эта страница относится к живому демо {site}. Если вы делаете продукт на {site}, перепишите её под то, что хранит и делает ваш продукт, и покажите юристу.",
   "OnThisPage.title": "На этой странице",
   "Blog.name": "Блог {site}",
-  "ErrorPage.notFoundTitle": "Страница не найдена",
-  "ErrorPage.notFoundDescription": "По этому адресу ничего нет.",
-  "ErrorPage.errorTitle": "Что-то пошло не так",
-  "ErrorPage.errorDescription": "Не удалось загрузить страницу. Попробуйте ещё раз через минуту.",
-  "ErrorPage.notFoundLead":
-    "Возможно, ссылка устарела или страница переехала. Вот куда обычно идут дальше:",
-  "ErrorPage.home": "На главную",
-  "ErrorPage.report":
-    "Если сюда вас привела ссылка с этого сайта, <issues>напишите мне на GitHub</issues>.",
-  "ErrorPage.retry": "Попробовать ещё раз",
   "SubscribeFailure.subscribe": "Не удалось отправить ссылку",
   "SubscribeFailure.confirm": "Не удалось подтвердить подписку. Попробуйте ещё раз через минуту.",
   "SubscribeFailure.unsubscribe": "Не удалось отписать вас. Попробуйте ещё раз через минуту.",

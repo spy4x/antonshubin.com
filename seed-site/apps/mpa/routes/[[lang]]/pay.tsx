@@ -41,10 +41,10 @@ function Card(
       <div class="flex flex-col items-center p-4 text-center sm:p-6">
         <span class="mb-3 text-muted" aria-hidden="true">{icon}</span>
         <h2 class="mb-1 text-xl font-semibold">{title}</h2>
-        <p class="mb-5 text-sm text-muted">{lead}</p>
+        <p class="mb-4 text-sm text-muted">{lead}</p>
         {children}
       </div>
-      {footer && <div class="mt-auto px-5 pb-5 text-sm text-muted sm:px-6 sm:pb-6">{footer}</div>}
+      {footer && <div class="mt-auto px-4 pb-4 text-sm text-muted sm:px-6 sm:pb-6">{footer}</div>}
     </div>
   )
 }
@@ -97,7 +97,7 @@ export default define.page(function Pay({ state }) {
   return (
     <SiteFrame state={state} path="/pay" head={head}>
       <Band labelledBy="pay-title">
-        <header class="mb-10 flex flex-col gap-2 text-center sm:mb-12">
+        <header class="mb-8 flex flex-col gap-2 text-center sm:mb-12">
           <h1
             id="pay-title"
             class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
@@ -116,7 +116,7 @@ export default define.page(function Pay({ state }) {
             lead="Instant. No fees. Send from any wallet."
             footer="No minimum. Send any network. Confirm with me after sending."
           >
-            <div class="flex w-full flex-col gap-4 text-left">
+            <div class="flex w-full flex-col gap-4 text-start">
               <Address
                 network="ETH / Linea / Base / BNB / Polygon / OP / Arbitrum / Tron"
                 value="0xDC68c304B29a85360E364Faf8b828b77a1B8439C"
@@ -146,7 +146,7 @@ export default define.page(function Pay({ state }) {
               </a>
             }
           >
-            <div class="flex w-full flex-col gap-3 text-left">
+            <div class="flex w-full flex-col gap-3 text-start">
               <p class="text-xs font-medium uppercase tracking-wide text-muted">
                 From US (ACH / Fedwire)
               </p>
