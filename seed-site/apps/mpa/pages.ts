@@ -1,4 +1,5 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
+import { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
 import { ADMIN_UPDATED, adminHead } from "./routes/[[lang]]/admin.tsx"
 import { FEATURES_UPDATED, featuresHead } from "./routes/[[lang]]/features.tsx"
 import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
@@ -87,6 +88,7 @@ const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
  */
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, homeHead, HOME_UPDATED),
+  sitePage(`/about`, ABOUT_HEAD, ABOUT_UPDATED, true),
   sitePage(`/features`, featuresHead, FEATURES_UPDATED),
   ...FEATURE_PAGES.map((page) =>
     sitePage(featurePath(page.slug), (t) => featurePageIn(t, page), page.updated)
