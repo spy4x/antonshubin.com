@@ -21,6 +21,8 @@ export interface State {
   demoAdminOrigin?: string
   /** The origin of a demo on its own host, as `MpaConfig.demoOrigin`: the try links go there. */
   demoOrigin?: string
+  /** The scheduler's address, as `MpaConfig.scheduleUrl`: the home page shows its Book buttons only when it is set. */
+  scheduleUrl?: string
   /** Whether the API takes newsletter subscriptions; `false` hides every newsletter form. */
   newsletter: boolean
   /**

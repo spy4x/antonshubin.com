@@ -123,9 +123,6 @@ export default {
   "Architecture.captionBottom": "搭配 Valkey 和 Grafana",
   "Architecture.label":
     "Seed 的整体结构：Web 应用和网站调用 API，API 把每一次更改及其事件写入 Postgres，Worker 根据这些事件发送邮件和推送。所有服务都运行在一台服务器上。",
-  "Home.title": "Seed：基于 Web 标准的免费 SaaS 启动模板",
-  "Home.description":
-    "Seed 是一个免费、MIT 许可的 SaaS 启动模板：注册、群组、支付、管理后台和离线应用都已具备。Pursekin 和 Ringmaster 就是基于它开发的。",
   "HomeStatus.signIn":
     "注册、登录、邮箱验证、重置密码、Google 和 GitHub 登录、通行密钥、邮箱登录验证码、基于身份验证器应用的双重验证",
   "HomeStatus.guests": "访客账号：一键试用应用，添加一种登录方式即可保留账号",
@@ -142,69 +139,19 @@ export default {
   "HomeStatus.languages": "应用、管理后台和本网站支持九种语言：{languages}",
   "HomeStatus.notBuiltAndroid": "上架 Play 商店的 Android 应用",
   "HomeStatus.notBuiltDesktop": "适用于 Windows、macOS 和 Linux 的桌面应用",
-  "HomeFaq.tryQuestion": "不注册账号能试用吗？",
-  "HomeFaq.tryAnswer":
-    "可以。点击“体验在线演示”，就会用一个带示例数据的访客账号打开应用，不需要邮箱或密码。你可以添加登录方式，但演示数据仍然每晚清空。使用 Seed 本身完全不需要账号：直接从 GitHub 克隆即可。",
   "HomeFaq.fastQuestion": "为什么基于 Seed 的应用用起来这么快？",
   "HomeFaq.fastAnswer":
     "因为应用打开之后，显示你已经看过的内容不必等服务器。应用会在设备上保存每个列表的副本，立即用它显示页面，等服务器的回应到达后再替换。笔记列表的搜索和筛选都在设备上进行。打开应用时会先向服务器确认登录状态，首次访问会下载数据，保存更改也要等服务器。",
-  "HomeFaq.freeQuestion": "Seed 真的免费吗？",
-  "HomeFaq.freeAnswer":
-    "是的。它采用 MIT 许可证：可以用于任意数量的产品，商用或非商用都行，也可以公开你的分支，无需任何账号。你只需为租用的一台服务器，以及你开启的服务（例如 Stripe 或邮件服务商）付费。",
-  "HomeFaq.stackQuestion": "为什么选 Hono 和 Preact，而不是 Next.js？",
-  "HomeFaq.stackAnswer":
-    "它们基于 Web 标准（<code>fetch</code>、<code>Request</code>、Web Crypto、ES 模块），启动快、依赖少，所以需要更新的东西更少，出问题的地方也更少。如果你在 Next.js 生态里工作，Next.js 启动模板会更适合你。",
-  "HomeFaq.clientQuestion": "可以用来做客户项目吗？",
-  "HomeFaq.clientAnswer":
-    "可以。MIT 许可证允许这样做，我自己就是这么用的。你的客户也不需要单独获取许可。",
-  "HomeFaq.productionQuestion": "可以用于生产环境吗？",
-  "HomeFaq.productionAnswer":
-    "可以。我自己的两款产品 Pursekin 和 Ringmaster 就运行在它上面，每一处改动在合入前后都会经过测试。还有几个部分尚未完成：<status>查看清单</status>。",
-  "HomeHero.title": "开发第一个功能前所需的一切，都已备好",
   "HomeHero.lead":
     "Seed 是免费的 SaaS 启动模板，已经有真实的产品在用。注册、支付、群组和管理后台都已经能用，你只需开发你的产品独有的那部分。",
-  "HomeHero.stack": "MIT 许可证 · Deno、Node 或 Bun · 一台服务器，用 Docker Compose 部署",
   "HomeHero.github": "在 GitHub 上查看",
-  "HomeHero.demoTitle": "一分钟了解 Seed：从 git clone 到管理后台",
-  "HomeHero.demoCaption": "1 分钟演示，带字幕和音乐：克隆、运行、写一条笔记、打开管理后台。",
-  "HomeHero.aiPrompt": "用 https://github.com/spy4x/seed 创建我的新产品“Acme”，并在本地运行",
-  "HomeFeatures.eyebrow": "你能得到什么",
-  "HomeFeatures.title": "已经能用的功能",
-  "HomeFeatures.lead":
-    "下面每一部分现在都能用，并且都在 CI 中测试过。Google 和 GitHub 登录以及 Stripe 计费需要你自己的密钥，所以在演示中是关闭的。",
-  "HomeFeatures.signInTitle": "注册和登录",
-  "HomeFeatures.signInLink": "登录的工作原理",
   "HomeFeatures.signInAlt":
     "个人资料的安全页面：密码、“添加通行密钥”按钮、已开启的双重验证，以及已登录设备列表的开头部分。",
-  "HomeFeatures.signInText":
-    "用户可以用邮箱、Google、GitHub 或通行密钥注册，还可以用身份验证器应用加上第二步验证，并让任意设备退出登录。",
-  "HomeFeatures.billingTitle": "支付",
-  "HomeFeatures.billingLink": "计费的工作原理",
-  "HomeFeatures.billingText":
-    "每个群组通过 Stripe 按成员付费，有免费版和试用期，银行卡扣款失败时还会多给一些时间。所有者在邀请任何人之前，都会先看到新的价格。",
-  "HomeFeatures.realtimeTitle": "实时更新，离线也能用",
-  "HomeFeatures.realtimeLink": "实时同步和离线的工作原理",
-  "HomeFeatures.realtimeText":
-    "改动会立即出现在每个打开的页面上。应用可以安装到手机或电脑上，没有网络也能打开，等网络恢复后再把你的改动发送出去。",
-  "HomeFeatures.groupsTitle": "带角色的群组",
-  "HomeFeatures.groupsLink": "群组的工作原理",
-  "HomeFeatures.groupsText":
-    "每个账号一开始就有一个群组。你可以邀请他人，给每个人分配从查看者到所有者的角色，已删除的群组 30 天内还能恢复。",
-  "HomeFeatures.adminTitle": "管理后台",
-  "HomeFeatures.adminLink": "参观管理后台",
-  "HomeFeatures.adminText":
-    "查找任何人，查看其账号上发生过什么，为一笔付款退款，或者封禁对方。有风险的操作会先确认，每个操作都会记录下来。",
-  "HomeFeatures.websiteTitle": "公开网站",
-  "HomeFeatures.websiteLink": "网站包含哪些内容",
-  "HomeFeatures.websiteText": "本站就是示例：首页、价格页、法律页面和邮件简报，支持九种语言。",
-  "HomeFeatures.all": "全部功能，附截图和状态",
   "HomeServer.text":
     "Seed 可以运行在你租用的任何 Linux 服务器上。Compose 会启动 API、Worker、Web 应用、Postgres、Valkey，以及自动签发证书的 Traefik。指标和日志进入 VictoriaMetrics 和 VictoriaLogs，再用 Grafana 查看；备份容器每天保存一份加密的数据库副本。多个产品可以共用一台服务器。没有任何按请求计费的服务，所以流量突增也不会让你多花一分钱。",
   "HomeServer.skip":
     "如果你想用 Serverless 函数或 Vercel，那 Seed 不适合你：它是为你自己掌控的服务器而设计的。",
-  "HomeQuickStart.agent": "也可以直接让你的 AI 编程助手来做：<prompt></prompt>。",
   "HomeQuickStart.terminal": "终端",
-  "HomeQuickStart.guide": "阅读分步指南",
   "HomeStatus.eyebrow": "如实说明",
   "HomeStatus.title": "目前进展",
   "HomeStatus.lead":
@@ -212,15 +159,7 @@ export default {
   "HomeStatus.works": "目前可用",
   "HomeStatus.notBuilt": "尚未完成",
   "HomeStatus.follow": "在 GitHub 上关注进展",
-  "HomeWho.eyebrow": "谁在开发 Seed",
-  "HomeWho.title": "由一位工程师打造，用于真实的客户项目",
-  "HomeWho.text":
-    "我是 Anton Shubin，资深全栈工程师和技术负责人，2013 年起通过我在新加坡的公司 NeatSoft 从事自由职业。Seed 是我为客户一遍遍重新搭建的基础，如今集中在了一处。我自己的产品也运行在它上面，所以一出问题，我就会修好。",
-  "HomeWho.about": "关于我",
-  "HomeWho.upwork": "Upwork 主页",
-  "HomeWho.issues": "GitHub issues",
   "HomeFaq.eyebrow": "常见问题",
-  "HomeFaq.title": "开始之前",
   "Pricing.title": "Seed 价格：免费、MIT 许可的 SaaS 启动模板",
   "Pricing.description":
     "Seed 基于 MIT 许可证免费提供，没有付费版。运行成本只有一台 Linux 服务器（按你的服务商价格），以及你开启的其他服务。",
@@ -253,12 +192,6 @@ export default {
   "PricingWays.runAction": "阅读部署指南",
   "PricingWays.runText":
     "Seed 运行在你租用的一台 Linux 服务器上，多个产品可以共用。Stripe、邮件服务商以及 Google 或 GitHub 登录都是可选的，各自直接向你收费。",
-  "TwoPaths.title": "两种开始方式",
-  "TwoPaths.selfTitle": "自己动手开发",
-  "TwoPaths.selfText": "基于 MIT 许可证免费使用，包含所有功能。",
-  "TwoPaths.tests": {
-    "other": "{count} 个测试文件，全部在 CI 中运行",
-  },
   "DemoPlans.eyebrow": "计费，已就绪",
   "DemoPlans.title": "演示中的套餐：你将获得的计费功能示例",
   "DemoPlans.noticeTitle": "这些不是 Seed 的价格",

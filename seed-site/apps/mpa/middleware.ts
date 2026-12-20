@@ -11,6 +11,8 @@ import { HTTPException } from "hono/http-exception"
 import { createSameOriginCheck } from "@spy4x/server/http/same-origin"
 import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/security-headers"
 
+const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
+
 /**
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
  * and the MPA's server is not Hono. A page here loads one stylesheet from its own origin and no
@@ -27,10 +29,13 @@ import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/secu
  * in its body are `https:` addresses wherever the operator keeps them. Only operators write posts,
  * and an image runs no code. Only the blog's post pages get it ({@link isPostPage}); every other
  * page keeps `img-src 'self' data:`.
+ *
+ * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
+ * page's video opens in place on a click. Only the home page gets it.
  */
-function securityHeaderSet(
+async function securityHeaderSet(
   config: MpaConfig,
-  { postImages }: { postImages: boolean },
+  { postImages, videoFrame }: { postImages: boolean; videoFrame: boolean },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
   // The pricing form's redirect goes to the demo's `/try` when the demo has a host of its own.
@@ -40,7 +45,7 @@ function securityHeaderSet(
   ]
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
   const dev: boolean = import.meta.env?.DEV ?? false
-  return securityHeaderList({
+  const headers = await securityHeaderList({
     extraSources: {
       ...(formAction.length ? { formAction } : {}),
       ...(postImages ? { imgSrc: [`https:`] } : {}),
@@ -50,6 +55,14 @@ function securityHeaderSet(
         : {}),
     },
   })
+  // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
+  return videoFrame
+    ? headers.map(([name, value]) =>
+      name.toLowerCase() === `content-security-policy`
+        ? [name, `${value}; frame-src 'self' ${YOUTUBE_FRAME_ORIGIN}`]
+        : [name, value]
+    )
+    : headers
 }
 
 /** Whether `pathname` is under `/blog/` in any language: a post's page, which shows its images. */
@@ -64,10 +77,15 @@ export function isPostPage(pathname: string): boolean {
  * covers it.
  */
 export async function securityHeadersMiddleware(config: MpaConfig) {
-  const site = await securityHeaderSet(config, { postImages: false })
-  const posts = await securityHeaderSet(config, { postImages: true })
+  const site = await securityHeaderSet(config, { postImages: false, videoFrame: false })
+  const posts = await securityHeaderSet(config, { postImages: true, videoFrame: false })
+  const home = await securityHeaderSet(config, { postImages: false, videoFrame: true })
   return define.middleware(async (ctx) => {
-    const set = isPostPage(ctx.url.pathname) ? posts : site
+    const set = isPostPage(ctx.url.pathname)
+      ? posts
+      : pathLanguage(ctx.url.pathname).path === `/`
+      ? home
+      : site
     let response: Response
     try {
       response = await ctx.next()
@@ -132,6 +150,7 @@ export function pageMiddleware(
     ctx.state.spaOrigin = config.apiOrigin
     ctx.state.demoAdminOrigin = config.demoAdminOrigin
     ctx.state.demoOrigin = config.demoOrigin
+    ctx.state.scheduleUrl = config.scheduleUrl
     ctx.state.api = createApi({
       apiUrl: config.apiUrl,
       request: ctx.req,

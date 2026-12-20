@@ -138,9 +138,6 @@ export default {
   "Architecture.captionBottom": "ValkeyとGrafanaとともに稼働",
   "Architecture.label":
     "Seedの構成：WebアプリとWebサイトがAPIを呼び出し、APIはすべての変更とそのイベントをPostgresに書き込み、ワーカーがそのイベントからメールとプッシュ通知を送ります。すべてが1台のサーバーで動きます。",
-  "Home.title": "Seed：Web標準で作られた無料のSaaSスターター",
-  "Home.description":
-    "Seedは無料でMITライセンスのSaaSスターターです。新規登録、グループ、決済、管理画面、オフラインでも使えるアプリがそろっています。PursekinとRingmasterもSeedで作られています。",
   "HomeStatus.signIn":
     "新規登録、ログイン、メールアドレス確認、パスワード再設定、GoogleとGitHubでのログイン、パスキー、メールのログインコード、認証アプリによる2段階認証",
   "HomeStatus.guests":
@@ -160,72 +157,19 @@ export default {
   "HomeStatus.languages": "アプリ、管理画面、このWebサイトが9言語に対応：{languages}",
   "HomeStatus.notBuiltAndroid": "Playストアで配信するAndroidアプリ",
   "HomeStatus.notBuiltDesktop": "Windows、macOS、Linux向けのデスクトップアプリ",
-  "HomeFaq.tryQuestion": "アカウントなしで試せますか？",
-  "HomeFaq.tryAnswer":
-    "はい。「ライブデモを試す」を押すと、サンプルデータ入りのゲストアカウントでアプリが開きます。メールアドレスもパスワードも不要です。ログイン方法を追加することもできますが、デモのデータは毎晩リセットされます。Seed自体にはアカウントが一切不要で、GitHubからクローンするだけです。",
   "HomeFaq.fastQuestion": "Seedのアプリが速く感じるのはなぜですか？",
   "HomeFaq.fastAnswer":
     "アプリを開いた後は、一度見た内容を表示するのにサーバーを待たないからです。アプリは各リストのコピーをデバイスに保存し、そこから画面をすぐに描画して、サーバーの応答が届いたら置き換えます。メモ一覧の検索と絞り込みはデバイス上で動きます。アプリを開くときはまずサーバーでログイン状態を確認し、初回の訪問ではデータをダウンロードし、変更の保存はサーバーを待ちます。",
-  "HomeFaq.freeQuestion": "Seedは本当に無料ですか？",
-  "HomeFaq.freeAnswer":
-    "はい。MITライセンスなので、商用・非商用を問わずいくつのプロダクトにも使えますし、フォークの公開も自由で、アカウントも不要です。かかる費用は、借りるサーバー1台分と、Stripeやメール配信サービスなど自分で有効にしたサービスの料金だけです。",
-  "HomeFaq.stackQuestion": "なぜNext.jsではなくHonoとPreactなのですか？",
-  "HomeFaq.stackAnswer":
-    "Web標準（<code>fetch</code>、<code>Request</code>、Web Crypto、ESモジュール）の上で動き、起動が速く、依存関係も少ないため、更新するものも壊れるものも少なくて済みます。Next.jsのエコシステムで開発しているなら、Next.jsのスターターのほうが合っているでしょう。",
-  "HomeFaq.clientQuestion": "受託開発に使えますか？",
-  "HomeFaq.clientAnswer":
-    "はい。MITライセンスで認められていますし、私自身もそうして使っています。クライアント側で別途ライセンスを用意する必要はありません。",
-  "HomeFaq.productionQuestion": "本番環境で使えますか？",
-  "HomeFaq.productionAnswer":
-    "はい。私自身の2つのプロダクト、PursekinとRingmasterをSeedで動かしています。すべての変更は、取り込む前と後にテストしています。まだできていない部分もいくつかあります：<status>一覧を見る</status>。",
-  "HomeHero.title": "最初の機能を作る前に必要なものは、すべてそろっています",
   "HomeHero.lead":
     "Seedは、実際のプロダクトが動いている無料のSaaSスターターです。新規登録、決済、グループ、管理画面はもう動くので、作るのはあなたのプロダクトならではの部分だけです。",
-  "HomeHero.stack": "MITライセンス・Deno、Node、Bunに対応・Docker Composeでサーバー1台",
   "HomeHero.github": "GitHubで見る",
-  "HomeHero.demoTitle": "1分でわかるSeed：git cloneから管理画面まで",
-  "HomeHero.demoCaption":
-    "字幕と音楽付きの1分デモ：クローンして起動し、メモを書き、管理画面を開きます。",
-  "HomeHero.aiPrompt":
-    "https://github.com/spy4x/seedから新しいプロダクト「Acme」を作成して、ローカルで動かして",
-  "HomeFeatures.eyebrow": "含まれるもの",
-  "HomeFeatures.title": "すでに動いているもの",
-  "HomeFeatures.lead":
-    "以下の各機能はすでに動作し、CIでテストされています。GoogleとGitHubでのログイン、Stripe課金には自分のキーが必要なため、デモではオフになっています。",
-  "HomeFeatures.signInTitle": "新規登録とログイン",
-  "HomeFeatures.signInLink": "ログインのしくみ",
   "HomeFeatures.signInAlt":
     "プロフィールのセキュリティページ。パスワード、「パスキーを追加」ボタン、オンになった2段階認証、ログイン中のデバイス一覧の上部が見えます。",
-  "HomeFeatures.signInText":
-    "メールアドレス、Google、GitHub、パスキーで登録できます。認証アプリでもう1段階の確認を加えたり、どのデバイスでもログアウトさせたりできます。",
-  "HomeFeatures.billingTitle": "決済",
-  "HomeFeatures.billingLink": "課金のしくみ",
-  "HomeFeatures.billingText":
-    "各グループは、Stripeを通じてメンバーの人数分を支払います。無料プランと無料トライアルがあり、カード決済が失敗したときは猶予期間もあります。オーナーは人を招待する前に、新しい料金を確認できます。",
-  "HomeFeatures.realtimeTitle": "すぐに反映、オフラインでも",
-  "HomeFeatures.realtimeLink": "リアルタイムとオフラインのしくみ",
-  "HomeFeatures.realtimeText":
-    "変更は、開いているすべての画面にすぐ表示されます。アプリはスマートフォンやパソコンにインストールでき、インターネットがなくても開けて、接続が戻ると変更を送ります。",
-  "HomeFeatures.groupsTitle": "ロール付きのグループ",
-  "HomeFeatures.groupsLink": "グループのしくみ",
-  "HomeFeatures.groupsText":
-    "どのアカウントも、グループ1つから始まります。人を招待して、閲覧者からオーナーまでのロールを一人ひとりに割り当てられます。削除したグループも30日以内なら復元できます。",
-  "HomeFeatures.adminTitle": "管理画面",
-  "HomeFeatures.adminLink": "管理画面のツアーを見る",
-  "HomeFeatures.adminText":
-    "どのユーザーでも探し出して、そのアカウントで何があったかを確認し、返金やブロックができます。リスクのある操作は実行前に確認を求め、すべての操作が記録されます。",
-  "HomeFeatures.websiteTitle": "公開用Webサイト",
-  "HomeFeatures.websiteLink": "Webサイトに含まれるもの",
-  "HomeFeatures.websiteText":
-    "このサイトがその例です。トップページ、料金ページ、法務ページ、ニュースレターを9言語でそろえています。",
-  "HomeFeatures.all": "すべての機能（スクリーンショットと対応状況付き）",
   "HomeServer.text":
     "Seedは、借りたLinuxサーバーならどこでも動きます。ComposeがAPI、ワーカー、Webアプリ、Postgres、Valkey、そして証明書を自動で取得するTraefikを起動します。メトリクスとログはVictoriaMetricsとVictoriaLogsに送られ、Grafanaで見られます。バックアップ用のコンテナが毎日データベースの暗号化コピーを保存します。複数のプロダクトで1台のサーバーを共有することもできます。リクエストごとの課金はないので、アクセスが急増しても追加費用はかかりません。",
   "HomeServer.skip":
     "サーバーレス関数やVercelを使いたいなら、Seedは向いていません。自分で管理するサーバー向けに作られています。",
-  "HomeQuickStart.agent": "AIエージェントに頼むこともできます：<prompt></prompt>。",
   "HomeQuickStart.terminal": "ターミナル",
-  "HomeQuickStart.guide": "手順ガイドを読む",
   "HomeStatus.eyebrow": "正直な現状",
   "HomeStatus.title": "今どこまでできているか",
   "HomeStatus.lead":
@@ -233,15 +177,7 @@ export default {
   "HomeStatus.works": "現在使えるもの",
   "HomeStatus.notBuilt": "まだないもの",
   "HomeStatus.follow": "GitHubで進捗を追う",
-  "HomeWho.eyebrow": "Seedを作っている人",
-  "HomeWho.title": "実際の受託開発のために、エンジニア1人が作っています",
-  "HomeWho.text":
-    "Anton Shubinです。シニアフルスタックエンジニア兼テックリードとして、2013年からシンガポールの自分の会社NeatSoftを通じてフリーランスで活動しています。Seedは、クライアントのために何度も作り直してきた土台を1か所にまとめたものです。自分のプロダクトもSeedで動かしているので、何かが壊れれば私が直します。",
-  "HomeWho.about": "自己紹介",
-  "HomeWho.upwork": "Upworkのプロフィール",
-  "HomeWho.issues": "GitHubのissue",
   "HomeFaq.eyebrow": "よくある質問",
-  "HomeFaq.title": "始める前に",
   "Pricing.title": "Seedの料金：無料でMITライセンスのSaaSスターター",
   "Pricing.description":
     "SeedはMITライセンスで無料、有料プランはありません。運用にかかるのは、ホスティング会社の料金でLinuxサーバー1台分と、自分で有効にしたサービスの費用だけです。",
@@ -276,12 +212,6 @@ export default {
   "PricingWays.runAction": "デプロイガイドを読む",
   "PricingWays.runText":
     "Seedは借りたLinuxサーバー1台で動き、複数のプロダクトで共有できます。Stripe、メール配信サービス、GoogleやGitHubでのログインは任意で、それぞれの料金は各サービスから直接請求されます。",
-  "TwoPaths.title": "始め方は2つ",
-  "TwoPaths.selfTitle": "自分で作る",
-  "TwoPaths.selfText": "MITライセンスで無料。すべての機能が使えます。",
-  "TwoPaths.tests": {
-    "other": "テストファイル{count}個、すべてCIで実行",
-  },
   "DemoPlans.eyebrow": "動く課金機能",
   "DemoPlans.title": "デモのプラン：手に入る課金機能の一例",
   "DemoPlans.noticeTitle": "これはSeedの料金ではありません",

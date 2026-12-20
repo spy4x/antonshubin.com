@@ -1293,6 +1293,8 @@ services:
       - ADMIN_DOMAIN=${ADMIN_DOMAIN:-}
       # A demo on its own host (docs/demo.md): the try links go to its /try. Empty: the app's.
       - DEMO_ORIGIN=${DEMO_ORIGIN:-}
+      # An https address: the home page shows its Book buttons, which link /book, only when set.
+      - SCHEDULE_URL=${SCHEDULE_URL:-}
       # The notes example (docs/start-a-product.md): `false` takes the notes' token-API reference away.
       - NOTES=${NOTES:-}
       # Not `http://api`: on the shared `proxy` network that name is any project's API.

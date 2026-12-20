@@ -99,6 +99,7 @@ so a refusal, a 404 and a 500 carry them too. A WebSocket upgrade passes through
 | `default-src`, `script-src`, `style-src`, `connect-src` | `'self'`              | Always.                                                  |
 | `img-src`                                               | `'self'`, `data:`     | Always.                                                  |
 | `img-src`                                               | also `https:`         | On a blog post's page, `/blog/<slug>` in any language.   |
+| `frame-src`                                             | `'self'`, `https://www.youtube-nocookie.com` | On the home page: its video opens in place. |
 | `script-src`, `connect-src`                             | also the Umami origin | With `MPA_UMAMI_ORIGIN` set ([Analytics](analytics.md)). |
 | `form-action`                                           | `'self'`              | Always.                                                  |
 | `form-action`                                           | also the SPA's origin | When `MPA_DOMAIN` differs from `DOMAIN`.                 |

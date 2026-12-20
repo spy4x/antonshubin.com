@@ -12,11 +12,13 @@ import { CtaBand } from "../../components/cta-band.tsx"
 import { NotYetList } from "../../components/features-section.tsx"
 import { SectionIntro } from "../../components/section-intro.tsx"
 import {
+  PERSON_JSON_LD,
   REPOSITORY_URL,
   siteBreadcrumbsJsonLd,
   SiteFrame,
   type SitePageHead,
   softwareId,
+  softwareJsonLd,
 } from "../../site.tsx"
 import { define } from "../../utils.ts"
 import { DEFAULT_LANGUAGE, localePath, siteTranslator } from "../../languages.ts"
@@ -67,7 +69,10 @@ const GUARANTEES = [
 
 const NOT_YET = [`AdminTour.notYetImpersonate`] as const
 
-/** The page's structured data: the video, its transcript, and the page's place under the home. */
+/**
+ * The page's structured data: the video, its transcript, the product the video is about and the
+ * page's place under the home.
+ */
 function adminJsonLd(t: Translator<string>, origin: string, language: Language): unknown[] {
   const url = `${origin}${localePath(language, `/admin`)}`
   const hero = adminHero(t)
@@ -87,6 +92,8 @@ function adminJsonLd(t: Translator<string>, origin: string, language: Language):
       transcript: ADMIN_VIDEO.transcript.join(` `),
       about: { "@id": softwareId(origin) },
     },
+    softwareJsonLd(origin),
+    PERSON_JSON_LD,
     siteBreadcrumbsJsonLd(origin, `/admin`, t.t(`AdminTour.crumb`), language),
   ]
 }

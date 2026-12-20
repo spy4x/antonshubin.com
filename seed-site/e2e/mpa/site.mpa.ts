@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { AxeBuilder } from "@axe-core/playwright"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
 // The public website is plain links and forms: a visitor needs no script to get through it.
@@ -6,8 +7,8 @@ test.use({ javaScriptEnabled: false })
 
 test("a visitor without JavaScript goes from the home page to pricing, to the demo's plans, to the demo and subscribes", async ({ page }) => {
   await page.goto("/")
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Everything your app needs before its first feature",
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "I take the whole software side off your plate.",
   )
 
   await page.getByRole("navigation", { name: "Main navigation" }).first()
@@ -45,34 +46,39 @@ test("robots.txt points crawlers at a sitemap that lists the pricing page", asyn
   expect(await sitemap.text()).toContain(`<loc>${new URL(baseURL!).origin}/pricing</loc>`)
 })
 
-test("the home page fits a 375 px phone: a long quick-start command wraps inside its box", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto("/")
+test.describe("the home page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
 
-  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth)
-  expect(pageWidth).toBeLessThanOrEqual(375)
-  const quickStart = page.locator("#quick-start").getByRole("group", { name: "Terminal" })
-  const box = await quickStart.evaluate((terminal) => ({
-    client: terminal.clientWidth,
-    scroll: terminal.scrollWidth,
-  }))
-  expect(box.scroll).toBeLessThanOrEqual(box.client)
-  const command = quickStart.getByText("gh repo create", { exact: false })
-  const lines = await command.evaluate((line) =>
-    Math.round(line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight))
-  )
-  expect(lines).toBeGreaterThan(1)
-})
+  for (const width of [360, 390, 1440]) {
+    test(`fits ${width} px with no sideways scroll, and the hero links have 44 px tap areas`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/")
 
-test("at 1440 px the home page is under 6,000 px tall and What already works under a quarter of it (#1367)", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/")
-  const { total, features } = await page.evaluate(() => ({
-    total: document.documentElement.scrollHeight,
-    features: document.querySelector(`#features`)!.getBoundingClientRect().height,
-  }))
-  expect(total).toBeLessThan(6000)
-  expect(features / total).toBeLessThan(0.25)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      // The tap area is an invisible box around the link: a tap 21 px above or below the
+      // link's centre must still land on it.
+      for (const selector of ["[data-home-upwork] a", "[data-home-promises] a"]) {
+        const link = page.locator(selector).first()
+        await link.scrollIntoViewIfNeeded()
+        const hits = await link.evaluate((a) => {
+          const { x, y, width, height } = a.getBoundingClientRect()
+          return [-21, 21].map((dy) =>
+            a.contains(document.elementFromPoint(x + width / 2, y + height / 2 + dy))
+          )
+        })
+        expect(hits, selector).toEqual([true, true])
+      }
+    })
+  }
+
+  test("has no accessibility violations", async ({ page }) => {
+    await page.goto("/")
+
+    const result = await new AxeBuilder({ page }).analyze()
+    expect(result.violations.map((v) => v.id)).toEqual([])
+  })
 })
 
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {

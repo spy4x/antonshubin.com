@@ -35,3 +35,5 @@ apps/mpa/static/favicon.svg
 apps/spa/public/favicon.ico
 apps/spa/public/favicon-96x96.png
 apps/spa/public/apple-touch-icon.png
+apps/mpa/routes/index.tsx
+apps/mpa/components/two-paths.tsx
