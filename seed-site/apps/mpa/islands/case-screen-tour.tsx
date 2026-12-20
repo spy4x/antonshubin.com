@@ -8,20 +8,26 @@ import type { UmamiTracker } from "./site-search.tsx"
 const sent = new Set<string>()
 
 /**
- * Counts a step in Umami as `case-try` (`part: tour`) the first time it is picked in this page
- * view, and never again. Sends nothing without the tracker, which `_app.tsx` loads only while
- * analytics is on. A tracker that throws never breaks the tour.
+ * Counts a step in Umami as `case-try` (`part: tour`, unless `part` says otherwise) the first
+ * time it is picked in this page view, and never again. Sends nothing without the tracker, which
+ * `_app.tsx` loads only while analytics is on. A tracker that throws never breaks the tour.
  *
  * @param item The project's slug.
  * @param step The picked step's id.
  * @param umami The tracker, `window.umami`: absent while analytics is off or when it was blocked.
+ * @param part The interaction the step belongs to: `tour` by default, `device` for a device switch.
  */
-export function trackCaseTry(item: string, step: string, umami: UmamiTracker | undefined): void {
-  const key = `${item}\n${step}`
+export function trackCaseTry(
+  item: string,
+  step: string,
+  umami: UmamiTracker | undefined,
+  part = `tour`,
+): void {
+  const key = `${item}\n${part}\n${step}`
   if (!umami || sent.has(key)) return
   sent.add(key)
   try {
-    umami.track(`case-try`, { item, part: `tour`, step })
+    umami.track(`case-try`, { item, part, step })
   } catch {
     // Analytics never breaks the tour.
   }

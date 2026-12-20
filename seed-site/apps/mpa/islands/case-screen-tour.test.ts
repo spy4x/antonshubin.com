@@ -20,6 +20,19 @@ describe(`trackCaseTry`, () => {
     ])
   })
 
+  it(`sends the part it is given, once per part, when a step id is shared`, () => {
+    const umami = recorder()
+
+    trackCaseTry(`demo-e`, `phone`, umami, `device`)
+    trackCaseTry(`demo-e`, `phone`, umami, `device`)
+    trackCaseTry(`demo-e`, `phone`, umami)
+
+    expect(umami.sent).toEqual([
+      [`case-try`, { item: `demo-e`, part: `device`, step: `phone` }],
+      [`case-try`, { item: `demo-e`, part: `tour`, step: `phone` }],
+    ])
+  })
+
   it(`sends one event when the same step is picked twice, and one for another step`, () => {
     const umami = recorder()
 

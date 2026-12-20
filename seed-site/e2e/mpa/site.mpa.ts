@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
+import { watchCspViolations } from "../fixtures/csp.ts"
 
 // The public website is plain links and forms: a visitor needs no script to get through it.
 test.use({ javaScriptEnabled: false })
@@ -214,7 +215,18 @@ test.describe("the work page with JavaScript", () => {
 test.describe("a client case page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 
-  for (const slug of ["connectful", "code-review", "sogroya", "roley", "smartlite", "corecircle"]) {
+  for (
+    const slug of [
+      "connectful",
+      "code-review",
+      "sogroya",
+      "roley",
+      "smartlite",
+      "corecircle",
+      "foodrazor",
+      "truth-or-dare",
+    ]
+  ) {
     for (const width of [390, 1440]) {
       test(`/work/${slug} fits ${width} px with no sideways scroll and no accessibility violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
@@ -250,6 +262,77 @@ test.describe("a client case page with JavaScript", () => {
       await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
     })
   }
+
+  test("/work/foodrazor shows three phone steps, switches to two desktop steps with a note", async ({ page }) => {
+    await page.goto(`/work/foodrazor`)
+    const device = page.getByRole("radio", { name: "Desktop" })
+    await expect(device).toBeEnabled()
+    await expect(page.getByRole("radio", { name: "Phone" })).toBeChecked()
+    await expect(page.locator(`[data-case-device="phone"]`).getByRole("tab")).toHaveCount(3)
+
+    await page.locator(`label`, { hasText: `Desktop` }).click()
+
+    const desktop = page.locator(`[data-case-device="desktop"]`)
+    await expect(desktop.getByRole("tab")).toHaveText([
+      /1\s*Digitize paper invoices/,
+      /2\s*Tracking price fluctuations/,
+    ])
+    await expect(desktop).toContainText(`Automating orders to suppliers: no desktop screenshot.`)
+    await expect(desktop.getByRole("img").first()).toHaveAttribute("alt", /Screenshot 1 of 2/)
+  })
+
+  test("/work/foodrazor loads no YouTube until the poster is pressed, then plays inside the CSP", async ({ page, context }) => {
+    const violations = await watchCspViolations(context)
+    const requests: string[] = []
+    page.on("request", (r) => requests.push(r.url()))
+    await page.goto(`/work/foodrazor`)
+    expect(requests.filter((u) => /youtube\.com|youtube-nocookie|ytimg|googlevideo/.test(u)))
+      .toEqual([])
+
+    await page.getByRole("link", { name: /Play video/ }).click()
+
+    const frame = page.locator(`iframe[title="FoodRazor video overview"]`)
+    await expect(frame).toHaveAttribute(
+      "src",
+      `https://www.youtube-nocookie.com/embed/IL3M0A7g0SE?autoplay=1`,
+    )
+    await expect(frame).toBeFocused()
+    expect(violations).toEqual([])
+  })
+
+  test("/work/foodrazor gives a 390 px phone with a 1.75 pixel ratio the 640 px poster", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 900 },
+      deviceScaleFactor: 1.75,
+    })
+    const page = await context.newPage()
+    const posters: string[] = []
+    page.on("request", (r) => /video-poster/.test(r.url()) && posters.push(r.url()))
+    await page.goto(`/work/foodrazor`)
+    await page.waitForLoadState(`load`)
+    await context.close()
+
+    expect(posters.map((u) => new URL(u).pathname)).toEqual([
+      `/img/projects/foodrazor/video-poster-640.webp`,
+    ])
+  })
+
+  test("/work/truth-or-dare lights the requests flow first and the chat flow after ArrowRight", async ({ page }) => {
+    await page.goto(`/work/truth-or-dare`)
+    const lit = page.locator(`[data-dare-lit]:visible`)
+    const sentence = page.locator(`[data-dare-sentence]:visible`)
+    await expect(page.locator(`#dare-flow-requests`)).toBeChecked()
+    await expect(lit).toHaveCount(4)
+    await expect(sentence).toHaveAttribute(`data-dare-sentence`, `requests`)
+
+    await page.locator(`#dare-flow-requests`).focus()
+    await page.keyboard.press("ArrowRight")
+
+    await expect(page.locator(`#dare-flow-chat`)).toBeChecked()
+    await expect(page.locator(`[data-dare-node="socket"] [data-dare-lit]`)).toBeVisible()
+    await expect(page.locator(`[data-dare-node="web"] [data-dare-lit]`)).toBeHidden()
+    await expect(sentence).toHaveAttribute(`data-dare-sentence`, `chat`)
+  })
 })
 
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
