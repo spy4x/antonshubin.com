@@ -12,6 +12,9 @@ import Work from "./routes/work/index.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import ApiDocs, { handler as apiDocs } from "./routes/[[lang]]/docs/api.tsx"
+import { CUSTOM_CASE_SLUGS } from "./content/case-page.ts"
+import Connectful from "./routes/work/connectful.tsx"
+import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import DocsIndex from "./routes/[[lang]]/docs/index.tsx"
 import { handler as doc } from "./routes/[[lang]]/docs/[slug].tsx"
 import { handler as changelog } from "./routes/[[lang]]/changelog.tsx"
@@ -68,6 +71,8 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/why-not-just-ai", { component: view(WhyNotJustAi) })
     .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
     .route("/work", { component: view(Work) })
+    .route("/work/connectful", { component: view(Connectful) })
+    .route("/work/:slug", { handler: caseHandler })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -313,11 +318,12 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home, about and work pages are the author's own, about his team and services, not the app.
+    // The home, about, why not just AI, how I work, work and client project pages are the author's
+    // own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
-        path !== "/how-i-work" && path !== "/work" &&
+        path !== "/how-i-work" && !path.startsWith("/work") &&
         !path.startsWith("/docs/")
       )
     ) {
@@ -369,15 +375,21 @@ describe("the public website", () => {
     // The home page defines the one WebSite node that every other page's WebPage is part of.
     const homeIds = graphIds(jsonLdGraph((await page("/")).html)).defined
     expect(homeIds.has(`${AUTHOR_URL}/#website`)).toBe(true)
+    const projectIds = new Set<string>()
+    for (const { path } of SITE_PAGES.filter(({ path }) => path.startsWith("/work/"))) {
+      graphIds(jsonLdGraph((await page(path)).html)).defined.forEach((id) => projectIds.add(id))
+    }
     for (const { path } of SITE_PAGES) {
       const graph = jsonLdGraph((await page(path)).html)
       const { defined, referenced } = graphIds(graph)
       defined.add(`${site}/#website`)
-      // The work page is the author's own: it points at the person and site the home page defines,
-      // and at the project nodes of the project pages, which come in a later change.
+      // The work page and the project pages are the author's own: they point at the person and
+      // site the home page defines, and the work page at the project nodes of the project pages.
+      if (path.startsWith("/work")) homeIds.forEach((id) => defined.add(id))
       if (path === "/work") {
-        homeIds.forEach((id) => defined.add(id))
-        for (const id of referenced) if (id.endsWith(`#project`)) defined.add(id)
+        projectIds.forEach((id) => defined.add(id))
+        // The other custom pages come in later changes: their project nodes are not there yet.
+        for (const slug of CUSTOM_CASE_SLUGS) defined.add(`${AUTHOR_URL}/work/${slug}#project`)
       }
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
@@ -700,6 +712,12 @@ describe("the public website", () => {
         "/about",
         "/why-not-just-ai",
         "/work",
+        "/work/connectful",
+        "/work/gopingu",
+        "/work/microwork",
+        "/work/calltrack",
+        "/work/sajari",
+        "/work/code-review",
         "/how-i-work",
         "/docs/api",
         "/docs",
@@ -726,6 +744,12 @@ describe("the public website", () => {
       "/about": "2026-12-20T00:00:00.000Z",
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
+      "/work/connectful": "2026-12-20T00:00:00.000Z",
+      "/work/gopingu": "2026-12-20T00:00:00.000Z",
+      "/work/microwork": "2026-12-20T00:00:00.000Z",
+      "/work/calltrack": "2026-12-20T00:00:00.000Z",
+      "/work/sajari": "2026-12-20T00:00:00.000Z",
+      "/work/code-review": "2026-12-20T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day

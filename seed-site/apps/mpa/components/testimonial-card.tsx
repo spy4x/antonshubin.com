@@ -7,7 +7,7 @@ import { NewTabHint } from "./new-tab-hint.tsx"
 const SOURCE_LINK = `text-muted underline underline-offset-4 hover:text-foreground`
 
 /** A review's star rating: five stars, filled to the rating, and the number. */
-function Rating({ value }: { value: number }): JSX.Element {
+export function Rating({ value }: { value: number }): JSX.Element {
   const label = value.toFixed(1)
   return (
     <span data-rating={label} class="inline-flex items-center gap-1">

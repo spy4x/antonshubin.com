@@ -35,7 +35,9 @@ export function CardPicture(
             width={96}
             height={96}
             loading={eager ? `eager` : `lazy`}
-            class={`size-24 object-contain ${project.logoPlate ? `rounded-lg bg-white p-2` : ``}`}
+            class={`size-24 object-contain ${project.logoPlate ? `rounded-lg bg-white p-2` : ``}${
+              project.logoOnDark ? `rounded-lg bg-foreground p-2 dark:bg-transparent` : ``
+            }`}
           />
         )}
     </div>
