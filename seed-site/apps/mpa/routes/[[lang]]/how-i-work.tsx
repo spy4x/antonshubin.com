@@ -262,22 +262,25 @@ export default define.page(function HowIWork({ state }) {
               <FaqList
                 class="max-w-2xl"
                 items={FAQS.map((faq) => ({
-                  id: `faq-${faq.id}`,
                   question: faq.question,
+                  // The anchor sits inside the answer, not on the `<details>`, so a link to
+                  // `#faq-<id>` opens the answer as the old page's always-open list showed it.
                   answer: (
-                    <>
+                    <div id={`faq-${faq.id}`} class="scroll-mt-16">
                       <p class="leading-relaxed">{faq.answer}</p>
                       {faq.link && (
                         <a
                           href={faq.link.href}
-                          {...eventAttrs(`cta`, { place: `body`, target: faq.link.href })}
+                          {...(faq.link.href === BRIEF_HREF
+                            ? eventAttrs(`brief`, { place: `body` })
+                            : eventAttrs(`cta`, { place: `body`, target: faq.link.href }))}
                           class={`${LINK} mt-2 inline-flex items-center`}
                         >
                           {faq.link.label}
                           {ARROW}
                         </a>
                       )}
-                    </>
+                    </div>
                   ),
                 }))}
               />

@@ -122,6 +122,7 @@ describe(`the How I work page`, () => {
     expect(unset).not.toContain(`data-primary-cta`)
     expect(events(unset).filter((event) => event.startsWith(`brief`))).toEqual([
       `brief place=card`,
+      `brief place=body`,
       `brief place=band`,
     ])
     expect(unset).not.toContain(`<iframe`)
@@ -159,7 +160,7 @@ describe(`the How I work page`, () => {
 
   it(`answers every question in a disclosure with a #faq-<id> anchor, the fit question last`, async () => {
     const html = await howIWork()
-    const at = FAQS.map((faq) => html.indexOf(`<details id="faq-${faq.id}"`))
+    const at = FAQS.map((faq) => html.indexOf(`<div id="faq-${faq.id}"`))
 
     expect(at.every((index) => index >= 0)).toBe(true)
     expect(at).toEqual([...at].sort((a, b) => a - b))
@@ -253,7 +254,7 @@ describe(`the How I work page's analytics events`, () => {
       `cta place=body target=/infrastructure`,
       `cta place=body target=/why-not-just-ai`,
       `cta place=body target=/why-not-just-ai#faq-hourly-while-ai-works`,
-      `cta place=body target=/book#brief`,
+      `brief place=body`,
       `book place=band`,
       `brief place=band`,
       `cta place=band target=/catalog`,
