@@ -114,9 +114,9 @@ export default define.page(function About({ state }) {
           </p>
         </header>
 
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
           {/* Portrait and fact card: first at 390 px, the right column from 1024 px. */}
-          <div class="flex flex-col gap-5 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24">
+          <div class="flex flex-col gap-6 lg:col-start-2 lg:row-start-1 lg:sticky lg:top-24">
             <img
               data-about-portrait
               src="/img/photo-mobile.webp"
@@ -162,7 +162,7 @@ export default define.page(function About({ state }) {
                   </WithNote>
                 </Fact>
               </dl>
-              <div class="mt-5 flex flex-col items-start gap-3">
+              <div class="mt-6 flex flex-col items-start gap-3">
                 {state.scheduleUrl && (
                   <Button
                     href={BOOK_HREF}

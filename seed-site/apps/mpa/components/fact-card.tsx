@@ -25,7 +25,7 @@ export function FactCard(
   },
 ): JSX.Element {
   return (
-    <aside aria-label={label} class="rounded-xl border border-subtle bg-surface p-5" {...rest}>
+    <aside aria-label={label} class="rounded-xl border border-subtle bg-surface p-6" {...rest}>
       {children}
     </aside>
   )
