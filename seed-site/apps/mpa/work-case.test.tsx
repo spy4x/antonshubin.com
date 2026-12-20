@@ -206,7 +206,7 @@ describe(`a client case page`, () => {
     expect(response.headers.get(`cache-control`)).toBe(`no-store`)
   })
 
-  it(`answers a slug whose own page has not landed with 404 on the generic route`, async () => {
+  it(`answers a slug that has a page of its own with 404 on the generic route`, async () => {
     const response = await serve(`corecircle`)
 
     expect(response.status).toBe(404)

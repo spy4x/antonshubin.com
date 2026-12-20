@@ -265,7 +265,7 @@ export const PROJECTS: readonly Project[] = [
       `A four-step multilingual web app for setting once-weekly Sogroya medication reminders on mobile and desktop calendars. I built the SvelteKit + TypeScript SPA, five-language flow (English, French, German, Portuguese, and Japanese), privacy consent, dose/day/time selection, and in-browser ICS generation. Static deployment kept the experience fast, backend-free, and easy to distribute globally.`,
     role: `Full-stack`,
     tags: [`SvelteKit`, `TypeScript`, `Tailwind CSS`, `i18n`, `ICS`, `Vercel`],
-    screenshotURLs: [`01-home.png`, `02-consent.png`, `03-schedule.png`, `04-download.png`],
+    screenshotURLs: [`01-home.webp`, `02-consent.webp`, `03-schedule.webp`, `04-download.webp`],
     screenshotSize: { width: 780, height: 1688 },
     period: { from: 2023 },
     madeForName: `Novo Nordisk`,

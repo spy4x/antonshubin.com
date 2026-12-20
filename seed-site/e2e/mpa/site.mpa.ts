@@ -175,7 +175,7 @@ test.describe("the work page with JavaScript", () => {
 test.describe("a client case page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 
-  for (const slug of ["connectful", "code-review"]) {
+  for (const slug of ["connectful", "code-review", "sogroya", "roley", "smartlite", "corecircle"]) {
     for (const width of [390, 1440]) {
       test(`/work/${slug} fits ${width} px with no sideways scroll and no accessibility violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
@@ -188,6 +188,28 @@ test.describe("a client case page with JavaScript", () => {
         expect(result.violations.map((v) => v.id)).toEqual([])
       })
     }
+  }
+
+  const TOURS = [
+    { slug: "sogroya", name: "The four steps", second: "Consent" },
+    { slug: "roley", name: "Make a movie in four steps", second: "Record scene by scene" },
+    { slug: "smartlite", name: "What an operator sees", second: "Alerts" },
+    { slug: "corecircle", name: "Corecircle screens", second: "Screen 2" },
+  ]
+  for (const { slug, name, second } of TOURS) {
+    test(`/work/${slug}'s tour steps to the next screen with ArrowRight and back with Home`, async ({ page }) => {
+      await page.goto(`/work/${slug}`)
+      const tabs = page.getByRole("tablist", { name }).getByRole("tab")
+
+      await tabs.first().focus()
+      await page.keyboard.press("ArrowRight")
+
+      await expect(tabs.nth(1)).toBeFocused()
+      await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
+      await expect(tabs.nth(1)).toContainText(second)
+      await page.keyboard.press("Home")
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true")
+    })
   }
 })
 

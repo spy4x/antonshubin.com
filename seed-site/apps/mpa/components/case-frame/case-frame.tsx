@@ -80,9 +80,11 @@ export function projectJsonLd(project: Project, origin: string): Record<string, 
  * middle shows the reviews itself; the generic page passes neither.
  */
 export function CaseFrame(
-  { state, project, children, ownReviews = false }: {
+  { state, project, hero, children, ownReviews = false }: {
     state: State
     project: Project
+    /** Replaces the hero picture with the page's own first media, shown full width under the title. */
+    hero?: ComponentChildren
     children?: ComponentChildren
     ownReviews?: boolean
   },
@@ -127,7 +129,7 @@ export function CaseFrame(
             {BACK_MARK} {CASE_WORDS.back}
           </a>
         </nav>
-        <CaseHero project={project} />
+        <CaseHero project={project} media={hero} />
         <div data-case-middle class="mt-16 space-y-16">
           {middle}
           {!inMiddle && !ownReviews && reviewsEl}

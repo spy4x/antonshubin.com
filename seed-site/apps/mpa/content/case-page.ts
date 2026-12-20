@@ -44,6 +44,8 @@ export const CASE_WORDS = {
   howIWork: `How I work`,
   previous: `Previous screenshot`,
   next: `Next screenshot`,
+  close: `Close`,
+  counter: (position: number, total: number): string => `${position} / ${total}`,
 } as const
 
 /** A figure with its noun: "200 lamp poles", "10 countries", "200K+ users". */
