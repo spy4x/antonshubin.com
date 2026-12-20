@@ -8,7 +8,7 @@ import { ARROW, TEXT_LINK } from "./home-section.tsx"
 /** The promises the band shows unless a page names others: the two that lower a first engagement's risk. */
 const BAND_PROMISES = [`refund`, `first-milestone`]
 
-/** One quiet text link after Book. */
+/** One quiet text link after the band's buttons. */
 export interface BandLink {
   href: string
   label: string
