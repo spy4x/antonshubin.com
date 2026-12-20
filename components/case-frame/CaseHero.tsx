@@ -47,6 +47,12 @@ export function CaseHeroMedia({ shot }: { shot: HeroShot }) {
     >
       <img
         src={shot.src}
+        srcset={shot.srcset}
+        sizes={shot.srcset
+          ? shot.portrait
+            ? "(min-width: 1024px) 256px, 240px"
+            : "(min-width: 1024px) 528px, calc(100vw - 2rem)"
+          : undefined}
         alt={shot.alt}
         width={shot.width}
         height={shot.height}
