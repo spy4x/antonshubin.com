@@ -390,6 +390,27 @@ export function requireProject(slug: string): Project {
   return project
 }
 
+/** The sources of the projects' `outcome` claims, by `outcomeNote` id. */
+const OUTCOME_NOTES: Readonly<Record<string, { text: string; href: string }>> = {
+  "foodrazor-acquired": {
+    text:
+      `Acquired by OrderEZ, reported by e27 in February 2023. The 10 countries and hundreds of restaurants come from the client's internal project data.`,
+    href: `https://e27.co/fb-ops-management-platform-orderez-acquires-foodrazor-20230216/`,
+  },
+  "corecircle-users": {
+    text:
+      `The founder said 200K users in her June 2022 interview. The founder told me about the acquisition in April 2025.`,
+    href: `https://foundersfeature.substack.com/p/founders-feature-054-corecircle`,
+  },
+}
+
+/** The note with this id; throws on a typo, so a project naming a missing note fails loudly. */
+export function requireOutcomeNote(id: string): { text: string; href: string } {
+  const note = OUTCOME_NOTES[id]
+  if (!note) throw new Error(`content/projects.ts: no outcome note "${id}"`)
+  return note
+}
+
 /** A project's name without its tagline: `Roley — Make a Movie!` is `Roley`. */
 export function projectShortName(project: Project): string {
   return project.title.split(` — `)[0]

@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { eventAttrs } from "../content/analytics.ts"
 import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise, WORDS } from "../content/home.ts"
@@ -21,7 +21,14 @@ export interface BandLink {
  * the band "Next step".
  */
 export function ClosingBand(
-  { heading, scheduleUrl, promiseIds = BAND_PROMISES, links = [], brief = links.length === 0 }: {
+  {
+    heading,
+    scheduleUrl,
+    promiseIds = BAND_PROMISES,
+    links = [],
+    brief = links.length === 0,
+    children,
+  }: {
     heading?: string
     scheduleUrl?: string
     /** The promises to show, by id. */
@@ -29,6 +36,8 @@ export function ClosingBand(
     links?: readonly BandLink[]
     /** Show the written-brief button; on by default only when there are no links. */
     brief?: boolean
+    /** A line between the heading and the promises. */
+    children?: ComponentChildren
   },
 ): JSX.Element {
   return (
@@ -45,6 +54,7 @@ export function ClosingBand(
             {heading}
           </h2>
         )}
+        {children}
         <ul class="grid gap-4 sm:grid-cols-2">
           {promiseIds.map(promise).map((p) => (
             <li key={p.id}>

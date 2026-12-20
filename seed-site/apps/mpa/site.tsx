@@ -48,6 +48,7 @@ export type OgImageKey =
   | `home`
   | `subscribe`
   | `about`
+  | `why-not-just-ai`
 
 /**
  * What each Open Graph image says: its big headline and the small line under it. The image's alt
@@ -66,6 +67,11 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
     headline: `About Anton Shubin`,
     line:
       `Software developer since 2010, freelancing since 2013, co-founder and CEO of NeatSoft PTE LTD in Singapore. Based in Singapore`,
+  },
+  "why-not-just-ai": {
+    headline: `Why hire me instead of an AI subscription?`,
+    line:
+      `I use AI coding agents every day. What they do well, what I add on top, and when an AI subscription alone is enough for your product`,
   },
 }
 
