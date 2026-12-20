@@ -13,6 +13,10 @@ describe(`notFoundButtons`, () => {
     [`/blog/`, [`Back to Writing`, `Work`, `Tools`]],
     [`/work/x`, [`Back to Work`, `Tools`, `Writing`]],
     [`/tools/x`, [`Back to Tools`, `Work`, `Writing`]],
+    [`/catalog/x`, [`Back to Services`, `Work`, `Tools`, `Writing`]],
+    [`/about/x`, [`Back to About`, `Work`, `Tools`, `Writing`]],
+    [`/how-i-work/x`, [`Back to How I work`, `Work`, `Tools`, `Writing`]],
+    [`/infrastructure/x`, [`Back to Infrastructure`, `Work`, `Tools`, `Writing`]],
     [`/blogs/x`, [`Home`, `Work`, `Tools`, `Writing`]],
   ]
   for (const [path, expected] of table) {

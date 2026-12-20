@@ -9,31 +9,32 @@ import { TAP_AREA, TEXT_LINK } from "./components/home-section.tsx"
 import { eventAttrs } from "./content/analytics.ts"
 import { BOOK_HREF } from "./content/home.ts"
 import { EMAIL } from "./content/home-json-ld.ts"
+import { NAV_SECTIONS } from "./content/nav-sections.ts"
 import { pathLanguage } from "./languages.ts"
 import { SiteFrame } from "./site.tsx"
 import { SiteLanguage } from "./use-site.tsx"
 import type { State } from "./utils.ts"
 
-/** The sections a lost visitor most likely wants, in this order, with the site's own word for each. */
-const SECTIONS = [
-  { href: `/work`, label: `Work` },
-  { href: `/tools`, label: `Tools` },
-  { href: `/blog`, label: `Writing` },
-] as const
+/** The sections a lost visitor most likely wants, in this order. */
+const SUGGESTED = [`/work`, `/tools`, `/blog`]
 
 /**
  * The buttons of the 404 page. A dead link inside a section (`/blog/no-such-post`) most likely
  * wanted that section, so its "Back to" button comes first; any other address starts with Home.
- * The other sections follow in their usual order.
+ * Work, Tools and Writing follow in their usual order, minus the one already first.
  */
 export function notFoundButtons(path: string): { href: string; label: string }[] {
   const trimmed = path.length > 1 && path.endsWith(`/`) ? path.slice(0, -1) : path
-  const section = SECTIONS.find(({ href }) => trimmed === href || trimmed.startsWith(`${href}/`))
+  const section = NAV_SECTIONS.find(({ href }) =>
+    trimmed === href || trimmed.startsWith(`${href}/`)
+  )
   return [
     section
       ? { href: section.href, label: `Back to ${section.label}` }
       : { href: `/`, label: `Home` },
-    ...SECTIONS.filter((other) => other !== section),
+    ...SUGGESTED.filter((href) => href !== section?.href).map((href) =>
+      NAV_SECTIONS.find((other) => other.href === href)!
+    ),
   ]
 }
 

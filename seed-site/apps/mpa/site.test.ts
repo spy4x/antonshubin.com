@@ -931,6 +931,15 @@ describe("the public website", () => {
     expect(html).not.toContain("/analytics.js")
   })
 
+  it("leaves the tracker out of the payment page, with or without a trailing slash, but not the privacy page", async () => {
+    for (const path of ["/pay", "/pay/"]) {
+      const { html } = await page(path, withAnalytics)
+      expect(html, path).not.toContain("script.js")
+      expect(html, path).not.toContain("/analytics.js")
+    }
+    expect((await page("/privacy", withAnalytics)).html).toContain("stats.example.com/script.js")
+  })
+
   it("names the demo link of the header, the home page's Book buttons and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
 

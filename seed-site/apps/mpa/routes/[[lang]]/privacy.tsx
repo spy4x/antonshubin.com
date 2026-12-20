@@ -124,8 +124,8 @@ export default define.page(function Privacy({ state }) {
             the end. None of these include what you typed.
           </p>
           <p>
-            Umami is not loaded for known search and AI crawlers, or on the unsubscribe,
-            subscription-confirmation and payment pages.
+            Umami is not loaded on the payment page, or on newsletter pages whose address carries a
+            personal token (unsubscribe and subscription confirmation).
           </p>
           <p>The site's own code sets no cookies.</p>
           <p>
