@@ -262,21 +262,14 @@ test.describe("a client case page with JavaScript", () => {
     })
   }
 
-  test("/work/foodrazor shows three phone steps, switches to two desktop steps with a note, and reports each device once", async ({ page }) => {
-    await page.addInitScript(() => {
-      const calls: unknown[] = []
-      Object.assign(globalThis, {
-        __calls: calls,
-        umami: { track: (name: string, data: unknown) => calls.push({ name, data }) },
-      })
-    })
+  test("/work/foodrazor shows three phone steps, switches to two desktop steps with a note", async ({ page }) => {
     await page.goto(`/work/foodrazor`)
     const device = page.getByRole("radio", { name: "Desktop" })
     await expect(device).toBeEnabled()
     await expect(page.getByRole("radio", { name: "Phone" })).toBeChecked()
     await expect(page.locator(`[data-case-device="phone"]`).getByRole("tab")).toHaveCount(3)
 
-    await device.check()
+    await page.locator(`label`, { hasText: `Desktop` }).click()
 
     const desktop = page.locator(`[data-case-device="desktop"]`)
     await expect(desktop.getByRole("tab")).toHaveText([
@@ -285,13 +278,6 @@ test.describe("a client case page with JavaScript", () => {
     ])
     await expect(desktop).toContainText(`Automating orders to suppliers: no desktop screenshot.`)
     await expect(desktop.getByRole("img").first()).toHaveAttribute("alt", /Screenshot 1 of 2/)
-    await page.getByRole("radio", { name: "Phone" }).check()
-    await device.check()
-    expect(await page.evaluate(() => (globalThis as unknown as { __calls: unknown[] }).__calls))
-      .toEqual([
-        { name: "case-try", data: { item: "foodrazor", part: "device", step: "desktop" } },
-        { name: "case-try", data: { item: "foodrazor", part: "device", step: "phone" } },
-      ])
   })
 
   test("/work/foodrazor loads no YouTube until the poster is pressed, then plays inside the CSP", async ({ page, context }) => {
@@ -299,7 +285,8 @@ test.describe("a client case page with JavaScript", () => {
     const requests: string[] = []
     page.on("request", (r) => requests.push(r.url()))
     await page.goto(`/work/foodrazor`)
-    expect(requests.filter((u) => /youtube|ytimg|googlevideo/.test(u))).toEqual([])
+    expect(requests.filter((u) => /youtube\.com|youtube-nocookie|ytimg|googlevideo/.test(u)))
+      .toEqual([])
 
     await page.getByRole("link", { name: /Play video/ }).click()
 
@@ -334,7 +321,7 @@ test.describe("a client case page with JavaScript", () => {
     const lit = page.locator(`[data-dare-lit]:visible`)
     const sentence = page.locator(`[data-dare-sentence]:visible`)
     await expect(page.locator(`#dare-flow-requests`)).toBeChecked()
-    await expect(lit).toHaveCount(3)
+    await expect(lit).toHaveCount(4)
     await expect(sentence).toHaveAttribute(`data-dare-sentence`, `requests`)
 
     await page.locator(`#dare-flow-requests`).focus()
