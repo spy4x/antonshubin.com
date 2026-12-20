@@ -85,7 +85,7 @@ test.describe("the work page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 
   for (const width of [390, 1440]) {
-    test(`fits ${width} px with no sideways scroll, and its lone links have 44 px tap areas`, async ({ page }) => {
+    test(`fits ${width} px with no sideways scroll, and the links alone on a line have 44 px tap areas`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto("/work")
 

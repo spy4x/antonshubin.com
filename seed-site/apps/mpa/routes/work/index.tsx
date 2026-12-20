@@ -4,7 +4,7 @@ import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { Band } from "../../components/band.tsx"
 import { CardPicture } from "../../components/card-picture.tsx"
 import { ClosingBand } from "../../components/closing-band.tsx"
-import { ARROW, TAP_AREA, TEXT_LINK } from "../../components/home-section.tsx"
+import { ARROW, TEXT_LINK } from "../../components/home-section.tsx"
 import { NewTabHint } from "../../components/new-tab-hint.tsx"
 import { ReviewSource } from "../../components/review-source.tsx"
 import { AUTHOR_URL } from "../../brand.ts"
@@ -260,9 +260,7 @@ function RepeatClientsLead(): JSX.Element {
   return (
     <p data-repeat-clients class="max-w-2xl text-xl leading-snug text-pretty">
       {repeatClientsSegments().map((s, i) =>
-        s.slug
-          ? <a key={i} href={workHref(s.slug)} class={`${TAP_AREA} ${TEXT_LINK}`}>{s.text}</a>
-          : s.text
+        s.slug ? <a key={i} href={workHref(s.slug)} class={TEXT_LINK}>{s.text}</a> : s.text
       )}
     </p>
   )
@@ -300,7 +298,7 @@ export default define.page(function Work({ state }) {
         </p>
       </Band>
       <Band tone="alt" labelledBy="work-highlights">
-        <section data-projects-section="highlights" aria-labelledby="work-highlights">
+        <div data-projects-section="highlights">
           <h2 id="work-highlights" class="mb-6 text-2xl font-semibold">{WORK_WORDS.highlights}</h2>
           <ul class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {highlights.map((project, i) => (
@@ -313,10 +311,10 @@ export default define.page(function Work({ state }) {
               />
             ))}
           </ul>
-        </section>
+        </div>
       </Band>
       <Band labelledBy="work-archive">
-        <section data-projects-section="archive" aria-labelledby="work-archive">
+        <div data-projects-section="archive">
           <h2 id="work-archive" class="mb-2 text-2xl font-semibold">
             {WORK_WORDS.archive},{` `}
             <span>{formatYearSpan(yearSpan(archive.map((e) => e.project)))}</span>
@@ -331,7 +329,7 @@ export default define.page(function Work({ state }) {
               />
             ))}
           </ul>
-        </section>
+        </div>
       </Band>
       <ClosingBand
         scheduleUrl={state.scheduleUrl}
