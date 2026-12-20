@@ -27,6 +27,8 @@ export interface Project {
   alternateName?: string
   /** Pixel size of the first screenshot's served file, for a project whose files differ in size. */
   heroSize?: { width: number; height: number }
+  /** Other widths of the first screenshot, as an `<img srcset>`, so a phone fetches the smaller file. */
+  heroSrcset?: string
   /** Margin note id that sources `outcome`. */
   outcomeNote?: string
   /** Margin note id that sources the live `externalURL`. */
@@ -370,6 +372,7 @@ export const PROJECTS: readonly Project[] = [
     slug: `code-review`,
     kind: `callbacks and code style report`,
     heroSize: { width: 1600, height: 1090 },
+    heroSrcset: `/img/projects/code-review/1-800.webp 800w, /img/projects/code-review/1.webp 1600w`,
     catalogSlug: `codebase-health-audit`,
     externalURL: `https://spy4x.github.io/pb-code-review`,
     externalURLLabel: `Read the audit report`,
