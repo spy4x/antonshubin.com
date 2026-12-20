@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { eventAttrs } from "../content/analytics.ts"
 import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise, WORDS } from "../content/home.ts"
@@ -21,9 +21,21 @@ export interface BandLink {
  * the band "Next step".
  */
 export function ClosingBand(
-  { heading, scheduleUrl, promiseIds = BAND_PROMISES, links = [], brief = links.length === 0 }: {
+  {
+    heading,
+    scheduleUrl,
+    promiseIds = BAND_PROMISES,
+    links = [],
+    brief = links.length === 0,
+    item,
+    children,
+  }: {
     heading?: string
     scheduleUrl?: string
+    /** The project or item the band is on, for the Book event. */
+    item?: string
+    /** Shown after the heading and before the promises, such as a pull quote. */
+    children?: ComponentChildren
     /** The promises to show, by id. */
     promiseIds?: readonly string[]
     links?: readonly BandLink[]
@@ -45,6 +57,7 @@ export function ClosingBand(
             {heading}
           </h2>
         )}
+        {children}
         <ul class="grid gap-4 sm:grid-cols-2">
           {promiseIds.map(promise).map((p) => (
             <li key={p.id}>
@@ -59,7 +72,7 @@ export function ClosingBand(
               href={BOOK_HREF}
               size="lg"
               data-primary-cta=""
-              {...eventAttrs(`book`, { place: `band` })}
+              {...eventAttrs(`book`, { place: `band`, item })}
             >
               {BOOK_LABEL}
             </Button>
