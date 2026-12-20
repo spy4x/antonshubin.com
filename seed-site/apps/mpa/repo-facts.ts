@@ -1,5 +1,5 @@
 /**
- * Facts about the repository that the home page and /features state, counted from the files when Vite builds
+ * Facts about the repository that the home page states, counted from the files when Vite builds
  * the site (`vite.config.ts`), so a number never falls behind the code. Without a Vite build, as
  * under `deno test`, nothing was counted and the page leaves the fact out.
  *

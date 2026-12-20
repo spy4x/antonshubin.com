@@ -427,6 +427,17 @@ siteTest(
         assert(tag.includes(`src="${heroShot(p)!.src}`), tag)
       }
       assert(!/loading="lazy"/.test(tag), `${p.slug}: hero is lazy`)
+      // A smaller copy of the hero is offered only where the project has one.
+      const srcset = heroShot(p)?.srcset
+      if (srcset) {
+        assert(
+          tag.replace(/\?__frsh_c=\w+/g, "").includes(`srcset="${srcset}"`),
+          `${p.slug}: no srcset`,
+        )
+        assert(/\ssizes="[^"]+"/.test(tag), `${p.slug}: srcset without sizes`)
+      } else if (!heroTab && p.slug !== "foodrazor") {
+        assert(!/\s(srcset|sizes)=/.test(tag), `${p.slug}: stray srcset`)
+      }
       const images = count(
         html,
         /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)/,

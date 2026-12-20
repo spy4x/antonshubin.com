@@ -20,10 +20,9 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
  * framing, images aside (below). Its
  * `Referrer-Policy: no-referrer` also covers the newsletter pages, whose address carries a token.
  *
- * Two things widen it. The pricing page's form posts to the MPA, which redirects to the SPA's
- * sign-up, and a browser applies `form-action` to that redirect too: on a domain of its own the
- * MPA therefore allows the SPA's origin there, and the demo's origin when `DEMO_ORIGIN` sets one. With analytics on, the Umami origin is allowed in
- * `script-src` (its tracker) and `connect-src` (the events it sends), and nowhere else.
+ * Every form posts to the MPA itself and redirects within it, so `form-action` stays `'self'`. With
+ * analytics on, the Umami origin is allowed in `script-src` (its tracker) and `connect-src` (the
+ * events it sends), and nowhere else.
  *
  * With `postImages`, `img-src` also allows any `https:` image: a blog post's cover and the images
  * in its body are `https:` addresses wherever the operator keeps them. Only operators write posts,
@@ -38,16 +37,10 @@ async function securityHeaderSet(
   { postImages, videoFrame }: { postImages: boolean; videoFrame: boolean },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
-  // The pricing form's redirect goes to the demo's `/try` when the demo has a host of its own.
-  const formAction = [
-    ...(config.apiOrigin === config.webAppOrigin ? [] : [config.apiOrigin]),
-    ...(config.demoOrigin ? [config.demoOrigin] : []),
-  ]
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
   const dev: boolean = import.meta.env?.DEV ?? false
   const headers = await securityHeaderList({
     extraSources: {
-      ...(formAction.length ? { formAction } : {}),
       ...(postImages ? { imgSrc: [`https:`] } : {}),
       ...(umami ? { scriptSrc: [umami], connectSrc: [umami] } : {}),
       ...(dev
@@ -117,7 +110,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/pricing/` → `/de/pricing`).
+ * same address without it, query kept (`/de/terms/` → `/de/terms`).
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
  */
@@ -148,7 +141,6 @@ export function pageMiddleware(
     ctx.state.language = pathLanguage(pathname).language
     ctx.state.webAppOrigin = config.webAppOrigin
     ctx.state.spaOrigin = config.apiOrigin
-    ctx.state.demoAdminOrigin = config.demoAdminOrigin
     ctx.state.demoOrigin = config.demoOrigin
     ctx.state.scheduleUrl = config.scheduleUrl
     ctx.state.api = createApi({
@@ -217,12 +209,12 @@ function withPageHeaders(response: Response, pathname: string): Response {
 /**
  * Guards the language segment of every page's address (`routes/[[lang]]/_middleware.ts`), before
  * the page or anything else reads it: no segment or a served language goes on, the default
- * language's own prefix answers 301 to the same page without it (`/en/pricing` → `/pricing`, query
+ * language's own prefix answers 301 to the same page without it (`/en/terms` → `/terms`, query
  * kept), and anything else is the 404 page.
  */
 export const languageMiddleware = define.middleware((ctx) => {
   // The router hands an address without the segment an empty one. An empty segment in the address
-  // itself never arrives: the server collapses `//pricing` to `/pricing` before it routes.
+  // itself never arrives: the server collapses `//terms` to `/terms` before it routes.
   const asked = segmentLanguage(ctx.params.lang || undefined)
   if (asked.kind === `missing`) throw new HttpError(404)
   if (asked.kind === `redirect`) {

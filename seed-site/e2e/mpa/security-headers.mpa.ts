@@ -2,8 +2,6 @@ import { type APIResponse, expect, test } from "@playwright/test"
 import { watchCspViolations } from "../fixtures/csp.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
-/** The app's origin, another host than the website's (`e2e/mpa/run.sh`). */
-const SPA = new URL(Deno.env.get("SPA_BASE_URL")!).origin
 /** The stand-in Umami's origin (`e2e/mpa/run.sh`): analytics is on in these tests. */
 const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
 
@@ -13,12 +11,11 @@ const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
  */
 function expectSecurityHeaders(response: APIResponse, postPage = false) {
   const headers = response.headers()
-  // The website has its own host here, so its forms may also redirect to the app's.
   expect(headers["content-security-policy"]).toBe(
     `default-src 'self'; script-src 'self' ${UMAMI}; style-src 'self'; ` +
       `img-src 'self' data:${postPage ? " https:" : ""}; ` +
       `connect-src 'self' ${UMAMI}; object-src 'none'; base-uri 'self'; ` +
-      `form-action 'self' ${SPA}; ` +
+      "form-action 'self'; " +
       "frame-ancestors 'none'",
   )
   expect(headers["x-content-type-options"]).toBe("nosniff")
@@ -63,11 +60,6 @@ test("a visitor walks the website and its forms without a refusal under the cont
     "I take the whole software side off your plate.",
   )
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
-
-  await page.goto("/features#billing")
-  // A form that the website answers with a redirect, to the app's /try.
-  await page.getByRole("button", { name: "Try in the demo: Pro" }).click()
-  await expect(page).toHaveURL(/\/try$/)
 
   const email = `mpa-csp-${uuidV7().slice(-8)}@example.com`
   await page.goto("/privacy")

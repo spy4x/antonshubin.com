@@ -4,12 +4,6 @@
       "url": [
         "http://127.0.0.1:48411/",
         "http://127.0.0.1:48411/about",
-        "http://127.0.0.1:48411/features",
-        "http://127.0.0.1:48411/features/sign-in",
-        "http://127.0.0.1:48411/features/realtime",
-        "http://127.0.0.1:48411/features/shortcuts",
-        "http://127.0.0.1:48411/pricing",
-        "http://127.0.0.1:48411/admin",
         "http://127.0.0.1:48411/privacy",
         "http://127.0.0.1:48411/terms",
         "http://127.0.0.1:48411/docs/api",
@@ -21,9 +15,7 @@
         "http://127.0.0.1:48411/blog",
         "http://127.0.0.1:48411/blog/how-the-website-speed-check-works",
         "http://127.0.0.1:48411/de",
-        "http://127.0.0.1:48411/ar",
-        "http://127.0.0.1:48411/ru/features",
-        "http://127.0.0.1:48411/es/pricing"
+        "http://127.0.0.1:48411/ar"
       ],
       "numberOfRuns": 3,
       "settings": {

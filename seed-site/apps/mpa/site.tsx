@@ -46,9 +46,6 @@ export { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY }
 /** The pages that have an Open Graph image of their own, at `/og/<key>.png`. */
 export type OgImageKey =
   | `home`
-  | `features`
-  | `admin`
-  | `pricing`
   | `subscribe`
   | `about`
 
@@ -61,15 +58,6 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
     headline: `Everything your app needs before its first feature`,
     line: `Seed · sign-up, payments, groups and an admin panel that already work`,
   },
-  features: {
-    headline: `Auth, groups, billing, offline, admin.`,
-    line: `Everything Seed ships, and what it does not yet`,
-  },
-  admin: {
-    headline: `An admin panel for your SaaS.`,
-    line: `Users · billing · audit log · roles`,
-  },
-  pricing: { headline: `Seed is free.`, line: `MIT licence · you pay for one server` },
   subscribe: {
     headline: `What shipped in Seed, briefly.`,
     line: `A short email when it changes`,
@@ -280,7 +268,7 @@ export interface SiteFrameProps {
     | "contactLinks"
   >
   /**
-   * The page's path on this website in the default language, such as `/pricing`. The frame puts
+   * The page's path on this website in the default language, such as `/terms`. The frame puts
    * the page's language in front of it for the canonical address and the links.
    */
   path: string
@@ -295,10 +283,8 @@ export interface SiteFrameProps {
 
 /** The header's links, in display order, by catalog key. The Blog link joins them once a post is live. */
 export const NAV_LINKS = [
-  { label: `SiteNav.features`, href: `/features` },
   { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
-  { label: `SiteNav.pricing`, href: `/pricing` },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
 ] as const
 
@@ -613,10 +599,7 @@ function footerGroups(
     {
       title: t.t(`SiteFooter.product`),
       links: [
-        { label: t.t(`SiteNav.features`), href: href(`/features`) },
-        { label: t.t(`SiteFooter.admin`), href: href(`/admin`) },
         ...(blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
-        { label: t.t(`SiteNav.pricing`), href: href(`/pricing`) },
         // The library's footer links take no `rel`; the app's robots.txt keeps crawlers off `/try`.
         { label: t.t(`SiteFrame.tryDemo`), href: spa.try },
         { label: t.t(`SiteFooter.signIn`), href: spa.signIn },
@@ -631,7 +614,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
         ...(notes ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }] : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
-        { label: t.t(`SiteFooter.status`), href: section(`/features`, `status`) },
       ],
     },
     {

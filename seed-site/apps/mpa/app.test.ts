@@ -188,7 +188,7 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await imgSrc("/blog/a-post")).toBe("img-src 'self' data: https:")
-    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/pricing", "/blogs/a-post"]) {
+    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/privacy", "/blogs/a-post"]) {
       expect(await imgSrc(path)).toBe("img-src 'self' data:")
     }
   })
@@ -202,7 +202,7 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
-    for (const path of ["/page", "/blog", "/blog/a-post", "/pricing", "/how-i-work"]) {
+    for (const path of ["/page", "/blog", "/blog/a-post", "/privacy", "/how-i-work"]) {
       expect(await frameSrc(path), path).toBeUndefined()
     }
   })
@@ -270,29 +270,19 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
   })
 
-  it("lets a form on a website with its own domain redirect to the SPA, and nowhere else", async () => {
-    const website = { ...config, webAppOrigin: "https://www.example.com" }
+  it("keeps form-action on the website itself, with the app and the demo on hosts of their own", async () => {
+    const website = {
+      ...config,
+      webAppOrigin: "https://www.example.com",
+      demoOrigin: "https://demo.example.com",
+    }
 
     const response = await (await securedApp(website))(
       new Request(`${website.webAppOrigin}/page`),
       info,
     )
 
-    expect(response.headers.get("content-security-policy")).toBe(
-      policy.replace("form-action 'self'", "form-action 'self' https://app.example.com"),
-    )
-  })
-
-  it("lets the pricing form redirect to a demo on its own host", async () => {
-    const response =
-      await (await securedApp({ ...config, demoOrigin: "https://demo.example.com" }))(
-        new Request(`${config.webAppOrigin}/page`),
-        info,
-      )
-
-    expect(response.headers.get("content-security-policy")).toBe(
-      policy.replace("form-action 'self'", "form-action 'self' https://demo.example.com"),
-    )
+    expect(response.headers.get("content-security-policy")).toBe(policy)
   })
 
   it("allows the Umami origin to load its tracker and take its events, and nothing more", async () => {

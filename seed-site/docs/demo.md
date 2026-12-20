@@ -58,7 +58,7 @@ a second sign-in adds nothing. The population's fake people get none.
 **Visitors try the admin panel too.** Every reset creates a public administrator,
 `demo-admin@example.com` with the password `try-the-admin-panel` (`PUBLIC_DEMO_ADMIN` in
 `libs/server/auth/demo-accounts.ts`). The admin app's sign-in page shows both and signs in with
-them in one click; the website's `/admin` page publishes them with a link to the admin host. The
+them in one click; the website no longer publishes them. The
 API learns of the demo from `DEMO_MODE`, and the admin app asks it through `GET /api/auth/demo`,
 which answers the account only while the demo is on. Visitors see everything an administrator
 sees, other visitors' addresses, IP addresses and devices included. The owner decided this on

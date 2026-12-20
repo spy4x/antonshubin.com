@@ -514,19 +514,12 @@ describe("a blog post", () => {
     })
   })
 
-  it("links its related feature's page under the byline by the page's name, and nothing for an unknown one (#733)", async () => {
-    const linked = { ...FULL, relatedFeature: `realtime` }
-    const { body } = await (await blogSite(answers(linked))).get("/blog/cron-jobs")
-    expect(linkNamed(body, `Seed feature: Realtime sync →`)).toMatch(
-      /^<a href="\/features\/realtime" class="[^"]*min-h-11/,
+  it("links no feature page, whatever feature the post names", async () => {
+    const { body } = await (await blogSite(answers({ ...FULL, relatedFeature: `realtime` }))).get(
+      "/blog/cron-jobs",
     )
-
-    for (const relatedFeature of [null, `no-such-feature`]) {
-      const { body } = await (await blogSite(answers({ ...FULL, relatedFeature }))).get(
-        "/blog/cron-jobs",
-      )
-      expect(body).not.toContain(`data-e2e="blog-post-feature"`)
-    }
+    expect(body).not.toContain(`data-e2e="blog-post-feature"`)
+    expect(body).not.toContain(`/features/`)
   })
 
   it("shares the site's own image when the post has no cover", async () => {

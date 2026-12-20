@@ -39,7 +39,7 @@ const OPTIONS = `options`
  * that pick one (`?colour=<id>&size=<id>`), and a picked colour and size say whether that one is in
  * stock: the pages each variant's structured data points at.
  *
- * Every page with a fixed first segment wins over this route (`/blog/<slug>`, `/de/pricing`), so it
+ * Every page with a fixed first segment wins over this route (`/blog/<slug>`, `/de/terms`), so it
  * answers only what no other page does. An item that is not published, the wrong category, the
  * catalog off, and a language the catalog does not keep are the site's 404 page. A two-segment
  * address whose first segment is a language (`/de/<x>`) is a language page that does not exist.
