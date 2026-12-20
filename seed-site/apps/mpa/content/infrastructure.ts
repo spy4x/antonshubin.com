@@ -18,9 +18,9 @@ export const INFRASTRUCTURE_NAME = `Infrastructure`
 /** The `<title>`: the old one, shortened to the 60 characters a result shows. */
 export const INFRASTRUCTURE_TITLE = `How I self-host production: Compose, Traefik — Anton Shubin`
 
-/** The meta description: the old one, shortened to 155 characters. */
+/** The meta description: the old one, word for word. */
 export const INFRASTRUCTURE_DESCRIPTION =
-  `How Anton runs production: Docker Compose behind Traefik, Authelia sign-in, restic backups, Gatus checks and self-hosted CI, with live services linked.`
+  `How Anton runs production: Docker Compose behind Traefik, Authelia sign-in, restic backups, Gatus checks and self-hosted CI, with the live services linked.`
 
 export const INFRASTRUCTURE_H1 = `How I run production`
 

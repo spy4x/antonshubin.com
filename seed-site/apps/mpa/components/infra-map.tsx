@@ -23,10 +23,10 @@ function Arrow({ forward }: { forward: boolean }): JSX.Element {
         forward ? "flex-col lg:flex-row" : "flex-col-reverse lg:flex-row-reverse"
       }`}
     >
-      <span class="block h-3 w-0.5 bg-border-strong lg:h-0.5 lg:w-12" />
+      <span class="block h-3 w-0.5 bg-(--color-border-strong) lg:h-0.5 lg:w-12" />
       <svg
         viewBox="0 0 10 10"
-        class={`-m-px size-2.5 fill-border-strong ${
+        class={`-m-px size-2.5 fill-(--color-border-strong) ${
           forward ? "lg:-rotate-90" : "rotate-180 lg:rotate-90"
         }`}
       >
