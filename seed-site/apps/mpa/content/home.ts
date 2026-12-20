@@ -325,6 +325,7 @@ export const WORDS = {
   newTab: `\u00a0(opens in a new tab)`,
   pricingFrom: `A price that says "from" gets a quote for your scope before any work starts.`,
   otherWork: `Other client work:`,
+  nextStep: `Next step`,
   howTheseWork: `How these work`,
   foundOnUpwork: `Found me on Upwork?`,
   hireOnUpwork: `Hire me there`,
@@ -332,6 +333,7 @@ export const WORDS = {
   watchOnYouTube: `Watch on YouTube`,
   upwork: `Upwork`,
   reviewedOn: `reviewed on`,
+  reviewedOnCap: `Reviewed on`,
   source: `Source`,
   checked: `checked`,
 } as const

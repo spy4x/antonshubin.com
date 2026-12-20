@@ -1,33 +1,50 @@
 import type { JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { eventAttrs } from "../content/analytics.ts"
-import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise } from "../content/home.ts"
+import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise, WORDS } from "../content/home.ts"
 import { Band } from "./band.tsx"
-import { ARROW, TAP_AREA, TEXT_LINK } from "./home-section.tsx"
+import { ARROW, TEXT_LINK } from "./home-section.tsx"
 
 /** The promises the band shows unless a page names others: the two that lower a first engagement's risk. */
 const BAND_PROMISES = [`refund`, `first-milestone`]
 
+/** One quiet text link after Book. */
+export interface BandLink {
+  href: string
+  label: string
+}
+
 /**
- * A page's closing band: two promises, then the two ways to start, Book and the written brief,
- * and a page's own links after them. Book is the page's one filled button.
+ * A page's closing band: two promises, then the ways to start. Book is the page's one filled
+ * button. By default the second way is the written brief; a page that passes `links` shows those
+ * quiet links after Book instead, unless it also passes `brief`, and, without a `heading`, names
+ * the band "Next step".
  */
 export function ClosingBand(
-  { heading, scheduleUrl, promiseIds = BAND_PROMISES, links = [] }: {
-    heading: string
+  { heading, scheduleUrl, promiseIds = BAND_PROMISES, links = [], brief = links.length === 0 }: {
+    heading?: string
     scheduleUrl?: string
     /** The promises to show, by id. */
     promiseIds?: readonly string[]
-    /** Pages to link after the buttons. */
-    links?: readonly { href: string; label: string }[]
+    links?: readonly BandLink[]
+    /** Show the written-brief button; on by default only when there are no links. */
+    brief?: boolean
   },
 ): JSX.Element {
   return (
-    <Band id="cta-bottom" tone="glow" labelledBy="home-cta" class="border-t border-subtle">
+    <Band
+      id="cta-bottom"
+      tone="glow"
+      labelledBy={heading ? `home-cta` : undefined}
+      label={heading ? undefined : WORDS.nextStep}
+      class="border-t border-subtle"
+    >
       <div data-home-section="cta" class="flex flex-col gap-6">
-        <h2 id="home-cta" class="text-2xl font-semibold tracking-tight text-balance lg:text-3xl">
-          {heading}
-        </h2>
+        {heading && (
+          <h2 id="home-cta" class="text-2xl font-semibold tracking-tight text-balance lg:text-3xl">
+            {heading}
+          </h2>
+        )}
         <ul class="grid gap-4 sm:grid-cols-2">
           {promiseIds.map(promise).map((p) => (
             <li key={p.id}>
@@ -47,22 +64,24 @@ export function ClosingBand(
               {BOOK_LABEL}
             </Button>
           )}
-          <Button
-            href={BRIEF_HREF}
-            variant="outline"
-            size="lg"
-            {...eventAttrs(`brief`, { place: `band` })}
-          >
-            {BRIEF_LABEL}
-          </Button>
-          {links.map(({ href, label }) => (
-            <a
-              key={href}
-              href={href}
-              {...eventAttrs(`cta`, { place: `band`, target: href })}
-              class={`${TAP_AREA} ${TEXT_LINK}`}
+          {brief && (
+            <Button
+              href={BRIEF_HREF}
+              variant="outline"
+              size="lg"
+              {...eventAttrs(`brief`, { place: `band` })}
             >
-              {label}
+              {BRIEF_LABEL}
+            </Button>
+          )}
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              {...eventAttrs(`cta`, { place: `band`, target: link.href })}
+              class={`inline-flex min-h-11 items-center text-sm ${TEXT_LINK}`}
+            >
+              {link.label}
               {ARROW}
             </a>
           ))}

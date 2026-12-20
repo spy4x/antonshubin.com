@@ -314,6 +314,7 @@ export default define.page(function About({ state }) {
         scheduleUrl={state.scheduleUrl}
         promiseIds={[`first-milestone`, `ownership`]}
         links={[{ href: `/how-i-work`, label: `How I work` }]}
+        brief
       />
     </SiteFrame>
   )

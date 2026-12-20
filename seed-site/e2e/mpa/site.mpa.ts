@@ -98,6 +98,45 @@ test.describe("the about page with JavaScript", () => {
   }
 })
 
+test.describe("the work page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const width of [390, 1440]) {
+    test(`fits ${width} px with no sideways scroll, and the links alone on a line have 44 px tap areas`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/work")
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      // A tap 21 px above or below a link's centre must still land on it.
+      for (
+        const selector of [
+          "#cta-bottom ul ~ div a",
+          "[data-tools-line] a",
+        ]
+      ) {
+        const link = page.locator(selector).first()
+        await link.scrollIntoViewIfNeeded()
+        const hits = await link.evaluate((a) => {
+          const { x, y, width, height } = a.getBoundingClientRect()
+          return [-21, 21].map((dy) =>
+            a.contains(document.elementFromPoint(x + width / 2, y + height / 2 + dy))
+          )
+        })
+        expect(hits, selector).toEqual([true, true])
+      }
+    })
+  }
+
+  test("has no accessibility violations", async ({ page }) => {
+    await page.goto("/work")
+
+    const result = await new AxeBuilder({ page }).analyze()
+    expect(result.violations.map((v) => v.id)).toEqual([])
+  })
+})
+
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
   await page.goto("/privacy")
 

@@ -15,6 +15,7 @@ import { PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
 import Features from "./routes/[[lang]]/features.tsx"
 import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
+import Work from "./routes/work/index.tsx"
 import Pricing, { handler as pricing, PRICING_HEAD } from "./routes/[[lang]]/pricing.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -79,6 +80,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
     .route("{/:lang}?/about", { component: view(About) })
+    .route("/work", { component: view(Work) })
     .route("{/:lang}?/features", { component: view(Features) })
     .get("{/:lang}?/features/:slug", featurePage.GET!)
     .route("/admin", { component: view(Admin) })
@@ -444,10 +446,10 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home and about pages are the author's own, about his team and services, not about the app.
+    // The home, about and work pages are the author's own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
-        path !== "/" && path !== "/about" && !path.startsWith("/docs/")
+        path !== "/" && path !== "/about" && path !== "/work" && !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -692,6 +694,12 @@ describe("the public website", () => {
       const graph = jsonLdGraph((await page(path)).html)
       const { defined, referenced } = graphIds(graph)
       defined.add(`${site}/#website`)
+      // The work page is the author's own: it points at the person and site the home page defines,
+      // and at the project nodes of the project pages, which come in a later change.
+      if (path === "/work") {
+        homeIds.forEach((id) => defined.add(id))
+        for (const id of referenced) if (id.endsWith(`#project`)) defined.add(id)
+      }
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
       for (const entity of graph) {
@@ -1136,6 +1144,7 @@ describe("the public website", () => {
       [
         "/",
         "/about",
+        "/work",
         "/features",
         "/features/sign-in",
         "/features/groups",
@@ -1169,6 +1178,7 @@ describe("the public website", () => {
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
       "/about": "2026-12-20T00:00:00.000Z",
+      "/work": "2026-12-20T00:00:00.000Z",
       "/features": "2026-12-03T00:00:00.000Z",
       "/features/sign-in": "2026-11-02T00:00:00.000Z",
       "/features/groups": "2026-11-01T00:00:00.000Z",
