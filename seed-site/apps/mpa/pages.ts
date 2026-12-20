@@ -3,6 +3,7 @@ import { ADMIN_UPDATED, adminHead } from "./routes/[[lang]]/admin.tsx"
 import { FEATURES_UPDATED, featuresHead } from "./routes/[[lang]]/features.tsx"
 import { FEATURE_PAGES, featurePageIn, featurePath } from "./features-data.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
+import { WORK_UPDATED, workHead } from "./content/work.ts"
 import { PRICING_UPDATED, pricingHead } from "./routes/[[lang]]/pricing.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -87,6 +88,7 @@ const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
  */
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, homeHead, HOME_UPDATED),
+  sitePage(`/work`, workHead(), WORK_UPDATED, true),
   sitePage(`/features`, featuresHead, FEATURES_UPDATED),
   ...FEATURE_PAGES.map((page) =>
     sitePage(featurePath(page.slug), (t) => featurePageIn(t, page), page.updated)
