@@ -37,6 +37,8 @@ apps/spa/public/favicon-96x96.png
 apps/spa/public/apple-touch-icon.png
 apps/mpa/routes/index.tsx
 apps/mpa/components/two-paths.tsx
+apps/mpa/routes/[[lang]]/privacy.tsx
+apps/mpa/error-page.tsx
 apps/mpa/admin-modules.test.ts
 apps/mpa/admin-modules.ts
 apps/mpa/admin-video.ts

@@ -2,7 +2,7 @@ import { AUTHOR_URL } from "../brand.ts"
 import { PERSON_JSON_LD } from "../site.tsx"
 import { HOME_INTRO, HOME_TITLE } from "./home.ts"
 
-const EMAIL = `hi@antonshubin.com`
+export const EMAIL = `hi@antonshubin.com`
 const COMPANY_ID = `https://neatsoft.dev/#org`
 
 /** What the site says about itself on every page. */
