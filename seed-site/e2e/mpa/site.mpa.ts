@@ -186,7 +186,8 @@ test.describe("the work page with JavaScript", () => {
       // A tap 21 px above or below a link's centre must still land on it.
       for (
         const selector of [
-          "#cta-bottom ul ~ div a",
+          // Not the Book button, which a stack with a `SCHEDULE_URL` shows first.
+          "#cta-bottom ul ~ div a:not([data-primary-cta])",
           "[data-tools-line] a",
         ]
       ) {

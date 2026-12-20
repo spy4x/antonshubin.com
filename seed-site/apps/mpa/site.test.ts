@@ -8,6 +8,7 @@ import About from "./routes/[[lang]]/about.tsx"
 import WhyNotJustAi from "./routes/[[lang]]/why-not-just-ai.tsx"
 import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
 import Infrastructure from "./routes/[[lang]]/infrastructure.tsx"
+import Book from "./routes/[[lang]]/book.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
 import Pay, { PAY_HEAD } from "./routes/[[lang]]/pay.tsx"
@@ -89,6 +90,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/truth-or-dare", { component: view(TruthOrDare) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/privacy", { component: view(Privacy) })
+    .route("{/:lang}?/book", { component: view(Book) })
     .route("{/:lang}?/pay", { component: view(Pay) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -340,7 +342,7 @@ describe("the public website", () => {
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
         path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
-        path !== "/privacy" && !path.startsWith("/docs/")
+        path !== "/privacy" && path !== "/book" && !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -764,6 +766,7 @@ describe("the public website", () => {
         "/work/calltrack",
         "/work/sajari",
         "/work/code-review",
+        "/book",
         "/how-i-work",
         "/infrastructure",
         "/docs/api",
@@ -803,6 +806,7 @@ describe("the public website", () => {
       "/work/calltrack": "2026-12-20T00:00:00.000Z",
       "/work/sajari": "2026-12-20T00:00:00.000Z",
       "/work/code-review": "2026-12-20T00:00:00.000Z",
+      "/book": "2026-12-20T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
@@ -845,7 +849,8 @@ describe("the public website", () => {
 
   it("takes each page's title and description in the page list from the page's own head", async () => {
     for (const { path, title, description } of SITE_PAGES) {
-      const { html } = await page(path)
+      // The booking page's list entry is its head with a scheduler.
+      const { html } = await page(path, path === "/book" ? withSchedule : handler)
 
       expect(metaContent(html, "description"), path).toBe(description)
       const shown = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")

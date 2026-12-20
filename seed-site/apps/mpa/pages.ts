@@ -7,6 +7,7 @@ import {
 import { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-work.tsx"
 import { INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED } from "./routes/[[lang]]/infrastructure.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
+import { BOOK_PATH, BOOK_UPDATED, bookHead } from "./content/book.ts"
 import { caseDescription, caseTitle } from "./content/case-page.ts"
 import { requireProject } from "./content/projects.ts"
 import { WORK_UPDATED, workHead, workHref } from "./content/work.ts"
@@ -119,6 +120,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(workHref(`calltrack`), caseHead(`calltrack`), WORK_UPDATED, true),
   sitePage(workHref(`sajari`), caseHead(`sajari`), WORK_UPDATED, true),
   sitePage(workHref(`code-review`), caseHead(`code-review`), WORK_UPDATED, true),
+  sitePage(BOOK_PATH, bookHead(true), BOOK_UPDATED, true),
   sitePage(`/how-i-work`, HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED, true),
   sitePage(`/infrastructure`, INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED, true),
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),

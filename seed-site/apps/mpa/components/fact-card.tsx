@@ -22,6 +22,7 @@ export function FactCard(
     label: string
     children: ComponentChildren
     "data-about-facts"?: boolean
+    "data-contact-facts"?: boolean
     "data-project-facts"?: boolean
   },
 ): JSX.Element {
