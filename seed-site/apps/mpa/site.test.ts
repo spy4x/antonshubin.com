@@ -5,6 +5,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
+import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
@@ -63,6 +64,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
     .route("{/:lang}?/about", { component: view(About) })
+    .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
     .route("/work", { component: view(Work) })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
@@ -312,7 +314,8 @@ describe("the public website", () => {
     // The home, about and work pages are the author's own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
-        path !== "/" && path !== "/about" && path !== "/work" && !path.startsWith("/docs/")
+        path !== "/" && path !== "/about" && path !== "/how-i-work" && path !== "/work" &&
+        !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -693,6 +696,7 @@ describe("the public website", () => {
         "/",
         "/about",
         "/work",
+        "/how-i-work",
         "/docs/api",
         "/docs",
         ...DOC_SLUGS.map((slug) => `/docs/${slug}`),
@@ -717,6 +721,7 @@ describe("the public website", () => {
       "/": "2026-12-19T00:00:00.000Z",
       "/about": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
+      "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
