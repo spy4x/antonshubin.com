@@ -32,7 +32,7 @@ async function devDomain(): Promise<string> {
   }
 }
 
-/** The SPA the screenshots and the loops record: `SHOTS_APP_URL`, else the dev stack's host. */
+/** The SPA the screenshots record: `SHOTS_APP_URL`, else the dev stack's host. */
 export const APP = Deno.env.get("SHOTS_APP_URL") ?? `http://${await devDomain()}`
 const MPA = new URL("..", import.meta.url).pathname
 export const MASTERS = `${MPA}screenshots/.out/masters`
