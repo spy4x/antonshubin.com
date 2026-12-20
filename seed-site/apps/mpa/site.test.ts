@@ -7,6 +7,7 @@ import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
 import WhyNotJustAi from "./routes/[[lang]]/why-not-just-ai.tsx"
 import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
+import Infrastructure from "./routes/[[lang]]/infrastructure.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
@@ -67,6 +68,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/about", { component: view(About) })
     .route("{/:lang}?/why-not-just-ai", { component: view(WhyNotJustAi) })
     .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
+    .route("{/:lang}?/infrastructure", { component: view(Infrastructure) })
     .route("/work", { component: view(Work) })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
@@ -317,7 +319,7 @@ describe("the public website", () => {
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
-        path !== "/how-i-work" && path !== "/work" &&
+        path !== "/how-i-work" && path !== "/work" && path !== "/infrastructure" &&
         !path.startsWith("/docs/")
       )
     ) {
@@ -378,6 +380,10 @@ describe("the public website", () => {
       if (path === "/work") {
         homeIds.forEach((id) => defined.add(id))
         for (const id of referenced) if (id.endsWith(`#project`)) defined.add(id)
+      }
+      // The infrastructure page mentions the tool pages' nodes, which come with the tools pages.
+      if (path === "/infrastructure") {
+        for (const id of referenced) if (id.endsWith(`#tool`)) defined.add(id)
       }
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
@@ -701,6 +707,7 @@ describe("the public website", () => {
         "/why-not-just-ai",
         "/work",
         "/how-i-work",
+        "/infrastructure",
         "/docs/api",
         "/docs",
         ...DOC_SLUGS.map((slug) => `/docs/${slug}`),
@@ -727,6 +734,7 @@ describe("the public website", () => {
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
+      "/infrastructure": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
