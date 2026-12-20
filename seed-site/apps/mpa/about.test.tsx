@@ -227,7 +227,7 @@ describe(`the About page`, () => {
 })
 
 describe(`the About page's analytics events`, () => {
-  it(`sets the events the old About set, on the same links`, async () => {
+  it(`sets the old About's events on the same links, plus the home band's brief event`, async () => {
     const html = await about(`https://meet.example.com/intro`)
 
     expect(events(html)).toEqual([
