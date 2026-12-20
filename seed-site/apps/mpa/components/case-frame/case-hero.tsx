@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
@@ -84,11 +84,13 @@ function SecondaryLink({ project }: { project: Project }): JSX.Element | null {
  * The top line (client and years, role, status), the `<h1>` with the product's name and what it is
  * (`kind`) on a second line, the outcome as the lead, one secondary link, then the hero picture.
  * From 1024px the picture sits in the right column beside the title block; at 390px it follows
- * the lead.
+ * the lead. `media` replaces the picture: the page's own walkthrough, shown full width below.
  */
-export function CaseHero({ project }: { project: Project }): JSX.Element {
+export function CaseHero(
+  { project, media }: { project: Project; media?: ComponentChildren },
+): JSX.Element {
   const status = projectStatus(project)
-  const shot = heroShot(project)
+  const shot = media === undefined ? heroShot(project) : undefined
   const topParts = [
     caseTopLine(project),
     project.role,
@@ -156,6 +158,8 @@ export function CaseHero({ project }: { project: Project }): JSX.Element {
           <CaseHeroMedia shot={shot} />
         </div>
       )}
+      {media !== undefined && media !== null && <div data-case-hero-media class="mt-8">{media}
+      </div>}
     </header>
   )
 }

@@ -20,6 +20,10 @@
         "http://127.0.0.1:48411/de",
         "http://127.0.0.1:48411/ar",
         "http://127.0.0.1:48411/work/connectful",
+        "http://127.0.0.1:48411/work/sogroya",
+        "http://127.0.0.1:48411/work/roley",
+        "http://127.0.0.1:48411/work/smartlite",
+        "http://127.0.0.1:48411/work/corecircle",
         "http://127.0.0.1:48411/work/code-review"
       ],
       "numberOfRuns": 3,
