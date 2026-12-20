@@ -4,6 +4,7 @@ import { renderErrorPage } from "./error-page.tsx"
 import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
+import { BOOK_PATH } from "./content/book.ts"
 import { define, type State } from "./utils.ts"
 import { HttpError, type ServeInfo, staticFiles } from "@spy4x/preact-server"
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
@@ -31,10 +32,17 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
  *
  * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
  * page's video opens in place on a click. Only the home page gets it.
+ *
+ * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
+ * gets it, and only while `SCHEDULE_URL` is set.
  */
 async function securityHeaderSet(
   config: MpaConfig,
-  { postImages, videoFrame }: { postImages: boolean; videoFrame: boolean },
+  { postImages, videoFrame, schedulerFrame }: {
+    postImages: boolean
+    videoFrame: boolean
+    schedulerFrame?: string
+  },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
@@ -49,10 +57,14 @@ async function securityHeaderSet(
     },
   })
   // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
-  return videoFrame
+  const frames = [
+    ...(videoFrame ? [YOUTUBE_FRAME_ORIGIN] : []),
+    ...(schedulerFrame ? [schedulerFrame] : []),
+  ]
+  return frames.length > 0
     ? headers.map(([name, value]) =>
       name.toLowerCase() === `content-security-policy`
-        ? [name, `${value}; frame-src 'self' ${YOUTUBE_FRAME_ORIGIN}`]
+        ? [name, `${value}; frame-src 'self' ${frames.join(` `)}`]
         : [name, value]
     )
     : headers
@@ -73,11 +85,18 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
   const site = await securityHeaderSet(config, { postImages: false, videoFrame: false })
   const posts = await securityHeaderSet(config, { postImages: true, videoFrame: false })
   const home = await securityHeaderSet(config, { postImages: false, videoFrame: true })
+  const book = await securityHeaderSet(config, {
+    postImages: false,
+    videoFrame: false,
+    schedulerFrame: config.scheduleUrl && new URL(config.scheduleUrl).origin,
+  })
   return define.middleware(async (ctx) => {
     const set = isPostPage(ctx.url.pathname)
       ? posts
       : pathLanguage(ctx.url.pathname).path === `/`
       ? home
+      : pathLanguage(ctx.url.pathname).path === BOOK_PATH
+      ? book
       : site
     let response: Response
     try {

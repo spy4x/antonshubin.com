@@ -207,6 +207,28 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
+  it("lets /book, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
+    const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
+    const frameSrc = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
+    }
+
+    expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
+    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    for (const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books"]) {
+      expect(await frameSrc(path), path).toBeUndefined()
+    }
+  })
+
+  it("adds no frame-src to /book while SCHEDULE_URL is unset", async () => {
+    const response = await (await securedApp())(new Request(`${config.webAppOrigin}/book`), info)
+    await response.body?.cancel()
+
+    expect(response.headers.get("content-security-policy")).toBe(policy)
+  })
+
   it("sends the policy, nosniff, no-referrer, the frame ban and HSTS with a page", async () => {
     const response = await (await securedApp())(new Request(`${config.webAppOrigin}/page`), info)
 
