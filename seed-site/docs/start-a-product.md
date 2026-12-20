@@ -55,7 +55,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Delete  | Seed's blog posts, except `README.md`  | `libs/server/blog/seed-posts/`                           |
 | Delete  | The link cards of Seed's posts         | `libs/server/blog/seed-posts/og/`, drawn by `screenshots/blog-og.ts` and `screenshots/blog-og.html` |
 | Replace | Home, about, features, admin and pricing copy | `routes/index.tsx` (its copy is in `content/home.ts`), `[[lang]]/about.tsx` (its copy is in `content/about.ts`), `[[lang]]/features.tsx`, `[[lang]]/admin.tsx`, `[[lang]]/pricing.tsx` |
-| Replace | The `/work` page and its client projects | `routes/work/index.tsx`, `content/work.ts`, `content/projects.ts`, `content/testimonials.ts` |
+| Replace | The `/work` page, its client project pages and their data | `routes/work/`, `components/case-frame/`, `content/work.ts`, `content/case-page.ts`, `content/projects.ts`, `content/testimonials.ts` |
 | Rewrite | Every feature and feature page         | `features-data.tsx`, `[[lang]]/features/[slug].tsx`      |
 | Replace | The admin page's list of modules       | `admin-modules.ts`, checked by `admin-modules.test.ts`   |
 | Delete  | The `/features/admin` redirect, with `/admin` | `routes/features/admin.ts`                        |

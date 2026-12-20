@@ -1,7 +1,9 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
 import { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
-import { WORK_UPDATED, workHead } from "./content/work.ts"
+import { caseDescription, caseTitle } from "./content/case-page.ts"
+import { requireProject } from "./content/projects.ts"
+import { WORK_UPDATED, workHead, workHref } from "./content/work.ts"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
@@ -79,6 +81,12 @@ const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
   )
 })
 
+/** The head of the case page of the client project `slug`. */
+function caseHead(slug: string): PageHead {
+  const project = requireProject(slug)
+  return { title: caseTitle(project), description: caseDescription(project) }
+}
+
 /**
  * The website's public pages, in the order a visitor meets them. It lives apart from `site.tsx`
  * because it reads every page's head, and every page imports `site.tsx`.
@@ -87,6 +95,12 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, homeHead, HOME_UPDATED),
   sitePage(`/about`, ABOUT_HEAD, ABOUT_UPDATED, true),
   sitePage(`/work`, workHead(), WORK_UPDATED, true),
+  sitePage(workHref(`connectful`), caseHead(`connectful`), WORK_UPDATED, true),
+  sitePage(workHref(`gopingu`), caseHead(`gopingu`), WORK_UPDATED, true),
+  sitePage(workHref(`microwork`), caseHead(`microwork`), WORK_UPDATED, true),
+  sitePage(workHref(`calltrack`), caseHead(`calltrack`), WORK_UPDATED, true),
+  sitePage(workHref(`sajari`), caseHead(`sajari`), WORK_UPDATED, true),
+  sitePage(workHref(`code-review`), caseHead(`code-review`), WORK_UPDATED, true),
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
   sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
   ...DOC_PAGES,
