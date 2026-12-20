@@ -15,6 +15,10 @@ import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import ApiDocs, { handler as apiDocs } from "./routes/[[lang]]/docs/api.tsx"
 import { CUSTOM_CASE_SLUGS } from "./content/case-page.ts"
 import Connectful from "./routes/work/connectful.tsx"
+import Corecircle from "./routes/work/corecircle.tsx"
+import Roley from "./routes/work/roley.tsx"
+import Smartlite from "./routes/work/smartlite.tsx"
+import Sogroya from "./routes/work/sogroya.tsx"
 import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import DocsIndex from "./routes/[[lang]]/docs/index.tsx"
 import { handler as doc } from "./routes/[[lang]]/docs/[slug].tsx"
@@ -74,6 +78,10 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/infrastructure", { component: view(Infrastructure) })
     .route("/work", { component: view(Work) })
     .route("/work/connectful", { component: view(Connectful) })
+    .route("/work/sogroya", { component: view(Sogroya) })
+    .route("/work/roley", { component: view(Roley) })
+    .route("/work/smartlite", { component: view(Smartlite) })
+    .route("/work/corecircle", { component: view(Corecircle) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
@@ -719,6 +727,10 @@ describe("the public website", () => {
         "/why-not-just-ai",
         "/work",
         "/work/connectful",
+        "/work/sogroya",
+        "/work/roley",
+        "/work/smartlite",
+        "/work/corecircle",
         "/work/gopingu",
         "/work/microwork",
         "/work/calltrack",
@@ -752,6 +764,10 @@ describe("the public website", () => {
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
       "/work/connectful": "2026-12-20T00:00:00.000Z",
+      "/work/sogroya": "2026-12-20T00:00:00.000Z",
+      "/work/roley": "2026-12-20T00:00:00.000Z",
+      "/work/smartlite": "2026-12-20T00:00:00.000Z",
+      "/work/corecircle": "2026-12-20T00:00:00.000Z",
       "/work/gopingu": "2026-12-20T00:00:00.000Z",
       "/work/microwork": "2026-12-20T00:00:00.000Z",
       "/work/calltrack": "2026-12-20T00:00:00.000Z",
