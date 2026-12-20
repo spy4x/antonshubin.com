@@ -9,6 +9,7 @@ import { PLANS } from "@domain/billing"
 import { demoPlans, demoSavings } from "./components/pricing-demo-plans.tsx"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import About from "./routes/[[lang]]/about.tsx"
 import Admin, { ADMIN_HEAD } from "./routes/[[lang]]/admin.tsx"
 import { PUBLIC_DEMO_ADMIN } from "@server/auth/demo-accounts.ts"
 import Features from "./routes/[[lang]]/features.tsx"
@@ -77,6 +78,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
+    .route("{/:lang}?/about", { component: view(About) })
     .route("{/:lang}?/features", { component: view(Features) })
     .get("{/:lang}?/features/:slug", featurePage.GET!)
     .route("/admin", { component: view(Admin) })
@@ -305,7 +307,10 @@ describe("the public website", () => {
   it("keeps every title within 60 characters and naming the site once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
-      const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
+      const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
+        "&amp;",
+        "&",
+      )
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
@@ -439,9 +444,11 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home page is the author's own, about his team and services, not about the app.
+    // The home and about pages are the author's own, about his team and services, not about the app.
     for (
-      const { path } of SITE_PAGES.filter(({ path }) => path !== "/" && !path.startsWith("/docs/"))
+      const { path } of SITE_PAGES.filter(({ path }) =>
+        path !== "/" && path !== "/about" && !path.startsWith("/docs/")
+      )
     ) {
       const { html } = await page(path)
       // What a reader hears or a crawler reads: the text, and the alt, title, label and meta words.
@@ -1128,6 +1135,7 @@ describe("the public website", () => {
     expect(locs).toEqual(
       [
         "/",
+        "/about",
         "/features",
         "/features/sign-in",
         "/features/groups",
@@ -1160,6 +1168,7 @@ describe("the public website", () => {
     expect(Object.values(lastmods)).not.toContain(undefined)
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
+      "/about": "2026-12-20T00:00:00.000Z",
       "/features": "2026-12-03T00:00:00.000Z",
       "/features/sign-in": "2026-11-02T00:00:00.000Z",
       "/features/groups": "2026-11-01T00:00:00.000Z",
