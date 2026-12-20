@@ -83,6 +83,20 @@ for (const how of ["a click", "Space"] as const) {
   })
 }
 
+for (const how of ["a click", "Space"] as const) {
+  test(`counts a play of FoodRazor's video pressed with ${how} as a demo play`, async ({ page }) => {
+    await page.goto("/work/foodrazor")
+    await stayOnPage(page, "click")
+    const play = page.getByRole("link", { name: /Play video/ })
+    if (how === "a click") await play.click()
+    else {
+      await play.focus()
+      await page.keyboard.press("Space")
+    }
+    expect(await events(page)).toEqual([{ name: "demo-play", data: { from: "case-video" } }])
+  })
+}
+
 test("loads no tracker on a page whose address carries a newsletter token", async ({ page }) => {
   await page.goto("/unsubscribe?list=news&token=not-a-real-token")
 

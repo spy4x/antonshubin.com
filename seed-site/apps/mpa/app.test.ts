@@ -193,7 +193,7 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("lets the home page, and no other page, frame the video player", async () => {
+  it("lets the home page and the FoodRazor page, and no other page, frame the video player", async () => {
     const app = await securedApp()
     const frameSrc = async (path: string) => {
       const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
@@ -202,7 +202,20 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
-    for (const path of ["/page", "/blog", "/blog/a-post", "/privacy", "/how-i-work"]) {
+    expect(await frameSrc("/work/foodrazor")).toBe(
+      "frame-src 'self' https://www.youtube-nocookie.com",
+    )
+    for (
+      const path of [
+        "/page",
+        "/blog",
+        "/blog/a-post",
+        "/privacy",
+        "/how-i-work",
+        "/work",
+        "/work/truth-or-dare",
+      ]
+    ) {
       expect(await frameSrc(path), path).toBeUndefined()
     }
   })

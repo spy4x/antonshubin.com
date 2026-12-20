@@ -112,6 +112,8 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(workHref(`roley`), caseHead(`roley`), WORK_UPDATED, true),
   sitePage(workHref(`smartlite`), caseHead(`smartlite`), WORK_UPDATED, true),
   sitePage(workHref(`corecircle`), caseHead(`corecircle`), WORK_UPDATED, true),
+  sitePage(workHref(`foodrazor`), caseHead(`foodrazor`), WORK_UPDATED, true),
+  sitePage(workHref(`truth-or-dare`), caseHead(`truth-or-dare`), WORK_UPDATED, true),
   sitePage(workHref(`gopingu`), caseHead(`gopingu`), WORK_UPDATED, true),
   sitePage(workHref(`microwork`), caseHead(`microwork`), WORK_UPDATED, true),
   sitePage(workHref(`calltrack`), caseHead(`calltrack`), WORK_UPDATED, true),

@@ -13,6 +13,9 @@ import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/secu
 
 const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
 
+/** The pages that play a YouTube video in place, so their policy allows its frame. */
+const VIDEO_PAGES = [`/`, `/work/foodrazor`]
+
 /**
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
  * and the MPA's server is not Hono. A page here loads one stylesheet from its own origin and no
@@ -30,7 +33,8 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
  * page keeps `img-src 'self' data:`.
  *
  * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
- * page's video opens in place on a click. Only the home page gets it.
+ * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
+ * it ({@link VIDEO_PAGES}).
  */
 async function securityHeaderSet(
   config: MpaConfig,
@@ -76,7 +80,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
   return define.middleware(async (ctx) => {
     const set = isPostPage(ctx.url.pathname)
       ? posts
-      : pathLanguage(ctx.url.pathname).path === `/`
+      : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
       ? home
       : site
     let response: Response
