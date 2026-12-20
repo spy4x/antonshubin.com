@@ -222,7 +222,7 @@ describe(`the work page`, () => {
     for (const href of [`/catalog`, `/how-i-work`, `/infrastructure`]) {
       expect(band).toContain(`href="${href}"`)
     }
-    expect(band).not.toContain(`/brief`)
+    expect(band).not.toContain(`data-umami-event="brief"`)
     expect(html.indexOf(`data-tools-line`)).toBeGreaterThan(html.indexOf(`id="cta-bottom"`))
     expect(html).toContain(`href="/tools"`)
   })

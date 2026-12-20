@@ -7,7 +7,7 @@
 export const UPWORK_URL = `https://www.upwork.com/freelancers/ashubin`
 
 /** The profile's figures, as they are written on it. */
-const PROOF = {
+export const PROOF = {
   jobs: `80`,
   jobSuccess: `100%`,
   earned: `$300K+`,
@@ -244,6 +244,38 @@ export const TESTIMONIALS: readonly Testimonial[] = [
       period: `2015–2016`,
       client: `Andy Gough`,
       clientHref: `https://www.linkedin.com/in/andy-gough-bb262b55/`,
+    },
+  },
+]
+
+/** The two excerpts the About page shows: reviews the home page does not. */
+export const ABOUT_TESTIMONIALS: readonly Testimonial[] = [
+  {
+    id: `corecircle-1`,
+    rating: 5,
+    excerpt:
+      `A few months back, we were having major problems with the code that was implemented by our first back-end developer. … Anton helped us out and solved all of the problems we had.`,
+    sourceHref: `https://www.upwork.com/freelancers/~01bad246d7ab0effef?p=1515677899159715840`,
+    project: {
+      slug: `corecircle`,
+      title: `Corecircle`,
+      period: `2021`,
+      client: `Nastassia Ponomarenko`,
+      clientHref: `https://www.linkedin.com/in/nastassia-ponomarenko/`,
+    },
+  },
+  {
+    id: `foodrazor-2`,
+    rating: 5,
+    excerpt:
+      `Anton has helped our company build a world-class application, not only with his master class programming skills but also helping us find other amazing developers to join our team. … I highly recommend him and he is worth every cent.`,
+    sourceHref: `https://www.upwork.com/freelancers/~01bad246d7ab0effef?p=1239899293513781248`,
+    project: {
+      slug: `foodrazor`,
+      title: `FoodRazor`,
+      period: `2018–2019`,
+      client: `Michael Distel`,
+      clientHref: `https://www.linkedin.com/in/michaeldistel/`,
     },
   },
 ]

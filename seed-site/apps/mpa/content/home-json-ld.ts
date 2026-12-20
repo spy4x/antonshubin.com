@@ -40,11 +40,11 @@ const KNOWS_ABOUT = [
 ]
 
 /**
- * The home page's structured data, as antonshubin.com has always published it: the person, the
- * company, the site and the page. No review or rating of Anton's own work: a search engine treats
- * that as self-serving.
+ * The structured data every page of antonshubin.com carries, as it has always published it: the
+ * person, the company and the site. No review or rating of Anton's own work: a search engine
+ * treats that as self-serving.
  */
-export const HOME_JSON_LD: readonly unknown[] = [
+export const SITE_JSON_LD: readonly unknown[] = [
   {
     ...PERSON_JSON_LD,
     alternateName: `spy4x`,
@@ -93,6 +93,11 @@ export const HOME_JSON_LD: readonly unknown[] = [
     inLanguage: `en-US`,
     publisher: { "@id": PERSON_JSON_LD["@id"] },
   },
+]
+
+/** The home page's structured data: {@link SITE_JSON_LD} and the page. */
+export const HOME_JSON_LD: readonly unknown[] = [
+  ...SITE_JSON_LD,
   {
     "@type": `WebPage`,
     "@id": `${AUTHOR_URL}/#webpage`,

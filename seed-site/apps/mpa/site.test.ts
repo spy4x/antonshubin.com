@@ -4,6 +4,7 @@ import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import About from "./routes/[[lang]]/about.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
@@ -61,6 +62,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
+    .route("{/:lang}?/about", { component: view(About) })
     .route("/work", { component: view(Work) })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
@@ -205,7 +207,10 @@ describe("the public website", () => {
   it("keeps every title within 60 characters and naming the site once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
-      const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'")
+      const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
+        "&amp;",
+        "&",
+      )
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
@@ -304,10 +309,10 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home and work pages are the author's own, about his team and services, not the app.
+    // The home, about and work pages are the author's own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
-        path !== "/" && path !== "/work" && !path.startsWith("/docs/")
+        path !== "/" && path !== "/about" && path !== "/work" && !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -686,6 +691,7 @@ describe("the public website", () => {
     expect(locs).toEqual(
       [
         "/",
+        "/about",
         "/work",
         "/docs/api",
         "/docs",
@@ -709,6 +715,7 @@ describe("the public website", () => {
     expect(Object.values(lastmods)).not.toContain(undefined)
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
+      "/about": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day

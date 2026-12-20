@@ -1,4 +1,5 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
+import { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { WORK_UPDATED, workHead } from "./content/work.ts"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
@@ -84,6 +85,7 @@ const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
  */
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, homeHead, HOME_UPDATED),
+  sitePage(`/about`, ABOUT_HEAD, ABOUT_UPDATED, true),
   sitePage(`/work`, workHead(), WORK_UPDATED, true),
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
   sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),

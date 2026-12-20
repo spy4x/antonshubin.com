@@ -47,6 +47,7 @@ export { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY }
 export type OgImageKey =
   | `home`
   | `subscribe`
+  | `about`
 
 /**
  * What each Open Graph image says: its big headline and the small line under it. The image's alt
@@ -60,6 +61,11 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
   subscribe: {
     headline: `What shipped in Seed, briefly.`,
     line: `A short email when it changes`,
+  },
+  about: {
+    headline: `About Anton Shubin`,
+    line:
+      `Software developer since 2010, freelancing since 2013, co-founder and CEO of NeatSoft PTE LTD in Singapore. Based in Singapore`,
   },
 }
 
@@ -165,7 +171,7 @@ export function siteBreadcrumbsJsonLd(
   path: string,
   name: string,
   language: Language = DEFAULT_LANGUAGE,
-): unknown {
+): ReturnType<typeof breadcrumbListJsonLd> {
   return breadcrumbListJsonLd(`${origin}${localePath(language, path)}`, [
     { name: SITE_NAME, href: `${origin}${localePath(language, `/`)}` },
     { name },
@@ -202,8 +208,8 @@ export interface SitePageHead {
    * Its size is stated only when given.
    */
   image?: { url: string; alt: string; width?: number; height?: number }
-  /** The Open Graph type: `article` for a blog post. Defaults to `website`. */
-  ogType?: `website` | `article`
+  /** The Open Graph type: `article` for a blog post, `profile` for a person's page. Defaults to `website`. */
+  ogType?: `website` | `article` | `profile`
   /** Structured data about the page, such as a FAQ or the software, for its JSON-LD graph. */
   jsonLd?: readonly unknown[]
 }

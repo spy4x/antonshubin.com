@@ -5,10 +5,10 @@ import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise, WORDS } from "
 import { Band } from "./band.tsx"
 import { ARROW, TEXT_LINK } from "./home-section.tsx"
 
-/** The promises the band shows: the two that lower a first engagement's risk. */
-const BAND_PROMISES = [`refund`, `first-milestone`].map(promise)
+/** The promises the band shows unless a page names others: the two that lower a first engagement's risk. */
+const BAND_PROMISES = [`refund`, `first-milestone`]
 
-/** One quiet text link after Book. */
+/** One quiet text link after the band's buttons. */
 export interface BandLink {
   href: string
   label: string
@@ -17,13 +17,18 @@ export interface BandLink {
 /**
  * A page's closing band: two promises, then the ways to start. Book is the page's one filled
  * button. By default the second way is the written brief; a page that passes `links` shows those
- * quiet links after Book instead, and, without a `heading`, names the band "Next step".
+ * quiet links after Book instead, unless it also passes `brief`, and, without a `heading`, names
+ * the band "Next step".
  */
 export function ClosingBand(
-  { heading, scheduleUrl, links }: {
+  { heading, scheduleUrl, promiseIds = BAND_PROMISES, links = [], brief = links.length === 0 }: {
     heading?: string
     scheduleUrl?: string
+    /** The promises to show, by id. */
+    promiseIds?: readonly string[]
     links?: readonly BandLink[]
+    /** Show the written-brief button; on by default only when there are no links. */
+    brief?: boolean
   },
 ): JSX.Element {
   return (
@@ -41,7 +46,7 @@ export function ClosingBand(
           </h2>
         )}
         <ul class="grid gap-4 sm:grid-cols-2">
-          {BAND_PROMISES.map((p) => (
+          {promiseIds.map(promise).map((p) => (
             <li key={p.id}>
               <p class="text-lg font-semibold">{p.title}</p>
               <p class="mt-1 text-sm text-muted">{p.desc}</p>
@@ -59,28 +64,27 @@ export function ClosingBand(
               {BOOK_LABEL}
             </Button>
           )}
-          {links
-            ? links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                {...eventAttrs(`cta`, { place: `band`, target: link.href })}
-                class={`inline-flex min-h-11 items-center text-sm ${TEXT_LINK}`}
-              >
-                {link.label}
-                {ARROW}
-              </a>
-            ))
-            : (
-              <Button
-                href={BRIEF_HREF}
-                variant="outline"
-                size="lg"
-                {...eventAttrs(`brief`, { place: `band` })}
-              >
-                {BRIEF_LABEL}
-              </Button>
-            )}
+          {brief && (
+            <Button
+              href={BRIEF_HREF}
+              variant="outline"
+              size="lg"
+              {...eventAttrs(`brief`, { place: `band` })}
+            >
+              {BRIEF_LABEL}
+            </Button>
+          )}
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              {...eventAttrs(`cta`, { place: `band`, target: link.href })}
+              class={`inline-flex min-h-11 items-center text-sm ${TEXT_LINK}`}
+            >
+              {link.label}
+              {ARROW}
+            </a>
+          ))}
         </div>
       </div>
     </Band>
