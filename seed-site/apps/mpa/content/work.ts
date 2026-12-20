@@ -11,6 +11,8 @@ import {
 /** The small words the `/work` page prints around its data. */
 export const WORK_WORDS = {
   heading: `Client work`,
+  /** The breadcrumb's name for this page, as the old site's BreadcrumbList had it. */
+  crumb: `Work`,
   highlights: `Highlights`,
   archive: `Archive`,
   hiredAgain: `Hired again`,

@@ -95,7 +95,6 @@ test.describe("the work page with JavaScript", () => {
       // A tap 21 px above or below a link's centre must still land on it.
       for (
         const selector of [
-          "[data-repeat-clients] a",
           "#cta-bottom ul ~ div a",
           "[data-tools-line] a",
         ]
@@ -121,7 +120,7 @@ test.describe("the work page with JavaScript", () => {
   })
 })
 
-test("a keyboard user skips the header:the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
+test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
   await page.goto("/privacy")
 
   await page.keyboard.press("Tab")

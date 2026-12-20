@@ -246,5 +246,7 @@ describe(`the work page`, () => {
       slugs.map((s) => `https://antonshubin.com/work/${s}#project`),
     )
     expect(html).not.toMatch(/"@type":"(Review|AggregateRating)"/)
+    const crumbItems = crumbs.itemListElement as Record<string, unknown>[]
+    expect(crumbItems.at(-1)?.name).toBe(`Work`)
   })
 })

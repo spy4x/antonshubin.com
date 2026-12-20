@@ -283,7 +283,7 @@ export default define.page(function Work({ state }) {
     image: { url: `${origin}/img/og/work.png`, alt: title, width: 1200, height: 630 },
     jsonLd: [
       ...workJsonLd(all, `${origin}${WORK_PATH}`, title, description),
-      siteBreadcrumbsJsonLd(origin, WORK_PATH, WORK_WORDS.heading),
+      siteBreadcrumbsJsonLd(origin, WORK_PATH, WORK_WORDS.crumb),
     ],
   }
   return (
