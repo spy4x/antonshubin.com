@@ -20,10 +20,9 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
  * framing, images aside (below). Its
  * `Referrer-Policy: no-referrer` also covers the newsletter pages, whose address carries a token.
  *
- * Two things widen it. The pricing page's form posts to the MPA, which redirects to the SPA's
- * sign-up, and a browser applies `form-action` to that redirect too: on a domain of its own the
- * MPA therefore allows the SPA's origin there, and the demo's origin when `DEMO_ORIGIN` sets one. With analytics on, the Umami origin is allowed in
- * `script-src` (its tracker) and `connect-src` (the events it sends), and nowhere else.
+ * Every form posts to the MPA itself and redirects within it, so `form-action` stays `'self'`. With
+ * analytics on, the Umami origin is allowed in `script-src` (its tracker) and `connect-src` (the
+ * events it sends), and nowhere else.
  *
  * With `postImages`, `img-src` also allows any `https:` image: a blog post's cover and the images
  * in its body are `https:` addresses wherever the operator keeps them. Only operators write posts,
@@ -38,16 +37,10 @@ async function securityHeaderSet(
   { postImages, videoFrame }: { postImages: boolean; videoFrame: boolean },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
-  // The pricing form's redirect goes to the demo's `/try` when the demo has a host of its own.
-  const formAction = [
-    ...(config.apiOrigin === config.webAppOrigin ? [] : [config.apiOrigin]),
-    ...(config.demoOrigin ? [config.demoOrigin] : []),
-  ]
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
   const dev: boolean = import.meta.env?.DEV ?? false
   const headers = await securityHeaderList({
     extraSources: {
-      ...(formAction.length ? { formAction } : {}),
       ...(postImages ? { imgSrc: [`https:`] } : {}),
       ...(umami ? { scriptSrc: [umami], connectSrc: [umami] } : {}),
       ...(dev

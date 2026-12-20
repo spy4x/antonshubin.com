@@ -84,3 +84,13 @@ docs/screenshots/admin-video.ts
 docs/screenshots/screencast.ts
 e2e/mpa/admin.mpa.ts
 e2e/mpa/features.mpa.ts
+apps/mpa/media/video/admin-panel.mp4
+apps/mpa/media/video/admin-panel.webm
+apps/mpa/media/video/offline-loop-dark.mp4
+apps/mpa/media/video/offline-loop-dark.webm
+apps/mpa/media/video/realtime-loop-dark.mp4
+apps/mpa/media/video/realtime-loop-dark.webm
+apps/mpa/media/video/shortcuts-loop-dark.mp4
+apps/mpa/media/video/shortcuts-loop-dark.webm
+apps/mpa/media/video/speed-loop-dark.mp4
+apps/mpa/media/video/speed-loop-dark.webm

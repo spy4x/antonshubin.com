@@ -1,7 +1,7 @@
 ---
+
 name: recapture-shots
-description: Re-capture the product screenshots, both the public website's (apps/mpa/static/shots and og cards, by apps/mpa/screenshots/capture.ts) and the README's (docs/screenshots, by docs/screenshots/record.ts). Use after a change that alters how a photographed screen looks in a significant way, and ask the owner when unsure. Also re-records the admin panel video of the website's /admin page (docs/screenshots/admin-video.ts) and the website's four feature loops (apps/mpa/screenshots/loops.ts) when a screen they show changed significantly.
----
+description: Re-capture the product screenshots, both the public website's (apps/mpa/static/shots and og cards, by apps/mpa/screenshots/capture.ts) and the README's (docs/screenshots, by docs/screenshots/record.ts). Use after a change that alters how a photographed screen looks in a significant way, and ask the owner when unsure.---
 
 # Re-capture the product screenshots
 
@@ -11,19 +11,6 @@ Two sets of pictures show the product, and both are re-captured together:
   `apps/mpa/static/shots/` and `apps/mpa/static/og/`.
 - The README: the stills, the sign-up GIF and the GitHub social preview, made by
   `docs/screenshots/record.ts` and committed under `docs/screenshots/`.
-
-The admin panel video on the website's `/admin` page is a third piece, made by
-`docs/screenshots/admin-video.ts` (`deno task video:admin`) and committed under
-`apps/mpa/media/video/` and `apps/mpa/static/video/`. Re-record it in the same PR when the change
-altered a screen the video shows significantly; its header names the shots.
-
-The website's four feature loops (realtime sync, offline editing, keyboard shortcuts, instant
-screens) are a
-fourth, made by `apps/mpa/screenshots/loops.ts` (`deno task loops` in `apps/mpa`) and committed
-under `apps/mpa/media/video/` and `apps/mpa/static/video/`. They are recorded once, in the dark
-theme, and the site shows that one copy in both of its themes. Re-record them in the same PR when
-the change altered the notes list, the note view, the note editor, the conflict chooser, the search
-palette or the shell significantly.
 
 `AGENTS.seed.md`, "Product screenshots", says when to run this. This skill says how.
 
@@ -77,30 +64,7 @@ It signs the demo user `alex.rivera@example.com` up with the code the worker mai
 reads from the API's development route `/api/test/last-mail`; that route exists only with
 `ENV=dev`. It deletes the demo user through `/api/test/cleanup-user` before it starts, so any
 development database works, also one where an earlier run left the user, and again when it ends,
-also when it fails, so the admin panel video never shows the user.
-
-When the video needs it too, record it last, on a freshly seeded database, as the header of
-`docs/screenshots/admin-video.ts` says (`ENV=dev deno task db:reset`, then restart the API and the
-worker), with the API run as a release build (`APP_VERSION` and `APP_COMMIT`, which System
-shows; the header says how):
-
-```bash
-APP_URL=http://app.localhost ADMIN_URL=http://admin.localhost SEED_PASSWORD=… APP_VERSION=… systemd-run --user --scope --quiet -p TasksMax=4000 -p MemoryMax=8G timeout 900 deno task video:admin
-```
-
-When the loops need it, record them from `apps/mpa` (`deno task loops realtime` remakes one):
-
-```bash
-systemd-run --user --scope --quiet -p TasksMax=4000 -p MemoryMax=8G timeout 900 deno task loops
-```
-
-It prints each clip's length and sizes; every file stays under 600 KB and each clip lasts 5 to 8
-seconds.
-
-The admin video's run prints the length, the file sizes and the music's loudness. Update `apps/mpa/admin-video.ts`
-with them (the seconds from `ffprobe` of the MP4, rounded; the MP4's size; the upload date with
-its timezone) and with one transcript line per shot of the new cut, then the e2e tests in
-`e2e/mpa/admin.mpa.ts` that pin the length, the number of shots and the size.
+also when it fails.
 
 ## 4. Look, then ship
 
@@ -110,19 +74,13 @@ its timezone) and with one transcript line per shot of the new cut, then the e2e
    `ffmpeg -i sign-up-flow.gif -vf "select='not(mod(n,20))'" -fps_mode vfr f%02d.png`. Check each
    against the screen it shows: right data, nothing cut off, both themes, no spinner or toast
    caught mid-flight.
-2. Update the README's alt text so it describes the new pictures. For the video, extract stills
-   of key moments (`ffmpeg -i admin-panel.mp4 -vf fps=2 still-%03d.png` in your scratch folder),
-   look at each, and check that the transcript matches what the video shows.
-3. For the loops, extract a contact sheet of each clip
-   (`ffmpeg -i realtime-loop-dark.webm -vf "fps=2,scale=720:-1,tile=3x4" -frames:v 1 sheet.png`
-   in your scratch folder) and check that the pointer moves to each target and the story reads
-   from start to end.
-4. Check the budgets the website's README names: 90 KB for the notes hero at 1280, 70 KB for the
+2. Update the README's alt text so it describes the new pictures.
+3. Check the budgets the website's README names: 90 KB for the notes hero at 1280, 70 KB for the
    rest, under 2.5 MB for the folder (`du -sb apps/mpa/static/shots`).
-5. Stop what you started: `deno task compose down` and `deno task proxy:stop`, unless the stack was
+4. Stop what you started: `deno task compose down` and `deno task proxy:stop`, unless the stack was
    already running before you began. Then run the orphan sweep.
-6. Open a PR with the before and after of the main pictures. A design reviewer checks it, as for
+5. Open a PR with the before and after of the main pictures. A design reviewer checks it, as for
    any visible change; merge and deploy as `AGENTS.seed.md` says.
-7. `docs/screenshots/social-preview.png` reaches GitHub only when the owner uploads it in the
+6. `docs/screenshots/social-preview.png` reaches GitHub only when the owner uploads it in the
    repository's settings (General, "Social preview"); no agent can. When it changed, the PR body
    and the final report name this under "Needs you".

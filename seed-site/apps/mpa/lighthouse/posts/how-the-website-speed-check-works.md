@@ -24,7 +24,7 @@ one. What it says is true of the check itself.
 ## What is measured
 
 The check opens addresses from `lighthouserc.json` in Lighthouse's mobile mode: a slow phone on
-a throttled network. A pull request measures one page of each kind (the home page, pricing, a blog
+a throttled network. A pull request measures one page of each kind (the home page, a blog
 post and the docs, listed in `quick.ts`) once each, so it waits about a minute. A merge to `main`
 measures every address three times, and the median counts.
 

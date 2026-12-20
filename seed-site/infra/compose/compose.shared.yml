@@ -1287,10 +1287,6 @@ services:
       - MPA_UMAMI_WEBSITE_ID=${MPA_UMAMI_WEBSITE_ID:-}
       # IndexNow (docs/blog.md): served at /<key>.txt, the same key the worker pings with.
       - INDEXNOW_KEY=${INDEXNOW_KEY:-}
-      # The public demo (docs/demo.md): the `/admin` page publishes the demo's admin account and
-      # links to the admin app's host.
-      - DEMO_MODE=${DEMO_MODE:-}
-      - ADMIN_DOMAIN=${ADMIN_DOMAIN:-}
       # A demo on its own host (docs/demo.md): the try links go to its /try. Empty: the app's.
       - DEMO_ORIGIN=${DEMO_ORIGIN:-}
       # An https address: the home page shows its Book buttons, which link /book, only when set.
