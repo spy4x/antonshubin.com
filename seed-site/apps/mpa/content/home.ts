@@ -9,6 +9,9 @@ export const UPWORK_URL = `https://www.upwork.com/freelancers/ashubin`
 /** The profile's figures, as they are written on it. */
 export const PROOF = {
   jobs: `80`,
+  /** Upwork's jobs are only part of the career: "projects" is the whole of it. */
+  projects: `80+`,
+  topPercent: `Top 1%`,
   jobSuccess: `100%`,
   earned: `$300K+`,
   expertVetted: `Expert-Vetted`,
@@ -315,6 +318,13 @@ export const OFFERS: readonly HomeOffer[] = [
     price: `$150/hour or from $3,000/month`,
   },
 ]
+
+/** The service with this slug; throws on a typo, so a bad slug fails the build, not a visitor. */
+export function requireOffer(slug: string): HomeOffer {
+  const found = OFFERS.find((offer) => offer.slug === slug)
+  if (!found) throw new Error(`content/home.ts: no offer "${slug}"`)
+  return found
+}
 
 /** How the work is priced, once. */
 export const PRICING_RULE =
