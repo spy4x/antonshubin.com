@@ -29,7 +29,7 @@ export function ProjectReviews(
       )}
       <div class="space-y-4">
         {reviews.map((t) => (
-          <figure key={t.id} class="rounded-xl border border-subtle bg-surface p-5">
+          <figure key={t.id} class="rounded-xl border border-subtle bg-surface p-6">
             <figcaption class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <Rating value={t.rating} />
               {!once && <ReviewSource project={project} href={t.sourceHref} />}
@@ -52,7 +52,7 @@ export function PullQuote(
   { project, review }: { project: Project; review: Testimonial },
 ): JSX.Element {
   return (
-    <figure data-pull-quote class="border-s-2 border-strong ps-5">
+    <figure data-pull-quote class="border-s-2 border-strong ps-6">
       <blockquote cite={review.sourceHref} class="max-w-2xl text-xl leading-snug">
         <p>“{review.excerpt}”</p>
       </blockquote>

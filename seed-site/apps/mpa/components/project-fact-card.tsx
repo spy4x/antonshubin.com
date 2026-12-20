@@ -63,7 +63,7 @@ export function ProjectFactCard(
         )}
       </dl>
       {scheduleUrl && (
-        <div class="mt-5">
+        <div class="mt-6">
           <Button
             href={BOOK_HREF}
             variant="outline"

@@ -113,7 +113,7 @@ export function CaseBuilt(
   return (
     <div
       data-case-built
-      class="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start"
+      class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start"
     >
       {tags.length > 0
         ? (
@@ -144,7 +144,7 @@ export function CaseMore({ related }: { related: Project[] }): JSX.Element | nul
             <a
               href={workHref(p.slug)}
               data-more-work={p.slug}
-              class="block h-full rounded-xl border border-subtle bg-surface p-5 transition-colors hover:border-strong"
+              class="block h-full rounded-xl border border-subtle bg-surface p-6 transition-colors hover:border-strong"
             >
               <h3 class="text-lg font-semibold">{p.title}</h3>
               <p class="mt-2 text-sm text-muted">{projectLead(p)}</p>
