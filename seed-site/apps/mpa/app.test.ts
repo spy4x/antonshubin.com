@@ -193,7 +193,7 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("lets the home page, and no other page, frame the video player", async () => {
+  it("lets the home page and the FoodRazor page, and no other page, frame the video player", async () => {
     const app = await securedApp()
     const frameSrc = async (path: string) => {
       const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
@@ -202,8 +202,36 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
-    for (const path of ["/page", "/blog", "/blog/a-post", "/privacy", "/how-i-work"]) {
+    expect(await frameSrc("/work/foodrazor")).toBe(
+      "frame-src 'self' https://www.youtube-nocookie.com",
+    )
+    for (
+      const path of [
+        "/page",
+        "/blog",
+        "/blog/a-post",
+        "/privacy",
+        "/how-i-work",
+        "/work",
+        "/work/truth-or-dare",
+      ]
+    ) {
       expect(await frameSrc(path), path).toBeUndefined()
+    }
+  })
+
+  it("sends the origin as referrer from the video pages only, since YouTube refuses an embed without one", async () => {
+    const app = await securedApp()
+    const referrer = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("referrer-policy")
+    }
+
+    expect(await referrer("/")).toBe("strict-origin-when-cross-origin")
+    expect(await referrer("/work/foodrazor")).toBe("strict-origin-when-cross-origin")
+    for (const path of ["/page", "/blog/a-post", "/work", "/work/truth-or-dare"]) {
+      expect(await referrer(path), path).toBe("no-referrer")
     }
   })
 
