@@ -113,6 +113,8 @@ export const PROJECTS: readonly Project[] = [
     kind: `real-time multiplayer game`,
     alternateName: `Truth or Dare`,
     heroSize: { width: 1600, height: 2021 },
+    heroSrcset:
+      `/img/projects/truth-or-dare/01-home-800.webp 800w, /img/projects/truth-or-dare/01-home.webp 1600w`,
     cardImage: { src: `/img/projects/truth-or-dare/card.webp`, width: 720, height: 450 },
     catalogSlug: `cto-advisory-retainer`,
     externalURL: `https://darechat.me`,
@@ -140,8 +142,8 @@ export const PROJECTS: readonly Project[] = [
     ],
     logoImageURL: `/img/projects/truth-or-dare/logo.svg`,
     screenshotURLs: [
-      `01-home.png`,
-      `03-swagger-overview.png`,
+      `01-home.webp`,
+      `03-swagger-overview.webp`,
       `04-game-modes.webp`,
       `05-truth-or-dare.webp`,
       `06-players-list.webp`,
