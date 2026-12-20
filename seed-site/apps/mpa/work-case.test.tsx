@@ -143,6 +143,46 @@ describe(`a client case page`, () => {
     }
   })
 
+  it(`sets no inline style, which the CSP blocks, and bounds the strip slides by class`, async () => {
+    for (const slug of SLUGS) {
+      const html = await page(slug)
+
+      expect(html).not.toMatch(/\sstyle=/)
+      const gallery = html.match(/<ul class="[^"]*" data-gallery-strip/)
+      if (requireProject(slug).screenshotURLs!.length > 1) {
+        expect(gallery?.[0]).toMatch(/lg:\[&amp;>li\]:max-w-(132|64)\b/)
+        expect(gallery?.[0]).toMatch(/lg:\[&amp;_img\]:max-h-\[[\d.]+rem\]/)
+      }
+    }
+  })
+
+  it(`caps the strip slide at the hero's width: 33rem landscape, 16rem for a phone screen`, async () => {
+    expect((await page(`code-review`)).match(/lg:\[&amp;>li\]:max-w-\d+/)![0]).toContain(
+      `max-w-132`,
+    )
+    expect((await page(`connectful`)).match(/lg:\[&amp;>li\]:max-w-\d+/)![0]).toContain(`max-w-64`)
+  })
+
+  it(`draws a logo made for a dark background on a dark plate in the light theme`, async () => {
+    for (const slug of SLUGS) {
+      const logo = (await page(slug)).match(/<img[^>]*logo\.svg[^>]*>/)![0]
+
+      expect(logo.includes(`bg-foreground`)).toBe(
+        [`connectful`, `microwork`, `code-review`].includes(slug),
+      )
+    }
+  })
+
+  it(`gives a project no sameAs when its link is dead, and one when it is live`, async () => {
+    for (const slug of SLUGS) {
+      const project = requireProject(slug)
+      const node = jsonLd(await page(slug)).find((n) => n[`@type`] === `CreativeWork`)!
+      expect(node.sameAs).toEqual(project.externalURLDead ? undefined : [project.externalURL])
+    }
+    expect(requireProject(`connectful`).externalURLDead).toBe(true)
+    expect(requireProject(`code-review`).externalURLDead).toBeFalsy()
+  })
+
   it(`leaves the closing band's heading out for the audit and names the project elsewhere`, async () => {
     const audit = strip(await page(`code-review`))
     const gopingu = strip(await page(`gopingu`))

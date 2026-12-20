@@ -23,7 +23,7 @@ function LogoMark({ project }: { project: Project }): JSX.Element | null {
       height={48}
       class={`size-12 shrink-0 object-contain${
         project.logoPlate ? ` rounded-lg bg-white p-2` : ``
-      }`}
+      }${project.logoOnDark ? ` rounded-lg bg-foreground p-2 dark:bg-transparent` : ``}`}
     />
   )
 }

@@ -8,6 +8,8 @@ export interface Project {
   logoImageURL?: string
   /** The logo was drawn for a light background and nearly disappears on a dark card: show it on a light plate. */
   logoPlate?: boolean
+  /** The logo was drawn for a dark background and nearly disappears in the light theme: show it on a dark plate there. */
+  logoOnDark?: boolean
   logoText?: string
   role?: string
   tags?: string[]
@@ -279,6 +281,7 @@ export const PROJECTS: readonly Project[] = [
     role: `Tech Lead`,
     tags: [`Node.js`, `Nest.js`, `Nx monorepo`, `GCP`, `Firebase`, `Firestore`],
     logoImageURL: `/img/projects/connectful/logo.svg`,
+    logoOnDark: true,
     screenshotURLs: [`1.webp`, `2.webp`, `3.webp`],
     screenshotSize: { width: 460, height: 996 },
     description:
@@ -323,6 +326,7 @@ export const PROJECTS: readonly Project[] = [
     role: `Team lead & tech lead (full-stack)`,
     tags: [`AngularJS`, `Node.js`, `Express.js`, `MongoDB`, `AWS EC2`],
     logoImageURL: `/img/projects/microwork/logo.svg`,
+    logoOnDark: true,
     screenshotURLs: [`1.webp`, `2.webp`, `3.webp`, `7.webp`, `4.webp`, `5.webp`, `6.webp`],
     period: { from: 2015, to: 2016 },
     madeForName: `Andy Gough`,
@@ -382,6 +386,7 @@ export const PROJECTS: readonly Project[] = [
     period: { from: 2017 },
     tags: [`Node.js`, `Express.js`],
     logoImageURL: `/img/projects/code-review/logo.svg`,
+    logoOnDark: true,
     screenshotURLs: [`1.webp`, `2.webp`, `3.webp`],
   },
 ]

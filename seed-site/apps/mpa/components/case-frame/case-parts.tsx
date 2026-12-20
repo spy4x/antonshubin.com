@@ -29,19 +29,34 @@ function splitParagraphs(text: string): string[] {
  * keeps one width, since the library steps Previous and Next by the first slide's width; a
  * narrower picture and its caption sit centred in it. Slides snap to the row's start from 1024px:
  * several fit in the row, and centring one would make Next land past the next slide. The sizes
- * come from the section's `--case-tile-*` variables.
+ * come from `stripTile()`; the CSP forbids a `style` attribute, so each size is a literal class,
+ * keyed by its rem value (a size missing here leaves that bound off, and a test catches it).
  */
 const TILE_CLASS = [
   `lg:items-start`,
-  `lg:[&>li]:max-w-(--case-tile-width)`,
   `lg:[&>li]:snap-start`,
   `lg:[&_figure]:items-center`,
   `lg:[&_figcaption]:text-center`,
   `lg:[&_figure>button]:w-fit`,
   `lg:[&_img]:w-auto`,
   `lg:[&_img]:max-w-full`,
-  `lg:[&_img]:max-h-(--case-tile-height)`,
 ].join(` `)
+
+/** The slide's largest width (the hero's column) by `stripTile().width`, in rem. */
+const TILE_WIDTH: Record<number, string> = {
+  16: `lg:[&>li]:max-w-64`,
+  33: `lg:[&>li]:max-w-132`,
+}
+
+/** The slide's largest height (the hero picture's) by `stripTile().height`, in rem. */
+const TILE_HEIGHT: Record<number, string> = {
+  20.51: `lg:[&_img]:max-h-[20.51rem]`,
+  20.55: `lg:[&_img]:max-h-[20.55rem]`,
+  21.55: `lg:[&_img]:max-h-[21.55rem]`,
+  22.4: `lg:[&_img]:max-h-[22.4rem]`,
+  34.37: `lg:[&_img]:max-h-[34.37rem]`,
+  17.35: `lg:[&_img]:max-h-[17.35rem]`,
+}
 
 /**
  * The screenshots after the hero's first one, as the strip gallery (every image lazy; the counter
@@ -53,15 +68,14 @@ export function CaseGallery({ project }: { project: Project }): JSX.Element | nu
   if (rest.length === 0) return null
   const tile = stripTile(heroShot(project))
   return (
-    <section
-      aria-labelledby="project-screenshots"
-      data-case-strip
-      style={tile
-        ? `--case-tile-width:${tile.width}rem;--case-tile-height:${tile.height}rem`
-        : undefined}
-    >
+    <section aria-labelledby="project-screenshots" data-case-strip>
       <h2 id="project-screenshots" class="sr-only">{CASE_WORDS.screenshots}</h2>
-      <ImageGallery images={rest} class={tile ? TILE_CLASS : undefined} />
+      <ImageGallery
+        images={rest}
+        class={tile
+          ? `${TILE_CLASS} ${TILE_WIDTH[tile.width] ?? ``} ${TILE_HEIGHT[tile.height] ?? ``}`
+          : undefined}
+      />
     </section>
   )
 }

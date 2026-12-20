@@ -177,7 +177,7 @@ function HighlightCard(
               loading="lazy"
               class={`size-7 shrink-0 object-contain ${
                 project.logoPlate ? `rounded bg-white p-1` : ``
-              }`}
+              }${project.logoOnDark ? `rounded bg-foreground p-1 dark:bg-transparent` : ``}`}
             />
           )}
           <ProjectLink project={project} class="after:rounded-xl" />
