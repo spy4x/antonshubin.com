@@ -1,5 +1,9 @@
 import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
 import { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
+import {
+  WHY_NOT_JUST_AI_HEAD,
+  WHY_NOT_JUST_AI_UPDATED,
+} from "./routes/[[lang]]/why-not-just-ai.tsx"
 import { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-work.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { caseDescription, caseTitle } from "./content/case-page.ts"
@@ -95,6 +99,12 @@ function caseHead(slug: string): PageHead {
 export const SITE_PAGES: readonly SitePage[] = [
   sitePage(`/`, homeHead, HOME_UPDATED),
   sitePage(`/about`, ABOUT_HEAD, ABOUT_UPDATED, true),
+  sitePage(
+    `/why-not-just-ai`,
+    WHY_NOT_JUST_AI_HEAD,
+    WHY_NOT_JUST_AI_UPDATED,
+    true,
+  ),
   sitePage(`/work`, workHead(), WORK_UPDATED, true),
   sitePage(workHref(`connectful`), caseHead(`connectful`), WORK_UPDATED, true),
   sitePage(workHref(`gopingu`), caseHead(`gopingu`), WORK_UPDATED, true),

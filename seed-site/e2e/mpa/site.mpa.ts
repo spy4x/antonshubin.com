@@ -83,6 +83,39 @@ test.describe("the about page with JavaScript", () => {
   }
 })
 
+test.describe("the why-not-just-ai page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const width of [390, 1440]) {
+    test(`fits ${width} px with no sideways scroll and has no accessibility violations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/why-not-just-ai")
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      const result = await new AxeBuilder({ page }).analyze()
+      expect(result.violations.map((v) => v.id)).toEqual([])
+
+      // A tap 21 px above or below a link's centre must still land on it: a price row, and
+      // the first of the two stacked links under the comparison table.
+      for (
+        const selector of ["[data-price-rows] a", `a[href="/blog/what-a-developer-adds-to-ai"]`]
+      ) {
+        const link = page.locator(selector).first()
+        await link.scrollIntoViewIfNeeded()
+        const hits = await link.evaluate((a) => {
+          const { x, y, width, height } = a.getBoundingClientRect()
+          return [-21, 21].map((dy) =>
+            a.contains(document.elementFromPoint(x + width / 2, y + height / 2 + dy))
+          )
+        })
+        expect(hits, selector).toEqual([true, true])
+      }
+    })
+  }
+})
+
 test.describe("the how-i-work page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 

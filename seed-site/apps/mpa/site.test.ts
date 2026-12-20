@@ -5,6 +5,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
+import WhyNotJustAi from "./routes/[[lang]]/why-not-just-ai.tsx"
 import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
@@ -67,6 +68,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
     .route("{/:lang}?/about", { component: view(About) })
+    .route("{/:lang}?/why-not-just-ai", { component: view(WhyNotJustAi) })
     .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
     .route("/work", { component: view(Work) })
     .route("/work/connectful", { component: view(Connectful) })
@@ -316,11 +318,12 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home, about, how I work, work and client project pages are the author's own, about his
-    // team and services, not the app.
+    // The home, about, why not just AI, how I work, work and client project pages are the author's
+    // own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
-        path !== "/" && path !== "/about" && path !== "/how-i-work" && !path.startsWith("/work") &&
+        path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
+        path !== "/how-i-work" && !path.startsWith("/work") &&
         !path.startsWith("/docs/")
       )
     ) {
@@ -707,6 +710,7 @@ describe("the public website", () => {
       [
         "/",
         "/about",
+        "/why-not-just-ai",
         "/work",
         "/work/connectful",
         "/work/gopingu",
@@ -738,6 +742,7 @@ describe("the public website", () => {
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
       "/about": "2026-12-20T00:00:00.000Z",
+      "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
       "/work/connectful": "2026-12-20T00:00:00.000Z",
       "/work/gopingu": "2026-12-20T00:00:00.000Z",

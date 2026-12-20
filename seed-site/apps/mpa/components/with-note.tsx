@@ -6,7 +6,8 @@ import { TAP_AREA } from "./home-section.tsx"
 export interface NoteProps {
   text: string
   href: string
-  checkedOn: string
+  /** The day the source was read, as `YYYY-MM-DD`; a note without one says no day. */
+  checkedOn?: string
 }
 
 /**
@@ -32,8 +33,8 @@ export function WithNote(
           class={`not-italic underline underline-offset-4 ${TAP_AREA}`}
         >
           {WORDS.source}
-        </a>{" "}
-        ({WORDS.checked} {format.date(`${note.checkedOn}T00:00:00Z`)})
+        </a>
+        {note.checkedOn && ` (${WORDS.checked} ${format.date(`${note.checkedOn}T00:00:00Z`)})`}
       </p>
     </div>
   )
