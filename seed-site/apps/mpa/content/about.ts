@@ -74,9 +74,16 @@ export const ABOUT_TRAVEL = `travelled to more than 25 countries across Asia and
 export const INVOICE_NOTE =
   `Invoices are issued by ${COMPANY.name}, ${COMPANY.country} (UEN ${COMPANY.uen}), where I'm co-founder and CEO.`
 
+/** The bank rails for a client outside the US; `/pay` shows only the US account's details. */
+const INTERNATIONAL_BANK = `SWIFT, SEPA (EUR), Wise, Revolut or a Singapore account`
+
 /** The payment methods as the page says them. */
 export const PAYMENT_SENTENCE =
-  `You can pay by card through Stripe, by US bank transfer (ACH or Fedwire) or in crypto. From outside the US: SWIFT, SEPA (EUR), Wise, Revolut or a Singapore account.`
+  `You can pay by card through Stripe, by US bank transfer (ACH or Fedwire) or in crypto. From outside the US: ${INTERNATIONAL_BANK}.`
+
+/** The line under `/pay`'s US bank details. */
+export const INTERNATIONAL_BANK_LINE =
+  `Outside the US: ${INTERNATIONAL_BANK}. Ask and I send the details.`
 
 /** The open-source finance tracker the page names. */
 export const PURSEKIN = { slug: `pursekin`, name: `Pursekin` } as const

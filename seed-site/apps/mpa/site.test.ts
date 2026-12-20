@@ -10,6 +10,7 @@ import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
 import Infrastructure from "./routes/[[lang]]/infrastructure.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
+import Pay, { PAY_HEAD } from "./routes/[[lang]]/pay.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import ApiDocs, { handler as apiDocs } from "./routes/[[lang]]/docs/api.tsx"
@@ -84,6 +85,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/corecircle", { component: view(Corecircle) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/privacy", { component: view(Privacy) })
+    .route("{/:lang}?/pay", { component: view(Pay) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
     .get("/docs/:slug", doc.GET!)
@@ -334,7 +336,7 @@ describe("the public website", () => {
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
         path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
-        !path.startsWith("/docs/")
+        path !== "/privacy" && !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -371,14 +373,6 @@ describe("the public website", () => {
       "https://antonshubin.com",
     )
     expect(linkNamed(footer, "Hire me")).toBeUndefined()
-  })
-
-  it("tells on /privacy where to download one's data", async () => {
-    const privacy = (await page("/privacy")).html
-
-    expect(privacy).toContain(`choose Download my data in your profile`)
-    expect(privacy).not.toContain(`issues/229`)
-    expect(privacy).not.toContain(`downloading an account's data`)
   })
 
   it("describes Seed as one product, with one id that the pages about it point at", async () => {
@@ -454,7 +448,7 @@ describe("the public website", () => {
   })
 
   it("describes a legal page as a page of the site, one step below the home page", async () => {
-    for (const [path, name] of [["/privacy", "Privacy"], ["/terms", "Terms"]]) {
+    for (const [path, name] of [["/terms", "Terms"]]) {
       const graph = jsonLdGraph((await page(path)).html)
 
       const webPage = graph.find((entity) => entity["@type"] === "WebPage")
@@ -589,6 +583,34 @@ describe("the public website", () => {
     expect(html).not.toMatch(/<a [^>]*hreflang=/)
   })
 
+  it("answers an unknown address with the old website's 404: its heading, buttons, email line and no index", async () => {
+    const { status, html } = await page("/nope")
+
+    expect(status).toBe(404)
+    expect(headingOne(html)).toBe("Page not found")
+    expect(html).toContain(`<title>Page not found — Anton Shubin</title>`)
+    expect(html).toContain(`name="robots" content="noindex`)
+    expect(html).toContain(`data-analytics-view="not-found"`)
+    const main = element(html, "main")!
+    expect(hrefOf(linkNamed(main, "Home"))).toBe("/")
+    expect(hrefOf(linkNamed(main, "Work"))).toBe("/work")
+    expect(hrefOf(linkNamed(main, "Tools"))).toBe("/tools")
+    expect(hrefOf(linkNamed(main, "Writing"))).toBe("/blog")
+    const email = linkNamed(main, "hi@antonshubin.com")
+    expect(hrefOf(email)).toBe("mailto:hi@antonshubin.com")
+    expect(email).toContain(`data-umami-event="outbound"`)
+    expect(email).toContain(`data-umami-event-to="email"`)
+  })
+
+  it("answers an unknown project with the 404 whose first button goes back to Work", async () => {
+    const { status, html } = await page("/work/no-such-project")
+
+    expect(status).toBe(404)
+    const first = element(html, "main")!.match(/<a\b[^>]*>\s*Back to Work\s*<\/a>/)
+    expect(hrefOf(first?.[0])).toBe("/work")
+    expect(linkNamed(element(html, "main")!, "Home")).toBeUndefined()
+  })
+
   it("shows the changelog's empty state when the build read no history", async () => {
     const { status, html } = await page("/changelog")
 
@@ -628,7 +650,7 @@ describe("the public website", () => {
     }
   })
 
-  for (const [path, title] of [["/privacy", "Privacy"], ["/terms", "Terms"]]) {
+  for (const [path, title] of [["/terms", "Terms"]]) {
     it(`answers ${path} with its heading, a notice to adapt it and its canonical address`, async () => {
       const { status, html } = await page(path)
 
@@ -782,7 +804,7 @@ describe("the public website", () => {
       ...Object.fromEntries(DOC_SLUGS.map((slug) => [`/docs/${slug}`, "2026-11-01T00:00:00.000Z"])),
       "/changelog": "2026-11-01T00:00:00.000Z",
       "/subscribe": "2026-10-30T00:00:00.000Z",
-      "/privacy": "2026-12-15T00:00:00.000Z",
+      "/privacy": "2026-12-20T00:00:00.000Z",
       "/terms": "2026-10-21T00:00:00.000Z",
     })
   })
@@ -798,18 +820,9 @@ describe("the public website", () => {
     }
   })
 
-  it("says on the privacy page that a guest account's cookie lasts a year from its last use", async () => {
-    const { html } = await page("/privacy")
-
-    expect(html).toContain(`two months, or for a guest account one year`)
-    expect(html).toContain(`A guest account that stays empty is deleted after 7 days`)
-  })
-
   it("shows on each legal page the same day its sitemap entry carries", async () => {
     const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" })
-    for (
-      const [path, updated] of [["/privacy", PRIVACY_HEAD.updated], ["/terms", TERMS_HEAD.updated]]
-    ) {
+    for (const [path, updated] of [["/terms", TERMS_HEAD.updated]]) {
       const { html } = await page(path)
 
       expect(html, path).toContain(`Last updated ${day.format(new Date(`${updated}T00:00:00Z`))}`)
@@ -918,6 +931,15 @@ describe("the public website", () => {
     expect(html).not.toContain("/analytics.js")
   })
 
+  it("leaves the tracker out of the payment page, with or without a trailing slash, but not the privacy page", async () => {
+    for (const path of ["/pay", "/pay/"]) {
+      const { html } = await page(path, withAnalytics)
+      expect(html, path).not.toContain("script.js")
+      expect(html, path).not.toContain("/analytics.js")
+    }
+    expect((await page("/privacy", withAnalytics)).html).toContain("stats.example.com/script.js")
+  })
+
   it("names the demo link of the header, the home page's Book buttons and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
 
@@ -932,30 +954,134 @@ describe("the public website", () => {
     )
   })
 
-  it("says on the privacy page that visits are counted in a self-hosted Umami without cookies, and what it records", async () => {
-    const { html } = await page("/privacy", withAnalytics)
+  it("shows the opt-out switch in the privacy page's analytics section, in the counted state, with analytics on or off", async () => {
+    for (const app of [handler, withAnalytics]) {
+      const { html } = await page("/privacy", app)
 
-    expect(html).toContain(`<h2 id="statistics">Visitor statistics</h2>`)
-    expect(html).toContain("counts visits with Umami, which I host myself")
-    expect(html).toContain("It sets no cookies")
-    expect(html).toContain("If your browser sends Do Not Track, nothing is counted.")
-    expect(html).not.toContain("There are no advertising cookies, no analytics")
+      const section = html.slice(html.indexOf(`Analytics and cookies`))
+      expect(section).toContain(`data-analytics-opt-out`)
+      expect(section).toContain(`Stop counting my visits`)
+      expect(section).toContain(`Visits from this browser are counted.`)
+    }
+  })
+})
+
+describe("the payment page", () => {
+  it("answers 200 with the old website's heading, title, description and canonical address, out of search", async () => {
+    const { status, html } = await page("/pay")
+
+    expect(status).toBe(200)
+    expect(headingOne(html)).toBe("Choose Your Payment Method")
+    expect(html).toContain(`<title>${PAY_HEAD.title}</title>`)
+    expect(metaContent(html, "description")).toBe(PAY_HEAD.description)
+    expect(html).toContain(`<link rel="canonical" href="${site}/pay"`)
+    expect(metaContent(html, "robots")).toContain("noindex")
+    expect(html).not.toContain(`hreflang=`)
   })
 
-  it("says on the privacy page that site searches are counted with nothing that identifies the visitor", async () => {
-    const { html } = await page("/privacy", withAnalytics)
+  it("shows the crypto addresses, the US bank account and the Stripe link, each copy button named for what it copies", async () => {
+    const { html } = await page("/pay")
 
+    for (
+      const value of [
+        "0xDC68c304B29a85360E364Faf8b828b77a1B8439C",
+        "bc1qlp05rhq99uhu6anzkzymeedgjsee605hp25knl",
+        "J5dXRN3Rip1TuadSf8zAui72HY7osVvaMJZ7xXPmkuQo",
+        "NEATSOFT PTE. LTD.",
+        "8331896611",
+        "026073150",
+        "026073008",
+      ]
+    ) expect(html, value).toContain(value)
+    for (
+      const name of [
+        "Copy EVM address",
+        "Copy Bitcoin address",
+        "Copy Solana address",
+        "Copy account number",
+        "Copy bank address",
+        "Copy ACH routing",
+        "Copy ABA / Fedwire",
+      ]
+    ) expect(html, name).toContain(name)
+    const stripe = html.match(/<a\b[^>]*>(?=Pay with Stripe)/)?.[0]
+    expect(hrefOf(stripe)).toBe("https://buy.stripe.com/4gw171g4hcwC06IdQS")
+    expect(stripe).toContain(`rel="noopener noreferrer"`)
     expect(html).toContain(
-      "It counts the searches made on this website too: the words searched for and how many " +
-        "results they found, with nothing that identifies you.",
+      "Outside the US: SWIFT, SEPA (EUR), Wise, Revolut or a Singapore account.",
     )
   })
 
-  it("says on the privacy page that no visits are counted while analytics is off", async () => {
+  it("adds no Book call to action and no accent fill", async () => {
+    const { html } = await page("/pay", withSchedule)
+
+    expect(html).not.toContain("data-primary-book")
+    expect(html).not.toContain(`data-e2e="hero-book-call"`)
+  })
+
+  it("describes the site's graph and a breadcrumb one step below the home page", async () => {
+    const graph = jsonLdGraph((await page("/pay")).html)
+
+    expect(graph.map((entity) => entity["@type"])).toEqual(
+      expect.arrayContaining(["WebSite", "Person", "Organization"]),
+    )
+    expect(graph.find((entity) => entity["@type"] === "BreadcrumbList")?.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${site}/` },
+      { "@type": "ListItem", position: 2, name: "Payment", item: `${site}/pay` },
+    ])
+  })
+
+  it("is in neither the sitemap, llms.txt nor the search index", async () => {
+    for (const path of ["/sitemap.xml", "/llms.txt"]) {
+      const { html: body } = await page(path)
+
+      expect(body, path).not.toContain(`${site}/pay`)
+    }
+    expect(SITE_PAGES.map(({ path }) => path)).not.toContain("/pay")
+  })
+})
+
+describe("the privacy page", () => {
+  it("answers 200 with the old website's heading, title, description and sections, and is indexed", async () => {
+    const { status, html } = await page("/privacy")
+
+    expect(status).toBe(200)
+    expect(headingOne(html)).toBe("Privacy")
+    expect(html).toContain(`<title>${PRIVACY_HEAD.title}</title>`)
+    expect(metaContent(html, "description")).toBe(PRIVACY_HEAD.description)
+    expect(html).not.toContain(`noindex`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/privacy"`)
+    const headings = [...element(html, "main")!.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((match) =>
+      match[1]
+    )
+    expect(headings).toEqual([
+      "The brief form",
+      "The newsletter",
+      "How long things are kept",
+      "Analytics and cookies",
+      "What your browser does",
+      "Cloudflare and the booking calendar",
+      "Abuse limits",
+      "Questions",
+    ])
+  })
+
+  it("says nothing of Seed's own policy or its notice to adapt it", async () => {
     const { html } = await page("/privacy")
 
-    expect(html).toContain("This website keeps no visitor statistics, and neither does the demo.")
-    expect(html).not.toContain("Umami")
+    expect(html).not.toContain("A starting point, not legal advice")
+    expect(html).not.toContain("Download my data")
+  })
+
+  it("describes the site's graph and a breadcrumb one step below the home page", async () => {
+    const graph = jsonLdGraph((await page("/privacy")).html)
+
+    const types = graph.map((entity) => entity["@type"])
+    expect(types).toEqual(expect.arrayContaining(["WebSite", "Person", "Organization"]))
+    expect(graph.find((entity) => entity["@type"] === "BreadcrumbList")?.itemListElement).toEqual([
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${site}/` },
+      { "@type": "ListItem", position: 2, name: "Privacy", item: `${site}/privacy` },
+    ])
   })
 })
 

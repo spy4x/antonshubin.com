@@ -38,16 +38,6 @@ export default {
     "Esta página cubre la demo en vivo de {site}. Si creas un producto con {site}, adapta esta página a lo que tu producto guarda y hace, y pide a un abogado que la revise.",
   "OnThisPage.title": "En esta página",
   "Blog.name": "Blog de {site}",
-  "ErrorPage.notFoundTitle": "Página no encontrada",
-  "ErrorPage.notFoundDescription": "No hay ninguna página en esta dirección.",
-  "ErrorPage.errorTitle": "Algo salió mal",
-  "ErrorPage.errorDescription": "No pudimos cargar esta página. Vuelve a intentarlo en un minuto.",
-  "ErrorPage.notFoundLead":
-    "Puede que el enlace sea antiguo o que la página se haya movido. Esto es lo que busca la mayoría:",
-  "ErrorPage.home": "Volver al inicio",
-  "ErrorPage.report":
-    "Si llegaste aquí desde un enlace de este sitio, <issues>avísame en GitHub</issues>.",
-  "ErrorPage.retry": "Reintentar",
   "SubscribeFailure.subscribe": "No pudimos enviar el enlace",
   "SubscribeFailure.confirm":
     "No pudimos confirmar tu suscripción. Vuelve a intentarlo en un minuto.",

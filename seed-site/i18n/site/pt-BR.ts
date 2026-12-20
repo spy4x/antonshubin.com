@@ -38,17 +38,6 @@ export default {
     "Esta página vale para a demo de {site}. Se você criar um produto com {site}, adapte este texto ao que o seu produto guarda e faz, e peça a um advogado para revisar.",
   "OnThisPage.title": "Nesta página",
   "Blog.name": "Blog de {site}",
-  "ErrorPage.notFoundTitle": "Página não encontrada",
-  "ErrorPage.notFoundDescription": "Não existe nenhuma página neste endereço.",
-  "ErrorPage.errorTitle": "Algo deu errado",
-  "ErrorPage.errorDescription":
-    "Não conseguimos carregar esta página. Tente de novo daqui a pouco.",
-  "ErrorPage.notFoundLead":
-    "O link pode estar desatualizado, ou a página mudou de lugar. É para cá que a maioria das pessoas vai:",
-  "ErrorPage.home": "Voltar para o início",
-  "ErrorPage.report":
-    "Se um link deste site trouxe você até aqui, <issues>me avise no GitHub</issues>.",
-  "ErrorPage.retry": "Tentar de novo",
   "SubscribeFailure.subscribe": "Não conseguimos enviar o link",
   "SubscribeFailure.confirm":
     "Não conseguimos confirmar sua inscrição. Tente de novo daqui a pouco.",

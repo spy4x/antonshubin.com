@@ -38,16 +38,6 @@ export default {
     "Cette page concerne la démo en ligne de {site}. Si vous construisez un produit sur {site}, adaptez-la à ce que votre produit stocke et fait, et faites-la relire par un avocat.",
   "OnThisPage.title": "Sur cette page",
   "Blog.name": "Blog de {site}",
-  "ErrorPage.notFoundTitle": "Page introuvable",
-  "ErrorPage.notFoundDescription": "Il n’y a aucune page à cette adresse.",
-  "ErrorPage.errorTitle": "Un problème est survenu",
-  "ErrorPage.errorDescription": "Impossible de charger cette page. Réessayez dans une minute.",
-  "ErrorPage.notFoundLead":
-    "Le lien est peut-être ancien, ou la page a été déplacée. Voici où la plupart des visiteurs se rendent :",
-  "ErrorPage.home": "Retour à l’accueil",
-  "ErrorPage.report":
-    "Si un lien de ce site vous a mené ici, <issues>signalez-le-moi sur GitHub</issues>.",
-  "ErrorPage.retry": "Réessayer",
   "SubscribeFailure.subscribe": "Impossible d’envoyer le lien",
   "SubscribeFailure.confirm":
     "Impossible de confirmer votre abonnement. Réessayez dans une minute.",

@@ -233,6 +233,7 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
     const page = await response.text()
     expect(page).toContain("Page not found")
+    expect(page).toContain("Still lost? Email me at")
     expect(page).toContain(`data-e2e="site-brand"`)
   })
 
@@ -249,7 +250,9 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
     expect(response.headers.get("cache-control")).toBe("no-cache")
     const page = await response.text()
-    expect(page).toContain("Something went wrong")
+    expect(page).toContain(`id="error-title"`)
+    expect(page).toContain("Something went wrong on my end.")
+    expect(page).toContain("An unexpected error occurred. I have been notified")
     expect(page).toContain(`data-e2e="site-brand"`)
     expect(logged).toHaveLength(1)
     expect(logged[0]).toContain("GET /broken failed")

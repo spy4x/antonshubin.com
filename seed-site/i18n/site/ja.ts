@@ -38,17 +38,6 @@ export default {
     "このページは{site}のライブデモについて記載しています。{site}をもとにプロダクトを作る場合は、そのプロダクトが保存するデータや機能に合わせてこのページを書き換え、弁護士に確認してもらってください。",
   "OnThisPage.title": "このページの内容",
   "Blog.name": "{site}ブログ",
-  "ErrorPage.notFoundTitle": "ページが見つかりません",
-  "ErrorPage.notFoundDescription": "このアドレスにはページがありません。",
-  "ErrorPage.errorTitle": "問題が発生しました",
-  "ErrorPage.errorDescription":
-    "ページを読み込めませんでした。少し時間をおいて、もう一度お試しください。",
-  "ErrorPage.notFoundLead":
-    "リンクが古いか、ページが移動した可能性があります。よく見られているページはこちらです：",
-  "ErrorPage.home": "ホームに戻る",
-  "ErrorPage.report":
-    "このサイト内のリンクからここに来た場合は、<issues>GitHubで教えてください</issues>。",
-  "ErrorPage.retry": "もう一度試す",
   "SubscribeFailure.subscribe": "リンクを送信できませんでした",
   "SubscribeFailure.confirm":
     "購読を確認できませんでした。少し時間をおいて、もう一度お試しください。",
