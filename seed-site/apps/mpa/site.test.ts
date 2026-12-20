@@ -5,6 +5,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
+import Work from "./routes/work/index.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import ApiDocs, { handler as apiDocs } from "./routes/[[lang]]/docs/api.tsx"
@@ -60,6 +61,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/", { component: view(Home) })
+    .route("/work", { component: view(Work) })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/docs/api", { component: view(ApiDocs), handler: apiDocs })
     .route("/docs", { component: view(DocsIndex) })
@@ -302,9 +304,11 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home page is the author's own, about his team and services, not about the app.
+    // The home and work pages are the author's own, about his team and services, not the app.
     for (
-      const { path } of SITE_PAGES.filter(({ path }) => path !== "/" && !path.startsWith("/docs/"))
+      const { path } of SITE_PAGES.filter(({ path }) =>
+        path !== "/" && path !== "/work" && !path.startsWith("/docs/")
+      )
     ) {
       const { html } = await page(path)
       // What a reader hears or a crawler reads: the text, and the alt, title, label and meta words.
@@ -358,6 +362,12 @@ describe("the public website", () => {
       const graph = jsonLdGraph((await page(path)).html)
       const { defined, referenced } = graphIds(graph)
       defined.add(`${site}/#website`)
+      // The work page is the author's own: it points at the person and site the home page defines,
+      // and at the project nodes of the project pages, which come in a later change.
+      if (path === "/work") {
+        homeIds.forEach((id) => defined.add(id))
+        for (const id of referenced) if (id.endsWith(`#project`)) defined.add(id)
+      }
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
       for (const entity of graph) {
@@ -676,6 +686,7 @@ describe("the public website", () => {
     expect(locs).toEqual(
       [
         "/",
+        "/work",
         "/docs/api",
         "/docs",
         ...DOC_SLUGS.map((slug) => `/docs/${slug}`),
@@ -698,6 +709,7 @@ describe("the public website", () => {
     expect(Object.values(lastmods)).not.toContain(undefined)
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
+      "/work": "2026-12-20T00:00:00.000Z",
       "/docs/api": "2026-12-07T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
