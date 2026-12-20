@@ -29,6 +29,7 @@ import { CHANGELOG_PATH } from "./changelog.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
 import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
+import { INFRASTRUCTURE_DESCRIPTION, INFRASTRUCTURE_H1 } from "./content/infrastructure.ts"
 import SiteSearchIsland, { SITE_SEARCH_KEY_PREFIXES } from "./islands/site-search.tsx"
 import { SEARCH_INDEX_PATH, searchGroups } from "./search-paths.ts"
 import {
@@ -51,6 +52,7 @@ export type OgImageKey =
   | `about`
   | `why-not-just-ai`
   | `how-i-work`
+  | `infrastructure`
 
 /**
  * What each Open Graph image says: its big headline and the small line under it. The image's alt
@@ -76,6 +78,7 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
       `I use AI coding agents every day. What they do well, what I add on top, and when an AI subscription alone is enough for your product`,
   },
   "how-i-work": { headline: HOW_I_WORK_NAME, line: HOW_I_WORK_DESCRIPTION },
+  infrastructure: { headline: INFRASTRUCTURE_H1, line: INFRASTRUCTURE_DESCRIPTION },
 }
 
 /** The alt text of a page's Open Graph image: the card's two lines, as a reader hears them. */

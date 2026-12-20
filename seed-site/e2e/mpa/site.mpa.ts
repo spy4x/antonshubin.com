@@ -133,6 +133,44 @@ test.describe("the how-i-work page with JavaScript", () => {
   }
 })
 
+test.describe("the infrastructure page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const width of [390, 1440]) {
+    test(`fits ${width} px with no sideways scroll and has no accessibility violations`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/infrastructure")
+
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+      const result = await new AxeBuilder({ page }).analyze()
+      expect(result.violations.map((v) => v.id)).toEqual([])
+    })
+  }
+
+  for (const width of [1024, 1280, 1440]) {
+    test(`keeps the map lanes inside the content column and breaks labels only after a dot at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto("/infrastructure")
+
+      const overflow = await page.evaluate(() => {
+        const map = document.querySelector("[data-infra-map]")!.getBoundingClientRect()
+        return [...document.querySelectorAll("[data-infra-lane]")]
+          .map((lane) => lane.getBoundingClientRect().right - map.right)
+          .filter((distance) => distance > 1)
+      })
+      expect(overflow).toEqual([])
+      const split = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-infra-node] [data-label-part]")]
+          .filter((part) => !/\s/.test(part.textContent!) && part.getClientRects().length > 1)
+          .map((part) => part.textContent)
+      )
+      expect(split).toEqual([])
+    })
+  }
+})
+
 test.describe("the work page with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 

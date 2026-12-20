@@ -5,6 +5,7 @@ import {
   WHY_NOT_JUST_AI_UPDATED,
 } from "./routes/[[lang]]/why-not-just-ai.tsx"
 import { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-work.tsx"
+import { INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED } from "./routes/[[lang]]/infrastructure.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { caseDescription, caseTitle } from "./content/case-page.ts"
 import { requireProject } from "./content/projects.ts"
@@ -117,6 +118,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(workHref(`sajari`), caseHead(`sajari`), WORK_UPDATED, true),
   sitePage(workHref(`code-review`), caseHead(`code-review`), WORK_UPDATED, true),
   sitePage(`/how-i-work`, HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED, true),
+  sitePage(`/infrastructure`, INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED, true),
   sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
   sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
   ...DOC_PAGES,
