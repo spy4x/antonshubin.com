@@ -313,7 +313,7 @@ describe("the blog index", () => {
     const { status, body } = await quietly(() => get("/blog"))
 
     expect(status).toBe(502)
-    expect(textOf(body)).toContain(`Something went wrong`)
+    expect(textOf(body)).toContain(`Something went wrong on my end.`)
   })
 })
 

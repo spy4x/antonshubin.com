@@ -575,6 +575,34 @@ describe("the public website", () => {
     expect(html).not.toMatch(/<a [^>]*hreflang=/)
   })
 
+  it("answers an unknown address with the old website's 404: its heading, buttons, email line and no index", async () => {
+    const { status, html } = await page("/nope")
+
+    expect(status).toBe(404)
+    expect(headingOne(html)).toBe("Page not found")
+    expect(html).toContain(`<title>Page not found — Anton Shubin</title>`)
+    expect(html).toContain(`name="robots" content="noindex`)
+    expect(html).toContain(`data-analytics-view="not-found"`)
+    const main = element(html, "main")!
+    expect(hrefOf(linkNamed(main, "Home"))).toBe("/")
+    expect(hrefOf(linkNamed(main, "Work"))).toBe("/work")
+    expect(hrefOf(linkNamed(main, "Tools"))).toBe("/tools")
+    expect(hrefOf(linkNamed(main, "Writing"))).toBe("/blog")
+    const email = linkNamed(main, "hi@antonshubin.com")
+    expect(hrefOf(email)).toBe("mailto:hi@antonshubin.com")
+    expect(email).toContain(`data-umami-event="outbound"`)
+    expect(email).toContain(`data-umami-event-to="email"`)
+  })
+
+  it("answers an unknown project with the 404 whose first button goes back to Work", async () => {
+    const { status, html } = await page("/work/no-such-project")
+
+    expect(status).toBe(404)
+    const first = element(html, "main")!.match(/<a\b[^>]*>\s*Back to Work\s*<\/a>/)
+    expect(hrefOf(first?.[0])).toBe("/work")
+    expect(linkNamed(element(html, "main")!, "Home")).toBeUndefined()
+  })
+
   it("shows the changelog's empty state when the build read no history", async () => {
     const { status, html } = await page("/changelog")
 
