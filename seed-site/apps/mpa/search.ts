@@ -14,9 +14,6 @@ import type { Language } from "@domain/identity"
 import { localePath, siteTranslator } from "./languages.ts"
 import { livePages } from "./pages.ts"
 import { searchGroups } from "./search-paths.ts"
-import Admin from "./routes/[[lang]]/admin.tsx"
-import Features from "./routes/[[lang]]/features.tsx"
-import Pricing from "./routes/[[lang]]/pricing.tsx"
 import { SiteLanguage } from "./use-site.tsx"
 import type { State } from "./utils.ts"
 
@@ -35,11 +32,7 @@ interface SectionPage {
 }
 
 /** The pages whose sections get an entry each: every `h2` and `h3` with an `id` they render. */
-export const SECTION_PAGES: readonly SectionPage[] = [
-  { path: `/features`, name: `SiteNav.features`, page: Features },
-  { path: `/pricing`, name: `SiteNav.pricing`, page: Pricing },
-  { path: `/admin`, name: `SiteFooter.admin`, page: Admin },
-]
+export const SECTION_PAGES: readonly SectionPage[] = []
 
 /** Headings no entry gets: the closing call to action every page repeats. */
 const SKIPPED_HEADINGS: ReadonlySet<string> = new Set([`cta-title`])
@@ -48,11 +41,7 @@ const SKIPPED_HEADINGS: ReadonlySet<string> = new Set([`cta-title`])
  * Words people search by that a page or section does not use, keyed by the page's path or by
  * `<path>#<heading id>`, each on the entry that answers it.
  */
-export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {
-  "/pricing": [`price`, `cost`, `free`, `is it free`, `licence`, `license`, `MIT`],
-  "/features#deploy-title": [`self-host`, `docker`, `deploy`, `hetzner`],
-  "/features#billing-title": [`stripe`, `payments`, `subscriptions`],
-}
+export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {}
 
 /** One section a page renders: its heading's id and text, and the text up to the next heading. */
 export interface PageSection {

@@ -425,7 +425,7 @@ describe("the catalog switched off", () => {
     expect((await get(`/jackets/zip-jacket`)).status).toBe(404)
     expect((await get(`/catalog/photos/${COVER_ID}/960.webp`)).status).toBe(404)
     const map = (await get(`/sitemap.xml`)).body
-    expect(map).toContain(`<loc>${site}/pricing</loc>`)
+    expect(map).toContain(`<loc>${site}/privacy</loc>`)
     expect(map).not.toContain(`<loc>${site}/catalog`)
     expect(map).not.toContain(`zip-jacket`)
     expect((await get(`/llms.txt`)).body).not.toContain(`Catalog`)
@@ -529,9 +529,7 @@ describe("the website's routes", () => {
     const expected: Record<string, string> = {
       "/blog/some-post": `./routes/[[lang]]/blog/[slug].tsx`,
       "/docs/catalog": `./routes/[[lang]]/docs/[slug].tsx`,
-      "/features/admin": `./routes/features/admin.ts`,
-      "/features/realtime": `./routes/[[lang]]/features/[slug].tsx`,
-      "/de/pricing": `./routes/[[lang]]/pricing.tsx`,
+      "/de/privacy": `./routes/[[lang]]/privacy.tsx`,
       "/de/blog": `./routes/[[lang]]/blog/index.tsx`,
       "/docs/api": `./routes/[[lang]]/docs/api.tsx`,
       "/s/abcdefgh": `./routes/s/[code].ts`,
@@ -544,5 +542,22 @@ describe("the website's routes", () => {
     const actual: Record<string, string> = {}
     for (const path of Object.keys(expected)) actual[path] = await routeOf(path)
     expect(actual).toEqual(expected)
+  })
+
+  it("answers 404 for Seed's product pages: no route file serves them", async () => {
+    const app = new App()
+    await fsRoutes(app, await routeFiles() as Parameters<typeof fsRoutes>[1])
+    const handler = app.handler()
+    // A one-segment path falls to the optional language segment, which the English-only site
+    // refuses; a two-segment one falls to the item route, which a catalog without it answers 404.
+    const { get } = catalogSite({ "/api/catalog": () => Response.json(CATALOG) })
+
+    for (
+      const path of [`/features`, `/features/sign-in`, `/features/admin`, `/admin`, `/pricing`]
+    ) {
+      const routed = await (await handler(new Request(`${site}${path}`), info)).text()
+      expect(routed, path).not.toMatch(/features|admin|pricing/)
+      if (path.split(`/`).length === 3) expect((await get(path)).status, path).toBe(404)
+    }
   })
 })

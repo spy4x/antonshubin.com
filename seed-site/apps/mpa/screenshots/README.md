@@ -13,7 +13,7 @@ is committed: the website serves the files, nothing builds them at deploy time.
 ## Run it
 
 1. Start the development stack: run `deno task proxy:start` and `deno task dev` from the repository
-   root. The script, and `deno task loops`, talk to the `DOMAIN` of `infra/envs/.env`
+   root. The script talks to the `DOMAIN` of `infra/envs/.env`
    (`http://app.localhost` without one); `SHOTS_APP_URL` changes it.
 2. Have `cwebp` (libwebp), `magick` (ImageMagick 7) and `tar` on the `PATH`.
 3. From `apps/mpa`: `deno task screenshots`.
@@ -49,25 +49,6 @@ A screen that fails is listed at the end and the run exits 1; the others are sti
 Desktop is a 1280×800 viewport at device scale 2, mobile a 390×844 viewport at device scale 3.
 `billing-plan` keeps only the 390×208 part of the phone's billing tab that shows the plan, which is
 all the launch blog post's billing picture draws.
-
-## Feature loops
-
-`loops.ts` (`deno task loops`, or `deno task loops offline` for one) records the four silent
-loops the feature pages play: realtime sync, offline editing, the keyboard
-shortcuts and instant screens (`speed`), once, in the dark theme, which the site shows in both of its themes. It needs the same
-running stack, plus `ffmpeg` built with `libsvtav1` and `libx264`, and `cwebp`.
-
-- It seeds the same four people and notes as `capture.ts`, and deletes them again at the end.
-- Each clip plays in the real SPA at 720×450 CSS px (realtime and speed: two windows of 360 px
-  side by side) at device scale 2, with a drawn pointer moved at a person's pace and key caps for shortcuts.
-- `speed` puts a made-up "usual app" (`speed-usual-app.html`, served from a fake origin, no
-  network) on the left, which shows a spinner for about a second before each note opens, next to
-  the SPA on the right, both clicked at the same moments. It has no speed figures and no words: the
-  site names the two halves above the clip, in the page's language.
-- Chromium's screencast is played back at 15 frames a second. The clip ends with a half-second
-  fade into its own first frame, so it loops without a jump.
-- It writes `media/video/<name>-loop-dark.webm` (AV1) and `.mp4` (H.264), each under 600 KB, and
-  the first frame as `static/video/<name>-loop-dark-<720|1440>.webp`, the poster.
 
 ## Size budgets
 

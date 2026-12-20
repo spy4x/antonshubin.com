@@ -17,8 +17,6 @@ export interface State {
   webAppOrigin: string
   /** The origin of the SPA, the product itself, as `MpaConfig.apiOrigin`: links to the app use it. */
   spaOrigin: string
-  /** The admin app's origin while the public demo is on, as `MpaConfig.demoAdminOrigin`. */
-  demoAdminOrigin?: string
   /** The origin of a demo on its own host, as `MpaConfig.demoOrigin`: the try links go there. */
   demoOrigin?: string
   /** The scheduler's address, as `MpaConfig.scheduleUrl`: the home page shows its Book buttons only when it is set. */

@@ -12,18 +12,6 @@ async function ready(page: Page, path = `/`) {
   await expect(page.locator(`button${TRIGGER}`)).toBeVisible()
 }
 
-/**
- * Types `query` into the palette and clicks the result named `label`. Pages list above sections,
- * so a section is not always the first row.
- */
-async function pick(page: Page, query: string, label: string) {
-  await page.keyboard.press(`ControlOrMeta+k`)
-  const palette = page.locator(PALETTE)
-  await expect(palette).toBeVisible()
-  await palette.getByRole(`combobox`).fill(query)
-  await palette.getByRole(`option`, { name: label, exact: true }).click()
-}
-
 test.describe(`the header's search trigger`, () => {
   test(`is an icon at 390 px`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -70,43 +58,6 @@ test.describe(`the search palette`, () => {
     })
   }
 
-  const CASES = [
-    {
-      query: `free`,
-      label: `Seed pricing: free and MIT-licensed`,
-      path: `/pricing`,
-      heading: null,
-    },
-    {
-      query: `stripe`,
-      label: `Per-member billing, through Stripe`,
-      path: `/features`,
-      heading: `billing-title`,
-    },
-    {
-      query: `self-host`,
-      label: `One server, one command`,
-      path: `/features`,
-      heading: `deploy-title`,
-    },
-  ] as const
-  for (const { query, label, path, heading } of CASES) {
-    test(`“${query}” opens ${path}${heading ? `#${heading}` : ``} below the sticky header`, async ({ page }) => {
-      await ready(page)
-      await pick(page, query, label)
-      await expect(page).toHaveURL(new RegExp(`${path}${heading ? `#${heading}` : `$`}`))
-      if (heading === null) return
-      const target = page.locator(`#${heading}`)
-      await expect(target).toBeVisible()
-      const header = page.locator(`header:has([data-e2e=site-brand])`)
-      // Wait for the jump to the heading, then compare the edges.
-      await expect.poll(async () => (await target.boundingBox())!.y).toBeLessThan(200)
-      const top = (await target.boundingBox())!.y
-      const bottom = (await header.boundingBox())!
-      expect(top).toBeGreaterThanOrEqual(bottom.y + bottom.height)
-    })
-  }
-
   test(`keeps every letter typed right after a cold Ctrl+K`, async ({ page }) => {
     await ready(page)
     await page.keyboard.press(`ControlOrMeta+k`)
@@ -128,7 +79,7 @@ test.describe(`the search palette`, () => {
       await ready(page)
       if (colorScheme === `dark`) await expect(page.locator(`html`)).toHaveClass(/\bdark\b/)
       await page.keyboard.press(`ControlOrMeta+k`)
-      await page.locator(PALETTE).getByRole(`combobox`).fill(`pricing`)
+      await page.locator(PALETTE).getByRole(`combobox`).fill(`privacy`)
       await expect(page.locator(PALETTE).getByRole(`option`).first()).toBeVisible()
       const result = await new AxeBuilder({ page }).include(PALETTE).analyze()
       expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(`, `)}`))
@@ -140,14 +91,14 @@ test.describe(`the search palette`, () => {
 test.describe(`without JavaScript`, () => {
   test.use({ javaScriptEnabled: false })
 
-  test(`the trigger links to /search, which lists the results for “stripe”`, async ({ page }) => {
+  test(`the trigger links to /search, which lists the results for “privacy”`, async ({ page }) => {
     await page.goto(`/`)
     await expect(page.locator(`a${TRIGGER}`)).toHaveAttribute(`href`, /^\/search\b/)
-    await page.goto(`/search?q=stripe`)
+    await page.goto(`/search?q=privacy`)
     const results = page.locator(`[data-e2e=search-page-results] a`)
-    await expect(results.first()).toHaveAttribute(`href`, `/features#billing-title`)
+    await expect(results.first()).toHaveAttribute(`href`, `/privacy`)
     await results.first().click()
-    await expect(page).toHaveURL(/\/features#billing-title$/)
+    await expect(page).toHaveURL(/\/privacy$/)
   })
 
   test(`/search offers the docs and the demo when nothing matches`, async ({ page }) => {

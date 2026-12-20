@@ -22,27 +22,6 @@ export const OG_CARDS: OgCard[] = [
     shot: "shots/notes-dark-1280.webp",
   },
   {
-    file: "features",
-    eyebrow: "Features",
-    title: "Auth, groups, billing, offline, admin.",
-    sub: "Everything Seed ships, and what it does not yet",
-    shot: "shots/group-members-dark-1280.webp",
-  },
-  {
-    file: "admin",
-    eyebrow: "Admin panel",
-    title: "An admin panel for your SaaS.",
-    sub: "Users · billing · audit log · roles",
-    shot: "video/admin-panel-poster-1920.webp",
-  },
-  {
-    file: "pricing",
-    eyebrow: "Pricing",
-    title: "Seed is free.",
-    sub: "MIT licence · you pay for one server",
-    shot: "",
-  },
-  {
     file: "subscribe",
     eyebrow: "Newsletter",
     title: "What shipped in Seed, briefly.",

@@ -67,13 +67,6 @@ function ErrorPage(
                   </Button>
                   <Button href={href(`/`)} variant="outline">{t.t(`ErrorPage.home`)}</Button>
                 </div>
-                <ul class="flex flex-wrap gap-x-6 gap-y-2 font-medium">
-                  <li>
-                    <a href={href(`/features`)} class="text-primary underline">
-                      {t.t(`ErrorPage.features`)}
-                    </a>
-                  </li>
-                </ul>
                 <p class="text-sm text-muted">
                   {rich(`ErrorPage.report`, {
                     issues: (text) => (

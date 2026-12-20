@@ -106,7 +106,7 @@ for (const { name, path } of AXE_PAGES) {
 for (const width of [390, 1440]) {
   test(`a visitor at ${width} px opens Docs from the header and starts with the first guide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto("/features")
+    await page.goto("/privacy")
     if (width < 1024) await page.locator("header summary").last().click()
     const nav = page.getByRole("navigation", { name: "Main navigation" }).filter({ visible: true })
     await nav.getByRole("link", { name: "Docs", exact: true }).click()
