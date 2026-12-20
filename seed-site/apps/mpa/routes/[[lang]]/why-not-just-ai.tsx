@@ -189,7 +189,7 @@ export default define.page(function WhyNotJustAi({ state }) {
                             place: `card`,
                             target: `/catalog/${offer.slug}`,
                           })}
-                          class="group block"
+                          class="group block min-h-11"
                         >
                           <span class="block font-semibold underline-offset-4 group-hover:underline">
                             {offer.shortTitle}
@@ -286,7 +286,7 @@ export default define.page(function WhyNotJustAi({ state }) {
                   {ARROW}
                 </a>
               </p>
-              <p class="mt-2">
+              <p class="mt-6">
                 <a
                   href="/infrastructure"
                   {...eventAttrs(`cta`, { place: `body`, target: `/infrastructure` })}

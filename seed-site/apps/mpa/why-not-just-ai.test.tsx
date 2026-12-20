@@ -182,10 +182,12 @@ describe(`the why-not-just-ai page`, () => {
     for (const [i, row] of expected.entries()) expect(rows[i].startsWith(row.capability)).toBe(true)
     const cost = slice(table, `>Costs less`, `</tr>`)
     expect([...cost.matchAll(/data-value="(\w+)"/g)].map((m) => m[1])).toEqual([`no`, `yes`])
-    const text = plain(slice(html, `<table`, `</figure>`))
+    const text = plain(slice(html, `<table`, `</section>`))
     for (const word of [`Yes`, `Partial`, `No`]) expect(text).toContain(word)
     expect(text).toContain(`Checked on November 9, 2026.`)
-    expect(slice(html, `<table`, `</figure>`)).toContain(`href="https://github.com/spy4x/dotfiles"`)
+    expect(slice(html, `<table`, `</section>`)).toContain(
+      `href="https://github.com/spy4x/dotfiles"`,
+    )
   })
 
   it(`shows the five questions its FAQPage lists, who pays for the AI tools and hourly billing among them`, async () => {
