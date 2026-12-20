@@ -64,11 +64,6 @@ test("a visitor walks the website and its forms without a refusal under the cont
   )
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
 
-  await page.goto("/features#billing")
-  // A form that the website answers with a redirect, to the app's /try.
-  await page.getByRole("button", { name: "Try in the demo: Pro" }).click()
-  await expect(page).toHaveURL(/\/try$/)
-
   const email = `mpa-csp-${uuidV7().slice(-8)}@example.com`
   await page.goto("/privacy")
   await page.locator("[data-e2e=footer-subscribe-email]").fill(email)

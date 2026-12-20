@@ -51,7 +51,7 @@ describe("the repository's browser test suites", () => {
     ])).toBe(2)
   })
 
-  it("is unknown outside a Vite build, so /features names no number", () => {
+  it("is unknown outside a Vite build, so the home page names no number", () => {
     expect(BROWSER_SUITE_COUNT).toBeUndefined()
   })
 })

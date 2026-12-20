@@ -117,7 +117,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/pricing/` → `/de/pricing`).
+ * same address without it, query kept (`/de/terms/` → `/de/terms`).
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
  */
@@ -148,7 +148,6 @@ export function pageMiddleware(
     ctx.state.language = pathLanguage(pathname).language
     ctx.state.webAppOrigin = config.webAppOrigin
     ctx.state.spaOrigin = config.apiOrigin
-    ctx.state.demoAdminOrigin = config.demoAdminOrigin
     ctx.state.demoOrigin = config.demoOrigin
     ctx.state.scheduleUrl = config.scheduleUrl
     ctx.state.api = createApi({
@@ -217,12 +216,12 @@ function withPageHeaders(response: Response, pathname: string): Response {
 /**
  * Guards the language segment of every page's address (`routes/[[lang]]/_middleware.ts`), before
  * the page or anything else reads it: no segment or a served language goes on, the default
- * language's own prefix answers 301 to the same page without it (`/en/pricing` → `/pricing`, query
+ * language's own prefix answers 301 to the same page without it (`/en/terms` → `/terms`, query
  * kept), and anything else is the 404 page.
  */
 export const languageMiddleware = define.middleware((ctx) => {
   // The router hands an address without the segment an empty one. An empty segment in the address
-  // itself never arrives: the server collapses `//pricing` to `/pricing` before it routes.
+  // itself never arrives: the server collapses `//terms` to `/terms` before it routes.
   const asked = segmentLanguage(ctx.params.lang || undefined)
   if (asked.kind === `missing`) throw new HttpError(404)
   if (asked.kind === `redirect`) {

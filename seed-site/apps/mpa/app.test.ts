@@ -188,7 +188,7 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await imgSrc("/blog/a-post")).toBe("img-src 'self' data: https:")
-    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/pricing", "/blogs/a-post"]) {
+    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/privacy", "/blogs/a-post"]) {
       expect(await imgSrc(path)).toBe("img-src 'self' data:")
     }
   })
@@ -202,7 +202,7 @@ describe("securityHeadersMiddleware", () => {
     }
 
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
-    for (const path of ["/page", "/blog", "/blog/a-post", "/pricing", "/how-i-work"]) {
+    for (const path of ["/page", "/blog", "/blog/a-post", "/privacy", "/how-i-work"]) {
       expect(await frameSrc(path), path).toBeUndefined()
     }
   })

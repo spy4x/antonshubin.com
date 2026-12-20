@@ -513,9 +513,7 @@ published now or moved to another time, unless the operator unticks it or the ne
 
 Beside the description and the "In short" points, a post has an **Intro**, two or three sentences
 that open its newsletter issue and its Dev.to copy but do not show on its page, and a **Related
-feature**, the slug of one of the website's feature pages (`realtime` for `/features/realtime`),
-which the post links under its byline. The website shows no link for a slug it has no page for.
-Both are kept in the post's earlier versions.
+feature**, the slug of a feature of the product, which this website no longer links. Both are kept in the post's earlier versions.
 
 A tag that will not show is listed in a Problems panel under the Write and Preview tabs, rechecked
 about a second after typing stops. Each row's "Line N" button selects that line in the body, and

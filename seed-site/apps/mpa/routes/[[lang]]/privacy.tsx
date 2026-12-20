@@ -67,8 +67,8 @@ export default define.page(function Privacy({ state }) {
               For each page it records the address of the page, the site you came from, your
               browser, operating system, device type, screen size and language, your country, region
               and city, worked out from your IP address, and how fast the page loaded. It also
-              counts clicks on the main buttons and links, newsletter sign-ups, plans chosen on the
-              pricing page and how much of the video was watched.
+              counts clicks on the main buttons and links, newsletter sign-ups and how much of the
+              video was watched.
             </p>
             <p>
               It counts the searches made on this website too: the words searched for and how many
