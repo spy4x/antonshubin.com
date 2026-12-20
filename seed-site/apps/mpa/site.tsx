@@ -28,6 +28,7 @@ import { API_DOCS_PATH } from "./api-docs.ts"
 import { CHANGELOG_PATH } from "./changelog.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
+import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
 import SiteSearchIsland, { SITE_SEARCH_KEY_PREFIXES } from "./islands/site-search.tsx"
 import { SEARCH_INDEX_PATH, searchGroups } from "./search-paths.ts"
 import {
@@ -48,6 +49,7 @@ export type OgImageKey =
   | `home`
   | `subscribe`
   | `about`
+  | `how-i-work`
 
 /**
  * What each Open Graph image says: its big headline and the small line under it. The image's alt
@@ -67,6 +69,7 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
     line:
       `Software developer since 2010, freelancing since 2013, co-founder and CEO of NeatSoft PTE LTD in Singapore. Based in Singapore`,
   },
+  "how-i-work": { headline: HOW_I_WORK_NAME, line: HOW_I_WORK_DESCRIPTION },
 }
 
 /** The alt text of a page's Open Graph image: the card's two lines, as a reader hears them. */
