@@ -196,7 +196,9 @@ function withPageHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers)
   if (NEWSLETTER_PATHS.includes(pathLanguage(pathname).path)) {
     headers.set("cache-control", "no-store")
-  } else if (headers.get("content-type")?.startsWith("text/html")) {
+  } else if (
+    !headers.has("cache-control") && headers.get("content-type")?.startsWith("text/html")
+  ) {
     headers.set("cache-control", "no-cache")
   }
   return new Response(response.body, {

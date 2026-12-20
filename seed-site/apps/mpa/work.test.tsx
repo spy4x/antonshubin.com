@@ -188,6 +188,13 @@ describe(`the work page`, () => {
     }
   })
 
+  it(`puts a dark plate under the light-theme logos drawn for a dark background`, async () => {
+    const html = await work()
+
+    expect(item(html, `data-highlight`, `connectful`)).toContain(`bg-foreground`)
+    expect(item(html, `data-highlight`, `roley`)).not.toContain(`bg-foreground`)
+  })
+
   it(`says how many archive projects are no longer online`, async () => {
     const html = await work()
     const frame = strip(html.match(/<p[^>]*data-archive-frame[\s\S]*?<\/p>/)![0])

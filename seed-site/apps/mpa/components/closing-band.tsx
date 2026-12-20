@@ -27,17 +27,20 @@ export function ClosingBand(
     promiseIds = BAND_PROMISES,
     links = [],
     brief = links.length === 0,
+    item,
     children,
   }: {
     heading?: string
     scheduleUrl?: string
+    /** The project or item the band is on, for the Book event. */
+    item?: string
+    /** Shown after the heading and before the promises, such as a pull quote. */
+    children?: ComponentChildren
     /** The promises to show, by id. */
     promiseIds?: readonly string[]
     links?: readonly BandLink[]
     /** Show the written-brief button; on by default only when there are no links. */
     brief?: boolean
-    /** A line between the heading and the promises. */
-    children?: ComponentChildren
   },
 ): JSX.Element {
   return (
@@ -69,7 +72,7 @@ export function ClosingBand(
               href={BOOK_HREF}
               size="lg"
               data-primary-cta=""
-              {...eventAttrs(`book`, { place: `band` })}
+              {...eventAttrs(`book`, { place: `band`, item })}
             >
               {BOOK_LABEL}
             </Button>

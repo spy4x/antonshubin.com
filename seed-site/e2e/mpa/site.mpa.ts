@@ -210,6 +210,25 @@ test.describe("the work page with JavaScript", () => {
   })
 })
 
+test.describe("a client case page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const slug of ["connectful", "code-review"]) {
+    for (const width of [390, 1440]) {
+      test(`/work/${slug} fits ${width} px with no sideways scroll and no accessibility violations`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`/work/${slug}`)
+
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        )
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.map((v) => v.id)).toEqual([])
+      })
+    }
+  }
+})
+
 test("a keyboard user skips the header: the first Tab shows the skip link and Enter lands on the content", async ({ page }) => {
   await page.goto("/privacy")
 
