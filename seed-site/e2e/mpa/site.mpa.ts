@@ -286,7 +286,7 @@ test.describe("the privacy, payment and not-found pages with JavaScript", () => 
   for (
     const [path, status] of [["/privacy", 200], ["/pay", 200], ["/no-such-page", 404]] as const
   ) {
-    for (const width of [390, 1440]) {
+    for (const width of [360, 390, 1440]) {
       test(`${path} fits ${width} px with no sideways scroll and has no accessibility violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         const response = await page.goto(path)
