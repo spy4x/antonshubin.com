@@ -34,7 +34,9 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  *
  * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
  * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
- * it ({@link VIDEO_PAGES}).
+ * it ({@link VIDEO_PAGES}), and they send `Referrer-Policy: strict-origin-when-cross-origin`
+ * instead, because YouTube refuses an embed that carries no referrer. Neither page's address
+ * carries a token.
  */
 async function securityHeaderSet(
   config: MpaConfig,
@@ -53,10 +55,13 @@ async function securityHeaderSet(
     },
   })
   // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
+  // YouTube refuses an embed that sends no referrer (error 153), so a video page sends its origin.
   return videoFrame
     ? headers.map(([name, value]) =>
       name.toLowerCase() === `content-security-policy`
         ? [name, `${value}; frame-src 'self' ${YOUTUBE_FRAME_ORIGIN}`]
+        : name.toLowerCase() === `referrer-policy`
+        ? [name, `strict-origin-when-cross-origin`]
         : [name, value]
     )
     : headers
