@@ -1,8 +1,8 @@
 // Browser guards for the services pages (#547): a phone sees a service's
 // promises once, the /catalog cards line up their checklists per row from
 // 1024px, and each step of the compact promise timeline is a link named by its
-// title alone. #890: the service lead keeps its 42rem line length. Needs a built site and Chromium; see docs/testing.md
-// "Browser-driven tests".
+// title alone. #890: the service lead keeps its 42rem line length. Needs a
+// built site and Chromium; see docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { type Site, startSite } from "./harness.ts"

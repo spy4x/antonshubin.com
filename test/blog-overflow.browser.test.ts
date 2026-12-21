@@ -7,8 +7,7 @@
 // beside the image. #609: the tables of two posts with long prose cells
 // wrap to fit the column at both widths, and a short value stays on one
 // line. #890: the post column keeps its 40.8em line length at 1440px. Runs
-// under `deno task test:browser`, sharing
-// test/browser.ts's Chromium launch.
+// under `deno task test:browser`, sharing test/browser.ts's Chromium launch.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page, Route } from "playwright"
 import axeCore from "axe-core"
