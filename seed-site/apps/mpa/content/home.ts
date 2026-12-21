@@ -164,7 +164,7 @@ export const CASE_STUDIES: readonly HomeProject[] = [
   {
     slug: `smartlite`,
     title: `SmartLite`,
-    card: { width: 720, height: 450, alt: `Dashboard` },
+    card: { width: 720, height: 450, alt: `Dashboard with invented poles` },
     outcome: `Built solo in 3 months; about 200 lamp poles in production since 2024.`,
     role: `Full-stack (web app + backend + infrastructure)`,
     period: `2024–now`,
@@ -180,7 +180,7 @@ export const CASE_STUDIES: readonly HomeProject[] = [
   {
     slug: `corecircle`,
     title: `Corecircle`,
-    card: { width: 208, height: 450, alt: `Screenshot 1 of 4` },
+    card: { width: 208, height: 450, alt: `Feed` },
     outcome: `Scaled to 200K+ users; acquired in 2025`,
     role: `Tech Lead`,
     period: `2021`,

@@ -20,9 +20,11 @@ const FLOW_HEADING = "How a click reaches a pole"
  */
 const TOUR_PICKS: TourPick[] = [
   {
-    caption: "Dashboard",
+    caption: "Dashboard with invented poles",
+    label: "Dashboard",
     group: "Monitoring",
-    text: "A geographic map of every pole.",
+    text:
+      "A geographic map of every pole. The poles, their names and the counts shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons. The map is OpenStreetMap, © OpenStreetMap contributors.",
   },
   {
     caption: "Alerts",
@@ -51,7 +53,7 @@ const TOUR_PICKS: TourPick[] = [
   {
     caption: "Users",
     group: "Admin",
-    text: "Role-based access and TOTP 2FA.",
+    text: "Four roles (admin, supervisor, operator, viewer) and TOTP 2FA.",
   },
   { caption: "Regions", group: "Admin" },
   { caption: "Lamp profiles", group: "Admin" },

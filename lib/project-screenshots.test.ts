@@ -2,7 +2,45 @@
 // function under test, not `data.test.ts` — that file is owned by another
 // unit of work in this wave.
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
-import { type Project, projectScreenshots, screenshotCaption } from "./data.ts"
+import { existsSync } from "jsr:@std/fs@^1.0.0/exists"
+import {
+  archiveProjects,
+  highlightProjects,
+  type Project,
+  projectScreenshots,
+  screenshotCaption,
+} from "./data.ts"
+
+// FoodRazor's numbered captions are pinned by its tour (#562).
+Deno.test("no client project but FoodRazor has a numbered screenshot caption", () => {
+  for (const p of [...highlightProjects(), ...archiveProjects()]) {
+    if (p.slug === "foodrazor") continue
+    for (const { alt } of projectScreenshots(p)) {
+      assertEquals(
+        /^Screenshot \d+ of \d+$/.test(alt),
+        false,
+        `${p.slug}: ${alt}`,
+      )
+    }
+  }
+})
+
+Deno.test("every screenshot, hero size variant and card a project lists is a file under static/", () => {
+  for (const p of [...highlightProjects(), ...archiveProjects()]) {
+    const urls = [
+      ...projectScreenshots(p).map((s) => s.src),
+      ...(p.heroSrcset?.split(",").map((s) => s.trim().split(" ")[0]) ?? []),
+      ...(p.cardImage ? [p.cardImage.src] : []),
+    ]
+    for (const url of urls) {
+      assertEquals(
+        existsSync(`static${url}`),
+        true,
+        `${p.slug} lists ${url}, which is not in static/: rename the entry in lib/data.ts or the file`,
+      )
+    }
+  }
+})
 
 Deno.test("carries width and height when the project has a screenshotSize", () => {
   const project: Project = {

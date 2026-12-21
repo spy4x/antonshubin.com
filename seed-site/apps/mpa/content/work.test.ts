@@ -1,7 +1,13 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ROLE } from "./home.ts"
-import { archiveProjects, HIGHLIGHT_SLUGS, type Project, PROJECTS } from "./projects.ts"
+import {
+  archiveProjects,
+  HIGHLIGHT_SLUGS,
+  type Project,
+  PROJECTS,
+  projectScreenshots,
+} from "./projects.ts"
 import { repeatClientsLine } from "./testimonials.ts"
 import {
   type ArchiveEntry,
@@ -109,6 +115,31 @@ describe(`the work data`, () => {
     expect(projectLead(project({ outcome: `Shipped.`, description: `One. Two.` }))).toBe(`Shipped.`)
     expect(projectLead(project({ description: `One\n  thing. Two.` }))).toBe(`One thing.`)
     expect(firstSentence(`No stop`)).toBe(`No stop`)
+  })
+
+  it(`gives every project but FoodRazor a named screenshot caption, never "Screenshot N of M"`, () => {
+    for (const p of PROJECTS.filter((p) => p.slug !== `foodrazor`)) {
+      for (const { alt } of projectScreenshots(p)) {
+        expect(alt, p.slug).not.toMatch(/^Screenshot \d+ of \d+$/)
+      }
+    }
+  })
+
+  it(`lists only screenshots, hero size variants and cards that are files under static/`, () => {
+    for (const p of PROJECTS) {
+      const urls = [
+        ...projectScreenshots(p).map((s) => s.src),
+        ...(p.heroSrcset?.split(`,`).map((s) => s.trim().split(` `)[0]) ?? []),
+        ...(p.cardImage ? [p.cardImage.src] : []),
+      ]
+      for (const url of urls) {
+        const file = new URL(`../static${url}`, import.meta.url)
+        expect(
+          Deno.statSync(file).isFile,
+          `${p.slug} lists ${url}, which is not in apps/mpa/static/: rename the entry in projects.ts or the file`,
+        ).toBe(true)
+      }
+    }
   })
 
   it(`cuts a meta description at a word with an ellipsis, or keeps a sentence's stop`, () => {

@@ -44,6 +44,18 @@ describe(`tourSteps`, () => {
     ])
   })
 
+  it(`gives only the step showing the project's first screenshot its heroSrcset, with sizes`, () => {
+    const smartlite = requireProject(`smartlite`)
+    const steps = tourSteps(smartlite, [
+      { caption: `Alerts` },
+      { caption: `Dashboard with invented poles` },
+    ])
+
+    expect(steps.map((s) => s.image.srcset)).toEqual([undefined, smartlite.heroSrcset])
+    expect(steps[1].image.sizes).toBeTruthy()
+    expect(`sizes` in steps[0].image).toBe(false)
+  })
+
   it(`drops " (mobile)" from the image's alt in the phone frame only`, () => {
     const picks = [{ caption: `Scripts (mobile)` }]
 

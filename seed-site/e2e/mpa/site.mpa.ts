@@ -245,7 +245,7 @@ test.describe("a client case page with JavaScript", () => {
     { slug: "sogroya", name: "The four steps", second: "Consent" },
     { slug: "roley", name: "Make a movie in four steps", second: "Record scene by scene" },
     { slug: "smartlite", name: "What an operator sees", second: "Alerts" },
-    { slug: "corecircle", name: "Corecircle screens", second: "Screen 2" },
+    { slug: "corecircle", name: "Corecircle screens", second: "Create workout" },
   ]
   for (const { slug, name, second } of TOURS) {
     test(`/work/${slug}'s tour steps to the next screen with ArrowRight and back with Home`, async ({ page }) => {

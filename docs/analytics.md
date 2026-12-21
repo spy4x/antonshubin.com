@@ -399,7 +399,8 @@ interaction sends `case-try`:
   sends `cta`.
 - `/work/smartlite`: the same for "What an operator sees" (`item: smartlite`,
   `part: tour`, `step` `smartlite-` plus the screen's caption in kebab case:
-  `smartlite-dashboard`, `smartlite-alerts`, … `smartlite-lamp-profiles`,
+  `smartlite-dashboard-with-invented-poles` (`smartlite-dashboard` before
+  2026-12-21), `smartlite-alerts`, … `smartlite-lamp-profiles`,
   `smartlite-profile`; 12 in all). "How a click reaches a pole" is static and
   sends nothing.
 - `/work/roley`: the same for "Make a movie in four steps" (`item: roley`,
