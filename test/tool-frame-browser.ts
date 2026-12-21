@@ -6,24 +6,64 @@ import type { Page } from "playwright"
 import { COPY_BUTTONS_READY, waitUntilReady, watchProblems } from "./browser.ts"
 
 /**
+ * Slack, in px, between the width `sizes` resolves to and the drawn width. The
+ * frame's 1px border takes 2px of the slot, and `HERO_SIZES` rounds its column
+ * share up (0.535 for 1.15/2.15): measured gaps are 2.64px at 1024px, 2.13px
+ * at 1440px and 2px at 390px.
+ */
+const SIZES_SLACK = 4
+
+/**
  * The hero image drawn wider than the pixels the browser chose for it, as
- * "`src` natural width < drawn width" (at devicePixelRatio 1). For a `srcset`
- * image the natural width is the chosen file's width scaled by `sizes`, so a
- * `sizes` narrower than the box shows up here as a stretched picture (#676).
+ * "`src` natural width < drawn width" (at devicePixelRatio 1), or drawn
+ * narrower than the slot its `sizes` names by more than {@link SIZES_SLACK}.
+ * For a `srcset` image the natural width is the chosen file's width scaled by
+ * `sizes`, so a `sizes` narrower than the box shows up as a stretched picture
+ * (#676) and a wider one as bandwidth spent on pixels never shown (#896).
  */
 export async function heroOverdraw(page: Page, at: string): Promise<string[]> {
   const img = page.locator("[data-tool-media] img").first()
   if (await img.count() === 0) return []
-  const { natural, drawn, src } = await img.evaluate((el) => {
+  const { natural, drawn, slot, src } = await img.evaluate((el) => {
     const i = el as HTMLImageElement
+    // The first `sizes` entry whose media condition matches, else the last.
+    const entries: string[] = []
+    let depth = 0
+    let from = 0
+    for (let n = 0; n <= i.sizes.length; n++) {
+      const c = i.sizes[n]
+      if (c === "(") depth++
+      else if (c === ")") depth--
+      else if (n === i.sizes.length || (c === "," && depth === 0)) {
+        entries.push(i.sizes.slice(from, n).trim())
+        from = n + 1
+      }
+    }
+    const parts = entries.map((e) => {
+      const end = e.startsWith("(") ? e.indexOf(")") + 1 : 0
+      return { media: e.slice(0, end), length: e.slice(end).trim() }
+    })
+    const hit = parts.find((p) => p.media && matchMedia(p.media).matches) ??
+      parts[parts.length - 1]
+    const probe = document.createElement("div")
+    probe.style.cssText = `position:absolute;width:${hit.length}`
+    document.body.append(probe)
+    const slot = probe.getBoundingClientRect().width
+    probe.remove()
     return {
       natural: i.naturalWidth,
       drawn: i.getBoundingClientRect().width,
+      slot,
       src: i.currentSrc,
     }
   })
-  return natural + 1 < drawn
-    ? [`${at}: the hero image ${src} is ${natural}px, drawn ${drawn}px wide`]
+  if (natural + 1 < drawn) {
+    return [
+      `${at}: the hero image ${src} is ${natural}px, drawn ${drawn}px wide`,
+    ]
+  }
+  return slot > drawn + SIZES_SLACK
+    ? [`${at}: the hero image's sizes name ${slot}px, drawn ${drawn}px wide`]
     : []
 }
 
