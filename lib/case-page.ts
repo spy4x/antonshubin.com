@@ -2,15 +2,11 @@
 // beyond the raw data: the headline, the `<title>`, the meta description, the
 // top line, the hero picture. Every word comes from `lib/data.ts`; this file
 // only arranges it, so nothing here is new copy.
-import {
-  formatPeriod,
-  type Project,
-  projects,
-  projectScreenshots,
-} from "./data.ts"
+import { formatPeriod, type Project, projectScreenshots } from "./data.ts"
 import { webpForPng } from "./image-path.ts"
 import { FIGURE } from "./llms.ts"
 import { followOnHires } from "./testimonials.ts"
+import { requireWorkProject } from "./work.ts"
 
 /** The longest `<title>` that still keeps the site name after it. */
 export const TITLE_MAX = 60
@@ -111,6 +107,8 @@ export interface HeroShot {
   alt: string
   width?: number
   height?: number
+  /** Other widths of the picture, as an `<img srcset>`. */
+  srcset?: string
   /** A bare phone screen (its file name ends in `-mobile`), drawn in a phone frame. */
   phone: boolean
   /** Taller than wide: the hero keeps it narrow so it never towers over the title. */
@@ -133,6 +131,7 @@ export function heroShot(p: Project): HeroShot | undefined {
     alt: first.alt,
     width: size?.width,
     height: size?.height,
+    srcset: p.heroSrcset,
     phone: /[-_]mobile\.[a-z]+$/i.test(first.src),
     portrait: size ? size.height > size.width : false,
   }
@@ -171,17 +170,12 @@ export function stripTile(shot: HeroShot | undefined): StripTile | undefined {
 }
 
 /**
- * The pages of the founder who hired Anton twice (#523): Corecircle's story
- * is its review, and Connectful leads with its reviews.
- */
-const REVIEW_LED = new Set(["corecircle", "connectful"])
-
-/**
  * The 2014–2018 projects show their reviews before "What I built" (#523):
- * dated screens, strong reviews. So do the pages in `REVIEW_LED`.
+ * dated screens, strong reviews. It matters only on a page whose middle the
+ * frame builds; a route with its own middle places its reviews itself.
  */
 export function reviewsFirst(p: Project): boolean {
-  return (p.period?.from ?? 0) <= 2018 || REVIEW_LED.has(p.slug ?? "")
+  return (p.period?.from ?? 0) <= 2018
 }
 
 /** The other project of a founder who hired Anton twice, and the sentence that says so. */
@@ -198,13 +192,8 @@ export interface SameFounder {
 export function sameFounder(p: Project): SameFounder | undefined {
   const hire = followOnHires.find((h) => h.from === p.slug || h.to === p.slug)
   if (!hire) return undefined
-  const find = (slug: string) => {
-    const found = projects.freelance.find((x) => x.slug === slug)
-    if (!found) throw new Error(`lib/case-page.ts: no client project "${slug}"`)
-    return found
-  }
-  const from = find(hire.from)
-  const to = find(hire.to)
+  const from = requireWorkProject(hire.from)
+  const to = requireWorkProject(hire.to)
   const who = from.madeForName ?? `${shortName(from)}'s founder`
   return {
     other: p.slug === from.slug ? to : from,

@@ -499,6 +499,29 @@ siteTest(
 )
 
 siteTest(
+  "a tool's VideoObject is about its #tool node only when the code is public",
+  async (site) => {
+    // mig's code is public, so its page has the #tool node; Ringmaster's is
+    // private, so an `about` there would point at nothing (#644).
+    const expect: Record<string, boolean> = {
+      "/tools/mig": true,
+      "/tools/ringmaster": false,
+    }
+    for (const [page, public_] of Object.entries(expect)) {
+      const video = allNodes(await site.html(page)).find(([n]) =>
+        typesOf(n).includes("VideoObject")
+      )?.[0]
+      assert(video, `${page}: no VideoObject`)
+      assertEquals(
+        video["about"],
+        public_ ? { "@id": `https://antonshubin.com${page}#tool` } : undefined,
+        `${page}: about`,
+      )
+    }
+  },
+)
+
+siteTest(
   "each sample page carries the node its kind of page needs",
   async (site) => {
     const expect: Record<string, string[]> = {
@@ -531,6 +554,48 @@ siteTest(
         )
       }
     }
+  },
+)
+
+siteTest(
+  "the Person and a post's author link to /about, the page with the ProfilePage",
+  async (site) => {
+    // The site-wide Person node from components/SEOHead.tsx, on every page.
+    const person = allNodes(await site.html("/")).find(([n]) =>
+      n["@id"] === "https://antonshubin.com/#person" &&
+      typesOf(n).includes("Person")
+    )?.[0]
+    assert(person, "/: no #person node")
+    assertEquals(person["url"], "https://antonshubin.com/about", "Person url")
+
+    const page = "/blog/building-mcp-servers-with-deno"
+    const posting = allNodes(await site.html(page)).find(([n]) =>
+      typesOf(n).includes("BlogPosting")
+    )?.[0]
+    assert(posting, `${page}: no BlogPosting`)
+    const author = posting["author"]
+    assert(isNode(author), `${page}: no author`)
+    const url = String(author["url"])
+    assertMatch(url, ABSOLUTE_URL, `${page}: author.url ${url}`)
+    assertEquals(new URL(url).pathname, "/about", `${page}: author.url`)
+  },
+)
+
+siteTest(
+  "the NeatSoft Organization lists both founders, as neatsoft.dev does",
+  async (site) => {
+    const org = allNodes(await site.html("/")).find(([n]) =>
+      n["@id"] === "https://neatsoft.dev/#org" && n["name"]
+    )?.[0]
+    assert(org, "/: no NeatSoft Organization node")
+    assertEquals(org["founder"], [
+      { "@id": "https://antonshubin.com/#person" },
+      {
+        "@type": "Person",
+        "name": "Michael Distel",
+        "url": "https://michaeldistel.com/",
+      },
+    ])
   },
 )
 

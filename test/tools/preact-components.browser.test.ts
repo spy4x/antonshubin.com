@@ -14,7 +14,7 @@ import {
   trackedCalls,
   WAIT_MS,
 } from "../browser.ts"
-import { axeViolations, toolPageProblems } from "../tool-frame.ts"
+import { axeViolations, toolPageProblems } from "../tool-frame-browser.ts"
 
 const PATH = "/tools/preact-components"
 
@@ -393,8 +393,14 @@ Deno.test("from the keyboard, Show a toast shows Toastr with a working Undo and 
         await settled()
         assertEquals(await axeViolations(page), [], `${width}: dark, open`)
         await page.keyboard.press("Enter")
-        await page.getByText("This is Toastr. It closes by itself.")
-          .waitFor({ timeout: WAIT_MS })
+        // Tab starts from the field only once the dialog has closed and
+        // returned focus; and a toast with an action dismisses itself after
+        // 10 s unless the pointer is over it or focus is in it, so hovering it
+        // keeps Undo there however slowly the Tabs run.
+        await dialog.waitFor({ state: "detached", timeout: WAIT_MS })
+        const toast = page.getByText("This is Toastr. It closes by itself.")
+        await toast.hover({ timeout: WAIT_MS })
+        await settled()
         let onUndo = false
         for (let i = 0; i < 20 && !onUndo; i++) {
           await page.keyboard.press("Tab")
@@ -513,6 +519,7 @@ Deno.test("the open palette lists a component named as typed above a command tha
         ["toastr", "Toastr"],
         ["toast", "Toastr"],
         ["light", "Switch the preview to Light"],
+        ["ligth", "Switch the preview to Light"],
       ]
       for (const [query, first] of cases) {
         if (query !== cases[0][0]) await page.keyboard.press("ControlOrMeta+a")
@@ -521,6 +528,100 @@ Deno.test("the open palette lists a component named as typed above a command tha
       }
     } finally {
       await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+/** The idle callbacks the palette demo queued, held back by the test. */
+interface Idle {
+  idleCallbacks: (() => void)[]
+  requestIdleCallback: (cb: () => void) => number
+}
+
+Deno.test("the palette demo loads its chunk only after the page has loaded and the browser is idle, never at mount", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      // The idle callback is held back until the test runs it.
+      await page.addInitScript(() => {
+        const w = globalThis as unknown as Idle
+        w.idleCallbacks = []
+        w.requestIdleCallback = (cb: () => void) => w.idleCallbacks.push(cb)
+      })
+      const chunks: string[] = []
+      page.on("request", (request) => {
+        if (/\/PaletteDemoLive-[^/]*\.js$/.test(request.url())) {
+          chunks.push(request.url())
+        }
+      })
+      await page.goto(`${site.origin}${PATH}`, { waitUntil: "load" })
+      // The server render disables the fieldset, so its trigger is disabled.
+      const trigger = page.locator("[data-palette-demo] [aria-haspopup=dialog]")
+      // The island has hydrated once its idle callback is waiting.
+      await page.waitForFunction(
+        () => (globalThis as unknown as Idle).idleCallbacks.length > 0,
+        undefined,
+        { timeout: WAIT_MS },
+      )
+      assertEquals(chunks, [], "the demo loaded before the browser was idle")
+      assert(await trigger.isDisabled(), "the demo is live before idle")
+
+      await page.evaluate(() =>
+        (globalThis as unknown as Idle).idleCallbacks.forEach((cb) => cb())
+      )
+      await liveTrigger(page)
+      assertEquals(chunks.length, 1, "the idle callback did not load the demo")
+      assert(await trigger.isEnabled(), "the demo is not live after idle")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the palette lists the guide command, and drops it when the tool has no live guide link", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const guide = (page: Page) =>
+      page.getByRole("option", { name: /Open the live UI guide/ })
+    for (const live of [true, false]) {
+      const page = await newPage(browser, {
+        viewport: { width: 1440, height: 900 },
+      })
+      try {
+        if (!live) {
+          // The island's props carry the guide link as a quoted string.
+          await page.route(`**${PATH}`, async (route) => {
+            const response = await route.fetch()
+            await route.fulfill({
+              response,
+              body: (await response.text()).replaceAll(
+                `\\"https://spy4x.github.io/preact-components\\"`,
+                `\\"\\"`,
+              ),
+            })
+          })
+        }
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        await (await liveTrigger(page)).focus()
+        await page.keyboard.press("ControlOrMeta+k")
+        // Every command is listed for an empty query.
+        await page.getByRole("option", { name: /Copy the install command/ })
+          .waitFor({ timeout: WAIT_MS })
+        assertEquals(await guide(page).count(), live ? 1 : 0, `live: ${live}`)
+      } finally {
+        await page.close()
+      }
     }
   } finally {
     await browser?.close()

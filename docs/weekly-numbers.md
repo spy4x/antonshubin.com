@@ -3,10 +3,10 @@
 `scripts/weekly-numbers.ts` (`deno task weekly-numbers`) prints a markdown
 report — from Umami: visitors, visits, pageviews, conversions and the conversion
 rate, the goals, every event, Book clicks by place, posts read to the end, top
-pages, referrers and campaigns; stars per repo from GitHub; subscribers and
-views from YouTube — and sends a short summary to NTFY. It is meant to run every
-Sunday from a Woodpecker cron, defined as the `weekly-numbers` step in
-`.woodpecker/woodpecker.yml`.
+pages, referrers and campaigns, answer-engine visitors; stars per repo from
+GitHub; subscribers and views from YouTube — and sends a short summary to NTFY.
+It is meant to run every Sunday from a Woodpecker cron, defined as the
+`weekly-numbers` step in `.woodpecker/woodpecker.yml`.
 
 Each data source is independent and optional: if its env vars are missing, that
 source is skipped with a warning in the report instead of failing the whole run.
@@ -36,6 +36,12 @@ for both weeks. The event names are the ones in `docs/analytics.md`.
   week). An address that keeps appearing is a broken link or an old URL that
   needs an entry in `lib/redirects.ts`.
 - **Top pages, referrers and campaigns**: the top ten of this week.
+- **Answer engines**: visitors referred by `chatgpt.com`, `perplexity.ai`,
+  `claude.ai`, `gemini.google.com` or `copilot.microsoft.com` (or a subdomain),
+  and visitors tagged `utm_source=chatgpt.com`, which ChatGPT adds to links it
+  cites. The first row is all engines together; one ChatGPT visit can carry both
+  its referrer and its tag, so ChatGPT adds the larger of the two, never their
+  sum. Many engines send no referrer, so the row is a floor, not a count.
 - **What brought conversions (30 days)**: Umami's Attribution for `brief-sent`
   and `call-booked`, by first and by last click: how many visitors converted
   ("all"), then the top five referrers and campaigns. Umami leaves direct visits

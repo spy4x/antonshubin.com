@@ -260,7 +260,8 @@ export function PaletteDemoLive(
         location.assign(guideHref)
       },
     },
-  ]
+    // Without a guide link, `location.assign("")` would reload the page.
+  ].filter((row) => row.id !== "command:guide" || guideHref)
 
   const pick = (row: Row) => {
     if (row.act) return row.act()

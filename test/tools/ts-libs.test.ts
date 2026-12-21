@@ -1,11 +1,13 @@
 // #459: the custom /tools/ts-libs page. Its words and examples are copied from
 // the ts-libs READMEs at `TS_LIBS_TAG`; the first test reads those READMEs
-// from GitHub at that tag (network) and fails when a copy no longer matches.
+// from their copies in `test/fixtures/ts-libs/` (no network) and fails when a
+// quote no longer matches, or when the copies were taken at another tag.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "../harness.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { findTool } from "../../lib/tools.ts"
+import { readFixture } from "../tool-fixtures.ts"
 import {
   TS_LIBS_QUICK_START,
   TS_LIBS_TAG,
@@ -15,17 +17,9 @@ import {
 
 const tool = findTool("ts-libs")!
 
-/** A README of spy4x/ts-libs at the pinned tag; throws on any failure, never skips. */
-async function readme(path: string): Promise<string> {
-  const url =
-    `https://raw.githubusercontent.com/spy4x/ts-libs/${TS_LIBS_TAG}/${path}`
-  const res = await fetch(url)
-  if (!res.ok) {
-    await res.body?.cancel()
-    throw new Error(`GET ${url} returned ${res.status}`)
-  }
-  return await res.text()
-}
+/** A file of spy4x/ts-libs, copied by `deno task pull:ts-libs-readmes`; throws when missing, never skips. */
+const readme = (path: string) =>
+  Deno.readTextFile(new URL(`../fixtures/ts-libs/${path}.txt`, import.meta.url))
 
 /** The lines of every fenced `ts` block in `markdown`. */
 function tsBlocks(markdown: string): string[][] {
@@ -49,6 +43,11 @@ function isTrimOf(lines: string[], block: string[]): boolean {
 const flat = (text: string) => text.replace(/\s+/g, " ").trim()
 
 Deno.test("every package line, example, reason and quick-start command is still in ts-libs' READMEs at the pinned tag", async () => {
+  assertEquals(
+    (await readme("TAG")).trim(),
+    TS_LIBS_TAG,
+    "the README copies were taken at another tag: run `deno task pull:ts-libs-readmes`",
+  )
   const root = await readme("README.md")
   assert(
     root.includes(`**${tool.headline}**`),
@@ -132,5 +131,61 @@ Deno.test("the ts-libs page wears the frame and lets the visitor open each packa
     assert(!/\bEight\b/.test(visibleText(page)), "a stale package count")
   } finally {
     await site.stop()
+  }
+})
+
+// Index 0 is "one": a file with no ts-libs import has no word and throws.
+const NUMBER_WORDS = [
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+]
+
+/** How many ts-libs packages (not `preact-*`) the import map of `deno.json` text names, as a word. */
+function importedWord(json: string): string {
+  const names = new Set(
+    [...json.matchAll(/jsr:@spy4x\/([a-z-]+)@\d/g)].map((m) => m[1])
+      .filter((n) => !n.startsWith("preact-")),
+  )
+  const word = NUMBER_WORDS[names.size - 1]
+  if (!word) throw new Error(`no word for ${names.size} imports`)
+  return word
+}
+
+Deno.test("the ts-libs page and its entry say how many packages Seed, mig and this site import, as their deno.json files count them", async () => {
+  const seed = importedWord(await readFixture(`seed`, `deno.jsonc`))
+  const mig = importedWord(await readFixture(`mig`, `deno.json`))
+  const site = importedWord(
+    await Deno.readTextFile(new URL(`../../deno.json`, import.meta.url)),
+  )
+  assert(
+    tool.usedFor!.includes(
+      `imports ${seed} of these packages; mig, my meeting scheduler, ${mig}; and this site ${site}.`,
+    ),
+    tool.usedFor,
+  )
+  const server = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
+  try {
+    const text = visibleText(pageBody(await server.html("/tools/ts-libs")))
+    for (
+      const sentence of [
+        `Seed, my SaaS starter, imports ${seed} of the packages.`,
+        `My meeting scheduler mig imports ${mig} of them.`,
+        `This site imports ${site} of them.`,
+      ]
+    ) assert(text.includes(sentence), sentence)
+  } finally {
+    await server.stop()
   }
 })

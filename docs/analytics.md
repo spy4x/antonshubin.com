@@ -12,6 +12,9 @@ that was booked, and a post that was read to the end. Issue #318 set this up.
   link's token is a working credential, a confirmation link's token holds the
   address, and Umami stores the full query string of every page view.
 - **Crawlers.** `lib/bots.ts`'s `isBot()` decides at render time.
+- **Any host but `antonshubin.com`.** The script tag carries
+  `data-domains="antonshubin.com"`, so a copy of the build on staging, a preview
+  or a local run sends nothing even with the real website id (#419).
 - **A browser that opted out.** The button on `/privacy`
   (`islands/AnalyticsOptOut.tsx`) sets `umami.disabled` in local storage, and
   Umami's tracker sends no page view or event while that key holds a value.
@@ -110,7 +113,7 @@ settings; they last until the page is closed.
 ### Running the reports script
 
 ```bash
-# Show what would change; lists the saved reports but sends no write.
+# Show what would change (one line per report); sends no write.
 UMAMI_API_URL=https://stats.antonshubin.com UMAMI_API_TOKEN=… UMAMI_ID=… \
   deno task umami-reports --dry-run
 
@@ -121,17 +124,20 @@ UMAMI_API_URL=https://stats.antonshubin.com UMAMI_API_TOKEN=… UMAMI_ID=… \
 
 It needs the same three variables as the weekly report
 (`docs/weekly-numbers.md`) and throws naming any that is missing. The token
-belongs to an Umami user who can edit the website. The script lists the
-website's saved reports, matches each of its reports by name, updates one whose
-settings differ, creates one that is missing and prints `unchanged` for the
-rest. It never touches a report whose name it does not own, so a report made by
-hand in Umami stays. The one thing it deletes is a report listed in
-`RETIRED_REPORTS` whose description still carries its "Managed by" marker: since
-the booking page moved to `/book` (#190), the first run after that deploy
-deletes the two old `/contact-me` funnels, and later runs find nothing to
-delete. Every call has a 10-second timeout; a failed call ends the run with exit
-code 1, and running it again finishes the rest. Rerun it after changing a report
-in `REPORTS`, or after an event is renamed.
+belongs to an Umami user who can edit the website. The sync is
+`syncUmamiReports` from `@spy4x/integrations/umami`; the script keeps only the
+report list, the retirements and the command line. It lists the website's saved
+reports, matches each of its reports by name, updates one whose settings differ,
+creates one that is missing and prints `unchanged` for the rest; a dry run
+prints each change as `[dry-run] <action>  <report name>`. It never touches a
+report whose name it does not own, so a report made by hand in Umami stays. The
+one thing it deletes is a report listed in `RETIRED_REPORTS` whose description
+still carries its "Managed by" marker: since the booking page moved to `/book`
+(#190), the first run after that deploy deletes the two old `/contact-me`
+funnels, and later runs find nothing to delete. Every call has a 10-second
+timeout (the library's default); a failed call ends the run with exit code 1,
+and running it again finishes the rest. Rerun it after changing a report in
+`REPORTS`, or after an event is renamed.
 
 ### Umami API used
 
@@ -219,7 +225,7 @@ card's), `cta` (`place: hero` for "See Seed", `card` for a card's name, `body`
 for a Being built or archive line's name, `band` for Services), `outbound`
 (`to: live` or `github`, `item`, `place: hero` or `card`) for a link to another
 site, `book` for an on-site link to `/book` (`place: card` and `item: mig` for
-mig's "Open the booking page", `place: band` for the band's Book), and
+mig's "Open my live booking page", `place: band` for the band's Book), and
 `tool-install-copy` (`item`). The hub has no lightbox, so no `zoom`. The number
 the hub should move: the share of hub visits with a `cta` to a tool page or a
 `demo-play`.
@@ -272,9 +278,10 @@ None yet.
 - The calendar it loads is `/book`'s `MeetEmbed`, so `calendar-shown`,
   `calendar-failed` and `call-booked` come from this page too; a booking made
   here is a real one and counts toward the goal.
-- "Open the calendar in a new tab" and "open issues" send `outbound` (`to`
-  `live` or `issues`, `place: body`); both copy buttons (the compose file, the
-  embed snippet) send `tool-install-copy`.
+- "open issues" sends `outbound` (`to: issues`, `place: body`); the page has no
+  new-tab link to the calendar since #507, the hero's "Open my live booking
+  page" is its one way there. Both copy buttons (the compose file, the embed
+  snippet) send `tool-install-copy`.
 
 ### oko
 
@@ -392,7 +399,8 @@ interaction sends `case-try`:
   sends `cta`.
 - `/work/smartlite`: the same for "What an operator sees" (`item: smartlite`,
   `part: tour`, `step` `smartlite-` plus the screen's caption in kebab case:
-  `smartlite-dashboard`, `smartlite-alerts`, … `smartlite-lamp-profiles`,
+  `smartlite-dashboard-with-invented-poles` (`smartlite-dashboard` before
+  2026-12-21), `smartlite-alerts`, … `smartlite-lamp-profiles`,
   `smartlite-profile`; 12 in all). "How a click reaches a pole" is static and
   sends nothing.
 - `/work/roley`: the same for "Make a movie in four steps" (`item: roley`,

@@ -6,6 +6,7 @@ import { type Site, startSite } from "../harness.ts"
 import { count, pageBody, visibleText } from "../html.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { tool } from "../../lib/tools.ts"
+import { readFixture } from "../tool-fixtures.ts"
 import {
   DEV_COMMANDS,
   SETUP_COMMANDS,
@@ -18,6 +19,13 @@ import {
 } from "../../components/tools/seed/demo.ts"
 
 const seed = tool("seed")
+
+/** The lines of the `sh` block under `### Deno` in the README's quick start. */
+const readmeCommands = (
+  /^## Quick start\b[\s\S]*?^### Deno\s*```sh\n([\s\S]*?)```/m.exec(
+    await readFixture(`seed`, `README.md`),
+  )?.[1] ?? ``
+).split(`\n`).filter(Boolean)
 
 /** Registers a test that gets the built Seed page's body and always stops the site. */
 function seedTest(name: string, fn: (page: string, html: string) => void) {
@@ -59,7 +67,7 @@ seedTest(
     )
     assert(
       visibleText(page).includes(
-        "1 min, with captions and music: clone Seed, write the env file",
+        "57 s, with captions and music: clone Seed, write the env file",
       ),
       "no clip caption",
     )
@@ -133,6 +141,14 @@ seedTest(
   },
 )
 
+seedTest("no image on the Seed page has sizes without srcset", (page) => {
+  // Browsers ignore `sizes` on an image with no `srcset` to pick from (#856).
+  const orphans = [...page.matchAll(/<img\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => /\ssizes=/.test(tag) && !/\ssrcset=/.test(tag))
+  assertEquals(orphans, [])
+})
+
 seedTest(
   "the Seed page sends no visitor to the admin panel",
   (page) => {
@@ -161,6 +177,9 @@ seedTest(
       }
       assertEquals(tries.length, 1, `${f.title}: try links`)
       assert(tries[0].includes(`href="${link.href}"`), tries[0])
+      assert(tries[0].includes('href="https://app.seedsaas.com"'), tries[0])
+      assert(tries[0].includes('target="_blank"'), tries[0])
+      assert(tries[0].includes('rel="noopener"'), tries[0])
       assert(tries[0].includes(`data-umami-event-to="${link.to}"`), tries[0])
       assert(tries[0].includes('data-umami-event-place="card"'), tries[0])
       assert(visibleText(card).includes(link.label), `${f.title}: label`)
@@ -192,6 +211,12 @@ seedTest(
       ["seed-setup-commands", SETUP_COMMANDS.join("\n")],
       ["seed-dev-command", DEV_COMMANDS.join("\n")],
     ])
+    assert(readmeCommands.length, `no sh block under "### Deno" in the README`)
+    assertEquals(
+      [seed.quickStart!.command, ...SETUP_COMMANDS, ...DEV_COMMANDS],
+      readmeCommands,
+      "the README's commands",
+    )
     // init asks for the project name, so a pasted dev behind it would answer it.
     assertEquals(SETUP_COMMANDS.at(-1), "deno task init")
     assertEquals(DEV_COMMANDS, ["deno task dev"])

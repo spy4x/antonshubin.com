@@ -23,6 +23,16 @@ string) and its `/assets/client-entry-*.js`, and fails unless every `__frsh_c`
 and the script both carry `BUILD_ID` (`scripts/build-id-check.ts`). Unlike the
 purge, this step fails closed: an unreachable page fails the deploy too.
 
+Before anything else, the deploy loads every blog post as the server does
+(`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
+file is missing under `static/`, stops the deploy before it reaches the server,
+instead of swapping in a container that crashes at start.
+
+Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
+(each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
+#495) and removes it after; if that step fails, it warns and the deploy goes on
+with a sitemap that dates only the posts and `/blog`.
+
 Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
 
 ```bash
@@ -89,6 +99,29 @@ article (`scripts/devto.ts`).
 To purge by hand, in the Cloudflare dashboard: antonshubin.com → Caching →
 Configuration → Custom Purge → URL.
 
+## Live Lighthouse after a deploy
+
+Last, the deploy starts `scripts/lighthouse/live.ts`
+(`deno task lighthouse:live`) as the transient user unit
+`antonshubin-lighthouse-live` (`systemd-run --user`, stopped after 45 minutes at
+most) and does not wait for it. It measures every page of
+`scripts/lighthouse/lighthouserc.json` on the live site, first in the mobile and
+then in the desktop profile, about 15 to 20 minutes in all, with the budget and
+the retry of docs/testing.md. A new deploy stops a check still running, and so
+does the 45-minute deadline: the stopped check removes its scratch folder and
+pushes "could not measure, stopped" through NTFY before it exits. Follow it with
+`journalctl --user -u antonshubin-lighthouse-live -f`; the reports are in
+`.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
+
+It fails open: if `systemd-run` or Chromium is missing the deploy only warns,
+and the script itself exits 0 unless it is stopped. A page below budget, or a
+profile that could not be measured, is pushed through NTFY; for a crash, the
+push holds the runner's first `error:` line. That needs `NTFY_URL`, `NTFY_TOPIC`
+and `NTFY_TOKEN` in `.env.deploy` or the environment (the keys are in
+`.env.deploy.example`); without them it only logs that it skipped the push. The
+check the deploy starts reads them from `.env.deploy` only: variables exported
+in the deploy's shell do not reach the systemd unit.
+
 ## Subscriber data
 
 The newsletter list is one file, `data/subscribers.json`. It lives on the host,
@@ -142,12 +175,19 @@ Three senders share the `noreply@antonshubin.com` mailbox and its one password:
 - Vaultwarden: `VAULTWARDEN_SMTP_PASSWORD` in rostok's `servers/cloud/.env`.
 
 This site left that login (#364): it sends as
-`Anton Shubin <hi@antonshubin.com>` with that mailbox's own credentials
-(`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env), so
-replies reach Anton and a rotation of the noreply password no longer touches it.
-Rotate the noreply password in the three places above together, or the ones left
-behind stop mailing. Rostok's `stacks/mig/README.md`, "Rotate the SMTP
-password", holds the full list and the steps.
+`Anton Shubin <hi@antonshubin.com>` with its own login, `site@antonshubin.com`,
+which Stalwart lets send only as `hi@antonshubin.com` (spy4x/homelab#334;
+`SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` in its production env). Replies
+reach Anton, the mail server's log names this site as the sender, and a rotation
+of the noreply password no longer touches it. Rotate the noreply password in the
+three places above together, or the ones left behind stop mailing. Rostok's
+`stacks/mig/README.md`, "Rotate the SMTP password", holds the full list and the
+steps.
+
+Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
+`X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
+cloudlab to find the `[request]` line with the visitor's address and the answer,
+and the `[email:smtp]` line of each mail that request sent.
 
 ### Backup
 
@@ -204,6 +244,16 @@ rm -rf /tmp/antonshubin-restore
 ```
 
 The app reads the file on every request, so no restart is needed.
+
+## Trusted proxy
+
+`compose.yml` sets `TRUSTED_PROXIES` on `web` to Traefik's fixed address on the
+`proxy` network (`172.18.255.254/32`, rostok's traefik stack
+`TRAEFIK_PROXY_IP`). The app reads `X-Real-IP` only from that peer, because any
+other container on `proxy` can reach port 8000 and forge it. If Traefik's
+address changes and this value does not, every visitor shares Traefik's rate
+limit bucket and the `[request]` log shows Traefik's address. Unset, `X-Real-IP`
+is trusted from any peer (dev server and tests).
 
 ## Env files
 

@@ -1,0 +1,293 @@
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import { Hono } from "hono"
+import {
+  type BillingEvent,
+  BillingEventType,
+  BillingPeriod,
+  type BillingProvider,
+  SubscriptionStatus,
+} from "@spy4x/billing"
+import type { BillingApplyOutcome } from "@domain/billing"
+import type { APIContext } from "../_types.ts"
+import { createFakeBilling, FAKE_PRO_PRICE_ID } from "@server/billing/setup.ts"
+import {
+  DEV_PRO_YEARLY_PRICE_ID,
+  stripeSignature,
+  subscriptionEvent,
+} from "../../../e2e/fixtures/billing.ts"
+import { createBillingWebhookRoute } from "./billing-webhook.ts"
+
+const groupId = "7b6d8d6c-1af5-4f04-8ae4-b1ee5d111002"
+
+function webhook(
+  { enabled = true, apply, provider = (fake) => fake }: {
+    enabled?: boolean
+    apply?: (event: BillingEvent) => Promise<BillingApplyOutcome>
+    /** Changes the development provider, such as its subscription read. */
+    provider?: (fake: Required<BillingProvider>) => BillingProvider
+  } = {},
+) {
+  const applied: BillingEvent[] = []
+  const logged: string[] = []
+  const app = new Hono<APIContext>()
+  app.route(
+    "/webhooks/billing",
+    createBillingWebhookRoute({
+      provider: enabled ? provider(createFakeBilling(FAKE_PRO_PRICE_ID)) : null,
+      applyEvent: (event) => {
+        applied.push(event)
+        return apply ? apply(event) : Promise.resolve("applied")
+      },
+      log: (message) => logged.push(message),
+    }),
+  )
+  const post = (body: string, signature: string | null) =>
+    app.request("http://local/webhooks/billing", {
+      method: "POST",
+      headers: signature === null ? {} : { "stripe-signature": signature },
+      body,
+    })
+  return { applied, logged, post }
+}
+
+describe("the billing webhook", () => {
+  it("applies a signed subscription event for the group its checkout named", async () => {
+    const { applied, post } = webhook()
+    const body = subscriptionEvent({ eventId: "evt_1", reference: groupId })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(200)
+    expect(applied).toHaveLength(1)
+    expect(applied[0]).toMatchObject({
+      id: "evt_1",
+      type: BillingEventType.SubscriptionCreated,
+      subscription: { reference: groupId, planId: "pro", status: SubscriptionStatus.Active },
+    })
+  })
+
+  it("refuses an unsigned event, a forged one and a replay outside the window, and applies none", async () => {
+    const { applied, post } = webhook()
+    const body = subscriptionEvent({ reference: groupId })
+    const forged = await stripeSignature(body, "whsec_someone_else")
+    const old = await stripeSignature(body, undefined, Math.floor(Date.now() / 1000) - 3600)
+    const tampered = await stripeSignature(body)
+
+    const responses = [
+      await post(body, null),
+      await post(body, forged),
+      await post(body, old),
+      await post(body.replace("active", "canceled"), tampered),
+    ]
+
+    expect(responses.map((response) => response.status)).toEqual([400, 400, 400, 400])
+    expect(applied).toEqual([])
+  })
+
+  it("answers a signed body it cannot read with 200, so the provider stops sending it", async () => {
+    const { applied, post } = webhook()
+    const body = JSON.stringify({ id: "evt_2", type: "customer.subscription.created" })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(200)
+    expect(applied).toEqual([])
+  })
+
+  it("answers a signed event of a kind it does not handle with 200 and applies nothing", async () => {
+    const { applied, post } = webhook()
+    const body = subscriptionEvent({ reference: groupId, type: "customer.created" })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(200)
+    expect(applied).toEqual([])
+  })
+
+  it("answers 500 when the event could not be applied, so the provider sends it again", async () => {
+    const { post } = webhook({ apply: () => Promise.reject(new Error("database down")) })
+    const body = subscriptionEvent({ reference: groupId })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(500)
+  })
+
+  it("reads the billing period from the price the event bills, never from anything else", async () => {
+    const { applied, post } = webhook()
+    const yearly = subscriptionEvent({ reference: groupId, priceId: DEV_PRO_YEARLY_PRICE_ID })
+    const monthly = subscriptionEvent({ reference: groupId })
+
+    await post(yearly, await stripeSignature(yearly))
+    await post(monthly, await stripeSignature(monthly))
+
+    expect(applied.map((event) => "subscription" in event && event.subscription))
+      .toMatchObject([
+        { planId: "pro", priceId: DEV_PRO_YEARLY_PRICE_ID, period: BillingPeriod.Yearly },
+        { planId: "pro", period: BillingPeriod.Monthly },
+      ])
+  })
+
+  it("logs an event for a price no plan maps to, with no plan or period, and answers 200", async () => {
+    const { applied, logged, post } = webhook({ apply: () => Promise.resolve("unknown_price") })
+    const body = subscriptionEvent({ reference: groupId, priceId: "price_nobody_sells" })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(200)
+    expect("subscription" in applied[0] && applied[0].subscription).toMatchObject({
+      planId: null,
+      priceId: "price_nobody_sells",
+    })
+    expect("subscription" in applied[0] && applied[0].subscription).not.toHaveProperty("period")
+    expect(logged).toEqual(["warn: billing event bills a price no plan maps to"])
+  })
+
+  describe("re-reading the subscription from the provider", () => {
+    const statusOf = (event: BillingEvent) => "subscription" in event && event.subscription.status
+    const read = (answer: BillingProvider["readSubscription"]) =>
+      webhook({ provider: (fake) => ({ ...fake, readSubscription: answer }) })
+
+    it("applies the subscription the provider reads, not the event's copy", async () => {
+      const { applied, post } = read((request) =>
+        Promise.resolve({
+          ok: true,
+          value: {
+            id: request.subscriptionId,
+            customerId: `cus_read`,
+            status: SubscriptionStatus.PastDue,
+            planId: `pro`,
+            priceId: FAKE_PRO_PRICE_ID,
+            currentPeriodEnd: null,
+            cancelAtPeriodEnd: false,
+            trialEnd: null,
+            quantity: 3,
+            reference: groupId,
+          },
+        })
+      )
+      const body = subscriptionEvent({ eventId: `evt_read`, reference: groupId })
+
+      const response = await post(body, await stripeSignature(body))
+
+      expect(response.status).toBe(200)
+      expect(applied).toHaveLength(1)
+      expect(applied[0]).toMatchObject({
+        id: `evt_read`,
+        subscription: { customerId: `cus_read`, status: SubscriptionStatus.PastDue, quantity: 3 },
+      })
+    })
+
+    it("ends on the provider's current state when an older event arrives after a newer one", async () => {
+      const { applied, post } = webhook()
+      const canceled = subscriptionEvent({
+        reference: groupId,
+        status: `canceled`,
+        createdAt: 1700000200,
+      })
+      const active = subscriptionEvent({
+        reference: groupId,
+        status: `active`,
+        createdAt: 1700000100,
+      })
+
+      await post(canceled, await stripeSignature(canceled))
+      await post(active, await stripeSignature(active))
+
+      expect(applied.map(statusOf)).toEqual([
+        SubscriptionStatus.Canceled,
+        SubscriptionStatus.Canceled,
+      ])
+    })
+
+    it("answers 500 and applies nothing when the provider refuses the read", async () => {
+      const { applied, logged, post } = read(() =>
+        Promise.resolve({
+          ok: false,
+          error: { code: `provider_error`, message: `Stripe answered 500`, status: 500 },
+        })
+      )
+      const body = subscriptionEvent({ reference: groupId })
+
+      const response = await post(body, await stripeSignature(body))
+
+      expect(response.status).toBe(500)
+      expect(applied).toEqual([])
+      expect(logged).toEqual([`error: billing subscription could not be read`])
+    })
+
+    it("answers 500 and applies nothing when the read throws", async () => {
+      const { applied, logged, post } = read(() => Promise.reject(new Error(`network down`)))
+      const body = subscriptionEvent({ reference: groupId })
+
+      const response = await post(body, await stripeSignature(body))
+
+      expect(response.status).toBe(500)
+      expect(applied).toEqual([])
+      expect(logged).toEqual([`error: billing subscription could not be read`])
+    })
+
+    it("applies the event's copy when the provider cannot read a subscription", async () => {
+      const { applied, post } = webhook({
+        provider: ({ readSubscription: _, ...fake }) => fake,
+      })
+      const body = subscriptionEvent({ reference: groupId, status: `past_due` })
+
+      const response = await post(body, await stripeSignature(body))
+
+      expect(response.status).toBe(200)
+      expect(applied.map(statusOf)).toEqual([SubscriptionStatus.PastDue])
+    })
+
+    it("reads no subscription for a payment event", async () => {
+      let reads = 0
+      const { applied, post } = webhook({
+        provider: (fake) => ({
+          ...fake,
+          readSubscription: (request) => {
+            reads++
+            return fake.readSubscription(request)
+          },
+        }),
+      })
+      const body = JSON.stringify({
+        id: `evt_paid`,
+        object: `event`,
+        api_version: `2026-09-30.endive`,
+        created: 1700000100,
+        type: `invoice.paid`,
+        data: {
+          object: {
+            id: `in_paid`,
+            object: `invoice`,
+            customer: `cus_Na6dX7aXxi11N4`,
+            currency: `eur`,
+            amount_paid: 900,
+            amount_due: 900,
+            parent: {
+              type: `subscription_details`,
+              subscription_details: { subscription: `sub_1MowQVLkdIwHu7ixeRlqHVzs` },
+            },
+          },
+        },
+      })
+
+      const response = await post(body, await stripeSignature(body))
+
+      expect(response.status).toBe(200)
+      expect(applied).toHaveLength(1)
+      expect(reads).toBe(0)
+    })
+  })
+
+  it("answers 404 and reads nothing while billing is off", async () => {
+    const { applied, post } = webhook({ enabled: false })
+    const body = subscriptionEvent({ reference: groupId })
+
+    const response = await post(body, await stripeSignature(body))
+
+    expect(response.status).toBe(404)
+    expect(applied).toEqual([])
+  })
+})

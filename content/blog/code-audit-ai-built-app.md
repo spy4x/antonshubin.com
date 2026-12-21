@@ -7,10 +7,10 @@ tldr:
   - "The scanner raised 11 advisories. None needs an urgent fix: six are build-time only, and the booking form can't trigger the other five."
   - "The real finding: when a disk write fails, a cancellation looks done to the guest but is lost on restart, and no test covers that path."
   - "The roadmap says what to fix, in what order, and what to leave alone. Here nothing needs a rewrite."
-intro: "If you built your app with Lovable, Cursor or Claude Code, you may wonder what a code audit would actually look at. Instead of describing it, I ran my checklist on one of my own open-source repositories and wrote down what it found, line by line."
+intro: "I ran my code audit checklist on mig, my own open-source scheduler that coding agents work on. Its scanner raised 11 advisories and none needs an urgent fix; the real finding is a cancellation that is lost when a disk write fails."
 coverImage: "/img/blog/code-audit-ai-built-app/cover.png"
-coverAlt: "The mutate function of mig's bookings store on GitHub, in the dark theme, with the comment that says it hands the caller a clone."
-coverSize: "720x302"
+coverAlt: "The Mother Ignoring Kid Drowning in a Pool meme: a mother labelled \"The scanner\" plays with a smiling girl labelled \"11 scanner advisories\" while a boy labelled \"The real finding\" sinks beside them."
+coverSize: "720x563"
 publishedAt: "2026-10-30"
 readTime: 9
 topic: "founders"
@@ -18,13 +18,13 @@ relatedTool: "mig"
 catalogSlug: "codebase-health-audit"
 ---
 
-You built an app with Lovable, Cursor or Claude Code. It works. Real users,
-payments or personal data are about to arrive, and you want to know what a code
-audit for an AI-built app would actually check before you pay for one.
+I ran my code audit checklist on one of my own repositories. The scanner raised
+11 advisories and none needs an urgent fix. The real finding is a cancellation
+that looks done to the guest but is lost on restart when a disk write fails.
 
-So instead of describing the audit, I ran it on one of my own repositories and
-wrote down what it found. This is not a client report: it is my own code, which
-is the only code I can show you line by line.
+If you built an app with Lovable, Cursor or Claude Code and real users, payments
+or personal data are about to arrive, this is what an audit checks before you
+pay for one. It is my own code, the only code I can show you line by line.
 
 ## Which app I audited
 

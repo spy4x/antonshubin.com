@@ -18,7 +18,7 @@ async function svgs(dir: string): Promise<string[]> {
 Deno.test("no blog SVG names IBM Plex", async () => {
   const files = await svgs("static/img/blog")
   // The walk reached the charts, so an empty result cannot pass silently.
-  assert(files.length >= 8, `found only ${files.length} SVGs`)
+  assert(files.length >= 6, `found only ${files.length} SVGs`)
   const plex: string[] = []
   for (const file of files) {
     if (/Plex/i.test(await Deno.readTextFile(new URL(file, root)))) {

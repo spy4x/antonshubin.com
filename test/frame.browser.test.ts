@@ -291,3 +291,38 @@ Deno.test("no link under the phone tab bar is too small a tap target on first lo
     await site.stop()
   }
 })
+
+Deno.test("watchProblems records a request that failed, not one the page cancelled", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      // `/hang` never answers, so the page's abort is what ends it.
+      await page.route("**/hang", () => {})
+      await page.route(
+        "**/refused",
+        (route) => route.abort("connectionrefused"),
+      )
+      const problems = watchProblems(page, site.origin)
+      await page.goto(`${site.origin}/privacy`)
+      await page.evaluate(async () => {
+        const controller = new AbortController()
+        const hung = fetch(`/hang`, { signal: controller.signal })
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        controller.abort()
+        await hung.catch(() => {})
+        await fetch(`/refused`).catch(() => {})
+      })
+      assertEquals(problems, [
+        `failed: ${site.origin}/refused net::ERR_CONNECTION_REFUSED`,
+      ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})

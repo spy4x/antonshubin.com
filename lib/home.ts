@@ -1,8 +1,9 @@
 /**
  * The home page's own wording that other modules also need: the heading
  * (#615), the lead (#529, #615), the meta description (#269) and the hero
- * video (#615). It reads its figures from `lib/proof.ts` instead of typing them, and imports nothing that reads the environment, so
- * `lib/home.test.ts` can load it under `deno task test`'s narrow permissions.
+ * video (#615). It reads its figures from `lib/proof.ts` instead of typing
+ * them, and imports nothing that reads the environment, so `lib/home.test.ts`
+ * can load it under `deno task test`'s narrow permissions.
  */
 
 import { proof } from "./proof.ts"
@@ -31,9 +32,8 @@ export const HOME_LEAD =
 export const HOME_INTRO =
   `I'm a senior full-stack engineer and tech lead. ${HOME_LEAD}`
 
-/** The hero's capacity line, a plain fact (Anton's two-client limit). */
-export const HOME_CAPACITY =
-  "I work with at most two clients at a time, so you always talk to me."
+/** The hero's line that the client deals with Anton himself. */
+export const HOME_DIRECT = "You always talk to me directly."
 
 /** The hero's proof line: the Upwork figures from `lib/proof.ts`. */
 export function homeProofLine(): string {
@@ -42,7 +42,10 @@ export function homeProofLine(): string {
   } Job Success · ${proof("jobs")} jobs · ${proof("earned")} earned`
 }
 
-/** The hero video's YouTube id: a placeholder short until #619 swaps in the intro. */
+/**
+ * The hero video's YouTube id: a placeholder short until #619 swaps in the
+ * intro.
+ */
 export const HOME_VIDEO_ID = "Mnj1t6mfqvc"
 
 /**
@@ -60,23 +63,18 @@ export const HOME_VIDEO_LENGTH = "1 min · YouTube"
 /** The longest meta description search engines show without cutting it. */
 export const META_DESCRIPTION_MAX = 155
 
-/** The meta description when the lead is too long for one (#615). */
-export const HOME_SHORT_DESCRIPTION =
+/**
+ * The home page's meta description (#615). The lead runs past
+ * `META_DESCRIPTION_MAX`, so a search result would cut it; this is its
+ * shorter version. Deliberately not `lib/head.ts`'s `SITE_DESCRIPTION`, which
+ * describes the site on every page.
+ */
+export const HOME_DESCRIPTION =
   `Anton Shubin, your technical partner. I take the whole software side off your plate, from idea to revenue, and ${OWNERSHIP}.`
 
 /**
- * The home page's meta description: the lead when it fits within
- * `META_DESCRIPTION_MAX`, else `HOME_SHORT_DESCRIPTION`, so a search result
- * never cuts it. Deliberately not `lib/head.ts`'s `SITE_DESCRIPTION`, which
- * describes the site on every page.
+ * The short answer of the home page's "Why not just use AI?" section (#615).
  */
-export function homeDescription(): string {
-  return HOME_LEAD.length <= META_DESCRIPTION_MAX
-    ? HOME_LEAD
-    : HOME_SHORT_DESCRIPTION
-}
-
-/** The short answer of the home page's "Why not just use AI?" section (#615). */
 export const HOME_AI_ANSWER =
   "AI writes code. It doesn't own your product. It won't hire and lead your team, choose the cheapest way to run it, tell you when an idea won't pay off, or answer for the result. I do all of that, and AI agents write most of my code, to my rules and standards, with a weekly review of the code and the agents' work."
 

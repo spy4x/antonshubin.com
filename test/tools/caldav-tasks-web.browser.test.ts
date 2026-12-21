@@ -7,7 +7,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 import { TASK_FIELDS } from "../../components/tools/caldav-tasks-web/data.ts"
 
 /** The task file lines that carry a fill now (the lit ones), in file order. */

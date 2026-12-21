@@ -3,11 +3,11 @@
 // JavaScript on and off (the switch is CSS on the library's RadioChips),
 // and its keyboard: one tab stop, arrow keys. Needs a built
 // site and Chromium; see docs/testing.md "Browser-driven tests".
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 /** The tools whose "Not offered" mark is visible now, in page order. */
 function markedTools(page: Page): Promise<string[]> {
@@ -116,6 +116,45 @@ for (const javaScriptEnabled of [true, false]) {
     }
   })
 }
+
+Deno.test("the mode note is one polite live region that stays shown while a screen reader's text of it changes with the mode (#507)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      await page.goto(`${site.origin}/tools/caldav-mcp`)
+      const regions = page.locator("[data-mcp-reference] [aria-live]")
+      assertEquals(await regions.count(), 1, "one live region")
+      const region = await regions.elementHandle()
+      assertEquals(await region!.getAttribute("aria-live"), "polite")
+      const read = () => regions.ariaSnapshot()
+      const before = await read()
+      assertEquals(before.includes("Every tool."), true, before)
+
+      await pick(page, "read-only")
+      assert(await region!.isVisible(), "the live region was hidden")
+      assertEquals(
+        await page.evaluate(
+          (el) =>
+            el === document.querySelector("[data-mcp-reference] [aria-live]"),
+          region,
+        ),
+        true,
+        "the live region was replaced",
+      )
+      const after = await read()
+      assertEquals(after.includes("Also leaves out"), true, after)
+      assertEquals(after.includes("Every tool."), false, after)
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
 
 Deno.test("the permission switch is one tab stop and the arrow keys move the choice", async () => {
   const site = await startSite()

@@ -32,7 +32,7 @@ const fromProfile = ({ href, label }: Profile): FooterLink => ({ href, label })
  * The site's footer (#293): identity, then four labelled link groups. Every
  * link the rail's old Links popover held is here, or on the page it belongs
  * to. Plain server markup with no island, and text only: it is on every page,
- * so its bytes compete with the home page's LCP image (see `components/Nav.tsx`).
+ * so its bytes compete with the home page's LCP element (see `components/Nav.tsx`).
  * `canBook` is whether `SCHEDULE_URL` is set: the Contact group's first link
  * reads `BOOK_LABEL` when it is and `BRIEF_LABEL` when it isn't (the booking
  * page's brief), and goes to `/book` or to `/book#brief`.

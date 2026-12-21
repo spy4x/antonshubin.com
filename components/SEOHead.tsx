@@ -112,7 +112,8 @@ export function SEOHead() {
                 "jobTitle": ROLE,
                 "description":
                   `${HOME_INTRO} I work fixed price when the scope is fixed and hourly when it's open-ended.`,
-                "url": "https://antonshubin.com",
+                // The profile page, not the offer page (#495, #294).
+                "url": "https://antonshubin.com/about",
                 "image": "https://antonshubin.com/img/photo-big.webp",
                 "email": `mailto:${EMAIL_ADDRESS}`,
                 "contactPoint": {
@@ -178,7 +179,10 @@ export function SEOHead() {
                 "@id": "https://neatsoft.dev/#org",
                 "name": COMPANY.name,
                 "url": "https://neatsoft.dev",
-                "founder": { "@id": "https://antonshubin.com/#person" },
+                "founder": [
+                  { "@id": "https://antonshubin.com/#person" },
+                  { "@type": "Person", ...COMPANY.cofounder },
+                ],
                 "identifier": {
                   "@type": "PropertyValue",
                   "propertyID": "UEN",

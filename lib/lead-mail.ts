@@ -1,5 +1,10 @@
 // The owner's notification for an audit request from `/api/lead`.
-import { type EmailSender, type MailLog, subjectSafe } from "./mail.ts"
+import {
+  type EmailSender,
+  type EmailTrace,
+  type MailLog,
+  subjectSafe,
+} from "./mail.ts"
 
 /** A validated lead, as `routes/api/lead.ts` hands it over. */
 export interface Lead {
@@ -23,6 +28,8 @@ export interface LeadMailDeps {
    * is logged in that case. Resolves `false` when it declined the lead (and
    * logged why). May throw; the failure is logged without the lead. */
   keep?(lead: Lead): Promise<void | boolean>
+  /** The request that sent the lead; the mail carries it. */
+  trace?: EmailTrace
   log?: MailLog
 }
 
@@ -48,6 +55,7 @@ export async function notifyOwner(
     subject: `[Lead] Architecture audit request from ${subjectSafe(lead.name)}`,
     // Replying to the notification reaches the visitor.
     replyTo: lead.email,
+    trace: deps.trace,
     text: `New audit request from ${lead.name} (${lead.email}):\n\n` +
       (lead.service
         ? `Service: ${lead.service.shortTitle} (${lead.service.slug})\n\n`

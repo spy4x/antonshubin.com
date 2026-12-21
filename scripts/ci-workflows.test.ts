@@ -2,11 +2,14 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { parse } from "jsr:@std/yaml@^1.0.5"
 
 interface Condition {
-  event: string | string[]
+  event?: string | string[]
+  branch?: string
   evaluate?: string
+  path?: { include?: string[]; exclude?: string[]; on_empty?: boolean }
 }
 interface Workflow {
   when: Condition[]
+  services: Record<string, { when?: Condition | Condition[] }>
   steps: Record<
     string,
     { when?: Condition | Condition[]; image: string; commands: string[] }
@@ -20,6 +23,7 @@ const read = async (name: string) =>
   ) as Workflow
 const full = await read("woodpecker.yml")
 const wip = await read("wip.yml")
+const seed = await read("seed-site.yml")
 const on = (w: Workflow, event: string) =>
   w.when.find((c) => [c.event].flat().includes(event))
 const runsOn = (s: Step, event: string) =>
@@ -80,13 +84,72 @@ Deno.test("the unit step runs test files two at a time", () => {
 })
 
 Deno.test("every deno install in CI retries a dropped download", () => {
-  const installs = [full, wip].flatMap((w) =>
+  const installs = [full, wip, seed].flatMap((w) =>
     Object.values(w.steps).flatMap((s) =>
-      s.commands.filter((c) => c.includes("deno install"))
+      s.commands.filter((c) => /\bdeno (?:i|install)\b/.test(c))
     )
   )
   assert(installs.length >= 3)
   for (const command of installs) {
     assertEquals(command.split("deno install --frozen").length - 1, 3, command)
+  }
+})
+
+Deno.test("the seed-site workflow runs only for a change under seed-site/", () => {
+  const isWip = on(wip, "pull_request")?.evaluate
+  const triggers = seed.when.map(({ event, branch, evaluate, path }) => ({
+    event,
+    branch,
+    evaluate,
+    path,
+  }))
+  const path = { include: ["seed-site/**", ".woodpecker/seed-site.yml"] }
+  assertEquals(triggers, [
+    { event: "pull_request", branch: "main", evaluate: `not (${isWip})`, path },
+    {
+      event: "pull_request_metadata",
+      branch: "main",
+      evaluate: on(full, "pull_request_metadata")?.evaluate,
+      path,
+    },
+    { event: "push", branch: "main", evaluate: undefined, path },
+  ])
+})
+
+Deno.test("every seed-site step runs inside seed-site/", () => {
+  const steps = Object.entries(seed.steps)
+  assertEquals(steps.map(([name]) => name), ["install", "check", "integration"])
+  for (const [name, { commands }] of steps) {
+    const cd = commands.indexOf("cd seed-site")
+    const firstDeno = commands.findIndex((c) => /\bdeno /.test(c))
+    assert(cd >= 0 && cd < firstDeno, `${name} runs deno at the root`)
+  }
+})
+
+Deno.test("a seed-site change of Markdown only starts no integration stack", async () => {
+  // Seed's ci.yml lists the Markdown its stack never reads; here the same
+  // list sits under seed-site/, and the step and both services skip together.
+  const seedCi = parse(
+    await Deno.readTextFile(
+      new URL("../seed-site/.woodpecker/ci.yml", import.meta.url),
+    ),
+  ) as { variables: [string[]] }
+  const exclude = seedCi.variables[0].map((glob) => `seed-site/${glob}`)
+  const when = [{ path: { exclude } }]
+  assertEquals(seed.steps.integration.when, when)
+  assertEquals(seed.services.postgres.when, when)
+  assertEquals(seed.services.valkey.when, when)
+})
+
+Deno.test("Seed's tests see paths relative to seed-site/", () => {
+  // Seed's test runner picks the tests a pull request reaches from `git diff`,
+  // whose paths are relative to the repository root unless diff.relative is
+  // set; then they would name no file inside seed-site/.
+  for (const name of ["check", "integration"]) {
+    const run = seed.steps[name].commands.join("\n")
+    assert(
+      run.includes("git config --global diff.relative true"),
+      `${name} reads root-relative paths`,
+    )
   }
 })

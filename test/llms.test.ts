@@ -34,7 +34,7 @@ Deno.test("both llms files give the email address from lib/profiles.ts", async (
   }
 })
 
-Deno.test("both llms files keep the free intro call apart from the paid strategy session", async () => {
+Deno.test("both llms files keep the free intro call apart from the paid Should I build this? session", async () => {
   const site = await startSite()
   try {
     for (const llmsPath of ["/llms.txt", "/llms-full.txt"]) {
@@ -45,7 +45,7 @@ Deno.test("both llms files keep the free intro call apart from the paid strategy
       )
       // A line that names the session and says "free" must say "paid" too.
       for (const line of text.split("\n")) {
-        if (!/strategy session|strategy-call/i.test(line)) continue
+        if (!/should i build this|strategy-call/i.test(line)) continue
         if (!/\bfree\b/i.test(line)) continue
         assert(/\bpaid\b/.test(line), `${llmsPath}: ${line}`)
       }
@@ -217,6 +217,26 @@ Deno.test("fetching /llms.txt or /llms-full.txt does not change blog 'Read next'
 
       const after = readNextSlugs(await site.html(path))
       assertEquals(after, before, `order changed after fetching ${llmsPath}`)
+    }
+  } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("every question llms-full.txt lists links a page that answers it", async () => {
+  const site = await startSite()
+  try {
+    const text = await site.html("/llms-full.txt")
+    const start = text.indexOf("## Questions these pages answer")
+    assert(start !== -1, "the questions section is missing")
+    const end = text.indexOf("\n## ", start + 1)
+    const lines = text.slice(start, end === -1 ? undefined : end).split("\n")
+      .filter((l) => l.startsWith("- "))
+    assert(lines.length > 0, "the questions section lists no question")
+    for (const line of lines) {
+      const link = line.match(/^- ".+\?" — https?:\/\/[^/\s]+(\/\S*)$/)
+      assert(link, `no question with its page: ${line}`)
+      await site.html(link[1]) // throws unless the page answers 200
     }
   } finally {
     await site.stop()

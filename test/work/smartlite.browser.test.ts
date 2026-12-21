@@ -1,6 +1,7 @@
 // #523: /work/smartlite in a browser: no axe violation, no sideways scroll and
 // one h1 at 390 and 1440px, and "What an operator sees" moving with the keyboard and
-// sending case-try once per step. Needs a built site and Chromium; see
+// sending case-try once per step, and its first screenshot sized to the
+// width (#1020). Needs a built site and Chromium; see
 // docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
@@ -14,7 +15,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 Deno.test("the SmartLite page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
   const site = await startSite({
@@ -72,10 +73,50 @@ Deno.test("SmartLite's tour moves with the arrow keys, Home and End, and sends c
         )
         assertEquals(
           tries,
-          ["alerts", "profile", "dashboard"].map((step) => [
+          ["alerts", "profile", "dashboard-with-invented-poles"].map((step) => [
             "case-try",
             { item: "smartlite", part: "tour", step: `smartlite-${step}` },
           ]),
+          `${width}px`,
+        )
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("SmartLite's tour hero loads the 800px copy at 390px and the 1440px file at 1440px, and View full size opens the 1440px file", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (
+      const [width, file] of [
+        [390, "01-dashboard-with-invented-poles-800.webp"],
+        [1440, "01-dashboard-with-invented-poles.webp"],
+      ] as const
+    ) {
+      const page = await newPage(browser, {
+        viewport: { width, height: 900 },
+      })
+      try {
+        await page.goto(`${site.origin}/work/smartlite`, { waitUntil: "load" })
+        const hero = page.locator(
+          'img[data-screen-tour-image="smartlite-dashboard-with-invented-poles"]',
+        )
+        const loaded = await hero.evaluate((img) =>
+          new URL((img as HTMLImageElement).currentSrc).pathname
+        )
+        assertEquals(loaded, `/img/projects/smartlite/${file}`, `${width}px`)
+        const full = await page.locator("[data-screen-tour-full-size]")
+          .getAttribute("href")
+        assertEquals(
+          full?.split("?")[0],
+          "/img/projects/smartlite/01-dashboard-with-invented-poles.webp",
           `${width}px`,
         )
       } finally {

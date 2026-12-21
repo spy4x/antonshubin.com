@@ -23,9 +23,18 @@ export function tourStepId(slug: string, caption: string): string {
 }
 
 /**
+ * The plain frame's width: from 1024px at most `max-w-6xl` (72rem) less the
+ * tab column and its gap (17.5rem), below that at most the viewport less the
+ * page's padding.
+ */
+const TOUR_SIZES = "(min-width: 1024px) 54.5rem, calc(100vw - 2rem)"
+
+/**
  * The tour's steps, in the order of `picks`. Throws on a caption the project
  * has no screenshot for, so a renamed file fails the build, not the page. In
  * the `phone` frame a caption drops its " (mobile)" (#562): the frame says it.
+ * The step showing the first screenshot gets the project's `heroSrcset`, so a
+ * phone loads the smaller copy of a tour that is the page's hero.
  */
 export function tourSteps(
   project: Project,
@@ -37,6 +46,7 @@ export function tourSteps(
   return picks.map((pick) => {
     const shot = shots.find((s) => s.alt === pick.caption)
     if (!shot) throw new Error(`${slug} has no screenshot "${pick.caption}"`)
+    const srcset = shot === shots[0] ? project.heroSrcset : undefined
     return {
       id: tourStepId(slug, pick.caption),
       label: pick.label ?? pick.caption,
@@ -49,6 +59,7 @@ export function tourSteps(
           : shot.alt,
         width: shot.width ?? 1440,
         height: shot.height ?? 1000,
+        ...(srcset && { srcset, sizes: TOUR_SIZES }),
       },
     }
   })

@@ -11,6 +11,7 @@ import {
 import { flowDeps } from "../../lib/mailing-list.ts"
 import { SITE_SENDER } from "../../lib/site-sender.ts"
 import { subscriberMailer } from "../../lib/subscribe-mail.ts"
+import type { EmailTrace } from "../../lib/mail.ts"
 import { BASE_URL, CONTACT_EMAIL } from "../../lib/config.ts"
 import { readFormBody, SMALL_FORM_MAX_BYTES } from "../../lib/request-body.ts"
 
@@ -25,19 +26,18 @@ type PageData =
   | { state: "invalid" }
   | { state: "error" }
 
-const SEND_MAIL = subscriberMailer({
-  sender: SITE_SENDER,
-  contactEmail: CONTACT_EMAIL,
-  baseUrl: BASE_URL,
-})
-
 /** The package's flow dependencies, or `undefined` when `UNSUBSCRIBE_SECRET`
  * is missing or unusable: that answers "invalid" like a bad token, so a
  * misconfiguration does not leak as a different response (same rule as
- * `routes/unsubscribe.tsx`). */
-function deps(): FlowDeps | undefined {
+ * `routes/unsubscribe.tsx`). Each mail carries `trace`. */
+function deps(trace?: EmailTrace): FlowDeps | undefined {
   try {
-    return flowDeps(SEND_MAIL)
+    return flowDeps(subscriberMailer({
+      sender: SITE_SENDER,
+      contactEmail: CONTACT_EMAIL,
+      baseUrl: BASE_URL,
+      trace,
+    }))
   } catch (err) {
     console.error(
       "[SUBSCRIBE-CONFIRM]",
@@ -86,7 +86,7 @@ export const handler = define.handlers({
       if (!read.ok && read.status !== 400) {
         return page<PageData>({ state: "invalid" }, {
           status: read.status,
-          headers: NO_STORE,
+          headers: { ...NO_STORE, ...read.headers },
         })
       }
       token = (read.ok && read.value.get("token")?.toString()) || null
@@ -97,7 +97,7 @@ export const handler = define.handlers({
         headers: NO_STORE,
       })
     }
-    const flow = deps()
+    const flow = deps(ctx.state.trace)
     // The package adds the address and its key in one locked change, refuses
     // a link issued before the address last unsubscribed (#327), and mails
     // the welcome and the owner notice only for a new address.
@@ -131,7 +131,7 @@ function Body(data: PageData) {
     case "confirm":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-6">
+          <h1 class="text-2xl font-semibold text-parchment mb-6">
             Subscribe {data.email} to the newsletter?
           </h1>
           <form method="post" action="/subscribe/confirm">
@@ -148,7 +148,7 @@ function Body(data: PageData) {
     case "done":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             You're subscribed
           </h1>
           <p class="text-graphite mb-6">
@@ -166,7 +166,7 @@ function Body(data: PageData) {
     case "expired":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link expired
           </h1>
           <p class="text-graphite">
@@ -178,7 +178,7 @@ function Body(data: PageData) {
     case "invalid":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link not recognised
           </h1>
           <p class="text-graphite">
@@ -190,7 +190,7 @@ function Body(data: PageData) {
     case "error":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Something went wrong
           </h1>
           <p class="text-graphite">Try again in a moment.</p>

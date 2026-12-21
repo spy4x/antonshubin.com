@@ -43,25 +43,34 @@ paint fast and the layout stable while the real fonts load.
 fresh-browser-per-sample (`scripts/lcp.ts --ab`) comparisons against
 `origin/main` proved a font preload made the home page's LCP worse, under CPU
 throttling and a throttled network alike, even deprioritized with
-`fetchpriority="low"` — because the home page's actual LCP element is the hero
+`fetchpriority="low"` — because the home page's LCP element was then the hero
 `<img fetchpriority="high">`, not text, and any early request competes with it
 for bandwidth. The hard "LCP no worse than before" rule beats issue #184's
 original preload suggestion here; see the #184 PR body for the numbers.
+
+**The home H1 does not wait for Literata.** Since #615 the phone LCP element is
+the H1's claim line, and it paints in the fallback face at first paint: LCP
+equals first contentful paint, and Literata 600 finishes loading about 550 ms
+later under the slow-network profile. What gates it is the stylesheet. An A/B
+with the Literata 600 Latin face removed entirely measured the same LCP as
+`main` (network median 1444 ms both, CPU 232 ms both, n=15, #874), so a smaller
+subset or a closer fallback face cannot paint it sooner.
 
 **Fallback faces use real metrics, not guesses.** Each web font is followed
 immediately by its fallback faces in the font stack, one face per group of local
 fonts that share metrics, so each resolves on more than one OS: Georgia, then
 Times New Roman or Liberation Serif, then Noto Serif, then DejaVu Serif for
-Literata; Arial, Helvetica, Liberation Sans or DejaVu Sans, then Noto Sans for
-Geist. The Georgia and Arial faces' `size-adjust`/`ascent-override`/
-`descent-override`/`line-gap-override` values are computed with the same formula
-Fontaine/next/font use, from each web font's own OS/2 and hhea metrics (read
-straight from the `.woff2` files with `npm:fontkit`) against Georgia's and
-Arial's published metrics (`@capsizecss/metrics`). The Times, Noto Serif and
-Noto Sans faces' `size-adjust` is a measured width ratio (#501, see the comment
-in `assets/styles.css`), because Georgia's numbers made the SaaS MVP page's H1
-wrap differently and shift. Not guessed. Measured under the slow-network profile
-in [docs/testing.md](../testing.md) "Measuring LCP", layout shift from the swap
-is effectively zero (cumulative layout shift 0.0011 on `/` at 390px with Geist,
+Literata; Arial, Helvetica, Roboto (Android), Liberation Sans or DejaVu Sans,
+then Noto Sans (Linux desktops) for Geist. The Georgia and Arial faces'
+`size-adjust`, `ascent-override`, `descent-override` and `line-gap-override`
+values are computed with the same formula Fontaine/next/font use, from each web
+font's own OS/2 and hhea metrics (read straight from the `.woff2` files with
+`npm:fontkit`) against Georgia's and Arial's published metrics
+(`@capsizecss/metrics`). The Times, Noto Serif and Noto Sans faces'
+`size-adjust` is a measured width ratio (#501, see the comment in
+`assets/styles.css`), because Georgia's numbers made the SaaS MVP page's H1 wrap
+differently and shift. Not guessed. Measured under the slow-network profile in
+[docs/testing.md](../testing.md) "Measuring LCP", layout shift from the swap is
+effectively zero (cumulative layout shift 0.0011 on `/` at 390px with Geist,
 #656; 0.0003 with Plex before it). `lib/csp.ts`'s `font-src 'self'` already
 covered same-origin font files — self-hosting needed no CSP change.

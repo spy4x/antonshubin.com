@@ -26,7 +26,7 @@ them.
   `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
   too, so a slow `unit` delays it.
 - `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
-  `scripts/browser-shard.ts` splits every `test/**/*.browser.test.ts` into four
+  `scripts/browser-shard.ts` splits every `**/*.browser.test.ts` into four
   shards of about equal CI time, by the seconds in its `SECONDS` table, and
   `scripts/browser-shard.test.ts` fails unless the shards cover every file
   exactly once. The image holds the Chromium build that Playwright version
@@ -49,10 +49,11 @@ To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
 `scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
 
-The check does not cover the desktop form factor, and it cannot judge the audits
-that depend on production headers, such as `is-crawlable` and
-`http-status-code`: a local server sends none of the live site's headers.
-Neither has its own run yet.
+The CI check is mobile only, and it cannot judge the audits that depend on
+production headers, such as `is-crawlable` and `http-status-code`: a local
+server sends none of the live site's headers. `deno task lighthouse:live` covers
+both gaps after a deploy: the live site, mobile and desktop (docs/deploy.md,
+"Live Lighthouse after a deploy").
 
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
@@ -73,6 +74,15 @@ A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`; every other step names the `nightly`
 cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
 vars it needs and the one-time Woodpecker cron setup.
+
+A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
+apart from the steps above: Seed's own `install`, `check` and `integration`
+steps, with Postgres and Valkey, inside that folder ("Seed site" in
+[AGENTS.md](../AGENTS.md)). As in Seed, a change of only the Markdown Seed's
+`markdown_only` list names (its docs and READMEs, not its blog posts) skips
+`integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
+branch protection does not require, since a pull request that changes only the
+old site never gets it.
 
 ## Rendered-page tests
 
@@ -121,11 +131,20 @@ once per `deno task check` run, before any test starts. `startSite()` never
 builds itself; it throws a clear error naming the missing file and task if
 `_fresh/server.js` doesn't exist, so running `deno test` directly without a
 prior build fails loudly instead of skipping silently. `deno task test`'s
-permissions are narrow
-(`--allow-net=127.0.0.1,0.0.0.0,raw.githubusercontent.com`, `--allow-run=deno`)
-and apply to every file it runs. The one outbound host is for
-`test/tools/ts-libs.test.ts`, which reads the ts-libs READMEs at a pinned tag to
-prove the page still quotes them; any other test that looks network-shaped stubs
+permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
+apply to every file it runs, so the unit tier runs offline.
+`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
+from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
+file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
+fails when that tag differs from `TS_LIBS_TAG`, and
+`deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
+quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
+tool files, Seed's `deno.jsonc` and README) are checked the same way against
+`test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
+with the ref in the path, so a version bump without
+`deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
+commits are bumped by hand. A pull deletes the copies its list no longer names
+(`scripts/pull-fixtures.ts`). Any test that looks network-shaped stubs
 `globalThis.fetch` itself. The browser-driven tests below need `-A`, so
 `test:unit` ignores every `*.browser.test.ts` and they run separately, via
 `deno task test:browser` (`scripts/browser-shard.ts 1/1`: all of them in one
@@ -160,6 +179,11 @@ without it. And when a click or a submit navigates, wait for that navigation
 itself (`Promise.all([page.waitForNavigation(), click])` or `page.waitForURL`)
 instead of a bare `waitForLoadState` after it, which can resolve on the old
 page. Never retry a test on this error.
+
+Playwright's `:visible` checks only the element it is attached to, so
+`section:visible .c` still matches a `.c` that is `display:none`. Put it on the
+last compound of the selector (`section .c:visible`) or use
+`.filter({ visible: true })`; both treat `opacity: 0` as visible.
 
 - `test/lead-form.browser.test.ts` (#157): submits the lead form (stubbing
   `/api/lead`), asserts focus lands on the success heading without scrolling the
@@ -227,8 +251,10 @@ page. Never retry a test on this error.
   fields, a secondary button, a rail entry, the rail's portrait and a More sheet
   row (opened directly, since More is phone-only) while hovered and focused, and
   fails on a source class in `routes/`, `components/` or `islands/` that uses an
-  accent token for anything but a background. Since preact-components#571 it
-  also checks that the project gallery's Previous/Next
+  accent token for anything but a background. Its style sheet scan also covers
+  the extra pages' inline sheets, an accent literal inside a custom property and
+  a variable an element's ancestor sets to the accent (#830). Since
+  preact-components#571 it also checks that the project gallery's Previous/Next
   (`navigationVariant="ghost"`) are transparent inside a Rule strong border and
   fill on hover, and that their row stays 40px tall with and without them.
   `test/no-emoji.test.ts` (not browser-driven — a plain `startSite()` +
@@ -275,8 +301,20 @@ page. Never retry a test on this error.
   past its own indent, never at column 0. It checks that the post image
   lightbox, on a phone turned sideways, keeps its close button clear of a 47px
   safe-area inset, closes on a tap beside the image and returns focus to the
-  image button. It blocks service workers, like every test that opens pages
-  through `newPage()`.
+  image button. Since #867 it also checks that at 390px a post picture larger
+  than the lightbox's fitted box offers "Actual size" (a button or a tap on the
+  picture shows it at its natural width, scrolling both ways, with Close and the
+  toggle kept in view; the arrow keys scroll it; every opening starts fitted),
+  that zoomed at scroll 0 the picture starts inside the screen and below both
+  equal-height buttons with its caption hidden, that after keyboard zoom the
+  scroller's Parchment and Ink focus ring still shows on all four edges once
+  panned (read from the drawn pixels), and Shift+Tab reaches Close, then the
+  toggle, that a tap on the picture un-zooms and moves focus to the toggle, that
+  a picture which fits (no click zoom, no zoom cursor), has not loaded, failed,
+  or was closed before it loaded and then replaced by a fitting one, offers
+  none, and that the zoomed dialog has no axe violation, best-practice rules
+  included. It blocks service workers, like every test that opens pages through
+  `newPage()`.
 - `test/post-components.browser.test.ts` (#537): a post's interactive components
   render disabled with the post's own numbers, then hydrate and follow the
   keyboard (the runs calculator on the Trail-code post, the cached share slider
@@ -300,6 +338,10 @@ page. Never retry a test on this error.
   card's one link is stretched over it with `after:absolute after:inset-0`, as
   on the highlight cards), and a link inside a catalog card keeps its own
   target.
+- `test/services.browser.test.ts` (#547): a service page's price card hides its
+  Promises row at 390px only where the page opens with "What you can count on",
+  the `/catalog` checklists of a row start at the same height at 1440px, and
+  each compact promise link is named by its promise title alone.
 - `test/book-contact.browser.test.ts` (#445): from 320 to 1440px, the `/book`
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.
@@ -329,7 +371,11 @@ viewport (390×844), in two modes: `cpu` (4x CPU throttling only) and `network`
 (CDP `Network.emulateNetworkConditions`, 150ms latency, 200 KB/s down/up,
 service worker blocked so every sample is a genuine first load) — both by
 default, since a regression can show up in only one of them. Reports every
-sample plus the median, min and max.
+sample plus the median, min and max. Each build is loaded through nginx with
+gzip, with the Lighthouse check's `scripts/lighthouse/nginx.conf`, because
+production serves pages compressed: measured uncompressed, a page that grew by
+14.5 KB of HTML and CSS showed a 132 ms network gap that was 12 ms behind gzip.
+So it needs `nginx`, like `deno task lighthouse`.
 
 `--ab <dirA> <dirB>` compares two already-built site directories (each needs its
 own `deno task build` first) instead of only the current worktree — alternating

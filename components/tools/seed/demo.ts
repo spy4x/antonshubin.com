@@ -54,14 +54,12 @@ export const DEMO_NOTE =
 export const ADMIN_VIDEO = {
   title: "Seed's admin panel",
   caption:
-    "What an operator sees: the last 30 days at a glance, anyone found by name or address with their sessions and history, actions that ask first, every group and its members, who pays and every refund, and the health of every service. Sample data, 1\u00a0min, with captions and music.",
+    "What an operator sees: the last 30 days at a glance, anyone found by name with their sessions and history, actions that ask first, who pays and every refund, the newsletter, the blog, background jobs, and the health of every service. Sample data, 54\u00a0s, with captions and music.",
   sources: [
     { src: "/video/tools/seed/admin-panel.webm", type: "video/webm" },
     { src: "/video/tools/seed/admin-panel.mp4", type: "video/mp4" },
   ],
-  // Seed's own poster for this video: the Dashboard the clip opens on. The
-  // pulled admin-panel-poster-1280.webp is another picture (Seed's Users
-  // still for its /features page), so it is no smaller size of this one.
+  // Seed's own poster for this video: the Dashboard the clip opens on.
   poster: {
     src: "/video/tools/seed/admin-panel-poster-1920.webp",
     width: 1920,

@@ -9,6 +9,7 @@ import {
   type PostSegment,
   renderBlogPost,
 } from "../../lib/markdown.ts"
+import { postImageSizes } from "../../lib/post-image-sizes.ts"
 import { PostBody } from "../../components/PostBody.tsx"
 import { coverWebp } from "../../lib/blog-posts.ts"
 import BlogImageEnhancer from "../../islands/BlogImageEnhancer.tsx"
@@ -81,7 +82,12 @@ export const handler = define.handlers({
 
     const markdown = await getArticleContent(slug)
     const body = markdown ? postBody(markdown) : null
-    const rendered = body ? await renderBlogPost(body, { slug }) : null
+    const rendered = body
+      ? await renderBlogPost(body, {
+        slug,
+        imageSizes: await postImageSizes(body),
+      })
+      : null
 
     return page<PageData>({
       article,
@@ -145,7 +151,9 @@ function AuthorBox({ article }: { article: BlogArticle }) {
         </div>
         <p class="mt-4 text-graphite">{AUTHOR_LINE}</p>
       </div>
-      <h2 class="text-2xl text-parchment mb-4">{NEWSLETTER_HEADING}</h2>
+      <h2 id="newsletter" class="text-2xl text-parchment mb-4">
+        {NEWSLETTER_HEADING}
+      </h2>
       <NewsletterAsk />
     </ClosingBand>
   )
@@ -226,7 +234,8 @@ export default define.page(function BlogPost(ctx) {
               "@type": "Person",
               "@id": `${SITE}/#person`,
               "name": "Anton Shubin",
-              "url": SITE,
+              // /about carries the site's only ProfilePage (#495).
+              "url": `${SITE}/about`,
             },
             "publisher": { "@id": `${SITE}/#person` },
           }),
@@ -382,11 +391,12 @@ export default define.page(function BlogPost(ctx) {
               class="post-image"
               data-lightbox
               aria-label={`View larger image: ${article.coverAlt}`}
-              // The column's width, or less where the 28rem height cap would
-              // bind; the image's ratio then gives its height before it loads.
+              // The column's width, or less where the 28rem height cap or the
+              // file's own width would bind (never drawn wider than the file,
+              // #604); the image's ratio then gives its height before it loads.
               style={{
-                width:
-                  `min(100%, calc(28rem * ${coverWidth} / ${coverHeight}))`,
+                width: `min(100%, ${coverWidth}px, ` +
+                  `calc(28rem * ${coverWidth} / ${coverHeight}))`,
               }}
             >
               <img
@@ -399,6 +409,7 @@ export default define.page(function BlogPost(ctx) {
                 loading="eager"
                 fetchpriority="high"
                 decoding="async"
+                data-zoom-src={cover.zoom}
                 style={{ aspectRatio: `${coverWidth} / ${coverHeight}` }}
                 class="block w-full h-auto rounded-lg border border-rule bg-paper"
               />

@@ -6,26 +6,24 @@ tldr:
   - "If the scope changes after we start, you get a quote for the change before I start on it. No surprise costs."
   - "On hourly work I bill only the hours I spend on your project, never the time an AI agent runs on its own."
   - "A build and ongoing work both start with a small first milestone, a five-day refund and full ownership from day one."
-intro: "Fixed price or hourly is one of the first questions when you hire a developer. My answer is one sentence, and this post explains it: how to tell which side your project is on, what happens when the scope changes, and which promises hold whichever way you pay."
+intro: "I work fixed price when the scope is fixed, and hourly when it is open-ended. If the scope changes after we start, you get a quote for the change before I start on it, and the same promises hold whichever way you pay."
 coverImage: "/img/blog/fixed-price-or-hourly/cover.png"
-coverAlt: "The pricing question on my How I work page: \"Do you work fixed price or hourly, and what happens when the scope changes?\" with its answer and a link to how hourly billing works with AI."
-coverSize: "720x302"
+coverAlt: "The Epic Handshake meme: two arms labelled \"Fixed price\" and \"Hourly\" clasp hands under the caption \"A five-day refund, a small first milestone, full ownership\"."
+coverSize: "720x516"
 publishedAt: "2026-10-30"
 readTime: 5
 topic: "founders"
 catalogSlug: "cto-advisory-retainer"
 ---
 
-Fixed price or hourly? When you hire a developer, it is one of the first things
-to settle. My rule fits in one sentence, and it is the same one on my
-[How I work](/how-i-work#faq-pricing) page:
+My rule for fixed price or hourly fits in one sentence, and it is the same one
+on my [How I work](/how-i-work#faq-pricing) page:
 
 > I work fixed price when the scope is fixed, and hourly for staff augmentation,
 > code reviews, or when the work is open-ended.
 
-Below I explain what that means for you: how to tell which side your project is
-on, what happens when the scope changes, and what stays the same either way. The
-prices themselves live on [Services](/catalog), so I don't repeat them here.
+Which side your project is on depends on whether you can write the scope down.
+The prices themselves live on [Services](/catalog), so I don't repeat them here.
 
 ## When does a fixed price fit?
 
@@ -98,9 +96,9 @@ right. That holds whether the rest is a fixed price or hourly.
 
 Three promises hold whether a build is fixed price or ongoing work is hourly:
 
-1. **A five-day refund**, on every service, the strategy session and the audit
-   included. If in the first five days you feel it is not working, tell me and I
-   refund what you paid.
+1. **A five-day refund**, on every service, the "Should I build this?" session
+   and the audit included. If in the first five days you feel it is not working,
+   tell me and I refund what you paid.
 2. **A small first milestone**, on a build and on ongoing work alike, as above.
 3. **Full ownership from day one**, on a build and on ongoing work alike. The
    code, the accounts, the servers and the keys are in your name.

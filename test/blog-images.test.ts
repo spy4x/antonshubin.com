@@ -6,9 +6,13 @@
 // the WebP copies `coverWebp()` derives from a post's `coverImage`. Fix a
 // failure by deleting the file, or by referencing it.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { imageSize } from "@spy4x/platform/universal/image-size"
 import { coverWebp, loadBlogArticles } from "../lib/blog-posts.ts"
 
 const root = new URL("../", import.meta.url)
+
+/** Widest `cover-full.webp`: `scripts/blog-cover.sh` resizes with `720x>` (#662). */
+const COVER_MAX_WIDTH = 720
 
 /** Directories whose text may name a blog image. */
 const SOURCES = [
@@ -21,16 +25,6 @@ const SOURCES = [
   "docs",
   "assets",
 ]
-/**
- * Unreferenced files kept on purpose, each with its reason. Delete an entry
- * together with its file.
- */
-const KEEP: Record<string, string> = {
-  "/img/blog/opus-5-5-vs-sonnet-5-agent-costs/cover.svg":
-    "PR #767 edits it; delete it once that PR has merged",
-  "/img/blog/opus-5-5-vs-sonnet-5-agent-costs/per-call-price.svg":
-    "PR #767 edits it; delete it once that PR has merged",
-}
 const TEXT = /\.(ts|tsx|md|json|css|sh|html|ya?ml)$/
 const SITE_PATH = /\/img\/blog\/[^\s"'`()<>\[\]]+/g
 
@@ -71,20 +65,83 @@ function conventionPaths(): Set<string> {
   return derived
 }
 
+/** Site paths under `/img/` that `text` names, such as a post's images. */
+function imagePaths(text: string): string[] {
+  return text.match(/(?<![\w.-])\/img\/[^\s"'`()<>\[\]]+/g) ?? []
+}
+
+Deno.test("an image path is read from Markdown, HTML and front matter", () => {
+  assertEquals(
+    imagePaths(
+      `![A](/img/blog/a/one.webp) <img src="/img/tools/b.webp">\n` +
+        `coverImage: "/img/blog/a/cover.png"`,
+    ),
+    ["/img/blog/a/one.webp", "/img/tools/b.webp", "/img/blog/a/cover.png"],
+  )
+})
+
+Deno.test("every image a post names is a file under static/img", async () => {
+  const missing: string[] = []
+  let named = 0
+  for (const file of await files("content/blog")) {
+    if (!file.endsWith(".md")) continue
+    const text = await Deno.readTextFile(new URL(file, root))
+    for (const path of imagePaths(text)) {
+      named++
+      try {
+        if (!(await Deno.stat(new URL(`static${path}`, root))).isFile) {
+          missing.push(`${file}: ${path}`)
+        }
+      } catch (err) {
+        if (!(err instanceof Deno.errors.NotFound)) throw err
+        missing.push(`${file}: ${path}`)
+      }
+    }
+  }
+  assert(named > 100, `posts name only ${named} images`)
+  assertEquals(missing, [], "add these files or fix the paths")
+})
+
 Deno.test("every file under static/img/blog is referenced", async () => {
   const images = await files("static/img/blog")
   assert(images.length > 100, `found only ${images.length} blog images`)
   const used = new Set([...await namedPaths(), ...conventionPaths()])
   const paths = images.map((file) => file.slice("static".length))
-  const unused = paths.filter((path) => !used.has(path) && !KEEP[path]).sort()
+  const unused = paths.filter((path) => !used.has(path)).sort()
   assertEquals(unused, [], "delete these files or reference them")
 })
 
-Deno.test("every kept blog image still exists and is still unused", async () => {
-  const images = new Set(
-    (await files("static/img/blog")).map((file) => file.slice("static".length)),
+// The front matter `coverSize` becomes the cover <img>'s width and height: a
+// wrong one makes the page jump while it loads, and a wider cover makes every
+// post page heavier.
+Deno.test("every post's coverSize is the size of its cover-full.webp", async () => {
+  const posts = loadBlogArticles(new URL("content/blog", root).pathname)
+  assert(posts.length > 10, `found only ${posts.length} posts`)
+  const problems: string[] = []
+  for (const post of posts) {
+    const path = `static${coverWebp(post.coverImage).whole}`
+    const head = (await Deno.readFile(new URL(path, root))).subarray(0, 30)
+    const size = imageSize(head)
+    if (!size) {
+      problems.push(`${post.slug}: cannot read the size of ${path}`)
+      continue
+    }
+    const actual = `${size.width}x${size.height}`
+    const declared = `${post.coverSize.width}x${post.coverSize.height}`
+    if (actual !== declared) {
+      problems.push(
+        `${post.slug}: coverSize is ${declared} but cover-full.webp is ${actual}`,
+      )
+    }
+    if (size.width > COVER_MAX_WIDTH) {
+      problems.push(
+        `${post.slug}: cover-full.webp is ${size.width}px wide, over the ${COVER_MAX_WIDTH}px cap`,
+      )
+    }
+  }
+  assertEquals(
+    problems,
+    [],
+    "copy the coverSize line scripts/blog-cover.sh prints, or resize the cover",
   )
-  const used = new Set([...await namedPaths(), ...conventionPaths()])
-  const stale = Object.keys(KEEP).filter((p) => !images.has(p) || used.has(p))
-  assertEquals(stale, [], "remove these entries from KEEP")
 })

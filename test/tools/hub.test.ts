@@ -189,6 +189,26 @@ siteTest(
 )
 
 siteTest(
+  "Mig's hub card links the booking page and sends the book event",
+  async (site) => {
+    const html = pageBody(await site.html("/tools"))
+    const tag = entry(html, "mig").match(
+      /<a\b[^>]*href="\/book"[^>]*>/,
+    )?.[0]
+    assert(tag, "mig's card has no link to /book")
+    for (
+      const attr of [
+        'data-umami-event="book"',
+        'data-umami-event-item="mig"',
+        'data-umami-event-place="card"',
+      ]
+    ) {
+      assert(tag.includes(attr), `${attr} missing: ${tag}`)
+    }
+  },
+)
+
+siteTest(
   "the hub's CollectionPage lists every tool page in page order",
   async (site) => {
     const nodes = jsonLd(await site.html("/tools")) as Record<
@@ -244,13 +264,21 @@ siteTest(
 )
 
 siteTest(
-  "the hub announces no island script in a Link header, so its scripts never race the stylesheet",
+  "the hub and every tool page announce no island script in a Link header, so their scripts never race the stylesheet",
   async (site) => {
-    const res = await site.get("/tools")
-    await res.body?.cancel()
-    assert(
-      !/modulepreload/i.test(res.headers.get("link") ?? ""),
-      `Link: ${res.headers.get("link")}`,
-    )
+    const paths = [
+      "/tools",
+      "/tools/",
+      ...tools.map((tool) => `/tools/${tool.slug}`),
+    ]
+    for (const path of paths) {
+      const res = await site.get(path)
+      await res.body?.cancel()
+      assertEquals(res.status, 200, path)
+      assert(
+        !/modulepreload/i.test(res.headers.get("link") ?? ""),
+        `${path} Link: ${res.headers.get("link")}`,
+      )
+    }
   },
 )

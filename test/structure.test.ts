@@ -14,7 +14,7 @@ import {
 } from "./html.ts"
 import {
   HOME_AI_ANSWER,
-  HOME_CAPACITY,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -25,6 +25,7 @@ import {
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
 import {
+  type CatalogItem,
   catalogItems,
   catalogOffers,
   catalogRedirects,
@@ -176,9 +177,13 @@ siteTest(
   "every price in the llms files equals lib/catalog.ts",
   async (site) => {
     for (const path of ["/llms.txt", "/llms-full.txt"]) {
-      // Blog post descriptions are article text, not my prices, so they are left out.
-      const text = (await site.html(path))
-        .split("\n").filter((line) => !line.includes("/blog/")).join("\n")
+      // A blog post's line and its indented TL;DR are article text, not my
+      // prices, so they are left out.
+      let inPost = false
+      const text = (await site.html(path)).split("\n").filter((line) => {
+        if (!line.startsWith("  ")) inPost = line.includes("/blog/")
+        return !inPost
+      }).join("\n")
       const amounts = dollarAmounts(text)
       for (const amount of amounts) {
         assert(
@@ -217,22 +222,81 @@ const PRICE_PAGES: Record<string, string[]> = {
   "/saas-architecture-guide": [],
 }
 
+/** The amounts of one catalog item, as {@link dollarAmounts} reads them. */
+function itemAmounts(item: CatalogItem): string[] {
+  return item.prices.map((p) =>
+    formatPrice({ ...p, from: false, period: undefined })
+  )
+}
+
+/**
+ * The catalog item named last before `index` in `text`, by its title or short
+ * title, ignoring case. Every price card and price line on the site puts the
+ * item's name before its price (#586).
+ */
+function itemNamedBefore(text: string, index: number) {
+  const before = text.slice(0, index).toLowerCase()
+  let found: { item: CatalogItem; at: number } | undefined
+  for (const item of catalogItems) {
+    for (const name of [item.title, item.shortTitle]) {
+      const at = before.lastIndexOf(name.toLowerCase())
+      if (at >= 0 && (!found || at > found.at)) found = { item, at }
+    }
+  }
+  return found?.item
+}
+
 siteTest(
-  "every price shown on a page equals lib/catalog.ts",
+  "every price shown on a page is the price of the catalog item named before it",
   async (site) => {
     for (const [path, notPrices] of Object.entries(PRICE_PAGES)) {
-      const amounts = dollarAmounts(visibleText(await site.html(path)))
-      assert(
-        amounts.some((a) => catalogAmounts.has(a)),
-        `${path} is listed as a price page but shows no catalog price`,
-      )
-      for (const amount of amounts) {
+      const text = visibleText(await site.html(path))
+      const amounts = [...text.matchAll(/\$\d+(?:,\d{3})*K?/g)]
+        .filter((m) => !notPrices.includes(m[0]))
+      assert(amounts.length > 0, `${path} is listed but shows no price`)
+      for (const m of amounts) {
+        const item = itemNamedBefore(text, m.index)
+        assert(item, `${path} shows ${m[0]} before naming a catalog item`)
         assert(
-          catalogAmounts.has(amount) || notPrices.includes(amount),
-          `${path} shows ${amount}, which is not a price in lib/catalog.ts`,
+          itemAmounts(item).includes(m[0]),
+          `${path} shows ${
+            m[0]
+          } for ${item.shortTitle}, whose price in lib/catalog.ts is ${
+            itemAmounts(item).join(" and ")
+          }`,
         )
       }
     }
+  },
+)
+
+siteTest(
+  "every price in a post's sentence that links a catalog item is that item's price",
+  async (site) => {
+    let linking = 0
+    for (const article of blogArticles) {
+      const html = await site.html(`/blog/${article.slug}`)
+      // A paragraph, list item or table cell of the post's own text.
+      for (
+        const block of html.match(/<(p|li|td)\b[^>]*>[\s\S]*?<\/\1>/g) ?? []
+      ) {
+        const slugs = [...block.matchAll(/href="\/catalog\/([a-z0-9-]+)/g)]
+          .map((m) => m[1])
+        if (slugs.length === 0) continue
+        linking++
+        const prices = catalogItems.filter((i) => slugs.includes(i.slug))
+          .flatMap(itemAmounts)
+        for (const amount of dollarAmounts(visibleText(block))) {
+          assert(
+            prices.includes(amount),
+            `/blog/${article.slug} states ${amount} beside a link to /catalog/${
+              slugs.join(", /catalog/")
+            }, whose price in lib/catalog.ts is ${prices.join(" and ")}`,
+          )
+        }
+      }
+    }
+    assert(linking > 0, "no post text links a catalog item")
   },
 )
 
@@ -321,14 +385,14 @@ siteTest(
 )
 
 siteTest(
-  "the home hero shows the Upwork proof line and the two-client limit instead of a fact card",
+  "the home hero shows the Upwork proof line and the direct-contact line instead of a fact card",
   async (site) => {
     const html = await site.html("/")
     const start = html.indexOf('data-home-section="hero"')
     const hero = html.slice(start, html.indexOf("</section>", start))
     const text = visibleText(hero)
     assert(text.includes(homeProofLine()), text)
-    assert(text.includes(HOME_CAPACITY), text)
+    assert(text.includes(HOME_DIRECT), text)
     assert(!text.includes("At a glance"), "the fact card is back")
   },
 )
@@ -918,6 +982,29 @@ siteTest(
 )
 
 siteTest(
+  "/saas-architecture-guide step 4 lists exactly the hand-picked LLM and MCP feature posts",
+  async (site) => {
+    const picked = [
+      "mcp-server-for-your-saas",
+      "building-mcp-servers-with-deno",
+    ]
+    for (const slug of picked) {
+      assert(
+        blogArticles.some((a) => a.slug === slug),
+        `step 4 names the post ${slug}, which no longer loads: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
+      )
+    }
+    const html = await site.html("/saas-architecture-guide")
+    const from = html.indexOf('data-guide-step="ai"')
+    assert(from > 0, "the guide has no AI step")
+    const step = html.slice(from, html.indexOf("</li></ol>", from))
+    const linked = [...step.matchAll(/href="\/blog\/([^"#?]+)"/g)]
+      .map((m) => m[1])
+    assertEquals(linked.sort(), [...picked].sort())
+  },
+)
+
+siteTest(
   "a catalog icon name never appears as visible text on / or /catalog",
   async (site) => {
     // routes/index.tsx and routes/catalog/index.tsx both render
@@ -1069,6 +1156,8 @@ siteTest(
       "the portrait is back",
     )
     assertEquals(count(mainContent(html), /fetchpriority="high"/g), 1)
+    // The work cards stay lazy: the poster is the one eager image (#534).
+    assertEquals(count(mainContent(html), /loading="eager"/g), 1)
   },
 )
 

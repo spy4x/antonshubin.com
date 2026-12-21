@@ -8,7 +8,9 @@ it in order. Three rules hold throughout:
    write the text; Anton pastes it.
 2. **The newsletter goes out automatically once the post is live.**
    `publish:blog` sends it right after the live check, with no one asked first;
-   the container refuses a post it already sent, so it never goes out twice.
+   the container refuses a post it already sent, so it never goes out twice, and
+   a rerun on a sent post exits 0. A post published more than 7 days ago gets
+   Dev.to but no newsletter unless the run adds `--send-old-post`.
 3. **Dev.to gets the post published, never a draft.** `publish:blog` publishes
    it, or updates the article that already has the post's `canonical_url`.
 
@@ -72,7 +74,7 @@ the brief before the pull request opens.
    tldr: # required; two to four lines, each at most 200 characters
      - "The one result the reader takes away."
      - "The next thing they can act on."
-   intro: "Two or three sentences in Anton's voice: why this post exists and who it is for."
+   intro: "The post's finding in one or two sentences, in Anton's voice."
    coverImage: "/img/blog/<slug>/cover.png" # 1000x420 PNG, see step 7
    coverAlt: "What the cover shows, for someone who cannot see it."
    coverSize: "720x960" # the whole picture's size, printed by blog-cover.sh
@@ -107,12 +109,12 @@ the brief before the pull request opens.
    tests. The `description` stays the search snippet; don't copy one into the
    other. When an update note opens the Markdown, the TL;DR already says what
    the update changed. **The `intro`** is written by the agent, last, from the
-   finished post, in Anton's voice ([voice.md](voice.md)): two or three
-   sentences on why the post exists and who it is for. It is not the description
-   and not the TL;DR. It opens the newsletter mail and the Dev.to article, and
-   can open the LinkedIn text. Like the TL;DR it says only what the post says
-   (AGENTS.md "Content rule"). **The `coverAlt`** says what the cover shows, in
-   one plain sentence.
+   finished post, in Anton's voice ([voice.md](voice.md)): the post's finding,
+   answer or event in one or two sentences. It never describes the post itself
+   ("This post is for…"). It is not the description and not the TL;DR. It opens
+   the newsletter mail and the Dev.to article, and can open the LinkedIn text.
+   Like the TL;DR it says only what the post says (AGENTS.md "Content rule").
+   **The `coverAlt`** says what the cover shows, in one plain sentence.
 4. **A post about a project opens with its links.** Set `relatedTool` to its
    `lib/tools.ts` slug: the post's header then shows the tool's page, its
    running instance or demo (`live`) and its repository (`repo`), all read from
@@ -148,18 +150,21 @@ the brief before the pull request opens.
    caption it only with what the post itself says (AGENTS.md "Content rule": no
    new number or claim).
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
-   captions and writes `cover.png` (1000×420), `cover.webp` and `cover-480.webp`
-   for the banner, plus `cover-full.webp` and `cover-full-480.webp` (the whole
+   captions and writes `cover.png` (1000×420), `cover.webp`, `cover-720.webp`
+   and `cover-480.webp` for the banner, plus `cover-full.webp` (the whole
    picture, at most 720px wide at WebP quality 60, so the post page's largest
-   paint stays inside the Lighthouse budget) into `static/img/blog/<slug>/`, and
-   prints the `coverSize` line; open both and check every caption fits before
-   committing. Set `coverImage` to the PNG's site path, `coverSize` to the
-   printed size, and `coverAlt` to one sentence naming the meme and quoting its
-   captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size or
-   WebP sibling, a path outside `/img/` or a non-PNG, and
-   `lib/blog-posts.test.ts` on a cover that is not 1000×420. The body gets the
-   same kind of picture, about one per `##` section (Anton, 1 November 2026:
-   posts should be fun, with memes "into articles, bodies themselves"):
+   paint stays inside the Lighthouse budget) and, when that is wider than 480px,
+   `cover-full-480.webp` and `cover-zoom.webp` (the lightbox copy, at most
+   1000px, never loaded by the page; the loader fails without it) into
+   `static/img/blog/<slug>/`, and prints the `coverSize` line; open both and
+   check every caption fits before committing. Set `coverImage` to the PNG's
+   site path, `coverSize` to the printed size, and `coverAlt` to one sentence
+   naming the meme and quoting its captions. `lib/blog-posts.ts` fails on a
+   missing cover, alt text, size or WebP sibling, a path outside `/img/` or a
+   non-PNG, and `lib/blog-posts.test.ts` on a cover that is not 1000×420. The
+   body gets the same kind of picture, about one per `##` section (Anton, 1
+   November 2026: posts should be fun, with memes "into articles, bodies
+   themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
@@ -169,6 +174,12 @@ the brief before the pull request opens.
    [seo-ai-crawlers.md](seo-ai-crawlers.md). The sitemap, the RSS feed and both
    llms files read `blogArticles`, so they update themselves; the doc rows may
    still need a line.
+
+**Fonts cost bytes (#585).** A blockquote is set in Literata italic, and a page
+with one loads that font file (21 KB,
+`assets/fonts/literata-latin-400-italic.woff2`). A single Cyrillic word loads
+the Cyrillic file of each font it is set in (6–12 KB each). Leave them out
+unless the post needs them.
 
 **Archiving a post.** Set `archived: true`. The post moves under Archive on
 `/blog`, leaves "Read next" and the RSS feed, drops to sitemap priority 0.3 and
@@ -209,13 +220,23 @@ It writes no file, and needs no one's go-ahead. It:
    through the sitemap, or Anton can request indexing in Search Console's URL
    Inspection.
 5. Prints the post's tagged link for every channel.
-6. Sends the newsletter (step 5 below) from the production container.
+6. Sends the newsletter (step 5 below) from the production container, unless the
+   post's `publishedAt` is more than 7 calendar days (UTC) before today. Then it
+   skips the send, says why, and names `--send-old-post`: refreshing an old post
+   on Dev.to must not mail the whole list. A post exactly 7 days old, or dated
+   in the future, is still sent. To mail an old post on purpose:
+
+   ```bash
+   deno task publish:blog <slug> --send-old-post
+   ```
 
 A Dev.to failure does not stop the newsletter, and a failed send does not undo
 Dev.to. The command exits non-zero when either failed, and its last lines say
-which. Running it again is safe: Dev.to gets the same article updated, and the
-container refuses a newsletter it already sent (that rerun exits non-zero with
-the refusal, and nothing goes out).
+which; a skipped send is no failure. Running it again is safe: Dev.to gets the
+same article updated, and the container refuses a newsletter it already sent
+with exit code 3 (`ALREADY_SENT_EXIT_CODE`). `publish:blog` prints that the
+newsletter was already sent and nothing was sent, and the rerun exits 0 when
+Dev.to succeeded.
 
 ## 4. Channel texts
 
@@ -323,15 +344,19 @@ Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 `DeveloperNeedQuiz` (the post on whether you need a developer),
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
 SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
-`SaasPlumbingChecklist` (the Seed post for founders) and `LaunchCheck` (the post
-on whether an AI-built app is safe to launch). Each sits in the library's
-`Explorable` frame. `TaskCostChart` is a server component with no island; it
-reads the post's dated data file, `content/blog/data/<slug>.json`, through
-`lib/task-cost.ts`, which also writes its summary sentence and its Dev.to table,
-so no number in the chart is typed by hand. The arithmetic of the other nine
-lives in `lib/post-math.ts`, `lib/framework-checklist.ts`, `lib/deno-ties.ts`,
-`lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`,
-`lib/saas-plumbing.ts` and `lib/launch-check.ts`, next to their fallbacks.
+`SaasPlumbingChecklist` (the Seed post for founders), `LaunchCheck` (the post on
+whether an AI-built app is safe to launch) and `SubscriptionTaskCalculator` (the
+Claude Code vs Antigravity vs Codex post; its arithmetic and Dev.to table in
+`lib/subscription-tasks.ts`, its numbers read from the post's data file by the
+server-only `lib/subscription-data.ts` and passed in as a prop, so the island
+never bundles the file). Each sits in the library's `Explorable` frame.
+`TaskCostChart` is a server component with no island; it reads the post's dated
+data file, `content/blog/data/<slug>.json`, through `lib/task-cost.ts`, which
+also writes its summary sentence and its Dev.to table, so no number in the chart
+is typed by hand. The arithmetic of the other nine lives in `lib/post-math.ts`,
+`lib/framework-checklist.ts`, `lib/deno-ties.ts`, `lib/proposal-checklist.ts`,
+`lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and
+`lib/launch-check.ts`, next to their fallbacks.
 
 On the reader's first input the component calls
 `trackPostTry(post, "<TagName>")` from `lib/analytics.ts`, which sends one
@@ -363,15 +388,15 @@ image: eager, it made the post's phone LCP slower), and its `coverImage` (a
 picture; `publish:blog` updates the Dev.to article that already has the same
 `canonical_url` instead of adding a second. Since #364 a post published on or
 after 2026-10-02 (`LETTER_FIELDS_FROM` in `lib/blog-posts.ts`) must also carry
-`intro` (two or three sentences in Anton's voice on why the post exists and who
-it is for, written by the agent last, from the finished post; it opens the
-newsletter and the Dev.to article and can open a LinkedIn post) and `coverAlt`,
-and the build fails without any of the three; older posts fall back to their
-`description`, their OG preview PNG and their title. The newsletter is that
-letter with the cover, the intro, "In short", one button and the reply line; its
-subject is the post's title alone. `publish:blog <slug> --preview <file>` writes
-its HTML and text locally and `--test-newsletter` sends one copy to
-`CONTACT_EMAIL` with no log. Three hard rules:
+`intro` (the post's finding in one or two sentences, in Anton's voice, written
+by the agent last, from the finished post; it opens the newsletter and the
+Dev.to article and can open a LinkedIn post) and `coverAlt`, and the build fails
+without any of the three; older posts fall back to their `description`, their OG
+preview PNG and their title. The newsletter is that letter with the cover, the
+intro, "In short", one button and the reply line; its subject is the post's
+title alone. `publish:blog <slug> --preview <file>` writes its HTML and text
+locally and `--test-newsletter` sends one copy to `CONTACT_EMAIL` with no log.
+Three hard rules:
 
 - **Agents never post to X, LinkedIn, Reddit, Hacker News or Telegram.** They
   write one text per channel with its tagged link and show it in chat; Anton

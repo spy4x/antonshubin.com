@@ -5,18 +5,18 @@ the technical partner who takes the whole software side off a founder's plate
 (every claim backed by a review), puts proof before price and the ask after all
 of it. The hero holds a two-line `<h1>` (`lib/home.ts`'s `HOME_H1_NAME` small,
 `HOME_H1_CLAIM` large), the lead (`HOME_LEAD`, which the Person JSON-LD, the
-sitemap comment and both llms files read too; the meta description is the lead
-when it fits 155 characters, else `HOME_SHORT_DESCRIPTION`), Book and "Send a
-written brief", the video, then the proof line (`homeProofLine()`, with the
-`upwork-profile` note), the capacity line (`HOME_CAPACITY`), the three promises
-with "How these work" and the Upwork line. The video is `islands/HomeVideo.tsx`,
-a click-to-load facade for `HOME_VIDEO_ID` (a placeholder short until #619;
-`HOME_VIDEO_LABEL` and `HOME_VIDEO_CAPTION` change with it): a link to the short
-on youtube.com, upgraded after hydration to a `youtube-nocookie.com` player with
-focus moved into it, scrolled into view (#622) and the `video` event, and "Watch
-on YouTube" always under it. From 1024px it takes the right column over both
-hero rows, 9:16 and 300px wide, and its poster
-(`static/img/home/video-poster.webp`) is the page's one eager,
+sitemap comment and both llms files read too; the meta description is
+`HOME_DESCRIPTION`, a shorter version, since the lead runs past 155 characters),
+Book and "Send a written brief", the video, then the proof line
+(`homeProofLine()`, with the `upwork-profile` note), the direct-contact line
+(`HOME_DIRECT`), the three promises with "How these work" and the Upwork line.
+The video is `islands/HomeVideo.tsx`, a click-to-load facade for `HOME_VIDEO_ID`
+(a placeholder short until #619; `HOME_VIDEO_LABEL` and `HOME_VIDEO_CAPTION`
+change with it): a link to the short on youtube.com, upgraded after hydration to
+a `youtube-nocookie.com` player with focus moved into it, scrolled into view
+(#622) and the `video` event, and "Watch on YouTube" always under it. From
+1024px it takes the right column over both hero rows, 9:16 and 300px wide, and
+its poster (`static/img/home/video-poster.webp`) is the page's one eager,
 `fetchpriority="high"` image, held as a blank pixel until a `min-width: 1024px`
 `<source>` matches; at 390px it is a row after the actions with a lazy 96px
 thumbnail, so the H1 stays the first screen's largest paint. A poster that fails
@@ -35,6 +35,7 @@ hero and in the band. Reuse these rather than making a copy:
 - `components/FactCard.tsx`: the fact card's box plus `Fact` rows, used by the
   project page's card and the price and answer cards.
 - `components/PromiseTimeline.tsx`: the five promises as a timeline (`variant`
-  `compact` or `full`, `headingLevel` 2 or 3), no icons, no accent.
+  `compact` or `full`, `headingLevel` 2 or 3), no icons, no accent. In `compact`
+  only each title links to `/how-i-work#<id>`.
 - `components/ClosingBand.tsx`: the band that ends a page (its `children` slot
   holds the home page's brief form).

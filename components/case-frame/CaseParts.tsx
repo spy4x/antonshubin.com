@@ -50,9 +50,9 @@ const TILE_CLASS = [
 
 /**
  * The screenshots after the hero's first one, as the strip gallery (every
- * image lazy; the counter numbers the strip's own slides), sized from 1024px
- * by the hero (`stripTile()`). Nothing for a project with one screenshot or
- * none.
+ * image lazy; the counter numbers each slide among all the screenshots, the
+ * hero's being the first, like the captions), sized from 1024px by the hero
+ * (`stripTile()`). Nothing for a project with one screenshot or none.
  */
 export function CaseGallery({ project }: { project: Project }) {
   const rest = projectScreenshots(project).slice(1)
@@ -99,26 +99,6 @@ export function WhatIBuilt({ project }: { project: Project }) {
             {p}
           </p>
         ))}
-      </div>
-    </section>
-  )
-}
-
-/** The project's video, as an embed (FoodRazor). */
-export function CaseVideo({ project }: { project: Project }) {
-  if (!project.videoURL) return null
-  return (
-    <section aria-labelledby="project-video">
-      <h2 id="project-video" class="text-2xl text-parchment mb-4">Video</h2>
-      <div class="aspect-video rounded-lg overflow-hidden bg-paper">
-        <iframe
-          src={project.videoURL}
-          title={`Video overview: ${project.title}`}
-          class="w-full h-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          loading="lazy"
-        />
       </div>
     </section>
   )

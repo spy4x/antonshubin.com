@@ -26,7 +26,7 @@ export default define.page(function Pay() {
     <Layout currentPath="/pay">
       <SEOHead />
       <div class="max-w-6xl mx-auto px-4 py-12">
-        <h1 class="text-3xl sm:text-4xl font-bold text-parchment text-center mb-2">
+        <h1 class="text-3xl sm:text-4xl font-semibold text-parchment text-center mb-2">
           Choose Your Payment Method
         </h1>
         <p class="text-graphite text-center mb-10 sm:mb-12 text-base sm:text-lg">
@@ -56,7 +56,6 @@ export default define.page(function Pay() {
                     0xDC68c304B29a85360E364Faf8b828b77a1B8439C
                   </p>
                   <CopyButton
-                    {...{ "client:idle": true }}
                     elementId="evm-addr"
                     class="mt-2 inline-flex items-center gap-1"
                     title="Copy EVM address"
@@ -75,7 +74,6 @@ export default define.page(function Pay() {
                     bc1qlp05rhq99uhu6anzkzymeedgjsee605hp25knl
                   </p>
                   <CopyButton
-                    {...{ "client:idle": true }}
                     elementId="btc-addr"
                     class="mt-2 inline-flex items-center gap-1"
                     title="Copy Bitcoin address"
@@ -94,7 +92,6 @@ export default define.page(function Pay() {
                     J5dXRN3Rip1TuadSf8zAui72HY7osVvaMJZ7xXPmkuQo
                   </p>
                   <CopyButton
-                    {...{ "client:idle": true }}
                     elementId="sol-addr"
                     class="mt-2 inline-flex items-center gap-1"
                     title="Copy Solana address"
@@ -136,7 +133,6 @@ export default define.page(function Pay() {
                       8331896611
                     </p>
                     <CopyButton
-                      {...{ "client:idle": true }}
                       elementId="swift-acct"
                       class="shrink-0"
                       title="Copy account number"
@@ -154,7 +150,6 @@ export default define.page(function Pay() {
                       5 Penn Plaza, 14th Floor, New York, NY 10001
                     </p>
                     <CopyButton
-                      {...{ "client:idle": true }}
                       elementId="swift-addr"
                       class="shrink-0 mt-0.5"
                       title="Copy bank address"
@@ -168,7 +163,6 @@ export default define.page(function Pay() {
                       026073150
                     </p>
                     <CopyButton
-                      {...{ "client:idle": true }}
                       elementId="swift-ach"
                       class="shrink-0"
                       title="Copy ACH routing"
@@ -182,7 +176,6 @@ export default define.page(function Pay() {
                       026073008
                     </p>
                     <CopyButton
-                      {...{ "client:idle": true }}
                       elementId="swift-aba"
                       class="shrink-0"
                       title="Copy ABA / Fedwire"

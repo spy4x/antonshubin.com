@@ -19,7 +19,8 @@ import { head } from "../lib/head.ts"
 import {
   HOME_AI_ANSWER,
   HOME_AI_LINK_LABEL,
-  HOME_CAPACITY,
+  HOME_DESCRIPTION,
+  HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
   HOME_LEAD,
@@ -29,7 +30,6 @@ import {
   HOME_VIDEO_ID,
   HOME_VIDEO_LABEL,
   HOME_VIDEO_LENGTH,
-  homeDescription,
   homeProofLine,
 } from "../lib/home.ts"
 import { PRICING_RULE } from "../lib/how-i-work.ts"
@@ -137,13 +137,13 @@ function HomeSection(
 /**
  * The home page (#269, #529, #615). Judgement first, proof before price, the
  * ask after both: the hero (the two-line heading, a one-sentence lead, Book
- * and the brief, the video, the proof and capacity lines, the three promises,
+ * and the brief, the video, the proof and contact lines, the three promises,
  * the Upwork line), then client reviews, "Why not just use AI?", client work,
  * how a project runs, services and prices, and the closing band with the
  * brief form. Book appears twice: in the hero and in the band.
  */
 export default define.page(function Home(ctx) {
-  head.value = { ...head.value, description: homeDescription() }
+  head.value = { ...head.value, description: HOME_DESCRIPTION }
   const visible = visibleTestimonials(homeTestimonialIds.map(testimonial))
   return (
     <Layout currentPath={ctx.url.pathname}>
@@ -222,7 +222,7 @@ export default define.page(function Home(ctx) {
                 ))}
               </p>
             </WithNote>
-            <p data-home-capacity>{HOME_CAPACITY}</p>
+            <p data-home-direct>{HOME_DIRECT}</p>
             <p data-home-promises>
               {heroPromises.join(" · ")}.{" "}
               <a

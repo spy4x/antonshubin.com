@@ -86,7 +86,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 - Workload-fit guidance and public-safe evidence for delivery, observability,
   recovery, identity, and handoff
 - "Who this suits" and a "Questions these pages answer" list: what a founder or
-  CTO may arrive with, and the page for each
+  CTO may arrive with, each linked to the live page that answers it
+  (`answeredQuestions` in `lib/llms.ts`; `test/llms.test.ts` fetches each link)
 - AI assistant will use this for deeper queries about specific offerings
 
 ### 4. `/sitemap.xml` (routes/sitemap.xml.ts)
@@ -97,6 +98,12 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 - AI-friendly XML comments describing the site and its purpose
 - All blog posts, projects, catalog items included; `/blog`'s `lastmod` is the
   newest current post's date, and an archived post has priority 0.3 (#274)
+- Every other URL's `lastmod` is the day of the newest commit that changed its
+  route module or the `routes/` and `lib/` modules it imports, transitively (not
+  components, islands, assets or `_app`). The image has no `.git`, so
+  `deno task deploy` writes the gitignored `lib/sitemap-lastmod.json`
+  (`scripts/sitemap-lastmod.ts`) before its rsync (#495). CI and local builds
+  have no file, so they date only the posts and `/blog`
 - Catalog pages (#271): `/catalog` is "Services" in the breadcrumb and carries
   an `OfferCatalog` that lists the four `Service` nodes by `@id`; each
   `/catalog/<slug>` page has one `Service` (`serviceType` from the item's
@@ -111,10 +118,12 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 
 Five entities in a `@graph` array (six on `/about`):
 
-- **Person** — Name, job title, description, knowsAbout (skills), `worksFor` a
+- **Person** — Name, `url` `/about` (the profile page; every post's `author.url`
+  is the same, #495), job title, description, knowsAbout (skills), `worksFor` a
   `Role` node (`roleName: "Co-Founder and CEO"`) pointing at NeatSoft, so the
   role — not just the org — is machine-readable (#193)
-- **Organization** — NeatSoft entity linked to Anton as founder, with its UEN
+- **Organization** — NeatSoft entity linked to both founders (Anton by `@id`,
+  Michael Distel as a `Person` node, as neatsoft.dev lists them), with its UEN
   (202300222R) as a `PropertyValue` identifier
 - **WebSite** — Short site name "Anton Shubin" (with `alternateName`
   `antonshubin.com`), what Google shows above a result (#269); a fixed
@@ -423,4 +432,6 @@ retry; docs/testing.md says how the retry works and how to measure a few pages.
 page's third run when the first two already settle every median
 (`scripts/lighthouse/verdict.ts`); each run's report lands in
 `.lighthouseci/reports/`. On 2026-10-21 every page scored 96 or more for
-performance and 100 for the rest.
+performance and 100 for the rest. After a deploy, `deno task lighthouse:live`
+measures the live site the same way in the mobile and the desktop profile
+(docs/deploy.md).

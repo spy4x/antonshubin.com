@@ -28,7 +28,6 @@ import {
 } from "../lib/catalog.ts"
 import { faqs } from "../lib/faqs.ts"
 import {
-  CAPACITY_LINE,
   GOOD_FIT,
   HOW_I_WORK_NAME,
   HOW_I_WORK_SUBTITLE,
@@ -39,14 +38,17 @@ import {
 } from "../lib/how-i-work.ts"
 import { proof } from "../lib/proof.ts"
 import {
-  RINGMASTER_LINE,
+  REVIEW_LINE,
+  RINGMASTER_LINE_AFTER,
+  RINGMASTER_LINE_BEFORE,
+  RINGMASTER_PATH,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
   WHY_NOT_JUST_AI_PROMPT,
 } from "../lib/why-not-just-ai.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
-import { toJsonLd } from "../lib/json-ld.ts"
+import { faqPageNode, toJsonLd } from "../lib/json-ld.ts"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
 
 /** The two promises that lead to a catalog item (Mkt 3): the first milestone and the bug fixes. */
@@ -90,14 +92,7 @@ export default define.page(function HowIWork() {
         dangerouslySetInnerHTML={{
           __html: toJsonLd({
             "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "@id": "https://antonshubin.com/how-i-work#faq",
-            "isPartOf": { "@id": "https://antonshubin.com/#website" },
-            "mainEntity": faqs.map((f) => ({
-              "@type": "Question",
-              "name": f.q,
-              "acceptedAnswer": { "@type": "Answer", "text": f.a },
-            })),
+            ...faqPageNode("https://antonshubin.com/how-i-work#faq", faqs),
           }),
         }}
       />
@@ -189,9 +184,8 @@ export default define.page(function HowIWork() {
                   </ul>
                 </div>
               </div>
-              <p data-capacity class="mt-6 text-graphite">{CAPACITY_LINE}</p>
               <WithNote id="upwork-profile" class="note-stack">
-                <p data-proof-line class="mt-4 text-parchment">
+                <p data-proof-line class="mt-6 text-parchment">
                   {repeatClientsLine()} {proof("job-success")}{" "}
                   Job Success on Upwork.
                 </p>
@@ -218,9 +212,17 @@ export default define.page(function HowIWork() {
                   and every change starts with a written spec.
                 </p>
                 <p>
-                  A separate reviewer agent checks every change, security
-                  included, before it reaches you. {WEEKLY_AUDIT}{" "}
-                  {RINGMASTER_LINE}
+                  {REVIEW_LINE} Nothing reaches you until it passes that review.
+                  {" "}
+                  {WEEKLY_AUDIT} {RINGMASTER_LINE_BEFORE}{" "}
+                  <a
+                    href={RINGMASTER_PATH}
+                    {...linkEvent(RINGMASTER_PATH)}
+                    class={FACT_LINK}
+                  >
+                    Ringmaster
+                  </a>
+                  {RINGMASTER_LINE_AFTER}
                 </p>
                 <p data-ai-contract>
                   AI tools process your code. If your contract or NDA rules that

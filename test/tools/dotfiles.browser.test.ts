@@ -6,7 +6,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 import { HARNESS_MAP } from "../../components/tools/dotfiles/content.ts"
 
 Deno.test("the dotfiles page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
@@ -63,6 +63,44 @@ Deno.test("at 1440px the Source column's paths start at the same x as its header
           `row text at ${left}, header text at ${head}`,
         )
       }
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 390px Tab walks the Where each file goes summaries in order and Enter opens a closed one", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.goto(`${site.origin}/tools/dotfiles`, {
+        waitUntil: "networkidle",
+      })
+      const summaries = page.locator("[data-harness-map] summary")
+      assertEquals(await summaries.count(), HARNESS_MAP.length)
+      await summaries.first().focus()
+      for (const [i, row] of HARNESS_MAP.entries()) {
+        if (i > 0) await page.keyboard.press("Tab")
+        assertEquals(
+          (await page.evaluate(() => document.activeElement?.textContent))
+            ?.trim(),
+          row.source,
+          `focus ${i}`,
+        )
+      }
+      // The focus is on the last one, which starts closed.
+      const last = page.locator("[data-harness-map] details").last()
+      assertEquals(await last.getAttribute("open"), null)
+      await page.keyboard.press("Enter")
+      assertEquals(await last.getAttribute("open"), "")
     } finally {
       await page.close()
     }

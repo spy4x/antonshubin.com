@@ -1,0 +1,242 @@
+# The public demo
+
+The template's own server runs a public demo of the product. Anyone opens it with one click as a
+guest ([guest accounts](guests.md)), or signs up with their own address, by password or with
+Google or GitHub, and starts in a workspace full of sample data: a
+group they own, and two groups of made-up people where they are an editor and a viewer. The
+database is wiped and seeded again every night at midnight Pacific time, so whatever visitors do
+lasts a day at most. Each visitor works in groups nobody else can see. The one shared account is
+the admin panel's public administrator, which the API limits ("Visitors try the admin panel too"
+below).
+
+It is off unless `DEMO_MODE=true`. A product started from the template never turns it on: its
+server holds real people's data.
+
+## Turning it on
+
+Set `DEMO_MODE=true` in the server's env file (`infra/envs/.env.prod`, which `deno task deploy`
+copies). The worker, the SPA, the API and the website read it (`infra/compose/compose.shared.yml`);
+the API and the website need it only for the admin panel's public administrator.
+
+## A demo on its own host
+
+A product with real users keeps guests off its production app and runs the demo as a deployment
+of its own, with its own database. The website's try links then go to that demo:
+
+| Deployment | Env file lines                                                                          |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Production | `DEMO_ORIGIN=https://demo.example.com`, `GUEST_MODE=false`, and `DEMO_MODE` left unset |
+| The demo   | `DEMO_MODE=true`, `DOMAIN=demo.example.com`, and its own database                       |
+
+`DEMO_ORIGIN` must be an `https://` origin with no path; anything else stops the website at
+start. Sign-in and sign-up links stay on the production app.
+
+## What it does
+
+| Part | Where | What |
+| --- | --- | --- |
+| Population | `apps/worker/demo/fake-content.ts` (names, themes, notes), `fake-data.ts` (`fakeDemoData`), `seed.ts` (`seedDemo`), `history.ts` | 140 fake people with Western names, all on `example.com`, and their history counted back from the moment of the seed: sign-ups mostly in the last two months, on a curve that grows towards now, and about a third earlier, up to eight months back, sign-ins on weekday rhythm from their own browsers (IP addresses from the ranges reserved for documentation), open sessions, a few on Google or GitHub, with a second factor, unverified or blocked. 14 groups of different sizes whose members, tags, notes and invitations arrive over weeks, written by several members, and 16 small groups that recent sign-ups started together. About half the people keep a few notes in their own first group, and some renamed it. Ten of them pay: active, past due, cancelled, ending and in trial, with a payment a month, under provider ids marked `_fake`; no provider is called. 90 newsletter subscribers on `example.com` joining over four months, five who left (in the sent issues' audiences only), and three sent issues; the newsletter never mails them. Picked by the day, so each day looks a little different. The people sign up through the API's own sign-up with one random password nobody knows. Claire Hartley, whom the admin video follows, is always there, with two namesakes so its search for "hartley" finds three people, with two sessions: Firefox on Windows and Safari on iPhone, and edits in one small shared group. |
+| Sample groups | `fake-data.ts` (`fakeWorkspace`), `seed.ts` (`seedWorkspace`), started by the starter-data job (`libs/server/jobs/starter-data.ts`) | Every new account gets three themed groups, with the population's people as members, tags, notes, invitations and a few attached images and PDFs (`sample-files.ts`, put in the file store by the worker), and opens the one it owns. |
+| Get-started checklist | `apps/spa/src/views/OnboardingView.tsx` | The Notes page's "Get started" checklist starts with "Invite someone to your group" already done, because every sample group already has members. |
+| Sign-in and sign-up pages | `libs/ui/auth-screen.tsx` (`DEMO_NOTE`, `DEMO_GUEST_NOTE`), `apps/spa/src/state/demo.ts` | One line above the form: the demo is public, wiped every night, and every new account, guest or not, starts with sample data. A guest's banner gives the wipe's time in the visitor's own time zone. The SPA reads `demo` from its `/config.json` (`SPA_DEMO` in `apps/spa/public-env.allow`, which compose sets from `DEMO_MODE`). |
+| Wipe | `apps/worker/demo/wipe.ts` | Empties every table except `KEPT_TABLES` (the migration history, the backup status, the blog's posts, their videos and where they were shared, the contact links, the newsletter's subscribers, unsubscribes and send log, and the queue of file deletions) in one transaction. It first queues every attached file's object and every profile picture, which the worker's nightly clean-up then deletes from the file store. Ids are not restarted, so nothing cached under an old id describes a new row. |
+| Nightly reset | `apps/worker/demo/reset.ts`, `run.ts`, started in `apps/worker/+main.ts` | Checks every minute. When the date in `America/Los_Angeles` changes, it wipes, seeds the population and schedules the nightly cleanup again. After a deploy it seeds at once only when the day's population is missing, the public administrator (`demo-admin@example.com`) is missing or no longer an administrator, an operator account other than the public and the private administrator exists, or `DEMO_ADMIN_PASSWORD` is set and the private administrator is missing. A visitor cannot make it fail by taking a seeded address between the wipe and the seed: every way to claim an address (a password sign-up, a sign-in code, an address change, Google or GitHub) waits for a code mailed there, or for the provider to vouch for it, and `example.com` takes no mail. A failed reset is tried again a minute later; a worker that restarts in between keeps the half-seeded demo until the next midnight. |
+
+**A product without notes.** With `NOTES=false` ([Start a product](start-a-product.md#settings)),
+the population and the sample groups get no notes, tags or attachments: no group's notes, nobody's
+own notes, no welcome note for the fake people, no notes import and no sample files. The groups,
+members, invitations, billing and newsletter stay, and the nightly wipe runs as before. The tables
+stay too.
+
+**Why a job, not sign-up itself.** Every sign-up (password, Google, GitHub, a guest) already
+queues the starter-data job in its own transaction, and the worker runs it within a second. While
+the demo is on, that job writes the sample groups before the welcome note. A slow or failing
+write never delays or fails a sign-up, and a failed job is retried. An account that is in any
+group besides its first one has its sample groups already and gets nothing more, so a retry or
+a second sign-in adds nothing. The population's fake people get none.
+
+**Visitors try the admin panel too.** Every reset creates a public administrator,
+`demo-admin@example.com` with the password `try-the-admin-panel` (`PUBLIC_DEMO_ADMIN` in
+`libs/server/auth/demo-accounts.ts`). The admin app's sign-in page shows both and signs in with
+them in one click; the website no longer publishes them. The
+API learns of the demo from `DEMO_MODE`, and the admin app asks it through `GET /api/auth/demo`,
+which answers the account only while the demo is on. Visitors see everything an administrator
+sees, other visitors' addresses, IP addresses and devices included. The owner decided this on
+2026-11-04, reversing the decision of 2026-10-20: "Previously, we thought that people can see what
+other people do in the app, like IP addresses and email addresses, but I don't care anymore. Let
+them see everything."
+
+The account is shared, so the API keeps visitors from taking it over or reaching past the demo:
+
+- It works on the admin host only. The SPA's host refuses its sign-in, and the admin host has no
+  route that changes an account. A browser keeps its session cookie to the admin host, but a
+  script can send that cookie anywhere, so the API's admin host gate
+  (`apps/api/middlewares/admin-host.ts`) answers 401 and `DEMO_ADMIN_ELSEWHERE` to its session on
+  every other host. Nobody can change its password, address or second factor, or delete it.
+- A wrong password never locks it, so one visitor cannot lock the others out. The sign-in's
+  limit per network address still holds: its sign-in never sets or honours a device cookie
+  ([several-projects.md](several-projects.md#the-proxy-network)).
+- `apps/api/routes/admin/demo-guard.ts` refuses it the actions that outlive the nightly wipe or
+  reach real people or services, with 403 and `DEMO_REFUSED`: the blog (posts, sharing channels
+  and shares) and contact links (seedsaas.com's own content, which the wipe keeps), the catalog
+  (its published items and tracking links show on the website), billing's refund, free time and
+  cancel (a production server's provider is Stripe or off, never the fake one) and its gifts of a
+  plan, with the rest of the billing area, the newsletter's
+  remove and resend, background jobs, role changes and password-reset mail. Blocking people,
+  ending sessions, removing devices and tokens, and the groups' actions work on the demo's fake
+  data.
+- The newsletter's list and export show it only the subscribers on example domains (RFC 2606),
+  so the real subscribers of seedsaas.com stay hidden.
+- It cannot act on the owner's private administrator below, and the reverse: the admin panel
+  refuses an action on an equal or higher role.
+
+The worker treats a missing or demoted public administrator like any other surprise and wipes and
+seeds again within a minute.
+
+The owner also keeps a private administrator there: set `DEMO_ADMIN_PASSWORD` (8 to 50 characters)
+in the server's env file, which is encrypted, and deploy. Every reset then creates
+`admin@example.com` with that password after the public one, both hashed with the API's
+`AUTH_PEPPER` (the worker receives it), and it signs in to the admin app with no demo limits. A
+changed password takes effect at the next reset. The worker refuses to start when the password
+breaks the rule or the pepper is missing. These two administrators are the only operators the
+reset tolerates: any other makes the worker wipe and seed again within a minute, and so does the
+private one missing while the setting is on. The reset seeds no operator history or backup, so
+the admin panel shows the demo as it is.
+
+The admin panel's Stats page says "Stats are off" and names `UMAMI_API_URL` and `UMAMI_API_TOKEN`:
+the demo's server sets only the website's tracker (`MPA_UMAMI_ORIGIN`, `MPA_UMAMI_WEBSITE_ID`),
+and the demo has no fake Umami to read ([analytics.md](analytics.md#stats-in-the-admin-app)). For
+the same reason, an item's "Share links" card says "Turn on stats to see visits per link." Stats
+adds no table, so the wipe and the seed are unchanged.
+
+In development, `deno task db:seed` adds `admin@example.com`, an administrator, so the admin app
+can be tried locally, with what an operator did over the weeks (blocks, a reset mail, a refund,
+time given, Pro given free to a group whose plan ended, exports) and a finished backup, so the System page shows a healthy server. The
+development billing provider answers a customer's last payment from the seeded subscription
+(`libs/server/billing/fake-payments.ts`): nothing for a trial, every seat's price at the start of
+the period, and refunded once the operator's refund is on record. The public demo gets
+neither: it has no operator history, and its server's own backup service records the backups.
+
+## When the database changes
+
+A change to the database structure (a new, renamed or dropped table or column, a new aggregate)
+updates the demo in the same PR:
+
+- **The wipe** empties every table it finds, so a new table needs no change (the guest tables
+  `guest_events`, `guest_switches` and `guest_reminders` are wiped like the rest; the seed writes
+  no guests, because every visitor who presses "Try it now" makes one). A table that must
+  survive the night goes into `KEPT_TABLES`, with the reason, and references no table the wipe
+  empties: `TRUNCATE ... CASCADE` would empty it too.
+- **The blog survives the wipe.** `blog_posts` is in `KEPT_TABLES`, because the posts on the
+  product's website (seedsaas.com for the template) are real, not demo data. So is
+  `blog_slug_redirects`, a moved post's old addresses (#418), which references only `blog_posts`
+  and needs no seed rows: "Change URL" on a live post writes them. So is `blog_post_revisions`, a
+  post's earlier versions (#418), which references only `blog_posts` and names who saved each one
+  without a foreign key to `users`; the seed writes none, as every save in the admin writes
+  one. A post keeps its author's name in `author_name`, and the page it links to in `author_url`,
+  with no foreign key to `users`, so the wipe never takes them along. The wipe empties the job
+  table and the audit log, so the worker queues a scheduled post's `blog.publish` job again
+  after it (`queueDueBlogJobs`), and the operators' audit rows about posts last a day. A
+  post's `language` and `translation_of` stay with it; a subscriber keeps their `language`
+  too, and the seeded subscribers have none, so they count as the main language's. A post's
+  `reading_minutes` is a column Postgres computes from its body, so the wipe, the seed and
+  Seed's post files never write it and every post has it. A post's `intro`, `related_feature`
+  and `cover_file`, and its Dev.to record (`crossposted_at`, `devto_url`), stay with it too
+  (#733); a revision keeps its `intro` and `related_feature`. The seed writes none of them:
+  Seed's post files set them. Seed's own posts come from files ([below](#seeds-own-blog-posts)).
+- **Where the posts were shared survives the wipe** for the same reason: `blog_channels`,
+  `blog_post_shares` and `blog_share_results` record where the website's real posts went, and
+  reference only `blog_posts`. A share's last failed read (`read_error`, `read_failed_at`) stays
+  with it; the results job writes it, and the seed writes none. A channel's "Post automatically"
+  switch (`auto_post`) and a share's mark for an automatic post that may have landed
+  (`post_attempted_at`) stay with them too (#839); the jobs write the mark, and the sample
+  channels are manual, so a development seed never posts anywhere. The demo seeds none of them;
+  `deno task db:seed` in development adds four sample channels, one post shared on one and
+  skipped on another, and plainly fake numbers (`libs/server/blog/sample-sharing.ts`).
+- **A post's video and Short survive the wipe** for the same reason: `post_videos` and an upload
+  in progress, `post_video_uploads`, reference only `blog_posts`, and name the approver and the
+  upload token without a foreign key. The upload tokens themselves (`blog_upload_tokens`) belong
+  to operators and are wiped with them, so a script's token stops working after the night. The
+  demo seeds no video and no token, because it stores no video file.
+- **The contact links survive the wipe** for the same reason: `contact_links` holds the
+  website's real contact channels, and the demo seeds none. `deno task db:seed` in development
+  adds three sample links (`libs/server/contact-links/sample-links.ts`).
+- **The newsletter survives the wipe.** `subscribers`, `subscriber_unsubscribes` and
+  `subscriber_sends` are in `KEPT_TABLES`, because the website's sign-up is real: a person who
+  subscribes on seedsaas.com must still be there the next morning, an address that left must not
+  be added again by replaying its old confirm link, and the admin panel keeps the record of real
+  sends, such as a blog post's. The seed replaces only its own rows (`writeNewsletter` in
+  `apps/worker/demo/history.ts`): it deletes every subscriber on a domain reserved for examples
+  (RFC 2606), which no real person can confirm, and the sends of its fake issues, then writes
+  the day's 90 again, so a second wipe and seed leaves 90, not 180. It writes no unsubscribes,
+  which hold only keyed marks a later seed could not tell from a real person's. The newsletter's
+  send skips every address on those domains (`isExampleAddress` from `@spy4x/email/address`),
+  so a blog post's mail never goes to a fake subscriber. The pending confirm requests
+  (`subscription_requests`) are wiped with the job table that would mail them.
+- **The catalog is demo data**: the wipe empties its tables (its photos' files are queued with
+  every other image's), and the seed writes the sample catalog again
+  (`libs/server/catalog/sample-catalog.ts`): three categories and six items with colours, sizes and
+  a size chart, one of them sold out and one a draft, without photos, and four sources. No
+  tracking link is seeded: the first "Copy link" makes one. The template's own site
+  keeps the catalog off; a product that turns it on and runs the demo gets the sample items.
+- **The seed** writes what a visitor should see. A new feature gets fake rows in
+  `apps/worker/demo/fake-data.ts` and `seed.ts`, written through the feature's own repository, so
+  the population and every new account's sample groups show it. A renamed or dropped column breaks
+  the seed's raw SQL, which writes the past the app's own code cannot (`apps/worker/demo/history.ts`
+  and `seed.ts`: `users`, `auth_*`, `group_members`, `audit_events`, `subscriptions`,
+  `billing_*`, `subscriber*`, `user_totp`, `backup_status`); fix it there. The seed dates rows after
+  writing them, so it then renumbers the `audit_events` and `auth_audits` rows written since it
+  started to follow their times (`orderIdsByTime`), because feeds sort by id.
+- **Imports** (`imports`, `import_records`, [imports.md](imports.md)) are demo data: the wipe
+  empties both, and the seed writes one saved notes import in the first themed group, whose
+  batch is a few of its owner's notes (`fromFile` in `fake-data.ts`, `seedImport` in `seed.ts`).
+- **Data exports** need no change: the wipe empties `data_exports`, the seed writes none (a ready
+  row would have no file behind it), and the nightly clean-up deletes the files the wipe left in
+  the file store. A new table that holds a person's data adds a section to the export instead
+  ([data-export.md](data-export.md)).
+- **Profile pictures** (#228) need no change either: the seed gives nobody a picture, so every
+  avatar shows initials, and the wipe queues every picture a visitor uploaded for the clean-up,
+  with the original and every processed width in `images` and `image_variants` (#464).
+- **The weekly digest** (#210, [weekly-digest.md](weekly-digest.md)) needs no change: the wipe
+  empties `weekly_digests` with every account, and the seed turns nobody's digest on, so the demo
+  mails no fake address.
+- **The tests**: `tests/integration/demo-*.integration.test.ts` check that the wipe leaves
+  every table but the kept ones empty, that the seed's counts match the fake data, what a new
+  account's sample groups hold, what the admin's dashboard, billing and newsletter read from
+  the seed, and that a real subscriber survives two nightly resets beside the same 90 fake ones.
+  Run it.
+
+## Seed's own blog posts
+
+seedsaas.com's posts are Markdown files in `libs/server/blog/seed-posts/`, one per post and
+language, named `<slug>.md`, with YAML front matter; the folder's `README.md` shows every field.
+They are reviewed in pull requests like code, and a product built on Seed deletes them
+([start-a-product.md](start-a-product.md)).
+
+- **Loaded only in demo mode.** The worker loads them at every start when `DEMO_MODE=true`
+  (`loadDemoBlogPosts` in `libs/server/blog/seed-posts.ts`), so a deploy brings their latest
+  version; with demo mode off it reads no file. `deno task db:seed` loads them too, in
+  development and in the demo. A broken file is logged and loads nothing; `deno task check`
+  refuses one first (`seed-posts.test.ts`).
+- **Matched by slug.** A file matches only a post that a file created: the one at its slug, or
+  the one a "Change URL" moved away from that slug; that post keeps its new address, and the old
+  one redirects to it. A missing post is created, one that differs from its file is changed to
+  match it as a new version, and one that matches is left alone, so loading twice writes nothing.
+  A post no file names stays. The file wins: an operator's edit to one of these posts in the
+  admin app is undone at the next start. Only a post renamed before it was ever published comes
+  back as a copy at the file's slug, since no redirect was kept for it.
+- **An operator's own post is never overwritten.** When one holds a file's slug, the file is
+  skipped and the worker logs a warning naming it. So is a file whose post moved to the slug of
+  another file (that file owns the post), and a translation whose original was skipped or is no
+  post from a file.
+- **Dated by `publishAt`.** A date in the past publishes the post with that date; one in the
+  future schedules it, and the `blog.publish` job publishes it then.
+- **Mailed only when asked.** `newsletter: true` stores the `news` list, and the `blog.publish`
+  job emails the post once when it is live. `newsletter: false`, the default, stores no list and
+  sets `newsletter_sent_at`, so the post is never mailed, also when a list is added later.
+- **Translations** name their original's slug in `translationOf`, and are linked through
+  `translation_of`.
+- **Cross-posted only when asked.** `devto: true` copies an original to Dev.to once it is live,
+  when the server has `DEVTO_API_KEY` and a Dev.to channel with "Post automatically" on
+  ([blog.md](blog.md#the-devto-cross-post)); without them, or with `devto: false`, the post is
+  settled as never cross-posted.
