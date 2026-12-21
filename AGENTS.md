@@ -100,6 +100,9 @@ A red test fails `deno task check` and blocks the merge like a red lint.
 
 ## Environment setup for a new worktree
 
+Run `deno install --frozen` first: until it has filled `node_modules/`,
+`deno task build` fails in `vite.config.ts`.
+
 Run `deno task env:decrypt` in each checkout: it turns `.env.prod.age` into
 `.env.prod` and `.env.deploy.age` into `.env.deploy` with
 `@spy4x/server/env-age64` (per-value age64, no `sops`). The key, `.age/key.txt`,
