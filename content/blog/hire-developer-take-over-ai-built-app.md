@@ -10,8 +10,8 @@ intro: "To take over your AI-built app, hire someone who reads code they didn't 
 publishedAt: "2026-11-05"
 readTime: 9
 coverImage: "/img/blog/hire-developer-take-over-ai-built-app/cover.png"
-coverAlt: "The Distracted Boyfriend meme: a man labelled \"You\" turns to stare at a woman labelled \"Someone who promises to rewrite it\", while his girlfriend, labelled \"Someone who reads the code you have\", looks at him in disbelief."
-coverSize: "720x480"
+coverAlt: "The Distracted Boyfriend meme: a man labelled \"You\" turns to stare at a woman labelled \"The promised rewrite\", while his girlfriend, labelled \"Someone who reads your code\", looks at him in disbelief."
+coverSize: "720x300"
 topic: "founders"
 catalogSlug: "codebase-health-audit"
 ---
