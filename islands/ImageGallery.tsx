@@ -14,11 +14,11 @@ interface GalleryImageData {
  * page's hero (#523), which shows the first screenshot: every image in the
  * strip is lazy (`lazy`), so none competes with the hero for bandwidth, and
  * the counter numbers each slide among all the project's screenshots (the
- * strip's first slide is the second one: "2 / 12"), so it matches the
- * "Screenshot 2 of 12" captions. Every slide shows its caption (the
- * `alt`), a "3 / 12" counter sits under the row with Previous and Next
- * buttons while it overflows (`ghost`: transparent inside a Rule strong
- * border, like the site's secondary Button), and a click opens the lightbox.
+ * strip's first slide is the second one: "2 / 12"). Every slide shows its
+ * caption (the `alt`), a "3 / 12" counter sits under the row with Previous
+ * and Next buttons while it overflows (`ghost`: transparent inside a Rule
+ * strong border, like the site's secondary Button), and a click opens the
+ * lightbox, which shows the same `alt` as its caption.
  * `class` goes on the row (the case frame sizes the slides with it). This island
  * only maps the site's data (WebP sources, wording) onto the library's props:
  * function props cannot cross an island boundary, so they are set here.
@@ -40,7 +40,6 @@ export default function ImageGallery(
       snap="center"
       slideWidth="orientation"
       controls="below"
-      lightboxCaption={false}
       class={className}
       images={images.map((image) => ({
         ...image,

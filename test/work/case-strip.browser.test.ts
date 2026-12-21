@@ -4,7 +4,12 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
-import { launchChromium } from "../browser.ts"
+import {
+  launchChromium,
+  newPage,
+  waitUntilHydrated,
+  watchProblems,
+} from "../browser.ts"
 
 Deno.test("no strip slide is wider than the hero at 1024, 1280 and 1440px", async () => {
   const site = await startSite()
@@ -52,6 +57,36 @@ Deno.test("no strip slide is wider than the hero at 1024, 1280 and 1440px", asyn
       }
     }
     assertEquals(found, [])
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("opening a strip slide's lightbox shows that screenshot's caption", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    const problems = watchProblems(page, site.origin)
+    await page.goto(`${site.origin}/work/microwork`, {
+      waitUntil: "networkidle",
+    })
+    const open = "[data-gallery-strip] figure button"
+    await waitUntilHydrated(page, open, problems)
+    const alt = await page.locator(`${open} img`).first().getAttribute("alt")
+    assertEquals(typeof alt, "string")
+    await page.locator(open).first().click()
+    const caption = page.locator("dialog[open] p", { hasText: alt! })
+    assertEquals(
+      await caption.count(),
+      1,
+      `no caption "${alt}" in the lightbox`,
+    )
+    assertEquals(await caption.isVisible(), true)
   } finally {
     await browser?.close()
     await site.stop()
