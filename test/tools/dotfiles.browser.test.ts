@@ -6,7 +6,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 import { HARNESS_MAP } from "../../components/tools/dotfiles/content.ts"
 
 Deno.test("the dotfiles page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
