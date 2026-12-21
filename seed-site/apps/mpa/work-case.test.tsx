@@ -134,12 +134,13 @@ describe(`a client case page`, () => {
     })
   }
 
-  it(`sets the hero's srcset and sizes on code-review only`, async () => {
+  it(`sets the hero's srcset and sizes on code-review, gopingu, microwork and sajari only`, async () => {
+    const sized = [`code-review`, `gopingu`, `microwork`, `sajari`]
     for (const slug of SLUGS) {
       const hero = (await page(slug)).match(/<img[^>]*data-case-hero[^>]*>/)![0]
 
-      expect(hero.includes(`srcset=`)).toBe(slug === `code-review`)
-      expect(hero.includes(`sizes=`)).toBe(slug === `code-review`)
+      expect(hero.includes(`srcset=`)).toBe(sized.includes(slug))
+      expect(hero.includes(`sizes=`)).toBe(sized.includes(slug))
     }
   })
 

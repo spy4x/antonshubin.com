@@ -72,8 +72,14 @@ function measure(page: Page, gallery: Gallery): Promise<Measure> {
     const dialog = document.querySelector("dialog[open]")!
     const img = dialog.querySelector("img")!
     await img.decode()
+    // The caption is a <p> too: the counter is the one reading "2 / 12".
+    const counter = [...dialog.querySelectorAll("p")].find((p) =>
+      /^\d+ \//.test(p.textContent ?? "")
+    ) ?? null
     const rect = (el: Element | null) => {
-      if (!el) return null
+      if (!el) {
+        return null
+      }
       const r = el.getBoundingClientRect()
       return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
     }
@@ -92,11 +98,11 @@ function measure(page: Page, gallery: Gallery): Promise<Measure> {
         close: rect(dialog.querySelector('[aria-label="Close"]')),
         previous: rect(dialog.querySelector(`[aria-label="${previous}"]`)),
         next: rect(dialog.querySelector(`[aria-label="${next}"]`)),
-        counter: rect(dialog.querySelector("p")),
+        counter: rect(counter),
       },
       // The row holding Previous, the counter and Next: the image must end above
       // its top, which the arrows reach and the counter text does not.
-      controlsRow: rect(dialog.querySelector("p")?.parentElement ?? null),
+      controlsRow: rect(counter?.parentElement ?? null),
     }
   }, gallery)
 }
@@ -165,8 +171,9 @@ Deno.test("the lightbox fits every screenshot in the viewport with its controls 
               .click()
             await page.waitForFunction(
               (n) =>
-                document.querySelector("dialog[open] p")?.textContent
-                  ?.startsWith(`${n} /`),
+                [...document.querySelectorAll("dialog[open] p")].some((p) =>
+                  p.textContent?.startsWith(`${n} /`)
+                ),
               // A strip's counter numbers its slides among all the screenshots,
               // the hero's being the first (#863); a tour's counts its own.
               gallery === STRIP ? i + 3 : i + 2,

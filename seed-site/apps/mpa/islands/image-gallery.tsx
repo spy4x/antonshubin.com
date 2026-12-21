@@ -35,7 +35,6 @@ export default function ImageGallery(
       snap="center"
       slideWidth="orientation"
       controls="below"
-      lightboxCaption={false}
       class={className}
       images={images}
       label={(image) => image.alt}
