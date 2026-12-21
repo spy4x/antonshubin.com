@@ -118,6 +118,9 @@ export const projects = {
       title: "SmartLite",
       slug: "smartlite",
       kind: "real-time IoT control for about 200 lamp poles",
+      heroSize: { width: 1440, height: 1000 },
+      heroSrcset:
+        "/img/projects/smartlite/01-dashboard-with-invented-poles-800.webp 800w, /img/projects/smartlite/01-dashboard-with-invented-poles.webp 1440w",
       cardImage: {
         src: "/img/projects/smartlite/card.webp",
         width: 720,
@@ -143,7 +146,7 @@ export const projects = {
         "PWA",
       ],
       screenshotURLs: [
-        "01-dashboard.webp",
+        "01-dashboard-with-invented-poles.webp",
         "02-lampboxes.webp",
         "03-alerts.webp",
         "04-schedules.webp",

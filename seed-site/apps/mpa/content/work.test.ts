@@ -125,6 +125,23 @@ describe(`the work data`, () => {
     }
   })
 
+  it(`lists only screenshots, hero size variants and cards that are files under static/`, () => {
+    for (const p of PROJECTS) {
+      const urls = [
+        ...projectScreenshots(p).map((s) => s.src),
+        ...(p.heroSrcset?.split(`,`).map((s) => s.trim().split(` `)[0]) ?? []),
+        ...(p.cardImage ? [p.cardImage.src] : []),
+      ]
+      for (const url of urls) {
+        const file = new URL(`../static${url}`, import.meta.url)
+        expect(
+          Deno.statSync(file).isFile,
+          `${p.slug} lists ${url}, which is not in apps/mpa/static/: rename the entry in projects.ts or the file`,
+        ).toBe(true)
+      }
+    }
+  })
+
   it(`cuts a meta description at a word with an ellipsis, or keeps a sentence's stop`, () => {
     expect(metaDescription(`short  text`)).toBe(`short text`)
     expect(metaDescription(`alpha beta gamma delta`, 15)).toBe(`alpha beta…`)

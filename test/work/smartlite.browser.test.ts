@@ -72,7 +72,7 @@ Deno.test("SmartLite's tour moves with the arrow keys, Home and End, and sends c
         )
         assertEquals(
           tries,
-          ["alerts", "profile", "dashboard"].map((step) => [
+          ["alerts", "profile", "dashboard-with-invented-poles"].map((step) => [
             "case-try",
             { item: "smartlite", part: "tour", step: `smartlite-${step}` },
           ]),

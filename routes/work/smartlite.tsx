@@ -20,10 +20,11 @@ const FLOW_HEADING = "How a click reaches a pole"
  */
 const TOUR_PICKS: TourPick[] = [
   {
-    caption: "Dashboard",
+    caption: "Dashboard with invented poles",
+    label: "Dashboard",
     group: "Monitoring",
     text:
-      "A geographic map of every pole. The poles shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons.",
+      "A geographic map of every pole. The poles and numbers shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons. The map is OpenStreetMap, © OpenStreetMap contributors.",
   },
   {
     caption: "Alerts",

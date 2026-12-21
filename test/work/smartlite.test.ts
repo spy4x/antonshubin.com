@@ -70,7 +70,7 @@ Deno.test("What an operator sees lists all 12 screens, grouped by job, with thei
   const text = visibleText(tour)
   for (
     const line of [
-      "A geographic map of every pole. The poles shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons.",
+      "A geographic map of every pole. The poles and numbers shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons. The map is OpenStreetMap, © OpenStreetMap contributors.",
       "Failure detection with automatic alerts through PWA push, Telegram and WhatsApp.",
       "Pole state and sensor readings, live over MQTT.",
       "Motion and ambient-light triggers.",

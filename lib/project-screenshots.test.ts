@@ -2,6 +2,7 @@
 // function under test, not `data.test.ts` — that file is owned by another
 // unit of work in this wave.
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { existsSync } from "jsr:@std/fs@^1.0.0/exists"
 import {
   archiveProjects,
   highlightProjects,
@@ -19,6 +20,23 @@ Deno.test("no client project but FoodRazor has a numbered screenshot caption", (
         /^Screenshot \d+ of \d+$/.test(alt),
         false,
         `${p.slug}: ${alt}`,
+      )
+    }
+  }
+})
+
+Deno.test("every screenshot, hero size variant and card a project lists is a file under static/", () => {
+  for (const p of [...highlightProjects(), ...archiveProjects()]) {
+    const urls = [
+      ...projectScreenshots(p).map((s) => s.src),
+      ...(p.heroSrcset?.split(",").map((s) => s.trim().split(" ")[0]) ?? []),
+      ...(p.cardImage ? [p.cardImage.src] : []),
+    ]
+    for (const url of urls) {
+      assertEquals(
+        existsSync(`static${url}`),
+        true,
+        `${p.slug} lists ${url}, which is not in static/: rename the entry in lib/data.ts or the file`,
       )
     }
   }
