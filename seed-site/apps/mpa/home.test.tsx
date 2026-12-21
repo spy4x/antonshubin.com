@@ -179,6 +179,16 @@ describe(`the home page`, () => {
     }
   })
 
+  it(`lists both NeatSoft founders in the Organization, as neatsoft.dev does`, async () => {
+    const html = await home()
+    const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    const json = JSON.stringify(scripts.map((m) => JSON.parse(m[1])))
+
+    expect(json).toContain(
+      `"founder":[{"@id":"https://antonshubin.com/#person"},{"@type":"Person","name":"Michael Distel","url":"https://michaeldistel.com/"}]`,
+    )
+  })
+
   it(`renders every section on the server, and the video as a link that works without scripts`, async () => {
     const html = await home()
 

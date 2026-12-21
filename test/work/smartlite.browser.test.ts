@@ -15,7 +15,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 Deno.test("the SmartLite page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
   const site = await startSite({

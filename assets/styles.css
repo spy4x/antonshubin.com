@@ -1106,6 +1106,11 @@ kbd {
 }
 
 /* Lightbox (UX 8): the close button clears the notch and the home bar. */
+.lightbox-scroll {
+  width: 100%;
+  height: 100%;
+}
+
 .lightbox-frame {
   display: flex;
   flex-direction: column;
@@ -1120,15 +1125,71 @@ kbd {
     max(1rem, env(safe-area-inset-left));
 }
 
-.lightbox-close {
-  position: absolute;
+.lightbox-close,
+.lightbox-zoom {
+  position: fixed;
   top: max(1rem, env(safe-area-inset-top));
+}
+
+.lightbox-close {
   right: max(1rem, env(safe-area-inset-right));
+}
+
+.lightbox-zoom {
+  left: max(1rem, env(safe-area-inset-left));
 }
 
 .lightbox-image {
   max-width: 100%;
   max-height: calc(100% - 4rem);
+}
+
+.lightbox-image[data-can-zoom] {
+  cursor: zoom-in;
+}
+
+/* Zoomed (#867): the picture at its natural size, the scroller scrolls both
+ * ways, and the figure grows with the picture, so the auto margins centre a
+ * side smaller than the screen without cutting off the start of a larger
+ * one. The top padding keeps the picture below the two buttons. */
+.lightbox-scroll[data-zoomed] {
+  overflow: auto;
+}
+
+.lightbox-scroll[data-zoomed] .lightbox-frame {
+  width: max-content;
+  min-width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding-top: calc(max(1rem, env(safe-area-inset-top)) + 3.75rem);
+}
+
+.lightbox-scroll[data-zoomed] .lightbox-image {
+  max-width: none;
+  max-height: none;
+  flex: none;
+  margin: auto;
+  cursor: zoom-out;
+}
+
+.lightbox-scroll[data-zoomed] figcaption {
+  display: none;
+}
+
+/* The scroller fills the screen, so its ring sits inside the edge: the
+   Parchment and Ink pair of a focused picture (above), on a fixed overlay, as
+   the scroller's own inset shadow paints under the zoomed picture. */
+.lightbox-scroll:focus-visible {
+  outline: none;
+}
+
+.lightbox-scroll:focus-visible::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--color-ring), inset 0 0 0 4px
+    var(--color-ink);
 }
 
 /* Image Gallery Lightbox */

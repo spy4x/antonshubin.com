@@ -5,7 +5,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 import { TS_LIBS_QUICK_START } from "../../lib/ts-libs.ts"
 
 Deno.test("the ts-libs page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
