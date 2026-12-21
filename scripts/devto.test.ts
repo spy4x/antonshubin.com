@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
+import { fromFileUrl } from "@std/path"
 import {
   absolutizeImageUrls,
   buildDevToPayload,
@@ -559,14 +560,14 @@ Deno.test("devToApiKey reads .env.deploy in the working directory by default", a
     // working directory, so the temporary directory links to the repository's.
     const root = new URL("..", import.meta.url)
     for (const name of ["content", "static"]) {
-      await Deno.symlink(new URL(name, root).pathname, `${dir}/${name}`)
+      await Deno.symlink(fromFileUrl(new URL(name, root)), `${dir}/${name}`)
     }
     const env = Deno.env.toObject()
     delete env.DEVTO_API_KEY
     const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
       args: [
         "eval",
-        `--config=${new URL("deno.json", root).pathname}`,
+        `--config=${fromFileUrl(new URL("deno.json", root))}`,
         `import { devToApiKey } from "${new URL("scripts/devto.ts", root).href}"
         console.log(devToApiKey())`,
       ],
