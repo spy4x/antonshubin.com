@@ -4,6 +4,7 @@ import { IconPlaySolid } from "@spy4x/preact-icons"
 import { eventAttrs, track } from "../lib/analytics.ts"
 import { NewTabHint } from "../components/NewTabHint.tsx"
 import { FACT_LINK } from "../components/FactCard.tsx"
+import { useHydrated } from "../components/use-hydrated.ts"
 
 /** The self-hosted 9:16 still: the short's thumbnail cropped above YouTube's overlay text. */
 const POSTER = { src: "/img/home/video-poster.webp", width: 540, height: 960 }
@@ -54,6 +55,7 @@ export default function HomeVideo(
     length: string
   },
 ) {
+  const hydrated = useHydrated()
   const playing = useSignal(false)
   const player = useRef<HTMLIFrameElement>(null)
   const id = encodeURIComponent(videoId)
@@ -85,7 +87,7 @@ export default function HomeVideo(
   }
 
   return (
-    <div data-home-video class="lg:w-full">
+    <div data-home-video data-hydrated={hydrated} class="lg:w-full">
       {playing.value
         ? (
           <div class="aspect-[9/16] w-full overflow-hidden rounded-xl border border-rule bg-lamp">

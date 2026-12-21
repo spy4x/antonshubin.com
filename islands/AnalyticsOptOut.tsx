@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks"
 import Button from "../components/Button.tsx"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { analyticsOptedOut, setAnalyticsOptOut } from "../lib/analytics.ts"
 
 /**
@@ -8,6 +9,7 @@ import { analyticsOptedOut, setAnalyticsOptOut } from "../lib/analytics.ts"
  * server renders the "counted" state for everyone.
  */
 export default function AnalyticsOptOut() {
+  const hydrated = useHydrated()
   const [off, setOff] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -20,7 +22,7 @@ export default function AnalyticsOptOut() {
   }
 
   return (
-    <div data-analytics-opt-out>
+    <div data-analytics-opt-out data-hydrated={hydrated}>
       <Button class="px-4 py-2 text-sm" onClick={toggle}>
         {off ? "Count my visits again" : "Stop counting my visits"}
       </Button>

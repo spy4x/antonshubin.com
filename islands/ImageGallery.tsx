@@ -1,4 +1,5 @@
 import { ImageGallery as LibraryGallery } from "@spy4x/preact-ui/image-gallery"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { webpForPng } from "../lib/image-path.ts"
 
 interface GalleryImageData {
@@ -30,26 +31,29 @@ export default function ImageGallery(
     class?: string
   },
 ) {
+  const hydrated = useHydrated()
   return (
-    <LibraryGallery
-      layout="strip"
-      lazy
-      captions
-      navigation
-      navigationVariant="ghost"
-      snap="center"
-      slideWidth="orientation"
-      controls="below"
-      lightboxCaption={false}
-      class={className}
-      images={images.map((image) => ({
-        ...image,
-        webpSrc: webpForPng(image.src) ?? undefined,
-      }))}
-      label={(image) => image.alt}
-      counterLabel={(position, total) => `${position + 1} / ${total + 1}`}
-      stripPreviousLabel="Previous screenshot"
-      stripNextLabel="Next screenshot"
-    />
+    <div class="contents" data-hydrated={hydrated}>
+      <LibraryGallery
+        layout="strip"
+        lazy
+        captions
+        navigation
+        navigationVariant="ghost"
+        snap="center"
+        slideWidth="orientation"
+        controls="below"
+        lightboxCaption={false}
+        class={className}
+        images={images.map((image) => ({
+          ...image,
+          webpSrc: webpForPng(image.src) ?? undefined,
+        }))}
+        label={(image) => image.alt}
+        counterLabel={(position, total) => `${position + 1} / ${total + 1}`}
+        stripPreviousLabel="Previous screenshot"
+        stripNextLabel="Next screenshot"
+      />
+    </div>
   )
 }

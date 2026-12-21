@@ -1,4 +1,5 @@
 import { ScreenTour, type ScreenTourStep } from "@spy4x/preact-ui/screen-tour"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { trackCaseTry } from "../lib/analytics.ts"
 
 /** A step as the server hands it over: plain data, so it crosses the island boundary. */
@@ -26,18 +27,21 @@ export default function CaseScreenTour(
     numbered?: boolean
   },
 ) {
+  const hydrated = useHydrated()
   return (
-    <ScreenTour
-      steps={steps}
-      frame={frame}
-      numbered={numbered}
-      fetchPriority={hero ? "high" : undefined}
-      label={label}
-      closeLabel="Close"
-      previousLabel="Previous screenshot"
-      nextLabel="Next screenshot"
-      counterLabel={(position, total) => `${position} / ${total}`}
-      onSelect={(step) => trackCaseTry(item, "tour", step)}
-    />
+    <div class="contents" data-hydrated={hydrated}>
+      <ScreenTour
+        steps={steps}
+        frame={frame}
+        numbered={numbered}
+        fetchPriority={hero ? "high" : undefined}
+        label={label}
+        closeLabel="Close"
+        previousLabel="Previous screenshot"
+        nextLabel="Next screenshot"
+        counterLabel={(position, total) => `${position} / ${total}`}
+        onSelect={(step) => trackCaseTry(item, "tour", step)}
+      />
+    </div>
   )
 }
