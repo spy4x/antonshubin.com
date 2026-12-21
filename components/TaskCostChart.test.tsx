@@ -37,5 +37,10 @@ Deno.test("the chart renders as a static figure with its Interactive line hidden
   const html = render(<TaskCostChart round="push" />)
   assertStringIncludes(html, 'id="cost-push-figure"')
   assertStringIncludes(html, 'data-live="false"')
-  assertStringIncludes(html, "<p hidden")
+  // Since 19.0.0 the line keeps its space (`invisible`) so the island's
+  // hydration shifts nothing, and `noscript:hidden` drops it without script.
+  assert(
+    /<p class="[^"]*\binvisible\b[^"]*"[^>]*data-explorable-badge/.test(html),
+    "the Interactive line is not hidden",
+  )
 })

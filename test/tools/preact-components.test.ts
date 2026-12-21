@@ -90,8 +90,10 @@ Deno.test("the palette section renders the search and its four examples disabled
     "the controls are live before hydration",
   )
   assert(
-    fieldset.includes(
-      `aria-label="Search ${PALETTE_COMPONENTS.length} components…"`,
+    // Since 19.0.0 the field trigger is named by its visible text, with no
+    // `aria-label` (only the icon-only shape keeps one).
+    visibleText(fieldset).includes(
+      `Search ${PALETTE_COMPONENTS.length} components…`,
     ),
     "the trigger does not count the components",
   )
