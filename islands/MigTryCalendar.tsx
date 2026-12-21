@@ -1,6 +1,7 @@
 import { useSignal } from "@preact/signals"
 import { useEffect, useRef } from "preact/hooks"
 import { buttonClass } from "../components/Button.tsx"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { INITIAL_EMBED_HEIGHT_PX } from "../lib/meet-embed.ts"
 import { track } from "../lib/analytics.ts"
 
@@ -34,6 +35,7 @@ export default function MigTryCalendar(
     briefHref: string
   },
 ) {
+  const hydrated = useHydrated()
   const shown = useSignal(false)
   const MeetEmbed = useSignal<MeetEmbedComponent | null>(null)
   const region = useRef<HTMLDivElement>(null)
@@ -76,6 +78,7 @@ export default function MigTryCalendar(
     <a
       href="/book#book"
       data-mig-try="button"
+      data-hydrated={hydrated}
       onClick={(event) => {
         event.preventDefault()
         track("tool-try", { item: "mig", part: "calendar" })

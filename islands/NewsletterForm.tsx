@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { track } from "../lib/analytics.ts"
 
 /**
@@ -15,6 +16,7 @@ const SERVER_ERROR = "Could not subscribe right now. Please try again later."
 
 /** The newsletter signup; a success counts as `newsletter-signup` (#274, #318). */
 export default function NewsletterForm() {
+  const hydrated = useHydrated()
   const [email, setEmail] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">(
     "idle",
@@ -69,6 +71,7 @@ export default function NewsletterForm() {
     <form
       class="flex flex-wrap items-stretch gap-2 w-full sm:w-auto"
       onSubmit={submit}
+      data-hydrated={hydrated}
     >
       {status === "done"
         ? (
