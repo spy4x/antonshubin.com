@@ -67,6 +67,11 @@ the walkthrough (`islands/CaseDeviceTour.tsx`, `lib/foodrazor-tour.ts`). The
 fact card uses `WithNote`'s `note-stack` class. `test/work-page.test.ts` checks
 the built pages.
 
+A hero file wider than the phone needs gets an 800px copy next to it and
+`heroSrcset` in `lib/data.ts` (#845): the 1600px file made Lighthouse's phone
+run score 0.94 on `code-review` and `truth-or-dare`. `test/hero-size.test.ts`
+checks each entry's width and ratio.
+
 A project logo drawn for a light background (a near-black wordmark, a navy mark)
 gets `logoPlate: true` in `lib/data.ts`: the /work card and the project page
 then render it on a light plate (`bg-parchment rounded-lg`). Today that is Roley

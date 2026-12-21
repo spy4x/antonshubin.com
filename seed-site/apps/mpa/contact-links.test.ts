@@ -45,13 +45,6 @@ async function home(links: unknown) {
   return await response.text()
 }
 
-function jsonLdGraph(html: string): Record<string, unknown>[] {
-  const scripts = [
-    ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
-  ]
-  return scripts.flatMap((match) => JSON.parse(match[1])["@graph"])
-}
-
 /** The footer's "Contact" column: each link's text and address. */
 function contactColumn(html: string): string[] {
   const footer = html.slice(html.lastIndexOf("<footer"))
@@ -68,31 +61,9 @@ describe("contact links on the website", () => {
     ])
   })
 
-  it("names the organization with profiles in sameAs and numbers only as contact points", async () => {
-    const organization = jsonLdGraph(await home(LINKS))
-      .find((node) => node["@type"] === "Organization")
-    expect(organization).toMatchObject({
-      "@id": "https://www.example.com/#organization",
-      sameAs: ["https://t.me/my_shop"],
-      email: "hello@example.com",
-    })
-    expect(JSON.stringify(organization?.sameAs)).not.toContain("zalo")
-  })
-
-  it("names the organization as the site's publisher once it has links, else the person", async () => {
-    const publisher = (graph: Record<string, unknown>[]) =>
-      graph.find((node) => node["@type"] === "WebSite")?.publisher
-    expect(publisher(jsonLdGraph(await home(LINKS))))
-      .toEqual({ "@id": "https://www.example.com/#organization" })
-    expect(publisher(jsonLdGraph(await home([])))).toEqual({
-      "@id": "https://antonshubin.com/#person",
-    })
-  })
-
-  it("draws no Contact column and no organization while there are no links", async () => {
+  it("draws no Contact column while there are no links", async () => {
     const html = await home([])
     expect(html.slice(html.lastIndexOf("<footer"))).not.toContain(">Contact<")
-    expect(jsonLdGraph(html).map((node) => node["@type"])).not.toContain("Organization")
   })
 })
 

@@ -8,7 +8,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Get started](get-started.md): run Seed on your machine in four commands.
 - [Building a product on Seed](products.md): start a product, take Seed's later changes, give
   back to Seed.
-- [Start a product: what belongs to Seed's own website](start-a-product.md): what a new product
+- [Start a product: what to replace](start-a-product.md): what a new product
   deletes, replaces or sets.
 - [Run the local stack](local-stack.md): run Seed on your machine with demo data, and reset it.
 - [Add your first feature](first-feature.md): a new kind of record, from the database to the screen.
@@ -128,8 +128,7 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Laying out a screen](design/ui-layout.md): how the SPA's screens place preact-components'
   primitives.
 - [Pursekin extraction inventory](pursekin-extraction-inventory.md)
-- [Screenshots](screenshots/): `record.ts` re-records the README's pictures, and `admin-video.ts`
-  (`deno task video:admin`) the website's admin panel video, under [its music](screenshots/MUSIC.md).
+- [Screenshots](screenshots/): `record.ts` re-records the README's pictures.
 - [Cutting a recording](video.md): `deno task video:cut` turns a talking-head recording into the
   long cut, one Short, captions, a Kdenlive project and the packaging drafts.
 

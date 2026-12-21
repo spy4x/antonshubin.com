@@ -46,9 +46,6 @@ const SURFACES: Surface[] = [
 /** A card's shot `sizes`: a third from 1024px, a half from 640px. */
 const SIZES = "(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
 
-/** The admin video's poster `sizes`: two thirds from 1024px, the content width below. */
-const VIDEO_SIZES = "(min-width: 1024px) 46rem, calc(100vw - 2rem)"
-
 /**
  * "See it running" (#455): the app and the website, each one card that is
  * one link to the real thing in a new tab (`outbound`, `place: body`), and
@@ -143,7 +140,7 @@ export function SeedRunning() {
                 place="body"
                 title={ADMIN_VIDEO.title}
                 sources={ADMIN_VIDEO.sources}
-                poster={{ ...ADMIN_VIDEO.poster, sizes: VIDEO_SIZES }}
+                poster={ADMIN_VIDEO.poster}
               />
             </div>
             <figcaption class="p-4 sm:p-5">

@@ -23,7 +23,6 @@ import {
 } from "../../../blog.ts"
 import { coverImage, listCoverImage, ogCard } from "../../../blog-covers.ts"
 import { CtaBand } from "../../../components/cta-band.tsx"
-import { featurePage } from "../../../features-data.tsx"
 import {
   AUTHOR_URL,
   NewsletterForm,
@@ -210,7 +209,6 @@ function PostBody(
     : []
   const toc = sections.length > 0
   const cover = coverImage(post)
-  const feature = post.relatedFeature === null ? undefined : featurePage(post.relatedFeature)
   return (
     <div class={`${GUTTER} py-12 lg:py-16`}>
       <div
@@ -270,16 +268,6 @@ function PostBody(
                 </span>
               )}
             </p>
-            {feature && (
-              <p class="text-sm" data-e2e="blog-post-feature">
-                <a
-                  href={href(`/features/${feature.slug}`)}
-                  class="inline-flex min-h-11 items-center rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-0"
-                >
-                  {t.t(`Blog.relatedFeature`, { name: t.t(feature.name) })}
-                </a>
-              </p>
-            )}
             {post.translations.length > 0 && (
               <p class="text-sm text-muted" data-e2e="blog-post-translations">
                 {rich(`Blog.alsoIn`, {

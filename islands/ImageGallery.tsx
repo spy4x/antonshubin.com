@@ -13,8 +13,8 @@ interface GalleryImageData {
  * A project's screenshots as `@spy4x/preact-ui`'s strip, after the case
  * page's hero (#523), which shows the first screenshot: every image in the
  * strip is lazy (`lazy`), so none competes with the hero for bandwidth, and
- * the counter numbers each slide among all the project's screenshots
- * (`first` is the number of the strip's first one), so it matches the
+ * the counter numbers each slide among all the project's screenshots (the
+ * strip's first slide is the second one: "2 / 12"), so it matches the
  * "Screenshot 2 of 12" captions. Every slide shows its caption (the
  * `alt`), a "3 / 12" counter sits under the row with Previous and Next
  * buttons while it overflows (`ghost`: transparent inside a Rule strong
@@ -47,7 +47,7 @@ export default function ImageGallery(
         webpSrc: webpForPng(image.src) ?? undefined,
       }))}
       label={(image) => image.alt}
-      counterLabel={(position, total) => `${position} / ${total}`}
+      counterLabel={(position, total) => `${position + 1} / ${total + 1}`}
       stripPreviousLabel="Previous screenshot"
       stripNextLabel="Next screenshot"
     />

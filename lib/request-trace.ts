@@ -21,13 +21,14 @@ const TRACED_PATHS = ["/api/subscribe", "/api/lead", "/subscribe/confirm"]
  */
 export function traceRequests(
   log: (line: string) => void = console.log,
+  trustedProxies?: readonly string[],
 ): Middleware<State> {
   return async (ctx) => {
     const path = ctx.url.pathname.replace(/\/+$/, "")
     if (!TRACED_PATHS.includes(path)) return await ctx.next()
     const trace = {
       requestId: uuidV7(),
-      ip: requestIp(ctx.req, socketAddress(ctx.info)),
+      ip: requestIp(ctx.req, socketAddress(ctx.info), trustedProxies),
     }
     ctx.state.trace = trace
     let outcome = "error"

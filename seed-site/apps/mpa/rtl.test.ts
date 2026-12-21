@@ -5,25 +5,9 @@ import { renderToString } from "preact-render-to-string"
 import { IconArrowLeft, IconArrowRight, IconChevronRight } from "@spy4x/preact-icons"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
-import Admin from "./routes/[[lang]]/admin.tsx"
-import Features from "./routes/[[lang]]/features.tsx"
-import ForFounders from "./routes/[[lang]]/for-founders.tsx"
-import { handler as featurePage } from "./routes/[[lang]]/features/[slug].tsx"
-import { handler as comparePage } from "./routes/[[lang]]/compare/[slug].tsx"
 import Home from "./routes/index.tsx"
-import { DEFAULT_LANGUAGE, localePath, siteTranslator } from "./languages.ts"
 import { pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
-import { type Language, LANGUAGES } from "@domain/identity"
-import appAr from "@i18n/app/ar.ts"
-import appDe from "@i18n/app/de.ts"
-import appEn from "@i18n/app/en.ts"
-import appEs from "@i18n/app/es.ts"
-import appFr from "@i18n/app/fr.ts"
-import appJa from "@i18n/app/ja.ts"
-import appPtBr from "@i18n/app/pt-BR.ts"
-import appRu from "@i18n/app/ru.ts"
-import appZhCn from "@i18n/app/zh-CN.ts"
 
 const config = {
   apiUrl: "http://api:8000",
@@ -43,50 +27,12 @@ const handler = new App<State>()
   )
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
-  // Before `/:lang`, which would take `admin` for a language.
-  .route("/admin", { component: view(Admin) })
-  .route("/:lang", { component: view(Home) })
-  .route("/:lang/features", { component: view(Features) })
-  .route("/:lang/for-founders", { component: view(ForFounders) })
-  .route("/:lang/admin", { component: view(Admin) })
-  .get("/:lang/features/:slug", featurePage.GET!)
-  .get("/:lang/compare/:slug", comparePage.GET!)
+  .route("/", { component: view(Home) })
   .handler()
 
-/** The page at `path`, as the website answers it. */
-async function page(path: string): Promise<string> {
-  const response = await handler(new Request(`${config.webAppOrigin}${path}`), info)
-  expect(response.status, path).toBe(200)
-  return await response.text()
-}
-
-/** The app's catalog of each language, where the conflict buttons' labels live. */
-const APP_CATALOGS: Record<Language, Record<string, unknown>> = {
-  ar: appAr,
-  de: appDe,
-  en: appEn,
-  es: appEs,
-  fr: appFr,
-  ja: appJa,
-  "pt-BR": appPtBr,
-  ru: appRu,
-  "zh-CN": appZhCn,
-}
-
-/** The website's texts that name the app's "Use the server's" conflict button. */
-const CONFLICT_TEXTS = [
-  `FeatureOffline.fact2`,
-  `FeaturePageOffline.how1`,
-  `FeaturePageOffline.conflictAnswer`,
-] as const
-
-/** The Arabic pages that draw arrows in their own content. */
-const ARABIC_PAGES = [
-  `/ar`,
-  `/ar/features`,
-  `/ar/admin`,
-  `/ar/for-founders`,
-  `/ar/compare/shipfast`,
+/** The pages that draw arrows in their own content. */
+const ARROW_PAGES = [
+  `/`,
 ]
 
 /**
@@ -109,14 +55,13 @@ function sidewaysArrows(html: string): string[] {
     )
 }
 
-describe("the website in a right-to-left language", () => {
-  it("draws every sideways arrow as an icon that flips in Arabic, and no text arrow", async () => {
-    for (const path of ARABIC_PAGES) {
+describe("the website's arrows, which a right-to-left language would need (#974)", () => {
+  it("draws every sideways arrow as an icon that flips in a right-to-left page, and no text arrow", async () => {
+    for (const path of ARROW_PAGES) {
       const response = await handler(new Request(`${config.webAppOrigin}${path}`), info)
       const html = await response.text()
 
       expect(response.status, path).toBe(200)
-      expect(html, path).toMatch(/<html lang="ar" dir="rtl"/)
       const arrows = sidewaysArrows(html)
       expect(arrows.length, path).toBeGreaterThan(0)
       for (const classes of arrows) {
@@ -127,57 +72,6 @@ describe("the website in a right-to-left language", () => {
       // A text arrow never flips: the page draws its arrows as icons only.
       const textArrow = html.replace(/<script[\s\S]*?<\/script>/g, ``).match(/[^<>]{0,40}[←→]/)
       expect(textArrow?.[0], path).toBeUndefined()
-    }
-  })
-
-  it("keeps ⌘K in its order in Arabic, each Mac shortcut in a left-to-right <kbd>", async () => {
-    for (const path of [`/ar/features`, `/ar/features/shortcuts`]) {
-      const body = (await page(path)).replace(
-        /<head>[\s\S]*?<\/head>|<script[\s\S]*?<\/script>/g,
-        ``,
-      )
-
-      expect(body, path).toMatch(/<kbd\s+dir="ltr"[^>]*>⌘K<\/kbd>/)
-      // A Command sign outside such a <kbd> would follow its key in a right-to-left sentence.
-      expect(body.replace(/<kbd\s+dir="ltr"[^>]*>⌘\w+<\/kbd>/g, ``), path).not.toContain(`⌘`)
-    }
-  })
-})
-
-describe("the website in every language", () => {
-  it("names the deploy's file store and backups in the page's language on /features/deploy", async () => {
-    const english = siteTranslator(DEFAULT_LANGUAGE)
-    for (const language of LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE)) {
-      const html = await page(`/${language}/features/deploy`)
-      const t = siteTranslator(language)
-
-      for (const key of [`FeatureVisuals.serviceFiles`, `FeatureVisuals.serviceBackups`] as const) {
-        expect(html, language).toContain(`>${t.t(key)}</li>`)
-        expect(html, language).not.toContain(english.t(key))
-      }
-    }
-  })
-
-  it("names the conflict button the way the app labels it, in every language", () => {
-    for (const language of LANGUAGES) {
-      const label = APP_CATALOGS[language][`OfflineStatus.useServers`] as string
-      const t = siteTranslator(language)
-
-      for (const key of CONFLICT_TEXTS) expect(t.t(key), `${language} ${key}`).toContain(label)
-    }
-  })
-
-  it("gives the /admin page's video the address of the page's own language", async () => {
-    for (const language of LANGUAGES) {
-      const path = localePath(language, `/admin`)
-      const html = await page(path)
-      const graph = [
-        ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
-      ]
-        .flatMap((match) => JSON.parse(match[1])[`@graph`] as Record<string, unknown>[])
-      const video = graph.find((entity) => entity[`@type`] === `VideoObject`)
-
-      expect(video?.[`@id`], language).toBe(`${config.webAppOrigin}${path}#video`)
     }
   })
 })

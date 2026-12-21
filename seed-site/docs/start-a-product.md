@@ -1,4 +1,4 @@
-# Start a product: what belongs to Seed's own website
+# Start a product: what to replace
 
 > Also on the website: [seedsaas.com/docs/start-a-product](https://seedsaas.com/docs/start-a-product).
 
@@ -40,14 +40,11 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Delete  | The "Runs on Seed" band           | `components/built-on-seed.tsx`, `BuiltOnSeed.*` keys          |
 | Replace | "For founders", "About Anton", "Built in public by" | `NAV_LINKS`, `footerGroups`, `SiteFrame` in `site.tsx`; the `founders-page` line in `static/analytics.js` |
 | Replace | The author and his company in structured data | `PERSON_JSON_LD` in `site.tsx`                 |
-| Replace | The "Who builds Seed" band and its photo | `WhoBuilds` in `routes/index.tsx` (it draws `static/anton/photo-64.webp`), `HomeWho.*` keys |
-| Delete  | The home page's founders line and last question | `HomeHero.founders` in `Hero`, `faq-build` in `FAQ` (`routes/index.tsx`), their keys |
-| Delete  | The "Have me build it" card       | `HaveMeBuildIt` in `components/two-paths.tsx`, `TwoPaths.hire*` keys; the "Build it yourself" card then spans the row |
 | Replace | The "have it built" card          | `components/pricing-ways.tsx`                                 |
 | Delete  | The founders link and its events  | `error-page.tsx`, `founders-page`, `book-call` and `hire-me` in `docs/analytics.md` |
 
-`hire.ts` is also imported by `[[lang]]/pricing.tsx`, `[[lang]]/for-founders.tsx`,
-`routes/index.tsx`, `components/two-paths.tsx` and `site.test.ts`. The pricing FAQ on how `HIRE_PRICES.mvpFrom` is worked out goes with it.
+`hire.ts` is also imported by `[[lang]]/pricing.tsx`, `[[lang]]/for-founders.tsx` and
+`site.test.ts`. The pricing FAQ on how `HIRE_PRICES.mvpFrom` is worked out goes with it.
 
 ## Seed's own pages and copy
 
@@ -57,7 +54,10 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Delete  | `/saas-launch-checklist`, with its footer link and privacy line | `[[lang]]/saas-launch-checklist.tsx`, `launch-checklist.ts`, `islands/launch-checklist.tsx`, `islands/checklist-actions.tsx`, `LaunchChecklist*` keys in `i18n/site/` |
 | Delete  | Seed's blog posts, except `README.md`  | `libs/server/blog/seed-posts/`                           |
 | Delete  | The link cards of Seed's posts         | `libs/server/blog/seed-posts/og/`, drawn by `screenshots/blog-og.ts` and `screenshots/blog-og.html` |
-| Replace | Home, features, admin and pricing copy | `routes/index.tsx`, `[[lang]]/features.tsx`, `[[lang]]/admin.tsx`, `[[lang]]/pricing.tsx` |
+| Replace | Home, about, how I work, features, admin and pricing copy | `routes/index.tsx` (its copy is in `content/home.ts`), `[[lang]]/about.tsx` (its copy is in `content/about.ts`), `[[lang]]/how-i-work.tsx` (its copy is in `content/how-i-work.ts`), `[[lang]]/features.tsx`, `[[lang]]/admin.tsx`, `[[lang]]/pricing.tsx` |
+| Replace | The `/why-not-just-ai` page | `[[lang]]/why-not-just-ai.tsx` (its copy is in `content/why-not-just-ai.ts`) |
+| Replace | The `/infrastructure` page | `[[lang]]/infrastructure.tsx` (its copy is in `content/infrastructure.ts`, its map in `components/infra-map.tsx`) |
+| Replace | The `/work` page, its client project pages and their data | `routes/work/`, `components/case-frame/`, `content/work.ts`, `content/case-page.ts`, `content/projects.ts`, `content/testimonials.ts` |
 | Rewrite | Every feature and feature page         | `features-data.tsx`, `[[lang]]/features/[slug].tsx`      |
 | Replace | The admin page's list of modules       | `admin-modules.ts`, checked by `admin-modules.test.ts`   |
 | Delete  | The `/features/admin` redirect, with `/admin` | `routes/features/admin.ts`                        |
@@ -69,7 +69,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 | Set     | The product's name in the translators' guide | "Seed" in `i18n/TRANSLATING.md`: its opening lines and "Terms kept in English" |
 | Replace | The newsletter's voice                 | Four keys in `i18n/site/` (below)                        |
 | Replace | Open Graph images                      | `static/og/`, drawn by `screenshots/og.html`             |
-| Replace | Browser frames titled `app.seedsaas.com/…` | `routes/index.tsx`, `features-data.tsx`, `components/features-visuals.tsx` |
+| Replace | Browser frames titled `app.seedsaas.com/…` | `features-data.tsx`, `components/features-visuals.tsx` |
 
 `i18n/site/` is at the repository's root, not under `apps/mpa/`: one file per language.
 
@@ -82,7 +82,7 @@ The paths below are under `apps/mpa/` unless they say otherwise. `[[lang]]/` sta
 - the `compare-source` event in `docs/analytics.md`, and `e2e/mpa/compare.mpa.ts`, which also
   walks `/compare/shipfast`;
 - the links to it: "Compare" in `site.tsx`, "How Seed compares" in `[[lang]]/features.tsx` and
-  `[[lang]]/features/[slug].tsx`, and "the comparison" in `routes/index.tsx`.
+  `[[lang]]/features/[slug].tsx`.
 
 **Your own plans on /pricing.** Seed is free, so its `/pricing` shows no plans: the demo's plans
 sit under billing on `/features` (`FeatureDemoPlans`), as an example. A product sells its own, so
@@ -175,7 +175,7 @@ provider with the product's translator.
 | Website screenshots      | `static/shots/`                           | `screenshots/capture.ts`                     |
 | The admin video          | `media/video/admin-panel.*`, `static/video/admin-panel-*` | `deno task video:admin`      |
 | The four feature loops   | `media/video/*-loop-*`, `static/video/*-loop-*` | `deno task loops` in `apps/mpa` (`screenshots/loops.ts`) |
-| The home page's demo video | `media/demo/` at the repository's root, also the README's | `deno task demo-video` |
+| The README's demo video | `media/demo/` at the repository's root | `deno task demo-video` |
 | README pictures          | `docs/screenshots/`                       | `docs/screenshots/record.ts`                 |
 
 Replace each of these with the product's own, or delete it with its uses. The website still starts

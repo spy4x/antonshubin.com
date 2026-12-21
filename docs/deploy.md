@@ -97,21 +97,25 @@ Configuration → Custom Purge → URL.
 ## Live Lighthouse after a deploy
 
 Last, the deploy starts `scripts/lighthouse/live.ts`
-(`deno task
-lighthouse:live`) as the transient user unit
+(`deno task lighthouse:live`) as the transient user unit
 `antonshubin-lighthouse-live` (`systemd-run --user`, stopped after 45 minutes at
 most) and does not wait for it. It measures every page of
 `scripts/lighthouse/lighthouserc.json` on the live site, first in the mobile and
 then in the desktop profile, about 15 to 20 minutes in all, with the budget and
-the retry of docs/testing.md. A new deploy stops a check still running. Follow
-it with `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are
-in `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
+the retry of docs/testing.md. A new deploy stops a check still running, and so
+does the 45-minute deadline: the stopped check removes its scratch folder and
+pushes "could not measure, stopped" through NTFY before it exits. Follow it with
+`journalctl --user -u antonshubin-lighthouse-live -f`; the reports are in
+`.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
 
 It fails open: if `systemd-run` or Chromium is missing the deploy only warns,
-and the script itself always exits 0. A page below budget, or a profile that
-could not be measured, is pushed through NTFY. That needs `NTFY_URL`,
-`NTFY_TOPIC` and `NTFY_TOKEN` in `.env.deploy` or the environment (the keys are
-in `.env.deploy.example`); without them it only logs that it skipped the push.
+and the script itself exits 0 unless it is stopped. A page below budget, or a
+profile that could not be measured, is pushed through NTFY; for a crash, the
+push holds the runner's first `error:` line. That needs `NTFY_URL`, `NTFY_TOPIC`
+and `NTFY_TOKEN` in `.env.deploy` or the environment (the keys are in
+`.env.deploy.example`); without them it only logs that it skipped the push. The
+check the deploy starts reads them from `.env.deploy` only: variables exported
+in the deploy's shell do not reach the systemd unit.
 
 ## Subscriber data
 
@@ -235,6 +239,16 @@ rm -rf /tmp/antonshubin-restore
 ```
 
 The app reads the file on every request, so no restart is needed.
+
+## Trusted proxy
+
+`compose.yml` sets `TRUSTED_PROXIES` on `web` to Traefik's fixed address on the
+`proxy` network (`172.18.255.254/32`, rostok's traefik stack
+`TRAEFIK_PROXY_IP`). The app reads `X-Real-IP` only from that peer, because any
+other container on `proxy` can reach port 8000 and forge it. If Traefik's
+address changes and this value does not, every visitor shares Traefik's rate
+limit bucket and the `[request]` log shows Traefik's address. Unset, `X-Real-IP`
+is trusted from any peer (dev server and tests).
 
 ## Env files
 

@@ -72,6 +72,44 @@ Deno.test("at 1440px the Source column's paths start at the same x as its header
   }
 })
 
+Deno.test("at 390px Tab walks the Where each file goes summaries in order and Enter opens a closed one", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.goto(`${site.origin}/tools/dotfiles`, {
+        waitUntil: "networkidle",
+      })
+      const summaries = page.locator("[data-harness-map] summary")
+      assertEquals(await summaries.count(), HARNESS_MAP.length)
+      await summaries.first().focus()
+      for (const [i, row] of HARNESS_MAP.entries()) {
+        if (i > 0) await page.keyboard.press("Tab")
+        assertEquals(
+          (await page.evaluate(() => document.activeElement?.textContent))
+            ?.trim(),
+          row.source,
+          `focus ${i}`,
+        )
+      }
+      // The focus is on the last one, which starts closed.
+      const last = page.locator("[data-harness-map] details").last()
+      assertEquals(await last.getAttribute("open"), null)
+      await page.keyboard.press("Enter")
+      assertEquals(await last.getAttribute("open"), "")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("Where each file goes is a table at 1440px and disclosures that open on a press at 390px", async () => {
   const site = await startSite()
   let browser: Browser | undefined

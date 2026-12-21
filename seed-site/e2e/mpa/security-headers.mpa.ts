@@ -2,8 +2,6 @@ import { type APIResponse, expect, test } from "@playwright/test"
 import { watchCspViolations } from "../fixtures/csp.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
-/** The app's origin, another host than the website's (`e2e/mpa/run.sh`). */
-const SPA = new URL(Deno.env.get("SPA_BASE_URL")!).origin
 /** The stand-in Umami's origin (`e2e/mpa/run.sh`): analytics is on in these tests. */
 const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
 
@@ -13,12 +11,11 @@ const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
  */
 function expectSecurityHeaders(response: APIResponse, postPage = false) {
   const headers = response.headers()
-  // The website has its own host here, so its forms may also redirect to the app's.
   expect(headers["content-security-policy"]).toBe(
     `default-src 'self'; script-src 'self' ${UMAMI}; style-src 'self'; ` +
       `img-src 'self' data:${postPage ? " https:" : ""}; ` +
       `connect-src 'self' ${UMAMI}; object-src 'none'; base-uri 'self'; ` +
-      `form-action 'self' ${SPA}; ` +
+      "form-action 'self'; " +
       "frame-ancestors 'none'",
   )
   expect(headers["x-content-type-options"]).toBe("nosniff")
@@ -46,11 +43,9 @@ test("the website sends the security headers with a page, its stylesheet and an 
   expect(await unknown.text()).toContain("Main navigation")
 
   // A post's page, here one that is not live, may show the post's https: images.
-  for (const path of ["/blog/no-such-post", "/de/blog/no-such-post"]) {
-    const post = await request.get(path)
-    expect(post.status()).toBe(404)
-    expectSecurityHeaders(post, true)
-  }
+  const post = await request.get("/blog/no-such-post")
+  expect(post.status()).toBe(404)
+  expectSecurityHeaders(post, true)
   expectSecurityHeaders(await request.get("/blog"))
 })
 
@@ -61,15 +56,10 @@ test("a visitor walks the website and its forms without a refusal under the cont
   const stylesheet = page.waitForResponse((response) => response.url().includes("/assets/"))
   await page.goto("/")
   expect((await stylesheet).status()).toBe(200)
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Everything your app needs before its first feature",
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "I take the whole software side off your plate.",
   )
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
-
-  await page.goto("/features#billing")
-  // A form that the website answers with a redirect, to the app's /try.
-  await page.getByRole("button", { name: "Try in the demo: Pro" }).click()
-  await expect(page).toHaveURL(/\/try$/)
 
   const email = `mpa-csp-${uuidV7().slice(-8)}@example.com`
   await page.goto("/privacy")

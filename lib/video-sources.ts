@@ -55,8 +55,6 @@ export const VIDEO_SOURCES: readonly VideoSource[] = [
     files: {
       "admin-panel.webm": "apps/mpa/media/video/admin-panel.webm",
       "admin-panel.mp4": "apps/mpa/media/video/admin-panel.mp4",
-      "admin-panel-poster-1280.webp":
-        "apps/mpa/static/video/admin-panel-poster-1280.webp",
       "admin-panel-poster-1920.webp":
         "apps/mpa/static/video/admin-panel-poster-1920.webp",
     },

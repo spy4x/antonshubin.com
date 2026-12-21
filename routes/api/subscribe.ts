@@ -36,7 +36,10 @@ export const handler = define.handlers({
 
     const read = await readJsonBody(ctx.req, SMALL_FORM_MAX_BYTES)
     if (!read.ok) {
-      return Response.json({ error: read.error }, { status: read.status })
+      return Response.json({ error: read.error }, {
+        status: read.status,
+        headers: read.headers,
+      })
     }
     const body = read.value as Record<string, unknown> | null
 
