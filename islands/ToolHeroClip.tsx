@@ -4,6 +4,7 @@ import {
   type DemoVideoSource,
 } from "@spy4x/preact-ui/demo-video"
 import { useRef } from "preact/hooks"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { type Place, track } from "../lib/analytics.ts"
 
 /**
@@ -41,6 +42,7 @@ export default function ToolHeroClip(
   },
 ) {
   // The poster turns into the video on the first press, so one view sends one event.
+  const hydrated = useHydrated()
   const sent = useRef(false)
   const send = () => {
     if (sent.current) return
@@ -49,6 +51,7 @@ export default function ToolHeroClip(
   }
   return (
     <div
+      data-hydrated={hydrated}
       onClick={(event) => {
         if ((event.target as Element).closest("a[aria-label]")) send()
       }}

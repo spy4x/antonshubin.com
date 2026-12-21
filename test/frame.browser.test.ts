@@ -12,6 +12,7 @@ import {
   COPY_BUTTONS_READY,
   launchChromium,
   newPage,
+  waitUntilHydrated,
   waitUntilReady,
   watchProblems,
 } from "./browser.ts"
@@ -289,6 +290,52 @@ Deno.test("no link under the phone tab bar is too small a tap target on first lo
   } finally {
     await browser?.close()
     await site.stop()
+  }
+})
+
+Deno.test("data-hydrated is absent from the server HTML and set by the island once it hydrated", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      const html = await (await fetch(`${site.origin}/privacy`)).text()
+      assert(html.includes("data-analytics-opt-out"), "the island is missing")
+      assert(!html.includes("data-hydrated"), "the server HTML has the marker")
+      const problems = watchProblems(page, site.origin)
+      await page.goto(`${site.origin}/privacy`, { waitUntil: "networkidle" })
+      await waitUntilHydrated(page, "[data-analytics-opt-out] button", problems)
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("waitUntilHydrated keeps waiting for an element until it or an ancestor has the marker", async () => {
+  const browser = await launchChromium()
+  try {
+    const page = await newPage(browser)
+    try {
+      await page.setContent(`<div id="root"><button>Go</button></div>`)
+      let done = false
+      const waiting = waitUntilHydrated(page, "#root button", []).then(() => {
+        done = true
+      })
+      await page.waitForTimeout(500)
+      assert(!done, "it passed with no marker on the button or an ancestor")
+      await page.evaluate(() => {
+        document.getElementById("root")!.setAttribute("data-hydrated", "")
+      })
+      await waiting
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser.close()
   }
 })
 

@@ -2,6 +2,7 @@ import { useSignal } from "@preact/signals"
 import { useEffect, useRef } from "preact/hooks"
 import { IconXMark } from "@spy4x/preact-icons"
 import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
+import { useHydrated } from "../components/use-hydrated.ts"
 
 /**
  * The post body's two interactive parts, wired to markup `lib/markdown.ts`
@@ -27,6 +28,7 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
  *   can't hydrate inside the post's `dangerouslySetInnerHTML` markup.
  */
 export default function BlogImageEnhancer() {
+  const hydrated = useHydrated()
   const activeImage = useSignal<{ src: string; alt: string } | null>(null)
   // Shown at the picture's natural size, and whether it is larger than its
   // fitted box, set once it loads, so the toggle is hidden until then.
@@ -124,6 +126,7 @@ export default function BlogImageEnhancer() {
   return (
     <dialog
       ref={dialogRef}
+      data-hydrated={hydrated}
       aria-label={activeImage.value?.alt}
       onClose={onClosed}
       class="lightbox fixed inset-0 w-full h-full max-w-none max-h-none m-0 p-0 bg-ink"
