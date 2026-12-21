@@ -22,8 +22,12 @@ const SKIP_DIRS = new Set([
 const DIRECT = /\bDeno\.(?:env\.(?:set|delete)|chdir)\b/
 const BRACKET = /\bDeno\s*\[\s*["'`](?:env|chdir)["'`]\s*\]/
 const DESTRUCTURED = /\{[^}]*\b(?:set|delete)\b[^}]*\}\s*=\s*Deno\.env\b(?!\.)/
-const ENV_BINDING = /\b(\w+)\s*(?::[^=,)]+)?=\s*Deno\.env\b(?!\.)/g
-const COMMENT = /^\s*(?:\/\/|\*|\/\*)/
+const ENV_BRACKET_WRITE = /\bDeno\.env\s*\[\s*["'`](?:set|delete)["'`]\s*\]/
+const ENV_BINDING =
+  /\b(\w+)\s*(?::[^=,)]+)?=\s*(?:globalThis\.)?Deno\.env\b(?!\.)/g
+const DENO_DESTRUCTURED = /\{([^}]*)\}\s*=\s*(?:globalThis\.)?Deno\b(?!\.)/
+const BLOCK_COMMENT = /\/\*.*?(?:\*\/|$)/g
+const LINE_COMMENT = /(?:^|\s)\/\/.*|^\s*\*.*/
 const CODE_FILE = /\.(?:tsx?|jsx?|mjs)$/
 const IMPORT_SPECIFIER = /\b(?:from|import)\s*\(?\s*["'`]([^"'`$]+)["'`]/g
 const PLAYWRIGHT = /^(?:playwright(?:[/@]|$)|npm:playwright)/
@@ -37,19 +41,32 @@ const BROWSER_HELPERS = new Set(["test/browser.ts", "test/work/browser.ts"])
  * are skipped.
  */
 export function processStateLines(source: string): number[] {
-  const lines = source.split("\n").map((text) => COMMENT.test(text) ? "" : text)
+  const lines = source.split("\n").map(stripComment)
   const names = new Set(
     [...lines.join("\n").matchAll(ENV_BINDING)].map((m) => m[1]),
   )
+  const chdir = new Set<number>()
+  lines.forEach((line, i) => {
+    for (const member of DENO_DESTRUCTURED.exec(line)?.[1].split(",") ?? []) {
+      const [, key, alias] = /^\s*(\w+)\s*(?::\s*(\w+))?/.exec(member) ?? []
+      if (key === "env") names.add(alias ?? key)
+      if (key === "chdir") chdir.add(i)
+    }
+  })
   const write = names.size
     ? new RegExp(`\\b(?:${[...names].join("|")})\\.(?:set|delete)\\s*\\(`)
     : undefined
   return lines.flatMap((line, i) =>
-    DIRECT.test(line) || BRACKET.test(line) || DESTRUCTURED.test(line) ||
-      write?.test(line)
+    DIRECT.test(line) || BRACKET.test(line) || ENV_BRACKET_WRITE.test(line) ||
+      DESTRUCTURED.test(line) || chdir.has(i) || write?.test(line)
       ? [i + 1]
       : []
   )
+}
+
+/** `line` without its block comments and its `//` or `*` comment text. */
+function stripComment(line: string): string {
+  return line.replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, "")
 }
 
 /** What a unit test's import graph holds that the parallel run cannot take. */
@@ -88,7 +105,7 @@ export async function scanGraph(
       ...processStateLines(source).map((line) => `${rel}:${line}`),
     )
     if (BROWSER_HELPERS.has(rel)) report.chains.push(chain(file))
-    const code = source.split("\n").filter((l) => !COMMENT.test(l)).join("\n")
+    const code = source.split("\n").map(stripComment).join("\n")
     for (const [, specifier] of code.matchAll(IMPORT_SPECIFIER)) {
       if (PLAYWRIGHT.test(specifier)) {
         report.chains.push(chain(file, specifier))
@@ -166,6 +183,30 @@ const LINE_ROWS: [name: string, source: string[], flagged: number[]][] = [
     [`${D}.env.get("A")`, `${D}.env.has("A")`, `${D}.env.toObject()`],
     [],
   ],
+  [
+    "a chdir destructured out of Deno",
+    [`const { chdir } = ${D}`, `chdir("/")`],
+    [1],
+  ],
+  [
+    "a write through an env destructured out of Deno",
+    [`const { env } = ${D}`, `env.set("A", "1")`],
+    [2],
+  ],
+  [
+    "a write through an env renamed while destructured out of Deno",
+    [`const { env: e } = ${D}`, `e.set("A", "1")`],
+    [2],
+  ],
+  [
+    "a write through a name bound to globalThis env",
+    [`const e = globalThis.${D}.env`, `e.set("A", "1")`],
+    [2],
+  ],
+  ["an env write by bracket", [`${D}.env["set"]("A", "1")`], [1]],
+  ["an env delete by single-quoted bracket", [`${D}.env['delete']("A")`], [1]],
+  ["a chdir after a block comment", [`/* x */ ${D}.chdir("/")`], [1]],
+  ["a chdir before a line comment", [`${D}.chdir("/") // x`], [1]],
   [
     "comment lines naming all of them",
     [`// ${D}.chdir("/")`, ` * ${D}.env.set("A", "1")`, `/* ${D}["env"] */`],
