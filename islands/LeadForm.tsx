@@ -7,6 +7,7 @@ import {
 } from "@spy4x/preact-icons"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { NewTabHint } from "../components/NewTabHint.tsx"
+import { useHydrated } from "../components/use-hydrated.ts"
 import { proof } from "../lib/proof.ts"
 import { embedUrl, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
 import { briefPrefill, isEmptyBrief } from "../lib/brief-prefill.ts"
@@ -104,6 +105,7 @@ export default function LeadForm(
     intro = true,
   }: LeadFormProps,
 ) {
+  const hydrated = useHydrated()
   const name = useSignal("")
   const email = useSignal("")
   const techStack = useSignal(
@@ -211,7 +213,10 @@ export default function LeadForm(
   }, [isSuccess])
 
   return (
-    <div class="bg-paper rounded-xl border border-rule p-4 sm:p-6 relative overflow-hidden">
+    <div
+      data-hydrated={hydrated}
+      class="bg-paper rounded-xl border border-rule p-4 sm:p-6 relative overflow-hidden"
+    >
       {
         /* Form section. `inert` once success shows, so its now-hidden inputs
           drop out of the tab order and out of assistive tech, matching the
