@@ -582,6 +582,24 @@ siteTest(
 )
 
 siteTest(
+  "the NeatSoft Organization lists both founders, as neatsoft.dev does",
+  async (site) => {
+    const org = allNodes(await site.html("/")).find(([n]) =>
+      n["@id"] === "https://neatsoft.dev/#org" && n["name"]
+    )?.[0]
+    assert(org, "/: no NeatSoft Organization node")
+    assertEquals(org["founder"], [
+      { "@id": "https://antonshubin.com/#person" },
+      {
+        "@type": "Person",
+        "name": "Michael Distel",
+        "url": "https://michaeldistel.com/",
+      },
+    ])
+  },
+)
+
+siteTest(
   "link-preview tags are complete and point at a real 1200x630 PNG",
   async (site) => {
     const root = new URL("../static", import.meta.url).pathname
