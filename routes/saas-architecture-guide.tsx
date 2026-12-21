@@ -22,7 +22,7 @@ import { eventAttrs, linkEvent } from "../lib/analytics.ts"
  * comparisons and setup notes, which do not belong in a step about product
  * architecture (#442). A new post needs its slug added here.
  */
-const PICKED_AI_SLUGS = [
+export const PICKED_AI_SLUGS = [
   "mcp-server-for-your-saas",
   "building-mcp-servers-with-deno",
 ]
