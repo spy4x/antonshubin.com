@@ -6,9 +6,13 @@
 // the WebP copies `coverWebp()` derives from a post's `coverImage`. Fix a
 // failure by deleting the file, or by referencing it.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { imageSize } from "@spy4x/platform/universal/image-size"
 import { coverWebp, loadBlogArticles } from "../lib/blog-posts.ts"
 
 const root = new URL("../", import.meta.url)
+
+/** Widest `cover-full.webp`: `scripts/blog-cover.sh` resizes with `720x>` (#662). */
+const COVER_MAX_WIDTH = 720
 
 /** Directories whose text may name a blog image. */
 const SOURCES = [
@@ -105,4 +109,39 @@ Deno.test("every file under static/img/blog is referenced", async () => {
   const paths = images.map((file) => file.slice("static".length))
   const unused = paths.filter((path) => !used.has(path)).sort()
   assertEquals(unused, [], "delete these files or reference them")
+})
+
+// The front matter `coverSize` becomes the cover <img>'s width and height: a
+// wrong one makes the page jump while it loads, and a wider cover makes every
+// post page heavier.
+Deno.test("every post's coverSize is the size of its cover-full.webp", async () => {
+  const posts = loadBlogArticles(new URL("content/blog", root).pathname)
+  assert(posts.length > 10, `found only ${posts.length} posts`)
+  const problems: string[] = []
+  for (const post of posts) {
+    const path = `static${coverWebp(post.coverImage).whole}`
+    const head = (await Deno.readFile(new URL(path, root))).subarray(0, 30)
+    const size = imageSize(head)
+    if (!size) {
+      problems.push(`${post.slug}: cannot read the size of ${path}`)
+      continue
+    }
+    const actual = `${size.width}x${size.height}`
+    const declared = `${post.coverSize.width}x${post.coverSize.height}`
+    if (actual !== declared) {
+      problems.push(
+        `${post.slug}: coverSize is ${declared} but cover-full.webp is ${actual}`,
+      )
+    }
+    if (size.width > COVER_MAX_WIDTH) {
+      problems.push(
+        `${post.slug}: cover-full.webp is ${size.width}px wide, over the ${COVER_MAX_WIDTH}px cap`,
+      )
+    }
+  }
+  assertEquals(
+    problems,
+    [],
+    "copy the coverSize line scripts/blog-cover.sh prints, or resize the cover",
+  )
 })
