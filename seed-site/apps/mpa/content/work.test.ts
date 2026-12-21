@@ -1,7 +1,13 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { ROLE } from "./home.ts"
-import { archiveProjects, HIGHLIGHT_SLUGS, type Project, PROJECTS } from "./projects.ts"
+import {
+  archiveProjects,
+  HIGHLIGHT_SLUGS,
+  type Project,
+  PROJECTS,
+  projectScreenshots,
+} from "./projects.ts"
 import { repeatClientsLine } from "./testimonials.ts"
 import {
   type ArchiveEntry,
@@ -109,6 +115,14 @@ describe(`the work data`, () => {
     expect(projectLead(project({ outcome: `Shipped.`, description: `One. Two.` }))).toBe(`Shipped.`)
     expect(projectLead(project({ description: `One\n  thing. Two.` }))).toBe(`One thing.`)
     expect(firstSentence(`No stop`)).toBe(`No stop`)
+  })
+
+  it(`gives every project but FoodRazor a named screenshot caption, never "Screenshot N of M"`, () => {
+    for (const p of PROJECTS.filter((p) => p.slug !== `foodrazor`)) {
+      for (const { alt } of projectScreenshots(p)) {
+        expect(alt, p.slug).not.toMatch(/^Screenshot \d+ of \d+$/)
+      }
+    }
   })
 
   it(`cuts a meta description at a word with an ellipsis, or keeps a sentence's stop`, () => {

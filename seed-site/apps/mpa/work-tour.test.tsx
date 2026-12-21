@@ -217,12 +217,12 @@ describe(`a screen-tour case page`, () => {
     expect(groups).toEqual([`Monitoring`, `Devices`, `Automation`, `Admin`])
     for (
       const line of [
-        `A geographic map of every pole.`,
+        `A geographic map of every pole. The poles shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons.`,
         `Failure detection with automatic alerts through PWA push, Telegram and WhatsApp.`,
         `Pole state and sensor readings, live over MQTT.`,
         `Motion and ambient-light triggers.`,
         `Scheduled automation: by time of day, triggered by a sensor, or by manual override.`,
-        `Role-based access and TOTP 2FA.`,
+        `Four roles (admin, supervisor, operator, viewer) and TOTP 2FA.`,
         `Some details are blacked out in these screenshots.`,
       ]
     ) {
@@ -260,7 +260,7 @@ describe(`a screen-tour case page`, () => {
   it(`/work/corecircle shows its four screens as a plain-frame tour with no hero picture`, async () => {
     const html = await page(`corecircle`)
 
-    expect(tabs(html)).toEqual([`Screen 1`, `Screen 2`, `Screen 3`, `Screen 4`])
+    expect(tabs(html)).toEqual([`Feed`, `Create workout`, `Profile`, `Discover`])
     expect(html).toContain(`aria-label="Corecircle screens"`)
     expect(html).not.toMatch(/data-case-hero(?![-\w])/)
     expect(html).not.toContain(`fetchpriority="high"`)

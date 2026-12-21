@@ -79,12 +79,12 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       })
 
       // The strip's first slide is the second screenshot: the hero is the first.
-      const firstThumbSelector = 'button:has(img[alt="Screenshot 2 of 7"])'
+      const firstThumbSelector = 'button:has(img[alt="Call history"])'
       // A press before the gallery hydrates opens nothing.
       await waitUntilHydrated(page, firstThumbSelector, problems)
       const firstThumb = page.locator(firstThumbSelector)
       const secondThumb = page.locator(
-        'button:has(img[alt="Screenshot 3 of 7"])',
+        'button:has(img[alt="Rules"])',
       )
 
       // Open, check the dialog's accessible name, and that Close, Previous
@@ -92,7 +92,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // icon inside them).
       await firstThumb.click()
       const dialog = page.getByRole("dialog", {
-        name: "Screenshot 2 of 7",
+        name: "Call history",
       })
       await dialog.waitFor({ state: "visible" })
 
@@ -107,7 +107,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
 
       // Next moves to the next image and renames the dialog.
       await nextButton.click()
-      await page.getByRole("dialog", { name: "Screenshot 3 of 7" })
+      await page.getByRole("dialog", { name: "Rules" })
         .waitFor({ state: "visible" })
 
       // Escape closes the dialog and returns focus to the thumbnail that
@@ -123,7 +123,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // Close button does the same, from a different trigger.
       await secondThumb.click()
       const dialog2 = page.getByRole("dialog", {
-        name: "Screenshot 3 of 7",
+        name: "Rules",
       })
       await dialog2.waitFor({ state: "visible" })
       await dialog2.getByRole("button", { name: "Close" }).click()

@@ -22,7 +22,8 @@ const TOUR_PICKS: TourPick[] = [
   {
     caption: "Dashboard",
     group: "Monitoring",
-    text: "A geographic map of every pole.",
+    text:
+      "A geographic map of every pole. The poles shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons.",
   },
   {
     caption: "Alerts",
@@ -51,7 +52,7 @@ const TOUR_PICKS: TourPick[] = [
   {
     caption: "Users",
     group: "Admin",
-    text: "Role-based access and TOTP 2FA.",
+    text: "Four roles (admin, supervisor, operator, viewer) and TOTP 2FA.",
   },
   { caption: "Regions", group: "Admin" },
   { caption: "Lamp profiles", group: "Admin" },

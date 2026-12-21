@@ -180,7 +180,7 @@ export const CASE_STUDIES: readonly HomeProject[] = [
   {
     slug: `corecircle`,
     title: `Corecircle`,
-    card: { width: 208, height: 450, alt: `Screenshot 1 of 4` },
+    card: { width: 208, height: 450, alt: `Feed` },
     outcome: `Scaled to 200K+ users; acquired in 2025`,
     role: `Tech Lead`,
     period: `2021`,

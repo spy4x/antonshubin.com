@@ -2,7 +2,27 @@
 // function under test, not `data.test.ts` — that file is owned by another
 // unit of work in this wave.
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
-import { type Project, projectScreenshots, screenshotCaption } from "./data.ts"
+import {
+  archiveProjects,
+  highlightProjects,
+  type Project,
+  projectScreenshots,
+  screenshotCaption,
+} from "./data.ts"
+
+// FoodRazor's numbered captions are pinned by its tour (#562).
+Deno.test("no client project but FoodRazor has a numbered screenshot caption", () => {
+  for (const p of [...highlightProjects(), ...archiveProjects()]) {
+    if (p.slug === "foodrazor") continue
+    for (const { alt } of projectScreenshots(p)) {
+      assertEquals(
+        /^Screenshot \d+ of \d+$/.test(alt),
+        false,
+        `${p.slug}: ${alt}`,
+      )
+    }
+  }
+})
 
 Deno.test("carries width and height when the project has a screenshotSize", () => {
   const project: Project = {
