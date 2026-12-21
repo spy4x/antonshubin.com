@@ -24,7 +24,7 @@ const TOUR_PICKS: TourPick[] = [
     label: "Dashboard",
     group: "Monitoring",
     text:
-      "A geographic map of every pole. The poles and numbers shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons. The map is OpenStreetMap, © OpenStreetMap contributors.",
+      "A geographic map of every pole. The poles, their names and the counts shown are invented, over a different park: I'm not allowed to show real items and positions for security reasons. The map is OpenStreetMap, © OpenStreetMap contributors.",
   },
   {
     caption: "Alerts",
