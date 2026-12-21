@@ -165,11 +165,12 @@ export async function waitUntilReady(
 
 /**
  * Waits up to {@link WAIT_MS} until the first element `selector` matches has
- * an event handler from its island, for a control whose markup does not
- * change when it hydrates (a form, a link the island turns into a button).
- * Preact keeps an element's handlers in its `l` property; should a Preact
- * release rename it, this times out instead of passing early. On a timeout
- * the error lists the page's `problems`, as {@link waitUntilReady} does.
+ * its island's `data-hydrated` marker, on the element itself or an ancestor
+ * (`useHydrated()`, set once the island's handlers are attached), for a
+ * control whose markup does not change when it hydrates (a form, a link the
+ * island turns into a button). The server HTML never has the marker. On a
+ * timeout the error lists the page's `problems`, as {@link waitUntilReady}
+ * does.
  */
 export async function waitUntilHydrated(
   page: Page,
@@ -179,10 +180,9 @@ export async function waitUntilHydrated(
   try {
     await page.waitForFunction(
       (selector) => {
-        const el = document.querySelector(selector) as
-          | (Element & { l?: Record<string, unknown> })
-          | null
-        return el?.l !== undefined && Object.keys(el.l).length > 0
+        return Boolean(
+          document.querySelector(selector)?.closest("[data-hydrated]"),
+        )
       },
       selector,
       { timeout: WAIT_MS },
