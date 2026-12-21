@@ -6,7 +6,8 @@
 // violations at 390 and 1440px, and the image lightbox closes on a tap
 // beside the image. #609: the tables of two posts with long prose cells
 // wrap to fit the column at both widths, and a short value stays on one
-// line. Runs under `deno task test:browser`, sharing
+// line. #890: the post column keeps its 40.8em line length at 1440px. Runs
+// under `deno task test:browser`, sharing
 // test/browser.ts's Chromium launch.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page, Route } from "playwright"
@@ -1226,6 +1227,42 @@ Deno.test("a wrapped code line continues 2ch past its drawn indent at 390px, and
       })
       assertEquals(bad, [], slug)
     }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 1440px the post column is 40.8em wide", async () => {
+  // #890: 68 of Plex Sans's zeros, the line length of the post text. The em
+  // ratio fails on a changed width whatever the font size is.
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await page.goto(`${site.origin}/blog/building-mcp-servers-with-deno`, {
+      waitUntil: "load",
+    })
+    const column = page.locator("article.post-column")
+    const { maxWidth, fontSize } = await column.evaluate((el) => {
+      const { maxWidth, fontSize } = getComputedStyle(el)
+      return { maxWidth, fontSize }
+    })
+    const box = await column.boundingBox()
+    assert(box, "the post has no column")
+    assertEquals(
+      (parseFloat(maxWidth) / parseFloat(fontSize)).toFixed(2),
+      "40.80",
+      `the column's max-width is ${maxWidth} at a font size of ${fontSize}`,
+    )
+    // Layout rounds a width to 1/64px.
+    assert(
+      Math.abs(box.width - parseFloat(maxWidth)) < 0.1,
+      `the column is ${box.width}px wide, short of its max-width ${maxWidth}`,
+    )
   } finally {
     await browser?.close()
     await site.stop()
