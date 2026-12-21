@@ -41,8 +41,8 @@ export default function ToolHeroClip(
     loop?: boolean
   },
 ) {
-  // The poster turns into the video on the first press, so one view sends one event.
   const hydrated = useHydrated()
+  // The poster turns into the video on the first press, so one view sends one event.
   const sent = useRef(false)
   const send = () => {
     if (sent.current) return
