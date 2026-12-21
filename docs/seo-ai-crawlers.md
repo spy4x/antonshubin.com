@@ -122,7 +122,8 @@ Five entities in a `@graph` array (six on `/about`):
   is the same, #495), job title, description, knowsAbout (skills), `worksFor` a
   `Role` node (`roleName: "Co-Founder and CEO"`) pointing at NeatSoft, so the
   role — not just the org — is machine-readable (#193)
-- **Organization** — NeatSoft entity linked to Anton as founder, with its UEN
+- **Organization** — NeatSoft entity linked to both founders (Anton by `@id`,
+  Michael Distel as a `Person` node, as neatsoft.dev lists them), with its UEN
   (202300222R) as a `PropertyValue` identifier
 - **WebSite** — Short site name "Anton Shubin" (with `alternateName`
   `antonshubin.com`), what Google shows above a result (#269); a fixed

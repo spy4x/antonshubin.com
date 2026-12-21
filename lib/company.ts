@@ -9,6 +9,8 @@ export const COMPANY = {
   name: "NeatSoft PTE LTD",
   country: "Singapore",
   uen: "202300222R",
+  /** The second founder, as neatsoft.dev's own JSON-LD lists him. */
+  cofounder: { name: "Michael Distel", url: "https://michaeldistel.com/" },
 } as const
 
 /** The company as one line: name, country and UEN. */
