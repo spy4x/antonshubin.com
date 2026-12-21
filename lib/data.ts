@@ -53,6 +53,8 @@ export interface Project {
    * the case page's hero sets it as `width` and `height`.
    */
   heroSize?: { width: number; height: number }
+  /** Other widths of the hero picture, as an `<img srcset>` ("/a-800.webp 800w, ..."). */
+  heroSrcset?: string
   /** Margin note id (`lib/notes.ts`) that sources `outcome`. */
   outcomeNote?: string
   /** Margin note id (`lib/notes.ts`) that sources the live `externalURL`. */
@@ -167,6 +169,8 @@ export const projects = {
       kind: "real-time multiplayer game",
       alternateName: "Truth or Dare",
       heroSize: { width: 1600, height: 2021 },
+      heroSrcset:
+        "/img/projects/truth-or-dare/01-home-800.webp 800w, /img/projects/truth-or-dare/01-home.webp 1600w",
       cardImage: {
         src: "/img/projects/truth-or-dare/card.webp",
         width: 720,
@@ -424,7 +428,7 @@ export const projects = {
     {
       title: "Microwork",
       slug: "microwork",
-      kind: "earn money classifying text",
+      kind: "classification platform for freelancers",
       heroSize: { width: 1600, height: 1049 },
       catalogSlug: "cto-advisory-retainer",
       externalURL: "https://microwork.io",
@@ -499,6 +503,8 @@ export const projects = {
       slug: "code-review",
       kind: "callbacks and code style report",
       heroSize: { width: 1600, height: 1090 },
+      heroSrcset:
+        "/img/projects/code-review/1-800.webp 800w, /img/projects/code-review/1.webp 1600w",
       catalogSlug: "codebase-health-audit",
       externalURL: "https://spy4x.github.io/pb-code-review",
       externalURLLabel: "Read the audit report",

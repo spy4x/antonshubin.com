@@ -154,7 +154,7 @@ export async function waitUntilHydrated(
 }
 
 /** The error {@link waitUntilReady} and {@link waitUntilHydrated} throw. */
-function notReady(selector: string, problems: string[], cause: unknown) {
+export function notReady(selector: string, problems: string[], cause: unknown) {
   return new Error(
     `${selector} was not ready within ${WAIT_MS}ms; the page's problems: ${
       problems.join("; ") || "none"

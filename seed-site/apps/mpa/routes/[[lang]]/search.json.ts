@@ -3,7 +3,7 @@ import { define } from "../../utils.ts"
 
 /**
  * The website's search index for the header's search, linking to the address's language
- * (`/de/search.json` links to `/de/pricing`). It changes only with a deploy, so a browser keeps it
+ * (`/de/search.json` links to `/de/terms`). It changes only with a deploy, so a browser keeps it
  * for an hour.
  */
 export const handler = define.handlers({

@@ -22,6 +22,9 @@ _fresh/
 .lighthouseci/
 # Generated launch-kit drafts
 launches/
+# Half-written clips left by a crashed scripts/pull-videos.ts
+static/video/**/*.part
+
 # Generated video-kit drafts
 videos/
 # Local private files

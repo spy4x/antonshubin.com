@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { App, asset, setStaticFiles } from "@spy4x/preact-server"
+import { App } from "@spy4x/preact-server"
 import { h } from "preact"
 import { handler as subscribe } from "./routes/[[lang]]/subscribe/index.ts"
 import { handler as subscriptionConfirm } from "./routes/[[lang]]/subscribe/confirm.ts"
@@ -10,10 +10,8 @@ import {
   newsletterPageMiddleware,
   pageMiddleware,
   securityHeadersMiddleware,
-  staticFilesMiddleware,
-  UNVERSIONED_FILE_CACHE,
 } from "./middleware.ts"
-import { REPOSITORY_URL } from "./brand.ts"
+import { REPOSITORY_URL, SITE_NAME } from "./brand.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 
@@ -179,7 +177,7 @@ describe("securityHeadersMiddleware", () => {
     )
   }
 
-  it("allows https: images on a blog post's page in every language, and nowhere else (#416)", async () => {
+  it("allows https: images on a blog post's page, and nowhere else (#416)", async () => {
     const app = await securedApp()
     const imgSrc = async (path: string) => {
       const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
@@ -187,11 +185,73 @@ describe("securityHeadersMiddleware", () => {
       return response.headers.get("content-security-policy")?.match(/img-src [^;]*/)?.[0]
     }
 
-    for (const path of ["/blog/a-post", "/de/blog/a-post"]) {
-      expect(await imgSrc(path)).toBe("img-src 'self' data: https:")
-    }
-    for (const path of ["/", "/page", "/blog", "/de/blog", "/pricing", "/blogs/a-post"]) {
+    expect(await imgSrc("/blog/a-post")).toBe("img-src 'self' data: https:")
+    for (const path of ["/", "/page", "/blog", "/de/blog/a-post", "/privacy", "/blogs/a-post"]) {
       expect(await imgSrc(path)).toBe("img-src 'self' data:")
+    }
+  })
+
+  it("lets the home page and the FoodRazor page, and no other page, frame the video player", async () => {
+    const app = await securedApp()
+    const frameSrc = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
+    }
+
+    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    expect(await frameSrc("/work/foodrazor")).toBe(
+      "frame-src 'self' https://www.youtube-nocookie.com",
+    )
+    for (
+      const path of [
+        "/page",
+        "/blog",
+        "/blog/a-post",
+        "/privacy",
+        "/how-i-work",
+        "/work",
+        "/work/truth-or-dare",
+      ]
+    ) {
+      expect(await frameSrc(path), path).toBeUndefined()
+    }
+  })
+
+  it("lets /book, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
+    const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
+    const frameSrc = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
+    }
+
+    expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
+    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    for (const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books"]) {
+      expect(await frameSrc(path), path).toBeUndefined()
+    }
+  })
+
+  it("adds no frame-src to /book while SCHEDULE_URL is unset", async () => {
+    const response = await (await securedApp())(new Request(`${config.webAppOrigin}/book`), info)
+    await response.body?.cancel()
+
+    expect(response.headers.get("content-security-policy")).toBe(policy)
+  })
+
+  it("sends the origin as referrer from the video pages only, since YouTube refuses an embed without one", async () => {
+    const app = await securedApp()
+    const referrer = async (path: string) => {
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+      await response.body?.cancel()
+      return response.headers.get("referrer-policy")
+    }
+
+    expect(await referrer("/")).toBe("strict-origin-when-cross-origin")
+    expect(await referrer("/work/foodrazor")).toBe("strict-origin-when-cross-origin")
+    for (const path of ["/page", "/blog/a-post", "/work", "/work/truth-or-dare", "/book"]) {
+      expect(await referrer(path), path).toBe("no-referrer")
     }
   })
 
@@ -221,6 +281,7 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
     const page = await response.text()
     expect(page).toContain("Page not found")
+    expect(page).toContain("Still lost? Email me at")
     expect(page).toContain(`data-e2e="site-brand"`)
   })
 
@@ -237,7 +298,9 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
     expect(response.headers.get("cache-control")).toBe("no-cache")
     const page = await response.text()
-    expect(page).toContain("Something went wrong")
+    expect(page).toContain(`id="error-title"`)
+    expect(page).toContain("Something went wrong on my end.")
+    expect(page).toContain("An unexpected error occurred. I have been notified")
     expect(page).toContain(`data-e2e="site-brand"`)
     expect(logged).toHaveLength(1)
     expect(logged[0]).toContain("GET /broken failed")
@@ -258,29 +321,19 @@ describe("securityHeadersMiddleware", () => {
     expectSecurityHeaders(response)
   })
 
-  it("lets a form on a website with its own domain redirect to the SPA, and nowhere else", async () => {
-    const website = { ...config, webAppOrigin: "https://www.example.com" }
+  it("keeps form-action on the website itself, with the app and the demo on hosts of their own", async () => {
+    const website = {
+      ...config,
+      webAppOrigin: "https://www.example.com",
+      demoOrigin: "https://demo.example.com",
+    }
 
     const response = await (await securedApp(website))(
       new Request(`${website.webAppOrigin}/page`),
       info,
     )
 
-    expect(response.headers.get("content-security-policy")).toBe(
-      policy.replace("form-action 'self'", "form-action 'self' https://app.example.com"),
-    )
-  })
-
-  it("lets the pricing form redirect to a demo on its own host", async () => {
-    const response =
-      await (await securedApp({ ...config, demoOrigin: "https://demo.example.com" }))(
-        new Request(`${config.webAppOrigin}/page`),
-        info,
-      )
-
-    expect(response.headers.get("content-security-policy")).toBe(
-      policy.replace("form-action 'self'", "form-action 'self' https://demo.example.com"),
-    )
+    expect(response.headers.get("content-security-policy")).toBe(policy)
   })
 
   it("allows the Umami origin to load its tracker and take its events, and nothing more", async () => {
@@ -352,17 +405,17 @@ describe("the subscription pages", () => {
     const { apiCalls, fetch } = subscribersApi(() => Response.json({}, { status: 202 }))
     const app = appWith(fetch)
 
-    const page = await (await app(new Request(`${config.webAppOrigin}/de/subscribe`), info)).text()
-    expect(page).toMatch(/<input[^>]*name="language"[^>]*value="de"/)
+    const page = await (await app(new Request(`${config.webAppOrigin}/subscribe`), info)).text()
+    expect(page).toMatch(/<input[^>]*name="language"[^>]*value="en"/)
     await app(
-      formPost("/de/subscribe", { email: "ada@example.com", list: "news", language: "de" }),
+      formPost("/subscribe", { email: "ada@example.com", list: "news", language: "en" }),
       info,
     )
 
     expect(apiCalls()).toEqual([{
       method: "POST",
       url: "/api/subscribers",
-      body: { email: "ada@example.com", list: "news", language: "de" },
+      body: { email: "ada@example.com", list: "news", language: "en" },
     }])
   })
 
@@ -483,16 +536,16 @@ describe("the subscription pages", () => {
     expect(response.headers.get("location")).toBe("/unsubscribe?state=done")
   })
 
-  it("keeps the page's language prefix in the address each finished step redirects to", async () => {
+  it("redirects each finished step to the page's own address", async () => {
     const { fetch } = subscribersApi(() => Response.json({ state: "done" }, { status: 202 }))
     const app = appWith(fetch)
     const steps = [
       [
-        formPost("/de/subscribe", { email: "ada@example.com", list: "news" }),
-        "/de/subscribe?state=sent",
+        formPost("/subscribe", { email: "ada@example.com", list: "news" }),
+        "/subscribe?state=sent",
       ],
-      [formPost("/ar/subscribe/confirm", token), "/ar/subscribe/confirm?state=done"],
-      [formPost("/pt-BR/unsubscribe", token), "/pt-BR/unsubscribe?state=done"],
+      [formPost("/subscribe/confirm", token), "/subscribe/confirm?state=done"],
+      [formPost("/unsubscribe", token), "/unsubscribe?state=done"],
     ] as const
 
     for (const [request, location] of steps) {
@@ -584,7 +637,7 @@ describe("the subscription pages while subscriptions are off", () => {
       expect(response.status).toBe(503)
       const page = await response.text()
       expect(page).toContain("The newsletter is off")
-      expect(page).toMatch(/<h1\b[^>]*>The Seed newsletter<\/h1>/)
+      expect(page).toMatch(new RegExp(`<h1\\b[^>]*>The ${SITE_NAME} newsletter</h1>`))
       expect(page.match(/<a [^>]*data-e2e="newsletter-off-releases"[^>]*>/)?.[0]).toContain(
         `href="${REPOSITORY_URL}/releases"`,
       )
@@ -676,49 +729,6 @@ describe("an MPA on its own domain", () => {
     await post({ origin: "null", "sec-fetch-site": "same-origin" })
 
     expect(seen[0].get("origin")).toBe("null")
-  })
-})
-
-describe("staticFilesMiddleware", () => {
-  /** An app in production mode whose build holds one static file, `/shots/home.webp`. */
-  function staticApp() {
-    setStaticFiles({
-      root: ".",
-      files: {
-        "/shots/home.webp": { filePath: "home.webp", hash: "home", contentType: "image/webp" },
-      },
-      fs: {
-        open: (path) =>
-          Promise.resolve(
-            path === "./home.webp"
-              ? { size: 4, body: new Blob([new Uint8Array(4)]).stream(), close: () => {} }
-              : null,
-          ),
-      },
-    })
-    const app = new App<State>().use(staticFilesMiddleware())
-    return app.handler()
-  }
-
-  it("sends a file whose address carries the build id as immutable for a year", async () => {
-    const response = await staticApp()(
-      new Request(`${config.webAppOrigin}${asset("/shots/home.webp")}`),
-      info,
-    )
-
-    expect(response.status).toBe(200)
-    expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable")
-  })
-
-  it("sends a file whose address has no build id for an hour, never as immutable", async () => {
-    const response = await staticApp()(
-      new Request(`${config.webAppOrigin}/shots/home.webp`),
-      info,
-    )
-
-    expect(response.status).toBe(200)
-    expect(response.headers.get("cache-control")).toBe(UNVERSIONED_FILE_CACHE)
-    expect(UNVERSIONED_FILE_CACHE).toBe("public, max-age=3600")
   })
 })
 

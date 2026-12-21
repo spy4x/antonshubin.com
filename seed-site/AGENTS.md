@@ -36,7 +36,7 @@ both to a screen.
 
 The three apps have different jobs. The SPA (`apps/spa`) is the product: everything a signed-in
 person does happens there. The admin app (`apps/admin`) is the operator area, on a host of its own.
-The MPA (`apps/mpa`, Preact on a small Fresh-compatible layer built with Vite) is the product's public website: the home page, pricing, the legal pages
+The MPA (`apps/mpa`, Preact on a small Fresh-compatible layer built with Vite) is the product's public website: the home page, the legal pages
 and the newsletter. It has no session, links to the SPA for sign-in and sign-up, and renders no
 `libs/ui` screen except the newsletter's (`subscribe-screen.tsx`).
 
@@ -127,8 +127,7 @@ with the same admin counterpart.
 ## The public website stays in sync
 
 The public website (`apps/mpa`, seedsaas.com) describes the product's features: the home page's
-feature cards, `/features`, `/pricing` and `/compare`, and the components they render
-(`apps/mpa/components/`). A change that adds, modifies or removes a feature updates every page that
+feature cards and the components they render (`apps/mpa/components/`). A change that adds, modifies or removes a feature updates every page that
 names it in the same PR, so the site never lists a feature the product lacks and never leaves out
 one it has.
 

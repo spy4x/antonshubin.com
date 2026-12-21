@@ -26,9 +26,10 @@ import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY } from "./brand.ts"
 import { API_DOCS_PATH } from "./api-docs.ts"
 import { CHANGELOG_PATH } from "./changelog.ts"
-import { CHECKLIST_PATH } from "./launch-checklist.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
+import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
+import { INFRASTRUCTURE_DESCRIPTION, INFRASTRUCTURE_H1 } from "./content/infrastructure.ts"
 import SiteSearchIsland, { SITE_SEARCH_KEY_PREFIXES } from "./islands/site-search.tsx"
 import { SEARCH_INDEX_PATH, searchGroups } from "./search-paths.ts"
 import {
@@ -47,12 +48,11 @@ export { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY }
 /** The pages that have an Open Graph image of their own, at `/og/<key>.png`. */
 export type OgImageKey =
   | `home`
-  | `features`
-  | `admin`
-  | `compare`
-  | `pricing`
-  | `founders`
   | `subscribe`
+  | `about`
+  | `why-not-just-ai`
+  | `how-i-work`
+  | `infrastructure`
 
 /**
  * What each Open Graph image says: its big headline and the small line under it. The image's alt
@@ -63,28 +63,22 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
     headline: `Everything your app needs before its first feature`,
     line: `Seed · sign-up, payments, groups and an admin panel that already work`,
   },
-  features: {
-    headline: `Auth, groups, billing, offline, admin.`,
-    line: `Everything Seed ships, and what it does not yet`,
-  },
-  admin: {
-    headline: `An admin panel for your SaaS.`,
-    line: `Users · billing · audit log · roles`,
-  },
-  // Seed's own site: see docs/start-a-product.md
-  compare: {
-    headline: `Seed vs ShipFast, Supastarter, Makerkit, Open SaaS`,
-    line: `Honest, sourced, checked 16 Oct 2026`,
-  },
-  pricing: { headline: `Seed is free.`, line: `MIT licence · you pay for one server` },
-  founders: {
-    headline: `Your product, built on parts that already work.`,
-    line: `Sign-up, payments and an admin panel from day one`,
-  },
   subscribe: {
     headline: `What shipped in Seed, briefly.`,
     line: `A short email when it changes`,
   },
+  about: {
+    headline: `About Anton Shubin`,
+    line:
+      `Software developer since 2010, freelancing since 2013, co-founder and CEO of NeatSoft PTE LTD in Singapore. Based in Singapore`,
+  },
+  "why-not-just-ai": {
+    headline: `Why hire me instead of an AI subscription?`,
+    line:
+      `I use AI coding agents every day. What they do well, what I add on top, and when an AI subscription alone is enough for your product`,
+  },
+  "how-i-work": { headline: HOW_I_WORK_NAME, line: HOW_I_WORK_DESCRIPTION },
+  infrastructure: { headline: INFRASTRUCTURE_H1, line: INFRASTRUCTURE_DESCRIPTION },
 }
 
 /** The alt text of a page's Open Graph image: the card's two lines, as a reader hears them. */
@@ -117,7 +111,6 @@ export function spaLinks(
 /** The `rel` of every link to the app's `/try`: opening it makes an account, so no crawler should. */
 export const TRY_REL = `nofollow`
 
-// Seed's own site: see docs/start-a-product.md
 /**
  * The author as a JSON-LD entity, with the id other entities point at. `sameAs` and the company
  * match the Person antonshubin.com publishes, so engines join the two into one person.
@@ -127,7 +120,7 @@ export const PERSON_JSON_LD = {
   "@id": `${AUTHOR_URL}/#person`,
   name: `Anton Shubin`,
   url: AUTHOR_URL,
-  jobTitle: `Senior full-stack engineer`,
+  jobTitle: `Senior Full-Stack Engineer & Tech Lead`,
   sameAs: [
     `https://www.upwork.com/freelancers/ashubin`,
     `https://github.com/spy4x`,
@@ -137,10 +130,14 @@ export const PERSON_JSON_LD = {
     `https://x.com/spy4x`,
   ],
   worksFor: {
-    "@type": `Organization`,
-    "@id": `https://neatsoft.dev/#org`,
-    name: `NeatSoft PTE LTD`,
-    url: `https://neatsoft.dev`,
+    "@type": `Role`,
+    roleName: `Co-Founder and CEO`,
+    worksFor: {
+      "@type": `Organization`,
+      "@id": `https://neatsoft.dev/#org`,
+      name: `NeatSoft PTE LTD`,
+      url: `https://neatsoft.dev`,
+    },
   },
 } as const
 
@@ -186,7 +183,7 @@ export function siteBreadcrumbsJsonLd(
   path: string,
   name: string,
   language: Language = DEFAULT_LANGUAGE,
-): unknown {
+): ReturnType<typeof breadcrumbListJsonLd> {
   return breadcrumbListJsonLd(`${origin}${localePath(language, path)}`, [
     { name: SITE_NAME, href: `${origin}${localePath(language, `/`)}` },
     { name },
@@ -223,15 +220,15 @@ export interface SitePageHead {
    * Its size is stated only when given.
    */
   image?: { url: string; alt: string; width?: number; height?: number }
-  /** The Open Graph type: `article` for a blog post. Defaults to `website`. */
-  ogType?: `website` | `article`
+  /** The Open Graph type: `article` for a blog post, `profile` for a person's page. Defaults to `website`. */
+  ogType?: `website` | `article` | `profile`
   /** Structured data about the page, such as a FAQ or the software, for its JSON-LD graph. */
   jsonLd?: readonly unknown[]
 }
 
 /**
  * A page's `<title>`: its own title, then the site's name, unless the title names the site
- * already, so no title says "Seed" twice.
+ * already, so no title names the site twice.
  */
 export function pageTitle(title: string): string {
   return title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`
@@ -275,6 +272,7 @@ export interface SiteFrameProps {
     | "webAppOrigin"
     | "spaOrigin"
     | "demoOrigin"
+    | "scheduleUrl"
     | "newsletter"
     | "notes"
     | "blog"
@@ -282,7 +280,7 @@ export interface SiteFrameProps {
     | "contactLinks"
   >
   /**
-   * The page's path on this website in the default language, such as `/pricing`. The frame puts
+   * The page's path on this website in the default language, such as `/terms`. The frame puts
    * the page's language in front of it for the canonical address and the links.
    */
   path: string
@@ -295,15 +293,10 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
-// Seed's own site: see docs/start-a-product.md (the "For founders" link)
 /** The header's links, in display order, by catalog key. The Blog link joins them once a post is live. */
 export const NAV_LINKS = [
-  { label: `SiteNav.features`, href: `/features` },
   { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
-  { label: `SiteNav.compare`, href: `/compare` }, // Seed's own site: see docs/start-a-product.md
-  { label: `SiteNav.pricing`, href: `/pricing` },
-  { label: `SiteNav.hire`, href: `/for-founders` },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
 ] as const
 
@@ -383,14 +376,16 @@ export function SiteFrame(
         }))}
         actions={
           <>
-            <div data-e2e="site-header-languages">
-              <LanguagePicker
-                mode="menu"
-                languages={SITE_LANGUAGES}
-                current={language}
-                href={languageHref}
-              />
-            </div>
+            {SITE_LANGUAGES.length > 1 && (
+              <div data-e2e="site-header-languages">
+                <LanguagePicker
+                  mode="menu"
+                  languages={SITE_LANGUAGES}
+                  current={language}
+                  href={languageHref}
+                />
+              </div>
+            )}
             <div class="flex items-center gap-2">
               <SiteSearchIsland
                 language={language}
@@ -449,14 +444,16 @@ export function SiteFrame(
                 }}
               />
             </p>
-            <div data-e2e="site-languages">
-              <LanguagePicker
-                mode="links"
-                languages={SITE_LANGUAGES}
-                current={language}
-                href={languageHref}
-              />
-            </div>
+            {SITE_LANGUAGES.length > 1 && (
+              <div data-e2e="site-languages">
+                <LanguagePicker
+                  mode="links"
+                  languages={SITE_LANGUAGES}
+                  current={language}
+                  href={languageHref}
+                />
+              </div>
+            )}
           </div>
         }
       />
@@ -614,12 +611,7 @@ function footerGroups(
     {
       title: t.t(`SiteFooter.product`),
       links: [
-        { label: t.t(`SiteNav.features`), href: href(`/features`) },
-        { label: t.t(`SiteFooter.admin`), href: href(`/admin`) },
         ...(blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
-        // Seed's own site: see docs/start-a-product.md
-        { label: t.t(`SiteNav.compare`), href: href(`/compare`) },
-        { label: t.t(`SiteNav.pricing`), href: href(`/pricing`) },
         // The library's footer links take no `rel`; the app's robots.txt keeps crawlers off `/try`.
         { label: t.t(`SiteFrame.tryDemo`), href: spa.try },
         { label: t.t(`SiteFooter.signIn`), href: spa.signIn },
@@ -634,15 +626,12 @@ function footerGroups(
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
         ...(notes ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }] : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
-        { label: t.t(`SiteFooter.checklist`), href: href(CHECKLIST_PATH) },
-        { label: t.t(`SiteFooter.status`), href: section(`/features`, `status`) },
       ],
     },
     {
       // Seed's own site: see docs/start-a-product.md
       title: t.t(`SiteFooter.company`),
       links: [
-        { label: t.t(`SiteFooter.hire`), href: href(`/for-founders`) },
         {
           label: t.t(`SiteFooter.about`),
           href: AUTHOR_URL,

@@ -1,21 +1,12 @@
 import { HttpError } from "@spy4x/preact-server"
-import { LOOP_FILES } from "../../loops.ts"
 import { define } from "../../utils.ts"
 import { videoFiles, type VideoFolder } from "../../video-files.ts"
 
 /**
- * `apps/mpa/media/video/`: the admin panel video and the feature loops. Its paths are seen from
+ * `media/demo/` at the repository root: the README's demo video, which the home page plays too.
+ * Its one copy stays there (`.dockerignore` lets in only its two files). Its paths are seen from
  * where this module runs: the source (`routes/video/`), or the build, which bundles it into
  * `dist/server/assets/`.
- */
-const SITE: VideoFolder = {
-  name: `apps/mpa/media/video/`,
-  paths: [`../../media/video/`, `../../../media/video/`],
-}
-
-/**
- * `media/demo/` at the repository root: the README's demo video, which the home page plays too.
- * Its one copy stays there (`.dockerignore` lets in only its two files).
  */
 const DEMO: VideoFolder = {
   name: `media/demo/`,
@@ -24,7 +15,6 @@ const DEMO: VideoFolder = {
 
 /** The files this route serves, by name, and their folder; any other name is a 404. */
 export const VIDEO_FILES: Readonly<Record<string, VideoFolder>> = Object.fromEntries([
-  ...[`admin-panel.webm`, `admin-panel.mp4`, ...LOOP_FILES].map((name) => [name, SITE]),
   ...[`demo.webm`, `demo.mp4`].map((name) => [name, DEMO]),
 ])
 

@@ -50,7 +50,7 @@ export const NAME_POOLS: readonly { first: readonly string[]; last: readonly str
 ]
 
 /**
- * The person the admin panel's video follows (`docs/screenshots/admin-video.ts`): always there.
+ * The person the README's screenshots follow: always there.
  * No pool has the surname, so the video's search for it finds her and her {@link VIDEO_NAMESAKES}.
  */
 export const VIDEO_PERSON = { firstName: `Claire`, lastName: `Hartley` } as const

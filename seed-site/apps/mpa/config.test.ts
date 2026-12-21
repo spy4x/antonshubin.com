@@ -30,14 +30,6 @@ describe("readMpaConfig", () => {
     expect(readMpaConfig(env({ ...prod, NOTES: "false" })).notes).toBe(false)
   })
 
-  it("knows the admin app's origin only while the public demo is on", () => {
-    const demo = { ...prod, DEMO_MODE: "true", ADMIN_DOMAIN: "admin.example.com" }
-    expect(readMpaConfig(env(demo)).demoAdminOrigin).toBe("https://admin.example.com")
-    expect(readMpaConfig(env({ ...demo, DEMO_MODE: "1" })).demoAdminOrigin).toBeUndefined()
-    const { ADMIN_DOMAIN: _, ...noAdmin } = demo
-    expect(readMpaConfig(env(noAdmin)).demoAdminOrigin).toBeUndefined()
-  })
-
   it("expects the browser at plain http in development", () => {
     const config = readMpaConfig(
       env({ ...prod, ENV: "dev", DOMAIN: "app.localhost:8080", MPA_DOMAIN: "www.localhost:8080" }),
@@ -114,6 +106,19 @@ describe("readMpaConfig", () => {
     expect(readMpaConfig(env({ ...prod, DEMO_ORIGIN: "" })).demoOrigin).toBeUndefined()
     expect(readMpaConfig(env({ ...prod, DEMO_ORIGIN: "https://Demo.example.com/" })).demoOrigin)
       .toBe("https://demo.example.com")
+  })
+
+  it("reads SCHEDULE_URL as an https address, and leaves it out when empty or unset", () => {
+    expect(readMpaConfig(env(prod)).scheduleUrl).toBeUndefined()
+    expect(readMpaConfig(env({ ...prod, SCHEDULE_URL: "" })).scheduleUrl).toBeUndefined()
+    expect(
+      readMpaConfig(env({ ...prod, SCHEDULE_URL: "https://meet.example.com/intro" })).scheduleUrl,
+    ).toBe("https://meet.example.com/intro")
+    for (const value of ["http://meet.example.com", "meet.example.com", "javascript:alert(1)"]) {
+      expect(() => readMpaConfig(env({ ...prod, SCHEDULE_URL: value })), value).toThrow(
+        "SCHEDULE_URL must be an https:// address",
+      )
+    }
   })
 
   it("refuses to start with a DEMO_ORIGIN that is not a bare https origin", () => {

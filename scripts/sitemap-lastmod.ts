@@ -70,20 +70,25 @@ export function routeModule(
 }
 
 /**
- * Runs a command in `cwd` and returns its stdout. A git hook exports
- * `GIT_DIR` and friends, which would point git at the hook's repository
- * instead of `cwd`, so they are dropped.
+ * `env` without `GIT_DIR` and friends: a git hook exports them, and they
+ * would point git at the hook's repository instead of the command's `cwd`.
  */
-export async function output(cmd: string, args: string[], cwd: string) {
-  const env = Object.fromEntries(
-    Object.entries(Deno.env.toObject()).filter(([k]) =>
+export function withoutGitVars(
+  env: Record<string, string>,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(env).filter(([k]) =>
       !["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"].includes(k)
     ),
   )
+}
+
+/** Runs a command in `cwd` and returns its stdout, without git's variables. */
+export async function output(cmd: string, args: string[], cwd: string) {
   const o = await new Deno.Command(cmd, {
     args,
     cwd,
-    env,
+    env: withoutGitVars(Deno.env.toObject()),
     clearEnv: true,
     stdout: "piped",
   }).output()

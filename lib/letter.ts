@@ -30,6 +30,7 @@ import {
 } from "@spy4x/email/letter"
 import { channelUrl } from "@/scripts/utm.ts"
 import { type BlogArticle, postIntro } from "./blog-posts.ts"
+import { ACCENT, INK } from "./brand-colors.ts"
 import { ROLE } from "./head.ts"
 import { BOOK_LABEL } from "./nav.ts"
 
@@ -47,7 +48,7 @@ export { fillUnsubscribe } from "@spy4x/email/letter"
 export const PORTRAIT_PATH = "/img/email/anton-96.png"
 
 /** The accent filled button: Accent with Ink text (`assets/styles.css`'s `@theme`). */
-export const BUTTON_COLORS = { background: "#f97316", color: "#0b0d10" }
+export const BUTTON_COLORS = { background: ACCENT, color: INK }
 
 const HEADING_FONT = "Georgia,'Times New Roman',serif"
 const BODY_FONT = "Arial,Helvetica,sans-serif"

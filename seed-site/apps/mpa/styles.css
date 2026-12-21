@@ -10,7 +10,7 @@
    why the @source line lives there. */
 @import "../../libs/ui/sources.css";
 
-/* Seed's fonts and purple, shared with the product and the admin app. */
+/* The fonts and orange, shared with the product and the admin app. */
 @import "../../libs/ui/brand.css";
 
 /* A faint 32 px line grid behind the hero, fading out downwards. Decoration only. */
@@ -48,7 +48,7 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
-/* A heading a link or the search opens (`/pricing#costs-title`) lands below the header, which is
+/* A heading a link or the search opens lands below the header, which is
    sticky from `lg` and 69 px tall there. The spacing scale stops at 64 px, so the margin is two
    steps: 64 px for the header and 8 px of air. */
 @media (width >= 64rem) {
@@ -87,28 +87,53 @@
   fill: var(--color-muted-foreground);
 }
 
-/* The launch checklist on paper: black on white in either theme, each box in its current state,
-   and each proof link followed by its short address, since a printed link cannot be clicked. */
-@media print {
-  html:has(.checklist-print),
-  html:has(.checklist-print) body {
-    background: white;
-    color: black;
-    /* The dark theme's color-scheme would fill an empty native checkbox black on paper. */
-    color-scheme: light !important;
-  }
-  .checklist-print * {
-    color: black !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .checklist-print input[type="checkbox"] {
-    appearance: auto;
-    color-scheme: light !important;
-    accent-color: black;
-  }
-  .checklist-print a[data-short]::after {
-    content: " (" attr(data-short) ")";
-    font-weight: normal;
-  }
+/* The DareChat map on /work/truth-or-dare (components/darechat-map.tsx): the look of its rows,
+   boxes and arrows, then the rules by which a picked flow shows its sentence, ticks its boxes and
+   lights them, with no island. One selector per flow in content/darechat-map.ts's `dareFlows`. */
+[data-dare-tier] {
+  @apply rounded-xl border border-subtle bg-surface p-4 sm:p-6;
+}
+[data-dare-tier] > ul {
+  @apply mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3;
+}
+[data-dare-node] {
+  @apply relative min-w-0 rounded-lg border border-subtle bg-canvas py-2 ps-3 pe-8;
+}
+[data-dare-node][data-elsewhere] {
+  @apply border-dashed border-(--color-border-strong);
+}
+[data-dare-node] > b {
+  @apply block font-semibold break-words;
+}
+[data-dare-node] > small {
+  @apply block text-xs text-muted;
+}
+[data-dare-lit] {
+  @apply absolute end-2 top-2 size-4 bg-foreground;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m4.5 12.75 6 6 9-13.5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+[data-dare-edge] {
+  @apply mt-3 flex items-center gap-2 rounded-lg border border-transparent px-3 py-1 text-xs
+    font-semibold text-muted;
+}
+[data-dare-edge]::before {
+  @apply size-2.5 shrink-0 bg-(--color-border-strong);
+  content: "";
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+[data-dare-map] [data-dare-sentence],
+[data-dare-map] [data-dare-lit] {
+  visibility: hidden;
+}
+[data-dare-map]:has(#dare-flow-requests:checked) [data-dare-sentence=requests],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat],
+[data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests] [data-dare-lit],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] [data-dare-lit] {
+  visibility: visible;
+}
+[data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] {
+  border-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1px var(--color-foreground);
 }

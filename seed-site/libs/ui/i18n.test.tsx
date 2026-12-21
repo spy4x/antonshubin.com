@@ -21,6 +21,7 @@ import {
 } from "@spy4x/platform/universal/i18n"
 import { I18nContext } from "@spy4x/preact-ui/i18n"
 import { FormatContext } from "@spy4x/preact-ui/format"
+import { PRODUCT_NAME } from "./brand.ts"
 import { createFormatters } from "@spy4x/time/format"
 import uiEn from "@spy4x/preact-ui/i18n/en"
 import systemEn from "@spy4x/preact-system/i18n/en"
@@ -209,7 +210,7 @@ function readable(): string[] {
  * and formats.
  */
 const DATA = [
-  `Seed`,
+  PRODUCT_NAME,
   `Ctrl`,
   `Ada Lovelace`,
   `AL`,

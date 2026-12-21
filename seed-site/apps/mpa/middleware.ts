@@ -4,12 +4,18 @@ import { renderErrorPage } from "./error-page.tsx"
 import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
+import { BOOK_PATH } from "./content/book.ts"
 import { define, type State } from "./utils.ts"
 import { HttpError, type ServeInfo, staticFiles } from "@spy4x/preact-server"
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import { HTTPException } from "hono/http-exception"
 import { createSameOriginCheck } from "@spy4x/server/http/same-origin"
 import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/security-headers"
+
+const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
+
+/** The pages that play a YouTube video in place, so their policy allows its frame. */
+const VIDEO_PAGES = [`/`, `/work/foodrazor`]
 
 /**
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
@@ -18,31 +24,37 @@ import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/secu
  * framing, images aside (below). Its
  * `Referrer-Policy: no-referrer` also covers the newsletter pages, whose address carries a token.
  *
- * Two things widen it. The pricing page's form posts to the MPA, which redirects to the SPA's
- * sign-up, and a browser applies `form-action` to that redirect too: on a domain of its own the
- * MPA therefore allows the SPA's origin there, and the demo's origin when `DEMO_ORIGIN` sets one. With analytics on, the Umami origin is allowed in
- * `script-src` (its tracker) and `connect-src` (the events it sends), and nowhere else.
+ * Every form posts to the MPA itself and redirects within it, so `form-action` stays `'self'`. With
+ * analytics on, the Umami origin is allowed in `script-src` (its tracker) and `connect-src` (the
+ * events it sends), and nowhere else.
  *
  * With `postImages`, `img-src` also allows any `https:` image: a blog post's cover and the images
  * in its body are `https:` addresses wherever the operator keeps them. Only operators write posts,
  * and an image runs no code. Only the blog's post pages get it ({@link isPostPage}); every other
  * page keeps `img-src 'self' data:`.
+ *
+ * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
+ * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
+ * it ({@link VIDEO_PAGES}), and they send `Referrer-Policy: strict-origin-when-cross-origin`
+ * instead, because YouTube refuses an embed that carries no referrer. Neither page's address
+ * carries a token.
+ *
+ * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
+ * gets it, and only while `SCHEDULE_URL` is set.
  */
-function securityHeaderSet(
+async function securityHeaderSet(
   config: MpaConfig,
-  { postImages }: { postImages: boolean },
+  { postImages, videoFrame, schedulerFrame }: {
+    postImages: boolean
+    videoFrame: boolean
+    schedulerFrame?: string
+  },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
-  // The pricing form's redirect goes to the demo's `/try` when the demo has a host of its own.
-  const formAction = [
-    ...(config.apiOrigin === config.webAppOrigin ? [] : [config.apiOrigin]),
-    ...(config.demoOrigin ? [config.demoOrigin] : []),
-  ]
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
   const dev: boolean = import.meta.env?.DEV ?? false
-  return securityHeaderList({
+  const headers = await securityHeaderList({
     extraSources: {
-      ...(formAction.length ? { formAction } : {}),
       ...(postImages ? { imgSrc: [`https:`] } : {}),
       ...(umami ? { scriptSrc: [umami], connectSrc: [umami] } : {}),
       ...(dev
@@ -50,6 +62,21 @@ function securityHeaderSet(
         : {}),
     },
   })
+  // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
+  // YouTube refuses an embed that sends no referrer (error 153), so a video page sends its origin.
+  const frames = [
+    ...(videoFrame ? [YOUTUBE_FRAME_ORIGIN] : []),
+    ...(schedulerFrame ? [schedulerFrame] : []),
+  ]
+  return frames.length > 0
+    ? headers.map(([name, value]) =>
+      name.toLowerCase() === `content-security-policy`
+        ? [name, `${value}; frame-src 'self' ${frames.join(` `)}`]
+        : videoFrame && name.toLowerCase() === `referrer-policy`
+        ? [name, `strict-origin-when-cross-origin`]
+        : [name, value]
+    )
+    : headers
 }
 
 /** Whether `pathname` is under `/blog/` in any language: a post's page, which shows its images. */
@@ -64,10 +91,22 @@ export function isPostPage(pathname: string): boolean {
  * covers it.
  */
 export async function securityHeadersMiddleware(config: MpaConfig) {
-  const site = await securityHeaderSet(config, { postImages: false })
-  const posts = await securityHeaderSet(config, { postImages: true })
+  const site = await securityHeaderSet(config, { postImages: false, videoFrame: false })
+  const posts = await securityHeaderSet(config, { postImages: true, videoFrame: false })
+  const home = await securityHeaderSet(config, { postImages: false, videoFrame: true })
+  const book = await securityHeaderSet(config, {
+    postImages: false,
+    videoFrame: false,
+    schedulerFrame: config.scheduleUrl && new URL(config.scheduleUrl).origin,
+  })
   return define.middleware(async (ctx) => {
-    const set = isPostPage(ctx.url.pathname) ? posts : site
+    const set = isPostPage(ctx.url.pathname)
+      ? posts
+      : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
+      ? home
+      : pathLanguage(ctx.url.pathname).path === BOOK_PATH
+      ? book
+      : site
     let response: Response
     try {
       response = await ctx.next()
@@ -99,7 +138,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/pricing/` → `/de/pricing`).
+ * same address without it, query kept (`/de/terms/` → `/de/terms`).
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
  */
@@ -130,8 +169,8 @@ export function pageMiddleware(
     ctx.state.language = pathLanguage(pathname).language
     ctx.state.webAppOrigin = config.webAppOrigin
     ctx.state.spaOrigin = config.apiOrigin
-    ctx.state.demoAdminOrigin = config.demoAdminOrigin
     ctx.state.demoOrigin = config.demoOrigin
+    ctx.state.scheduleUrl = config.scheduleUrl
     ctx.state.api = createApi({
       apiUrl: config.apiUrl,
       request: ctx.req,
@@ -185,7 +224,9 @@ function withPageHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers)
   if (NEWSLETTER_PATHS.includes(pathLanguage(pathname).path)) {
     headers.set("cache-control", "no-store")
-  } else if (headers.get("content-type")?.startsWith("text/html")) {
+  } else if (
+    !headers.has("cache-control") && headers.get("content-type")?.startsWith("text/html")
+  ) {
     headers.set("cache-control", "no-cache")
   }
   return new Response(response.body, {
@@ -198,12 +239,12 @@ function withPageHeaders(response: Response, pathname: string): Response {
 /**
  * Guards the language segment of every page's address (`routes/[[lang]]/_middleware.ts`), before
  * the page or anything else reads it: no segment or a served language goes on, the default
- * language's own prefix answers 301 to the same page without it (`/en/pricing` → `/pricing`, query
+ * language's own prefix answers 301 to the same page without it (`/en/terms` → `/terms`, query
  * kept), and anything else is the 404 page.
  */
 export const languageMiddleware = define.middleware((ctx) => {
   // The router hands an address without the segment an empty one. An empty segment in the address
-  // itself never arrives: the server collapses `//pricing` to `/pricing` before it routes.
+  // itself never arrives: the server collapses `//terms` to `/terms` before it routes.
   const asked = segmentLanguage(ctx.params.lang || undefined)
   if (asked.kind === `missing`) throw new HttpError(404)
   if (asked.kind === `redirect`) {

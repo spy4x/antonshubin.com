@@ -107,6 +107,8 @@ export interface HeroShot {
   alt: string
   width?: number
   height?: number
+  /** Other widths of the picture, as an `<img srcset>`. */
+  srcset?: string
   /** A bare phone screen (its file name ends in `-mobile`), drawn in a phone frame. */
   phone: boolean
   /** Taller than wide: the hero keeps it narrow so it never towers over the title. */
@@ -129,6 +131,7 @@ export function heroShot(p: Project): HeroShot | undefined {
     alt: first.alt,
     width: size?.width,
     height: size?.height,
+    srcset: p.heroSrcset,
     phone: /[-_]mobile\.[a-z]+$/i.test(first.src),
     portrait: size ? size.height > size.width : false,
   }

@@ -20,6 +20,9 @@ services:
     # so a test or a dev server never calls out.
     environment:
       TOOLS_LIVE_REFRESH: "1"
+      # Traefik's fixed address on `proxy` (rostok's traefik stack,
+      # `TRAEFIK_PROXY_IP`); change both together. Only its X-Real-IP counts.
+      TRUSTED_PROXIES: "172.18.255.254/32"
     # Newsletter subscribers (data/subscribers.json) live on the host, in the
     # app directory next to this file, so the container that every deploy
     # recreates never holds the only copy. `:z` relabels the directory for
