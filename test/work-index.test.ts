@@ -187,6 +187,20 @@ siteTest(
 )
 
 siteTest(
+  "/work's repeat-clients lead balances its line breaks with text-pretty (#757)",
+  async (site) => {
+    const tag = (await site.html("/work")).match(
+      /<p[^>]*data-repeat-clients[^>]*>/,
+    )?.[0]
+    assert(tag, "no repeat-clients line")
+    assert(
+      /class="[^"]*\btext-pretty\b/.test(tag),
+      `no text-pretty in ${tag}`,
+    )
+  },
+)
+
+siteTest(
   "/work leads with the repeat-clients line and links each project it names",
   async (site) => {
     const html = await site.html("/work")
