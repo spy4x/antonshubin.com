@@ -982,6 +982,29 @@ siteTest(
 )
 
 siteTest(
+  "/saas-architecture-guide step 4 lists exactly the hand-picked LLM and MCP feature posts",
+  async (site) => {
+    const picked = [
+      "mcp-server-for-your-saas",
+      "building-mcp-servers-with-deno",
+    ]
+    for (const slug of picked) {
+      assert(
+        blogArticles.some((a) => a.slug === slug),
+        `step 4 names the post ${slug}, which no longer loads: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
+      )
+    }
+    const html = await site.html("/saas-architecture-guide")
+    const from = html.indexOf('data-guide-step="ai"')
+    assert(from > 0, "the guide has no AI step")
+    const step = html.slice(from, html.indexOf("</li></ol>", from))
+    const linked = [...step.matchAll(/href="\/blog\/([^"#?]+)"/g)]
+      .map((m) => m[1])
+    assertEquals(linked.sort(), [...picked].sort())
+  },
+)
+
+siteTest(
   "a catalog icon name never appears as visible text on / or /catalog",
   async (site) => {
     // routes/index.tsx and routes/catalog/index.tsx both render
