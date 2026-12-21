@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import { tourSteps } from "./case-tour.ts"
 import { findWorkProject } from "./work.ts"
 
@@ -12,7 +12,10 @@ Deno.test("only the step showing the project's first screenshot carries its hero
     undefined,
     smartlite.heroSrcset,
   ])
-  assert(steps[1].image.sizes, "the hero step's srcset has no sizes")
+  assertEquals(
+    steps[1].image.sizes,
+    "(min-width: 1024px) 54.5rem, calc(100vw - 2rem)",
+  )
   assertEquals("sizes" in steps[0].image, false)
 })
 
