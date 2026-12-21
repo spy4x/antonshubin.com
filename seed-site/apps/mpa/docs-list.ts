@@ -64,7 +64,7 @@ export const DOCS_SITE_ORIGIN = `https://seedsaas.com`
  * the first guide of `PUBLISHED_DOCS` above the groups, as the way in for a new reader.
  */
 export const DOCS_INDEX = {
-  title: `Seed docs: run, build on and deploy the starter`,
+  title: `Seed docs: run, build on, deploy`,
   description:
     `How to run, build on and deploy Seed. The same guides as the repository's docs folder, kept in step with main.`,
   intro:

@@ -44,7 +44,10 @@ export const handler = define.handlers({
       "Invalid JSON body",
     )
     if (!read.ok) {
-      return Response.json({ error: read.error }, { status: read.status })
+      return Response.json({ error: read.error }, {
+        status: read.status,
+        headers: read.headers,
+      })
     }
     const payload = read.value
 

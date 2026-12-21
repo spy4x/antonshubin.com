@@ -123,7 +123,7 @@ function sheetItem(item: NavItem): RailItem {
  * Server-rendered with no island: every entry is a link, More opens its
  * `<dialog>` through the button's `command`/`commandfor` invoker, and a
  * backdrop tap closes it through `closedby="any"`, so nothing here ships
- * JavaScript or competes with the home page's LCP image.
+ * JavaScript or competes with the home page's LCP element.
  */
 export function Nav({ currentPath, scheduleUrl, children, footer }: NavProps) {
   const contact = contactItem(scheduleUrl)

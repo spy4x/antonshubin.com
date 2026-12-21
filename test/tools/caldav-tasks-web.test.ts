@@ -144,6 +144,38 @@ Deno.test("the caldav-tasks-web page shows the known issue from caldav-tasks-web
   }
 })
 
+Deno.test("the caldav-tasks-web page's Every field and compatibility guide links go to the guide and send an outbound event", async () => {
+  const site = await startSite()
+  try {
+    const page = pageBody(await site.html("/tools/caldav-tasks-web"))
+    const guide =
+      "https://github.com/spy4x/caldav-tasks-web/blob/main/docs/compatibility.md"
+    for (
+      const [text, href] of [
+        ["Every field", `${guide}#which-tasksorg-fields-round-trip`],
+        ["The compatibility guide", guide],
+      ]
+    ) {
+      const tag = page.match(new RegExp(`<a\\b([^>]*)>\\s*${text}\\s*</a>`))
+        ?.[1]
+      assert(tag, `no "${text}" link`)
+      for (
+        const attr of [
+          `href="${href}"`,
+          'data-umami-event="outbound"',
+          'data-umami-event-to="github"',
+          'data-umami-event-item="caldav-tasks-web"',
+          'data-umami-event-place="body"',
+        ]
+      ) {
+        assert(tag.includes(attr), `"${text}" lacks ${attr}: ${tag}`)
+      }
+    }
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("the field switch's rules are in one style element on the caldav-tasks-web page and never in the shared stylesheet", async () => {
   const site = await startSite()
   try {

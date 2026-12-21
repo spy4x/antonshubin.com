@@ -13,7 +13,7 @@ import { createApiValue } from "./api-flag.ts"
 import type { MpaConfig } from "./config.ts"
 import { SITE_NAME } from "./brand.ts"
 import { define } from "./utils.ts"
-import { localePath, pathLanguage } from "./languages.ts"
+import { isSiteLanguage, localePath, pathLanguage } from "./languages.ts"
 import { siteEnglishText } from "@ui/site-text.ts"
 
 /** The blog's index page. */
@@ -126,15 +126,17 @@ function apiFailure(status: number, path: string): HttpError {
   return new HttpError(status === 429 ? 429 : 502, `The blog API answered ${status} for ${path}`)
 }
 
-/** Every live post in every language, newest first. */
+/** Every live post in a language the website serves, newest first. */
 export async function listPosts(api: Api): Promise<PublicBlogPostSummary[]> {
   return (await read(api, `/api/blog/posts`, postsAnswer)).posts
+    .filter((post) => isSiteLanguage(post.language))
 }
 
 /**
  * The live post at `slug` with up to three to read next; `{ moved }`, the post's current language
  * and slug, when a live post moved away from `slug` with "Change URL"; or `null` when there
- * is neither.
+ * is neither. A post, or a move to a post, in a language the website does not serve is `null`,
+ * and a post names only its translations in served languages.
  */
 export async function readPost(
   api: Api,
@@ -148,7 +150,18 @@ export async function readPost(
   if (answer.status === 404) return null
   if (answer.status === 200) {
     const body = postAnswer.or(movedAnswer)(answer.body)
-    if (!(body instanceof type.errors)) return body
+    if (!(body instanceof type.errors)) {
+      if (`moved` in body) return isSiteLanguage(body.moved.language) ? body : null
+      if (!isSiteLanguage(body.post.language)) return null
+      const { post, readNext } = body
+      return {
+        post: {
+          ...post,
+          translations: post.translations.filter((t) => isSiteLanguage(t.language)),
+        },
+        readNext: readNext.filter((next) => isSiteLanguage(next.language)),
+      }
+    }
   }
   throw apiFailure(answer.status, path)
 }
@@ -195,6 +208,7 @@ export async function blogPages(api: Api): Promise<BlogPage[]> {
 /** The newest live posts with their full HTML, for the RSS feed. */
 export async function readFeed(api: Api): Promise<PublicBlogFeedItem[]> {
   return (await read(api, `/api/blog/feed`, feedAnswer)).posts
+    .filter((post) => isSiteLanguage(post.language))
 }
 
 /**

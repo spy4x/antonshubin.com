@@ -50,6 +50,33 @@ Deno.test(`liveOutcome says could not measure for exit 1 without the budget mark
   assertStringIncludes(out!.body, `Chrome failed to launch`)
 })
 
+Deno.test(`liveOutcome says could not measure for the budget marker with an exit but 1`, () => {
+  const out = liveOutcome({
+    mobile: { code: 2, output: MISS.output },
+    desktop: OK,
+  })
+  assertEquals(out?.title, `antonshubin.com: live Lighthouse could not measure`)
+})
+
+Deno.test(`liveOutcome sends a crash's error line without colour codes or stack frames`, () => {
+  const crash = {
+    code: 1,
+    output: [
+      `\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught Error: spawn /nonexistent/chrome ENOENT`,
+      `    at ChildProcess._handle.onexit (ext:deno_node/child_process.ts:1:1)`,
+      `    at \x1b[36mone\x1b[0m (file:///a.ts:1:1)`,
+      `    at two (file:///a.ts:2:2)`,
+      `    at three (file:///a.ts:3:3)`,
+      `    at four (file:///a.ts:4:4)`,
+    ].join(`\n`),
+  }
+  const out = liveOutcome({ mobile: crash, desktop: OK })
+  assertEquals(
+    out?.body,
+    `mobile (exit 1):\nerror: Uncaught Error: spawn /nonexistent/chrome ENOENT`,
+  )
+})
+
 Deno.test(`liveOutcome lets could not measure win over a miss and lists both profiles`, () => {
   const out = liveOutcome({ mobile: MISS, desktop: BROKEN })
   assertEquals(out?.title, `antonshubin.com: live Lighthouse could not measure`)

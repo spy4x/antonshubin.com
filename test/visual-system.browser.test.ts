@@ -732,16 +732,28 @@ interface AccentStateRules {
  * full selector. Lists each declaration of a rule whose selector holds
  * `:hover`, `:focus`, `:focus-visible`, `:focus-within` or `:active` that sets
  * anything but a background to the accent: a value naming one of the four
- * accent tokens, or a value that resolves to an accent colour. The colours
+ * accent tokens, a value that resolves to an accent colour, or a colour
+ * written inside a longer value (a hex in `--tw-ring-shadow`). The colours
  * are read from the tokens through a probe, as `accentPaint` does.
+ *
+ * A value with `var()` is also resolved inside the first 20 elements the rule
+ * matches with its state stripped, so a variable an ancestor sets to the
+ * accent is caught. That covers only the elements on the page the scan runs
+ * on: an ancestor that exists on another page only is not seen.
  */
 function accentStateRules(): AccentStateRules {
   const probe = document.createElement("div")
   document.body.appendChild(probe)
   /** The computed value `value` gives `property` (a colour, for a custom
-   * property) on the probe. */
-  const resolve = (property: string, value: string) => {
+   * property) on the probe, which sits inside `host` so it inherits that
+   * element's custom properties. */
+  const resolve = (
+    property: string,
+    value: string,
+    host: Element = document.body,
+  ) => {
     const target = property.startsWith("--") ? "color" : property
+    if (probe.parentNode !== host) host.appendChild(probe)
     probe.removeAttribute("style")
     probe.style.display = "none"
     probe.style.setProperty(target, value)
@@ -753,6 +765,11 @@ function accentStateRules(): AccentStateRules {
   // `-foreground`, `-50` and `-100` are other colours, so they do not match.
   const accentToken = /--color-accent(?:-hover|-900|-800)?(?![\w-])/
   const state = /:(?:hover|focus|focus-visible|focus-within|active)(?![\w-])/
+  const stateAll = new RegExp(state, "g")
+  const colourToken =
+    /#[\da-f]{3,8}(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)/gi
+  /** How many elements a rule's selector is resolved on at most. */
+  const MATCHES = 20
   const root = getComputedStyle(document.documentElement)
   /** `value` without the fallback of each `var()` whose property the root
    * sets, since that fallback is never painted: the library's focus ring is
@@ -796,9 +813,31 @@ function accentStateRules(): AccentStateRules {
       const value = declaration.slice(colon + 1).replace(/!important/, "")
         .trim()
       if (/^(?:background|--tw-gradient)/.test(property)) continue
+      const isAccent = (resolved: string) =>
+        accents.some((accent) => resolved.includes(accent))
+      // A colour written in the value of a custom property (a ring shadow)
+      // or a shadow is not a valid colour as a whole, so resolve each one.
+      const literals = value.match(colourToken) ?? []
+      // `var()` reads the element's own custom properties, which an ancestor
+      // may set to the accent: resolve there, on the first few matches.
+      let matched: Element[] = []
+      if (value.includes("var(")) {
+        try {
+          // Never the probe itself, nor `<head>` and the sheets inside it.
+          matched = [
+            ...document.body.querySelectorAll(
+              selector.replaceAll(stateAll, ""),
+            ),
+          ].filter((el) => el !== probe).slice(0, MATCHES)
+        } catch {
+          // Empty or invalid once the state is stripped: the body probe only.
+        }
+      }
       if (
         accentToken.test(painted(value)) ||
-        accents.some((accent) => resolve(property, value).includes(accent))
+        isAccent(resolve(property, value)) ||
+        literals.some((literal) => isAccent(resolve("color", literal))) ||
+        matched.some((el) => isAccent(resolve(property, value, el)))
       ) {
         result.offenders.push(`${sheet}: ${selector} { ${property}: ${value} }`)
       }
@@ -854,9 +893,22 @@ Deno.test("no hover, focus or active rule in any style sheet paints the accent e
     assert(built.length > 0, "no built .css file under _fresh/client/assets")
     const sitemap = await site.html("/sitemap.xml")
     const inline = new Map<string, string>()
-    for (const match of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-      const path = new URL(match[1]).pathname
-      const html = await site.html(path)
+    const pages = [
+      ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+        [new URL(match[1]).pathname, 200] as const
+      ),
+      // Not in the sitemap, and not all a 200: assert the status each gives.
+      ...ACCENT_EXTRA_PAGES.map((path) =>
+        [
+          path,
+          path === "/no-such-page" ? 404 : path === "/pay" ? 200 : 400,
+        ] as const
+      ),
+    ]
+    for (const [path, status] of pages) {
+      const res = await site.get(path)
+      assertEquals(res.status, status, `GET ${path}`)
+      const html = await res.text()
       for (const style of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
         if (!inline.has(style[1])) inline.set(style[1], path)
       }
@@ -918,6 +970,73 @@ Deno.test("no hover, focus or active rule in any style sheet paints the accent e
   } finally {
     await browser?.close()
     await site.stop()
+  }
+})
+
+Deno.test("accentStateRules catches an accent a state rule paints in a custom property or through an ancestor, and nothing else (#830)", async () => {
+  const link = `<a href="#">x</a>`
+  const band = `<div class="band">${link}</div>`
+  const override = `:root{--x:#123456}.band{--x:var(--color-accent)}` +
+    `.band a:hover{color:var(--x)}`
+  const cases: [string, string, string, boolean][] = [
+    [
+      "a variable naming the accent",
+      `a:hover{color:var(--color-accent)}`,
+      link,
+      true,
+    ],
+    [
+      "a hex in a custom property",
+      `a:hover{--tw-ring-shadow:0 0 0 2px #f97316}`,
+      link,
+      true,
+    ],
+    [
+      "an rgb() in a focus shadow",
+      `a:focus-visible{box-shadow:0 0 0 2px rgb(249 115 22)}`,
+      link,
+      true,
+    ],
+    [
+      "another hex in a custom property",
+      `a:hover{--tw-ring-shadow:0 0 0 2px #123456}`,
+      link,
+      false,
+    ],
+    ["the accent as a background", `a:hover{background:#f97316}`, link, false],
+    [
+      "a custom property with no state",
+      `a{--tw-ring-shadow:0 0 0 2px #f97316}`,
+      link,
+      false,
+    ],
+    ["an ancestor overriding the variable", override, band, true],
+    ["the same rules with no such ancestor", override, link, false],
+    [
+      "a selector that is empty once stripped",
+      `:hover{color:var(--x)}`,
+      link,
+      false,
+    ],
+    ["a selector the probe matches", `div:hover{color:var(--x)}`, link, false],
+  ]
+  const browser = await launchChromium()
+  try {
+    const page = await newPage(browser)
+    try {
+      for (const [name, css, body, caught] of cases) {
+        await page.setContent(
+          `<style>:root{--color-accent:#f97316;--color-accent-hover:#fb923c}` +
+            `${css}</style>${body}`,
+        )
+        const { offenders } = await page.evaluate(accentStateRules)
+        assertEquals(offenders.length > 0, caught, `${name}: ${offenders}`)
+      }
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser.close()
   }
 })
 

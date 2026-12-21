@@ -101,10 +101,24 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Seed's one hue, purple at 305°, in every app. `--color-accent` is set too, so the dark palette,
-   ink included, draws its buttons, rings and selected states from the same purple. The admin app
+/* The one hue in every app: #f97316, the owner's personal-sites orange (preact-components
+   docs/design-language.md) and the favicon's fill. The library gives a light accent the near-black
+   label `oklch(0.1 0 0)` on buttons and the brand tile by itself (7.34:1 on #f97316);
+   `--color-primary-foreground` is set to the same value for what the primary draws without that
+   rule, such as the skip-to-content link. `--color-accent` is set too, so the dark palette, ink
+   included, draws its buttons, rings and selected states from the same orange. The admin app
    differs from the product only by the "Admin" badge beside the mark. */
 :root {
-  --color-primary: oklch(0.381 0.176 305);
-  --color-accent: oklch(0.381 0.176 305);
+  --color-primary: oklch(0.705 0.187 47.6);
+  --color-primary-foreground: oklch(0.1 0 0);
+  --color-accent: oklch(0.705 0.187 47.6);
+}
+
+/* Light palette only: the current tab and rail item, and every `text-selected` or `border-selected`
+   use the text colour, as preact-components docs/design-language.md asks of the personal sites
+   ("focus and current in the text colour"). The orange reads only ~2.4:1 on the pale tint of the
+   current item. This file is unlayered and would beat the library's layered `.dark` rule, so
+   `:not(.dark)` leaves the dark palette, ink included, to the library. */
+:root:not(.dark) {
+  --color-selected-text: var(--color-foreground);
 }

@@ -1,489 +1,344 @@
 import type { JSX } from "preact"
-import type { PublicContactLink } from "@domain/contact-links"
-import {
-  IconArrowRight,
-  IconCreditCard,
-  IconGitHub,
-  IconGlobe,
-  IconServer,
-  IconShieldCheck,
-  IconUsers,
-  IconZap,
-} from "@spy4x/preact-icons"
-import { Avatar } from "@spy4x/preact-ui/avatar"
+import { IconCalendar } from "@spy4x/preact-icons"
 import { Button } from "@spy4x/preact-ui/button"
-import { FaqList } from "@spy4x/preact-ui/faq-list"
-import { FeatureCard } from "@spy4x/preact-ui/feature-card"
-import { WindowFrame } from "@spy4x/preact-ui/window-frame"
-import { faqPageJsonLd } from "@spy4x/platform/universal/seo"
 import { Band } from "../components/band.tsx"
-import { BuiltOnSeed } from "../components/built-on-seed.tsx"
-import { CtaBand } from "../components/cta-band.tsx"
-import { TwoPaths } from "../components/two-paths.tsx"
-import { SectionIntro } from "../components/section-intro.tsx"
-import { HeroDemo } from "../islands/videos.tsx"
-import { shotSrcset } from "../components/shot.tsx"
-import { asset, Head } from "@spy4x/preact-server"
-import { organizationId, organizationJsonLd } from "../contact-links.ts"
-import { HIRE_PRICES, hirePrice } from "../hire.ts"
+import { ClosingBand } from "../components/closing-band.tsx"
+import { ARROW, HomeSection, TAP_AREA, TEXT_LINK } from "../components/home-section.tsx"
+import { NewTabHint } from "../components/new-tab-hint.tsx"
+import { PromiseTimeline } from "../components/promise-timeline.tsx"
+import { TestimonialCard } from "../components/testimonial-card.tsx"
+import { WithNote } from "../components/with-note.tsx"
+import { eventAttrs } from "../content/analytics.ts"
 import {
-  AUTHOR_URL,
-  PERSON_JSON_LD,
-  REPOSITORY_URL,
-  SITE_AUTHOR,
-  SITE_NAME,
-  SiteFrame,
-  type SitePageHead,
-  softwareId,
-  softwareJsonLd,
-  spaLinks,
-  TRY_ENTRY,
-  TRY_REL,
-} from "../site.tsx"
-import { SITE_LANGUAGES } from "../languages.ts"
-import { plainText, useSite } from "../use-site.tsx"
+  ALSO_WORK,
+  BOOK_HREF,
+  BOOK_LABEL,
+  BRIEF_HREF,
+  BRIEF_LABEL,
+  CASE_STUDIES,
+  HERO_PROMISES,
+  HOME_AI_ANSWER,
+  HOME_AI_HEADING,
+  HOME_AI_LINK_LABEL,
+  HOME_AI_PATH,
+  HOME_DESCRIPTION,
+  HOME_DIRECT,
+  HOME_H1_CLAIM,
+  HOME_H1_NAME,
+  HOME_LEAD,
+  HOME_TEAM_LINE,
+  HOME_TEAM_LINK_LABEL,
+  HOME_TITLE,
+  HOME_VIDEO_CAPTION,
+  HOME_VIDEO_ID,
+  HOME_VIDEO_LABEL,
+  HOME_VIDEO_LENGTH,
+  homeProofLine,
+  OFFERS,
+  PRICING_RULE,
+  PROOF_NOTE,
+  TESTIMONIALS,
+  UPWORK_URL,
+  WORDS,
+} from "../content/home.ts"
+import { HOME_JSON_LD } from "../content/home-json-ld.ts"
+import { HomeVideo } from "../islands/home-video.tsx"
+import { SiteFrame } from "../site.tsx"
 import { define } from "../utils.ts"
-import type { Translator } from "@spy4x/platform/universal/i18n"
-import { siteEnglishText } from "@ui/site-text.ts"
 
-export { AI_PROMPT, QUICK_START } from "../components/two-paths.tsx"
-
-// Seed's own site: see docs/start-a-product.md (also the llms.txt summary)
-/** The home page's title and description in the language of `t`. */
-export function homeHead(t: Translator<string>): { title: string; description: string } {
-  return { title: t.t(`Home.title`), description: t.t(`Home.description`) }
+/** The home page's title and description: the old website's, in English only. */
+export function homeHead(): { title: string; description: string } {
+  return { title: HOME_TITLE, description: HOME_DESCRIPTION }
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-03`
+export const HOME_UPDATED = `2026-12-19`
 
-/** The home page's head in English, for the page list and `llms.txt`. */
-export const HOME_HEAD = homeHead(siteEnglishText())
+/** The home page's head, for the page list and `llms.txt`. */
+export const HOME_HEAD = homeHead()
 
-/**
- * The one-minute demo in the hero: the README's video in `media/demo/`, with the notes list as its
- * poster. Its JSON-LD and its entry in the video sitemap read these facts.
- */
-export const HOME_VIDEO = {
-  mp4: `/video/demo.mp4`,
-  poster: `/shots/notes-dark-1280.webp`,
-  width: 1280,
-  height: 800,
-  /** The length, rounded to whole seconds (`ffprobe` says 56.5). */
-  seconds: 57,
-  /** When the recording was committed, with its timezone. */
-  uploadDate: `2026-11-30T18:10:11+07:00`,
-} as const
-
-/** The video's name and description in the language of `t`. */
-export function homeVideoText(t: Translator<string>): { title: string; description: string } {
-  return { title: t.t(`HomeHero.demoTitle`), description: t.t(`HomeHero.demoCaption`) }
-}
-
-/** The questions by their catalog keys, each written out so the catalog test finds it. */
-const FAQ = [
-  {
-    id: `faq-production`,
-    question: `HomeFaq.productionQuestion`,
-    answer: `HomeFaq.productionAnswer`,
-  },
-  { id: `faq-try`, question: `HomeFaq.tryQuestion`, answer: `HomeFaq.tryAnswer` },
-  { id: `faq-free`, question: `HomeFaq.freeQuestion`, answer: `HomeFaq.freeAnswer` },
-  { id: `faq-client-work`, question: `HomeFaq.clientQuestion`, answer: `HomeFaq.clientAnswer` },
-  { id: `faq-stack`, question: `HomeFaq.stackQuestion`, answer: `HomeFaq.stackAnswer` },
-  // Seed's own site: see docs/start-a-product.md
-  { id: `faq-build`, question: `HomeFaq.buildQuestion`, answer: `HomeFaq.buildAnswer` },
-] as const
-
-/** The values the answers fill in: the starting price of a build. */
-function faqValues(t: Translator<string>) {
-  return { price: hirePrice(HIRE_PRICES.mvpFrom, t.language) }
-}
-
-/** The questions in the language of `t`, each answer as plain text for the structured data. */
-function faqItems(t: Translator<string>) {
-  return FAQ.map(({ id, question, answer }) => ({
-    id,
-    question: t.t(question),
-    answerText: plainText(t, answer, faqValues(t)),
-  }))
-}
-
-/**
- * The page's structured data: the site, the software and its author, the video, the questions,
- * and the organization with its contact links once there are any.
- */
-function homeJsonLd(
-  t: Translator<string>,
-  origin: string,
-  contactLinks: readonly PublicContactLink[],
-): unknown[] {
-  const organization = organizationJsonLd(origin, contactLinks)
-  const video = homeVideoText(t)
-  return [
-    {
-      "@type": `WebSite`,
-      "@id": `${origin}/#website`,
-      name: SITE_NAME,
-      url: `${origin}/`,
-      inLanguage: SITE_LANGUAGES,
-      // Whoever runs the site: the organization with the contact links once there is one.
-      publisher: { "@id": organization ? organizationId(origin) : PERSON_JSON_LD["@id"] },
-      about: { "@id": softwareId(origin) },
-    },
-    softwareJsonLd(origin),
-    {
-      "@type": `VideoObject`,
-      "@id": `${origin}/#video`,
-      name: video.title,
-      description: video.description,
-      thumbnailUrl: `${origin}${HOME_VIDEO.poster}`,
-      contentUrl: `${origin}${HOME_VIDEO.mp4}`,
-      uploadDate: HOME_VIDEO.uploadDate,
-      duration: `PT${HOME_VIDEO.seconds}S`,
-      width: HOME_VIDEO.width,
-      height: HOME_VIDEO.height,
-      about: { "@id": softwareId(origin) },
-    },
-    PERSON_JSON_LD,
-    faqPageJsonLd(faqItems(t)),
-    ...(organization ? [organization] : []),
-  ]
-}
-
-/**
- * How wide a picture in the page's column is drawn below 1024 px: the viewport less the column's
- * gutters and the frame's borders. A phone then fetches a 640 or 800 px file, not the 1280 px one.
- */
-const COLUMN_SIZES = `(min-width: 640px) calc(100vw - 52px), calc(100vw - 36px)`
-
-/** Preact's types lack `imagesizes`, which the HTML standard defines on a preload. */
-const PRELOAD_SIZES = { imagesizes: `960px` }
-
-/**
- * Fetches the demo's poster early where it is on the first screen (1024 px and up). The poster
- * itself loads lazily: on a phone an early fetch of it delays the text that is the page's largest
- * paint. The render layer adds the build id to the poster's `srcset` but not to a preload's
- * `imagesrcset`, so `asset()` adds it here: a different URL would fetch the poster twice.
- */
-function HeroPosterPreload(): JSX.Element {
-  const srcset = shotSrcset(`notes`, `dark`, `desktop`).split(`, `).map((entry) => {
-    const [url, width] = entry.split(` `)
-    return `${asset(url)} ${width}`
-  }).join(`, `)
+/** The proof line with each figure on one line: a break may fall only between the figures. */
+function ProofLine(): JSX.Element {
+  const parts = homeProofLine().split(` · `)
   return (
-    <Head>
-      <link
-        rel="preload"
-        as="image"
-        imageSrcSet={srcset}
-        {...PRELOAD_SIZES}
-        fetchpriority="high"
-        media="(min-width: 1024px)"
-      />
-    </Head>
+    <p data-home-proof-line class="text-sm font-medium text-foreground">
+      {parts.map((part, index) => (
+        <>
+          {index > 0 && ` · `}
+          <span class="whitespace-nowrap">{part}</span>
+        </>
+      ))}
+    </p>
   )
 }
 
-/** A text link in the primary colour, underlined. */
-const TEXT_LINK = `text-primary underline`
-
-function Hero({ demoHref }: { demoHref: string }): JSX.Element {
-  const { t, rich, href } = useSite()
+/** The work cards, then the line naming the other client work. */
+function Work(): JSX.Element {
   return (
-    <section id="hero" aria-labelledby="hero-title" class="relative overflow-hidden">
-      <HeroPosterPreload />
-      <div aria-hidden="true" class="site-grid pointer-events-none absolute inset-0" />
-      <div class="site-glow relative">
-        <div class="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pb-12 pt-12 sm:px-6 lg:px-8 lg:pb-16 lg:pt-16">
-          <div class="mx-auto flex max-w-3xl flex-col items-start gap-6 sm:items-center sm:text-center">
-            <h1
-              id="hero-title"
-              class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+    <>
+      <ul class="grid gap-6 md:grid-cols-3">
+        {CASE_STUDIES.map((project) => (
+          <li key={project.slug} data-home-work={project.slug} class="flex flex-col gap-3">
+            <a
+              href={`/work/${project.slug}`}
+              class="block overflow-hidden rounded-xl border border-subtle bg-surface"
+              tabindex={-1}
+              aria-hidden="true"
             >
-              {t.t(`HomeHero.title`)}
-            </h1>
-            <p class="text-lg text-muted text-pretty">{t.t(`HomeHero.lead`)}</p>
-            <div class="flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
-              <Button
-                href={demoHref}
-                rel={TRY_REL}
-                size="lg"
-                data-e2e="home-try-demo"
-                data-umami-event="try-demo"
-                data-umami-event-from="hero"
+              <img
+                src={`/img/projects/${project.slug}/card.webp`}
+                width={project.card.width}
+                height={project.card.height}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="mx-auto block h-auto max-h-64 w-auto max-w-full"
+              />
+            </a>
+            <h3 class="text-lg font-semibold">
+              <a
+                href={`/work/${project.slug}`}
+                data-e2e={`home-view-${project.slug}`}
+                {...eventAttrs(`cta`, { place: `body`, target: `/work/${project.slug}` })}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
-                {t.t(TRY_ENTRY.label)}
-              </Button>
+                {project.outcome}
+              </a>
+            </h3>
+            <p class="text-sm text-muted">
+              {project.title} · {project.role} · {project.period}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-sm text-muted">
+        {WORDS.otherWork} {ALSO_WORK.map((work, index) => (
+          <>
+            {index > 0 && `, `}
+            <a
+              href={`/work/${work.slug}`}
+              {...eventAttrs(`cta`, { place: `body`, target: `/work/${work.slug}` })}
+              class={TEXT_LINK}
+            >
+              {work.label}
+            </a>
+          </>
+        ))}
+      </p>
+    </>
+  )
+}
+
+/** The four services with their prices, the pricing rule and the line about quotes. */
+function Services(): JSX.Element {
+  return (
+    <>
+      <ul data-home-offers class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {OFFERS.map((offer) => (
+          <li
+            key={offer.slug}
+            data-home-offer={offer.slug}
+            class="flex flex-col gap-1 rounded-xl border border-subtle bg-surface p-6"
+          >
+            <h3 class="text-lg font-semibold">
+              <a
+                href={`/catalog/${offer.slug}`}
+                {...eventAttrs(`cta`, { place: `card`, target: `/catalog/${offer.slug}` })}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
+              >
+                {offer.shortTitle}
+              </a>
+            </h3>
+            <p class="text-sm text-muted">{offer.delivery}</p>
+            <p class="mt-auto pt-2 font-medium">{offer.price}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 text-sm text-muted">
+        {PRICING_RULE} {WORDS.pricingFrom}
+      </p>
+    </>
+  )
+}
+
+/**
+ * The home page: who Anton is and what he offers, from the hero's claim to the Book and brief
+ * buttons. Its text, links and numbers live in `content/home.ts`. The page needs no JavaScript;
+ * the only island is the hero's video.
+ */
+export default define.page(function Home({ state }) {
+  const head = { ...homeHead(), og: `home` as const, jsonLd: HOME_JSON_LD }
+  return (
+    <SiteFrame state={state} path="/" head={head}>
+      <Band tone="glow" labelledBy="home-hero">
+        <div
+          data-home-section="hero"
+          class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-6"
+        >
+          <div class="flex min-w-0 flex-col gap-6">
+            <h1
+              id="home-hero"
+              data-home-h1
+              class="text-4xl font-bold tracking-tight text-balance sm:text-5xl"
+            >
+              <span
+                data-home-h1-name
+                class="block text-base font-medium tracking-normal text-muted sm:text-lg"
+              >
+                {HOME_H1_NAME}
+              </span>
+              <span data-home-h1-claim class="mt-2 block">{HOME_H1_CLAIM}</span>
+            </h1>
+            <p data-home-lead class="max-w-2xl text-lg text-pretty">{HOME_LEAD}</p>
+            <div
+              data-home-actions
+              class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
+            >
+              {state.scheduleUrl && (
+                <Button
+                  href={BOOK_HREF}
+                  size="lg"
+                  data-e2e="hero-book-call"
+                  {...eventAttrs(`book`, { place: `hero` })}
+                >
+                  <IconCalendar class="size-5" aria-hidden="true" />
+                  {BOOK_LABEL}
+                </Button>
+              )}
               <Button
-                href={REPOSITORY_URL}
+                href={BRIEF_HREF}
                 variant="outline"
                 size="lg"
-                data-umami-event="github"
-                data-umami-event-from="hero"
+                {...eventAttrs(`brief`, { place: `hero` })}
               >
-                <IconGitHub class="size-5" /> {t.t(`HomeHero.github`)}
+                {BRIEF_LABEL}
               </Button>
             </div>
-            {/* Seed's own site: see docs/start-a-product.md */}
-            <p class="text-pretty" data-e2e="home-founders-line">
-              {rich(`HomeHero.founders`, {
-                link: (text) => (
-                  <a
-                    href={href(`/for-founders`)}
-                    class={`font-medium ${TEXT_LINK}`}
-                    data-umami-event="founders-page"
-                    data-umami-event-from="hero"
-                  >
-                    {text}
-                  </a>
-                ),
-              })}
-            </p>
-            <p class="text-sm text-muted">
+          </div>
+          <div class="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <HomeVideo
+              videoId={HOME_VIDEO_ID}
+              label={HOME_VIDEO_LABEL}
+              caption={HOME_VIDEO_CAPTION}
+              length={HOME_VIDEO_LENGTH}
+            />
+          </div>
+          <div class="flex min-w-0 flex-col gap-6">
+            <div data-home-proof>
+              <WithNote id="upwork-profile" note={PROOF_NOTE}>
+                <ProofLine />
+              </WithNote>
+            </div>
+            <p data-home-direct class="text-sm text-muted">{HOME_DIRECT}</p>
+            <p data-home-promises class="text-sm">
+              {HERO_PROMISES.join(` · `)}.{" "}
               <a
-                href={href(`/features#runtime`)}
-                class="underline decoration-subtle underline-offset-4 hover:text-foreground"
-                data-umami-event="runtime-plan"
-                data-umami-event-from="hero"
+                href="/how-i-work"
+                {...eventAttrs(`cta`, { place: `hero`, target: `/how-i-work` })}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
               >
-                {t.t(`HomeHero.stack`)}
+                {WORDS.howTheseWork}
+                {ARROW}
+              </a>
+            </p>
+            <p data-home-upwork class="mt-2 text-sm">
+              {WORDS.foundOnUpwork}{" "}
+              <a
+                href={UPWORK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                {...eventAttrs(`outbound`, { to: `upwork`, place: `hero` })}
+                class={`${TAP_AREA} ${TEXT_LINK}`}
+              >
+                {WORDS.hireOnUpwork}
+                <NewTabHint />
               </a>
             </p>
           </div>
-          {
-            /* The README's demo, recorded dark, with its dark poster in both page themes. `data-no-zoom`
-              keeps the poster out of the screenshot lightbox. */
-          }
-          <div data-no-zoom class="mx-auto w-full max-w-240">
-            <WindowFrame variant="plain" caption={t.t(`HomeHero.demoCaption`)}>
-              <HeroDemo
-                poster={{
-                  src: HOME_VIDEO.poster,
-                  srcset: shotSrcset(`notes`, `dark`, `desktop`),
-                  sizes: `(min-width: 1024px) 960px, ${COLUMN_SIZES}`,
-                  width: HOME_VIDEO.width,
-                  height: HOME_VIDEO.height,
-                }}
-                sources={[
-                  { src: `/video/demo.webm`, type: `video/webm; codecs="vp9, opus"` },
-                  { src: HOME_VIDEO.mp4, type: `video/mp4` },
-                ]}
-                title={t.t(`HomeHero.demoTitle`)}
-                playLabel={t.t(`DemoVideo.playLabel`)}
-                errorLabel={t.t(`DemoVideo.errorLabel`)}
-                openFileLabel={t.t(`DemoVideo.openFileLabel`)}
-                data-e2e="hero-demo"
-                data-analytics-press="demo-video-play"
-              />
-            </WindowFrame>
-          </div>
         </div>
-      </div>
-    </section>
-  )
-}
+      </Band>
 
-/**
- * "What already works": six short cards, three to a row from `lg`, each linking to its feature's
- * page, then the link to `/features`, which has the pictures. No pictures here: with them the
- * section was a third of the page.
- */
-function Features(): JSX.Element {
-  const { t, href } = useSite()
-  return (
-    <Band id="features" labelledBy="features-title" tone="alt">
-      <div class="flex flex-col gap-12">
-        <SectionIntro
-          id="features-title"
-          eyebrow={t.t(`HomeFeatures.eyebrow`)}
-          title={t.t(`HomeFeatures.title`)}
-          lead={t.t(`HomeFeatures.lead`)}
-        />
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <FeatureCard
-            id="feature-sign-in"
-            title={t.t(`HomeFeatures.signInTitle`)}
-            Icon={IconShieldCheck}
-            href={href(`/features/sign-in`)}
-            linkLabel={t.t(`HomeFeatures.signInLink`)}
-          >
-            {t.t(`HomeFeatures.signInText`)}
-          </FeatureCard>
-          <FeatureCard
-            id="feature-billing"
-            title={t.t(`HomeFeatures.billingTitle`)}
-            Icon={IconCreditCard}
-            href={href(`/features/billing`)}
-            linkLabel={t.t(`HomeFeatures.billingLink`)}
-          >
-            {t.t(`HomeFeatures.billingText`)}
-          </FeatureCard>
-          <FeatureCard
-            id="feature-realtime"
-            title={t.t(`HomeFeatures.realtimeTitle`)}
-            Icon={IconZap}
-            href={href(`/features/realtime`)}
-            linkLabel={t.t(`HomeFeatures.realtimeLink`)}
-          >
-            {t.t(`HomeFeatures.realtimeText`)}
-          </FeatureCard>
-          <FeatureCard
-            id="feature-teams"
-            title={t.t(`HomeFeatures.groupsTitle`)}
-            Icon={IconUsers}
-            href={href(`/features/groups`)}
-            linkLabel={t.t(`HomeFeatures.groupsLink`)}
-          >
-            {t.t(`HomeFeatures.groupsText`)}
-          </FeatureCard>
-          {/* The card draws its own link; Umami counts a click on anything inside this wrapper. */}
-          <div class="contents" data-umami-event="home-admin-card">
-            <FeatureCard
-              id="feature-admin"
-              title={t.t(`HomeFeatures.adminTitle`)}
-              Icon={IconServer}
-              href={href(`/admin`)}
-              linkLabel={t.t(`HomeFeatures.adminLink`)}
-            >
-              {t.t(`HomeFeatures.adminText`)}
-            </FeatureCard>
-          </div>
-          <FeatureCard
-            id="feature-website"
-            title={t.t(`HomeFeatures.websiteTitle`)}
-            Icon={IconGlobe}
-            href={href(`/features#website`)}
-            linkLabel={t.t(`HomeFeatures.websiteLink`)}
-          >
-            {t.t(`HomeFeatures.websiteText`)}
-          </FeatureCard>
-          <a
-            href={href(`/features`)}
-            class="site-lift flex items-center justify-between gap-4 rounded-card border border-dashed border-strong p-6 text-lg font-semibold hover:border-primary md:col-span-2 lg:col-span-3"
-            data-e2e="home-all-features"
-          >
-            {t.t(`HomeFeatures.all`)}
-            <IconArrowRight class="size-5 text-primary" />
-          </a>
-        </div>
-      </div>
-    </Band>
-  )
-}
-
-// Seed's own site: see docs/start-a-product.md
-/** Who builds Seed: the owner's photo, a few sentences and four links. */
-function WhoBuilds(): JSX.Element {
-  const { t, href } = useSite()
-  return (
-    <Band id="who" labelledBy="who-title" width="3xl">
-      <div class="flex flex-col gap-6">
-        <div class="flex items-center gap-4">
-          {/* 48 px drawn, so the 64 px file covers it on most screens. */}
-          <Avatar src="/anton/photo-64.webp" name={SITE_AUTHOR.name} alt="" size="lg" />
-          <SectionIntro
-            id="who-title"
-            eyebrow={t.t(`HomeWho.eyebrow`)}
-            title={t.t(`HomeWho.title`)}
-          />
-        </div>
-        <p class="text-lg text-muted text-pretty">{t.t(`HomeWho.text`)}</p>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 font-medium">
-          <li>
-            <a
-              href={href(`/for-founders`)}
-              class={TEXT_LINK}
-              data-e2e="home-who-founders"
-              data-umami-event="founders-page"
-              data-umami-event-from="who"
-            >
-              {t.t(`HomeWho.build`)}
-            </a>
-          </li>
-          <li>
-            <a href={`${AUTHOR_URL}/about`} class={TEXT_LINK}>{t.t(`HomeWho.about`)}</a>
-          </li>
-          <li>
-            <a href="https://www.upwork.com/freelancers/ashubin" class={TEXT_LINK}>
-              {t.t(`HomeWho.upwork`)}
-            </a>
-          </li>
-          <li>
-            <a href={`${REPOSITORY_URL}/issues`} class={TEXT_LINK}>{t.t(`HomeWho.issues`)}</a>
-          </li>
+      <HomeSection
+        id="testimonials"
+        heading="Client reviews"
+        link={{
+          href: UPWORK_URL,
+          label: `All reviews on Upwork`,
+          external: true,
+          event: eventAttrs(`outbound`, { to: `upwork` }),
+        }}
+      >
+        <ul class="grid gap-6 lg:grid-cols-3">
+          {TESTIMONIALS.map((t) => (
+            <li key={t.id} class="flex">
+              <TestimonialCard t={t} />
+            </li>
+          ))}
         </ul>
-      </div>
-    </Band>
-  )
-}
+      </HomeSection>
 
-function Questions(): JSX.Element {
-  const { t, href, rich } = useSite()
-  const link = (to: string, from?: string) => (text: string) => (
-    <a
-      href={href(to)}
-      class={TEXT_LINK}
-      {...(from ? { "data-umami-event": `founders-page`, "data-umami-event-from": from } : {})}
-    >
-      {text}
-    </a>
-  )
-  return (
-    <Band id="faq" labelledBy="faq-title" width="3xl" tone="alt">
-      <div class="flex flex-col gap-8">
-        <SectionIntro
-          id="faq-title"
-          eyebrow={t.t(`HomeFaq.eyebrow`)}
-          title={t.t(`HomeFaq.title`)}
-        />
-        <FaqList
-          items={FAQ.map(({ id, question, answer }) => ({
-            id,
-            question: t.t(question),
-            answer: (
-              <p>
-                {rich(answer, {
-                  code: (text) => <code>{text}</code>,
-                  status: link(`/features#status`),
-                  // Seed's own site: see docs/start-a-product.md
-                  compare: link(`/compare`),
-                  link: link(`/for-founders`, `faq`),
-                }, faqValues(t))}
-              </p>
-            ),
-          }))}
-        />
-      </div>
-    </Band>
-  )
-}
+      <HomeSection
+        id="why-ai"
+        heading={HOME_AI_HEADING}
+        link={{
+          href: HOME_AI_PATH,
+          label: HOME_AI_LINK_LABEL,
+          event: eventAttrs(`cta`, { place: `body`, target: HOME_AI_PATH }),
+        }}
+      >
+        <div class="flex max-w-3xl flex-col gap-4">
+          <p data-home-ai class="text-lg text-pretty">{HOME_AI_ANSWER}</p>
+          <p data-home-team class="text-pretty">
+            {HOME_TEAM_LINE}{" "}
+            <a
+              href={BRIEF_HREF}
+              {...eventAttrs(`brief`, { place: `body` })}
+              class={`${TAP_AREA} ${TEXT_LINK}`}
+            >
+              {HOME_TEAM_LINK_LABEL}
+              {ARROW}
+            </a>
+          </p>
+        </div>
+      </HomeSection>
 
-/**
- * The home page: what Seed is and the way into the demo first, then the products that run on it,
- * the two ways to start, the features, who builds it and the questions. One filled button
- * throughout: try the demo. `/` in the default language and `/<language>` in every other
- * (`routes/[lang]/index.tsx`). How fast it is, how it runs and the full status list are on
- * `/features` (`#fast`, `#deploy`, `#status`); the newsletter form is the footer's.
- */
-export default define.page(function Home({ state }) {
-  const { t } = useSite()
-  const spa = spaLinks(state)
-  const head: SitePageHead = {
-    ...homeHead(t),
-    og: `home`,
-    jsonLd: homeJsonLd(t, state.webAppOrigin, state.contactLinks ?? []),
-  }
-  return (
-    <SiteFrame state={state} path="/" head={head}>
-      <Hero demoHref={spa.try} />
-      {/* Seed's own site: see docs/start-a-product.md */}
-      <BuiltOnSeed id="status" />
-      <TwoPaths />
-      <Features />
-      <WhoBuilds />
-      <Questions />
-      <CtaBand demoHref={spa.try} />
+      <HomeSection
+        id="work"
+        heading="Client work"
+        link={{
+          href: `/work`,
+          label: `All client work`,
+          event: eventAttrs(`cta`, { place: `body`, target: `/work` }),
+        }}
+      >
+        <Work />
+      </HomeSection>
+
+      <HomeSection
+        id="how-it-works"
+        heading="How a project runs"
+        link={{
+          href: `/how-i-work`,
+          label: `The five promises in full`,
+          event: eventAttrs(`cta`, { place: `body`, target: `/how-i-work` }),
+        }}
+      >
+        <PromiseTimeline />
+      </HomeSection>
+
+      <HomeSection
+        id="services"
+        heading="Services and prices"
+        link={{
+          href: `/catalog`,
+          label: `All services and prices`,
+          event: eventAttrs(`cta`, { place: `body`, target: `/catalog` }),
+        }}
+      >
+        <Services />
+      </HomeSection>
+
+      <ClosingBand heading="Book a call or send a brief" scheduleUrl={state.scheduleUrl} />
     </SiteFrame>
   )
 })

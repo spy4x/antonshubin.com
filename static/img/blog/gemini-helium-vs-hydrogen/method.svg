@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430"
+  viewBox="0 0 640 430" role="img"
+  aria-label="The test in five steps: the same brief and an offline copy of the repository go to Helium and Hydrogen at medium effort; each patch must pass the repository's checks and its new tests must fail without the fix, up to three rounds; names are stripped so the patches become Candidate A and Candidate B; Claude Opus 5.5 High and GPT-6.3 Astra High judge them. Judges from Google on the jury: 0.">
+  <rect width="640" height="430" rx="12" fill="#25211d" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+      markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#8a837a" />
+    </marker>
+  </defs>
+  <g stroke="#8a837a" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M280 108L190 144" />
+    <path d="M360 108L450 144" />
+    <path d="M170 180L250 212" />
+    <path d="M470 180L390 212" />
+    <path d="M320 246V270" />
+    <path d="M260 306L200 332" />
+    <path d="M380 306L440 332" />
+  </g>
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+    <text x="24" y="38" font-size="19" font-weight="600"
+      fill="#efebe2">How each task ran</text>
+  </g>
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    text-anchor="middle">
+    <rect x="190" y="70" width="260" height="38" rx="8" fill="#413c38" />
+    <text x="320" y="95" font-size="14"
+      fill="#efebe2">Same brief, offline repository copy</text>
+
+    <rect x="70" y="144" width="200" height="36" rx="8" fill="#3593d0" />
+    <text x="170" y="168" font-size="14" font-weight="600"
+      fill="#25211d">Helium, medium</text>
+    <rect x="370" y="144" width="200" height="36" rx="8" fill="#cf7a1f" />
+    <text x="470" y="168" font-size="14" font-weight="600"
+      fill="#25211d">Hydrogen, medium</text>
+
+    <rect x="110" y="212" width="420" height="34" rx="8" fill="#413c38" />
+    <text x="320" y="234" font-size="14"
+      fill="#efebe2">Checks green, new tests fail without the fix. Up to 3 rounds</text>
+
+    <rect x="150" y="272" width="340" height="34" rx="8" fill="#413c38" />
+    <text x="320" y="294" font-size="14"
+      fill="#efebe2">Names stripped: Candidate A, Candidate B</text>
+
+    <rect x="70" y="332" width="220" height="36" rx="8" fill="#2f2a26"
+      stroke="#bcb7af" />
+    <text x="180" y="355" font-size="14"
+      fill="#efebe2">Claude Opus 5.5 High</text>
+    <rect x="350" y="332" width="220" height="36" rx="8" fill="#2f2a26"
+      stroke="#bcb7af" />
+    <text x="460" y="355" font-size="14"
+      fill="#efebe2">GPT-6.3 Astra High</text>
+
+    <text x="320" y="406" font-size="15" font-weight="600"
+      fill="#8ec5ec">Judges from Google on the jury: 0</text>
+  </g>
+</svg>

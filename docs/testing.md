@@ -139,7 +139,7 @@ file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
 fails when that tag differs from `TS_LIBS_TAG`, and
 `deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
 quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
-tool files, Seed's `deno.jsonc`) are checked the same way against
+tool files, Seed's `deno.jsonc` and README) are checked the same way against
 `test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
 with the ref in the path, so a version bump without
 `deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`
@@ -179,6 +179,11 @@ without it. And when a click or a submit navigates, wait for that navigation
 itself (`Promise.all([page.waitForNavigation(), click])` or `page.waitForURL`)
 instead of a bare `waitForLoadState` after it, which can resolve on the old
 page. Never retry a test on this error.
+
+Playwright's `:visible` checks only the element it is attached to, so
+`section:visible .c` still matches a `.c` that is `display:none`. Put it on the
+last compound of the selector (`section .c:visible`) or use
+`.filter({ visible: true })`; both treat `opacity: 0` as visible.
 
 - `test/lead-form.browser.test.ts` (#157): submits the lead form (stubbing
   `/api/lead`), asserts focus lands on the success heading without scrolling the
@@ -246,8 +251,10 @@ page. Never retry a test on this error.
   fields, a secondary button, a rail entry, the rail's portrait and a More sheet
   row (opened directly, since More is phone-only) while hovered and focused, and
   fails on a source class in `routes/`, `components/` or `islands/` that uses an
-  accent token for anything but a background. Since preact-components#571 it
-  also checks that the project gallery's Previous/Next
+  accent token for anything but a background. Its style sheet scan also covers
+  the extra pages' inline sheets, an accent literal inside a custom property and
+  a variable an element's ancestor sets to the accent (#830). Since
+  preact-components#571 it also checks that the project gallery's Previous/Next
   (`navigationVariant="ghost"`) are transparent inside a Rule strong border and
   fill on hover, and that their row stays 40px tall with and without them.
   `test/no-emoji.test.ts` (not browser-driven — a plain `startSite()` +

@@ -3,13 +3,11 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
-import Pricing, { handler as pricing } from "./routes/[[lang]]/pricing.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { localePath, pathLanguage, segmentLanguage, SITE_LANGUAGES } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
-import { hirePrice } from "./hire.ts"
 import { catalogPrice } from "./components/catalog.tsx"
 
 const config: MpaConfig = {
@@ -28,7 +26,7 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 /** A page behind the language guard at the address shape `routes/[[lang]]/` gives it. */
 const guarded = new App<State>()
-  .get("{/:lang}?/pricing", languageMiddleware, (ctx) => ctx.text(`pricing`))
+  .get("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`terms`))
   .handler()
 
 /** Real pages behind the website's middleware, `_app` and root layout, as in production. */
@@ -36,7 +34,6 @@ const pages = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
-  .route("{/:lang}?/pricing", { component: view(Pricing), handler: pricing })
   .route("{/:lang}?/terms", { component: view(Terms) })
   .handler()
 
@@ -44,8 +41,8 @@ const pages = new App<State>()
 const routed = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .get("/", (ctx) => ctx.text(`home`))
-  .get("{/:lang}?/pricing", languageMiddleware, (ctx) => ctx.text(`pricing`))
-  .post("{/:lang}?/pricing", languageMiddleware, (ctx) => ctx.text(`posted`))
+  .get("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`terms`))
+  .post("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`posted`))
   .get("/:lang", languageMiddleware, (ctx) => ctx.text(`home`))
   .handler()
 
@@ -59,11 +56,8 @@ async function get(app: typeof guarded, path: string) {
 }
 
 describe("the language segment of an address (#276)", () => {
-  it("serves each language at its own prefix and the default one without a prefix", () => {
+  it("serves the default language without a prefix", () => {
     expect(segmentLanguage(undefined)).toEqual({ kind: `serve`, language: `en` })
-    for (const language of SITE_LANGUAGES.filter((language) => language !== `en`)) {
-      expect(segmentLanguage(language)).toEqual({ kind: `serve`, language })
-    }
   })
 
   it("redirects the default language's own prefix", () => {
@@ -95,19 +89,18 @@ describe("the language segment of an address (#276)", () => {
   })
 
   it("reads a page's language and its path from the address alone", () => {
-    expect(pathLanguage(`/de/pricing`)).toEqual({ language: `de`, path: `/pricing` })
-    expect(pathLanguage(`/pt-BR`)).toEqual({ language: `pt-BR`, path: `/` })
-    expect(pathLanguage(`/pricing`)).toEqual({ language: `en`, path: `/pricing` })
-    expect(pathLanguage(`/PT-br/pricing`)).toEqual({ language: `en`, path: `/PT-br/pricing` })
-    expect(pathLanguage(`/__proto__/pricing`)).toEqual({
+    expect(pathLanguage(`/de/terms`)).toEqual({ language: `en`, path: `/de/terms` })
+    expect(pathLanguage(`/terms`)).toEqual({ language: `en`, path: `/terms` })
+    expect(pathLanguage(`/PT-br/terms`)).toEqual({ language: `en`, path: `/PT-br/terms` })
+    expect(pathLanguage(`/__proto__/terms`)).toEqual({
       language: `en`,
-      path: `/__proto__/pricing`,
+      path: `/__proto__/terms`,
     })
   })
 
   it("builds each language's address of a page, keeping a fragment on the home page", () => {
-    expect(localePath(`en`, `/pricing`)).toBe(`/pricing`)
-    expect(localePath(`de`, `/pricing`)).toBe(`/de/pricing`)
+    expect(localePath(`en`, `/terms`)).toBe(`/terms`)
+    expect(localePath(`de`, `/terms`)).toBe(`/de/terms`)
     expect(localePath(`ar`, `/`)).toBe(`/ar`)
     expect(localePath(`ru`, `/#status`)).toBe(`/ru#status`)
   })
@@ -116,27 +109,27 @@ describe("the language segment of an address (#276)", () => {
 describe("languageMiddleware", () => {
   it("lets the default language and every served language through", async () => {
     for (const language of SITE_LANGUAGES) {
-      const { status } = await get(guarded, localePath(language, `/pricing`))
+      const { status } = await get(guarded, localePath(language, `/terms`))
       expect(status, language).toBe(200)
     }
   })
 
   it("answers /en/… with a 301 to the address without the prefix, keeping the query", async () => {
-    const { status, location } = await get(guarded, `/en/pricing?plan=team`)
+    const { status, location } = await get(guarded, `/en/terms?plan=team`)
 
     expect(status).toBe(301)
-    expect(location).toBe(`/pricing?plan=team`)
+    expect(location).toBe(`/terms?plan=team`)
   })
 
   it("answers 404 for an unknown or wrongly written language, and for an empty segment", async () => {
     for (
       const path of [
-        `/xx/pricing`,
-        `/PT-br/pricing`,
-        `/__proto__/pricing`,
-        `/constructor/pricing`,
-        `/de%2F..%2Fadmin/pricing`,
-        `/%2E%2E%2Fde/pricing`,
+        `/xx/terms`,
+        `/PT-br/terms`,
+        `/__proto__/terms`,
+        `/constructor/terms`,
+        `/de%2F..%2Fadmin/terms`,
+        `/%2E%2E%2Fde/terms`,
       ]
     ) {
       const { status } = await get(guarded, path)
@@ -144,16 +137,16 @@ describe("languageMiddleware", () => {
     }
   })
 
-  it("serves //pricing as /pricing, since the server collapses repeated slashes before it routes", async () => {
-    expect((await get(guarded, `//pricing`)).status).toBe(200)
-    expect((await get(pages, `//pricing`)).html).toContain(
-      `<link rel="canonical" href="${site}/pricing"`,
+  it("serves //terms as /terms, since the server collapses repeated slashes before it routes", async () => {
+    expect((await get(guarded, `//terms`)).status).toBe(200)
+    expect((await get(pages, `//terms`)).html).toContain(
+      `<link rel="canonical" href="${site}/terms"`,
     )
   })
 
-  it("serves /../pricing as /pricing, since the URL parser resolves the dot segment first", async () => {
-    expect(new URL(`${site}/%2E%2E/pricing`).pathname).toBe(`/pricing`)
-    expect((await get(guarded, `/%2E%2E/pricing`)).status).toBe(200)
+  it("serves /../terms as /terms, since the URL parser resolves the dot segment first", async () => {
+    expect(new URL(`${site}/%2E%2E/terms`).pathname).toBe(`/terms`)
+    expect((await get(guarded, `/%2E%2E/terms`)).status).toBe(200)
   })
 })
 
@@ -161,9 +154,8 @@ describe("an address that ends in a slash", () => {
   it("answers 301 to the address without the slash, keeping the query, and that address answers 200", async () => {
     for (
       const [path, target] of [
-        [`/pricing/`, `/pricing`],
-        [`/de/pricing/?plan=team`, `/de/pricing?plan=team`],
-        [`/de/`, `/de`],
+        [`/terms/`, `/terms`],
+        [`/terms/?plan=team`, `/terms?plan=team`],
       ]
     ) {
       const { status, location } = await get(routed, path)
@@ -181,7 +173,7 @@ describe("an address that ends in a slash", () => {
   })
 
   it("leaves a POST alone, since a 301 would turn it into a GET", async () => {
-    const post = new Request(`${site}/pricing/`, {
+    const post = new Request(`${site}/terms/`, {
       method: `POST`,
       headers: { origin: site, "sec-fetch-site": `same-origin` },
     })
@@ -195,64 +187,51 @@ describe("an address that ends in a slash", () => {
 
 describe("a page's head in each language", () => {
   it("names the page's language and direction on <html>", async () => {
-    expect((await get(pages, `/pricing`)).html).toContain(`<html lang="en" dir="ltr"`)
-    expect((await get(pages, `/de/pricing`)).html).toContain(`<html lang="de" dir="ltr"`)
-    expect((await get(pages, `/ar/pricing`)).html).toContain(`<html lang="ar" dir="rtl"`)
+    expect((await get(pages, `/terms`)).html).toContain(`<html lang="en" dir="ltr"`)
   })
 
-  it("links every language version and x-default, and points the canonical at its own language", async () => {
-    const { html } = await get(pages, `/de/pricing`)
+  it("points the canonical at the page, names no other version and keeps the English title", async () => {
+    const { html } = await get(pages, `/terms`)
 
-    for (const language of SITE_LANGUAGES) {
-      expect(html).toContain(
-        `<link rel="alternate" hreflang="${language}" href="${site}${
-          localePath(language, `/pricing`)
-        }"`,
-      )
-    }
-    expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/pricing"`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/de/pricing"`)
-    expect(html).toContain(`<meta property="og:locale" content="de_DE"`)
-  })
-
-  it("translates the title and description", async () => {
-    const { html } = await get(pages, `/de/pricing`)
-
-    expect(html).toContain(
-      `<title>Seed-Preise: ein kostenloser SaaS-Starter unter MIT-Lizenz</title>`,
-    )
-    expect(html).not.toContain(`Seed pricing: a free, MIT-licensed SaaS starter`)
-  })
-
-  it("writes the hire prices the way the page's language writes money", async () => {
-    const german = (await get(pages, `/de/pricing`)).html
-    const arabic = (await get(pages, `/ar/pricing`)).html
-
-    expect(german).toContain(`8.000\u00a0$`)
-    expect(german).toContain(`150\u00a0$`)
-    expect(german).not.toContain(`$8,000`)
-    // A left-to-right mark after "US$" keeps the dollar sign beside "US" in a right-to-left line;
-    // without it the browser draws "$US 8,000".
-    expect(arabic).toContain(`\u200f8,000\u00a0US$\u200e`)
-    expect(arabic).not.toMatch(/US\$(?!\u200e)/)
-    // The free card writes its zero the same way as the prices beside it.
-    expect(german).toContain(`>0\u00a0$</span>`)
-    expect(arabic).toContain(`>\u200f0\u00a0US$\u200e</span>`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/terms"`)
+    expect(html).toContain(`<meta property="og:locale" content="en_US"`)
+    expect(html).toContain(`<title>Terms of the free Seed demo`)
   })
 
   it("ends only a right-to-left price with a left-to-right mark", () => {
-    expect(hirePrice(800_000, `de`)).toBe(`8.000\u00a0$`)
-    expect(hirePrice(800_000, `en`)).toBe(`US$8,000`)
     expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`\u200f8,000\u00a0\u20ac\u200e`)
   })
+})
 
-  it("keeps a legal page English at a translated address, says so, and names no alternates", async () => {
-    const { status, html } = await get(pages, `/de/terms`)
+describe("the site is English only (#974)", () => {
+  it("answers 404 for every other language's prefix, with or without a path", async () => {
+    for (
+      const path of [
+        `/de`,
+        `/de/terms`,
+        `/zh-CN/terms`,
+        `/ar/terms`,
+        `/de/blog/hallo`,
+      ]
+    ) {
+      expect((await get(routed, path)).status, path).toBe(404)
+    }
+    // `/de/` first drops its slash, then `/de` answers 404.
+    expect((await get(routed, `/de/`)).location).toBe(`/de`)
+  })
 
-    expect(status).toBe(200)
-    expect(html).toContain(`<html lang="de" dir="ltr"`)
-    expect(html).toContain(`Diese Seite gibt es nur auf Englisch.`)
-    expect(html).toContain(`<link rel="canonical" href="${site}/terms"`)
-    expect(html).not.toContain(`rel="alternate" hreflang=`)
+  it("serves English at its own address and sends /en/… there", async () => {
+    expect((await get(routed, `/terms`)).status).toBe(200)
+    expect((await get(routed, `/en/terms`)).location).toBe(`/terms`)
+  })
+
+  it("draws no language menu, no language links and no hreflang or og:locale:alternate", async () => {
+    const { html } = await get(pages, `/terms`)
+
+    expect(SITE_LANGUAGES).toEqual([`en`])
+    expect(html).not.toContain(`data-e2e="site-header-languages"`)
+    expect(html).not.toContain(`data-e2e="site-languages"`)
+    expect(html).not.toContain(`hreflang=`)
+    expect(html).not.toContain(`og:locale:alternate`)
   })
 })

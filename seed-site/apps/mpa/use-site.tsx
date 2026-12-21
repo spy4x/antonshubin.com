@@ -25,7 +25,7 @@ export interface Site {
   /** The translator of the page's language (`siteTranslator`). */
   t: Translator<string>
   language: Language
-  /** The address of the website's page at `path` in the page's language: `/pricing` → `/de/pricing`. */
+  /** The address of the website's page at `path` in the page's language: `/terms` → `/de/terms`. */
   href: (path: string) => string
   /** A message with spans, each tag drawn by `tags`, such as a link inside a sentence. */
   rich: (

@@ -11,7 +11,8 @@
 # The tests do not run in `DB_NAME`: the script connects there, drops and creates its own database
 # `template_e2e` and runs the stack against that, so it never shares a database with another test
 # run on the same Postgres (CI runs it beside the integration tests).
-# `FRONT_PORT`, `API_PORT`, `MPA_PORT` and `SPA_PORT` default to 8080, 8000, 8001 and 8002.
+# `FRONT_PORT`, `API_PORT`, `MPA_PORT`, `SPA_PORT` and `SCHEDULER_PORT` default to 8080, 8000, 8001,
+# 8002 and 8003.
 # Arguments go to `playwright test` as they are: `e2e/mpa/run.sh mvp.mpa.ts`.
 set -euo pipefail
 
@@ -144,6 +145,24 @@ wait_for spa-shell "${PIDS[-1]}" "http://127.0.0.1:$SPA_PORT/"
 deno run --allow-net --allow-env e2e/mpa/proxy.ts >"$SCRATCH/proxy.log" 2>&1 &
 PIDS+=($!)
 wait_for proxy "${PIDS[-1]}" "$SPA_BASE_URL/api/health"
+
+# The booking calendar's stand-in, over HTTPS with a certificate made for this run: `SCHEDULE_URL`
+# takes only an `https:` address, and `/book` frames it.
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 \
+  -keyout "$SCRATCH/scheduler.key" -out "$SCRATCH/scheduler.crt" -subj "/CN=127.0.0.1" \
+  -addext "subjectAltName=IP:127.0.0.1" 2>/dev/null
+SCHEDULER_PORT=${SCHEDULER_PORT:-8003}
+SCHEDULER_CERT="$SCRATCH/scheduler.crt" SCHEDULER_KEY="$SCRATCH/scheduler.key" \
+  SCHEDULER_PORT=$SCHEDULER_PORT \
+  deno run --allow-net=127.0.0.1 --allow-env=SCHEDULER_PORT,SCHEDULER_CERT,SCHEDULER_KEY \
+  --allow-read="$SCRATCH" e2e/mpa/scheduler.ts >"$SCRATCH/scheduler.log" 2>&1 &
+PIDS+=($!)
+for _ in $(seq 1 120); do
+  curl -fsSk --max-time 2 -o /dev/null "https://127.0.0.1:$SCHEDULER_PORT/embed" 2>/dev/null && break
+  kill -0 "${PIDS[-1]}" 2>/dev/null || { echo "scheduler stopped"; tail -n 40 "$SCRATCH/scheduler.log"; exit 1; }
+  sleep 0.5
+done
+export SCHEDULE_URL="https://127.0.0.1:$SCHEDULER_PORT"
 
 deno task mpa:build
 # Flags go before the file: after it, `deno serve` passes them to the script and ignores them.
