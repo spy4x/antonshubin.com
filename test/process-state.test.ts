@@ -36,9 +36,10 @@ const BROWSER_HELPERS = new Set(["test/browser.ts", "test/work/browser.ts"])
 /**
  * The 1-based line numbers of `source` that change the process env or cwd:
  * a direct `Deno.env.set`/`delete`/`chdir`, a bracket access to `env` or
- * `chdir`, `set` or `delete` destructured out of `Deno.env`, and a write
- * through a name bound to `Deno.env` anywhere in the same file. Comment lines
- * are skipped.
+ * `chdir`, a bracket `set` or `delete` on `Deno.env`, `set` or `delete`
+ * destructured out of `Deno.env`, `env` or `chdir` destructured out of `Deno`,
+ * and a write through a name bound to `Deno.env` or `globalThis.Deno.env`
+ * anywhere in the same file. Comment text is skipped.
  */
 export function processStateLines(source: string): number[] {
   const lines = source.split("\n").map(stripComment)
