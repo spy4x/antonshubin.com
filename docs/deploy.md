@@ -23,6 +23,11 @@ string) and its `/assets/client-entry-*.js`, and fails unless every `__frsh_c`
 and the script both carry `BUILD_ID` (`scripts/build-id-check.ts`). Unlike the
 purge, this step fails closed: an unreachable page fails the deploy too.
 
+Before anything else, the deploy loads every blog post as the server does
+(`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
+file is missing under `static/`, stops the deploy before it reaches the server,
+instead of swapping in a container that crashes at start.
+
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
 #495) and removes it after; if that step fails, it warns and the deploy goes on

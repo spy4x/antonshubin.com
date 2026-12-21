@@ -14,7 +14,7 @@ import {
   waitUntilHydrated,
   watchProblems,
 } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 // RFC 2606 host: every request to it is answered here, never by the network.
 const SCHEDULE = "https://meet.example.com"

@@ -139,7 +139,9 @@ const CONFIRM_LIMITER: RateLimiter = {
  * site at most {@link CONFIRM_MAILS_PER_SITE} (#733). A request over either gets
  * the same answer and no mail. Throws when `UNSUBSCRIBE_SECRET` is unusable;
  * each route turns that into the answer it gave before. `config` replaces the
- * list file and the secret the env names, for a test.
+ * list file and the secret the env names, for a test. A `secret` passed here is
+ * used as is, without the validation `UNSUBSCRIBE_SECRET` gets, so only tests
+ * should pass it.
  */
 export function flowDeps(
   sendMail: (mail: SubscriberMail) => Promise<MailOutcome>,

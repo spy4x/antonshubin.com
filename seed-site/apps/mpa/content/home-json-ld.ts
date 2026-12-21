@@ -79,7 +79,11 @@ export const SITE_JSON_LD: readonly unknown[] = [
     "@id": COMPANY_ID,
     name: `NeatSoft PTE LTD`,
     url: `https://neatsoft.dev`,
-    founder: { "@id": PERSON_JSON_LD["@id"] },
+    // Both founders, as neatsoft.dev lists them.
+    founder: [
+      { "@id": PERSON_JSON_LD["@id"] },
+      { "@type": `Person`, name: `Michael Distel`, url: `https://michaeldistel.com/` },
+    ],
     identifier: { "@type": `PropertyValue`, propertyID: `UEN`, value: `202300222R` },
   },
   {

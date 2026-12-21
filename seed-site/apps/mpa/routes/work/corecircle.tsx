@@ -65,7 +65,7 @@ export default define.page(function CorecirclePage({ state }) {
   const label = `${project.title} screens`
   const steps = projectScreenshots(project).map((shot, i) => ({
     id: `corecircle-${i + 1}`,
-    label: `Screen ${i + 1}`,
+    label: shot.alt,
     image: { src: shot.src, alt: shot.alt, width: shot.width ?? 460, height: shot.height ?? 996 },
   }))
   return (

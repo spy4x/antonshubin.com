@@ -43,12 +43,13 @@ siteTest(
     const html = await site.html("/work/corecircle")
     const tabs = [...html.matchAll(/role="tab"[^>]*>([\s\S]*?)<\/button>/g)]
       .map((m) => visibleText(m[1]))
-    assertEquals(tabs, ["Screen 1", "Screen 2", "Screen 3", "Screen 4"])
+    assertEquals(tabs, ["Feed", "Create workout", "Profile", "Discover"])
     assert(html.includes('aria-label="Corecircle screens"'))
     const text = visibleText(html)
-    for (const n of [1, 2, 3, 4]) {
-      assert(text.includes(`Screenshot ${n} of 4`), `caption ${n}`)
+    for (const name of ["Feed", "Create workout", "Profile", "Discover"]) {
+      assert(text.includes(name), `caption ${name}`)
     }
+    assert(!/Screenshot \d of \d/.test(text), "a numbered caption")
     // The store graphics already draw a phone: no phone frame around them.
     assert(!html.includes("rounded-[2.5rem]"), "a phone frame")
     // The tour sits below the first screen at both widths, and the story's

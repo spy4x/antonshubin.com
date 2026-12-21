@@ -104,7 +104,8 @@ export const WAIT_MS = 30_000
 
 /**
  * Starts recording what can stop a page from hydrating: uncaught script
- * errors, failed requests and responses of 400 or more from `origin`. Call it
+ * errors, failed requests (not ones the page or a navigation cancelled) and
+ * responses of 400 or more from `origin`. Call it
  * before `goto` and pass the list to {@link waitUntilReady}, so a hydration
  * timeout names its cause. The listeners go on a page once; a later call for
  * the same page empties and returns the same list, so it holds only what
@@ -122,7 +123,11 @@ export function watchProblems(page: Page, origin: string): string[] {
   const { problems } = state
   page.on("pageerror", (error) => problems.push(`error: ${error.message}`))
   page.on("requestfailed", (request) => {
-    problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`)
+    const error = request.failure()?.errorText
+    // A request the page or a navigation cancelled is not a failure.
+    if (error !== "net::ERR_ABORTED") {
+      problems.push(`failed: ${request.url()} ${error}`)
+    }
   })
   page.on("response", (response) => {
     if (response.url().startsWith(state.origin) && response.status() >= 400) {

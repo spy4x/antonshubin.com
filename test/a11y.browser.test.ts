@@ -79,12 +79,12 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       })
 
       // The strip's first slide is the second screenshot: the hero is the first.
-      const firstThumbSelector = 'button:has(img[alt="Screenshot 2 of 7"])'
+      const firstThumbSelector = 'button:has(img[alt="Call history"])'
       // A press before the gallery hydrates opens nothing.
       await waitUntilHydrated(page, firstThumbSelector, problems)
       const firstThumb = page.locator(firstThumbSelector)
       const secondThumb = page.locator(
-        'button:has(img[alt="Screenshot 3 of 7"])',
+        'button:has(img[alt="Rules"])',
       )
 
       // Open, check the dialog's accessible name, and that Close, Previous
@@ -92,7 +92,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // icon inside them).
       await firstThumb.click()
       const dialog = page.getByRole("dialog", {
-        name: "Screenshot 2 of 7",
+        name: "Call history",
       })
       await dialog.waitFor({ state: "visible" })
 
@@ -107,7 +107,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
 
       // Next moves to the next image and renames the dialog.
       await nextButton.click()
-      await page.getByRole("dialog", { name: "Screenshot 3 of 7" })
+      await page.getByRole("dialog", { name: "Rules" })
         .waitFor({ state: "visible" })
 
       // Escape closes the dialog and returns focus to the thumbnail that
@@ -123,7 +123,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // Close button does the same, from a different trigger.
       await secondThumb.click()
       const dialog2 = page.getByRole("dialog", {
-        name: "Screenshot 3 of 7",
+        name: "Rules",
       })
       await dialog2.waitFor({ state: "visible" })
       await dialog2.getByRole("button", { name: "Close" }).click()
@@ -279,10 +279,10 @@ Deno.test("a gallery that fits without scrolling offers no Next or Previous", as
 })
 
 Deno.test("every client project page has no horizontal scroll and no axe violations at 390 and 1440px", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // The Book buttons render only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -310,17 +310,15 @@ Deno.test("every client project page has no horizontal scroll and no axe violati
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 /** No sideways scroll and no axe violation on `path` at 390 and 1440px, with a booking URL set. */
 async function assertPageSound(path: string) {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // The closing band's Book renders only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -344,8 +342,6 @@ async function assertPageSound(path: string) {
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 }
 
@@ -1090,10 +1086,10 @@ Deno.test("Escape leaves focus alone when the mobile menu is already closed", as
 })
 
 Deno.test("/catalog and two service pages have no horizontal scroll and no axe violations at 390 and 1440px", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // Book renders only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -1127,8 +1123,6 @@ Deno.test("/catalog and two service pages have no horizontal scroll and no axe v
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 

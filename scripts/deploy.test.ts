@@ -138,3 +138,12 @@ Deno.test("the deploy reads the live build before the upload and purges after co
   assert(liveRead < upload, "liveBuildId must run before the first rsync")
   assert(purge > composeRun, "purgeAfterDeploy must run after docker compose")
 })
+
+Deno.test("the deploy checks the posts before it contacts the server", () => {
+  const source = read("scripts/deploy.ts")
+  const check = source.indexOf("\n  checkPosts()")
+  const firstRun = source.indexOf("await run(")
+  const liveRead = source.indexOf("await liveBuildId(TARGET.domain")
+  assert(check >= 0, "scripts/deploy.ts must call checkPosts()")
+  assert(check < firstRun && check < liveRead, "checkPosts() must run first")
+})

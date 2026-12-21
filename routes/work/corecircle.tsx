@@ -71,7 +71,7 @@ export default define.page(function CorecirclePage(ctx) {
   const label = `${project.title} screens`
   const steps = projectScreenshots(project).map((shot, i) => ({
     id: `corecircle-${i + 1}`,
-    label: `Screen ${i + 1}`,
+    label: shot.alt,
     image: {
       src: webpForPng(shot.src) ?? shot.src,
       alt: shot.alt,

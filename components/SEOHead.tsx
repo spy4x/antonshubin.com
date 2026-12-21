@@ -179,7 +179,10 @@ export function SEOHead() {
                 "@id": "https://neatsoft.dev/#org",
                 "name": COMPANY.name,
                 "url": "https://neatsoft.dev",
-                "founder": { "@id": "https://antonshubin.com/#person" },
+                "founder": [
+                  { "@id": "https://antonshubin.com/#person" },
+                  { "@type": "Person", ...COMPANY.cofounder },
+                ],
                 "identifier": {
                   "@type": "PropertyValue",
                   "propertyID": "UEN",

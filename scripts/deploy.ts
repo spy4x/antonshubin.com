@@ -10,7 +10,9 @@
  *   deno task deploy           # production → antonshubin.com
  *
  * Steps:
- *  0. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
+ *  0. Load every blog post as the server does and stop the deploy if one
+ *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
+ *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
  *  2. Rsync env files separately (blocked by .dockerignore from step 1)
  *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash> docker compose up -d --build
@@ -34,6 +36,7 @@
 
 import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
+import { checkPosts } from "./posts-check.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
 const LASTMOD_FILE = "lib/sitemap-lastmod.json"
@@ -98,6 +101,10 @@ async function git(args: string[]): Promise<{ code: number; stdout: string }> {
 }
 
 try {
+  // Step 0: refuse a build whose posts fail to load, before anything reaches
+  // the server (scripts/posts-check.ts).
+  checkPosts()
+
   // Build id that routes/sw.js.ts prints, for the purge step to read. Computed
   // locally instead of writing it into a tracked file, so the working tree
   // stays clean.
