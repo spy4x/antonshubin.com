@@ -1053,3 +1053,107 @@ Deno.test("the week calculator opens on the post's week, survives bad input and 
     await site.stop()
   }
 })
+
+Deno.test("the week calculator keeps the shares in view while a phone types, and announces them once", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    // A 390px phone while its keyboard is open.
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 508 },
+    })
+    try {
+      await page.clock.install()
+      await openPost(page, site.origin, WEEK, "price-your-week-figure")
+      const figure = page.locator("#price-your-week-figure")
+      const status = figure.getByRole("status")
+      const bar = figure.locator("[data-compact]")
+      const shares = figure.locator("li > :nth-child(2)")
+      const compact = bar.locator("> div > :nth-child(2)")
+      const output = page.getByLabel("Output, millions of tokens")
+
+      /**
+       * Focuses the field the way a phone brings one into view, then checks
+       * that the compact answer is on screen, clear of it, and current.
+       */
+      const assertBarAbove = async (label: string) => {
+        const field = page.getByLabel(`${label}, millions of tokens`, {
+          exact: true,
+        })
+        await field.evaluate((el) => el.scrollIntoView({ block: "start" }))
+        await field.focus()
+        const top = (await bar.boundingBox())!
+        const box = (await field.boundingBox())!
+        assert(
+          top.y >= -1 && top.y + top.height <= 508,
+          `${label}: the compact answer is off screen at ${top.y}`,
+        )
+        assert(
+          top.y + top.height <= box.y,
+          `${label}: the compact answer covers the field`,
+        )
+        assertEquals(
+          await compact.allTextContents(),
+          await shares.allTextContents(),
+        )
+        const colours = await bar.evaluate((el) => {
+          let frame = el.parentElement!
+          while (getComputedStyle(frame).backgroundColor.endsWith(", 0)")) {
+            frame = frame.parentElement!
+          }
+          return [el, frame].map((e) => getComputedStyle(e).backgroundColor)
+        })
+        assertEquals(colours[0], colours[1], "the compact answer's background")
+      }
+
+      await page.clock.runFor(2_000)
+      assertEquals(await status.textContent(), "", "announced on load")
+
+      await output.fill("4,2")
+      assertStringIncludes(
+        (await figure.locator("[data-result]").textContent()) ?? "",
+        "costs $1,891.86 on the API.",
+      )
+      await status.filter({ hasText: "on the API" }).waitFor({
+        state: "attached",
+        timeout: WAIT_MS,
+      })
+      assertEquals(
+        await status.textContent(),
+        "$1,891.86 on the API. Claude about 81%, Codex a projected 85%, " +
+          "Antigravity at most 85%.",
+      )
+
+      const rights = await shares.evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().right)
+      )
+      assertEquals(rights.length, 3)
+      assert(
+        Math.max(...rights) - Math.min(...rights) <= 1,
+        `the shares' right edges differ: ${rights}`,
+      )
+
+      for (const label of ["Uncached input", "Cache writes", "Cached input"]) {
+        await assertBarAbove(label)
+      }
+      await assertBarAbove("Output")
+
+      await output.fill("4 2")
+      assertEquals(await shares.allTextContents(), ["?", "?", "?"])
+      assertEquals(await compact.allTextContents(), ["?", "?", "?"])
+      await status.filter({ hasText: "needs a fix" }).waitFor({
+        state: "attached",
+        timeout: WAIT_MS,
+      })
+
+      await page.setViewportSize({ width: 1440, height: 900 })
+      assert(await bar.isHidden(), "the compact answer shows on a wide screen")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
