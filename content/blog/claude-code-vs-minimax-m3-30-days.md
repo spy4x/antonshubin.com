@@ -203,7 +203,8 @@ quality guard is the reviewer agent's first-pass rate, and in
 how much it varies by model: a cheaper implementer that fails its first review
 more often gives part of the saving back in fix rounds. Later I ran
 [Claude Code, Antigravity and Codex on the same ten issues](/blog/claude-code-vs-antigravity-vs-codex)
-to see how many finished tasks each $200 plan buys.
+to see how many finished tasks each $200 plan buys, and measured
+[how much usage each $200 plan's weekly limit holds](/blog/claude-codex-antigravity-200-plans).
 
 ![The Change My Mind meme: a man at a table with a "Change my mind" sign. Top: "The pricier plan was cheaper per pull request"](/img/blog/claude-code-vs-minimax-m3-30-days/change-my-mind-cost.webp "Per pull request, the pricier plan wins.")
 

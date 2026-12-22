@@ -82,6 +82,7 @@ deno task launch-kit            # draft a repo launch's Reddit/HN/LinkedIn/Dev.t
 deno task video-kit             # transcript → titles, description, chapters, blog draft
 deno task video-cut             # the video kit's cut step: prepare, then render (docs/video-kit.md)
 deno task links                 # print a page's tagged (UTM) URL for every channel
+deno task plan-value            # API-list-price value of a weekly agent-plan limit, from local Claude Code, Codex and Antigravity logs
 deno task weekly-numbers        # Umami/GitHub/YouTube numbers → markdown + NTFY
 deno task umami-reports         # create, update or retire the Umami goals and funnels (--dry-run to preview)
 deno task pull:videos           # copy each tool clip from its repository at the pinned commit

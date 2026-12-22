@@ -133,6 +133,8 @@ Deno.test("/blog and six sample posts have no horizontal scroll and no axe viola
     "/blog/neon-hydrogen-carbon-fable-agent-costs",
     // Cards in place of a wide table, and a calculator (#820).
     "/blog/claude-code-vs-antigravity-vs-codex",
+    // A calculator with text fields (#780).
+    "/blog/claude-codex-antigravity-200-plans",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com" },

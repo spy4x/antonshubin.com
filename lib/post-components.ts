@@ -40,6 +40,9 @@ import { launchCheckMarkdown } from "./launch-check.ts"
 import SubscriptionTaskCalculator from "../islands/SubscriptionTaskCalculator.tsx"
 import { subscriptionMarkdown } from "./subscription-tasks.ts"
 import { SUBSCRIPTION_DATA } from "./subscription-data.ts"
+import PlanWeekCalculator from "../islands/PlanWeekCalculator.tsx"
+import { planWeekMarkdown } from "./plan-week.ts"
+import { PLAN_WEEK_DATA } from "./plan-week-data.ts"
 
 /** What the post page passes to every component besides its own props. */
 export interface PostComponentContext {
@@ -163,6 +166,12 @@ export const POST_COMPONENTS: PostComponentRegistry = {
       h(SubscriptionTaskCalculator, { ...p, data: SUBSCRIPTION_DATA }),
     anchor: "tasks-per-200",
     toMarkdown: () => subscriptionMarkdown(SUBSCRIPTION_DATA),
+  }),
+  PlanWeekCalculator: postComponent({
+    props: noProps,
+    component: (p) => h(PlanWeekCalculator, { ...p, data: PLAN_WEEK_DATA }),
+    anchor: "price-your-week",
+    toMarkdown: () => planWeekMarkdown(PLAN_WEEK_DATA),
   }),
 }
 

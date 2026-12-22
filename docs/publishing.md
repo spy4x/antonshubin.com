@@ -348,18 +348,20 @@ Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
 SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
 `SaasPlumbingChecklist` (the Seed post for founders), `LaunchCheck` (the post on
-whether an AI-built app is safe to launch) and `SubscriptionTaskCalculator` (the
+whether an AI-built app is safe to launch), `SubscriptionTaskCalculator` (the
 Claude Code vs Antigravity vs Codex post; its arithmetic and Dev.to table in
 `lib/subscription-tasks.ts`, its numbers read from the post's data file by the
 server-only `lib/subscription-data.ts` and passed in as a prop, so the island
-never bundles the file). Each sits in the library's `Explorable` frame.
-`TaskCostChart` is a server component with no island; it reads the post's dated
-data file, `content/blog/data/<slug>.json`, through `lib/task-cost.ts`, which
-also writes its summary sentence and its Dev.to table, so no number in the chart
-is typed by hand. The arithmetic of the other nine lives in `lib/post-math.ts`,
-`lib/framework-checklist.ts`, `lib/deno-ties.ts`, `lib/proposal-checklist.ts`,
-`lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and
-`lib/launch-check.ts`, next to their fallbacks.
+never bundles the file) and `PlanWeekCalculator` (the $200 plans post, built the
+same way from `lib/plan-week.ts` and `lib/plan-week-data.ts`). Each sits in the
+library's `Explorable` frame. `TaskCostChart` is a server component with no
+island; it reads the post's dated data file, `content/blog/data/<slug>.json`,
+through `lib/task-cost.ts`, which also writes its summary sentence and its
+Dev.to table, so no number in the chart is typed by hand. The arithmetic of the
+other nine lives in `lib/post-math.ts`, `lib/framework-checklist.ts`,
+`lib/deno-ties.ts`, `lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`,
+`lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and `lib/launch-check.ts`, next to
+their fallbacks.
 
 On the reader's first input the component calls
 `trackPostTry(post, "<TagName>")` from `lib/analytics.ts`, which sends one

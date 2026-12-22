@@ -39,6 +39,7 @@ const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 const STEP = "neon-hydrogen-carbon-fable-agent-costs"
 const PLANS = "claude-code-vs-antigravity-vs-codex"
+const WEEK = "claude-codex-antigravity-200-plans"
 
 /**
  * Loads a post and waits until the figure with `id` has hydrated, the web
@@ -975,6 +976,77 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
         await button.evaluate((el) => el === document.activeElement),
         "closing the lightbox left focus off its image",
       )
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the week calculator opens on the post's week, survives bad input and sends no value", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    const html = await site.html(`/blog/${WEEK}`)
+    assertStringIncludes(
+      html,
+      "That week of Opus 5.5 costs $2,332.86 on the API.",
+    )
+    assert(
+      /id="price-your-week-figure"[^>]*data-live="false"/.test(html),
+      "the calculator is live before any script ran",
+    )
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 360, height: 800 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, WEEK, "price-your-week-figure")
+      const figure = page.locator("#price-your-week-figure")
+      const result = figure.locator("[data-result]")
+      const output = page.getByLabel("Output, millions of tokens")
+      const writes = page.getByLabel("Cache writes, millions of tokens")
+
+      for (const bad of ["-5", "abc", "1e999", "9".repeat(400)]) {
+        await output.fill(bad)
+        assertStringIncludes((await result.textContent()) ?? "", "needs a fix")
+        assertEquals(await output.getAttribute("aria-invalid"), "true")
+        const text = (await figure.textContent()) ?? ""
+        assert(!/NaN|Infinity/.test(text), `${bad} shows as ${text}`)
+      }
+      await output.fill("")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "That week of Opus 5.5 costs $1,807.86 on the API.",
+      )
+      assertEquals(await output.getAttribute("aria-invalid"), null)
+      assertStringIncludes(
+        (await figure.textContent()) ?? "",
+        "at most 81%",
+      )
+
+      assertEquals(await writes.count(), 1)
+      await page.getByRole("radio", { name: "GPT-6.3 Astra", exact: true })
+        .focus()
+      await page.keyboard.press("Space")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "That week of GPT-6.3 Astra costs",
+      )
+      assertEquals(await writes.count(), 0)
+
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > globalThis.innerWidth
+      )
+      assert(!overflow, `${WEEK} scrolls sideways at 360px`)
+      assertEquals(new URL(page.url()).search, "")
+      assertEquals(new URL(page.url()).hash, "")
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: WEEK, part: "PlanWeekCalculator" }],
+      ])
+    } finally {
+      await page.close()
     }
   } finally {
     await browser?.close()
