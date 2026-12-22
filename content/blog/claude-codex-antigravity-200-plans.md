@@ -4,7 +4,7 @@ description: "At API prices Claude's $200 plan holds about $2,334 a week, Codex'
 tldr:
   - "In API list prices the three $200 plans nearly tie per week: Claude about $2,334, Codex a projected $2,227, Antigravity at least $2,237."
   - "In finished tasks they don't. Codex on Astra gets a projected half of what Claude on Opus 5.5 does, because each task costs about twice as much."
-  - "My Codex plan's projected dollars doubled in a week while its projected output tokens fell. Dearer list prices did that, so don't compare plans in dollars alone."
+  - "My Codex plan's projected dollars doubled in a week while its projected output tokens fell. Astra's list price is four times Sol's, so don't compare plans in dollars alone."
   - "This measures volume, never quality. The script and the raw data are public, so you can measure your own week."
 intro: "I priced every token my agents burned on three $200 plans, expecting a winner. At API prices, Claude, Codex and Antigravity came out nearly level, and then the same dollars turned out to buy a projected half as many finished tasks on Codex."
 publishedAt: "2026-12-22"
@@ -116,8 +116,8 @@ all six.
 
 </div>
 
-Yes, both Astra windows project to the same dollar. I ran it twice, because I
-didn't believe it either.
+Yes, both Astra windows project to the same dollar. That's luck. With a meter
+that only shows whole percents, they could easily be $50 apart.
 
 ![The Toy Story "X, X everywhere" meme: Buzz Lightyear shows a worried Woody the view, with the captions "Projections" and "Projections everywhere"](/img/blog/claude-codex-antigravity-200-plans/everywhere.webp "Only two of the windows above ran from 0 to 100%.")
 
@@ -207,8 +207,8 @@ real money. If you don't, they're a coupon.
 And the "at least" on Antigravity is my own fault. I wrote a script that needs
 the meter's last reading before the weekly reset. Then I watched two resets go
 by without saving one. The logs show no "limit reached" error for a Gemini model
-in those weeks, so a full limit is worth at least what I spent. How much more?
-Ask the guy who had one job.
+in the 7 December week, so a full limit is worth at least what I spent. How much
+more? Ask the guy who had one job.
 
 ![The UNO Draw 25 meme: a card reads "Save one percentage before the reset or draw 25", and a man labelled "Me" holds a huge hand of cards](/img/blog/claude-codex-antigravity-200-plans/draw-25.webp "Two weekly resets, zero saved readings.")
 
@@ -232,7 +232,7 @@ cheaper five-minute kind, so the data file says $2,310.09 for the same week.
 ## How I split work between the three now
 
 Same dollars, different work per dollar. So I stopped looking for the best plan
-and gave each one a job:
+and changed how the three share the work:
 
 - **Gemini 4 Carbon no longer implements anything.** It cost 4.2 times as much
   as Neon per finished task and scored lower with blind reviewers. I wrote up
