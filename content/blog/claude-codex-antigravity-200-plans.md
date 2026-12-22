@@ -289,11 +289,12 @@ Change the date to the start of your own week. If you keep Codex logs in more
 than one folder, name each with `--codex`. I forgot one, and my limit came out
 at half its size.
 
-For Claude Code, put `claude` in place of `codex` in that command. You always
-get the token counts, which is all the calculator needs. What your limit is
-worth also takes the weekly percentage, and the script reads that from the
-Claude desktop app. Without the app, your counts appear under "matched to no
-plan". The top of the script explains the flags.
+For Claude Code, put `claude` in place of `codex` in that command. Without the
+Claude desktop app, your token counts appear under "matched to no plan", and
+they are all the calculator needs. What your limit is worth also takes the
+weekly percentage, and the script reads that from the app. The counts then cover
+only the time between the app's first and last readings. The top of the script
+explains the flags.
 
 If you use Antigravity, run `agy usage --json > usage.json` right before the
 weekly reset, then pass it with `--only antigravity --agy-usage usage.json`. Set
