@@ -101,7 +101,8 @@ self-irony:
 - Lessons drawn from what clients did, without naming them: "Many of my clients
   spent years developing a fully functioning app".
 - Numbers he actually had, laid out plainly, one line per year: hourly rate,
-  hours worked and monthly income.
+  hours worked and monthly income. These come only from Anton and are never
+  filled with a flagged guess.
 
 ## Structure
 

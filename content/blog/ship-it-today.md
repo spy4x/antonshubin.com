@@ -16,21 +16,15 @@ archived: true
 archiveNote: "I still ship this way: the tools on my Tools page each went out small and early."
 ---
 
-## What is it about?
-
-Today I'll share my approach to shipping an app idea. It's a compilation of my
-mistakes while working on my projects and what my freelance clients did.
-
-I'll motivate you to start right where you are, and with skills you already
-have.
+Start shipping your app idea right where you are, with the skills you already
+have. That is my approach, a compilation of my mistakes while working on my
+projects and what my freelance clients did.
 
 Future articles will cover marketing, fundraising, technical infrastructure, and
 other topics vital for the next steps.
 
-## Who is it for?
-
-Software and application developers that have built dozens of applications for
-their clients, but not sure how to apply the experience collected along the way.
+If you have built dozens of applications for your clients but are not sure how
+to apply the experience collected along the way, start here.
 
 Perhaps you have started dreaming about launching your startup: your big thing,
 your rules, no more confusing tasks from your clients.
@@ -39,8 +33,7 @@ Maybe you even have your notes highlighting the ideas of what you can build. You
 are all set for your sailing.
 
 By the way, if you want to know how I maximized time for my startups,
-<a href="from-office-job-to-freelance-to-my-startups" target="_blank">you can
-read about it here</a>.
+[you can read about it here](/blog/from-office-job-to-freelance-to-my-startups).
 
 Ok, so what's next?
 
@@ -48,16 +41,19 @@ Ok, so what's next?
 
 It may sound weird, but you may not need a planet-size idea or a game-changer
 app. Your creation doesn't even have
-<a href="https://youtu.be/B8C5sjjhsso" target="_blank">to make the world a
-better place</a>. That would be awesome though.
+<a href="https://youtu.be/B8C5sjjhsso" target="_blank" rel="noopener noreferrer">to
+make the world a better place</a>. That would be awesome though.
 
 > Sometimes all you need is just to help a group of people to get rid of their
 > **small itch**.
 
 It can be something as small and simple as making a good
-<a href="https://inkdrop.app/" target="_blank">markdown editor</a>, a user
-<a href="https://www.upvoty.com/" target="_blank">feedback platform</a>, or a
-<a href="https://www.saaspegasus.com/" target="_blank">SaaS boilerplate</a>.
+<a href="https://inkdrop.app/" target="_blank" rel="noopener noreferrer">markdown
+editor</a>, a user
+<a href="https://www.upvoty.com/" target="_blank" rel="noopener noreferrer">feedback
+platform</a>, or a
+<a href="https://www.saaspegasus.com/" target="_blank" rel="noopener noreferrer">SaaS
+boilerplate</a>.
 
 Many apps of our days are overloaded with too many features and overwhelming UI.
 Sometimes all you need to outcompete your competitors is a high-quality product
@@ -122,9 +118,10 @@ it makes sense. When it makes sense.
 ### Stick with your stack
 
 To start you don't need to learn
-<a href="http://vanilla-js.com/" target="_blank">"yet another fancy JS
-framework"</a> (although it can be tempting and be an incentive to start). Just
-take your favorite stack, the thing you are the most experienced with.
+<a href="http://vanilla-js.com/" target="_blank" rel="noopener noreferrer">"yet
+another fancy JS framework"</a> (although it can be tempting and be an incentive
+to start). Just take your favorite stack, the thing you are the most experienced
+with.
 
 Sometimes you may get stuck thinking that your old bro [put your stack name
 here] is not good enough. Leave such thoughts away. You'll change it later.

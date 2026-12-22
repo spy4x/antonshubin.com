@@ -13,7 +13,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "../browser.ts"
-import { axeViolations, toolPageProblems } from "../tool-frame.ts"
+import { axeViolations, toolPageProblems } from "../tool-frame-browser.ts"
 
 Deno.test("the Seed page has no axe violation (label-in-name included), sideways scroll or extra h1, with the next commands closed or open", async () => {
   const site = await startSite({

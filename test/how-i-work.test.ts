@@ -10,7 +10,13 @@ import { faqs, MAX_FAQS } from "../lib/faqs.ts"
 import { HOW_I_WORK_TITLE, PRICING_RULE } from "../lib/how-i-work.ts"
 import { promises } from "../lib/promises.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
-import { WEEKLY_AUDIT } from "../lib/why-not-just-ai.ts"
+import {
+  REVIEW_LINE,
+  RINGMASTER_LINE_AFTER,
+  RINGMASTER_LINE_BEFORE,
+  WEEKLY_AUDIT,
+  WHY_NOT_JUST_AI_PATH,
+} from "../lib/why-not-just-ai.ts"
 
 /** Registers a test that gets a running copy of the built site and always stops it. */
 function siteTest(name: string, fn: (site: Site) => Promise<void>) {
@@ -81,10 +87,7 @@ siteTest(
     // The timeline is vertical at every width here, and uses no accent colour.
     assert(timeline.includes('data-promise-layout="stack"'), "not stacked")
     assert(!/lg:grid-cols-5/.test(timeline), "five columns in a narrow column")
-    assert(
-      !/accent/.test(timeline.replace(/hover:text-accent/g, "")),
-      "accent",
-    )
+    assert(!/accent/.test(timeline), "accent")
     // Two promises lead to the catalog item they sell.
     assert(
       timeline.includes('href="/catalog/zero-to-production-saas-mvp"'),
@@ -129,7 +132,7 @@ Deno.test(
     })
     try {
       const page = await site.html("/how-i-work")
-      // The nav's own Book links are outside the page's content.
+      // The page and the footer, so the count is the page's own Book links.
       const html = mainContent(page)
       const book = [...html.matchAll(/<a [^>]*data-primary-book[^>]*>/g)].map((
         m,
@@ -181,14 +184,34 @@ siteTest(
     assert(rules, "dotfiles")
     assert(rules.includes('data-umami-event="cta"'), rules)
     assert(rules.includes('data-umami-event-target="/tools/dotfiles"'), rules)
-    assert(ai.includes('href="/infrastructure"'), "infrastructure")
+    const infra = ai.match(/<a href="\/infrastructure"[^>]*>/)?.[0]
+    assert(infra, "infrastructure")
+    assert(infra.includes('data-umami-event="cta"'), infra)
+    assert(infra.includes('data-umami-event-target="/infrastructure"'), infra)
+    // The Ringmaster line reads whole, its name linked to the tool page.
+    const ringmaster = ai.match(
+      /<a href="\/tools\/ringmaster"[^>]*>Ringmaster<\/a>/,
+    )
+      ?.[0]
+    assert(ringmaster, "Ringmaster link")
+    assert(
+      ai.includes(
+        `${RINGMASTER_LINE_BEFORE} ${ringmaster}${RINGMASTER_LINE_AFTER}`,
+      ),
+      "Ringmaster line",
+    )
     assert(ai.includes('href="#faq-ai-and-your-code"'), "AI-provider answer")
-    assert(ai.includes("data-why-not-just-ai-link"), "why-not-just-ai link")
+    const whyNot = ai.match(/<a [^>]*data-why-not-just-ai-link[^>]*>/)?.[0]
+    assert(whyNot, "why-not-just-ai link")
+    assert(whyNot.includes('data-umami-event="cta"'), whyNot)
+    assert(
+      whyNot.includes(`data-umami-event-target="${WHY_NOT_JUST_AI_PATH}"`),
+      whyNot,
+    )
     const text = visibleText(ai)
     for (
       const w of [
-        "separate reviewer agent",
-        "security included",
+        REVIEW_LINE,
         WEEKLY_AUDIT,
         "I answer for the result",
       ]

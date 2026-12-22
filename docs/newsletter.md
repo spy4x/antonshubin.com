@@ -147,7 +147,9 @@ starts while one is going is refused ("another send is in progress") and mails
 nobody. The OS frees the lock when a process dies, so a crashed run leaves
 nothing to clean up. `completedAt` is set by a run that finished with no
 failure, and such a post is refused on any later run, so a subscriber who joins
-afterwards does not get an old post. A run that crashed or had a failure has no
+afterwards does not get an old post. That refusal exits 3
+(`ALREADY_SENT_EXIT_CODE`), every other refusal exits 1, so `publish:blog` can
+count a rerun as success. A run that crashed or had a failure has no
 `completedAt`: running the same command again mails only the subscribers whose
 hash is missing. An entry from before #364 has no `recipients` and is refused as
 sent. To resend a post to everyone on purpose, remove its entry from the file by
@@ -259,7 +261,9 @@ body.
 `lib/rate-limit.ts` (#252), which uses `@spy4x/platform`'s `clientIp`,
 `clientIpBucket` and sweeping `createMemoryRateLimiter` (#310). Production is
 Cloudflare → Traefik (empty `forwardedHeaders.trustedIPs`) → app, so the client
-is `X-Real-IP` (Traefik writes it), or `CF-Connecting-IP` when `X-Real-IP` is a
+is `X-Real-IP` (Traefik writes it; counted only from the socket peers in
+`TRUSTED_PROXIES`, as another container on `proxy` can reach the app and forge
+it, see `docs/deploy.md`), or `CF-Connecting-IP` when `X-Real-IP` is a
 Cloudflare edge (`clientIp`'s `trustedProxies`, fed `@spy4x/net/ip`'s
 `CLOUDFLARE_IP_RANGES`); `X-Forwarded-For` is never read, and a header that is
 not exactly one IP address counts as absent. An IPv6 client is keyed on its /64.

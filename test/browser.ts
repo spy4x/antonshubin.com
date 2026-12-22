@@ -1,4 +1,4 @@
-// Shared setup for the browser-driven tests (test/**/*.browser.test.ts, run by
+// Shared setup for the browser-driven tests (**/*.browser.test.ts, run by
 // deno.json's test:browser task through scripts/browser-shard.ts) — every one
 // launches Chromium through the same pinned Playwright version. An upgrade
 // changes that version here, in deno.json's import map and in the Playwright
@@ -7,6 +7,40 @@
 // plain `deno task test` glob.
 import { chromium } from "playwright"
 import type { Browser, BrowserContextOptions, Page } from "playwright"
+import { encodeBase64 } from "jsr:@std/encoding@^1.0.0/base64"
+
+/** The site's Parchment, the focus ring's colour (`--color-ring`). */
+export const PARCHMENT = [0xef, 0xeb, 0xe2]
+
+/** The site's Ink, the dark line a focus ring pairs with Parchment. */
+export const INK = [0x15, 0x12, 0x0f]
+
+/** The share of pixels in a PNG screenshot within 24 per channel of `rgb`, decoded on a canvas in `page`. */
+export async function colourShare(
+  page: Page,
+  png: Uint8Array,
+  rgb: number[],
+): Promise<number> {
+  const url = `data:image/png;base64,${encodeBase64(new Uint8Array(png))}`
+  return await page.evaluate(async ([src, ring]) => {
+    const img = new Image()
+    img.src = src as string
+    await img.decode()
+    const canvas = document.createElement("canvas")
+    canvas.width = img.width
+    canvas.height = img.height
+    const context = canvas.getContext("2d")!
+    context.drawImage(img, 0, 0)
+    const { data } = context.getImageData(0, 0, img.width, img.height)
+    let near = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (
+        (ring as number[]).every((c, k) => Math.abs(data[i + k] - c) <= 24)
+      ) near++
+    }
+    return near / (data.length / 4)
+  }, [url, rgb] as const)
+}
 
 /**
  * Must match the `"playwright"` entry in deno.json's import map and the
@@ -70,7 +104,8 @@ export const WAIT_MS = 30_000
 
 /**
  * Starts recording what can stop a page from hydrating: uncaught script
- * errors, failed requests and responses of 400 or more from `origin`. Call it
+ * errors, failed requests (not ones the page or a navigation cancelled) and
+ * responses of 400 or more from `origin`. Call it
  * before `goto` and pass the list to {@link waitUntilReady}, so a hydration
  * timeout names its cause. The listeners go on a page once; a later call for
  * the same page empties and returns the same list, so it holds only what
@@ -88,7 +123,11 @@ export function watchProblems(page: Page, origin: string): string[] {
   const { problems } = state
   page.on("pageerror", (error) => problems.push(`error: ${error.message}`))
   page.on("requestfailed", (request) => {
-    problems.push(`failed: ${request.url()} ${request.failure()?.errorText}`)
+    const error = request.failure()?.errorText
+    // A request the page or a navigation cancelled is not a failure.
+    if (error !== "net::ERR_ABORTED") {
+      problems.push(`failed: ${request.url()} ${error}`)
+    }
   })
   page.on("response", (response) => {
     if (response.url().startsWith(state.origin) && response.status() >= 400) {
@@ -126,11 +165,12 @@ export async function waitUntilReady(
 
 /**
  * Waits up to {@link WAIT_MS} until the first element `selector` matches has
- * an event handler from its island, for a control whose markup does not
- * change when it hydrates (a form, a link the island turns into a button).
- * Preact keeps an element's handlers in its `l` property; should a Preact
- * release rename it, this times out instead of passing early. On a timeout
- * the error lists the page's `problems`, as {@link waitUntilReady} does.
+ * its island's `data-hydrated` marker, on the element itself or an ancestor
+ * (`useHydrated()`, set once the island's handlers are attached), for a
+ * control whose markup does not change when it hydrates (a form, a link the
+ * island turns into a button). The server HTML never has the marker. On a
+ * timeout the error lists the page's `problems`, as {@link waitUntilReady}
+ * does.
  */
 export async function waitUntilHydrated(
   page: Page,
@@ -140,10 +180,9 @@ export async function waitUntilHydrated(
   try {
     await page.waitForFunction(
       (selector) => {
-        const el = document.querySelector(selector) as
-          | (Element & { l?: Record<string, unknown> })
-          | null
-        return el?.l !== undefined && Object.keys(el.l).length > 0
+        return Boolean(
+          document.querySelector(selector)?.closest("[data-hydrated]"),
+        )
       },
       selector,
       { timeout: WAIT_MS },
@@ -154,7 +193,7 @@ export async function waitUntilHydrated(
 }
 
 /** The error {@link waitUntilReady} and {@link waitUntilHydrated} throw. */
-function notReady(selector: string, problems: string[], cause: unknown) {
+export function notReady(selector: string, problems: string[], cause: unknown) {
   return new Error(
     `${selector} was not ready within ${WAIT_MS}ms; the page's problems: ${
       problems.join("; ") || "none"

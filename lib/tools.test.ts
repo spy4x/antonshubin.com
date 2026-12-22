@@ -1,13 +1,11 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
   ciUrl,
-  groupedTools,
   movedSlugs,
   repoUrl,
   snapshotRepos,
   type Tool,
   tool,
-  toolGroups,
   toolRows,
   tools,
   toolsForPost,
@@ -17,14 +15,13 @@ import { blogArticles } from "./data.ts"
 import { catalogItem } from "./catalog.ts"
 
 /** A minimal tool for the tests that build their own list. */
-const sample = (slug: string, group: Tool["group"]): Tool => ({
+const sample = (slug: string): Tool => ({
   slug,
   name: slug,
   job: "does one job",
   summary: "Does one job.",
   kind: "library",
   status: "ready",
-  group,
 })
 
 Deno.test("tool() throws on a slug that is not in the registry", () => {
@@ -59,11 +56,7 @@ Deno.test("a tool with a Woodpecker pipeline has a repository, so its CI pill ha
   }
 })
 
-Deno.test("every own project is a tool or a row, each in a known group", () => {
-  const groups = new Set(toolGroups.map((g) => g.id))
-  for (const t of [...tools, ...toolRows]) {
-    assert(groups.has(t.group), `${t.slug}: unknown group ${t.group}`)
-  }
+Deno.test("every own project is a tool or a row", () => {
   const slugs = [...tools, ...toolRows].map((t) => t.slug).sort()
   assertEquals(slugs, [
     "air-quality-sensor",
@@ -122,30 +115,8 @@ Deno.test("every moved slug lands on a tool with a page", () => {
   }
 })
 
-Deno.test("groupedTools leaves out a group with no entry and keeps group order", () => {
-  const grouped = groupedTools(
-    [sample("b", "archive"), sample("a", "tools")],
-    [],
-  )
-  assertEquals(grouped.map((g) => g.group.id), ["tools", "archive"])
-  assertEquals(grouped.map((g) => g.tools.map((t) => t.slug)), [["a"], ["b"]])
-})
-
-Deno.test("groupedTools lists a group's rows after its tools, and a group with only a row still shows", () => {
-  const grouped = groupedTools([sample("a", "tools")], [{
-    slug: "row",
-    name: "row",
-    status: "archived",
-    group: "archive",
-    repo: "owner/row",
-    links: [],
-  }])
-  assertEquals(grouped.map((g) => g.group.id), ["tools", "archive"])
-  assertEquals(grouped[1].rows.map((r) => r.slug), ["row"])
-})
-
 Deno.test("repoUrl and ciUrl are undefined for a tool without a repository or a pipeline", () => {
-  const bare = sample("bare", "tools")
+  const bare = sample("bare")
   assertEquals(repoUrl(bare), undefined)
   assertEquals(ciUrl(bare), undefined)
   assertEquals(repoUrl(tool("mig")), "https://github.com/spy4x/mig")
@@ -178,10 +149,10 @@ Deno.test("a runnable tool names its schema.org category, and a tool never names
   }
 })
 
-Deno.test('no archived tool is listed in the "tools" group', () => {
-  for (const t of [...tools, ...toolRows]) {
-    if (t.status === "archived") {
-      assertEquals(t.group, "archive", t.slug)
-    }
+Deno.test("no toread-today screenshot is named by its number alone", () => {
+  const shots = tool("toread-today").screenshots ?? []
+  assert(shots.length > 0, "toread-today has no screenshots")
+  for (const { alt } of shots) {
+    assert(!/^Screenshot \d+ of \d+$/.test(alt), alt)
   }
 })

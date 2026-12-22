@@ -4,7 +4,7 @@ import { SEOHead } from "../components/SEOHead.tsx"
 import { Layout } from "../components/Layout.tsx"
 import { getBreadcrumb, head } from "../lib/head.ts"
 import { Breadcrumb } from "../components/Breadcrumb.tsx"
-import { highlightProjects } from "../lib/data.ts"
+import { blogArticles, highlightProjects } from "../lib/data.ts"
 import { SCHEDULE_URL } from "../lib/config.ts"
 import { catalogItem, catalogPath, priceLabel } from "../lib/catalog.ts"
 import { proof } from "../lib/proof.ts"
@@ -15,6 +15,17 @@ import { findTool } from "../lib/tools.ts"
 import { workHref } from "../lib/work.ts"
 import { BookCallLink } from "../components/BookCallLink.tsx"
 import { eventAttrs, linkEvent } from "../lib/analytics.ts"
+
+/**
+ * Step 4's posts: those whose main subject is adding an LLM or MCP feature to
+ * a product, in reading order. The "AI and MCP" topic also holds agent-cost
+ * comparisons and setup notes, which do not belong in a step about product
+ * architecture (#442). A new post needs its slug added here.
+ */
+export const PICKED_AI_SLUGS = [
+  "mcp-server-for-your-saas",
+  "building-mcp-servers-with-deno",
+]
 
 const audit = catalogItem("codebase-health-audit")
 const build = catalogItem("zero-to-production-saas-mvp")
@@ -46,7 +57,8 @@ function postLink(a: BlogArticle): GuideLink {
 
 /**
  * The reading order (#390). Posts come from their topic through
- * `topicPosts()`, which leaves archived ones out and lists the newest first;
+ * `topicPosts()`, which leaves archived ones out and lists the newest first
+ * (step 4 names its posts instead);
  * a client project shows its one-line lead (`projectLead()`), never its
  * whole description.
  */
@@ -114,7 +126,11 @@ function guideSteps(): GuideStep[] {
       intro:
         "Add LLM capabilities to your SaaS with production-grade architecture.",
       links: [
-        ...topicPosts("ai-mcp").map(postLink),
+        ...PICKED_AI_SLUGS.map((slug) => {
+          const post = blogArticles.find((a) => a.slug === slug)
+          if (!post) throw new Error(`the guide's step 4 lacks post ${slug}`)
+          return postLink(post)
+        }),
         {
           href: catalogPath(build.slug),
           label:
@@ -148,7 +164,7 @@ export default define.page(function SaasArchGuide() {
         items={getBreadcrumb(head.value.canonical, "SaaS Architecture Guide")}
       />
       <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-        <h1 class="text-3xl sm:text-4xl font-bold text-parchment mb-4">
+        <h1 class="text-3xl sm:text-4xl font-semibold text-parchment mb-4">
           SaaS Architecture Guide
         </h1>
         <p class="text-graphite text-lg mb-8 leading-relaxed">
@@ -189,7 +205,7 @@ export default define.page(function SaasArchGuide() {
         }
         {SCHEDULE_URL && (
           <div class="mt-12 p-6 bg-paper rounded-xl border border-rule text-center">
-            <h2 class="text-xl font-bold text-parchment mb-3">
+            <h2 class="text-xl font-semibold text-parchment mb-3">
               Need help with your architecture?
             </h2>
             <p class="text-graphite mb-5">

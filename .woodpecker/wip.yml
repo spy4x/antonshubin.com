@@ -27,4 +27,4 @@ steps:
       - deno lint .
       - deno check
       - deno task build
-      - deno task test:unit --ignore=scripts/video-cut.test.ts
+      - deno task test:unit --parallel --ignore=scripts/video-cut.test.ts

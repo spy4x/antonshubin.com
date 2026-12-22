@@ -59,11 +59,14 @@ Deno.test("the welcome opens by saying what the subscriber will get: the sign-up
   const text = String(relay.mails[0].text)
   const opening = text.split("\n\n")[1]
   assertEquals(opening.startsWith("You're in. You'll get a mail when"), true)
-  for (
-    const topic of ["decisions for founders", "AI and MCP", "self-hosting"]
-  ) {
-    assertStringIncludes(opening, topic)
-  }
+  // Pinned, so dropping a topic from the list fails here (#640).
+  assertEquals(NEWSLETTER_TOPICS, [
+    `decisions for founders`,
+    `developer craft`,
+    `AI and MCP`,
+    `self-hosting`,
+    `my own mistakes`,
+  ])
   for (const topic of NEWSLETTER_TOPICS) {
     assertStringIncludes(opening, topic)
     assertStringIncludes(NEWSLETTER_LINE, topic)
@@ -148,7 +151,8 @@ Deno.test("mails the confirmation link to the address that asked, in the letter 
   )
   assertEquals(String(mail.html).includes("Unsubscribe"), false)
   assertEquals(String(mail.html).includes("P.S."), false)
-  assertEquals(mail.headers, undefined)
+  // No List-Unsubscribe: the one extra header is `@spy4x/email`'s request id.
+  assertEquals(Object.keys(mail.headers ?? {}), ["X-Request-Id"])
   assertEquals(mail.replyTo, undefined)
 })
 
@@ -165,7 +169,7 @@ Deno.test("the welcome carries a one-click List-Unsubscribe to the subscriber's 
   assertEquals(headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
   assertEquals(relay.mails[0].replyTo, undefined)
   assertEquals(relay.mails[1].replyTo, undefined)
-  assertEquals(relay.mails[1].headers, undefined)
+  assertEquals(Object.keys(relay.mails[1].headers ?? {}), ["X-Request-Id"])
   assertEquals(relay.mails[1].html, undefined)
 })
 

@@ -7,7 +7,7 @@ tldr:
   - "The spec ends with a table: every recommendation, the role that gave it, and whether it was adopted or dropped. That table is where weak ideas get cut."
   - "After the build, a design reviewer opens the screens in a browser at 390 and 1440 px with axe-core and the keyboard. It found a Block dialog that never said who."
   - "The roles still miss things: the big calls in this redesign were mine, and a wording rule drifted until a later fix settled it."
-intro: "AI agents write most of my code. What keeps the screens from looking like a default template is a design phase with separate AI roles and a design gate after the build. This post walks through one real redesign of Seed, role by role, with a link to every catch and an honest list of what did not work."
+intro: "Before an AI agent builds a screen, four AI roles advise on the plan, and a design reviewer checks the result in a browser. On Seed's redesign they caught real problems, and the design reviewer found a Block dialog that never said who, but the big calls were still mine."
 coverImage: "/img/blog/designing-screens-with-ai-expert-roles/cover.png"
 coverAlt: "The Drake meme: Drake turns away from \"Ask one AI to make it look good\" and approves \"Four expert roles, one merged spec\"."
 coverSize: "720x720"
@@ -24,15 +24,12 @@ agents, four of them, each with a different job description, read the same brief
 in parallel: a product designer, a product lead, a UX writer and a psychologist.
 A lead agent merges their advice into one spec, with a table of what each
 recommendation became. After the build, a separate design reviewer opens the
-screens in a real browser and blocks the merge if something is broken.
+screens in a real browser and blocks the merge if something is broken. That's
+what keeps my screens from looking like a default template when agents write
+most of the code.
 
-This post shows what each role caught in one real redesign, of the app in
-[Seed](/tools/seed), my free SaaS starter, in October 2026. Every catch links to
-the issue or pull request where it's written down, so you can check me.
-
-It's for founders who wonder why my products look finished when agents write
-most of the code, and for developers who run agents and want screens that don't
-look like a default template.
+I used it on one real redesign: the app in [Seed](/tools/seed), my free SaaS
+starter, in October 2026.
 
 ## What does each role do?
 
@@ -97,7 +94,8 @@ instead of a dialog with one Name field. The merged spec is
 `spy4x/template` repository then; it's archived now). It says: "The design phase
 ran the product designer, product lead, UX writer and psychologist." Its
 Evidence section has the table of where each recommendation went. Here are some
-of its rows.
+of its rows. Every catch links to the issue or pull request where it's written
+down, so you can check me.
 
 ### Product lead: one request, and limits before the form
 
@@ -173,7 +171,7 @@ asked for an audit of all of them. The reviewer checked every admin screen at
 The fix, [template#502](https://github.com/spy4x/template/pull/502), made each
 confirmation name the person ("Block Ada Lovelace") and state the consequence.
 The focus ring and the keyboard-scrollable table went into my shared component
-library first, so they ship to every app that uses it, not only this one.
+library first, so they ship to every app that uses it.
 
 ## What did not work?
 
@@ -189,7 +187,7 @@ brief doesn't state is a guess.
 into the shared library ("Dropped for now: only this template needs it today")
 and let the admin edit a group's appearance ("Not built: a feature the owner did
 not ask for"). Roles happily invent work. The table is where it gets cut, and
-the cut is written down instead of silently lost.
+every cut is written down.
 
 **"Create" against "Add".** The writer's rule was one term per concept, and its
 table said "Create" replaces "Add". In notes, though, only the editor's button

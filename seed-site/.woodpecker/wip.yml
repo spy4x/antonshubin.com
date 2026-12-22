@@ -1,0 +1,67 @@
+# A pull request whose title starts with `[WIP]` runs only `install`, `check` and `secrets`
+# (#1058), with `check` after `install` as in ci.yml; ci.yml and ci-browser.yml skip it and run in
+# full once the title loses `[WIP]` (the top of ci.yml says how). Woodpecker sets
+# `CI_COMMIT_MESSAGE` to the pull request's title on a pull request. This workflow reports
+# `ci/woodpecker/pr/wip`, which branch protection does not require, and leaves out
+# `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser`, which it does, so a commit pushed while
+# the title starts with `[WIP]` cannot merge. Putting `[WIP]` back without a push runs nothing and
+# keeps the earlier `ci/woodpecker/pr/ci` and `ci/woodpecker/pr/ci-browser` statuses, so it does
+# not block a merge.
+#
+# YAML anchors do not cross files, so all three steps are copies of ci.yml's: ci.yml is the
+# source, and tests/ci-browser-tests.test.ts fails when they differ.
+#
+# A pull request that changes no file yet, such as one holding only the empty commit that claims
+# its issue, runs nothing: `on_empty: false` skips it, and its first real commit runs the checks.
+
+when:
+  - event: pull_request
+    evaluate: 'CI_COMMIT_MESSAGE startsWith "[WIP]"'
+    path:
+      include: ["**"]
+      on_empty: false
+
+# Light work: any agent may take it, the laptop's too, which takes only workflows with this label
+# (homelab#180). A label no agent reports would leave the workflow waiting.
+labels:
+  size: small
+
+steps:
+  install:
+    image: denoland/deno:2.9.7
+    depends_on: []
+    commands:
+      - deno install --frozen || { sleep 10; deno install --frozen; } || { sleep 30; deno install --frozen; }
+
+  check:
+    image: denoland/deno:2.9.7
+    depends_on: [install]
+    commands:
+      - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+      - deno task check
+
+  secrets:
+    image: ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9
+    depends_on: []
+    commands:
+      - |
+          set -eu
+          deep=""
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git config --unset-all remote.origin.partialclonefilter || true
+            deep="--unshallow --refetch"
+          fi
+          if [ "$${CI_PIPELINE_EVENT}" = pull_request ] || [ "$${CI_PIPELINE_EVENT}" = pull_request_metadata ]; then
+            target="refs/remotes/origin/$${CI_COMMIT_TARGET_BRANCH}"
+            git fetch --no-tags $${deep} origin "+refs/heads/$${CI_COMMIT_TARGET_BRANCH}:$${target}"
+            base="$(git merge-base "$${target}" HEAD)" || {
+              echo "HEAD shares no commit with $${target}: nothing to scan from." >&2
+              exit 1
+            }
+            range="$${base}..HEAD"
+          else
+            if [ -n "$${deep}" ]; then git fetch --no-tags $${deep} origin "$${CI_COMMIT_SHA}"; fi
+            range=HEAD
+          fi
+          echo "Scanning $${range}"
+          gitleaks git --redact --verbose --no-banner --log-opts="$${range}" .

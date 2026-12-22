@@ -1,0 +1,848 @@
+import { expect } from "@std/expect"
+import { describe, it } from "@std/testing/bdd"
+import { App } from "@spy4x/preact-server"
+import type { PublicBlogPost, PublicBlogPostSummary } from "@domain/blog"
+import Layout from "./routes/_layout.tsx"
+import AppWrapper from "./routes/_app.tsx"
+import Home from "./routes/index.tsx"
+import { handler as blogIndex } from "./routes/[[lang]]/blog/index.tsx"
+import { handler as blogPost, POST_NOT_FOUND } from "./routes/[[lang]]/blog/[slug].tsx"
+import { handler as rss } from "./routes/rss.xml.ts"
+import { handler as sitemap } from "./routes/sitemap.xml.ts"
+import { handler as llms } from "./routes/llms.txt.ts"
+import { blogLinkMiddleware } from "./blog.ts"
+import { languageMiddleware, pageMiddleware } from "./middleware.ts"
+import { SITE_NAME } from "./brand.ts"
+import type { State } from "./utils.ts"
+
+const config = {
+  apiUrl: "http://api:8000",
+  webAppOrigin: "https://www.example.com",
+  apiOrigin: "https://app.example.com",
+}
+const site = config.webAppOrigin
+const info = {
+  remoteAddr: { transport: "tcp", hostname: "192.0.2.7", port: 4000 },
+  completed: Promise.resolve(),
+} as Deno.ServeHandlerInfo<Deno.NetAddr>
+
+const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
+
+const NEWER: PublicBlogPostSummary = {
+  slug: `cron-jobs`,
+  language: `en`,
+  title: `Cron jobs without a cron`,
+  description: `How the worker runs repeating jobs.`,
+  topic: `Engineering`,
+  publishedAt: `2026-10-20T09:00:00.000Z`,
+  updatedAt: `2026-10-22T09:00:00.000Z`,
+  readingMinutes: 4,
+  coverUrl: null,
+  coverFile: null,
+}
+const OLDER: PublicBlogPostSummary = {
+  slug: `hello-world`,
+  language: `en`,
+  title: `Hello, world`,
+  description: `Why we built this.`,
+  topic: `Product`,
+  publishedAt: `2026-10-02T09:00:00.000Z`,
+  updatedAt: null,
+  readingMinutes: 6,
+  coverUrl: null,
+  coverFile: null,
+}
+
+const FULL_HTML = `<p>The worker <strong>wakes</strong> every second.</p>`
+
+/** The newer post as the API answers it in full, with a cover and an update. */
+const FULL: PublicBlogPost = {
+  ...NEWER,
+  seoTitle: `Cron jobs in Seed`,
+  tldr: [`One table holds every job.`, `A failed job is tried again.`],
+  coverUrl: `https://images.example.com/cron.png`,
+  coverAlt: `A clock over a server rack`,
+  relatedFeature: null,
+  segments: [{ kind: `html`, html: FULL_HTML }],
+  headings: [{ id: `why`, text: `Why`, depth: 2 }],
+  authorName: `Ada Lovelace`,
+  authorUrl: null,
+  translations: [],
+}
+
+/** A German post of its own. */
+const GERMAN: PublicBlogPostSummary = {
+  slug: `hallo-welt`,
+  language: `de`,
+  title: `Hallo, Welt`,
+  description: `Warum wir das gebaut haben.`,
+  topic: `Produkt`,
+  publishedAt: `2026-10-03T09:00:00.000Z`,
+  updatedAt: null,
+  readingMinutes: 2,
+  coverUrl: null,
+  coverFile: null,
+}
+
+/** {@link GERMAN} as the API answers it in full. */
+const GERMAN_FULL: PublicBlogPost = {
+  ...GERMAN,
+  seoTitle: null,
+  tldr: [],
+  coverUrl: null,
+  coverAlt: null,
+  relatedFeature: null,
+  segments: [{ kind: `html`, html: `<p>Hallo.</p>` }],
+  headings: [],
+  authorName: null,
+  authorUrl: null,
+  translations: [],
+}
+
+/** A long post with two sections: long enough for "On this page". */
+const LONG: PublicBlogPost = {
+  ...FULL,
+  updatedAt: null,
+  coverUrl: null,
+  coverAlt: null,
+  relatedFeature: null,
+  authorName: null,
+  readingMinutes: 9,
+  headings: [
+    { id: `first`, text: `First part`, depth: 2 },
+    { id: `detail`, text: `A detail`, depth: 3 },
+    { id: `second`, text: `Second part`, depth: 2 },
+  ],
+}
+
+/** What the fake API answers, by path with its query; anything else is a 404. */
+type Answers = Record<string, () => Response>
+
+/** A fake API that answers `answers` and records every path it was asked. */
+function fakeApi(answers: Answers) {
+  const asked: string[] = []
+  const fetch = ((input: string | URL | Request) => {
+    const url = new URL(new Request(input).url)
+    const path = `${url.pathname}${url.search}`
+    asked.push(path)
+    const answer = answers[path]
+    return Promise.resolve(
+      answer ? answer() : Response.json({ error: `Not found` }, { status: 404 }),
+    )
+  }) as typeof globalThis.fetch
+  return { asked, fetch }
+}
+
+const listing = (posts: PublicBlogPostSummary[]): Answers => ({
+  "/api/blog/posts": () => Response.json({ posts }),
+})
+
+/** The website's blog routes behind its middleware, the home page beside them for the header. */
+async function blogSite(answers: Answers, { newsletter = true } = {}) {
+  const api = fakeApi(answers)
+  const handler = new App<State>()
+    .use(pageMiddleware(config, api.fetch, () => newsletter))
+    .use(await blogLinkMiddleware(config, api.fetch))
+    .appWrapper(view(AppWrapper))
+    .layout("*", view(Layout))
+    .route("/", { component: view(Home) })
+    .get("{/:lang}?/blog", languageMiddleware, blogIndex.GET!)
+    .get("{/:lang}?/blog/:slug", languageMiddleware, blogPost.GET!)
+    .get("/rss.xml", rss.GET!)
+    .get("/sitemap.xml", sitemap.GET!)
+    .get("/llms.txt", llms.GET!)
+    .handler()
+  const get = async (path: string) => {
+    const response = await handler(new Request(`${site}${path}`), info)
+    return {
+      status: response.status,
+      type: response.headers.get("content-type"),
+      location: response.headers.get("location"),
+      body: await response.text(),
+    }
+  }
+  return { get, asked: api.asked }
+}
+
+/** Runs `run` with `console.error` silenced: an API failure is logged by design. */
+async function quietly<T>(run: () => Promise<T>): Promise<T> {
+  const original = console.error
+  console.error = () => {}
+  try {
+    return await run()
+  } finally {
+    console.error = original
+  }
+}
+
+function metaContent(html: string, key: string): string | undefined {
+  return html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1]
+}
+
+function canonical(html: string): string | undefined {
+  return html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
+}
+
+function jsonLdGraph(html: string): Record<string, unknown>[] {
+  const scripts = [
+    ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+  ]
+  return scripts.flatMap((match) => JSON.parse(match[1])["@graph"])
+}
+
+/** The opening tag of the `<a>` whose text is `text`, or `undefined`. */
+function linkNamed(html: string, text: string): string | undefined {
+  return [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)]
+    .find((match) => textOf(match[1]).trim() === text)?.[0].match(/<a\b[^>]*>/)?.[0]
+}
+
+function textOf(html: string): string {
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+}
+
+/** The site header without its language menu, whose links open this page in other languages. */
+const header = (html: string) =>
+  (html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? ``).replace(/<a [^>]*hreflang=[^>]*>/g, ``)
+const footer = (html: string) => html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ``
+
+describe("the blog index", () => {
+  it("lists only the posts written in English, and names no other language (#527, #974)", async () => {
+    const { get } = await blogSite(listing([NEWER, GERMAN]))
+    const english = (await get("/blog")).body
+
+    expect((await get("/de/blog")).status).toBe(404)
+    expect(english).toContain(`href="/blog/cron-jobs"`)
+    expect(english).not.toContain(`hallo-welt`)
+    expect(english).not.toContain(`hreflang=`)
+    expect(jsonLdGraph(english).find((node) => node["@type"] === `Blog`)?.inLanguage).toBe(`en`)
+  })
+
+  it("marks each listed post's title and description with the post's language (#215)", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const body = (await get("/blog")).body
+
+    expect(body).toMatch(/<a href="\/blog\/cron-jobs"[^>]* lang="en" dir="auto">\s*Cron jobs/)
+    expect(body).toMatch(/ lang="en" dir="auto">How the worker runs repeating jobs\.</)
+  })
+
+  it("lists the live posts newest first with their date, reading time and link", async () => {
+    const { get } = await blogSite(listing([NEWER, OLDER]))
+    const { status, body } = await get("/blog")
+
+    expect(status).toBe(200)
+    const text = textOf(body)
+    expect(text).toContain(`20 Oct 2026 · 4 min read`)
+    expect(text.indexOf(NEWER.title)).toBeLessThan(text.indexOf(OLDER.title))
+    expect(body).toContain(`href="/blog/cron-jobs"`)
+    expect(body).toContain(`href="/rss.xml"`)
+    expect(canonical(body)).toBe(`${site}/blog`)
+    expect(metaContent(body, "robots")).toBe("index, follow")
+    expect(jsonLdGraph(body).map((node) => node["@type"])).toEqual([`Blog`, `BreadcrumbList`])
+  })
+
+  it("draws each listed post's cover, the first one eager, and none for a post without one (#733)", async () => {
+    const covered = { ...NEWER, coverUrl: null, coverFile: `cron-jobs.webp` }
+    const later = { ...OLDER, coverUrl: null, coverFile: `hello-world.webp` }
+    const plain = { ...OLDER, slug: `plain`, title: `Plain`, coverUrl: null, coverFile: null }
+    const { body } = await (await blogSite(listing([covered, later, plain]))).get("/blog")
+
+    const images = (body.match(/<ul [^>]*data-e2e="post-list"[\s\S]*?<\/ul>/)?.[0] ?? ``)
+      .replace(/\?__v=\w+/g, ``)
+      .match(/<img [^>]*>/g) ?? []
+    expect(images).toHaveLength(2)
+    expect(images[0]).toContain(
+      `srcset="/blog/covers/cron-jobs-640.webp 640w, /blog/covers/cron-jobs-960.webp 960w, /blog/covers/cron-jobs.webp 1600w"`,
+    )
+    expect(images[0]).toContain(`sizes="(min-width: 640px) 224px, calc(100vw - 32px)"`)
+    expect(images[0]).toContain(`width="1600" height="900"`)
+    expect(images[0]).toMatch(/ alt(="")? /)
+    expect(images[0]).toContain(`loading="eager"`)
+    expect(images[0]).toContain(`fetchpriority="high"`)
+    expect(images[1]).toContain(`src="/blog/covers/hello-world.webp"`)
+    expect(images[1]).toContain(`loading="lazy"`)
+    expect(images[1]).not.toContain(`fetchpriority`)
+  })
+
+  it("filters by topic through a plain link, marks it, and keeps the canonical address", async () => {
+    const { get } = await blogSite(listing([NEWER, OLDER]))
+    const { body } = await get("/blog?topic=Product")
+
+    expect(body).toContain(`href="/blog/hello-world"`)
+    expect(body).not.toContain(`href="/blog/cron-jobs"`)
+    expect(body).toMatch(/<a href="\/blog\?topic=Product" aria-current="page"/)
+    expect(linkNamed(body, `All topics`)).toContain(`href="/blog"`)
+    expect(linkNamed(body, `All topics`)).toContain(`aria-current="false"`)
+    expect(canonical(body)).toBe(`${site}/blog`)
+  })
+
+  it("says a topic has no posts yet, links back to all posts and keeps out of search", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const { status, body } = await get("/blog?topic=Nothing")
+
+    expect(status).toBe(200)
+    expect(textOf(body)).toContain(`No posts on this topic yet`)
+    expect(metaContent(body, "robots")).toBe("noindex, nofollow")
+  })
+
+  it("answers 200 with no posts yet, the newsletter form, noindex and no Blog or RSS link", async () => {
+    const { get } = await blogSite(listing([]))
+    const { status, body } = await get("/blog")
+
+    expect(status).toBe(200)
+    expect(textOf(body)).toContain(`No posts yet`)
+    expect(textOf(body)).toContain(`The first one is on its way. Get it by email:`)
+    expect(body).toContain(`data-e2e="blog-subscribe-email"`)
+    // The footer's form steps aside for the one in the page.
+    expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
+    expect(metaContent(body, "robots")).toBe("noindex, nofollow")
+    expect(header(body)).not.toContain(`href="/blog"`)
+    expect(body).not.toContain(`application/rss+xml`)
+    expect(body).not.toContain(`data-e2e="blog-rss"`)
+  })
+
+  it("offers no form on an empty blog while the newsletter is off", async () => {
+    const { get } = await blogSite(listing([]), { newsletter: false })
+    const { body } = await get("/blog")
+
+    expect(textOf(body)).toContain(`The first one is on its way.`)
+    expect(body).not.toContain(`<form`)
+  })
+
+  it("answers 502 with the error page when the API cannot list the posts", async () => {
+    const { get } = await blogSite({})
+    const { status, body } = await quietly(() => get("/blog"))
+
+    expect(status).toBe(502)
+    expect(textOf(body)).toContain(`Something went wrong on my end.`)
+  })
+})
+
+describe("a blog post", () => {
+  const answers = (post: PublicBlogPost, readNext = [OLDER]): Answers => ({
+    ...listing([NEWER, OLDER]),
+    [`/api/blog/posts/${post.slug}`]: () => Response.json({ post, readNext }),
+  })
+
+  it("shows the trail, topic, title, dates, reading time, author, cover, key points and body", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { status, body } = await get("/blog/cron-jobs")
+
+    expect(status).toBe(200)
+    const text = textOf(body)
+    expect(body).toMatch(
+      /<nav aria-label="Breadcrumb"[\s\S]*?href="\/blog"[\s\S]*?href="\/blog\?topic=Engineering"/,
+    )
+    expect(body).toMatch(/<h1[^>]*>\s*Cron jobs without a cron\s*<\/h1>/)
+    expect(text).toContain(
+      `Published 20 Oct 2026 · Updated 22 Oct 2026 · 4 min read · Ada Lovelace`,
+    )
+    expect(body).toMatch(
+      /<img src="https:\/\/images\.example\.com\/cron\.png" alt="A clock over a server rack"[^>]*fetchpriority="high"/,
+    )
+    expect(text).toContain(`In short One table holds every job. A failed job is tried again.`)
+    expect(body).toContain(`<p>The worker <strong>wakes</strong> every second.</p>`)
+  })
+
+  it("answers 404 for a post written in another language, at its own address and at the English one (#974)", async () => {
+    const { get } = await blogSite({
+      ...listing([NEWER, GERMAN]),
+      [`/api/blog/posts/hallo-welt`]: () => Response.json({ post: GERMAN_FULL, readNext: [] }),
+    })
+
+    for (const path of [`/de/blog/hallo-welt`, `/blog/hallo-welt`]) {
+      expect((await get(path)).status, path).toBe(404)
+    }
+  })
+
+  it("names no translation, links none and lists none as a language version (#527, #530, #974)", async () => {
+    const english = {
+      ...FULL,
+      translations: [
+        { language: `de` as const, slug: `hallo-welt` },
+        { language: `es` as const, slug: `hola-mundo` },
+      ],
+    }
+    const { get } = await blogSite({
+      ...listing([NEWER, GERMAN]),
+      [`/api/blog/posts/cron-jobs`]: () => Response.json({ post: english, readNext: [] }),
+    })
+    const { status, body } = await get("/blog/cron-jobs")
+
+    expect(status).toBe(200)
+    expect(body).not.toContain(`hreflang=`)
+    expect(body).not.toContain(`blog-post-translations`)
+    expect(body).not.toContain(`/de/blog`)
+  })
+
+  it("leaves a post in another language out of the read-next list (#974)", async () => {
+    const { get } = await blogSite({
+      ...listing([NEWER, GERMAN]),
+      [`/api/blog/posts/cron-jobs`]: () => Response.json({ post: FULL, readNext: [GERMAN, OLDER] }),
+    })
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(body).toContain(`/blog/hello-world`)
+    expect(body).not.toContain(`hallo-welt`)
+  })
+
+  it("sends a slug the post moved away from to its current address for good, and 404s a move to another language (#418, #974)", async () => {
+    const { get } = await blogSite({
+      ...listing([NEWER, GERMAN]),
+      [`/api/blog/posts/old-cron`]: () =>
+        Response.json({ moved: { language: `en`, slug: `cron-jobs` } }),
+      [`/api/blog/posts/old-welt`]: () =>
+        Response.json({ moved: { language: `de`, slug: `hallo-welt` } }),
+    })
+
+    const moved = await get(`/blog/old-cron`)
+    expect(moved.status).toBe(301)
+    expect(moved.location).toBe(`/blog/cron-jobs`)
+    expect((await get(`/blog/old-welt`)).status).toBe(404)
+  })
+
+  it("names no other version for a post without translations (#530)", async () => {
+    const { get } = await blogSite(answers(FULL))
+    expect((await get("/blog/cron-jobs")).body).not.toContain(`blog-post-translations`)
+  })
+
+  it("says Updated only for a post that was updated", async () => {
+    const { get } = await blogSite(answers({ ...FULL, updatedAt: null }))
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(textOf(body)).not.toContain(`Updated`)
+    expect(metaContent(body, "article:modified_time")).toBeUndefined()
+  })
+
+  it("describes itself to search engines and link previews as an article", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { body } = await get("/blog/cron-jobs")
+
+    // The SEO title does not name the site, so its name is added.
+    expect(body).toContain(`<title>Cron jobs in Seed · ${SITE_NAME}</title>`)
+    expect(metaContent(body, "description")).toBe(FULL.description)
+    expect(canonical(body)).toBe(`${site}/blog/cron-jobs`)
+    expect(metaContent(body, "og:type")).toBe(`article`)
+    expect(metaContent(body, "og:image")).toBe(FULL.coverUrl!)
+    expect(metaContent(body, "og:image:alt")).toBe(FULL.coverAlt!)
+    expect(metaContent(body, "article:published_time")).toBe(FULL.publishedAt)
+    expect(metaContent(body, "article:modified_time")).toBe(FULL.updatedAt!)
+    const [posting, trail] = jsonLdGraph(body)
+    expect(posting).toMatchObject({
+      "@type": `BlogPosting`,
+      headline: FULL.title,
+      description: FULL.description,
+      image: FULL.coverUrl,
+      datePublished: FULL.publishedAt,
+      dateModified: FULL.updatedAt,
+      author: { "@type": `Person`, name: `Ada Lovelace` },
+      publisher: { "@id": `https://antonshubin.com/#person` },
+      mainEntityOfPage: { "@id": `${site}/blog/cron-jobs` },
+      articleSection: `Engineering`,
+      inLanguage: `en`,
+      timeRequired: `PT4M`,
+      isPartOf: { "@type": `Blog`, "@id": `${site}/blog#blog` },
+    })
+    expect(trail).toMatchObject({
+      "@type": `BreadcrumbList`,
+      itemListElement: [
+        { position: 1, name: SITE_NAME },
+        { position: 2, name: `Blog`, item: `${site}/blog` },
+        { position: 3, name: FULL.title },
+      ],
+    })
+  })
+
+  it("links the author's name to their page with rel=author, and shows it plain without one (#730)", async () => {
+    const linked = { ...FULL, authorUrl: `https://ada.example.org/about` }
+    const { body } = await (await blogSite(answers(linked))).get("/blog/cron-jobs")
+    expect(linkNamed(body, `Ada Lovelace`)).toMatch(
+      /^<a href="https:\/\/ada\.example\.org\/about" rel="author" class="[^"]*focus-visible:ring-2/,
+    )
+    expect(textOf(body)).toContain(`4 min read · Ada Lovelace`)
+
+    const plain = await (await blogSite(answers(FULL))).get("/blog/cron-jobs")
+    expect(linkNamed(plain.body, `Ada Lovelace`)).toBeUndefined()
+    expect(plain.body).not.toContain(`rel="author"`)
+    expect(textOf(plain.body)).toContain(`4 min read · Ada Lovelace`)
+  })
+
+  it("gives the structured data's author the link, and the site author's @id on their own domain (#730)", async () => {
+    const author = async (authorUrl: string | null) => {
+      const { body } = await (await blogSite(answers({ ...FULL, authorUrl }))).get(
+        "/blog/cron-jobs",
+      )
+      return jsonLdGraph(body)[0].author
+    }
+    expect(await author(`https://antonshubin.com/about`)).toEqual({
+      "@type": `Person`,
+      "@id": `https://antonshubin.com/#person`,
+      name: `Ada Lovelace`,
+      url: `https://antonshubin.com/about`,
+    })
+    expect(await author(`https://ada.example.org/about`)).toEqual({
+      "@type": `Person`,
+      name: `Ada Lovelace`,
+      url: `https://ada.example.org/about`,
+    })
+    // A look-alike host is another site, not the site author's.
+    expect(await author(`https://antonshubin.com.example.org/about`)).not.toHaveProperty(`@id`)
+    expect(await author(null)).toEqual({ "@type": `Person`, name: `Ada Lovelace` })
+  })
+
+  it("draws a cover file in all three widths at its real size, and shares the post's card at its full address (#733)", async () => {
+    const post = { ...FULL, coverUrl: null, coverFile: `cron-jobs.webp` }
+    const { body } = await (await blogSite(answers(post))).get("/blog/cron-jobs")
+
+    // The renderer adds its build's cache key to a path on the site; the files are the same.
+    const img = (body.match(/<img [^>]*data-e2e="blog-post-cover"[^>]*>/)?.[0] ?? ``)
+      .replace(/\?__v=\w+/g, ``)
+    expect(img).toContain(`src="/blog/covers/cron-jobs.webp"`)
+    expect(img).toContain(
+      `srcset="/blog/covers/cron-jobs-640.webp 640w, /blog/covers/cron-jobs-960.webp 960w, /blog/covers/cron-jobs.webp 1600w"`,
+    )
+    expect(img).toContain(`sizes="(min-width: 720px) 672px, calc(100vw - 32px)"`)
+    expect(img).toContain(`width="1600" height="900"`)
+    expect(img).toContain(`alt="A clock over a server rack"`)
+    expect(metaContent(body, "og:image")).toBe(`${site}/blog/og/cron-jobs.jpg`)
+    expect(metaContent(body, "og:image:width")).toBe(`1200`)
+    expect(metaContent(body, "og:image:height")).toBe(`630`)
+    expect(metaContent(body, "og:image:alt")).toBe(FULL.title)
+    expect(jsonLdGraph(body)[0].image).toMatchObject({
+      url: `${site}/blog/covers/cron-jobs.webp`,
+      width: 1600,
+      height: 900,
+    })
+  })
+
+  it("links no feature page, whatever feature the post names", async () => {
+    const { body } = await (await blogSite(answers({ ...FULL, relatedFeature: `realtime` }))).get(
+      "/blog/cron-jobs",
+    )
+    expect(body).not.toContain(`data-e2e="blog-post-feature"`)
+    expect(body).not.toContain(`/features/`)
+  })
+
+  it("shares the site's own image when the post has no cover", async () => {
+    const { get } = await blogSite(answers(LONG))
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(metaContent(body, "og:image")).toBe(`${site}/og/home.png`)
+    expect(body).not.toContain(`data-e2e="blog-post-cover"`)
+  })
+
+  it("keeps a title that tries to close the script element inside the JSON-LD", async () => {
+    const title = `</script><script>alert(1)</script>`
+    const { get } = await blogSite(answers({ ...FULL, title }))
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(body).not.toContain(`<script>alert(1)`)
+    expect(jsonLdGraph(body)[0].headline).toBe(title)
+  })
+
+  it("lists its sections in On this page only when it takes eight minutes or more", async () => {
+    const long = await (await blogSite(answers(LONG))).get("/blog/cron-jobs")
+    const short = await (await blogSite(answers(FULL))).get("/blog/cron-jobs")
+
+    expect(long.body).toContain(`data-e2e="blog-post-toc"`)
+    expect(long.body).toContain(`href="#first"`)
+    expect(long.body).toContain(`href="#second"`)
+    expect(long.body).not.toContain(`href="#detail"`)
+    expect(short.body).not.toContain(`data-e2e="blog-post-toc"`)
+  })
+
+  it("ends with the newsletter form while it is on, and the footer leaves its own out", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(body).toContain(`data-e2e="post-subscribe-email"`)
+    expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
+    expect(body).not.toContain(`data-e2e="cta-github"`)
+  })
+
+  it("puts the newsletter and read next in the post's column, under a heading smaller than the title (#416)", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { body } = await get("/blog/cron-jobs")
+
+    // Each block is the same gutter around the same centred 42 rem column, so at any width the
+    // article, the newsletter and "Read next" start at one left edge.
+    const column = (hook: string) =>
+      body.match(new RegExp(`<div class="([^"]*)"[^>]*data-e2e="${hook}"`))?.[1] ??
+        body.match(new RegExp(`data-e2e="${hook}"[^>]*>\\s*<div class="([^"]*)"`))?.[1]
+    const article = body.match(/<div class="(mx-auto[^"]*)"[^>]*>\s*<article/)?.[1]
+    for (const classes of [article, column(`blog-post-newsletter`), column(`blog-read-next`)]) {
+      expect(classes?.split(` `)).toEqual(
+        expect.arrayContaining([`mx-auto`, `w-full`, `max-w-2xl`]),
+      )
+    }
+    const heading = body.match(/<h2 id="post-news" class="([^"]*)"/)?.[1] ?? ``
+    expect(heading).toContain(`text-2xl`)
+    expect(heading).not.toMatch(/text-[3-9]xl/)
+  })
+
+  it("ends with the demo's call to action while the newsletter is off", async () => {
+    const { get } = await blogSite(answers(FULL), { newsletter: false })
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(body).toContain(`data-e2e="cta-github"`)
+    expect(body).not.toContain(`<form`)
+  })
+
+  it("offers up to three posts to read next, then all posts", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { body } = await get("/blog/cron-jobs")
+
+    const readNext = body.match(/data-e2e="blog-read-next"[\s\S]*?<\/section>/)?.[0] ?? ``
+    expect(textOf(readNext)).toContain(`Read next`)
+    expect(readNext).toMatch(/href="\/blog\/hello-world"[^>]* lang="en" dir="auto"/)
+    expect(linkNamed(readNext, `All posts`)).toContain(`href="/blog"`)
+  })
+
+  it("answers 404 This post isn't here for a post that is not live", async () => {
+    const { get, asked } = await blogSite(listing([NEWER]))
+    const { status, body } = await get("/blog/draft-pricing-notes")
+
+    expect(status).toBe(404)
+    expect(asked).toContain(`/api/blog/posts/draft-pricing-notes`)
+    expect(body).toMatch(new RegExp(`<h1[^>]*>\\s*${POST_NOT_FOUND.title}\\s*</h1>`))
+    expect(textOf(body)).toContain(POST_NOT_FOUND.description)
+    expect(body).toContain(`href="/blog"`)
+    expect(metaContent(body, "robots")).toBe("noindex, nofollow")
+  })
+
+  it("answers 404 for an address that is no slug without asking the API", async () => {
+    const { get, asked } = await blogSite(listing([NEWER]))
+    const { status } = await get("/blog/Not%20A%20Slug")
+
+    expect(status).toBe(404)
+    expect(asked.filter((path) => path.startsWith(`/api/blog/posts/`))).toEqual([])
+  })
+
+  it("answers 502 with the error page when the API fails", async () => {
+    const { get } = await blogSite({
+      ...listing([NEWER]),
+      "/api/blog/posts/cron-jobs": () => new Response(`boom`, { status: 500 }),
+    })
+    const { status } = await quietly(() => get("/blog/cron-jobs"))
+
+    expect(status).toBe(502)
+  })
+})
+
+describe("a figure in a post (#620)", () => {
+  const html = (text: string) => ({ kind: `html` as const, html: `<p>${text}</p>\n` })
+  const tag = (name: string, props: Record<string, unknown>, line: number) => ({
+    kind: `component` as const,
+    tag: name,
+    props,
+    line,
+  })
+  const withFigures: PublicBlogPost = {
+    ...FULL,
+    segments: [
+      html(`Before.`),
+      tag(`CostCalculator`, { members: 6 }, 3),
+      html(`Between.`),
+      tag(`CostCalculator`, {}, 7),
+      tag(`CostCalc`, {}, 9),
+      tag(`CostCalculator`, { members: 500 }, 11),
+      html(`After.`),
+    ],
+  }
+  const answers: Answers = {
+    ...listing([NEWER]),
+    [`/api/blog/posts/cron-jobs`]: () => Response.json({ post: withFigures, readNext: [] }),
+  }
+
+  /** Runs `run` and returns what it warned, with `console.warn` silenced. */
+  async function warnings(run: () => Promise<unknown>): Promise<string[]> {
+    const original = console.warn
+    const said: string[] = []
+    console.warn = (...args: unknown[]) => said.push(args.join(` `))
+    try {
+      await run()
+    } finally {
+      console.warn = original
+    }
+    return said
+  }
+
+  it("draws each figure inside Explorable with an id numbered on repeat, in page order", async () => {
+    const { get } = await blogSite(answers)
+    let body = ``
+    await warnings(async () => ({ body } = await get("/blog/cron-jobs")))
+    const figures = [...body.matchAll(/<figure id="([^"]+)"[^>]*data-live="false"/g)].map(
+      ([, id]) => id,
+    )
+
+    expect(figures).toEqual([`cost-calculator`, `cost-calculator-2`])
+    const order = [`Before.`, `cost-calculator"`, `Between.`, `cost-calculator-2"`, `After.`]
+      .map((text) => body.indexOf(text))
+    expect(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]))).toBe(true)
+    expect(body).toContain(`Turn on JavaScript to try your own.`)
+  })
+
+  it("leaves out an unknown tag and refused props, and warns once with the post, lines and tags", async () => {
+    const { get } = await blogSite(answers)
+    let body = ``
+    const said = await warnings(async () => ({ body } = await get("/blog/cron-jobs")))
+
+    expect(body.match(/<figure /g)?.length).toBe(2)
+    expect(body).not.toContain(`CostCalc`)
+    expect(said).toEqual([
+      `Blog post "cron-jobs": these figures show nothing: line 9 <CostCalc> (unknown); ` +
+      `line 11 <CostCalculator> (props)`,
+    ])
+  })
+
+  it("shows the figure's own text in the RSS feed in its place", async () => {
+    const { get } = await blogSite({
+      ...listing([]),
+      "/api/blog/feed": () => Response.json({ posts: [withFigures] }),
+    })
+    const { body } = await get("/rss.xml")
+
+    expect(body).toContain(
+      `<p>Before.</p>\n<p>Team members: 6. On the demo&#39;s Pro plan they pay €54.00 a month, ` +
+        `€9.00 per member.</p>\n<p>Between.</p>`,
+    )
+    expect(body).not.toContain(`CostCalc`)
+  })
+})
+
+describe("the RSS feed", () => {
+  const feed = (posts: unknown[]): Answers => ({
+    ...listing([]),
+    "/api/blog/feed": () => Response.json({ posts }),
+  })
+
+  it("carries every post the API gives with its link, date and full HTML", async () => {
+    const { get } = await blogSite(feed([FULL]))
+    const { status, type, body } = await get("/rss.xml")
+
+    expect(status).toBe(200)
+    expect(type).toBe(`application/rss+xml; charset=utf-8`)
+    expect(body).toContain(`<atom:link href="${site}/rss.xml" rel="self"`)
+    expect(body).toContain(`<link>${site}/blog</link>`)
+    expect(body).toContain(`<title>Cron jobs without a cron</title>`)
+    expect(body).toContain(`<guid isPermaLink="true">${site}/blog/cron-jobs</guid>`)
+    expect(body).toContain(`<pubDate>Tue, 20 Oct 2026 09:00:00 GMT</pubDate>`)
+    expect(body).toContain(`<content:encoded><![CDATA[${FULL_HTML}]]></content:encoded>`)
+  })
+
+  it("leaves out a post written in a language the site does not serve (#974)", async () => {
+    const { get } = await blogSite(feed([FULL, GERMAN_FULL]))
+    const { body } = await get("/rss.xml")
+
+    expect(body).toContain(`/blog/cron-jobs`)
+    expect(body).not.toContain(`hallo-welt`)
+  })
+
+  it("is a valid feed with no items while no post is live", async () => {
+    const { get } = await blogSite(feed([]))
+    const { status, body } = await get("/rss.xml")
+
+    expect(status).toBe(200)
+    expect(body).toContain(`<channel>`)
+    expect(body).not.toContain(`<item>`)
+  })
+
+  it("answers 502 when the API cannot give the feed", async () => {
+    const { get } = await blogSite({})
+    const { status } = await quietly(() => get("/rss.xml"))
+
+    expect(status).toBe(502)
+  })
+
+  it("answers 429 when the API's read limit refused the reader, for the feed and a post (#416)", async () => {
+    const refused = () =>
+      Response.json({ error: { code: `rate_limited` } }, {
+        status: 429,
+        headers: { "retry-after": `30` },
+      })
+    const { get } = await blogSite({
+      ...listing([NEWER]),
+      "/api/blog/feed": refused,
+      "/api/blog/posts/cron-jobs": refused,
+    })
+
+    expect((await get("/rss.xml")).status).toBe(429)
+    expect((await get("/blog/cron-jobs")).status).toBe(429)
+  })
+})
+
+describe("the blog in the sitemap and llms.txt", () => {
+  it("lists the blog and each post, dated by its last update or else its publishing", async () => {
+    const { get } = await blogSite(listing([NEWER, OLDER]))
+    const { body } = await get("/sitemap.xml")
+
+    expect(body).toContain(
+      `<loc>${site}/blog</loc>\n    <lastmod>2026-10-22T09:00:00.000Z</lastmod>`,
+    )
+    expect(body).toContain(
+      `<loc>${site}/blog/cron-jobs</loc>\n    <lastmod>2026-10-22T09:00:00.000Z</lastmod>`,
+    )
+    expect(body).toContain(
+      `<loc>${site}/blog/hello-world</loc>\n    <lastmod>2026-10-02T09:00:00.000Z</lastmod>`,
+    )
+  })
+
+  it("lists the English blog and each English post once, and no post in another language (#527, #974)", async () => {
+    const { get } = await blogSite(listing([NEWER, OLDER, GERMAN]))
+    const { body } = await get("/sitemap.xml")
+    const blogAddresses = [...body.matchAll(/<loc>([^<]*\/blog[^<]*)<\/loc>/g)].map(([, loc]) =>
+      loc
+    )
+
+    expect(blogAddresses.sort()).toEqual([
+      `${site}/blog`,
+      `${site}/blog/cron-jobs`,
+      `${site}/blog/hello-world`,
+    ])
+  })
+
+  it("leaves the blog out of both while no post is live, and while the API cannot answer", async () => {
+    for (const answers of [listing([]), {}]) {
+      const { get } = await blogSite(answers)
+      const map = (await quietly(() => get("/sitemap.xml"))).body
+      const text = (await quietly(() => get("/llms.txt"))).body
+
+      expect(map).toContain(`<loc>${site}/</loc>`)
+      expect(map).not.toContain(`/blog`)
+      expect(text).not.toContain(`## Blog`)
+    }
+  })
+
+  it("gives llms.txt a Blog section with every post and its description", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const { body } = await get("/llms.txt")
+
+    expect(body).toContain(`## Blog`)
+    expect(body).toContain(
+      `[Cron jobs without a cron](${site}/blog/cron-jobs): ${NEWER.description}`,
+    )
+  })
+})
+
+describe("the Blog link", () => {
+  it("shows in the header and footer, with the RSS link, once a post is live", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const { body } = await get("/")
+
+    expect(header(body)).toContain(`href="/blog"`)
+    expect(footer(body)).toContain(`href="/blog"`)
+    expect(body).toContain(
+      `<link rel="alternate" type="application/rss+xml" title="${SITE_NAME} blog" href="${site}/rss.xml"`,
+    )
+  })
+
+  it("is hidden while no post is live, and while the API has never answered", async () => {
+    for (const answers of [listing([]), {}]) {
+      const { get } = await blogSite(answers)
+      const { body } = await get("/")
+
+      expect(header(body)).not.toContain(`href="/blog"`)
+      expect(footer(body)).not.toContain(`href="/blog"`)
+      expect(body).not.toContain(`application/rss+xml`)
+    }
+  })
+})

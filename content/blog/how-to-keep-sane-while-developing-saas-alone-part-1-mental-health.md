@@ -17,18 +17,13 @@ archived: true
 archiveNote: "Part 2 was never written."
 ---
 
-## What is it about?
+Developing a SaaS startup solo can be a challenging and stressful endeavor. To
+stay sane throughout the process, prioritize your mental health and maintain a
+positive mindset. Trusting yourself and having a mentor help too.
 
-In one of my <a href="ship-it-today" target="_blank">previous blog posts</a>, I
-shared my opinion on why you should be brave and publish your project straight
-away. Today we'll talk about how to keep sane while doing it.
-
-Developing a SaaS startup solo can be a challenging and stressful endeavor. It's
-important to prioritize your mental health and maintain a positive mindset to
-stay sane throughout the process. In this article, we'll discuss some techniques
-for keeping your mind in a good place during the development of your startup.
-We'll also touch on the importance of trusting yourself and how a mentor can
-help.
+In one of my [previous blog posts](/blog/ship-it-today), I shared my opinion on
+why you should be brave and publish your project straight away. This is how to
+keep sane while doing it.
 
 ## 1. Prioritize Self-Care
 

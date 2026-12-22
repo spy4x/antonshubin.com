@@ -24,7 +24,7 @@ import { metaDescription } from "../../lib/llms.ts"
 import { getBreadcrumb, head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
-import { toJsonLd } from "../../lib/json-ld.ts"
+import { faqPageNode, toJsonLd } from "../../lib/json-ld.ts"
 import { ClosingBand } from "../../components/ClosingBand.tsx"
 import { FACT_LINK } from "../../components/FactCard.tsx"
 import { MoreWorkCard } from "../../components/MoreWorkCard.tsx"
@@ -38,6 +38,7 @@ import {
 import { CatalogIcon } from "../../components/Icons.tsx"
 import { eventAttrs } from "../../lib/analytics.ts"
 import { tools } from "../../lib/tools.ts"
+import { blogArticles } from "../../lib/data.ts"
 import {
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
@@ -206,14 +207,7 @@ export default define.page(function CatalogDetail(ctx) {
           dangerouslySetInnerHTML={{
             __html: toJsonLd({
               "@context": "https://schema.org",
-              "@type": "FAQPage",
-              "@id": `${canonical}#faq`,
-              "isPartOf": { "@id": "https://antonshubin.com/#website" },
-              "mainEntity": questions.map((f) => ({
-                "@type": "Question",
-                "name": f.q,
-                "acceptedAnswer": { "@type": "Answer", "text": f.a },
-              })),
+              ...faqPageNode(`${canonical}#faq`, questions),
             }),
           }}
         />
@@ -355,7 +349,7 @@ export default define.page(function CatalogDetail(ctx) {
             {item.alsoCovers && item.alsoCovers.length > 0 && (
               <section aria-labelledby="service-also">
                 <h2 id="service-also" class="text-2xl text-parchment mb-4">
-                  Also built under this item
+                  Also part of this service
                 </h2>
                 <div class="space-y-5 max-w-2xl">
                   {item.alsoCovers.map((c) => (
@@ -364,6 +358,20 @@ export default define.page(function CatalogDetail(ctx) {
                         {c.title}
                       </h3>
                       <p class="mt-1 text-graphite leading-relaxed">{c.desc}</p>
+                      {c.post && (
+                        <p class="mt-2">
+                          <a
+                            href={`/blog/${c.post}`}
+                            {...eventAttrs("cta", {
+                              place: "body",
+                              target: `/blog/${c.post}`,
+                            })}
+                            class={FACT_LINK}
+                          >
+                            {blogArticles.find((a) => a.slug === c.post)?.title}
+                          </a>
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>

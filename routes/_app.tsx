@@ -43,8 +43,10 @@ export default define.page(function App({ Component, req }) {
             fresh-browser-per-sample comparisons proved both preloads made
             the home page's LCP worse — CPU-only and slow-network alike —
             even deprioritized with fetchpriority="low", because the home
-            page's actual LCP element is the hero <img fetchpriority="high">
-            below, not text, and any extra early request competes with it.
+            page's LCP element was then the hero <img fetchpriority="high">,
+            not text, and any extra early request competes with it. On a
+            phone it is now the H1, painted in its fallback face before any font
+            arrives (docs/pages/type.md, #874).
             See scripts/lcp.ts's docs and the PR body for the numbers.
             font-display: swap plus assets/styles.css's size-adjusted
             fallback faces are what keep text visible immediately and the
@@ -91,10 +93,16 @@ export default define.page(function App({ Component, req }) {
                 <link rel="dns-prefetch" href={UMAMI_PRECONNECT_ORIGIN} />
               </>
             )}
+            {
+              /* `data-domains` keeps a copy of this build served on another
+                host (staging, a preview, a local run) with the real id out of
+                the live numbers (#419). */
+            }
             <script
               defer
               src={UMAMI_URL}
               data-website-id={UMAMI_ID}
+              data-domains="antonshubin.com"
               data-performance="true"
             />
           </>

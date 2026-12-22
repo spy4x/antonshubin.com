@@ -7,7 +7,7 @@ tldr:
   - "When I built that plumbing for my first starter, 52 of its 134 commits went to setup, and groups, billing and offline never shipped."
   - "Seed, my free MIT-licensed starter, already ships it. Your product's code lives in your repository, so any developer can take it over."
   - "Skip a boilerplate for a landing page, a no-code test or a tool only you use."
-intro: "This post is for a founder holding a quote for an MVP, or an app an AI tool built for them. It explains, without jargon, the plumbing every SaaS needs before its first feature, why I build on Seed instead of building that plumbing again, and when you don't need a boilerplate at all."
+intro: "Every SaaS needs the same plumbing before its first feature, and paying to build it again buys nothing your users will notice. Seed, the free starter I build MVPs on, already ships it; skip a boilerplate for a landing page, a no-code test or a tool only you use."
 publishedAt: "2026-11-15"
 readTime: 7
 coverImage: "/img/blog/saas-boilerplate-for-your-mvp/cover.png"
@@ -18,17 +18,13 @@ relatedTool: "seed"
 catalogSlug: "zero-to-production-saas-mvp"
 ---
 
-Should you use a SaaS boilerplate for your MVP? If your product has accounts,
-teams or payments, usually yes. Every SaaS needs the same plumbing before its
-first real feature, and paying someone to build it again buys you nothing your
-users will notice. A boilerplate, also called a starter, is a codebase where
-that plumbing is already built and tested, so the paid work starts at your
-feature.
+If your product has accounts, teams or payments, a SaaS boilerplate for your MVP
+is usually the right call. Every SaaS needs the same plumbing before its first
+real feature, and paying someone to build it again buys you nothing your users
+will notice. A boilerplate, also called a starter, is a codebase where that
+plumbing is already built and tested, so the paid work starts at your feature.
 
-This post is for a founder holding a quote, or an app an AI tool built, who
-wants to know where the money goes. I'll use Seed, the free starter I build MVPs
-on, as the example. Not a founder? The
-[developer version](/blog/seed-saas-starter) shows how Seed is built.
+The one I build MVPs on is Seed, and it's free.
 
 ## Every SaaS starts with the same plumbing
 
@@ -55,8 +51,7 @@ password reset is nice. They just leave when it's broken.
 
 What this layer costs when a quote builds it from scratch, and what drives the
 rest of the price, is in
-[how much a SaaS MVP costs](/blog/how-much-does-a-saas-mvp-cost). This post is
-about not paying for it twice.
+[how much a SaaS MVP costs](/blog/how-much-does-a-saas-mvp-cost).
 
 ## Where MVP budgets go
 
@@ -76,7 +71,8 @@ starts from a blank folder pays for that plumbing one more time, for you.
 ## What Seed already does
 
 Seed is that plumbing, built once, tested in CI and kept in one place. I start
-an MVP from it, so the budget goes to the feature. In plain words, it ships:
+an MVP from it, so the budget goes to the feature. Developers can read
+[how Seed is built](/blog/seed-saas-starter). In plain words, it ships:
 
 - **Sign-in with a second factor.** Email and password, passkeys, Google and
   GitHub, or a one-time code by email. An authenticator app adds a second
@@ -96,8 +92,9 @@ an MVP from it, so the budget goes to the feature. In plain words, it ships:
   without a reload.
 - **An app that works offline.** It keeps the latest notes and groups on the
   device and opens with no network. Notes, the example feature Seed ships with,
-  can be written offline and go out when the connection is back; a clash with
-  someone else's change is shown to settle, never silently overwritten.
+  can be written offline and go out when the connection is back. A clash with
+  someone else's change is shown for you to settle. Nothing is overwritten
+  silently.
 - **File uploads.** Images and PDFs, kept in a file store that runs next to the
   app. Photos are shrunk and their hidden metadata removed.
 - **Background jobs.** A separate worker does the work nobody should wait for,

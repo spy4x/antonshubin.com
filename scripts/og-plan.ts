@@ -2,8 +2,8 @@
  * Decides which link-preview PNGs `deno task og` renders (#686, #611): the
  * cards the command line names, or else only the cards whose inputs changed
  * since the hashes recorded in `scripts/og-hashes.json`. Comparing inputs,
- * not PNG bytes, keeps an unchanged card untouched even when Chromium or the
- * system fonts render the same card a pixel differently.
+ * not PNG bytes, keeps an unchanged card untouched even when Chromium renders
+ * the same card a pixel differently.
  */
 
 /** One card: its file under `static/img/og/` and the HTML it is rendered from. */
@@ -103,16 +103,36 @@ export function nextHashes(
 }
 
 /**
+ * What `deno task og [name...]` renders and records: with arguments, the
+ * named cards, keeping every other recorded hash; without, the changed or
+ * missing cards, dropping hashes of cards that no longer exist.
+ */
+export function planRun(
+  cards: OgCard[],
+  hashes: OgHashes,
+  recorded: OgHashes,
+  args: string[],
+  exists: (file: string) => boolean,
+): { todo: OgCard[]; next: OgHashes } {
+  const todo = args.length > 0
+    ? selectCards(cards, args)
+    : changedCards(cards, hashes, recorded, exists)
+  return { todo, next: nextHashes(recorded, hashes, todo, args.length === 0) }
+}
+
+/**
  * A card's subtitle: the description's first sentence, or its first paragraph
  * when that sentence is too long, capped at `maxChars` (#581). A sentence ends
  * only at a `.`, `!` or `?` followed by a space or the end, so a name such as
- * "Tasks.org" stays whole. A capped subtitle is cut at the last word boundary
- * before the cap and ends in an ellipsis, never mid-word.
+ * "Tasks.org" stays whole, and never at "e.g." or "i.e.". A closing quote right
+ * after the mark stays with its sentence. A capped subtitle is cut at the last
+ * word boundary before the cap and ends in an ellipsis, never mid-word.
  */
 export function ogSubtitle(text: string, maxChars = 160): string {
   const firstParagraph = text.split(/\n\n+/)[0].replace(/\s+/g, " ").trim()
-  const firstSentence = firstParagraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ??
-    firstParagraph
+  const firstSentence = firstParagraph.match(
+    /^.*?(?<!\b(?:e\.g|i\.e))[.!?]["”’]*(?=\s|$)/,
+  )?.[0] ?? firstParagraph
   const source = firstSentence.length <= maxChars
     ? firstSentence
     : firstParagraph

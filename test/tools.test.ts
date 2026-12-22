@@ -18,9 +18,9 @@ import { ciReading, repoSnapshot } from "../lib/github-snapshot.ts"
 import { summaryAfterLede } from "../components/tool-frame/tool-page.ts"
 
 /**
- * True when the tool has its own route (`routes/tools/<slug>.tsx`, #454): its
- * middle is its own, so the default middle's parts (What it is, How it fits,
- * the pinned install line) need not be there.
+ * True when the tool has its own route (`routes/tools/<slug>.tsx`, #454). Only
+ * `hasDefaultMiddle` uses it: such a route may still render `DefaultMiddle`, so
+ * a test never skips the default middle's parts on this alone.
  */
 function hasCustomPage(slug: string): boolean {
   try {
@@ -130,7 +130,8 @@ siteTest(
     for (const t of tools.filter((t) => t.registry)) {
       const html = await site.html(`/tools/${t.slug}`)
       assert(
-        hasCustomPage(t.slug) || html.includes(t.registry!.install),
+        // ts-libs shows one `deno add` line per package, checked in test/tools/ts-libs.test.ts.
+        t.slug === `ts-libs` || html.includes(t.registry!.install),
         `${t.slug} shows no install command`,
       )
       const copyButtons = count(html, /aria-label="Copy the install command/g)
@@ -227,7 +228,7 @@ siteTest(
   "each tool with posts links them, and each of those posts links its tool page back",
   async (site) => {
     const withPosts = tools.filter((t) => t.posts?.length)
-    assertEquals(withPosts.length, 9)
+    assertEquals(withPosts.length, 10)
     for (const t of withPosts) {
       const page = await site.html(`/tools/${t.slug}`)
       for (const slug of t.posts!) {
@@ -749,7 +750,7 @@ siteTest(
         ["data-works", Boolean(t.works?.length)],
         [
           'id="what"',
-          !hasCustomPage(t.slug) && !t.features &&
+          hasDefaultMiddle(t.slug) && !t.features &&
           (Boolean(!t.lede && summaryAfterLede(t)) || Boolean(t.packages)),
         ],
       ]

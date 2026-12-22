@@ -24,6 +24,7 @@ import {
   homeProofLine,
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
+import { PICKED_AI_SLUGS } from "../routes/saas-architecture-guide.tsx"
 import {
   type CatalogItem,
   catalogItems,
@@ -177,9 +178,13 @@ siteTest(
   "every price in the llms files equals lib/catalog.ts",
   async (site) => {
     for (const path of ["/llms.txt", "/llms-full.txt"]) {
-      // Blog post descriptions are article text, not my prices, so they are left out.
-      const text = (await site.html(path))
-        .split("\n").filter((line) => !line.includes("/blog/")).join("\n")
+      // A blog post's line and its indented TL;DR are article text, not my
+      // prices, so they are left out.
+      let inPost = false
+      const text = (await site.html(path)).split("\n").filter((line) => {
+        if (!line.startsWith("  ")) inPost = line.includes("/blog/")
+        return !inPost
+      }).join("\n")
       const amounts = dollarAmounts(text)
       for (const amount of amounts) {
         assert(
@@ -978,6 +983,27 @@ siteTest(
 )
 
 siteTest(
+  "/saas-architecture-guide step 4 lists exactly the hand-picked LLM and MCP feature posts",
+  async (site) => {
+    const picked = PICKED_AI_SLUGS
+    for (const slug of picked) {
+      const post = blogArticles.find((a) => a.slug === slug)
+      assert(
+        post && !post.archived,
+        `step 4 names the post ${slug}, which no longer loads or is archived: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
+      )
+    }
+    const html = await site.html("/saas-architecture-guide")
+    const from = html.indexOf('data-guide-step="ai"')
+    assert(from > 0, "the guide has no AI step")
+    const step = html.slice(from, html.indexOf("</li></ol>", from))
+    const linked = [...step.matchAll(/href="\/blog\/([^"#?]+)"/g)]
+      .map((m) => m[1])
+    assertEquals(linked.sort(), [...picked].sort())
+  },
+)
+
+siteTest(
   "a catalog icon name never appears as visible text on / or /catalog",
   async (site) => {
     // routes/index.tsx and routes/catalog/index.tsx both render
@@ -1129,6 +1155,8 @@ siteTest(
       "the portrait is back",
     )
     assertEquals(count(mainContent(html), /fetchpriority="high"/g), 1)
+    // The work cards stay lazy: the poster is the one eager image (#534).
+    assertEquals(count(mainContent(html), /loading="eager"/g), 1)
   },
 )
 

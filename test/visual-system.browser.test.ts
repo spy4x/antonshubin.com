@@ -494,29 +494,38 @@ Deno.test("nothing outside the Book action paints the accent as text, border, un
     assert(paths.includes("/"), "the sitemap lists the home page")
 
     browser = await launchChromium()
-    const page: Page = await newPage(browser, {
-      viewport: { width: 1440, height: 900 },
-    })
-    try {
-      const offenders: string[] = []
-      let bookActions = 0
-      for (const path of [...paths, ...ACCENT_EXTRA_PAGES]) {
-        await page.goto(`${site.origin}${path}`, { waitUntil: "load" })
-        const found = await page.locator("body").evaluate(accentPaint)
-        offenders.push(...found.map((line) => `${path}: ${line}`))
-        bookActions += await page.locator("[data-primary-book]").count()
+    // A phone-only rule (a `max-width` query) paints only at 390px.
+    for (
+      const viewport of [
+        { width: 390, height: 844 },
+        { width: 1440, height: 900 },
+      ]
+    ) {
+      const page: Page = await newPage(browser, { viewport })
+      try {
+        const offenders: string[] = []
+        let bookActions = 0
+        for (const path of [...paths, ...ACCENT_EXTRA_PAGES]) {
+          await page.goto(`${site.origin}${path}`, { waitUntil: "load" })
+          const found = await page.locator("body").evaluate(accentPaint)
+          offenders.push(...found.map((line) => `${path}: ${line}`))
+          bookActions += await page.locator("[data-primary-book]").count()
+        }
+        // The scan skips the Book action, so prove it was there to skip.
+        assert(
+          bookActions > 0,
+          `no page rendered a [data-primary-book] action at ${viewport.width}px`,
+        )
+        assertEquals(
+          offenders,
+          [],
+          `the accent is painted outside the Book action at ${viewport.width}px:\n${
+            offenders.join("\n")
+          }`,
+        )
+      } finally {
+        await page.close()
       }
-      // The scan skips the Book action, so prove it was there to skip.
-      assert(bookActions > 0, "no page rendered a [data-primary-book] action")
-      assertEquals(
-        offenders,
-        [],
-        `the accent is painted outside the Book action:\n${
-          offenders.join("\n")
-        }`,
-      )
-    } finally {
-      await page.close()
     }
   } finally {
     await browser?.close()
@@ -704,6 +713,331 @@ Deno.test("no class in routes, components or islands uses the accent except as a
   }
   assert(scanned > 50, `only ${scanned} source files were scanned`)
   assertEquals(offenders, [], offenders.join("\n"))
+})
+
+/** What `accentStateRules` found in the page's style sheets. */
+interface AccentStateRules {
+  /** One line per offending declaration: sheet, selector, property, value. */
+  offenders: string[]
+  /** Style rules whose selector holds a hover, focus or active state. */
+  stateRules: number
+  /** Style sheets walked. */
+  sheets: number
+}
+
+/**
+ * Runs in the page. Walks every style rule of every sheet in the document,
+ * through grouping rules (`@media`, `@layer`, `@supports`) and CSS nesting,
+ * resolving a nested selector against its parent so `&:hover` reads as the
+ * full selector. Lists each declaration of a rule whose selector holds
+ * `:hover`, `:focus`, `:focus-visible`, `:focus-within` or `:active` that sets
+ * anything but a background to the accent: a value naming one of the four
+ * accent tokens, a value that resolves to an accent colour, or a colour
+ * written inside a longer value (a hex in `--tw-ring-shadow`). The colours
+ * are read from the tokens through a probe, as `accentPaint` does.
+ *
+ * A value with `var()` is also resolved inside the first 20 elements the rule
+ * matches with its state stripped, so a variable an ancestor sets to the
+ * accent is caught. That covers only the elements on the page the scan runs
+ * on: an ancestor that exists on another page only is not seen.
+ */
+function accentStateRules(): AccentStateRules {
+  const probe = document.createElement("div")
+  document.body.appendChild(probe)
+  /** The computed value `value` gives `property` (a colour, for a custom
+   * property) on the probe, which sits inside `host` so it inherits that
+   * element's custom properties. */
+  const resolve = (
+    property: string,
+    value: string,
+    host: Element = document.body,
+  ) => {
+    const target = property.startsWith("--") ? "color" : property
+    if (probe.parentNode !== host) host.appendChild(probe)
+    probe.removeAttribute("style")
+    probe.style.display = "none"
+    probe.style.setProperty(target, value)
+    return getComputedStyle(probe).getPropertyValue(target)
+  }
+  const accents = ["--color-accent", "--color-accent-hover"].map((token) =>
+    resolve("color", `var(${token})`)
+  )
+  // `-foreground`, `-50` and `-100` are other colours, so they do not match.
+  const accentToken = /--color-accent(?:-hover|-900|-800)?(?![\w-])/
+  const state = /:(?:hover|focus|focus-visible|focus-within|active)(?![\w-])/
+  const stateAll = new RegExp(state, "g")
+  const colourToken =
+    /#[\da-f]{3,8}(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)/gi
+  /** How many elements a rule's selector is resolved on at most. */
+  const MATCHES = 20
+  const root = getComputedStyle(document.documentElement)
+  /** `value` without the fallback of each `var()` whose property the root
+   * sets, since that fallback is never painted: the library's focus ring is
+   * `var(--color-ring, var(--color-accent-900))` and the site sets the ring
+   * to Parchment. */
+  const painted = (value: string) => {
+    let out = ""
+    let i = 0
+    while (i < value.length) {
+      const head = /^var\(\s*(--[\w-]+)\s*,/.exec(value.slice(i))
+      if (!head || root.getPropertyValue(head[1]) === "") {
+        out += value[i++]
+        continue
+      }
+      let depth = 1
+      i += head[0].length
+      while (i < value.length && depth > 0) {
+        if (value[i] === "(") depth++
+        else if (value[i] === ")") depth--
+        i++
+      }
+      out += `var(${head[1]})`
+    }
+    return out
+  }
+
+  const result: AccentStateRules = { offenders: [], stateRules: 0, sheets: 0 }
+  const check = (
+    sheet: string,
+    selector: string,
+    style: CSSStyleDeclaration,
+  ) => {
+    if (!state.test(selector)) return
+    result.stateRules++
+    // Longhands set through a shorthand holding `var()` read as empty, so
+    // walk the declarations as written.
+    for (const declaration of style.cssText.split(/;(?![^(]*\))/)) {
+      const colon = declaration.indexOf(":")
+      if (colon < 0) continue
+      const property = declaration.slice(0, colon).trim()
+      const value = declaration.slice(colon + 1).replace(/!important/, "")
+        .trim()
+      if (/^(?:background|--tw-gradient)/.test(property)) continue
+      const isAccent = (resolved: string) =>
+        accents.some((accent) => resolved.includes(accent))
+      // A colour written in the value of a custom property (a ring shadow)
+      // or a shadow is not a valid colour as a whole, so resolve each one.
+      const literals = value.match(colourToken) ?? []
+      // `var()` reads the element's own custom properties, which an ancestor
+      // may set to the accent: resolve there, on the first few matches.
+      let matched: Element[] = []
+      if (value.includes("var(")) {
+        try {
+          // Never the probe itself, nor `<head>` and the sheets inside it.
+          matched = [
+            ...document.body.querySelectorAll(
+              selector.replaceAll(stateAll, ""),
+            ),
+          ].filter((el) => el !== probe).slice(0, MATCHES)
+        } catch {
+          // Empty or invalid once the state is stripped: the body probe only.
+        }
+      }
+      if (
+        accentToken.test(painted(value)) ||
+        isAccent(resolve(property, value)) ||
+        literals.some((literal) => isAccent(resolve("color", literal))) ||
+        matched.some((el) => isAccent(resolve(property, value, el)))
+      ) {
+        result.offenders.push(`${sheet}: ${selector} { ${property}: ${value} }`)
+      }
+    }
+  }
+  const walk = (sheet: string, rules: CSSRuleList, parent: string) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        const selector = !parent
+          ? rule.selectorText
+          : rule.selectorText.includes("&")
+          ? rule.selectorText.replaceAll("&", `:is(${parent})`)
+          : `:is(${parent}) ${rule.selectorText}`
+        check(sheet, selector, rule.style)
+        walk(sheet, rule.cssRules, selector)
+      } else if ("style" in rule && parent) {
+        // Declarations nested in a style rule after a nested rule.
+        check(sheet, parent, (rule as CSSStyleRule).style)
+      } else if ("cssRules" in rule) {
+        walk(sheet, (rule as CSSGroupingRule).cssRules, parent)
+      }
+    }
+  }
+  for (const sheet of document.styleSheets) {
+    const owner = sheet.ownerNode as HTMLElement | null
+    const name = sheet.href
+      ? new URL(sheet.href).pathname
+      : owner?.dataset.sheet ?? "inline <style> on the page"
+    result.sheets++
+    walk(name, sheet.cssRules, "")
+  }
+  probe.remove()
+  return result
+}
+
+Deno.test("no hover, focus or active rule in any style sheet paints the accent except as a background (#365)", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  let browser: Browser | undefined
+  try {
+    // Every page links the same bundle, but an island imports its own sheet
+    // (the palette demo) and some tool pages inline a `<style>` of their own,
+    // so collect each distinct sheet: every built one, and every inline one.
+    const built: string[] = []
+    for await (
+      const entry of Deno.readDir(
+        new URL("../_fresh/client/assets/", import.meta.url),
+      )
+    ) {
+      if (entry.name.endsWith(".css")) built.push(`/assets/${entry.name}`)
+    }
+    assert(built.length > 0, "no built .css file under _fresh/client/assets")
+    const sitemap = await site.html("/sitemap.xml")
+    const inline = new Map<string, string>()
+    const pages = [
+      ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+        [new URL(match[1]).pathname, 200] as const
+      ),
+      // Not in the sitemap, and not all a 200: assert the status each gives.
+      ...ACCENT_EXTRA_PAGES.map((path) =>
+        [
+          path,
+          path === "/no-such-page" ? 404 : path === "/pay" ? 200 : 400,
+        ] as const
+      ),
+    ]
+    for (const [path, status] of pages) {
+      const res = await site.get(path)
+      assertEquals(res.status, status, `GET ${path}`)
+      const html = await res.text()
+      for (const style of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
+        if (!inline.has(style[1])) inline.set(style[1], path)
+      }
+      for (
+        const link of html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)
+      ) {
+        assert(
+          built.includes(link[1]),
+          `${path} links ${link[1]}, which is not a built sheet`,
+        )
+      }
+    }
+
+    browser = await launchChromium()
+    const page: Page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    try {
+      await page.goto(`${site.origin}/`, { waitUntil: "load" })
+      const loaded = await page.evaluate(() =>
+        Array.from(
+          document.styleSheets,
+          (sheet) =>
+            sheet.href
+              ? new URL(sheet.href).pathname
+              : sheet.ownerNode?.textContent ?? "",
+        )
+      )
+      for (const url of built) {
+        if (!loaded.includes(url)) await page.addStyleTag({ url })
+      }
+      for (const [content, path] of inline) {
+        if (loaded.includes(content)) continue
+        const tag = await page.addStyleTag({ content })
+        await tag.evaluate(
+          (el, name) => (el as HTMLElement).dataset.sheet = name,
+          `inline <style> on ${path}`,
+        )
+      }
+      const found = await page.evaluate(accentStateRules)
+      assertEquals(
+        found.sheets,
+        new Set([...built, ...inline.keys()]).size,
+        "a built or inline sheet was not walked",
+      )
+      // The site has hover and focus rules, so a walk that finds none is
+      // broken, not clean.
+      assert(found.stateRules > 50, `only ${found.stateRules} state rules`)
+      assertEquals(
+        found.offenders,
+        [],
+        `a hover, focus or active rule paints the accent outside a background; paint it only in Book's background:\n${
+          found.offenders.join("\n")
+        }`,
+      )
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("accentStateRules catches an accent a state rule paints in a custom property or through an ancestor, and nothing else (#830)", async () => {
+  const link = `<a href="#">x</a>`
+  const band = `<div class="band">${link}</div>`
+  const override = `:root{--x:#123456}.band{--x:var(--color-accent)}` +
+    `.band a:hover{color:var(--x)}`
+  const cases: [string, string, string, boolean][] = [
+    [
+      "a variable naming the accent",
+      `a:hover{color:var(--color-accent)}`,
+      link,
+      true,
+    ],
+    [
+      "a hex in a custom property",
+      `a:hover{--tw-ring-shadow:0 0 0 2px #f97316}`,
+      link,
+      true,
+    ],
+    [
+      "an rgb() in a focus shadow",
+      `a:focus-visible{box-shadow:0 0 0 2px rgb(249 115 22)}`,
+      link,
+      true,
+    ],
+    [
+      "another hex in a custom property",
+      `a:hover{--tw-ring-shadow:0 0 0 2px #123456}`,
+      link,
+      false,
+    ],
+    ["the accent as a background", `a:hover{background:#f97316}`, link, false],
+    [
+      "a custom property with no state",
+      `a{--tw-ring-shadow:0 0 0 2px #f97316}`,
+      link,
+      false,
+    ],
+    ["an ancestor overriding the variable", override, band, true],
+    ["the same rules with no such ancestor", override, link, false],
+    [
+      "a selector that is empty once stripped",
+      `:hover{color:var(--x)}`,
+      link,
+      false,
+    ],
+    ["a selector the probe matches", `div:hover{color:var(--x)}`, link, false],
+  ]
+  const browser = await launchChromium()
+  try {
+    const page = await newPage(browser)
+    try {
+      for (const [name, css, body, caught] of cases) {
+        await page.setContent(
+          `<style>:root{--color-accent:#f97316;--color-accent-hover:#fb923c}` +
+            `${css}</style>${body}`,
+        )
+        const { offenders } = await page.evaluate(accentStateRules)
+        assertEquals(offenders.length > 0, caught, `${name}: ${offenders}`)
+      }
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
 })
 
 /** The tops and bottoms of the SaaS MVP page's first screen, in CSS pixels. */
@@ -916,7 +1250,7 @@ Deno.test("the page asks for dark native controls and drops transitions under re
   }
 })
 
-Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring, not Chromium's own outline (#765)", async () => {
+Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring 1px off its text, not Chromium's own outline (#765, #768)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -937,7 +1271,7 @@ Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring
       "solid",
       "2px",
       "rgb(239, 235, 226)",
-      "2px",
+      "1px",
     ])
   } finally {
     await browser?.close()
@@ -945,7 +1279,7 @@ Deno.test("a link inside a post's text shows the site's 2px Parchment focus ring
   }
 })
 
-Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its last word (#765)', async () => {
+Deno.test('at 390px /about\'s "What it costs" link stays on one line, its arrow with its last word (#765, #768)', async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -977,6 +1311,11 @@ Deno.test('at 390px /about\'s "What it costs" arrow stays on the line of its las
       icon.top >= word.top - 1 && icon.bottom <= word.bottom + 1,
       `the arrow (${icon.top}–${icon.bottom}) is off the line of "costs" (${word.top}–${word.bottom})`,
     )
+    // The whole link stays on one line, never breaking after "it" (#768).
+    const lines = await page.locator("a:has([data-costs-arrow])").evaluate(
+      (el) => new Set([...el.getClientRects()].map((r) => r.top)).size,
+    )
+    assertEquals(lines, 1, `"What it costs" spans ${lines} lines`)
   } finally {
     await browser?.close()
     await site.stop()

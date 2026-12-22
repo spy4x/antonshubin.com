@@ -1,0 +1,62 @@
+import { type } from "arktype"
+import {
+  contactHref,
+  contactKind,
+  contactText,
+  contactValueProblem,
+} from "@spy4x/platform/universal/contact"
+import type { PublicContactLink } from "@domain/contact-links"
+import { createApiValue } from "./api-flag.ts"
+import type { MpaConfig } from "./config.ts"
+import { define } from "./utils.ts"
+
+const linksAnswer = type({
+  links: type({ kind: contactKind, value: `string`, label: `string | null` }).array(),
+})
+
+/**
+ * The links of the API's answer, or `undefined` when the body is not one. A link whose value its
+ * kind refuses is left out, so one bad row never breaks a page.
+ */
+export function readContactLinks(body: unknown): PublicContactLink[] | undefined {
+  const answer = linksAnswer(body)
+  if (answer instanceof type.errors) return undefined
+  return answer.links.filter((link) => contactValueProblem(link.kind, link.value) === null)
+}
+
+/** One footer link of each contact link, in order; a web link opens as an outside page. */
+export function contactFooterLinks(
+  links: readonly PublicContactLink[],
+): { label: string; href: string; external?: boolean }[] {
+  return links.map((link) => {
+    const href = contactHref(link.kind, link.value)
+    return {
+      label: contactText(link.kind, link.value, link.label),
+      href,
+      ...(href.startsWith(`https:`) && { external: true }),
+    }
+  })
+}
+
+/**
+ * Hands every page the contact links (`State.contactLinks`), for the footer. The API is asked once before the first page, then at most once a minute in the
+ * background, so a change in the admin app shows within a minute without a deploy. Until it has
+ * answered, and while it cannot be reached before its first answer, there are none.
+ */
+export async function contactLinksMiddleware(
+  config: Pick<MpaConfig, "apiUrl">,
+  fetch: typeof globalThis.fetch = globalThis.fetch,
+) {
+  const links = createApiValue<PublicContactLink[]>({
+    apiUrl: config.apiUrl,
+    path: `/api/contact-links`,
+    initial: [],
+    read: readContactLinks,
+    fetch,
+  })
+  await links.refresh()
+  return define.middleware((ctx) => {
+    ctx.state.contactLinks = links.current()
+    return ctx.next()
+  })
+}

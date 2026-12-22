@@ -86,7 +86,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
 - Workload-fit guidance and public-safe evidence for delivery, observability,
   recovery, identity, and handoff
 - "Who this suits" and a "Questions these pages answer" list: what a founder or
-  CTO may arrive with, and the page for each
+  CTO may arrive with, each linked to the live page that answers it
+  (`answeredQuestions` in `lib/llms.ts`; `test/llms.test.ts` fetches each link)
 - AI assistant will use this for deeper queries about specific offerings
 
 ### 4. `/sitemap.xml` (routes/sitemap.xml.ts)
@@ -121,7 +122,8 @@ Five entities in a `@graph` array (six on `/about`):
   is the same, #495), job title, description, knowsAbout (skills), `worksFor` a
   `Role` node (`roleName: "Co-Founder and CEO"`) pointing at NeatSoft, so the
   role — not just the org — is machine-readable (#193)
-- **Organization** — NeatSoft entity linked to Anton as founder, with its UEN
+- **Organization** — NeatSoft entity linked to both founders (Anton by `@id`,
+  Michael Distel as a `Person` node, as neatsoft.dev lists them), with its UEN
   (202300222R) as a `PropertyValue` identifier
 - **WebSite** — Short site name "Anton Shubin" (with `alternateName`
   `antonshubin.com`), what Google shows above a result (#269); a fixed
@@ -430,4 +432,6 @@ retry; docs/testing.md says how the retry works and how to measure a few pages.
 page's third run when the first two already settle every median
 (`scripts/lighthouse/verdict.ts`); each run's report lands in
 `.lighthouseci/reports/`. On 2026-10-21 every page scored 96 or more for
-performance and 100 for the rest.
+performance and 100 for the rest. After a deploy, `deno task lighthouse:live`
+measures the live site the same way in the mobile and the desktop profile
+(docs/deploy.md).

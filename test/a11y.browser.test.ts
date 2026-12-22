@@ -35,7 +35,6 @@ import { projects } from "../lib/data.ts"
 const MOBILE_VIEWPORT = { width: 390, height: 844 }
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 }
 
-/** The six project pages #246 was designed and reviewed against. */
 /** Every client project page: each is on the case frame (#523). */
 const CASE_PAGES = projects.freelance.map((p) => p.slug!)
 
@@ -79,13 +78,13 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
         waitUntil: "networkidle",
       })
 
-      // The counter numbers the strip's own six slides (#562).
-      const firstThumbSelector = 'button:has(img[alt="Screenshot 2 of 7"])'
+      // The strip's first slide is the second screenshot: the hero is the first.
+      const firstThumbSelector = 'button:has(img[alt="Call history"])'
       // A press before the gallery hydrates opens nothing.
       await waitUntilHydrated(page, firstThumbSelector, problems)
       const firstThumb = page.locator(firstThumbSelector)
       const secondThumb = page.locator(
-        'button:has(img[alt="Screenshot 3 of 7"])',
+        'button:has(img[alt="Rules"])',
       )
 
       // Open, check the dialog's accessible name, and that Close, Previous
@@ -93,7 +92,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // icon inside them).
       await firstThumb.click()
       const dialog = page.getByRole("dialog", {
-        name: "Screenshot 2 of 7",
+        name: "Call history",
       })
       await dialog.waitFor({ state: "visible" })
 
@@ -108,7 +107,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
 
       // Next moves to the next image and renames the dialog.
       await nextButton.click()
-      await page.getByRole("dialog", { name: "Screenshot 3 of 7" })
+      await page.getByRole("dialog", { name: "Rules" })
         .waitFor({ state: "visible" })
 
       // Escape closes the dialog and returns focus to the thumbnail that
@@ -124,7 +123,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
       // Close button does the same, from a different trigger.
       await secondThumb.click()
       const dialog2 = page.getByRole("dialog", {
-        name: "Screenshot 3 of 7",
+        name: "Rules",
       })
       await dialog2.waitFor({ state: "visible" })
       await dialog2.getByRole("button", { name: "Close" }).click()
@@ -142,7 +141,7 @@ Deno.test("project gallery lightbox is named, its buttons are named, and focus r
   }
 })
 
-Deno.test("the project gallery counts its own slides and its named Next and Previous buttons move the strip", async () => {
+Deno.test("the project gallery counts its slides among all the screenshots and its named Next and Previous buttons move the strip", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -153,7 +152,7 @@ Deno.test("the project gallery counts its own slides and its named Next and Prev
         waitUntil: "networkidle",
       })
       const counter = page.locator("[data-gallery-counter]")
-      assertEquals((await counter.innerText()).trim(), "1 / 6")
+      assertEquals((await counter.innerText()).trim(), "2 / 7")
       const next = page.getByRole("button", { name: "Next screenshot" })
       const prev = page.getByRole("button", { name: "Previous screenshot" })
       await next.waitFor({ state: "visible" })
@@ -162,7 +161,7 @@ Deno.test("the project gallery counts its own slides and its named Next and Prev
       await next.click()
       await page.waitForFunction(() =>
         document.querySelector("[data-gallery-counter]")?.textContent
-          ?.trim() === "2 / 6"
+          ?.trim() === "3 / 7"
       )
       const scrolled = await page.locator("[data-gallery-strip]").evaluate(
         (el) => el.scrollLeft,
@@ -172,7 +171,7 @@ Deno.test("the project gallery counts its own slides and its named Next and Prev
       await prev.click()
       await page.waitForFunction(() =>
         document.querySelector("[data-gallery-counter]")?.textContent
-          ?.trim() === "1 / 6"
+          ?.trim() === "2 / 7"
       )
     } finally {
       await page.close()
@@ -231,13 +230,13 @@ Deno.test("a portrait gallery's Next walks to the last screenshot and Previous w
       assert(await prev.isDisabled(), "Previous is enabled at the start")
 
       const forward = await walk(page, next, 6)
-      // The counter numbers the strip's own six slides (#562).
-      assertEquals(forward[0], "1 / 6")
-      assertEquals(forward[forward.length - 1], "6 / 6", forward.join(", "))
+      // The counter numbers the strip's six slides among all seven (#863).
+      assertEquals(forward[0], "2 / 7")
+      assertEquals(forward[forward.length - 1], "7 / 7", forward.join(", "))
       assert(await next.isDisabled(), "Next is still enabled at the end")
 
       const back = await walk(page, prev, 6)
-      assertEquals(back[back.length - 1], "1 / 6", back.join(", "))
+      assertEquals(back[back.length - 1], "2 / 7", back.join(", "))
       assert(await prev.isDisabled(), "Previous is still enabled at the start")
     } finally {
       await page.close()
@@ -280,10 +279,10 @@ Deno.test("a gallery that fits without scrolling offers no Next or Previous", as
 })
 
 Deno.test("every client project page has no horizontal scroll and no axe violations at 390 and 1440px", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // The Book buttons render only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -311,17 +310,15 @@ Deno.test("every client project page has no horizontal scroll and no axe violati
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 
 /** No sideways scroll and no axe violation on `path` at 390 and 1440px, with a booking URL set. */
 async function assertPageSound(path: string) {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // The closing band's Book renders only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -345,8 +342,6 @@ async function assertPageSound(path: string) {
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 }
 
@@ -361,6 +356,7 @@ for (
     "/catalog/codebase-health-audit",
     "/catalog/zero-to-production-saas-mvp",
     "/catalog/cto-advisory-retainer",
+    "/saas-architecture-guide",
   ]
 ) {
   Deno.test(`${path} has no horizontal scroll and no axe violations at 390 and 1440px`, async () => {
@@ -407,8 +403,10 @@ Deno.test("sample posts pass axe's best-practice rules at 390 and 1440px", async
     "zond-sso-probe-bridge",
     "ship-it-today",
     "opus-5-5-vs-sonnet-5-agent-costs",
+    "neon-hydrogen-carbon-fable-agent-costs",
     "preact-component-library-without-shadcn",
     "how-much-does-a-saas-mvp-cost",
+    "claude-code-vs-antigravity-vs-codex",
   ]
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
@@ -757,6 +755,23 @@ Deno.test("blog image lightbox is named, its Close button is named, and focus re
         await isFocused(trigger),
         "focus must return to the image that opened the lightbox after Close",
       )
+
+      // A close the island did not start (a script, the browser's own back
+      // gesture) still clears the image and returns focus (#783).
+      await trigger.click()
+      await dialog.waitFor({ state: "visible" })
+      await page.evaluate(() =>
+        document.querySelector<HTMLDialogElement>("dialog.lightbox")?.close()
+      )
+      await page.waitForFunction(
+        () => !document.querySelector("dialog.lightbox figure"),
+        undefined,
+        { timeout: 5000 },
+      )
+      assert(
+        await isFocused(trigger),
+        "focus must return to the image that opened the lightbox after a native close",
+      )
     } finally {
       await page.close()
     }
@@ -1071,10 +1086,10 @@ Deno.test("Escape leaves focus alone when the mobile menu is already closed", as
 })
 
 Deno.test("/catalog and two service pages have no horizontal scroll and no axe violations at 390 and 1440px", async () => {
-  const previous = Deno.env.get("SCHEDULE_URL")
   // Book renders only with a booking URL; RFC 2606 host.
-  Deno.env.set("SCHEDULE_URL", "https://meet.example.com/book")
-  const site = await startSite()
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
@@ -1108,8 +1123,6 @@ Deno.test("/catalog and two service pages have no horizontal scroll and no axe v
   } finally {
     await browser?.close()
     await site.stop()
-    if (previous === undefined) Deno.env.delete("SCHEDULE_URL")
-    else Deno.env.set("SCHEDULE_URL", previous)
   }
 })
 

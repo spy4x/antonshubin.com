@@ -16,6 +16,7 @@ import { startSite } from "./harness.ts"
 import {
   launchChromium,
   newPage,
+  notReady,
   recordUmami,
   trackedCalls,
   WAIT_MS,
@@ -36,12 +37,17 @@ const HIRE = "hire-developer-take-over-ai-built-app"
 const MVP = "how-much-does-a-saas-mvp-cost"
 const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
+const STEP = "neon-hydrogen-carbon-fable-agent-costs"
+const PLANS = "claude-code-vs-antigravity-vs-codex"
 
 /**
- * Loads a post and waits until the figure with `id` has hydrated. It waits
- * for the DOM, not the `load` event: the Trail post's images kept `load`
- * past the timeout under CPU load (#586), and the figure's `data-live` is
- * the signal that its island ran. A timeout names the page's problems.
+ * Loads a post and waits until the figure with `id` has hydrated, the web
+ * fonts have loaded and the images in the first viewport are done (loaded or
+ * broken), so a layout check measures a page that has stopped moving (#920).
+ * It waits for the DOM, not the `load` event: the Trail post's images below
+ * the fold kept `load` past the timeout under CPU load (#586), and the
+ * figure's `data-live` is the signal that its island ran. A timeout names the
+ * page's problems.
  */
 async function openPost(page: Page, origin: string, slug: string, id: string) {
   const problems = watchProblems(page, origin)
@@ -50,6 +56,30 @@ async function openPost(page: Page, origin: string, slug: string, id: string) {
     timeout: WAIT_MS,
   })
   await waitUntilReady(page, `#${id}[data-live="true"]`, problems)
+  try {
+    await page.waitForFunction(
+      async () => {
+        await document.fonts.ready
+        await Promise.all(
+          [...document.images].filter((img) => {
+            const box = img.getBoundingClientRect()
+            return box.bottom > 0 && box.top < innerHeight &&
+              box.right > 0 && box.left < innerWidth
+          }).map((img) =>
+            img.complete || new Promise((done) => {
+              img.addEventListener("load", done, { once: true })
+              img.addEventListener("error", done, { once: true })
+            })
+          ),
+        )
+        return true
+      },
+      undefined,
+      { timeout: WAIT_MS },
+    )
+  } catch (error) {
+    throw notReady("fonts and images in view", problems, error)
+  }
 }
 
 /**
@@ -86,7 +116,50 @@ Deno.test("the server renders each component disabled, with the post's own numbe
       opus,
       "At 75% cached reads, the same call costs 1.25× as much on Opus 5.5.",
     )
+    const step = await site.html(`/blog/${STEP}`)
+    assertStringIncludes(
+      step,
+      "At these settings a passed task costs $5.21, the same as Carbon's measured bill.",
+    )
   } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("openPost returns only after the fonts and the images in view have loaded (#920)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.route("**/*", async (route) => {
+        const type = route.request().resourceType()
+        if (type !== "font" && type !== "image") return route.fallback()
+        // Images answer after the fonts, so the fonts wait alone cannot
+        // cover for a missing image wait.
+        const ms = type === "image" ? 3_000 : 1_500
+        await new Promise((done) => setTimeout(done, ms))
+        await route.continue()
+      })
+      await openPost(page, site.origin, TRAIL, "how-many-tasks-figure")
+      const state = await page.evaluate(() => ({
+        fonts: document.fonts.status,
+        images: [...document.images].filter((img) => {
+          const box = img.getBoundingClientRect()
+          return box.bottom > 0 && box.top < innerHeight
+        }).map((img) => img.complete && img.naturalWidth > 0),
+      }))
+      assertEquals(state.fonts, "loaded")
+      assert(state.images.length > 0, "no image is in the first viewport")
+      assert(state.images.every(Boolean), "an image in view is not loaded")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
     await site.stop()
   }
 })
@@ -187,6 +260,48 @@ Deno.test("the cached-share slider and the framework checklist react to the keyb
       assertEquals(await trackedCalls(page), [
         ["post-try", { item: LAB, part: "FrameworkChecklist" }],
       ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the step-vs-rate explorer follows its sliders and presets from the keyboard", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, STEP, "step-vs-rate-figure")
+      const result = page.locator("#step-vs-rate-figure [data-result]")
+      const before = await result.textContent()
+      const multiplier = page.getByRole("slider", {
+        name: "Token price, times Carbon's",
+      })
+      await multiplier.focus()
+      for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight")
+      assertEquals(
+        await result.textContent(),
+        "At these settings a passed task costs $10.43, more than all six measured models.",
+      )
+      assert(before !== (await result.textContent()), "the result never moved")
+      await page.getByRole("radio", { name: "Fable 5.2" }).focus()
+      await page.keyboard.press("Space")
+      assertEquals(
+        await result.textContent(),
+        "At these settings a passed task costs $1.88, the same as Fable 5.2's measured bill.",
+      )
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: STEP, part: "StepVsRateExplorer" }],
+      ])
+      assertEquals(new URL(page.url()).search, "")
     } finally {
       await page.close()
     }
@@ -588,6 +703,8 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
             [MVP, "mvp-cost-figure"],
             [NEED, "developer-need-quiz-figure"],
             [LAUNCH, "launch-check-figure"],
+            [STEP, "step-vs-rate-figure"],
+            [PLANS, "tasks-per-200-figure"],
           ]
         ) {
           await openPost(page, site.origin, slug, id)
@@ -734,6 +851,67 @@ Deno.test("the launch check opens on the post's example, gives each verdict from
       assertEquals(new URL(page.url()).hash, "")
       assertEquals(await trackedCalls(page), [
         ["post-try", { item: LAUNCH, part: "LaunchCheck" }],
+      ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the tasks-per-$200 calculator opens on Opus 5.5, follows the keyboard and sends no value", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    const html = await site.html(`/blog/${PLANS}`)
+    assertStringIncludes(
+      html,
+      "Opus 5.5 (medium) on Claude Code: about 8,340 finished tasks a month",
+    )
+    assert(
+      /id="tasks-per-200-figure"[^>]*data-live="false"/.test(html),
+      "the calculator is live before any script ran",
+    )
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, PLANS, "tasks-per-200-figure")
+      const result = page.locator("#tasks-per-200-figure [data-result]")
+      const press = async (role: "radio" | "checkbox", name: string) => {
+        await page.getByRole(role, { name, exact: true }).focus()
+        await page.keyboard.press("Space")
+      }
+      await press("radio", "Neon (medium)")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "Neon (medium) on Antigravity: about 7,416 finished tasks a month",
+      )
+      await page.getByRole("slider", { name: "Your tasks against mine" })
+        .focus()
+      await page.keyboard.press("ArrowRight")
+      await page.keyboard.press("ArrowRight")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "about 3,708 finished tasks a month",
+      )
+      await press("checkbox", "Google AI Ultra 20x: $100 a month")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "Each one costs you $0.027 of the plan.",
+      )
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > globalThis.innerWidth
+      )
+      assert(!overflow, `${PLANS} scrolls sideways at 390px`)
+      assertEquals(new URL(page.url()).search, "")
+      assertEquals(new URL(page.url()).hash, "")
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: PLANS, part: "SubscriptionTaskCalculator" }],
       ])
     } finally {
       await page.close()

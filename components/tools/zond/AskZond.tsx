@@ -19,6 +19,12 @@ export const SERVICES = [
 
 type Service = typeof SERVICES[number]["name"]
 
+/**
+ * grafana's timeout, the one zond waits out for a stopped container in its
+ * demo clip (zond's media/demo/captions.vtt, zond.example.yml).
+ */
+const GRAFANA_TIMEOUT_MS = SERVICES.find((s) => s.name === "grafana")!.timeout
+
 const WHY = {
   redirect: (
     <>
@@ -196,11 +202,31 @@ export function AskZond() {
       <style>{CSS}</style>
       <h2 id="ask-zond" class="text-2xl text-parchment">Ask zond</h2>
       <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
-        Set what each service answers, pick what your monitor asks, and read
+        Pick what your monitor asks, set what each service answers, and read
         zond's reply.
       </p>
       <div class="mt-6 grid gap-6 lg:grid-cols-12">
+        {
+          /* The request first and the services last, so on a phone zond's
+          answer follows the selects that change it (#507). */
+        }
         <div class="space-y-6 rounded-lg border border-rule bg-paper p-5 lg:col-span-5">
+          <RadioChips
+            legend="Your monitor asks"
+            legendClass="font-semibold text-parchment"
+            name="zond-q"
+            defaultValue={DEFAULT_REQUEST}
+            optionsClass="mt-3"
+            options={REQUESTS.map((q) => ({
+              value: q.id,
+              id: `zond-q-${q.id}`,
+              label: <span class="font-mono">{q.path}</span>,
+              inputAttributes: eventAttrs("tool-try", {
+                item: "zond",
+                part: `ask:${q.path}`,
+              }),
+            }))}
+          />
           <fieldset>
             <legend class="font-semibold text-parchment">
               Your services answer zond with
@@ -237,22 +263,6 @@ export function AskZond() {
               ))}
             </div>
           </fieldset>
-          <RadioChips
-            legend="Your monitor asks"
-            legendClass="font-semibold text-parchment"
-            name="zond-q"
-            defaultValue={DEFAULT_REQUEST}
-            optionsClass="mt-3"
-            options={REQUESTS.map((q) => ({
-              value: q.id,
-              id: `zond-q-${q.id}`,
-              label: <span class="font-mono">{q.path}</span>,
-              inputAttributes: eventAttrs("tool-try", {
-                item: "zond",
-                part: `ask:${q.path}`,
-              }),
-            }))}
-          />
         </div>
         <div class="min-w-0 rounded-lg border border-rule bg-paper p-5 lg:col-span-7">
           <p id="zond-answer-label" class="font-semibold text-parchment">
@@ -307,6 +317,11 @@ export function AskZond() {
             ))}
           </output>
           <p class="mt-4 border-t border-rule pt-4 text-sm text-graphite leading-relaxed">
+            zond asks every target at once, so a stopped container can make{" "}
+            <code>/health</code> wait out that target's whole timeout:{" "}
+            {`${GRAFANA_TIMEOUT_MS / 1000} s`} for grafana.
+          </p>
+          <p class="mt-3 text-sm text-graphite leading-relaxed">
             Answers are <code>ok</code>, <code>unreachable</code>{" "}
             and target names. No internal URLs, no response bodies, no tokens.
           </p>

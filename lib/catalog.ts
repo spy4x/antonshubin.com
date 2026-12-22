@@ -42,6 +42,8 @@ export interface CatalogExample {
 /** A kind of work sold under an item; its `id` is the page's `#fragment`. */
 export interface CatalogCover extends CatalogExample {
   id: string
+  /** A blog post slug; the page links the post under the description. */
+  post?: string
 }
 
 export interface CatalogItem {
@@ -88,8 +90,9 @@ export const QUOTE_NOTE =
   "You get a quote for your scope before any work starts."
 
 /**
- * What happens after the strategy session's brief: Anton's answer on #301.
- * Step 2 of "How it starts" and the line under the price (#388) both use it.
+ * What happens after the "Should I build this?" session's brief: Anton's
+ * answer on #301. Step 2 of "How it starts" and the line under the price
+ * (#388) both use it.
  */
 const SESSION_INVOICE =
   "I reply with a Stripe invoice and times for the 60-minute call."
@@ -101,11 +104,11 @@ export const catalogItems: CatalogItem[] = [
   {
     icon: "target",
     slug: "strategy-call",
-    title: "Strategy Session — 60 Minutes",
-    seoTitle: "Technical strategy session, 60 minutes",
+    title: "Should I build this? — 60 minutes",
+    seoTitle: "Should I build this? A 60-minute technical strategy session",
     category: "Technical consulting",
     next: "codebase-health-audit",
-    shortTitle: "Strategy session",
+    shortTitle: "Should I build this?",
     prices: [{ usd: 150, from: false }],
     priceNote:
       `To book it, send a written brief with the topic. ${SESSION_INVOICE}`,
@@ -178,6 +181,7 @@ export const catalogItems: CatalogItem[] = [
       "An app built with Lovable or Cursor on Supabase, checked for security gaps before launch, with a list of what to fix first.",
       "Technical due diligence before an acquisition, to assess code quality and security",
       "A performance audit for a SaaS platform with slow response times and frequent outages",
+      "A team that ships with AI coding agents, checked for what the agents let through, with the rules and checks of an AI development workflow that would have caught it.",
     ],
   },
   {
@@ -235,6 +239,7 @@ export const catalogItems: CatalogItem[] = [
       "Docker deployment on your server (staging + production)",
       "CI/CD pipeline + automated backups",
       `${promise("free-bugfixes").title} + handoff walkthrough`,
+      "Built with my AI development workflow: AI agents write the code to my rules, and a separate reviewer agent checks every change before it merges",
     ],
     exclusions: [
       "Native mobile apps (iOS/Android) — web-responsive only",
@@ -285,6 +290,16 @@ export const catalogItems: CatalogItem[] = [
       "Post-launch support: server health and performance monitoring, backup verification, security patches",
       "Triage for production incidents",
       "Monthly status report and technical roadmap update",
+      "Setting up an AI development workflow for your team, when you want one",
+    ],
+    alsoCovers: [
+      {
+        id: "ai-development-workflow",
+        post: "background-lead-ai-agents",
+        title: "AI development workflow for your team",
+        desc:
+          "I set up the way I build on your own repositories. Written issues go to AI coding agents, a separate reviewer agent checks every change before it merges, and a daily budget caps what the agents spend. Every week I go through the agents' sessions with your team to see where they got stuck and what it cost, then fix the rule or the check behind it. My own repositories run this way: in November 2026 they merged over 1,800 pull requests.",
+      },
     ],
     tech: [
       "Any stack",
@@ -354,8 +369,9 @@ export function catalogPath(slug: string): string {
  * closing band already shows the refund and the first milestone for, so those
  * and ownership apply to both, and the SaaS MVP adds the bug-fix window its
  * `includes` already names.
- * The strategy session and the code audit show the refund only (Anton,
- * #301): a one-off job has no milestone, weekly delivery or code to fix.
+ * The "Should I build this?" session and the code audit show the refund only
+ * (Anton, #301): a one-off job has no milestone, weekly delivery or code to
+ * fix.
  */
 export function catalogPromises(slug: string): string[] {
   switch (catalogItem(slug).slug) {
@@ -459,13 +475,13 @@ export function callVersusSession(): {
 }
 
 /**
- * The llms files' line that keeps the paid strategy session apart from the
- * free intro call named just before it (#494, #670), so an answer engine
- * cannot quote a free session.
+ * The llms files' line that keeps the paid "Should I build this?" session
+ * apart from the free intro call named just before it (#494, #670), so an
+ * answer engine cannot quote a free session.
  */
 export function paidSessionLine(): string {
   const session = catalogItem("strategy-call")
-  return `The ${session.shortTitle.toLowerCase()} is paid (${
+  return `The "${session.shortTitle}" session is paid (${
     priceLabel(session)
   }): ${session.summary.charAt(0).toLowerCase()}${session.summary.slice(1)}`
 }

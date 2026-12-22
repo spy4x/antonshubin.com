@@ -18,34 +18,24 @@ archiveNote: "Today most of my time goes to client work. The current story is on
 
 _Who I am and what I do today: [About me](/about)._
 
-## What is it about?
+I progressively switched from an office job to freelance and then to personal
+projects, as my way to allocate more time to my projects. It's not ideal, it's
+not the only way, and it's definitely not the easiest one (I'll write another
+article on how I would do it now). Along the way I met obstacles, learned
+lessons and saw my income change each year.
 
-In my <a href="ship-it-today" target="_blank">previous blog post</a>, I shared
-my opinion on why you should be brave and publish your project straight away.
+In my [previous blog post](/blog/ship-it-today), I shared my opinion on why you
+should be brave and publish your project straight away.
 
-Today I share:
-
-- My story of progressively switching from office job to freelance and then to
-  personal projects.
-- Obstacles I met and lessons learned.
-- My income levels for each year of the journey.
-
-Please note that it's just my way to allocate more time to my projects. It's not
-ideal, it's not the only one, and it's definitely not the easiest one (I'll
-write another article on how I would do it now).
-
-## Who is it for?
-
-It would be interesting for those who love making things themselves and want
-more spare time. Also, suppose you are considering moving from an office job to
-a freelance one. In that case, you may be wondering what benefits and downsides
-are hiding in the shadows.
+If you love making things yourself and want more spare time, or you are
+considering moving from an office job to a freelance one, you may be wondering
+what benefits and downsides are hiding in the shadows.
 
 Let me tell you about myself to better understand my character and determine if
 my goals and values are relevant to you. Far before I became a developer - I was
 14 and spent a lot of time playing computer games. As any child - I wanted to
 create my own game. With my rules and mechanics. Thanks to
-<a href="https://en.wikipedia.org/wiki/Warcraft_III:_Reign_of_Chaos" target="_blank">WarCraft
+<a href="https://en.wikipedia.org/wiki/Warcraft_III:_Reign_of_Chaos" target="_blank" rel="noopener noreferrer">WarCraft
 3</a> Map Editor I was able to customize game resources and make scripts before
 I knew how to write code.
 
@@ -63,8 +53,9 @@ consulting to keep having a positive balance in my bank.
 ## Take more responsibility to maximize experience gained.
 
 Before switching to freelance, I worked in
-<a href="http://bi-leasing.ru/en/" target="_blank">an office</a> as a software
-developer. It was a regular full-time job after university, nothing special.
+<a href="http://bi-leasing.ru/en/" target="_blank" rel="noopener noreferrer">an
+office</a> as a software developer. It was a regular full-time job after
+university, nothing special.
 
 Once I gained some experience in building apps and a "senior" prefix to my job
 title - I started to ask my boss to give me more responsibility. I aimed only
@@ -105,7 +96,7 @@ During stable office job time it was fine - I lived with my parents, my expenses
 were low, and I used free money for early repayment of the loan.
 ![Plan was as reliable as swiss watch until I...](/img/blog/from-office-job-to-freelance-to-my-startups/lebowski.webp)
 
-<p class="img-title">Plan was <a href="https://www.imdb.com/title/tt0118715/" target="_blank">as reliable as swiss watch</a>...</p>
+<p class="img-title">Plan was <a href="https://www.imdb.com/title/tt0118715/" target="_blank" rel="noopener noreferrer">as reliable as swiss watch</a>...</p>
 
 ## Switch from office to freelance job to be more flexible and better control your career path.
 
@@ -154,9 +145,9 @@ expecting cheap labor and wanted to pay $150-300 for a website that took a month
 of work. They also cheated often and didn't want to pay for work done.
 
 I decided to avoid them and used
-<a href="https://upwork.com" target="_blank">Upwork.com</a> instead. Clients
-there were mostly from the US and the EU. They were willing to pay more for the
-same job. They communicated respectfully and always paid.
+<a href="https://upwork.com" target="_blank" rel="noopener noreferrer">Upwork.com</a>
+instead. Clients there were mostly from the US and the EU. They were willing to
+pay more for the same job. They communicated respectfully and always paid.
 
 **Lesson learned**: Make sure you do complete research on your options. If I
 wouldn't know about Upwork - I would stop doing freelance at all or have to
@@ -173,10 +164,11 @@ jobs available.
 ![English](/img/blog/from-office-job-to-freelance-to-my-startups/english.webp)
 
 **Lesson learned**: Practice speaking English! Find speaking clubs in your city,
-hire a tutor or join <a href="https://ef.com" target="_blank">one of English
-camps</a>. You don't have to speak perfectly and without a mistake. No! The only
-rule is - you have to be able to speak without fear. Making mistakes is fine.
-You'll fix them later.
+hire a tutor or join
+<a href="https://ef.com" target="_blank" rel="noopener noreferrer">one of
+English camps</a>. You don't have to speak perfectly and without a mistake. No!
+The only rule is - you have to be able to speak without fear. Making mistakes is
+fine. You'll fix them later.
 
 ### But the risk paid itself well.
 
@@ -229,7 +221,7 @@ improve my skills as a developer.
 ### Focus on communication (aka "soft" skills)
 
 I realized that
-<a href="https://franticallyspeaking.com/13-reasons-why-communication-is-important-in-life/" target="_blank">good
+<a href="https://franticallyspeaking.com/13-reasons-why-communication-is-important-in-life/" target="_blank" rel="noopener noreferrer">good
 communication</a> and initiative have the most significant impact on how much
 you can price yourself. Clients value you being honest with them. They like when
 you provide objective estimations and discuss upcoming barriers and risks. They
@@ -320,7 +312,7 @@ thing.
 
 And even after the end of my contracts – I kept in touch with my clients. Many
 times it led to
-<a href="https://www.upwork.com/freelancers/~01bad246d7ab0effef" target="_blank">new
+<a href="https://www.upwork.com/freelancers/~01bad246d7ab0effef" target="_blank" rel="noopener noreferrer">new
 contracts, big and small</a>. That also gave me opportunities to ask them for a
 piece of advice about my projects.
 
@@ -351,7 +343,8 @@ time for something greater.
 Once I got both money and free time, it was pretty attractive to rest and travel
 more. A well-deserved reward, right? I saw a lot of places around the globe and
 experienced things I did not before. Living like that is fun and I spent good 4
-years <a href="https://en.wikipedia.org/wiki/Digital_nomad" target="_blank">in
+years
+<a href="https://en.wikipedia.org/wiki/Digital_nomad" target="_blank" rel="noopener noreferrer">in
 that mode</a>. That's why my income during that time was slightly lower than
 before. But after some time, I felt I wanted something more than just being a
 freelancer.
@@ -360,8 +353,8 @@ I wanted my skills and knowledge of building SaaS startups to be used to my
 benefit. I was confident that I alone could produce a tool that would help
 people, and people would be ready to pay for it. I had some personal itches that
 I wanted to solve. This is how
-<a href="https://toread.today" target="_blank">Toread.Today</a> was born, and
-one more tool will come out soon.
+<a href="https://toread.today" target="_blank" rel="noopener noreferrer">Toread.Today</a>
+was born, and one more tool will come out soon.
 
 Honestly, I could start working on it a couple of years earlier. But I was too
 relaxed, and it was hard to switch back to working full-time on something.
@@ -378,9 +371,7 @@ easy goal to achieve.
 ![Own business](/img/blog/from-office-job-to-freelance-to-my-startups/own-business.webp)
 
 In one of the following articles, I'll keep you updated about my obstacles to
-that milestone. Make sure you are
-<a href="javascript:;" data-scroll-to="#subscribe">subscribed</a> to avoid
-missing it!
+that milestone. Make sure you are [subscribed](#newsletter) to avoid missing it!
 
 ## Bonus
 
@@ -398,8 +389,9 @@ I understood that I don't need that many objects around me in the long run.
 A way to figure out how many items you really need is simple. Hide everything
 (you should have plenty of space under your bed) and only take things from there
 that you will use.
-<a href="https://www.youtube.com/watch?v=GgBpyNsS-jU" target="_blank">You'll see
-that >80% of the items were not even touched after a week of the experiment</a>.
+<a href="https://www.youtube.com/watch?v=GgBpyNsS-jU" target="_blank" rel="noopener noreferrer">You'll
+see that >80% of the items were not even touched after a week of the
+experiment</a>.
 
 All of that may sound like weirdo behavior. Still, if something looks stupid but
 works - it's not that stupid. I reduced my monthly expenses from around $3000 to
@@ -408,5 +400,5 @@ $1500 for a family of two traveling worldwide. 50%, not bad, huh?
 **What techniques help you increase your income and amount of free time or
 reduce expenses?**\
 Leave
-<a href="https://twitter.com/spy4x/status/1534918632463028224" target="_blank">a
+<a href="https://twitter.com/spy4x/status/1534918632463028224" target="_blank" rel="noopener noreferrer">a
 comment here</a>.

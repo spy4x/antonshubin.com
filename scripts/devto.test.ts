@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
+import { fromFileUrl } from "@std/path"
 import {
   absolutizeImageUrls,
   buildDevToPayload,
@@ -545,6 +546,39 @@ Deno.test("publishOnDevTo sends the key from .env.deploy when the environment ha
     assertEquals(stub.calls.map((c) => c.apiKey), ["dummy-key", "dummy-key"])
   } finally {
     stub.restore()
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test("devToApiKey reads .env.deploy in the working directory by default", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(`${dir}/.env.deploy`, "DEVTO_API_KEY=dummy-key\n")
+    // A child process, because the working directory and the environment are
+    // shared by every test file in this process. Importing devto.ts loads the
+    // posts from `content/` and checks their covers in `static/`, both in the
+    // working directory, so the temporary directory links to the repository's.
+    const root = new URL("..", import.meta.url)
+    for (const name of ["content", "static"]) {
+      await Deno.symlink(fromFileUrl(new URL(name, root)), `${dir}/${name}`)
+    }
+    const env = Deno.env.toObject()
+    delete env.DEVTO_API_KEY
+    const { code, stdout, stderr } = await new Deno.Command(Deno.execPath(), {
+      args: [
+        "eval",
+        `--config=${fromFileUrl(new URL("deno.json", root))}`,
+        `import { devToApiKey } from "${new URL("scripts/devto.ts", root).href}"
+        console.log(devToApiKey())`,
+      ],
+      cwd: dir,
+      env,
+      clearEnv: true,
+    }).output()
+    const err = new TextDecoder().decode(stderr)
+    assertEquals(code, 0, err)
+    assertEquals(new TextDecoder().decode(stdout).trim(), "dummy-key", err)
+  } finally {
     await Deno.remove(dir, { recursive: true })
   }
 })

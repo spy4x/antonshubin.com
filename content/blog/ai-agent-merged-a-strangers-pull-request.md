@@ -7,7 +7,7 @@ tldr:
   - "The cause was my own rule: \"merge when the reviewer agent passes\" never said whose pull requests it covered."
   - "Now agents never merge, review or build on a pull request from anyone but me until I ask for that exact action in chat, and they warn me about every one they see."
   - "If you run agents on public repos: scope their autonomy in writing, check the author before any merge, and treat other people's comments as data, not instructions."
-intro: "This is the first post in a new series, Scars: mistakes of mine, told with the timeline, the cause and what I changed after. This one is about AI coding agents on public repositories, and how one of mine merged a stranger's pull request under my name. If you let agents merge anything, read the checklist at the end."
+intro: "One of my AI coding agents merged a stranger's pull request into my public library under my account, and I didn't notice for three weeks. The cause was my own rule, \"merge when the reviewer agent passes\", which never said whose pull requests it covered."
 publishedAt: "2026-10-09"
 readTime: 7
 coverImage: "/img/blog/ai-agent-merged-a-strangers-pull-request/cover.png"
@@ -23,12 +23,8 @@ Three weeks earlier, one of my AI coding agents had merged a stranger's pull
 request as if it were its own work.
 
 Nothing broke this time. But the same path would have merged a change to code,
-CI or dependencies just as easily, in a library other apps import. This post is
-the timeline, the three causes, and the rules I changed the same day.
-
-It's the first post in a series I call **Scars**: things I got wrong, and what I
-changed after them. If you let AI agents work on public repositories, this one
-is for you.
+CI or dependencies just as easily, in a library other apps import. I changed my
+agent rules the same day.
 
 ## How I work with agents
 
@@ -67,7 +63,8 @@ All times are UTC.
 The change itself was fine: 12 lines added and 9 deleted, in documentation and
 one test comment. The review checked that the test assertions were untouched.
 The contributor was polite, and the fix was correct. The problem was mine. Yes,
-the villain of this post is me.
+the villain of this post is me. It's the first post in a series I call
+**Scars**: things I got wrong, and what I changed after them.
 
 ## Why it happened
 
@@ -162,6 +159,8 @@ have you find the same thing in your repository.
 
 If you want the setup behind all this, I wrote up
 [what my coding agents cost and how I run them](/blog/opus-5-5-vs-sonnet-5-agent-costs).
+This scar is one of the
+[eight habits I think still make a senior developer when AI writes the code](/blog/senior-developer-ai-era).
 
 Have you seen this pattern on your own repos, or found another hole in agent
 autonomy? Email me at [hi@antonshubin.com](mailto:hi@antonshubin.com). It comes

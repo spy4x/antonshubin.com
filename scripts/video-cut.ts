@@ -187,7 +187,7 @@ async function renderGraph(
     await ffmpeg([
       "-i",
       resolve(media),
-      "-filter_complex_script",
+      "-/filter_complex",
       script,
       "-map",
       "[v]",

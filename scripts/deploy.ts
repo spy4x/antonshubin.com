@@ -10,7 +10,9 @@
  *   deno task deploy           # production → antonshubin.com
  *
  * Steps:
- *  0. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
+ *  0. Load every blog post as the server does and stop the deploy if one
+ *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
+ *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
  *  2. Rsync env files separately (blocked by .dockerignore from step 1)
  *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash> docker compose up -d --build
@@ -21,6 +23,10 @@
  *  5. Check that /tools and its client-entry script both carry BUILD_ID, the
  *     id Fresh versions assets with (#593). Fails the deploy on a mismatch or
  *     a fetch failure: different ids make hydrated images download twice.
+ *  6. Start the live Lighthouse check (scripts/lighthouse/live.ts) detached, as
+ *     the transient user unit antonshubin-lighthouse-live: mobile and desktop
+ *     scores of every page, a push through NTFY on a miss. Replaces a check
+ *     still running. Fails open: the deploy neither waits for it nor fails.
  *
  * `data/` on the server holds the newsletter subscriber list, bind-mounted into
  * the container by compose.yml. Step 1 never deletes or overwrites it, and step
@@ -30,6 +36,7 @@
 
 import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
+import { checkPosts } from "./posts-check.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
 const LASTMOD_FILE = "lib/sitemap-lastmod.json"
@@ -94,6 +101,10 @@ async function git(args: string[]): Promise<{ code: number; stdout: string }> {
 }
 
 try {
+  // Step 0: refuse a build whose posts fail to load, before anything reaches
+  // the server (scripts/posts-check.ts).
+  checkPosts()
+
   // Build id that routes/sw.js.ts prints, for the purge step to read. Computed
   // locally instead of writing it into a tracked file, so the working tree
   // stays clean.
@@ -164,6 +175,36 @@ try {
   // Step 5: server and client bundle share the build id. Fails the deploy.
   console.log("  build id check...")
   await checkLiveBuildId(TARGET.domain, BUILD_ID)
+
+  // Step 6: the live Lighthouse check, detached (about 15-20 min) in a user unit
+  // that replaces one still running. Never fails or delays the deploy.
+  try {
+    const { systemdRunArgs } = await import("./lighthouse/live.ts")
+    await new Deno.Command("systemctl", {
+      args: ["--user", "stop", "antonshubin-lighthouse-live"],
+      stdout: "null",
+      stderr: "null",
+    }).output().catch(() => {})
+    const started = await new Deno.Command("systemd-run", {
+      args: systemdRunArgs(
+        Deno.execPath(),
+        Deno.cwd(),
+        Deno.env.get("CHROME_PATH"),
+      ),
+      stdout: "null",
+      stderr: "piped",
+    }).output()
+    if (started.code !== 0) {
+      throw new Error(new TextDecoder().decode(started.stderr).trim())
+    }
+    console.log(
+      "  live Lighthouse running: journalctl --user -u antonshubin-lighthouse-live -f",
+    )
+  } catch (error) {
+    console.warn(
+      `  live Lighthouse not started (${error}); run: deno task lighthouse:live`,
+    )
+  }
 
   console.log(`✅ Deploy to ${TARGET.name} complete`)
 } catch (error) {

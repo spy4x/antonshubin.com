@@ -7,10 +7,10 @@ tldr:
   - "Give each secret to the steps that need it, for the events that need it, and write shell variables as $$NAME, or Woodpecker blanks them before the shell runs."
   - "A release builds the image with kaniko, no secret and no push; only steps that run no repository code get the registry login: crane and the step that updates the Docker Hub page."
   - "Open sign-up, a locked SQLite database and 4 GB of logs inside it were the real problems, each fixed in the stack's compose file."
-intro: "My Drone CI post from 2023 still gets read, and it no longer describes what I run. This is the current setup: the Woodpecker server and agent, the pipeline files of my public repositories, how secrets reach a step and how a tag turns into a published image. It is for developers who want CI on their own server and want to see real files, mistakes included."
+intro: "My self-hosted CI is a Woodpecker server and agent, a pipeline file in each repository, secrets given only to the steps that need them, and a tag that turns into a published image. My Drone CI post from 2023 still gets read and no longer describes what I run."
 coverImage: "/img/blog/self-hosted-ci-with-woodpecker/cover.png"
-coverAlt: "The Woodpecker pipeline list of the public mig repository in the dark theme: a green pipeline success badge and three passed pipelines, a v2.2.0 tag, a push to main and a pull request."
-coverSize: "720x302"
+coverAlt: "The Batman Slapping Robin meme: Robin says \"I wrote $NAME in my step\", and Batman slaps him: \"$$NAME! Woodpecker blanks $NAME\"."
+coverSize: "720x540"
 publishedAt: "2026-10-30"
 readTime: 10
 topic: "self-hosting"
@@ -26,14 +26,14 @@ Today I run self-hosted CI with Woodpecker, a community fork of Drone. The idea
 is the same: a server talks to GitHub, an agent runs each step in a container,
 and the pipeline is a YAML file in the repository.
 
-This post shows the real setup behind `ci.antonshubin.com`: the server and agent
-I deploy, the pipeline files of this site and my open-source tools, how secrets
-reach a step, the Chromium install for browser tests, image releases on a tag,
-and status badges. Every file is quoted from a public repository at a pinned
-commit, so you can open it and copy it. Where something went wrong, I link the
-pull request that fixed it.
+The real setup behind `ci.antonshubin.com` is the server and agent I deploy, the
+pipeline files of this site and my open-source tools, how secrets reach a step,
+the Chromium install for browser tests, image releases on a tag, and status
+badges. Every file is quoted from a public repository at a pinned commit, so you
+can open it and copy it. Where something went wrong, I link the pull request
+that fixed it.
 
-It is for developers who want CI on their own server. You can
+If you want CI on your own server, you can
 [see mig's pipelines](https://ci.antonshubin.com/repos/12) before reading on.
 
 ## The server and the agent

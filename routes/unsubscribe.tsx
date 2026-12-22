@@ -83,7 +83,7 @@ export const handler = define.handlers({
       if (!read.ok && read.status !== 400) {
         return page<PageData>({ state: "not-recognised" }, {
           status: read.status,
-          headers: NO_STORE,
+          headers: { ...NO_STORE, ...read.headers },
         })
       }
       token = (read.ok && read.value.get("token")?.toString()) || null
@@ -108,7 +108,7 @@ function Body(data: PageData) {
     case "confirm":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-6">
+          <h1 class="text-2xl font-semibold text-parchment mb-6">
             Unsubscribe {data.email} from the newsletter?
           </h1>
           <form method="post">
@@ -125,7 +125,7 @@ function Body(data: PageData) {
     case "done":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-6">
+          <h1 class="text-2xl font-semibold text-parchment mb-6">
             You're unsubscribed
           </h1>
           <a
@@ -140,7 +140,7 @@ function Body(data: PageData) {
     case "not-recognised":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link not recognised
           </h1>
           <p class="text-graphite">
@@ -152,7 +152,7 @@ function Body(data: PageData) {
     case "outdated":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Link out of date
           </h1>
           <p class="text-graphite">
@@ -164,7 +164,7 @@ function Body(data: PageData) {
     case "error":
       return (
         <>
-          <h1 class="text-2xl font-bold text-parchment mb-4">
+          <h1 class="text-2xl font-semibold text-parchment mb-4">
             Something went wrong
           </h1>
           <p class="text-graphite">Try again in a moment.</p>

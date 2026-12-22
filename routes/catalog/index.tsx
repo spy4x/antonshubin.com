@@ -36,7 +36,7 @@ export default define.page(function Catalog() {
     title:
       "Services and prices: SaaS MVP, code audit, fractional CTO — Anton Shubin",
     pageName: "Services",
-    description: `Services and prices: ${
+    description: `Prices: ${
       catalogItems.map((i) => `${i.shortTitle} (${priceLabel(i)})`).join(", ")
     }.`,
     canonical: CANONICAL,
@@ -80,11 +80,15 @@ export default define.page(function Catalog() {
         <ul class="grid gap-6 lg:grid-cols-2">
           {catalogItems.map((item) => {
             const work = projectsForCatalog(item.slug, 1)[0]
+            // From 1024px each card spans the row's seven subgrid rows (header,
+            // audience, outcome, price, promises, checklist, footer), so the
+            // two cards of a row line up block by block; gap-y-0 keeps the
+            // children's own mt-* spacing.
             return (
               <li
                 key={item.slug}
                 data-catalog-item={item.slug}
-                class="relative bg-paper rounded-xl border border-rule p-5 sm:p-6 flex flex-col transition-colors hover:border-rule-strong focus-within:border-rule-strong"
+                class="relative bg-paper rounded-xl border border-rule p-5 sm:p-6 flex flex-col lg:grid lg:grid-rows-subgrid lg:row-span-7 lg:gap-y-0 transition-colors hover:border-rule-strong focus-within:border-rule-strong"
               >
                 <div class="flex items-center gap-3">
                   <CatalogIcon

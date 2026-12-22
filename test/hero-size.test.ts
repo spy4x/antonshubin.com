@@ -53,3 +53,27 @@ Deno.test("every client project's hero has the width and height of the file brow
   }
   assert(checked > 10, `only ${checked} heroes checked`)
 })
+
+Deno.test("every hero srcset entry is a file as wide as its descriptor, in the hero's aspect ratio", async () => {
+  let checked = 0
+  for (const p of projects.freelance) {
+    const shot = heroShot(p)
+    if (!shot?.srcset) continue
+    assert(shot.width && shot.height, `${p.slug}: hero has no size`)
+    for (const entry of shot.srcset.split(",")) {
+      const [src, descriptor] = entry.trim().split(/\s+/)
+      const width = Number(descriptor.replace(/w$/, ""))
+      const size = imageSize(
+        await Deno.readFile(new URL(`../static${src}`, import.meta.url)),
+      )
+      assertEquals(size.width, width, `${p.slug}: ${src}`)
+      assert(
+        Math.abs(size.height - Math.round(width * shot.height / shot.width)) <=
+          1,
+        `${p.slug}: ${src} is ${size.width}x${size.height}`,
+      )
+      checked++
+    }
+  }
+  assert(checked >= 4, `only ${checked} srcset entries checked`)
+})

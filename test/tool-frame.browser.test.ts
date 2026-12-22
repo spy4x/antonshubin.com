@@ -1,23 +1,26 @@
 // #454: the shared browser check a custom tool page's own test calls
-// (`toolPageProblems()` in test/tool-frame.ts), run here on a frame page with
-// no hero media (oko) and on one with a hero still (toread-today).
+// (`toolPageProblems()` in test/tool-frame-browser.ts), run here on a frame page with
+// no hero media (air-quality-sensor) and on one with a hero still
+// (toread-today).
 // test/a11y.browser.test.ts runs axe and the sideways-scroll check over every
 // tool page. Needs a built site and Chromium; see docs/testing.md
 // "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import type { Browser, Page } from "playwright"
-import { encodeBase64 } from "jsr:@std/encoding@^1.0.0/base64"
+import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
 import {
+  colourShare,
+  INK,
   launchChromium,
   newPage,
+  PARCHMENT,
   recordUmami,
   trackedCalls,
   WAIT_MS,
   waitUntilReady,
   watchProblems,
 } from "./browser.ts"
-import { heroOverdraw, toolPageProblems } from "./tool-frame.ts"
+import { heroOverdraw, toolPageProblems } from "./tool-frame-browser.ts"
 import { tools } from "../lib/tools.ts"
 
 /**
@@ -38,12 +41,16 @@ Deno.test("the shared tool page check finds no axe violation, sideways scroll or
     const page = await newPage(browser)
     try {
       const problems: string[] = []
-      for (const slug of ["oko", "toread-today"]) {
+      const media: Record<string, number> = {}
+      for (const slug of ["air-quality-sensor", "toread-today"]) {
         problems.push(
           ...await toolPageProblems(page, site.origin, `/tools/${slug}`),
         )
+        media[slug] = await page.locator(`[data-tool-media]`).count()
       }
       assertEquals(problems, [])
+      // The two pages stay one without and one with hero media.
+      assertEquals(media, { "air-quality-sensor": 0, "toread-today": 1 })
     } finally {
       await page.close()
     }
@@ -157,36 +164,6 @@ Deno.test("a screenshot below the hero opens full size from the keyboard", async
   }
 })
 
-const PARCHMENT = [0xef, 0xeb, 0xe2]
-const INK = [0x15, 0x12, 0x0f]
-
-/** The share of pixels in a PNG screenshot within 24 per channel of `rgb`, decoded on a canvas in `page`. */
-async function colourShare(
-  page: Page,
-  png: Uint8Array,
-  rgb: number[],
-): Promise<number> {
-  const url = `data:image/png;base64,${encodeBase64(new Uint8Array(png))}`
-  return await page.evaluate(async ([src, ring]) => {
-    const img = new Image()
-    img.src = src as string
-    await img.decode()
-    const canvas = document.createElement("canvas")
-    canvas.width = img.width
-    canvas.height = img.height
-    const context = canvas.getContext("2d")!
-    context.drawImage(img, 0, 0)
-    const { data } = context.getImageData(0, 0, img.width, img.height)
-    let near = 0
-    for (let i = 0; i < data.length; i += 4) {
-      if (
-        (ring as number[]).every((c, k) => Math.abs(data[i + k] - c) <= 24)
-      ) near++
-    }
-    return near / (data.length / 4)
-  }, [url, rgb] as const)
-}
-
 Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring inside its own edge, which its frame does not clip", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -238,6 +215,15 @@ Deno.test("a focused screenshot, dark or white, draws a Parchment and Ink ring i
         )
         assert(after[0] > 0.9, `${where}: no Parchment outer ring (${after})`)
         assert(after[1] > 0.9, `${where}: no Ink inner ring (${after})`)
+        // A rounded image's ring follows its corners (#768); a square one
+        // sits in a rounded frame that clips it, so the ring keeps the frame's.
+        const radii = await image.evaluate((el) => [
+          getComputedStyle(el).borderRadius,
+          getComputedStyle(el.parentElement!, "::after").borderRadius,
+        ])
+        if (radii[0] !== "0px") {
+          assertEquals(radii[1], radii[0], `${where}: ring and image corners`)
+        }
       } finally {
         await page.close()
       }

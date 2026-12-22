@@ -293,6 +293,24 @@ siteTest(
 )
 
 siteTest(
+  "the Fractional CTO page sells the AI development workflow under its own heading",
+  async (site) => {
+    const html = await site.html("/catalog/cto-advisory-retainer")
+    assert(html.includes(`id="ai-development-workflow"`))
+    const text = visibleText(pageBody(html))
+    assert(text.includes("AI development workflow for your team"))
+    assert(text.includes("a separate reviewer agent checks every change"))
+    assert(html.includes(`href="/blog/background-lead-ai-agents"`))
+    for (
+      const slug of ["codebase-health-audit", "zero-to-production-saas-mvp"]
+    ) {
+      const page = visibleText(pageBody(await site.html(`/catalog/${slug}`)))
+      assert(page.includes("AI development workflow"), slug)
+    }
+  },
+)
+
+siteTest(
   "How it starts is a list on the SaaS MVP (three steps) and Strategy (four) only",
   async (site) => {
     for (const item of catalogItems) {
@@ -540,7 +558,8 @@ siteTest(
         assertFalse(text.includes(inc), `${item.slug}: card shows "${inc}"`)
       }
     }
-    // The strategy session and the audit carry the refund alone (#301).
+    // The "Should I build this?" session and the audit carry the refund alone
+    // (#301).
     const audit = visibleText(catalogCard(html, "codebase-health-audit"))
     assertFalse(audit.includes(promise("first-milestone").title))
   },
