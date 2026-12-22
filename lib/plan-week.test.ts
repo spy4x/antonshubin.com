@@ -64,7 +64,7 @@ Deno.test("each plan's weekly limit is the average, the projection or the floor 
   assertEquals(PLAN_WEEK_DATA.plans.map(limitText), [
     "about $2,334",
     "a projected $2,227",
-    "at least $2,237",
+    "at least $2,236",
   ])
 })
 
@@ -80,6 +80,11 @@ Deno.test("a share is worded by how its plan was measured, a floor as at most", 
   assertEquals(
     shareText({ ...plan("antigravity"), weeklyUsd: 2_000 }, 1_000),
     "at most 50%",
+  )
+  // A bound rounds away from the claim it makes: 50.05% is not "at most 50%".
+  assertEquals(
+    shareText({ ...plan("antigravity"), weeklyUsd: 2_000 }, 1_001),
+    "at most 51%",
   )
 })
 
@@ -130,7 +135,7 @@ Deno.test("the Dev.to fallback compares my week with all three plans", () => {
   assertEquals(planWeekMarkdown(PLAN_WEEK_DATA).split("\n").slice(4), [
     "| Claude Ultra | about $2,334 | about 100% |",
     "| ChatGPT Pro, in Codex | a projected $2,227 | a projected 105% |",
-    "| Google AI Ultra 20x, in Antigravity | at least $2,237 | at most 104% |",
+    "| Google AI Ultra 20x, in Antigravity | at least $2,236 | at most 105% |",
   ])
 })
 
@@ -140,8 +145,12 @@ Deno.test("the post quotes the limits and the task counts its data gives", async
   )).replace(/\s+/g, " ")
   const economics = tasks.subscription200Economics
   const { weeksPerMonth } = economics.claudeIndividualUltra200
-  const monthly = (id: string, usdPerTask: number) =>
-    Math.round(plan(id).weeklyUsd * weeksPerMonth / usdPerTask)
+  const monthly = (
+    id: string,
+    usdPerTask: number,
+    round: (n: number) => number = Math.round,
+  ) =>
+    round(plan(id).weeklyUsd * weeksPerMonth / usdPerTask)
       .toLocaleString("en-US")
   const opus = economics.claudeIndividualUltra200.byModel.opus
   const neon = economics.antigravityGoogleAiUltra200.byModel.neon
@@ -151,7 +160,11 @@ Deno.test("the post quotes the limits and the task counts its data gives", async
       ...PLAN_WEEK_DATA.plans.map(limitText),
       `about ${monthly("claude", opus.allInDualGateApiCostPerPassedTaskUsd)};`,
       `at least ${
-        monthly("antigravity", neon.allInDualGateApiCostPerPassedTaskUsd)
+        monthly(
+          "antigravity",
+          neon.allInDualGateApiCostPerPassedTaskUsd,
+          Math.floor,
+        )
       };`,
       `a projected ${
         monthly("codex", astra.allInDualGateApiCostPerPassedTaskUsd)

@@ -83,21 +83,26 @@ export function weekSentence(model: PlanWeekModel, cost: number): string {
 
 /**
  * The share of a plan's weekly limit that `cost` is, in words that say how far
- * to trust it: a floor under the limit is a ceiling over the share.
+ * to trust it: a floor under the limit is a ceiling over the share, so it
+ * rounds up.
  */
 export function shareText(plan: PlanWeekLimit, cost: number): string {
   const percent = cost / plan.weeklyUsd * 100
+  const whole = plan.basis === "floor"
+    ? Math.ceil(percent)
+    : Math.round(percent)
   const share = percent > 0 && percent < 1
     ? "under 1%"
-    : `${formatCount(Math.round(percent))}%`
+    : `${formatCount(whole)}%`
   if (plan.basis === "floor") return `at most ${share}`
   if (plan.basis === "projected") return `a projected ${share}`
   return `about ${share}`
 }
 
-/** What a full week of the plan holds, marked the same way. */
+/** What a full week of the plan holds, marked the same way; a floor rounds down. */
 export function limitText(plan: PlanWeekLimit): string {
-  const usd = `$${formatCount(Math.round(plan.weeklyUsd))}`
+  const round = plan.basis === "floor" ? Math.floor : Math.round
+  const usd = `$${formatCount(round(plan.weeklyUsd))}`
   if (plan.basis === "floor") return `at least ${usd}`
   if (plan.basis === "projected") return `a projected ${usd}`
   return `about ${usd}`

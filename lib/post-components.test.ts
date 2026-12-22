@@ -352,7 +352,7 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
       "#tasks-per-200>",
     ],
     "claude-codex-antigravity-200-plans": [
-      "| Google AI Ultra 20x, in Antigravity | at least $2,237 | at most 104% |",
+      "| Google AI Ultra 20x, in Antigravity | at least $2,236 | at most 105% |",
       "#price-your-week>",
     ],
   }

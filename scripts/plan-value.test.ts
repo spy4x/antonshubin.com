@@ -1,4 +1,8 @@
-import { assertAlmostEquals, assertEquals } from "jsr:@std/assert@^1.0.0"
+import {
+  assertAlmostEquals,
+  assertEquals,
+  assertStringIncludes,
+} from "jsr:@std/assert@^1.0.0"
 import {
   antigravityCalls,
   antigravityRequests,
@@ -101,6 +105,65 @@ Deno.test("matches a model id with a suffix to its priced prefix", () => {
     4,
   )
   assertEquals(findPrice(PRICES, "gemini-4-neon", ZERO, 0), undefined)
+})
+
+Deno.test("never charges a fast-mode request the ordinary price", () => {
+  assertEquals(findPrice(PRICES, "claude-opus-5-5:fast", ZERO, 0), undefined)
+})
+
+Deno.test("the committed prices charge a long Codex prompt OpenAI's long rate", async () => {
+  const { prices } = JSON.parse(
+    await Deno.readTextFile(
+      "content/blog/data/claude-codex-antigravity-200-plans.json",
+    ),
+  )
+  const cost = (model: string, usage: Usage) =>
+    requestCost(usage, findPrice(prices, model, usage, 0)!)!
+  const short = { ...ZERO, input: 272_000 }
+  const long = { ...ZERO, input: 100_000, cacheRead: 200_000, output: 10_000 }
+  assertAlmostEquals(cost("gpt-6.3-astra", short), 2.176)
+  assertAlmostEquals(cost("gpt-6.3-astra", long), 1.6 + 0.16 + 0.6)
+  assertAlmostEquals(cost("gpt-6.2-sol", long), 0.4 + 0.04 + 0.15)
+  assertAlmostEquals(cost("gpt-6.1-terra", long), 0.2 + 0.02 + 0.075)
+})
+
+Deno.test("prints Claude token counts for sessions no plan owns", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(
+      `${dir}/session.jsonl`,
+      JSON.stringify({
+        type: "assistant",
+        timestamp: "2026-12-16T10:00:00Z",
+        sessionId: "s1",
+        message: {
+          id: "m1",
+          model: "claude-opus-5-5",
+          usage: { input_tokens: 7, output_tokens: 1_000_000 },
+        },
+      }),
+    )
+    const { stdout } = await new Deno.Command(Deno.execPath(), {
+      args: [
+        "run",
+        "-A",
+        "scripts/plan-value.ts",
+        "--only",
+        "claude",
+        "--claude-projects",
+        dir,
+        "--claude-plan",
+        `mine=${dir}`,
+        "--since",
+        "2026-12-15T00:00Z",
+      ],
+    }).output()
+    const text = new TextDecoder().decode(stdout)
+    assertStringIncludes(text, "matched to no plan: $20.00")
+    assertStringIncludes(text, "claude-opus-5-5: input 7, cache write 0")
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
 })
 
 Deno.test("leaves a cost unpriced when a token kind has no published price", () => {

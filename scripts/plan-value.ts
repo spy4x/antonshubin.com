@@ -124,6 +124,9 @@ export interface Summary extends Stretch {
   models: Record<string, ModelTotals>
 }
 
+/** Ends the id of a fast-mode request, whose higher prices are not in the file. */
+const FAST = ":fast"
+
 const EMPTY: Usage = {
   input: 0,
   cacheWrite5m: 0,
@@ -136,7 +139,7 @@ const EMPTY: Usage = {
 /**
  * Picks the price for a model at a time: the longest matching id prefix, the
  * latest `from` on or before `at`, and the highest `promptOver` the prompt
- * (input plus cache reads and writes) passes.
+ * (input plus cache reads and writes) passes. A fast-mode request has none.
  */
 export function findPrice(
   prices: Price[],
@@ -147,7 +150,7 @@ export function findPrice(
   const prompt = usage.input + usage.cacheWrite5m + usage.cacheWrite1h +
     usage.cacheRead
   const fits = prices.filter((p) =>
-    model.startsWith(p.model) &&
+    model.startsWith(p.model) && !model.endsWith(FAST) &&
     (!p.from || Date.parse(`${p.from}T00:00:00Z`) <= at) &&
     (!p.promptOver || prompt > p.promptOver)
   )
@@ -306,8 +309,7 @@ export function claudeRequest(line: string): Request | undefined {
   return {
     id: m.id,
     at: Date.parse(j.timestamp),
-    // Fast mode has its own prices; an unknown id keeps it out of the cost.
-    model: u.speed === "fast" ? `${m.model}:fast` : m.model,
+    model: u.speed === "fast" ? m.model + FAST : m.model,
     session: j.sessionId,
     usage: {
       input: u.input_tokens ?? 0,
@@ -473,7 +475,7 @@ async function claudeWindows(
   sessionsFile: string | undefined,
   since: number,
   prices: Price[],
-): Promise<{ windows: PlanWindow[]; unmatchedCost: number }> {
+): Promise<{ windows: PlanWindow[]; unmatched: Summary }> {
   const planOf = new Map<string, string>(
     Object.entries(sessionsFile ? readJson(sessionsFile) ?? {} : {}),
   )
@@ -496,7 +498,7 @@ async function claudeWindows(
     }
   }
   const byPlan = new Map<string, Request[]>()
-  let unmatched: Request[] = []
+  const unmatched: Request[] = []
   for (const r of byId.values()) {
     const plan = planOf.get(r.session ?? "")
     if (plan) byPlan.set(plan, [...byPlan.get(plan) ?? [], r])
@@ -520,8 +522,7 @@ async function claudeWindows(
       windows.push({ plan: p.label, ...summary, unattributed })
     }
   }
-  unmatched = unmatched.filter((r) => r.at >= since)
-  const unmatchedCost = summarise(
+  const rest = summarise(
     unmatched,
     {
       start: since - 1,
@@ -531,8 +532,8 @@ async function claudeWindows(
       measured: false,
     },
     prices,
-  ).cost
-  return { windows, unmatchedCost }
+  )
+  return { windows, unmatched: rest }
 }
 
 async function codexWindows(
@@ -862,6 +863,11 @@ function print(w: PlanWindow) {
   if (w.unattributed) {
     console.log(`  matched to no plan: ${usd(w.unattributed)}`)
   }
+  printModels(w)
+}
+
+/** The token counts of a stretch, a line per model. */
+function printModels(w: Summary) {
   for (const [model, m] of Object.entries(w.models)) {
     console.log(
       `  ${model}: input ${m.input}, cache write ${
@@ -878,7 +884,7 @@ if (import.meta.main) {
   const prices: Price[] = JSON.parse(await Deno.readTextFile(args.prices))
     .prices
   const windows: PlanWindow[] = []
-  let unmatchedClaudeCost = 0
+  let unmatchedClaude: Summary | undefined
   if (args.only.includes("claude")) {
     const c = await claudeWindows(
       args.claudeProjects,
@@ -889,7 +895,7 @@ if (import.meta.main) {
       prices,
     )
     windows.push(...c.windows)
-    unmatchedClaudeCost = c.unmatchedCost
+    unmatchedClaude = c.unmatched
   }
   if (args.only.includes("codex")) {
     windows.push(...await codexWindows(args.codex, args.since, prices))
@@ -907,13 +913,17 @@ if (import.meta.main) {
     windows.push(...antigravityWindows(requests, args.agyReadings, prices))
   }
   if (args.json) {
-    console.log(JSON.stringify({ windows, unmatchedClaudeCost }, null, 2))
+    console.log(JSON.stringify({ windows, unmatchedClaude }, null, 2))
   } else {
     windows.forEach(print)
-    if (args.only.includes("claude")) {
+    if (unmatchedClaude) {
       console.log(
-        `\nClaude requests matched to no plan: ${usd(unmatchedClaudeCost)}`,
+        `\nClaude requests matched to no plan: ${usd(unmatchedClaude.cost)}`,
       )
+      if (unmatchedClaude.unpriced.length) {
+        console.log(`  unpriced: ${unmatchedClaude.unpriced.join(", ")}`)
+      }
+      printModels(unmatchedClaude)
     }
   }
 }

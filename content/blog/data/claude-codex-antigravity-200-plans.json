@@ -9,6 +9,7 @@
       "Antigravity": "Readings of agy usage --json. Each weekly window starts 7 days before its reset time. The Gemini models share one weekly limit; Claude Opus 5.5 and Claude Sonnet 5.5 share the other. The CLI says: Quota is consumed proportionally to the cost of the tokens."
     },
     "thinking": "costUsd prices thinking tokens inside output, as the logs record them: Claude's output_tokens include thinking, Codex's output_tokens include reasoning_output_tokens (last_usage_includes_reasoning is true), and Antigravity's output equals thinking plus reply. Google's price line names output as response and reasoning. costThinkingOnTopUsd adds the thinking tokens a second time at the output price, for a reader who assumes they are billed on top.",
+    "longPrompts": "No Codex prompt in these logs passed 272,000 tokens (the longest is 250,553), so OpenAI's long rates price none of the windows. No Claude request used fast mode; the script leaves such requests unpriced.",
     "cacheWrites": "Codex logs no cache writes, so OpenAI's cache-write prices are left out. Antigravity logs no cache writes either; Google's cache-write price starts January 12, 2027."
   },
   "plans": [
@@ -138,6 +139,17 @@
       "read": "2026-12-22"
     },
     {
+      "model": "gpt-6.3-astra",
+      "promptOver": 272000,
+      "name": "GPT-6.3 Astra, prompts over 272,000 tokens",
+      "input": 16,
+      "cacheRead": 0.8,
+      "output": 60,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "Above 272,000 input tokens, Long rates apply to all input and output tokens in that request. Long, in the order input, output, cached input, 30m write, 12h write: gpt-6.3-astra $16.00 $60.00 $0.80 $20.00 $40.00",
+      "read": "2026-12-22"
+    },
+    {
       "model": "gpt-6.2-sol",
       "name": "GPT-6.2 Sol",
       "input": 2,
@@ -145,6 +157,17 @@
       "output": 10,
       "source": "https://developers.openai.com/api/docs/pricing",
       "quote": "gpt-6.2-sol $2.00 $10.00 $0.10 $2.50 $5.00",
+      "read": "2026-12-22"
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "promptOver": 272000,
+      "name": "GPT-6.2 Sol, prompts over 272,000 tokens",
+      "input": 4,
+      "cacheRead": 0.2,
+      "output": 15,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "Above 272,000 input tokens, Long rates apply to all input and output tokens in that request. Long, in the order input, output, cached input, 30m write, 12h write: gpt-6.2-sol $4.00 $15.00 $0.20 $5.00 $10.00",
       "read": "2026-12-22"
     },
     {
@@ -165,6 +188,17 @@
       "output": 5,
       "source": "https://developers.openai.com/api/docs/pricing",
       "quote": "gpt-6.1-terra $1.00 $5.00 $0.05 $1.25 $2.50",
+      "read": "2026-12-22"
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "promptOver": 272000,
+      "name": "GPT-6.1 Terra, prompts over 272,000 tokens",
+      "input": 2,
+      "cacheRead": 0.1,
+      "output": 7.5,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "quote": "Above 272,000 input tokens, Long rates apply to all input and output tokens in that request. Long, in the order input, output, cached input, 30m write, 12h write: gpt-6.1-terra $2.00 $7.50 $0.10 $2.50 $5.00",
       "read": "2026-12-22"
     },
     {

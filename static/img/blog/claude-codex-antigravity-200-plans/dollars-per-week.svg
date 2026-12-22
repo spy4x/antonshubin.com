@@ -2,7 +2,7 @@
   viewBox="0 0 560 299" role="img" aria-labelledby="title desc">
   <title id="title">One full weekly limit, in API dollars</title>
   <desc
-    id="desc">What one full weekly limit of each $200 plan is worth at API list prices on 22 December 2026: Claude about $2,334, the average of six windows; Antigravity at least $2,237, the cost of one whole week; Codex on GPT-6.3 Astra a projected $2,227, from two windows.</desc>
+    id="desc">What one full weekly limit of each $200 plan is worth at API list prices on 22 December 2026: Claude about $2,334, the average of six windows; Antigravity at least $2,236, the cost of one whole week; Codex on GPT-6.3 Astra a projected $2,227, from two windows.</desc>
   <rect width="560" height="299" rx="12" fill="#25211d" />
   <text x="24" y="36"
     font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
@@ -32,7 +32,7 @@
   <rect x="162" y="134" width="210.8" height="22" rx="3" fill="#cf7a1f" />
   <text x="380.8" y="151"
     font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
-    font-size="17" fill="#efebe2" font-weight="600">at least $2,237</text>
+    font-size="17" fill="#efebe2" font-weight="600">at least $2,236</text>
 
   <text x="150" y="190"
     font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"

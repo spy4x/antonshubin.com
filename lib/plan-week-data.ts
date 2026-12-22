@@ -17,6 +17,7 @@ const { prices, windows } = type({
     cacheRead: "number > 0",
     output: "number > 0",
     "from?": "string",
+    "promptOver?": "number > 0",
   }).array(),
   windows: type({
     plan: "string",
@@ -49,9 +50,9 @@ const MODELS: readonly Omit<PlanWeekModel, "price">[] = [
   { id: "gemini-4-helium", label: "Gemini Helium" },
 ]
 
-/** The model's price today: the last one to take effect. */
+/** The model's ordinary price today: the last one to take effect. */
 function priceOf(id: string): PlanWeekModel["price"] {
-  const p = prices.filter((x) => x.model === id)
+  const p = prices.filter((x) => x.model === id && !x.promptOver)
     .sort((a, b) => (a.from ?? "").localeCompare(b.from ?? "")).at(-1)
   if (!p) throw new Error(`no price for "${id}"`)
   return {

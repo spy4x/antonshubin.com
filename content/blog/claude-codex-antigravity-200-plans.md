@@ -1,8 +1,8 @@
 ---
 title: "Claude vs Codex vs Antigravity: what a $200 plan buys"
-description: "Claude Ultra (was Max 20x) holds about $2,334 of API usage a week, ChatGPT Pro's Codex a projected $2,227, Google's Antigravity at least $2,237."
+description: "Claude Ultra (was Max 20x) holds about $2,334 of API usage a week, ChatGPT Pro's Codex a projected $2,227, Google's Antigravity at least $2,236."
 tldr:
-  - "In API list prices the three $200 plans nearly tie per week: Claude about $2,334, Codex a projected $2,227, Antigravity at least $2,237."
+  - "In API list prices the three $200 plans nearly tie per week: Claude about $2,334, Codex a projected $2,227, Antigravity at least $2,236."
   - "In finished tasks they don't. Codex on Astra gets a projected half of what Claude on Opus 5.5 does, because each task costs about twice as much."
   - "My Codex plan's projected dollars doubled in a week while its projected output tokens fell. Astra's list price is four times Sol's, so don't compare plans in dollars alone."
   - "This measures volume, never quality. The script and the raw data are public, so you can measure your own week."
@@ -18,7 +18,7 @@ topic: "ai-mcp"
 Claude, Codex and Antigravity give you almost the same amount of AI usage for
 $200 a month, if you count it at API list prices. A full weekly limit is worth
 **about $2,334** on Claude Ultra (called Max 20x until October), **a projected
-$2,227** on Codex, which comes with ChatGPT Pro, and **at least $2,237** on
+$2,227** on Codex, which comes with ChatGPT Pro, and **at least $2,236** on
 Antigravity with Google AI Ultra.
 
 I expected a winner. I got three vendors who seem to have copied each other's
@@ -33,7 +33,7 @@ that should pick your plan.
 By API dollars, it's close to a tie. Here's one full weekly limit of each,
 priced as if I had paid for every token:
 
-![Bar chart of API dollars in one full weekly limit: Claude about $2,334, the average of six windows; Antigravity at least $2,237; Codex a projected $2,227](/img/blog/claude-codex-antigravity-200-plans/dollars-per-week.svg "One full weekly limit at API list prices, as of 22 December 2026.")
+![Bar chart of API dollars in one full weekly limit: Claude about $2,334, the average of six windows; Antigravity at least $2,236; Codex a projected $2,227](/img/blog/claude-codex-antigravity-200-plans/dollars-per-week.svg "One full weekly limit at API list prices, as of 22 December 2026.")
 
 Don't rank them by that chart. The three bars are closer to each other than my
 own Claude weeks are. Antigravity's could be taller, because I never saw where
@@ -121,8 +121,8 @@ stays well ahead of Codex's projection in finished tasks.
   - 15 to 19 December, GPT-6.3 Astra, 0 to 32%: a projected $2,227
   - 19 to 22 December, GPT-6.3 Astra, 0 to 60%: a projected $2,227
 - **Antigravity**, Gemini models, API dollars per full week
-  - 7 to 14 December, the whole week: at least $2,237
-  - 14 to 21 December, the whole week: at least $1,639
+  - 7 to 14 December, the whole week: at least $2,236
+  - 14 to 21 December, the whole week: at least $1,638
   - 21 to 22 December, 0 to 12%: a projected $2,233
 
 </div>
@@ -146,9 +146,9 @@ week. A few days later, the same plan was worth a projected $2,227.
 
 Did OpenAI double my limit? Look at the tokens. The projected output went down,
 from about 13.7 million tokens a week to about 8.6 million in the latest window.
-Codex now writes less and is "worth" twice as much.
+On paper, Codex now writes less and is "worth" twice as much.
 
-![The Sleeping Shaq meme: he sleeps through "Codex wrote fewer tokens a week" and wakes with glowing eyes at "The same plan projects to twice the dollars"](/img/blog/claude-codex-antigravity-200-plans/shaq.webp "The price list moved more than the work did.")
+![The Sleeping Shaq meme: he sleeps through "Codex's projected tokens fell" and wakes with glowing eyes at "The same plan projects to twice the dollars"](/img/blog/claude-codex-antigravity-200-plans/shaq.webp "The price list moved more than the work did.")
 
 What I saw:
 
@@ -161,8 +161,8 @@ What I saw:
 My guess: OpenAI's meter charges Astra more than Sol, but by less than four
 times. So the same limit holds more list-price dollars and fewer tokens. Or
 OpenAI resized the limit that week, and I can't tell from here. Either way, the
-"value" of my plan doubled while the plan wrote less for me. That's why I don't
-trust dollars alone.
+projected "value" of my plan doubled while its projected output shrank. That's
+why I don't trust dollars alone.
 
 ## What else do Claude Ultra, ChatGPT Pro and Google AI Ultra include?
 
@@ -239,7 +239,7 @@ prints whole tokens and the calculator takes millions, so divide by a million:
 
 It opens on a real week of mine: Opus 5.5 on Claude plan 2, 2 to 8 December.
 That's $2,332.86 at list prices, about 100% of Claude's average week, a
-projected 105% of Codex's and at most 104% of Antigravity's. Look at the cached
+projected 105% of Codex's and at most 105% of Antigravity's. Look at the cached
 input: 4.2 billion tokens. My agents reread everything, in case the code changed
 its mind.
 
@@ -284,8 +284,13 @@ deno task plan-value --only codex --since 2026-12-15T00:00Z
 
 Change the date to the start of your own week. If you keep Codex logs in more
 than one folder, name each with `--codex`. I forgot one, and my limit came out
-at half its size. The top of the script explains the flags for Claude and
-Antigravity.
+at half its size.
+
+For Claude Code, use `--only claude`. You get the token counts either way, which
+is all the calculator needs. What your limit is worth also takes the weekly
+percentage, and the script reads that from the Claude desktop app. The top of
+the script explains the flags.
 
 If you use Antigravity, run `agy usage --json > usage.json` right before the
-weekly reset. Set an alarm. I clearly should have.
+weekly reset, then pass it with `--only antigravity --agy-usage usage.json`. Set
+an alarm. I clearly should have.
