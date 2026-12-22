@@ -1,6 +1,7 @@
 import { assertAlmostEquals, assertEquals } from "jsr:@std/assert@^1.0.0"
 import {
   antigravityCalls,
+  antigravityRequests,
   claudeRequest,
   codexRequests,
   findPrice,
@@ -249,7 +250,11 @@ Deno.test("reads Codex token counts as uncached input and skips repeated totals"
           },
         },
         rate_limits: {
-          primary: { used_percent: percent, resets_at: 1_797_000_000 },
+          primary: {
+            used_percent: percent,
+            window_minutes: 10_080,
+            resets_at: 1_797_000_000,
+          },
         },
       },
     })
@@ -271,6 +276,36 @@ Deno.test("reads Codex token counts as uncached input and skips repeated totals"
   })
   assertEquals(samples.map((s) => s.percent), [3, 3, 4])
   assertEquals(samples[0].resetsAt, 1_797_000_000)
+})
+
+Deno.test("a Codex reading of a window that is not a week does not split the week", () => {
+  const event = (
+    iso: string,
+    percent: number,
+    minutes: number,
+    reset: string,
+  ) =>
+    JSON.stringify({
+      timestamp: iso,
+      type: "event_msg",
+      payload: {
+        type: "token_count",
+        rate_limits: {
+          primary: {
+            used_percent: percent,
+            window_minutes: minutes,
+            resets_at: at(reset) / 1000,
+          },
+        },
+      },
+    })
+  const { samples } = codexRequests("f", [
+    event("2026-12-15T02:00:00Z", 1, 10_080, "2026-12-22T01:18:00Z"),
+    event("2026-12-16T06:33:00Z", 0, 0, "2026-12-16T06:33:00Z"),
+    event("2026-12-19T21:42:00Z", 32, 10_080, "2026-12-22T01:18:00Z"),
+  ])
+  assertEquals(splitWindows(samples).length, 1)
+  assertEquals(samples.map((s) => s.percent), [1, 32])
 })
 
 /** Encodes protobuf fields: numbers as varints, the rest as byte strings. */
@@ -335,4 +370,39 @@ Deno.test("counts every Antigravity model call of a turn once, by response id", 
     output: 10,
     thinking: 4,
   })
+})
+
+Deno.test("an Antigravity database that reads slowly does not change the result", async () => {
+  const call = (response: string, model?: string) =>
+    proto([
+      1,
+      proto(
+        [3, 7],
+        [4, proto([2, 100], [3, 10], [7, response])],
+        ...(model ? [[19, model] as [number, string]] : []),
+      ),
+    ])
+  // Enum 7 is Neon in the first database and Hydrogen in the third.
+  const databases: Record<string, Uint8Array[]> = {
+    a: [call("r1", "gemini-4-neon")],
+    b: [call("r2")],
+    c: [call("r3", "gemini-4-hydrogen")],
+    d: [call("r3", "gemini-4-carbon")],
+    e: [call("r4")],
+  }
+  const read = (slow: string) =>
+    antigravityRequests(Object.keys(databases), async (file) => {
+      for (let i = 0; i < (file === slow ? 50 : 0); i++) await null
+      return { gens: databases[file], steps: [] }
+    })
+  const expected = [
+    ["r1", "gemini-4-neon"],
+    ["r2", "gemini-4-neon"],
+    ["r3", "gemini-4-hydrogen"],
+    ["r4", "gemini-4-carbon"],
+  ]
+  for (const slow of Object.keys(databases)) {
+    const requests = await read(slow)
+    assertEquals(requests.map((r) => [r.id, r.model]), expected, slow)
+  }
 })

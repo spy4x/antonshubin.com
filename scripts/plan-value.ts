@@ -26,6 +26,9 @@
  * - Codex: the `token_count` events of every rollout file, which carry the
  *   weekly percentage (`rate_limits.primary`). Sum every rollout, subagent
  *   rollouts included: `codex exec --json` output misses their tokens.
+ *   Name every Codex home you use with its own `--codex` (each one's
+ *   `sessions` and `archived_sessions`): the default covers `CODEX_HOME` or
+ *   `~/.codex` only, and a home left out makes the plan look smaller.
  * - Antigravity: readings of `agy usage --json`, saved to a file
  *   (`--agy-usage`) or typed in (`--agy-reading`). A weekly window starts 7
  *   days before its reset time. Reading its databases needs `sqlite3`.
@@ -347,7 +350,9 @@ export function codexRequests(
     if (p?.type !== "token_count") continue
     const at = Date.parse(j.timestamp)
     const primary = p.rate_limits?.primary
-    if (primary) {
+    // Some events carry a reading of another window (0 minutes long, seen on
+    // 2026-12-16), whose reset time would split the week in two.
+    if (primary?.window_minutes === WEEK_MS / 60_000) {
       samples.push({
         at,
         percent: primary.used_percent,
@@ -646,35 +651,53 @@ export function antigravityCalls(
   return [...byId.values()]
 }
 
-/** Reads the model calls in the Antigravity conversation databases. */
-async function antigravityRequests(
-  dirs: string[],
-  since: number,
+/** The raw protobuf rows of one Antigravity conversation database. */
+interface Conversation {
+  gens: Uint8Array[]
+  steps: Uint8Array[]
+}
+
+/** Reads one conversation database with the `sqlite3` command. */
+async function readConversation(path: string): Promise<Conversation> {
+  const { stdout, success } = await new Deno.Command("sqlite3", {
+    args: [
+      "-readonly",
+      path,
+      "select 'g', hex(data) from gen_metadata;" +
+      "select 's', hex(metadata) from steps where metadata is not null",
+    ],
+    stdout: "piped",
+    stderr: "null",
+  }).output()
+  const gens: Uint8Array[] = []
+  const steps: Uint8Array[] = []
+  // A database the CLI is still creating has no tables yet.
+  if (!success) return { gens, steps }
+  for (const line of new TextDecoder().decode(stdout).split("\n")) {
+    const [kind, hex] = line.split("|")
+    if (hex) (kind === "g" ? gens : steps).push(Uint8Array.fromHex(hex))
+  }
+  return { gens, steps }
+}
+
+/** Databases read at the same time. */
+const DATABASES_AT_ONCE = 4
+
+/**
+ * Reads the model calls in the Antigravity conversation databases, a few at a
+ * time. The calls are taken in the order of `files`, never in the order the
+ * reads finish: a model name learned in one database fills in later ones, and
+ * the first copy of a repeated call wins.
+ */
+export async function antigravityRequests(
+  files: string[],
+  read: (path: string) => Promise<Conversation> = readConversation,
 ): Promise<Request[]> {
   const byId = new Map<string, Request>()
   const enumNames = new Map<number, string>()
-  const bytes = (hex: string) =>
-    Uint8Array.from(hex.match(/../g)!, (h) => parseInt(h, 16))
-  for (const dir of dirs) {
-    for await (const f of filesUnder(dir, (n) => n.endsWith(".db"), since)) {
-      const { stdout, success } = await new Deno.Command("sqlite3", {
-        args: [
-          "-readonly",
-          f,
-          "select 'g', hex(data) from gen_metadata;" +
-          "select 's', hex(metadata) from steps where metadata is not null",
-        ],
-        stdout: "piped",
-        stderr: "null",
-      }).output()
-      // A database the CLI is still creating has no tables yet.
-      if (!success) continue
-      const gens: Uint8Array[] = []
-      const steps: Uint8Array[] = []
-      for (const line of new TextDecoder().decode(stdout).split("\n")) {
-        const [kind, hex] = line.split("|")
-        if (hex) (kind === "g" ? gens : steps).push(bytes(hex))
-      }
+  for (let i = 0; i < files.length; i += DATABASES_AT_ONCE) {
+    const batch = files.slice(i, i + DATABASES_AT_ONCE)
+    for (const { gens, steps } of await Promise.all(batch.map(read))) {
       for (const r of antigravityCalls(gens, steps, enumNames)) {
         if (!byId.has(r.id)) byId.set(r.id, r)
       }
@@ -872,7 +895,15 @@ if (import.meta.main) {
     windows.push(...await codexWindows(args.codex, args.since, prices))
   }
   if (args.only.includes("antigravity")) {
-    const requests = await antigravityRequests(args.antigravity, args.since)
+    const files: string[] = []
+    for (const dir of args.antigravity) {
+      const isDatabase = (name: string) => name.endsWith(".db")
+      files.push(
+        ...(await Array.fromAsync(filesUnder(dir, isDatabase, args.since)))
+          .sort(),
+      )
+    }
+    const requests = await antigravityRequests(files)
     windows.push(...antigravityWindows(requests, args.agyReadings, prices))
   }
   if (args.json) {
