@@ -12,11 +12,13 @@ import tasks from "../content/blog/data/claude-code-vs-antigravity-vs-codex.json
 import { PLAN_WEEK_DATA } from "./plan-week-data.ts"
 import {
   limitText,
+  NEEDS_FIX,
   parseMillions,
   planWeekMarkdown,
   type PlanWeekModel,
   shareText,
   tokenKinds,
+  weekAnnouncement,
   weekCost,
   weekSentence,
 } from "./plan-week.ts"
@@ -113,6 +115,56 @@ Deno.test("a token field reads grouped digits and empty, and refuses what is not
   ) {
     assertEquals(parseMillions(bad), null, bad)
   }
+})
+
+Deno.test("a token field reads thousands marks and a decimal comma, and refuses what reads two ways", () => {
+  const rows: [string, number | null][] = [
+    ["4,200", 4_200],
+    ["1,000,000", 1_000_000],
+    ["4,201.88", 4_201.88],
+    ["4 200", 4_200],
+    ["4 201,88", 4_201.88],
+    ["4 201.88", 4_201.88],
+    ["4\u00a0201,88", 4_201.88],
+    ["4\u202f201,88", 4_201.88],
+    ["1.234,5", 1_234.5],
+    ["4,2", 4.2],
+    ["12,5", 12.5],
+    ["0,570", 0.57],
+    ["1234,567", 1_234.567],
+    [",5", 0.5],
+    ["4,", 4],
+    ["4,20", 4.2],
+    ["4.2", 4.2],
+    ["1.234", 1.234],
+    ["4.", 4],
+    ["4 2", null],
+    ["4, 200", null],
+    ["1,234,5", null],
+    ["1,2,3", null],
+    ["4,2.5", null],
+    ["1.234.567", null],
+    ["1,234.5,6", null],
+    ["12,34,567", null],
+    ["0.570,5", null],
+    [",", null],
+    [".", null],
+    ["1,000,001", null],
+    [`${"9".repeat(100_000)}x`, null],
+    [`1${",000".repeat(25_000)}x`, null],
+  ]
+  for (const [text, millions] of rows) {
+    assertEquals(parseMillions(text), millions, text.slice(0, 20))
+  }
+})
+
+Deno.test("the announcement gives the cost and each plan's share by its short name, or says to fix a number", () => {
+  const { plans } = PLAN_WEEK_DATA
+  assertEquals(
+    weekAnnouncement(plans, 2_332.86),
+    "$2,332.86 on the API. Claude about 100%, Codex a projected 105%, Antigravity at most 105%.",
+  )
+  assertEquals(weekAnnouncement(plans, null), NEEDS_FIX)
 })
 
 Deno.test("the calculator opens on my own Opus week, whose cost is close to the data file's", () => {

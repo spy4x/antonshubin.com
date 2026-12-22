@@ -76,18 +76,21 @@ const mean = (values: number[]) =>
 const PLANS: readonly PlanWeekLimit[] = [
   {
     id: "claude",
+    short: "Claude",
     label: "Claude Ultra",
     weeklyUsd: mean(weeks("Claude plan")),
     basis: "average",
   },
   {
     id: "codex",
+    short: "Codex",
     label: "ChatGPT Pro, in Codex",
     weeklyUsd: mean(weeks("Codex")),
     basis: "projected",
   },
   {
     id: "antigravity",
+    short: "Antigravity",
     label: "Google AI Ultra 20x, in Antigravity",
     weeklyUsd: Math.max(...weeks("Antigravity, Gemini models")),
     basis: "floor",

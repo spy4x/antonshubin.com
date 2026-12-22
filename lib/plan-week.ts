@@ -29,6 +29,8 @@ export interface PlanWeekModel {
 export interface PlanWeekLimit {
   id: string
   label: string
+  /** The name where there is room for one word. */
+  short: string
   weeklyUsd: number
   /**
    * `average`: the mean of several windows. `projected`: scaled up from part
@@ -50,14 +52,23 @@ export interface PlanWeekData {
 export const MAX_MILLIONS = 1_000_000
 
 /**
- * Reads what someone typed into a token field. Empty means none, and commas
- * and spaces may group the digits. `null` for anything else that is not a
- * plain number from 0 to {@link MAX_MILLIONS}.
+ * Reads what someone typed into a token field. Empty means none. Thousands may
+ * be grouped by commas or spaces, or by dots when a decimal comma follows, and
+ * a comma that does not group thousands is the decimal mark. `1.234` stays
+ * 1.234, because the page writes decimals with a dot. `null` for anything else
+ * that is not a plain number from 0 to {@link MAX_MILLIONS}.
  */
 export function parseMillions(text: string): number | null {
-  const digits = text.replace(/[\s,]/g, "")
-  if (digits === "") return 0
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(digits)) return null
+  const typed = text.trim()
+  if (typed === "") return 0
+  const digits = /^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(typed)
+    ? typed.replaceAll(",", "")
+    : /^[1-9]\d{0,2}(\s\d{3})+([.,]\d*)?$/.test(typed)
+    ? typed.replace(/\s/g, "").replace(",", ".")
+    : /^[1-9]\d{0,2}(\.\d{3})+,\d*$/.test(typed)
+    ? typed.replaceAll(".", "").replace(",", ".")
+    : typed.replace(",", ".")
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(digits)) return null
   const n = Number(digits)
   return n <= MAX_MILLIONS ? n : null
 }
@@ -97,6 +108,20 @@ export function shareText(plan: PlanWeekLimit, cost: number): string {
   if (plan.basis === "floor") return `at most ${share}`
   if (plan.basis === "projected") return `a projected ${share}`
   return `about ${share}`
+}
+
+/** What the calculator says instead of a result while a field is wrong. */
+export const NEEDS_FIX =
+  "One of the numbers needs a fix before I can add them up."
+
+/** What a screen reader hears: the cost and every plan's share of it. */
+export function weekAnnouncement(
+  plans: readonly PlanWeekLimit[],
+  cost: number | null,
+): string {
+  if (cost === null) return NEEDS_FIX
+  const shares = plans.map((p) => `${p.short} ${shareText(p, cost)}`)
+  return `${formatUsd(cost)} on the API. ${shares.join(", ")}.`
 }
 
 /** What a full week of the plan holds, marked the same way; a floor rounds down. */
