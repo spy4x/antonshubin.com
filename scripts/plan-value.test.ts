@@ -469,3 +469,81 @@ Deno.test("an Antigravity database that reads slowly does not change the result"
     assertEquals(requests.map((r) => [r.id, r.model]), expected, slow)
   }
 })
+
+/** Runs the script as a command and returns what it printed. */
+async function runScript(args: string[], env: Record<string, string> = {}) {
+  const { stdout, stderr, success } = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "-A", "scripts/plan-value.ts", ...args],
+    env,
+  }).output()
+  const decode = (b: Uint8Array) => new TextDecoder().decode(b)
+  assertEquals(success, true, decode(stderr))
+  return { stdout: decode(stdout), stderr: decode(stderr) }
+}
+
+Deno.test("warns how many Antigravity databases could not be read, not about empty ones", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    const gen = proto([
+      1,
+      proto(
+        [3, 7],
+        [4, proto([2, 100], [3, 10], [7, "r1"])],
+        [19, "gemini-4-carbon"],
+      ),
+    ]).toHex()
+    const step = proto(
+      [1, proto([1, at("2026-12-16T10:00:00Z") / 1000])],
+      [9, proto([7, "r1"])],
+    ).toHex()
+    // What sqlite3 printed for each kind of database, recorded from the real
+    // one. The fake answers only a query that counts the tables first.
+    await Deno.writeTextFile(
+      `${dir}/sqlite3`,
+      `#!/bin/sh
+case "$3" in "select 't', count(*) from sqlite_master;"*) ;; *) exit 9 ;; esac
+case "\${2##*/}" in
+good.db) echo 't|2'; echo 'g|${gen}'; echo 's|${step}' ;;
+empty.db) echo 't|0'; exit 1 ;;
+corrupt.db) exit 1 ;;
+partial.db) echo 't|1'; exit 1 ;;
+esac
+`,
+    )
+    await Deno.chmod(`${dir}/sqlite3`, 0o755)
+    const run = async (names: string[]) => {
+      const databases = await Deno.makeTempDir({ dir })
+      for (const name of names) {
+        await Deno.writeTextFile(`${databases}/${name}.db`, "")
+      }
+      return await runScript([
+        "--json",
+        "--only",
+        "antigravity",
+        "--antigravity",
+        databases,
+        "--since",
+        "2026-12-01T00:00Z",
+        "--agy-reading",
+        "gemini-weekly@2026-12-17T00:00:00Z=0.5/2026-12-22T00:00:00Z",
+      ], { PATH: `${dir}:${Deno.env.get("PATH")}` })
+    }
+
+    const bad = await run(["good", "empty", "corrupt", "partial"])
+    assertStringIncludes(
+      bad.stderr,
+      "2 of 4 databases could not be read; the Antigravity numbers are too small",
+    )
+    assertEquals(JSON.parse(bad.stdout).windows[0].requests, 1)
+
+    const clean = await run(["good", "empty"])
+    assertEquals(
+      clean.stderr.includes("could not be read"),
+      false,
+      clean.stderr,
+    )
+    assertEquals(JSON.parse(clean.stdout).windows[0].requests, 1)
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
