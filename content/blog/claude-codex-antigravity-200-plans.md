@@ -207,8 +207,9 @@ real money. If you don't, they're a coupon.
 And the "at least" on Antigravity is my own fault. I wrote a script that needs
 the meter's last reading before the weekly reset. Then I watched two resets go
 by without saving one. The logs show no "limit reached" error for a Gemini model
-in the 7 December week, so a full limit is worth at least what I spent. How much
-more? Ask the guy who had one job.
+in the 7 December week, so unless Google quietly reset the meter midweek, a full
+limit is worth at least what I spent. How much more? Ask the guy who had one
+job.
 
 ![The UNO Draw 25 meme: a card reads "Save one percentage before the reset or draw 25", and a man labelled "Me" holds a huge hand of cards](/img/blog/claude-codex-antigravity-200-plans/draw-25.webp "Two weekly resets, zero saved readings.")
 
