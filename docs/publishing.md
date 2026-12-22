@@ -140,10 +140,9 @@ the brief before the pull request opens.
    that says what it shows and a caption (the Markdown title), and sits next to
    the text that talks about it. Real screenshots only, captured at 2x with the
    repo's Chromium (`test/browser.ts`'s `launchChromium()`), never a mockup. The
-   site serves a blog SVG from its own origin, so it must be self-contained: no
-   script, event attribute, `foreignObject`, `image`, `meta`, `javascript:`,
-   `@import`, `&#` character reference, backslash, animated `href`, or `href` or
-   `url(` other than `#…`; `test/blog-svg-fonts.test.ts` refuses each.
+   site serves a blog SVG from its own origin, so it holds no script, no event
+   attribute and no reference to another file; `test/blog-svg-fonts.test.ts`
+   names the file and the rule it breaks.
 7. **A cover: a meme or an SVG illustration, never a plain screenshot or text
    card** (Anton, 1 November 2026: covers "make each blog post feel individual
    and live"). `/blog` shows the 1000×420 banner beside the post, the post page
