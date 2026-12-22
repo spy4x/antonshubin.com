@@ -194,8 +194,9 @@ token price instead: $10.43. Calls matter more than tokens.
 All the dollars above are API list prices, but agents like these usually run on
 a $200-a-month plan. So I priced each plan's weekly quota in API-list dollars
 and divided a month of it by each model's cost per passed task. Claude's quota
-is the mean of four full weeks. Antigravity's is a projection: 2.65 days used
-38% of it, scaled to a full week, so its three counts are projections too.
+is the mean of four weeks that each hit the limit. Antigravity's is a
+projection: 2.65 days used 38% of it, scaled to a full week, so its three counts
+are projections too.
 
 - **Hydrogen (medium)**, Google AI Ultra in Antigravity: 13,633 passed tasks a
   month.

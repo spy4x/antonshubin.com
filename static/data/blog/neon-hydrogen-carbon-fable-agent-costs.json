@@ -106,7 +106,7 @@
       "claudeUltra": {
         "planName": "Claude Code on Claude Ultra ($200/mo)",
         "weeklyQuotaApiUsd": 2455,
-        "basis": "Mean of 4 complete weekly windows used from 0% to 100% ($2,091 to $2,828 per week), priced at API list prices",
+        "basis": "Mean of 4 weekly windows that each reached 100%, on two plans; saved meter readings start at 0% in two, 1% and 6% in the others ($2,091 to $2,828 per week), priced at API list prices",
         "byModel": {
           "opus": {
             "costPerPassedTaskUsd": 1.28,

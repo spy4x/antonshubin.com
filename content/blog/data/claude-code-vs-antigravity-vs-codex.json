@@ -82,7 +82,7 @@
       "weeklyApiEquivalentUsd": 2455,
       "monthlyApiEquivalentUsd": 10675,
       "apiValueMultiplierOn200": 53.37,
-      "measurementBasis": "4 completed 0%->100% weekly windows on spy4x/antonshubin.com#780 ($2,091-$2,828/wk, mean $2,455/wk at API list prices)",
+      "measurementBasis": "4 weekly windows that each reached 100%, on two plans; saved meter readings start at 0% in two, 1% and 6% in the others; spy4x/antonshubin.com#780 ($2,091-$2,828/wk, mean $2,455/wk at API list prices)",
       "byModel": {
         "opus": {
           "r1MeanApiCostPerTaskUsd": 0.98,
