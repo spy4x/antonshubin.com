@@ -31,7 +31,8 @@
  *   `~/.codex` only, and a home left out makes the plan look smaller.
  * - Antigravity: readings of `agy usage --json`, saved to a file
  *   (`--agy-usage`) or typed in (`--agy-reading`). A weekly window starts 7
- *   days before its reset time. Reading its databases needs `sqlite3`.
+ *   days before its reset time. Reading its databases needs `sqlite3`; how
+ *   many could not be read is warned on stderr.
  *
  * A stretch that starts at 0% and reaches 100% is measured; anything else is a
  * projection of its stretch to a full week.
@@ -501,8 +502,11 @@ async function claudeWindows(
   const unmatched: Request[] = []
   for (const r of byId.values()) {
     const plan = planOf.get(r.session ?? "")
-    if (plan) byPlan.set(plan, [...byPlan.get(plan) ?? [], r])
-    else if (!skipped.has(r.session ?? "")) unmatched.push(r)
+    if (plan) {
+      const own = byPlan.get(plan)
+      if (own) own.push(r)
+      else byPlan.set(plan, [r])
+    } else if (!skipped.has(r.session ?? "")) unmatched.push(r)
   }
   const windows: PlanWindow[] = []
   for (const p of plans) {
@@ -541,22 +545,28 @@ async function codexWindows(
   since: number,
   prices: Price[],
 ): Promise<PlanWindow[]> {
-  const seen = new Set<string>()
-  const requests: Request[] = []
-  const samples: Sample[] = []
+  // One log can sit in two folders, one copy cut short. The logs are
+  // append-only, so the larger file is the more complete one.
+  const copies = new Map<string, { path: string; size: number }>()
   for (const dir of dirs) {
     for await (
       const f of filesUnder(dir, (n) => /^rollout-.*\.jsonl$/.test(n), since)
     ) {
       const name = f.split("/").at(-1)!
-      if (seen.has(name)) continue
-      seen.add(name)
-      const lines: string[] = []
-      for await (const line of linesOf(f)) lines.push(line)
-      const read = codexRequests(name, lines)
-      requests.push(...read.requests)
-      samples.push(...read.samples.filter((s) => s.at >= since))
+      const { size } = await Deno.stat(f)
+      if (size > (copies.get(name)?.size ?? -1)) {
+        copies.set(name, { path: f, size })
+      }
     }
+  }
+  const requests: Request[] = []
+  const samples: Sample[] = []
+  for (const [name, { path }] of copies) {
+    const lines: string[] = []
+    for await (const line of linesOf(path)) lines.push(line)
+    const read = codexRequests(name, lines)
+    requests.push(...read.requests)
+    samples.push(...read.samples.filter((s) => s.at >= since))
   }
   return splitWindows(samples).map((w) => ({
     plan: "Codex",
@@ -658,25 +668,33 @@ interface Conversation {
   steps: Uint8Array[]
 }
 
-/** Reads one conversation database with the `sqlite3` command. */
-async function readConversation(path: string): Promise<Conversation> {
+/**
+ * Reads one conversation database with the `sqlite3` command; undefined when
+ * it cannot be read.
+ */
+async function readConversation(
+  path: string,
+): Promise<Conversation | undefined> {
   const { stdout, success } = await new Deno.Command("sqlite3", {
     args: [
       "-readonly",
       path,
+      "select 't', count(*) from sqlite_master;" +
       "select 'g', hex(data) from gen_metadata;" +
       "select 's', hex(metadata) from steps where metadata is not null",
     ],
     stdout: "piped",
     stderr: "null",
   }).output()
+  const lines = new TextDecoder().decode(stdout).split("\n")
   const gens: Uint8Array[] = []
   const steps: Uint8Array[] = []
   // A database the CLI is still creating has no tables yet.
-  if (!success) return { gens, steps }
-  for (const line of new TextDecoder().decode(stdout).split("\n")) {
+  if (!success) return lines[0] === "t|0" ? { gens, steps } : undefined
+  for (const line of lines) {
     const [kind, hex] = line.split("|")
-    if (hex) (kind === "g" ? gens : steps).push(Uint8Array.fromHex(hex))
+    if (kind === "g") gens.push(Uint8Array.fromHex(hex))
+    else if (kind === "s") steps.push(Uint8Array.fromHex(hex))
   }
   return { gens, steps }
 }
@@ -692,17 +710,28 @@ const DATABASES_AT_ONCE = 4
  */
 export async function antigravityRequests(
   files: string[],
-  read: (path: string) => Promise<Conversation> = readConversation,
+  read: (path: string) => Promise<Conversation | undefined> = readConversation,
 ): Promise<Request[]> {
   const byId = new Map<string, Request>()
   const enumNames = new Map<number, string>()
+  let unread = 0
   for (let i = 0; i < files.length; i += DATABASES_AT_ONCE) {
     const batch = files.slice(i, i + DATABASES_AT_ONCE)
-    for (const { gens, steps } of await Promise.all(batch.map(read))) {
+    for (const conversation of await Promise.all(batch.map(read))) {
+      if (!conversation) {
+        unread++
+        continue
+      }
+      const { gens, steps } = conversation
       for (const r of antigravityCalls(gens, steps, enumNames)) {
         if (!byId.has(r.id)) byId.set(r.id, r)
       }
     }
+  }
+  if (unread > 0) {
+    console.error(
+      `Antigravity: ${unread} of ${files.length} databases could not be read; the Antigravity numbers are too small.`,
+    )
   }
   return [...byId.values()].map((r) => {
     const known = enumNames.get(Number(r.model.split(":")[1]))

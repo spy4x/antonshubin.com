@@ -469,3 +469,219 @@ Deno.test("an Antigravity database that reads slowly does not change the result"
     assertEquals(requests.map((r) => [r.id, r.model]), expected, slow)
   }
 })
+
+/** Runs the script as a command and returns what it printed. */
+async function runScript(args: string[], env: Record<string, string> = {}) {
+  const { stdout, stderr, success } = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "-A", "scripts/plan-value.ts", ...args],
+    env,
+  }).output()
+  const decode = (b: Uint8Array) => new TextDecoder().decode(b)
+  assertEquals(success, true, decode(stderr))
+  return { stdout: decode(stdout), stderr: decode(stderr) }
+}
+
+Deno.test("warns how many Antigravity databases could not be read, not about empty ones", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    const gen = proto([
+      1,
+      proto(
+        [3, 7],
+        [4, proto([2, 100], [3, 10], [7, "r1"])],
+        [19, "gemini-4-carbon"],
+      ),
+    ]).toHex()
+    const step = proto(
+      [1, proto([1, at("2026-12-16T10:00:00Z") / 1000])],
+      [9, proto([7, "r1"])],
+    ).toHex()
+    // What sqlite3 printed for each kind of database, recorded from the real
+    // one. The fake answers only a query that counts the tables first.
+    await Deno.writeTextFile(
+      `${dir}/sqlite3`,
+      `#!/bin/sh
+case "$3" in "select 't', count(*) from sqlite_master;"*) ;; *) exit 9 ;; esac
+case "\${2##*/}" in
+good.db) echo 't|2'; echo 'g|${gen}'; echo 's|${step}' ;;
+empty.db) echo 't|0'; exit 1 ;;
+corrupt.db) exit 1 ;;
+partial.db) echo 't|1'; exit 1 ;;
+esac
+`,
+    )
+    await Deno.chmod(`${dir}/sqlite3`, 0o755)
+    const run = async (names: string[]) => {
+      const databases = await Deno.makeTempDir({ dir })
+      for (const name of names) {
+        await Deno.writeTextFile(`${databases}/${name}.db`, "")
+      }
+      return await runScript([
+        "--json",
+        "--only",
+        "antigravity",
+        "--antigravity",
+        databases,
+        "--since",
+        "2026-12-01T00:00Z",
+        "--agy-reading",
+        "gemini-weekly@2026-12-17T00:00:00Z=0.5/2026-12-22T00:00:00Z",
+      ], { PATH: `${dir}:${Deno.env.get("PATH")}` })
+    }
+
+    const bad = await run(["good", "empty", "corrupt", "partial"])
+    assertStringIncludes(
+      bad.stderr,
+      "2 of 4 databases could not be read; the Antigravity numbers are too small",
+    )
+    assertEquals(JSON.parse(bad.stdout).windows[0].requests, 1)
+
+    const clean = await run(["good", "empty"])
+    assertEquals(
+      clean.stderr.includes("could not be read"),
+      false,
+      clean.stderr,
+    )
+    assertEquals(JSON.parse(clean.stdout).windows[0].requests, 1)
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test("uses the longer of two copies of one Codex log, whichever folder comes first", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    const event = (second: number, output: number) =>
+      JSON.stringify({
+        timestamp: `2026-12-16T10:00:0${second}Z`,
+        type: "event_msg",
+        payload: {
+          type: "token_count",
+          info: {
+            total_token_usage: { total_tokens: second },
+            last_token_usage: { input_tokens: 10, output_tokens: output },
+          },
+          rate_limits: {
+            primary: {
+              used_percent: second,
+              window_minutes: 10_080,
+              resets_at: 1_797_000_000,
+            },
+          },
+        },
+      })
+    /** Writes one copy of the log into its own Codex folder. */
+    const home = async (name: string, lines: string[]) => {
+      await Deno.mkdir(`${dir}/${name}`)
+      await Deno.writeTextFile(
+        `${dir}/${name}/rollout-a.jsonl`,
+        lines.join("\n"),
+      )
+      return `${dir}/${name}`
+    }
+    const full = [event(1, 30), event(2, 30), event(3, 30)]
+    const whole = await home("whole", full)
+    const cut = await home("cut", full.slice(0, 2))
+    // Same size as `whole`, other token counts.
+    const twin = await home("twin", [event(1, 70), event(2, 70), event(3, 70)])
+    const window = async (first: string, second: string) => {
+      const { stdout } = await runScript([
+        "--json",
+        "--only",
+        "codex",
+        "--codex",
+        first,
+        "--codex",
+        second,
+        "--since",
+        "2026-12-15T00:00Z",
+      ])
+      const [w] = JSON.parse(stdout).windows
+      return [w.requests, w.models.unknown.output]
+    }
+
+    // The first event opens the window, so two of the three requests count.
+    assertEquals(await window(whole, cut), [2, 60])
+    assertEquals(await window(cut, whole), [2, 60])
+    // Equally long copies: the first folder's is used.
+    assertEquals(await window(whole, twin), [2, 60])
+    assertEquals(await window(twin, whole), [2, 140])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+/** A Claude Code transcript line of one model reply. */
+function reply(session: string, id: string, output: number) {
+  return JSON.stringify({
+    type: "assistant",
+    timestamp: "2026-12-16T10:00:00Z",
+    sessionId: session,
+    message: {
+      id,
+      model: "claude-opus-5-5",
+      usage: { input_tokens: 7, output_tokens: output },
+    },
+  })
+}
+
+Deno.test("counts a Claude message copied into a second file once, at its larger output", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(`${dir}/first.jsonl`, reply("s1", "m1", 10))
+    await Deno.writeTextFile(`${dir}/second.jsonl`, reply("s1", "m1", 500))
+    const { stdout } = await runScript([
+      "--json",
+      "--only",
+      "claude",
+      "--claude-projects",
+      dir,
+      "--claude-plan",
+      `mine=${dir}`,
+      "--since",
+      "2026-12-15T00:00Z",
+    ])
+    const model = JSON.parse(stdout).unmatchedClaude.models["claude-opus-5-5"]
+    assertEquals([model.requests, model.output], [1, 500])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test("adds up every Claude request of one plan in its window", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(
+      `${dir}/session.jsonl`,
+      [reply("s1", "m1", 10), reply("s1", "m2", 20), reply("s1", "m3", 40)]
+        .join("\n"),
+    )
+    await Deno.writeTextFile(`${dir}/sessions.json`, `{"s1":"mine"}`)
+    await Deno.writeTextFile(
+      `${dir}/plan-usage-history.json`,
+      JSON.stringify({
+        samples: [
+          { t: at("2026-12-16T09:00:00Z"), u: { sd: 0 } },
+          { t: at("2026-12-16T11:00:00Z"), u: { sd: 50 } },
+        ],
+      }),
+    )
+    const { stdout } = await runScript([
+      "--json",
+      "--only",
+      "claude",
+      "--claude-projects",
+      dir,
+      "--claude-plan",
+      `mine=${dir}`,
+      "--claude-sessions",
+      `${dir}/sessions.json`,
+      "--since",
+      "2026-12-15T00:00Z",
+    ])
+    const [w] = JSON.parse(stdout).windows
+    assertEquals([w.requests, w.models["claude-opus-5-5"].output], [3, 70])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
