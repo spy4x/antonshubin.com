@@ -1,6 +1,6 @@
 ---
 title: "Claude vs Codex vs Antigravity: what a $200 plan buys"
-description: "At API prices Claude's $200 plan holds about $2,334 a week, Codex's a projected $2,227, Antigravity's at least $2,237. The finished work is no tie."
+description: "Claude Ultra (was Max 20x) holds about $2,334 of API usage a week, ChatGPT Pro's Codex a projected $2,227, Google's Antigravity at least $2,237."
 tldr:
   - "In API list prices the three $200 plans nearly tie per week: Claude about $2,334, Codex a projected $2,227, Antigravity at least $2,237."
   - "In finished tasks they don't. Codex on Astra gets a projected half of what Claude on Opus 5.5 does, because each task costs about twice as much."
@@ -16,22 +16,29 @@ topic: "ai-mcp"
 ---
 
 Claude, Codex and Antigravity give you almost the same amount of AI usage for
-$200 a month, if you count it at API list prices. A full week of Claude's limit
-is worth **about $2,334**. Codex, the coding part of ChatGPT Pro, comes to **a
-projected $2,227**, and Antigravity, on Google AI Ultra, to **at least $2,237**.
+$200 a month, if you count it at API list prices. A full weekly limit is worth
+**about $2,334** on Claude Ultra (called Max 20x until October), **a projected
+$2,227** on Codex, which comes with ChatGPT Pro, and **at least $2,237** on
+Antigravity with Google AI Ultra.
 
 I expected a winner. I got three vendors who seem to have copied each other's
 homework.
 
-The tie ends when you count finished work instead of dollars. More on that in a
-minute, because it's the part that should pick your plan.
+The tie ends when you count finished work instead of dollars. Codex on GPT-6.3
+Astra gets a projected half of what Claude on Opus 5.5 does. That's the part
+that should pick your plan.
 
-## Which $200 plan gives the most agent work per week?
+## Which $200 plan gives the most usage per week?
 
-By API dollars, none of them. Here's one full weekly limit of each, priced as if
-I had paid for every token:
+By API dollars, it's close to a tie. Here's one full weekly limit of each,
+priced as if I had paid for every token:
 
 ![Bar chart of API dollars in one full weekly limit: Claude about $2,334, the average of six windows; Antigravity at least $2,237; Codex a projected $2,227](/img/blog/claude-codex-antigravity-200-plans/dollars-per-week.svg "One full weekly limit at API list prices, as of 22 December 2026.")
+
+Don't rank them by that chart. The three bars are closer to each other than my
+own Claude weeks are. Antigravity's could be taller, because I never saw where
+its limit was. But this week's early projection for it, $2,233, lands in the
+same place.
 
 Claude's plan alone would be roughly $10,000 a month of API calls if you drained
 it every week. For $200. I don't know how that works for them either.
@@ -40,8 +47,9 @@ But API dollars are not work. Every vendor sets its own list prices, and every
 vendor decides how big its own limit is. A week ago I ran
 [Claude Code vs Antigravity vs Codex on ten real GitHub issues](/blog/claude-code-vs-antigravity-vs-codex)
 and learned what one finished task costs on each: $1.28 with Opus 5.5, $1.25
-with Gemini 4 Neon and $2.51 with GPT-6.3 Astra. "Finished" means the checks
-pass and two AI reviewers agree.
+with Gemini 4 Neon and $2.51 with GPT-6.3 Astra, its own subagents included.
+"Finished" means the checks pass and two AI reviewers agree. It was ten small
+issues with one run each, so another ten could shift these costs.
 
 Divide one by the other and the tie is gone:
 
@@ -93,7 +101,10 @@ are on GitHub, with every token count.
 
 I pay for two Claude plans, so Claude gets six windows. Two of them ran the full
 way from 0 to 100%; the other four are projections. The $2,334 is the average of
-all six.
+all six. I left three more stretches out, because I couldn't match much of their
+cost to either plan, and that flatters Claude
+([details below](#what-the-numbers-do-not-show)). Even with them in, Claude
+stays well ahead of Codex's projection in finished tasks.
 
 <div class="post-cards">
 
@@ -153,7 +164,7 @@ OpenAI resized the limit that week, and I can't tell from here. Either way, the
 "value" of my plan doubled while the plan wrote less for me. That's why I don't
 trust dollars alone.
 
-## What else is in each plan?
+## What else do Claude Ultra, ChatGPT Pro and Google AI Ultra include?
 
 I checked these on the live pages on 22 December 2026, except where a line says
 otherwise.
@@ -165,7 +176,9 @@ are in the earlier post.
 - **Claude Ultra**, $200 a month ([Claude pricing](https://claude.com/pricing))
   - 10 times Pro's usage every week
   - $200 a month in API credits
-  - Everything in the Max plan
+  - Called Max 20x until 30 October 2026
+    ([changelog](https://claude.com/changelog/ultra-plan)). Today's Max is the
+    $100 plan, and Ultra includes everything in it
 - **ChatGPT Pro**, the $200 tier
   ([ChatGPT pricing](https://chatgpt.com/pricing))
   - $200 a month in API credits
@@ -218,11 +231,17 @@ job.
 Pick your model and type in one week of tokens. You get its price on the API,
 and how much of each plan that would use.
 
+Where do the counts come from? [The script](#measure-your-own-week) prints them
+per model. Its "input", "cache write", "cache read" and "output" are the four
+fields below, and "cache read" is the one called "Cached input". The script
+prints whole tokens and the calculator takes millions, so divide by a million:
+4,201,880,000 becomes 4,201.88.
+
 It opens on a real week of mine: Opus 5.5 on Claude plan 2, 2 to 8 December.
 That's $2,332.86 at list prices, about 100% of Claude's average week, a
 projected 105% of Codex's and at most 104% of Antigravity's. Look at the cached
-input: 4.2 billion tokens. My agents reread everything, like me before sending
-an email.
+input: 4.2 billion tokens. My agents reread everything, in case the code changed
+its mind.
 
 <PlanWeekCalculator />
 
@@ -230,10 +249,10 @@ One honest cent-counter's note. The calculator prices every Claude cache write
 at the one-hour rate, the dearer of the two. In my logs some writes were the
 cheaper five-minute kind, so the data file says $2,310.09 for the same week.
 
-## How I split work between the three now
+## What I changed after the ten-issue test
 
-Same dollars, different work per dollar. So I stopped looking for the best plan
-and changed how the three share the work:
+Most of these came out of last week's test, before I had the numbers above. No
+plan won it outright, so I changed who does which job:
 
 - **Gemini 4 Carbon no longer implements anything.** It cost 4.2 times as much
   as Neon per finished task and scored lower with blind reviewers. I wrote up
@@ -251,9 +270,11 @@ and changed how the three share the work:
 
 ![The "I bet he's thinking about other women" meme: a couple lies awake in bed. She thinks "I bet he's thinking about other plans"; he thinks "If the cheap model passes review, was it the model or my brief?"](/img/blog/claude-codex-antigravity-200-plans/other-plans.webp "What keeps me up at night.")
 
-Your week won't look like mine, so measure it. With [Deno](https://deno.com)
-installed, this reads your Codex logs and prints what your weekly limit is worth
-so far:
+## Measure your own week
+
+Your week won't look like mine. With [Deno](https://deno.com) installed, this
+reads your Codex logs and prints your token counts and what your weekly limit is
+worth so far:
 
 ```sh
 git clone https://github.com/spy4x/antonshubin.com

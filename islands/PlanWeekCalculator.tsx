@@ -107,9 +107,9 @@ export default function PlanWeekCalculator(
                   />
                   {invalid && (
                     <p id={`${id}-error`} class="text-sm text-danger">
-                      {`Type a number from 0 to ${
+                      {`Type millions, from 0 to ${
                         MAX_MILLIONS.toLocaleString("en-US")
-                      }.`}
+                      }: 4,200 means 4.2 billion.`}
                     </p>
                   )}
                 </div>
