@@ -542,22 +542,28 @@ async function codexWindows(
   since: number,
   prices: Price[],
 ): Promise<PlanWindow[]> {
-  const seen = new Set<string>()
-  const requests: Request[] = []
-  const samples: Sample[] = []
+  // One log can sit in two folders, one copy cut short. The logs are
+  // append-only, so the larger file is the more complete one.
+  const copies = new Map<string, { path: string; size: number }>()
   for (const dir of dirs) {
     for await (
       const f of filesUnder(dir, (n) => /^rollout-.*\.jsonl$/.test(n), since)
     ) {
       const name = f.split("/").at(-1)!
-      if (seen.has(name)) continue
-      seen.add(name)
-      const lines: string[] = []
-      for await (const line of linesOf(f)) lines.push(line)
-      const read = codexRequests(name, lines)
-      requests.push(...read.requests)
-      samples.push(...read.samples.filter((s) => s.at >= since))
+      const { size } = await Deno.stat(f)
+      if (size > (copies.get(name)?.size ?? -1)) {
+        copies.set(name, { path: f, size })
+      }
     }
+  }
+  const requests: Request[] = []
+  const samples: Sample[] = []
+  for (const [name, { path }] of copies) {
+    const lines: string[] = []
+    for await (const line of linesOf(path)) lines.push(line)
+    const read = codexRequests(name, lines)
+    requests.push(...read.requests)
+    samples.push(...read.samples.filter((s) => s.at >= since))
   }
   return splitWindows(samples).map((w) => ({
     plan: "Codex",

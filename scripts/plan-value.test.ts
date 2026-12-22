@@ -547,3 +547,66 @@ esac
     await Deno.remove(dir, { recursive: true })
   }
 })
+
+Deno.test("uses the longer of two copies of one Codex log, whichever folder comes first", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    const event = (second: number, output: number) =>
+      JSON.stringify({
+        timestamp: `2026-12-16T10:00:0${second}Z`,
+        type: "event_msg",
+        payload: {
+          type: "token_count",
+          info: {
+            total_token_usage: { total_tokens: second },
+            last_token_usage: { input_tokens: 10, output_tokens: output },
+          },
+          rate_limits: {
+            primary: {
+              used_percent: second,
+              window_minutes: 10_080,
+              resets_at: 1_797_000_000,
+            },
+          },
+        },
+      })
+    /** Writes one copy of the log into its own Codex folder. */
+    const home = async (name: string, lines: string[]) => {
+      await Deno.mkdir(`${dir}/${name}`)
+      await Deno.writeTextFile(
+        `${dir}/${name}/rollout-a.jsonl`,
+        lines.join("\n"),
+      )
+      return `${dir}/${name}`
+    }
+    const full = [event(1, 30), event(2, 30), event(3, 30)]
+    const whole = await home("whole", full)
+    const cut = await home("cut", full.slice(0, 2))
+    // Same size as `whole`, other token counts.
+    const twin = await home("twin", [event(1, 70), event(2, 70), event(3, 70)])
+    const window = async (first: string, second: string) => {
+      const { stdout } = await runScript([
+        "--json",
+        "--only",
+        "codex",
+        "--codex",
+        first,
+        "--codex",
+        second,
+        "--since",
+        "2026-12-15T00:00Z",
+      ])
+      const [w] = JSON.parse(stdout).windows
+      return [w.requests, w.models.unknown.output]
+    }
+
+    // The first event opens the window, so two of the three requests count.
+    assertEquals(await window(whole, cut), [2, 60])
+    assertEquals(await window(cut, whole), [2, 60])
+    // Equally long copies: the first folder's is used.
+    assertEquals(await window(whole, twin), [2, 60])
+    assertEquals(await window(twin, whole), [2, 140])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
