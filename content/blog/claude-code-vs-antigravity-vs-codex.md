@@ -95,10 +95,11 @@ scored them from 1 to 10.
 
 Every token was priced at the vendor's API list price as of 15 December 2026,
 subagents included. The weekly limits come from my own usage logs, priced the
-same way. Claude's is the mean of four full weeks measured from 0% to 100% of
-the meter. Codex's low figure is one full week on GPT-6.2, and its upper one a
-lower bound from a week on GPT-6.3 that reached under 1.5%. Antigravity's is
-projected: 2.65 days used 38.44% of its Gemini limit, and I scaled that to a
+same way. Claude's is the mean of four weeks, on two plans, that each ran the
+meter to 100%. My saved readings start at 0% for two of them and at 1% and 6%
+for the other two. Codex's low figure is one full week on GPT-6.2, and its upper
+one a lower bound from a week on GPT-6.3 that reached under 1.5%. Antigravity's
+is projected: 2.65 days used 38.44% of its Gemini limit, and I scaled that to a
 full week, so every Antigravity count below is a projection too. Its weekly
 figure also counts the $49 of its separate Claude pool. A month is 4.3481 weeks.
 
@@ -218,8 +219,7 @@ December 2026:
   ([Claude pricing](https://claude.com/pricing))
   - $200 a month of Claude Platform API credits for the Console, the API, the
     Agent SDK and Managed Agents, separate from the Claude Code limits
-  - 10 to 20 times Pro's capacity across Opus 5.5, Fable 5.2, Sonnet 5.5 and
-    Haiku 5.5
+  - 10 times Pro's usage every week, as listed on 22 December 2026
   - Claude Code, Claude Desktop with MCP, Cowork and computer use, Research and
     integrations
 - **OpenAI ChatGPT Pro**, $200 a month
@@ -262,8 +262,8 @@ count the credits; the rest is yours to price.
   and shell, at medium effort only. With ten tasks, a 6–4 split is a coin toss.
 - **The weekly limits come from my own logs, priced at list prices.** My other
   agents shared the Claude and Antigravity accounts during the test, so those
-  limits come from separate measurements: four full weeks for Claude, and for
-  Antigravity a projection from 2.65 days, not a full week. I measured newer
+  limits come from separate measurements: four maxed-out weeks for Claude, and
+  for Antigravity a projection from 2.65 days, not a full week. I measured newer
   limits a week later in
   [what each $200 plan holds](/blog/claude-codex-antigravity-200-plans).
 - **The reviewers are AI models.** Two of them, from two vendors, and both also
