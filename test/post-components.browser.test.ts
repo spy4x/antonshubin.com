@@ -1107,18 +1107,20 @@ Deno.test("the week calculator keeps the shares in view while a phone types, and
         assertEquals(colours[0], colours[1], "the compact answer's background")
       }
 
-      await page.clock.runFor(2_000)
+      // From here on, time passes only when the test says so.
+      await page.clock.pauseAt(Date.now() + 60_000)
       assertEquals(await status.textContent(), "", "announced on load")
 
+      await output.fill("9")
+      await page.clock.runFor(500)
       await output.fill("4,2")
       assertStringIncludes(
         (await figure.locator("[data-result]").textContent()) ?? "",
         "costs $1,891.86 on the API.",
       )
-      await status.filter({ hasText: "on the API" }).waitFor({
-        state: "attached",
-        timeout: WAIT_MS,
-      })
+      await page.clock.runFor(500)
+      assertEquals(await status.textContent(), "", "announced mid-typing")
+      await page.clock.runFor(500)
       assertEquals(
         await status.textContent(),
         "$1,891.86 on the API. Claude about 81%, Codex a projected 85%, " +
@@ -1142,10 +1144,8 @@ Deno.test("the week calculator keeps the shares in view while a phone types, and
       await output.fill("4 2")
       assertEquals(await shares.allTextContents(), ["?", "?", "?"])
       assertEquals(await compact.allTextContents(), ["?", "?", "?"])
-      await status.filter({ hasText: "needs a fix" }).waitFor({
-        state: "attached",
-        timeout: WAIT_MS,
-      })
+      await page.clock.runFor(1_000)
+      assertStringIncludes((await status.textContent()) ?? "", "needs a fix")
 
       await page.setViewportSize({ width: 1440, height: 900 })
       assert(await bar.isHidden(), "the compact answer shows on a wide screen")
