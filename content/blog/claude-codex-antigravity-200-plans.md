@@ -188,7 +188,8 @@ are in the earlier post.
 - **Google AI Ultra 20x**, $199.99 a month as listed on 16 December
   ([Google AI plans](https://gemini.google/subscriptions/))
   - 20 times AI Pro's usage limits, and the highest limits in Antigravity
-  - YouTube Premium family plan and storage starting at 20 TB
+  - YouTube Premium family plan and 30 TB of storage
+    ([Google One help](https://support.google.com/googleone/answer/16476748))
   - $100 a month of Google Cloud and Gemini API credits, as listed on 16
     December
 
@@ -247,7 +248,9 @@ its mind.
 
 One honest cent-counter's note. The calculator prices every Claude cache write
 at the one-hour rate, the dearer of the two. In my logs some writes were the
-cheaper five-minute kind, so the data file says $2,310.09 for the same week.
+cheaper five-minute kind, so the data file says $2,310.09 for the same week. It
+also uses OpenAI's ordinary rates, and a GPT prompt over 272,000 tokens costs
+more. My longest was about 251,000.
 
 ## What I changed after the ten-issue test
 
@@ -286,10 +289,11 @@ Change the date to the start of your own week. If you keep Codex logs in more
 than one folder, name each with `--codex`. I forgot one, and my limit came out
 at half its size.
 
-For Claude Code, use `--only claude`. You get the token counts either way, which
-is all the calculator needs. What your limit is worth also takes the weekly
-percentage, and the script reads that from the Claude desktop app. The top of
-the script explains the flags.
+For Claude Code, put `claude` in place of `codex` in that command. You always
+get the token counts, which is all the calculator needs. What your limit is
+worth also takes the weekly percentage, and the script reads that from the
+Claude desktop app. Without the app, your counts appear under "matched to no
+plan". The top of the script explains the flags.
 
 If you use Antigravity, run `agy usage --json > usage.json` right before the
 weekly reset, then pass it with `--only antigravity --agy-usage usage.json`. Set
