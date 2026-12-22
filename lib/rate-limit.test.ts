@@ -1,12 +1,56 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { parseTrustedProxies } from "./config.ts"
 import {
   clientKey,
   createSubmissionLimiter,
   isCloudflareAddress,
   limitSubmission,
   requestClientIp,
+  requestIp,
   SUBMISSION_WINDOW_MS,
 } from "./rate-limit.ts"
+
+const TRAEFIK = "172.18.255.254"
+const TRUSTED = [`${TRAEFIK}/32`]
+const CF_EDGE = "173.245.48.1"
+
+Deno.test("with trusted proxies, X-Real-IP counts only from Traefik's address", () => {
+  const forged = { "x-real-ip": "192.0.2.1" }
+  const behindCloudflare = {
+    "x-real-ip": CF_EDGE,
+    "cf-connecting-ip": "198.51.100.7",
+  }
+  const rows: [string, Record<string, string>, string | undefined, string][] = [
+    ["Traefik's X-Real-IP", forged, TRAEFIK, "192.0.2.1"],
+    [
+      "a forged header from another container",
+      forged,
+      "172.18.0.9",
+      "172.18.0.9",
+    ],
+    ["no header from another container", {}, "172.18.0.9", "172.18.0.9"],
+    ["Cloudflare via Traefik", behindCloudflare, TRAEFIK, "198.51.100.7"],
+    ["a forged Cloudflare edge", behindCloudflare, "172.18.0.9", "172.18.0.9"],
+    ["a forged header without a socket address", forged, undefined, "0.0.0.0"],
+  ]
+  for (const [name, headers, socket, expected] of rows) {
+    assertEquals(requestIp(request(headers), socket, TRUSTED), expected, name)
+  }
+})
+
+Deno.test("without trusted proxies, X-Real-IP counts from any peer", () => {
+  const req = request({ "x-real-ip": "192.0.2.1" })
+  assertEquals(requestIp(req, "172.18.0.9", undefined), "192.0.2.1")
+})
+
+Deno.test("reads TRUSTED_PROXIES as trimmed CIDRs, none when empty", () => {
+  assertEquals(parseTrustedProxies(" 10.0.0.1/32, ,10.1.0.0/16,"), [
+    "10.0.0.1/32",
+    "10.1.0.0/16",
+  ])
+  assertEquals(parseTrustedProxies(""), undefined)
+  assertEquals(parseTrustedProxies(undefined), undefined)
+})
 
 const SOCKET: Deno.ServeHandlerInfo = {
   remoteAddr: { transport: "tcp", hostname: "10.0.0.5", port: 40000 },

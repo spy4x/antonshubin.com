@@ -72,6 +72,23 @@ Deno.test("the Ringmaster band says it cannot be installed yet and links the Fra
   }
 })
 
+Deno.test("the Ringmaster page's one link to Seed is a dashed Planned relation", async () => {
+  const site = await startSite()
+  try {
+    const page = pageBody(await site.html("/tools/ringmaster"))
+    const li = page.match(
+      /<li\b[^>]*data-relation="planned"[^>]*>[\s\S]*?<\/li>/,
+    )
+      ?.[0]
+    assert(li, "no planned relation")
+    assert(li.includes("border-dashed"), li)
+    assert(visibleText(li).startsWith("Planned"), visibleText(li))
+    assert(li.includes('href="/tools/seed"'), li)
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("the Ringmaster and Pursekin facts cards say each is built on Seed, linked to its page", async () => {
   const site = await startSite()
   try {

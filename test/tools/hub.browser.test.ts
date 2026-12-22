@@ -21,7 +21,7 @@ import {
   waitUntilReady,
   watchProblems,
 } from "../browser.ts"
-import { axeViolations, toolPageProblems } from "../tool-frame.ts"
+import { axeViolations, toolPageProblems } from "../tool-frame-browser.ts"
 
 /** The mig card's play link and the spotlight's, which their islands take over. */
 const MIG_PLAY = 'li[data-tool="mig"] a[aria-label^="Play video"]'

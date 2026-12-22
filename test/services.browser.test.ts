@@ -1,8 +1,8 @@
 // Browser guards for the services pages (#547): a phone sees a service's
 // promises once, the /catalog cards line up their checklists per row from
 // 1024px, and each step of the compact promise timeline is a link named by its
-// title alone. Needs a built site and Chromium; see docs/testing.md
-// "Browser-driven tests".
+// title alone. #890: the service lead keeps its 42rem line length. Needs a
+// built site and Chromium; see docs/testing.md "Browser-driven tests".
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { type Site, startSite } from "./harness.ts"
@@ -109,3 +109,15 @@ for (
     })
   })
 }
+
+Deno.test("a service's lead keeps its 42rem line length at 1440px", async () => {
+  // #890: `max-w-2xl` on `[data-service-lead]`; without it the lead runs the
+  // width of the hero.
+  await withPage(DESKTOP, async (page, site) => {
+    await page.goto(`${site.origin}/catalog/${SAAS_MVP_SLUG}`)
+    const maxWidth = await page.locator("[data-service-lead]").evaluate((el) =>
+      getComputedStyle(el).maxWidth
+    )
+    assertEquals(maxWidth, "672px")
+  })
+})

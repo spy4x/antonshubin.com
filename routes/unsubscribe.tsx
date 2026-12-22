@@ -83,7 +83,7 @@ export const handler = define.handlers({
       if (!read.ok && read.status !== 400) {
         return page<PageData>({ state: "not-recognised" }, {
           status: read.status,
-          headers: NO_STORE,
+          headers: { ...NO_STORE, ...read.headers },
         })
       }
       token = (read.ok && read.value.get("token")?.toString()) || null

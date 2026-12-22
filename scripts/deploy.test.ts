@@ -105,6 +105,18 @@ Deno.test("the deploy checks the live build id after the purge", () => {
   assert(check > purge, "checkLiveBuildId must run after purgeAfterDeploy")
 })
 
+// The sitemap dates file is gitignored and carried only by the source rsync,
+// so it must exist when the rsync runs and be removed only after it (#495).
+Deno.test("the deploy writes the sitemap dates before the rsync and removes them after", () => {
+  const source = read("scripts/deploy.ts")
+  const write = source.indexOf("await writeSitemapLastmods()")
+  const upload = source.indexOf("rsync -avz --delete")
+  const remove = source.indexOf("await Deno.remove(LASTMOD_FILE)")
+  assert(write >= 0 && upload >= 0 && remove >= 0, "deploy steps not found")
+  assert(write < upload, "writeSitemapLastmods must run before the rsync")
+  assert(remove > upload, "the dates file must be removed after the rsync")
+})
+
 // The purge needs the build that was live before anything is uploaded, and it
 // may only run once compose has started the new build (#268).
 Deno.test("the deploy reads the live build before the upload and purges after compose", () => {
@@ -125,4 +137,13 @@ Deno.test("the deploy reads the live build before the upload and purges after co
   )
   assert(liveRead < upload, "liveBuildId must run before the first rsync")
   assert(purge > composeRun, "purgeAfterDeploy must run after docker compose")
+})
+
+Deno.test("the deploy checks the posts before it contacts the server", () => {
+  const source = read("scripts/deploy.ts")
+  const check = source.indexOf("\n  checkPosts()")
+  const firstRun = source.indexOf("await run(")
+  const liveRead = source.indexOf("await liveBuildId(TARGET.domain")
+  assert(check >= 0, "scripts/deploy.ts must call checkPosts()")
+  assert(check < firstRun && check < liveRead, "checkPosts() must run first")
 })

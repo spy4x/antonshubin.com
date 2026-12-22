@@ -5,6 +5,9 @@ import { DEFAULT_LANGUAGE, siteTranslator } from "../languages.ts"
 import type { State } from "../utils.ts"
 import { define } from "../utils.ts"
 
+/** The payment page loads no analytics (`/privacy` says so). */
+const PAY_PATH = `/pay`
+
 /**
  * The document around every page. `data-theme="ink"` picks the near-black dark palette, which
  * applies only once `/theme.js` adds `dark` for a device that asks for it; without JavaScript the
@@ -57,11 +60,12 @@ export default define.page(function App({ Component, state, url }) {
  * (`docs/analytics.md`). Both are files from origins the content security policy names, deferred,
  * so no page waits for them or needs them. The tracker counts only on the website's own host and
  * honours Do Not Track. A page whose address carries a token (a newsletter link) loads neither, so
- * the token never reaches the analytics.
+ * the token never reaches the analytics; nor does the payment page.
  */
 function AnalyticsScripts({ state, url }: { state: State; url: URL }): JSX.Element | null {
   const analytics = state.analytics
-  if (!analytics || url.searchParams.has("token")) return null
+  const path = url.pathname.replace(/\/$/, ``)
+  if (!analytics || url.searchParams.has("token") || path === PAY_PATH) return null
   return (
     <>
       <script

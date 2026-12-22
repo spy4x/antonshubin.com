@@ -230,10 +230,12 @@ div:has(> [data-gallery-counter]) > button {
  * see docs/cache-control.md), the same as every other asset.
  *
  * No `<link rel="preload">` for any font (routes/_app.tsx doesn't have one):
- * measured, a font preload competed with the home page's actual LCP element
- * (the hero `<img fetchpriority="high">`) for bandwidth and made LCP worse,
- * even deprioritized with `fetchpriority="low"` — see scripts/lcp.ts's docs
- * and the #184 PR body for the numbers. `font-display: swap` plus the
+ * measured, a font preload competed with the home page's LCP element of the
+ * time (the hero `<img fetchpriority="high">`) for bandwidth and made LCP
+ * worse, even deprioritized with `fetchpriority="low"` — see scripts/lcp.ts's
+ * docs and the #184 PR body for the numbers. On a phone the LCP element is now
+ * the H1, painted in its fallback face before any font arrives (docs/pages/type.md,
+ * #874). `font-display: swap` plus the
  * fallback faces below are what keep first paint fast and layout stable
  * instead.
  */
@@ -461,7 +463,7 @@ body {
 
 /* The footer's links (#293). One rule instead of a class string on each of
    its ~25 links: the footer is on every page, and its bytes compete with the
-   home page's LCP image on a slow connection. */
+   home page's LCP element on a slow connection. */
 .site-footer {
   /* Below the fold on almost every page: skip its layout and paint until it
      scrolls near, so it costs the first paint nothing. */
@@ -1104,6 +1106,11 @@ kbd {
 }
 
 /* Lightbox (UX 8): the close button clears the notch and the home bar. */
+.lightbox-scroll {
+  width: 100%;
+  height: 100%;
+}
+
 .lightbox-frame {
   display: flex;
   flex-direction: column;
@@ -1118,15 +1125,71 @@ kbd {
     max(1rem, env(safe-area-inset-left));
 }
 
-.lightbox-close {
-  position: absolute;
+.lightbox-close,
+.lightbox-zoom {
+  position: fixed;
   top: max(1rem, env(safe-area-inset-top));
+}
+
+.lightbox-close {
   right: max(1rem, env(safe-area-inset-right));
+}
+
+.lightbox-zoom {
+  left: max(1rem, env(safe-area-inset-left));
 }
 
 .lightbox-image {
   max-width: 100%;
   max-height: calc(100% - 4rem);
+}
+
+.lightbox-image[data-can-zoom] {
+  cursor: zoom-in;
+}
+
+/* Zoomed (#867): the picture at its natural size, the scroller scrolls both
+ * ways, and the figure grows with the picture, so the auto margins centre a
+ * side smaller than the screen without cutting off the start of a larger
+ * one. The top padding keeps the picture below the two buttons. */
+.lightbox-scroll[data-zoomed] {
+  overflow: auto;
+}
+
+.lightbox-scroll[data-zoomed] .lightbox-frame {
+  width: max-content;
+  min-width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding-top: calc(max(1rem, env(safe-area-inset-top)) + 3.75rem);
+}
+
+.lightbox-scroll[data-zoomed] .lightbox-image {
+  max-width: none;
+  max-height: none;
+  flex: none;
+  margin: auto;
+  cursor: zoom-out;
+}
+
+.lightbox-scroll[data-zoomed] figcaption {
+  display: none;
+}
+
+/* The scroller fills the screen, so its ring sits inside the edge: the
+   Parchment and Ink pair of a focused picture (above), on a fixed overlay, as
+   the scroller's own inset shadow paints under the zoomed picture. */
+.lightbox-scroll:focus-visible {
+  outline: none;
+}
+
+.lightbox-scroll:focus-visible::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--color-ring), inset 0 0 0 4px
+    var(--color-ink);
 }
 
 /* Image Gallery Lightbox */

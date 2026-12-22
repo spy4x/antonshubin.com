@@ -6,7 +6,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "../browser.ts"
-import { toolPageProblems } from "../tool-frame.ts"
+import { toolPageProblems } from "../tool-frame-browser.ts"
 
 Deno.test("the oko page has no axe violation, sideways scroll or extra h1 at 390 and 1440px", async () => {
   const site = await startSite({
@@ -261,8 +261,12 @@ Deno.test("a screen reader does not read the config lines' marker numbers (#765)
     })
     try {
       await page.goto(`${site.origin}/tools/oko`)
-      const tree = await page.locator("#oko-config-entry").ariaSnapshot()
-      assert(!/,\s*\d+\s/.test(tree), `marker numbers in: ${tree}`)
+      const entry = page.locator("#oko-config-entry")
+      const tree = await entry.ariaSnapshot()
+      // The markers are CSS content, so textContent has only the config's own
+      // numbers; any extra digit run in the tree is a marker read aloud.
+      const digits = (s: string | null) => (s ?? "").match(/\d+/g)
+      assertEquals(digits(tree), digits(await entry.textContent()), tree)
     } finally {
       await page.close()
     }

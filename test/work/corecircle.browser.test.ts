@@ -41,15 +41,15 @@ Deno.test("Corecircle's screens move with the arrow keys, Home and End, and send
           page.getByRole("tab", { selected: true }).innerText()
         await tabs.first().focus({ timeout: WAIT_MS })
         await page.keyboard.press("ArrowRight")
-        assertEquals(await selected(), "Screen 2")
+        assertEquals(await selected(), "Create workout")
         assert(
           await tabs.nth(1).evaluate((el) => el === document.activeElement),
           "focus did not follow",
         )
         await page.keyboard.press("End")
-        assertEquals(await selected(), "Screen 4")
+        assertEquals(await selected(), "Discover")
         await page.keyboard.press("Home")
-        assertEquals(await selected(), "Screen 1")
+        assertEquals(await selected(), "Feed")
         await page.keyboard.press("ArrowRight")
         await page.locator('img[data-screen-tour-image="corecircle-2"]')
           .waitFor({ state: "visible", timeout: WAIT_MS })

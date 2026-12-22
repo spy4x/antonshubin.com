@@ -50,9 +50,10 @@ On a 390px phone a post's column is narrower than the screen, so a full-width
 screenshot shrinks until its text is unreadable (#585). Ask for a tight crop of
 the part that matters, or a second, narrower picture for that part, and check
 that its labels are at least 14px tall once scaled to a 390px screen. The post
-page gives every WebP and PNG picture in the body its file's `width` and
+page gives every WebP, PNG and SVG picture in the body its file's `width` and
 `height` (`lib/post-image-sizes.ts`), so the page keeps its space before the
-file loads; SVG pictures do not get them yet (#866).
+file loads; an SVG's come from its root `width` and `height`, else its
+`viewBox`.
 
 ## Videos
 

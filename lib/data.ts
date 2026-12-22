@@ -53,6 +53,8 @@ export interface Project {
    * the case page's hero sets it as `width` and `height`.
    */
   heroSize?: { width: number; height: number }
+  /** Other widths of the hero picture, as an `<img srcset>` ("/a-800.webp 800w, ..."). */
+  heroSrcset?: string
   /** Margin note id (`lib/notes.ts`) that sources `outcome`. */
   outcomeNote?: string
   /** Margin note id (`lib/notes.ts`) that sources the live `externalURL`. */
@@ -116,6 +118,9 @@ export const projects = {
       title: "SmartLite",
       slug: "smartlite",
       kind: "real-time IoT control for about 200 lamp poles",
+      heroSize: { width: 1440, height: 1000 },
+      heroSrcset:
+        "/img/projects/smartlite/01-dashboard-with-invented-poles-800.webp 800w, /img/projects/smartlite/01-dashboard-with-invented-poles.webp 1440w",
       cardImage: {
         src: "/img/projects/smartlite/card.webp",
         width: 720,
@@ -125,7 +130,7 @@ export const projects = {
       role: "Full-stack (web app + backend + infrastructure)",
       logoImageURL: "/img/projects/smartlite/logo.svg",
       description:
-        "Real-time IoT control platform running in production at Gardens by the Bay, Singapore — about 200 lamp poles managed across the public-facing park, live since 2024 and still under my maintenance. Yumetronics handled the hardware and on-site pole integrations; I built the software side end-to-end: the operator web app, the backend services, the AWS infrastructure, and the deploy pipeline. Three months from kickoff to production, no prior code.\n\nThe platform bridges MQTT-driven hardware control with an operator-friendly web dashboard. Pole state, sensor readings, and command acknowledgements flow over MQTT for low-latency control; database changes propagate to connected clients via PostgreSQL LISTEN/NOTIFY for a live multi-user dashboard without polling. Operators see a geographic map of every pole, scheduled automation (time-of-day, sensor-triggered, manual override), motion and ambient-light triggers, failure detection with automatic alerts through PWA push, Telegram, and WhatsApp — plus CSV and Excel exports, charts for incident reporting, role-based access (admin / operator / viewer), TOTP 2FA, and a mobile PWA so on-site staff can act from the field.\n\nThe screenshots on this page cover every operator page.",
+        "Real-time IoT control platform running in production at Gardens by the Bay, Singapore — about 200 lamp poles managed across the public-facing park, live since 2024 and still under my maintenance. Yumetronics handled the hardware and on-site pole integrations; I built the software side end-to-end: the operator web app, the backend services, the AWS infrastructure, and the deploy pipeline. Three months from kickoff to production, no prior code.\n\nThe platform bridges MQTT-driven hardware control with an operator-friendly web dashboard. Pole state, sensor readings, and command acknowledgements flow over MQTT for low-latency control; database changes propagate to connected clients via PostgreSQL LISTEN/NOTIFY for a live multi-user dashboard without polling. Operators see a geographic map of every pole, scheduled automation (time-of-day, sensor-triggered, manual override), motion and ambient-light triggers, failure detection with automatic alerts through PWA push, Telegram, and WhatsApp — plus CSV and Excel exports, charts for incident reporting, role-based access (admin / supervisor / operator / viewer), TOTP 2FA, and a mobile PWA so on-site staff can act from the field.\n\nThe screenshots on this page cover every operator page.",
       tags: [
         "IoT",
         "Real-time",
@@ -141,7 +146,7 @@ export const projects = {
         "PWA",
       ],
       screenshotURLs: [
-        "01-dashboard.webp",
+        "01-dashboard-with-invented-poles.webp",
         "02-lampboxes.webp",
         "03-alerts.webp",
         "04-schedules.webp",
@@ -167,6 +172,8 @@ export const projects = {
       kind: "real-time multiplayer game",
       alternateName: "Truth or Dare",
       heroSize: { width: 1600, height: 2021 },
+      heroSrcset:
+        "/img/projects/truth-or-dare/01-home-800.webp 800w, /img/projects/truth-or-dare/01-home.webp 1600w",
       cardImage: {
         src: "/img/projects/truth-or-dare/card.webp",
         width: 720,
@@ -277,7 +284,12 @@ export const projects = {
         "Redis",
       ],
       logoImageURL: "/img/projects/corecircle/logo.svg",
-      screenshotURLs: ["1.webp", "2.webp", "3.webp", "4.webp"],
+      screenshotURLs: [
+        "01-feed.webp",
+        "02-create-workout.webp",
+        "03-profile.webp",
+        "04-discover.webp",
+      ],
       screenshotSize: { width: 460, height: 996 },
       description:
         "Corecircle is a fitness-focused social network with exercise tracking and ML for recommendations. Nastassia Ponomarenko hired me after we worked together on Connectful. I joined a team of mobile developers and built the website, the backend, the architecture and the DevOps. The mobile apps used my real-time and REST APIs.",
@@ -390,7 +402,11 @@ export const projects = {
         "Firestore",
       ],
       logoImageURL: "/img/projects/connectful/logo.svg",
-      screenshotURLs: ["1.webp", "2.webp", "3.webp"],
+      screenshotURLs: [
+        "01-connect.webp",
+        "02-messages.webp",
+        "03-filters.webp",
+      ],
       screenshotSize: { width: 460, height: 996 },
       description:
         "Networking app with Tinder-like UI and Machine Learning algorithm to match like-minded people.",
@@ -406,11 +422,19 @@ export const projects = {
       slug: "gopingu",
       kind: "Trello-like app for marketing teams",
       heroSize: { width: 1600, height: 1000 },
+      heroSrcset:
+        "/img/projects/gopingu/01-projects-800.webp 800w, /img/projects/gopingu/01-projects.webp 1600w",
       catalogSlug: "cto-advisory-retainer",
       role: "Team lead & tech lead (full-stack)",
       tags: ["Angular", "Node.js", "Firebase", "Firestore"],
       logoImageURL: "/img/projects/gopingu/logo.svg",
-      screenshotURLs: ["1.webp", "2.webp", "3.webp", "4.webp", "5.webp"],
+      screenshotURLs: [
+        "01-projects.webp",
+        "02-task.webp",
+        "03-projects-menu-mobile.webp",
+        "04-projects-list-mobile.webp",
+        "05-architecture.webp",
+      ],
       description:
         "Manage marketing teams via a Trello-like app that utilized a marketplace for project templates.",
       externalURL: "https://app.gopingu.com",
@@ -424,8 +448,10 @@ export const projects = {
     {
       title: "Microwork",
       slug: "microwork",
-      kind: "earn money classifying text",
+      kind: "classification platform for freelancers",
       heroSize: { width: 1600, height: 1049 },
+      heroSrcset:
+        "/img/projects/microwork/01-public-stream-800.webp 800w, /img/projects/microwork/01-public-stream.webp 1600w",
       catalogSlug: "cto-advisory-retainer",
       externalURL: "https://microwork.io",
       externalURLDead: true,
@@ -435,13 +461,13 @@ export const projects = {
       tags: ["AngularJS", "Node.js", "Express.js", "MongoDB", "AWS EC2"],
       logoImageURL: "/img/projects/microwork/logo.svg",
       screenshotURLs: [
-        "1.webp",
-        "2.webp",
-        "3.webp",
-        "7.webp",
-        "4.webp",
-        "5.webp",
-        "6.webp",
+        "01-public-stream.webp",
+        "02-tasks-overview.webp",
+        "03-task-details.webp",
+        "04-payment-info.webp",
+        "05-text-classification.webp",
+        "06-task-completed.webp",
+        "07-review-answers.webp",
       ],
       period: { from: 2015, to: 2016 },
       madeForName: "Andy Gough",
@@ -460,13 +486,13 @@ export const projects = {
       tags: ["AngularJS"],
       logoImageURL: "/img/projects/calltrack/logo.svg",
       screenshotURLs: [
-        "1.webp",
-        "2.webp",
-        "3.webp",
-        "4.webp",
-        "5.webp",
-        "6.webp",
-        "7.webp",
+        "01-dashboard.webp",
+        "02-call-history.webp",
+        "03-rules.webp",
+        "04-add-rule.webp",
+        "05-settings.webp",
+        "06-code-snippet.webp",
+        "07-apps.webp",
       ],
       period: { from: 2014 },
       madeForName: "Thomas Wusatiuk",
@@ -477,6 +503,8 @@ export const projects = {
       slug: "sajari",
       kind: "AngularJS dashboard",
       heroSize: { width: 1600, height: 998 },
+      heroSrcset:
+        "/img/projects/sajari/01-dashboard-800.webp 800w, /img/projects/sajari/01-dashboard.webp 1600w",
       role: "Frontend",
       externalURL: "https://sajari.com",
       externalURLDead: true,
@@ -484,7 +512,13 @@ export const projects = {
         "Dashboard single-page application for search and recommendations engine as a service.\n\nI built the dashboard, a single-page AngularJS app for Sajari's search and recommendations service.",
       tags: ["AngularJS"],
       logoImageURL: "/img/projects/sajari/logo.svg",
-      screenshotURLs: ["1.webp", "2.webp", "3.webp", "4.webp", "5.webp"],
+      screenshotURLs: [
+        "01-dashboard.webp",
+        "02-install.webp",
+        "03-search.webp",
+        "04-edit-engine.webp",
+        "05-setup-guide.webp",
+      ],
       period: { from: 2014 },
       companyOutcome: {
         text: "Later renamed Search.io and acquired by Algolia in 2022",
@@ -499,6 +533,8 @@ export const projects = {
       slug: "code-review",
       kind: "callbacks and code style report",
       heroSize: { width: 1600, height: 1090 },
+      heroSrcset:
+        "/img/projects/code-review/01-branches-and-commits-800.webp 800w, /img/projects/code-review/01-branches-and-commits.webp 1600w",
       catalogSlug: "codebase-health-audit",
       externalURL: "https://spy4x.github.io/pb-code-review",
       externalURLLabel: "Read the audit report",
@@ -508,7 +544,11 @@ export const projects = {
       period: { from: 2017 },
       tags: ["Node.js", "Express.js"],
       logoImageURL: "/img/projects/code-review/logo.svg",
-      screenshotURLs: ["1.webp", "2.webp", "3.webp"],
+      screenshotURLs: [
+        "01-branches-and-commits.webp",
+        "02-codebase.webp",
+        "03-recommendations.webp",
+      ],
     },
   ] as Project[],
 }

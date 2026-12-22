@@ -1,9 +1,11 @@
 // The Lighthouse check of the live site (`deno task lighthouse:live [base URL]`, started by
 // scripts/deploy.ts after a deploy): every page of lighthouserc.json on the mobile, then the
 // desktop profile, against https://antonshubin.com. A miss or a failed measurement is pushed
-// through NTFY (NTFY_URL, NTFY_TOPIC, NTFY_TOKEN from the environment or .env.deploy). Always
-// exits 0, so it never fails a deploy; the pass or fail of each profile is in its summary line.
+// through NTFY (NTFY_URL, NTFY_TOPIC, NTFY_TOKEN from the environment or .env.deploy). Exits 0
+// unless stopped by SIGTERM, so it never fails a deploy; each profile's result is in its summary
+// line.
 // Reports land in .lighthouseci/live/<profile>/. docs/deploy.md has the whole picture.
+import { stripAnsiCode } from "jsr:@std/fmt@^1.0.8/colors"
 import { envValue } from "../cloudflare-purge.ts"
 import { sendNtfy } from "../weekly-numbers.ts"
 
@@ -22,7 +24,7 @@ const BUDGET_MARKER = `Below the Lighthouse budget twice:`
  * The push for a live run, or null when every profile passed. A profile that exited 1 and printed
  * the budget marker missed the budget; any other failure (Deno also exits 1 on a crash) means it
  * could not measure, and that wins the title when both happened, since a profile nobody measured
- * is the worse news.
+ * is the worse news. A crash sends its first `error:` line, else its last five lines.
  */
 export function liveOutcome(
   results: Record<Profile, ProfileResult>,
@@ -34,9 +36,11 @@ export function liveOutcome(
   const missed = failing.every((p) => marker(p) >= 0)
   const body = failing.map((profile) => {
     const { code, output } = results[profile]
+    const plain = stripAnsiCode(output).trim().split(`\n`)
     const lines = marker(profile) >= 0
       ? output.slice(marker(profile))
-      : output.trim().split(`\n`).slice(-5).join(`\n`)
+      : plain.find((line) => line.startsWith(`error:`)) ??
+        plain.slice(-5).join(`\n`)
     return `${profile} (exit ${code}):\n${lines}`
   }).join(`\n\n`)
   const what = missed ? `below budget` : `could not measure`
@@ -87,6 +91,9 @@ async function findChrome(): Promise<string | undefined> {
     .at(-1)
 }
 
+/** The profile being measured: its runner and scratch folder, both cleaned up on SIGTERM. */
+let running: { child: Deno.ChildProcess; scratch: string } | undefined
+
 /** Runs runner.ts for one profile as run.sh does, printing and keeping its output. */
 async function measure(
   profile: Profile,
@@ -112,10 +119,16 @@ async function measure(
         `${scratch}/chrome`,
       ],
       cwd: scratch,
-      env: { CHROME_PATH: chromePath, LIGHTHOUSE_PROFILE: profile },
+      // Chrome's own temporary files land in the scratch folder too, so removing it removes them.
+      env: {
+        CHROME_PATH: chromePath,
+        LIGHTHOUSE_PROFILE: profile,
+        TMPDIR: scratch,
+      },
       stdout: `piped`,
       stderr: `piped`,
     }).spawn()
+    running = { child, scratch }
     let output = ``
     const decoder = new TextDecoder()
     const drain = (
@@ -137,6 +150,7 @@ async function measure(
     return { code: (await child.status).code, output }
   } finally {
     await Deno.remove(scratch, { recursive: true }).catch(() => {})
+    running = undefined
   }
 }
 
@@ -152,8 +166,30 @@ if (import.meta.main) {
   const base = (Deno.args[0] ?? `https://antonshubin.com`).replace(/\/$/, ``)
   const root = new URL(`../../`, import.meta.url).pathname.replace(/\/$/, ``)
   const chromePath = await findChrome()
+  // A new deploy or the unit's deadline stops this with SIGTERM, and Deno runs no `finally` on a
+  // signal: stop the runner (it stops Chrome), remove its scratch folder and push before exiting.
+  // Once stopping, the loop below starts no other profile and sends no other push.
+  let stopping: Promise<never> | undefined
+  const stop = async (): Promise<never> => {
+    const now = running
+    try {
+      now?.child.kill(`SIGTERM`)
+    } catch { /* the runner already exited */ }
+    await now?.child.status
+    if (now) await Deno.remove(now.scratch, { recursive: true }).catch(() => {})
+    await sendNtfy(
+      `stopped by SIGTERM (a new deploy or the 45-minute deadline)`,
+      await ntfyEnv(root),
+      `antonshubin.com: live Lighthouse could not measure, stopped`,
+    )
+    Deno.exit(143)
+  }
+  Deno.addSignalListener(`SIGTERM`, () => {
+    stopping ??= stop()
+  })
   const results = {} as Record<Profile, ProfileResult>
   for (const profile of PROFILES) {
+    if (stopping) await stopping
     results[profile] = chromePath
       ? await measure(profile, base, root, chromePath)
       : { code: 127, output: `no Chromium found: set CHROME_PATH` }
@@ -163,6 +199,7 @@ if (import.meta.main) {
       }`,
     )
   }
+  if (stopping) await stopping
   const outcome = liveOutcome(results)
   if (outcome) await sendNtfy(outcome.body, await ntfyEnv(root), outcome.title)
 }

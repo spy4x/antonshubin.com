@@ -189,6 +189,26 @@ siteTest(
 )
 
 siteTest(
+  "Mig's hub card links the booking page and sends the book event",
+  async (site) => {
+    const html = pageBody(await site.html("/tools"))
+    const tag = entry(html, "mig").match(
+      /<a\b[^>]*href="\/book"[^>]*>/,
+    )?.[0]
+    assert(tag, "mig's card has no link to /book")
+    for (
+      const attr of [
+        'data-umami-event="book"',
+        'data-umami-event-item="mig"',
+        'data-umami-event-place="card"',
+      ]
+    ) {
+      assert(tag.includes(attr), `${attr} missing: ${tag}`)
+    }
+  },
+)
+
+siteTest(
   "the hub's CollectionPage lists every tool page in page order",
   async (site) => {
     const nodes = jsonLd(await site.html("/tools")) as Record<

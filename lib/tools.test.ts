@@ -148,3 +148,11 @@ Deno.test("a runnable tool names its schema.org category, and a tool never names
     if (t.deployable) assert(t.appCategory, `${t.slug}: no appCategory`)
   }
 })
+
+Deno.test("no toread-today screenshot is named by its number alone", () => {
+  const shots = tool("toread-today").screenshots ?? []
+  assert(shots.length > 0, "toread-today has no screenshots")
+  for (const { alt } of shots) {
+    assert(!/^Screenshot \d+ of \d+$/.test(alt), alt)
+  }
+})

@@ -110,6 +110,7 @@ Deno.test("the hero is the first screenshot as WebP, sized, in a phone frame onl
     width: 1600,
     height: 1000,
     phone: false,
+    srcset: undefined,
     portrait: false,
   })
   const phone = heroShot({
@@ -125,6 +126,17 @@ Deno.test("the hero is the first screenshot as WebP, sized, in a phone frame onl
   })
   assertEquals([store?.phone, store?.portrait], [false, true])
   assertEquals(heroShot(base), undefined)
+})
+
+Deno.test("the hero passes the project's heroSrcset through, and has none without one", () => {
+  const lamp = {
+    ...base,
+    screenshotURLs: ["01-home.webp"],
+    heroSize: { width: 1600, height: 1000 },
+  }
+  assertEquals(heroShot(lamp)?.srcset, undefined)
+  const srcset = "/a-800.webp 800w, /a.webp 1600w"
+  assertEquals(heroShot({ ...lamp, heroSrcset: srcset })?.srcset, srcset)
 })
 
 Deno.test("only projects from 2018 or before put their reviews first", () => {

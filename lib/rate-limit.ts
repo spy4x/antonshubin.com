@@ -6,8 +6,11 @@
 //
 // Traefik runs with an empty `forwardedHeaders.trustedIPs`, so it deletes any
 // X-Real-IP the caller sent and writes the address that opened its own
-// connection. The app has no host port, so every request passes Traefik, and
-// X-Real-IP is the one header nobody outside can forge. Through Cloudflare
+// connection. Every container on the shared `proxy` network can also reach
+// port 8000 directly and write X-Real-IP itself, so in production X-Real-IP
+// counts only when the socket peer is Traefik's fixed address
+// (`TRUSTED_PROXIES`, `lib/config.ts`); from any other peer the socket address
+// is the client. Through Cloudflare
 // that address is a Cloudflare edge, shared by many visitors; Cloudflare then
 // names the visitor in CF-Connecting-IP, which it always overwrites. Traefik's
 // port 443 is also reachable directly, bypassing Cloudflare, and there a
@@ -20,6 +23,7 @@ import {
   type MemoryRateLimiter,
 } from "@spy4x/platform/rate-limit/memory"
 import { CLOUDFLARE_IP_RANGES, ipInRanges } from "@spy4x/net/ip"
+import { TRUSTED_PROXIES } from "./config.ts"
 
 /** True when `address` is one of Cloudflare's edge addresses
  * (`@spy4x/net/ip`'s `CLOUDFLARE_IP_RANGES`). A range missing there makes
@@ -38,20 +42,28 @@ export function isCloudflareAddress(address: string): boolean {
 export const clientKey: (address: string) => string = clientIpBucket
 
 /**
- * The key to rate-limit a request by ({@link clientKey}): X-Real-IP (written
- * by Traefik), or, when that is a Cloudflare edge, the visitor Cloudflare
- * names in CF-Connecting-IP. X-Forwarded-For is never read. A header that is
- * not exactly one IP address counts as absent. Without X-Real-IP (only when
- * the app runs without Traefik, as in a test) it falls back to the socket
- * address.
+ * The visitor's address: X-Real-IP (written by Traefik), or, when that is a
+ * Cloudflare edge, the visitor Cloudflare names in CF-Connecting-IP.
+ * X-Forwarded-For is never read. A header that is not exactly one IP address
+ * counts as absent. Without X-Real-IP (only when the app runs without Traefik,
+ * as in a test) it falls back to the socket address. With `trustedProxies`
+ * (default: `TRUSTED_PROXIES`), X-Real-IP counts only from a socket peer in
+ * those ranges; any other peer is the client itself.
  */
+export function requestIp(
+  req: Request,
+  socketAddress?: string,
+  trustedProxies: readonly string[] | undefined = TRUSTED_PROXIES,
+): string {
+  const peer = clientIp(req, socketAddress, "x-real-ip", { trustedProxies })
+  return clientIp(req, peer, "cf-connecting-ip", {
+    trustedProxies: CLOUDFLARE_IP_RANGES,
+  })
+}
+
+/** The key to rate-limit a request by: {@link clientKey} of {@link requestIp}. */
 export function requestClientIp(req: Request, socketAddress?: string): string {
-  const peer = clientIp(req, socketAddress, "x-real-ip")
-  return clientKey(
-    clientIp(req, peer, "cf-connecting-ip", {
-      trustedProxies: CLOUDFLARE_IP_RANGES,
-    }),
-  )
+  return clientKey(requestIp(req, socketAddress))
 }
 
 /** The socket address from Deno's serve info, when the transport has one. */

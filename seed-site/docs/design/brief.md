@@ -21,7 +21,7 @@ own.
 Seed's own website speaks to three visitors at once: the developer who wants a starter, the
 founder who wants a product built, and the client checking Anton's work before hiring him. Its
 pages say what a visitor gets in plain words first; the technical terms come after, in one small
-line on the home page and in full on `/features`, `/compare` and the docs.
+line on the home page and in full in the docs.
 
 ## Its job
 

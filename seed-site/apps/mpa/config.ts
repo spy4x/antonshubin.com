@@ -1,6 +1,5 @@
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import { readIndexNowKey } from "@domain/blog"
-import { isDemoMode } from "@server/auth/demo-accounts.ts"
 import { readNotesSetup } from "@server/notes/setup.ts"
 
 /** What the MPA needs to know about its surroundings. */
@@ -22,6 +21,11 @@ export interface MpaConfig {
    * `DEMO_ORIGIN`: every "try it" link goes to its `/try`. `undefined` keeps them on the app.
    */
   demoOrigin?: string
+  /**
+   * The scheduler's address from `SCHEDULE_URL`, such as `https://meet.example.com/intro`: the
+   * home page shows its Book buttons, which go to `/book`, only when it is set.
+   */
+  scheduleUrl?: string
   /** Where page views and events go, or `undefined` when the website runs without analytics. */
   analytics?: AnalyticsConfig
   /**
@@ -29,12 +33,6 @@ export interface MpaConfig {
    * engines can check the worker's pings. `undefined` serves no key file. The key is public.
    */
   indexNowKey?: string
-  /**
-   * The admin app's origin, such as `https://admin.example.com`, while the public demo is on
-   * (`DEMO_MODE=true` and `ADMIN_DOMAIN` set): the `/admin` page then publishes the demo's admin
-   * account (docs/demo.md). `undefined` outside the demo.
-   */
-  demoAdminOrigin?: string
   /**
    * Whether the notes example is on, from `NOTES` as the API reads it (`readNotesSetup`). The API
    * reference (`/docs/api`) documents the notes endpoints, so `false` takes that page off the
@@ -68,17 +66,29 @@ export interface RobotsPolicy {
  * choice is plain to read. `Google-Extended` is never blocked: it also decides whether Gemini may
  * use the site in its answers. A product built on Seed changes this to choose differently.
  */
-// Seed's own site: see docs/start-a-product.md
 export const ROBOTS_POLICY: RobotsPolicy = {
-  allowBots: [`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `Bingbot`],
+  allowBots: [
+    `OAI-SearchBot`,
+    `PerplexityBot`,
+    `Claude-SearchBot`,
+    `ChatGPT-User`,
+    `Perplexity-User`,
+    `Claude-User`,
+    `GPTBot`,
+    `ClaudeBot`,
+    `anthropic-ai`,
+    `Google-Extended`,
+    `Applebot-Extended`,
+    `CCBot`,
+  ],
   disallow: [FORM_ACTIONS.subscribeConfirm, FORM_ACTIONS.unsubscribe],
 }
 
 /**
  * Reads the configuration from the environment: `ENV`, `DOMAIN` (as the API reads them), `API_URL`
  * and `MPA_DOMAIN`, the optional pair `MPA_UMAMI_ORIGIN` and `MPA_UMAMI_WEBSITE_ID`, and the
- * optional `INDEXNOW_KEY` and `DEMO_ORIGIN`, `DEMO_MODE` with `ADMIN_DOMAIN`, and `NOTES`. Throws when a
- * required one is missing, when `MPA_DOMAIN` carries a scheme (it would become the host `https`),
+ * optional `INDEXNOW_KEY` and `DEMO_ORIGIN`, `SCHEDULE_URL` and
+ * `NOTES`. Throws when a required one is missing, when `SCHEDULE_URL` is not an https address, when `MPA_DOMAIN` carries a scheme (it would become the host `https`),
  * when only one of the Umami pair is set, when the IndexNow key is malformed, or when `DEMO_ORIGIN`
  * is not a bare `https:` origin, so a misconfigured MPA refuses to start.
  */
@@ -99,10 +109,8 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
     apiOrigin,
     analytics: readAnalytics(env),
     indexNowKey: readIndexNowKey(env) ?? undefined,
-    demoAdminOrigin: isDemoMode({ DEMO_MODE: env.get("DEMO_MODE") }) && env.get("ADMIN_DOMAIN")
-      ? new URL(`${scheme}://${env.get("ADMIN_DOMAIN")}`).origin
-      : undefined,
     demoOrigin: readDemoOrigin(env.get("DEMO_ORIGIN")),
+    scheduleUrl: readScheduleUrl(env.get("SCHEDULE_URL")),
     notes: readNotesSetup(env).on,
   }
 }
@@ -115,6 +123,14 @@ function readDemoOrigin(value = ""): string | undefined {
     throw new Error(`DEMO_ORIGIN must be an origin such as https://demo.example.com`)
   }
   return url.origin
+}
+
+/** An `https:` address, or `undefined` when the setting is empty. */
+function readScheduleUrl(value = ""): string | undefined {
+  if (!value) return undefined
+  const url = URL.parse(value)
+  if (url?.protocol !== `https:`) throw new Error(`SCHEDULE_URL must be an https:// address`)
+  return url.href
 }
 
 /** Both Umami values, or neither: one alone is a mistake, not a choice to turn analytics off. */

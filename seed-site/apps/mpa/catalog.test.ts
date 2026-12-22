@@ -1,3 +1,4 @@
+import { SITE_NAME } from "./brand.ts"
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App, fsRoutes } from "@spy4x/preact-server"
@@ -16,7 +17,7 @@ import { handler as photoFile } from "./routes/catalog/photos/[id]/[file].ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { itemPath } from "./catalog.ts"
-import { pageMiddleware } from "./middleware.ts"
+import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import type { State } from "./utils.ts"
 
 const config = {
@@ -128,11 +129,11 @@ function catalogSite(answers: Answers) {
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .get("/catalog/photos/:id/:file", photoFile.GET!)
-    .get("{/:lang}?/catalog", catalogIndex.GET!)
-    .get("{/:lang}?/catalog/:category", categoryPage.GET!)
+    .get("{/:lang}?/catalog", languageMiddleware, catalogIndex.GET!)
+    .get("{/:lang}?/catalog/:category", languageMiddleware, categoryPage.GET!)
     .get("/sitemap.xml", sitemap.GET!)
     .get("/llms.txt", llms.GET!)
-    .get("{/:lang}?/:category/:slug", itemPage.GET!)
+    .get("{/:lang}?/:category/:slug", languageMiddleware, itemPage.GET!)
     .handler()
   const get = async (path: string) => {
     const response = await handler(new Request(`${site}${path}`), info)
@@ -204,19 +205,14 @@ describe("the catalog page", () => {
     expect(node(body, `BreadcrumbList`)).toBeDefined()
   })
 
-  it("speaks a language both the site and the catalog keep, and no other", async () => {
+  it("speaks English only, though the catalog has German, and names no other version (#974)", async () => {
     const { get } = catalogSite(catalogOn())
-    const german = await get(`/de/catalog`)
-    const french = await get(`/fr/catalog`)
+    const english = await get(`/catalog`)
 
-    expect(german.status).toBe(200)
-    expect(main(german.body)).toContain(`href="/de/jackets/zip-jacket"`)
-    expect(textOf(main(german.body))).toContain(`Braune Zip-Jacke`)
-    // A text the catalog has only in its default language is shown in it, marked as such.
-    expect(main(german.body)).toMatch(/lang="en"[^>]*>[^<]*Shirts/)
-    expect(german.body).toContain(`<link rel="alternate" hreflang="de" href="${site}/de/catalog"`)
-    expect(german.body).not.toContain(`<link rel="alternate" hreflang="fr"`)
-    expect(french.status).toBe(404)
+    expect(english.status).toBe(200)
+    expect(english.body).not.toContain(`hreflang=`)
+    expect((await get(`/de/catalog`)).status).toBe(404)
+    expect((await get(`/fr/catalog`)).status).toBe(404)
   })
 
   it("says nothing is for sale yet and keeps out of search while no item is published", async () => {
@@ -252,7 +248,7 @@ describe("a category page", () => {
       { "@type": `ListItem`, position: 1, url: `${site}/jackets/zip-jacket` },
     ])
     expect(node(body, `BreadcrumbList`)?.itemListElement).toEqual([
-      { "@type": `ListItem`, position: 1, name: `Seed`, item: `${site}/` },
+      { "@type": `ListItem`, position: 1, name: SITE_NAME, item: `${site}/` },
       { "@type": `ListItem`, position: 2, name: `Catalog`, item: `${site}/catalog` },
       { "@type": `ListItem`, position: 3, name: `Jackets`, item: `${site}/catalog/jackets` },
     ])
@@ -288,8 +284,8 @@ describe("an item page", () => {
     expect(content).toContain(`fill="#7a5230"`)
     expect(content).toContain(`href="?colour=${BROWN}#options"`)
     expect(content).toContain(`id="options"`)
-    expect(body).toContain(`<title>Brown zip jacket · Seed</title>`)
-    expect(body).toContain(`<meta property="og:title" content="Brown zip jacket · Seed"`)
+    expect(body).toContain(`<title>Brown zip jacket · ${SITE_NAME}</title>`)
+    expect(body).toContain(`<meta property="og:title" content="Brown zip jacket · ${SITE_NAME}"`)
     expect(text).toContain(`A warm jacket with a zip. Lined.`)
     expect(text).toContain(`Material Wool Care Dry clean only`)
     expect(text).not.toContain(`Fit`)
@@ -315,7 +311,7 @@ describe("an item page", () => {
       })
     }
     expect(node(body, `BreadcrumbList`)?.itemListElement).toEqual([
-      { "@type": `ListItem`, position: 1, name: `Seed`, item: `${site}/` },
+      { "@type": `ListItem`, position: 1, name: SITE_NAME, item: `${site}/` },
       { "@type": `ListItem`, position: 2, name: `Catalog`, item: `${site}/catalog` },
       { "@type": `ListItem`, position: 3, name: `Jackets`, item: `${site}/catalog/jackets` },
       {
@@ -383,15 +379,15 @@ describe("an item page", () => {
     expect((await get(`/shirts/zip-jacket`)).status).toBe(404)
     expect((await get(`/jackets/no-such-item`)).status).toBe(404)
     expect((await get(`/fr/jackets/zip-jacket`)).status).toBe(404)
-    expect((await get(`/de/jackets/zip-jacket`)).status).toBe(200)
+    expect((await get(`/de/jackets/zip-jacket`)).status).toBe(404)
   })
 
-  it("is the 404 page for an item whose category is named like a language", async () => {
+  it("serves an item whose category is named like a language the site no longer serves (#974)", async () => {
     const shadowed = { ...JACKET, categorySlug: `de` }
     const { get } = catalogSite(catalogOn(shadowed))
 
-    // `/de/zip-jacket` is German for the address `/zip-jacket`, never the category `de`.
-    expect((await get(`/de/zip-jacket`)).status).toBe(404)
+    // `/de` is no language prefix any more, so `/de/zip-jacket` is the category `de`.
+    expect((await get(`/de/zip-jacket`)).status).toBe(200)
   })
 
   it("asks the API nothing for an address whose item slug climbs out of the catalog", async () => {
@@ -429,7 +425,7 @@ describe("the catalog switched off", () => {
     expect((await get(`/jackets/zip-jacket`)).status).toBe(404)
     expect((await get(`/catalog/photos/${COVER_ID}/960.webp`)).status).toBe(404)
     const map = (await get(`/sitemap.xml`)).body
-    expect(map).toContain(`<loc>${site}/pricing</loc>`)
+    expect(map).toContain(`<loc>${site}/privacy</loc>`)
     expect(map).not.toContain(`<loc>${site}/catalog`)
     expect(map).not.toContain(`zip-jacket`)
     expect((await get(`/llms.txt`)).body).not.toContain(`Catalog`)
@@ -440,18 +436,16 @@ describe("the sitemap and llms.txt", () => {
   it("list the catalog's, each category's and each item's page, items with their cover", async () => {
     const map = (await catalogSite(catalogOn()).get(`/sitemap.xml`)).body
 
-    for (const path of [`/catalog`, `/de/catalog`, `/catalog/jackets`, `/jackets/zip-jacket`]) {
+    for (const path of [`/catalog`, `/catalog/jackets`, `/jackets/zip-jacket`]) {
       expect(map).toContain(`<loc>${site}${path}</loc>`)
     }
+    expect(map).not.toContain(`${site}/de/`)
     expect(map).toMatch(
       new RegExp(
         `<loc>${site}/jackets/zip-jacket</loc>[\\s\\S]*?<image:loc>${site}/catalog/photos/${COVER_ID}/960.webp</image:loc>`,
       ),
     )
-    expect(map).toContain(
-      `<xhtml:link rel="alternate" hreflang="de" href="${site}/de/jackets/zip-jacket"/>`,
-    )
-    expect(map).not.toContain(`${site}/fr/catalog`)
+    expect(map).not.toContain(`hreflang=`)
   })
 
   it("names the catalog and each category in a Catalog section of llms.txt", async () => {
@@ -535,9 +529,7 @@ describe("the website's routes", () => {
     const expected: Record<string, string> = {
       "/blog/some-post": `./routes/[[lang]]/blog/[slug].tsx`,
       "/docs/catalog": `./routes/[[lang]]/docs/[slug].tsx`,
-      "/features/admin": `./routes/features/admin.ts`,
-      "/features/realtime": `./routes/[[lang]]/features/[slug].tsx`,
-      "/de/pricing": `./routes/[[lang]]/pricing.tsx`,
+      "/de/privacy": `./routes/[[lang]]/privacy.tsx`,
       "/de/blog": `./routes/[[lang]]/blog/index.tsx`,
       "/docs/api": `./routes/[[lang]]/docs/api.tsx`,
       "/s/abcdefgh": `./routes/s/[code].ts`,
@@ -550,5 +542,22 @@ describe("the website's routes", () => {
     const actual: Record<string, string> = {}
     for (const path of Object.keys(expected)) actual[path] = await routeOf(path)
     expect(actual).toEqual(expected)
+  })
+
+  it("answers 404 for Seed's product pages: no route file serves them", async () => {
+    const app = new App()
+    await fsRoutes(app, await routeFiles() as Parameters<typeof fsRoutes>[1])
+    const handler = app.handler()
+    // A one-segment path falls to the optional language segment, which the English-only site
+    // refuses; a two-segment one falls to the item route, which a catalog without it answers 404.
+    const { get } = catalogSite({ "/api/catalog": () => Response.json(CATALOG) })
+
+    for (
+      const path of [`/features`, `/features/sign-in`, `/features/admin`, `/admin`, `/pricing`]
+    ) {
+      const routed = await (await handler(new Request(`${site}${path}`), info)).text()
+      expect(routed, path).not.toMatch(/features|admin|pricing/)
+      if (path.split(`/`).length === 3) expect((await get(path)).status, path).toBe(404)
+    }
   })
 })

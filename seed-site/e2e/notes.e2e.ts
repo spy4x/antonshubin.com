@@ -598,4 +598,44 @@ test.describe("the notes list", () => {
       await cleanup(request, owner)
     }
   })
+
+  test("the current tab and rail item pass axe-core contrast in both palettes, and read in the text colour in light", async ({ browser, request }) => {
+    // Four views, each signed in and checked with axe-core: 48 s locally, near the 60 s default.
+    test.slow()
+    const owner = "e2e_notes_nav_contrast@example.com"
+    await cleanup(request, owner)
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL })
+    try {
+      await signUp(request, owner)
+      const page = await context.newPage()
+      await signInOnline(page, owner)
+      for (const width of [390, 1440]) {
+        for (const colorScheme of ["light", "dark"] as const) {
+          await page.setViewportSize({ width, height: 900 })
+          await page.emulateMedia({ colorScheme })
+          const current = page.locator("nav [aria-current=page]:visible").first()
+          await gotoApp(page, "/notes", current)
+          const view = `the navigation at ${width} px, ${colorScheme}`
+          const { violations } = await new AxeBuilder({ page }).include("nav")
+            .withRules(["color-contrast"]).analyze()
+          expect(
+            violations.flatMap((violation) =>
+              violation.nodes.map((node) => `${violation.id}: ${node.target.join(" ")}`)
+            ),
+            view,
+          ).toEqual([])
+          if (colorScheme === "light") {
+            const colors = await current.evaluate((element) => ({
+              current: getComputedStyle(element).color,
+              body: getComputedStyle(document.body).color,
+            }))
+            expect(colors.current, view).toBe(colors.body)
+          }
+        }
+      }
+    } finally {
+      await context.close()
+      await cleanup(request, owner)
+    }
+  })
 })

@@ -34,15 +34,16 @@ const SKIP = new Set([
 ])
 
 /**
- * Seconds each slow file took in CI (pipeline 1979). A file not listed counts
- * as {@link DEFAULT_SECONDS}. The weights only balance the shards; a stale one
- * fails the run, so a renamed file cannot leave a dead entry behind.
+ * Seconds each slow file took in CI (pipeline 1979), except `visual-system`,
+ * timed locally (#830). A file not listed counts as {@link DEFAULT_SECONDS}.
+ * The weights only balance the shards; a stale one fails the run, so a
+ * renamed file cannot leave a dead entry behind.
  */
 export const SECONDS: Record<string, number> = {
   "test/a11y.browser.test.ts": 124,
   "test/work/connectful.browser.test.ts": 42,
   "test/csp.browser.test.ts": 38,
-  "test/visual-system.browser.test.ts": 34,
+  "test/visual-system.browser.test.ts": 47,
   "test/meet-embed.browser.test.ts": 28,
   "test/frame.browser.test.ts": 22,
   "test/tools/preact-components.browser.test.ts": 21,

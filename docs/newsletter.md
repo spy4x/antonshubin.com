@@ -261,7 +261,9 @@ body.
 `lib/rate-limit.ts` (#252), which uses `@spy4x/platform`'s `clientIp`,
 `clientIpBucket` and sweeping `createMemoryRateLimiter` (#310). Production is
 Cloudflare → Traefik (empty `forwardedHeaders.trustedIPs`) → app, so the client
-is `X-Real-IP` (Traefik writes it), or `CF-Connecting-IP` when `X-Real-IP` is a
+is `X-Real-IP` (Traefik writes it; counted only from the socket peers in
+`TRUSTED_PROXIES`, as another container on `proxy` can reach the app and forge
+it, see `docs/deploy.md`), or `CF-Connecting-IP` when `X-Real-IP` is a
 Cloudflare edge (`clientIp`'s `trustedProxies`, fed `@spy4x/net/ip`'s
 `CLOUDFLARE_IP_RANGES`); `X-Forwarded-For` is never read, and a header that is
 not exactly one IP address counts as absent. An IPv6 client is keyed on its /64.

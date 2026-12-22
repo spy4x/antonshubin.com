@@ -24,6 +24,7 @@ import {
   homeProofLine,
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
+import { PICKED_AI_SLUGS } from "../routes/saas-architecture-guide.tsx"
 import {
   type CatalogItem,
   catalogItems,
@@ -978,6 +979,27 @@ siteTest(
       assert(why.length > 20, `no reason to read under ${slug}: "${why}"`)
     }
     assertEquals(count(html, /<h1\b/g), 1)
+  },
+)
+
+siteTest(
+  "/saas-architecture-guide step 4 lists exactly the hand-picked LLM and MCP feature posts",
+  async (site) => {
+    const picked = PICKED_AI_SLUGS
+    for (const slug of picked) {
+      const post = blogArticles.find((a) => a.slug === slug)
+      assert(
+        post && !post.archived,
+        `step 4 names the post ${slug}, which no longer loads or is archived: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
+      )
+    }
+    const html = await site.html("/saas-architecture-guide")
+    const from = html.indexOf('data-guide-step="ai"')
+    assert(from > 0, "the guide has no AI step")
+    const step = html.slice(from, html.indexOf("</li></ol>", from))
+    const linked = [...step.matchAll(/href="\/blog\/([^"#?]+)"/g)]
+      .map((m) => m[1])
+    assertEquals(linked.sort(), [...picked].sort())
   },
 )
 
