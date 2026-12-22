@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="299"
+  viewBox="0 0 560 299" role="img" aria-labelledby="title desc">
+  <title id="title">One full weekly limit, in API dollars</title>
+  <desc
+    id="desc">What one full weekly limit of each $200 plan is worth at API list prices on 22 December 2026: Claude about $2,334, the average of six windows; Antigravity at least $2,237, the cost of one whole week; Codex on GPT-6.3 Astra a projected $2,227, from two windows.</desc>
+  <rect width="560" height="299" rx="12" fill="#25211d" />
+  <text x="24" y="36"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="20" fill="#efebe2"
+    font-weight="600">One full weekly limit, in API dollars</text>
+  <text x="24" y="60"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" fill="#bcb7af">List prices of 22 December 2026</text>
+
+  <text x="150" y="102"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Claude</text>
+  <text x="150" y="119"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">six windows</text>
+  <rect x="162" y="90" width="220.0" height="22" rx="3" fill="#cf7a1f" />
+  <text x="390.0" y="107"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">about $2,334</text>
+
+  <text x="150" y="146"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Antigravity</text>
+  <text x="150" y="163"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">one whole week</text>
+  <rect x="162" y="134" width="210.8" height="22" rx="3" fill="#cf7a1f" />
+  <text x="380.8" y="151"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">at least $2,237</text>
+
+  <text x="150" y="190"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Codex</text>
+  <text x="150" y="207"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">two windows</text>
+  <rect x="163" y="179" width="207.9" height="20" fill="none" stroke="#cf7a1f"
+    stroke-width="2" stroke-dasharray="4 3" />
+  <text x="379.9" y="195"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">projected $2,227</text>
+
+  <text x="24" y="236"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Claude: two windows ran 0 to 100%, four are projections.</text>
+  <text x="24" y="253"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Antigravity: the week's closing percentage was never saved.</text>
+  <text x="24" y="270"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af">Dashed: a projection only.</text>
+</svg>

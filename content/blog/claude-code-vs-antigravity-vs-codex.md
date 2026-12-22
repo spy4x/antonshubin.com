@@ -263,7 +263,9 @@ count the credits; the rest is yours to price.
 - **The weekly limits come from my own logs, priced at list prices.** My other
   agents shared the Claude and Antigravity accounts during the test, so those
   limits come from separate measurements: four full weeks for Claude, and for
-  Antigravity a projection from 2.65 days, not a full week.
+  Antigravity a projection from 2.65 days, not a full week. I measured newer
+  limits a week later in
+  [what each $200 plan holds](/blog/claude-codex-antigravity-200-plans).
 - **The reviewers are AI models.** Two of them, from two vendors, and both also
   competed. A person reading the 60 diffs might rank them differently.
 

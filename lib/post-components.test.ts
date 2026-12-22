@@ -277,6 +277,7 @@ const POSTS_WITH_COMPONENTS: Record<string, string[]> = {
   "is-my-ai-built-app-safe-to-launch": ["LaunchCheck"],
   "neon-hydrogen-carbon-fable-agent-costs": ["StepVsRateExplorer"],
   "claude-code-vs-antigravity-vs-codex": ["SubscriptionTaskCalculator"],
+  "claude-codex-antigravity-200-plans": ["PlanWeekCalculator"],
 }
 
 Deno.test("toDevToMarkdown leaves a post without components byte for byte", async () => {
@@ -349,6 +350,10 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
     "claude-code-vs-antigravity-vs-codex": [
       "| Hydrogen (medium), Antigravity (projected) | 13,633 | $0.015 |",
       "#tasks-per-200>",
+    ],
+    "claude-codex-antigravity-200-plans": [
+      "| Google AI Ultra 20x, in Antigravity | at least $2,237 | at most 104% |",
+      "#price-your-week>",
     ],
   }
   for (const [slug, parts] of Object.entries(expected)) {

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="299"
+  viewBox="0 0 560 299" role="img" aria-labelledby="title desc">
+  <title id="title">Finished tasks in a $200 month</title>
+  <desc
+    id="desc">Finished tasks a month that one $200 plan's weekly limits pay for, if you use all of them: Claude Opus 5.5 on Claude about 7,930; Gemini 4 Neon on Antigravity at least 7,781; GPT-6.3 Astra on Codex a projected 3,858. A capacity, and a count of volume, never quality.</desc>
+  <rect width="560" height="299" rx="12" fill="#25211d" />
+  <text x="24" y="36"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="20" fill="#efebe2"
+    font-weight="600">Finished tasks in a $200 month</text>
+  <text x="24" y="60"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" fill="#bcb7af">Checks green, two AI reviewers passed</text>
+
+  <text x="150" y="102"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Opus 5.5</text>
+  <text x="150" y="119"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Claude</text>
+  <rect x="162" y="90" width="220.0" height="22" rx="3" fill="#cf7a1f" />
+  <text x="390.0" y="107"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">about 7,930</text>
+
+  <text x="150" y="146"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Neon</text>
+  <text x="150" y="163"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Antigravity</text>
+  <rect x="162" y="134" width="215.9" height="22" rx="3" fill="#cf7a1f" />
+  <text x="385.9" y="151"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">at least 7,781</text>
+
+  <text x="150" y="190"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Astra</text>
+  <text x="150" y="207"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Codex</text>
+  <rect x="163" y="179" width="105.0" height="20" fill="none" stroke="#cf7a1f"
+    stroke-width="2" stroke-dasharray="4 3" />
+  <text x="277.0" y="195"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">projected 3,858</text>
+
+  <text x="24" y="236"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Capacity if you use every weekly limit in full. Volume, never quality.</text>
+  <text x="24" y="253"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">API cost per task: Opus $1.28, Neon $1.25, Astra $2.51.</text>
+  <text x="24" y="270"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af">Dashed: a projection only.</text>
+</svg>

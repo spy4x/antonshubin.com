@@ -231,7 +231,8 @@ says.
 
 I gave six models from three vendors the same ten real issues.
 [Fable 5.2 cost 2.77 times less than Gemini 4 Carbon, at twice the token price](/blog/neon-hydrogen-carbon-fable-agent-costs),
-while Gemini 4's cheapest model stayed cheap.
+while Gemini 4's cheapest model stayed cheap. A week later I measured
+[what a $200 plan holds on Claude, Codex and Antigravity](/blog/claude-codex-antigravity-200-plans).
 
 ## What this doesn't prove
 

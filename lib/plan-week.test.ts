@@ -1,5 +1,12 @@
-import { assertAlmostEquals, assertEquals } from "jsr:@std/assert@^1"
+import {
+  assertAlmostEquals,
+  assertEquals,
+  assertStringIncludes,
+} from "jsr:@std/assert@^1"
 import file from "../content/blog/data/claude-codex-antigravity-200-plans.json" with {
+  type: "json",
+}
+import tasks from "../content/blog/data/claude-code-vs-antigravity-vs-codex.json" with {
   type: "json",
 }
 import { PLAN_WEEK_DATA } from "./plan-week-data.ts"
@@ -125,4 +132,30 @@ Deno.test("the Dev.to fallback compares my week with all three plans", () => {
     "| ChatGPT Pro, in Codex | a projected $2,227 | a projected 105% |",
     "| Google AI Ultra 20x, in Antigravity | at least $2,237 | at most 104% |",
   ])
+})
+
+Deno.test("the post quotes the limits and the task counts its data gives", async () => {
+  const post = (await Deno.readTextFile(
+    "content/blog/claude-codex-antigravity-200-plans.md",
+  )).replace(/\s+/g, " ")
+  const economics = tasks.subscription200Economics
+  const { weeksPerMonth } = economics.claudeIndividualUltra200
+  const monthly = (id: string, usdPerTask: number) =>
+    Math.round(plan(id).weeklyUsd * weeksPerMonth / usdPerTask)
+      .toLocaleString("en-US")
+  const opus = economics.claudeIndividualUltra200.byModel.opus
+  const neon = economics.antigravityGoogleAiUltra200.byModel.neon
+  const astra = economics.codexChatGptPro200_fullWindow62.byModel.astra
+  for (
+    const figure of [
+      ...PLAN_WEEK_DATA.plans.map(limitText),
+      `about ${monthly("claude", opus.allInDualGateApiCostPerPassedTaskUsd)};`,
+      `at least ${
+        monthly("antigravity", neon.allInDualGateApiCostPerPassedTaskUsd)
+      };`,
+      `a projected ${
+        monthly("codex", astra.allInDualGateApiCostPerPassedTaskUsd)
+      }]`,
+    ]
+  ) assertStringIncludes(post, figure)
 })
