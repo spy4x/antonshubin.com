@@ -260,8 +260,10 @@ cd antonshubin.com
 deno task plan-value --only codex --since 2026-12-15T00:00Z
 ```
 
-Change the date to the start of your own week. The top of the script explains
-the flags for Claude and Antigravity.
+Change the date to the start of your own week. If you keep Codex logs in more
+than one folder, name each with `--codex`. I forgot one, and my limit came out
+at half its size. The top of the script explains the flags for Claude and
+Antigravity.
 
 If you use Antigravity, run `agy usage --json > usage.json` right before the
 weekly reset. Set an alarm. I clearly should have.
