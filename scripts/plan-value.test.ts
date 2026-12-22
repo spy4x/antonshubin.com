@@ -610,3 +610,78 @@ Deno.test("uses the longer of two copies of one Codex log, whichever folder come
     await Deno.remove(dir, { recursive: true })
   }
 })
+
+/** A Claude Code transcript line of one model reply. */
+function reply(session: string, id: string, output: number) {
+  return JSON.stringify({
+    type: "assistant",
+    timestamp: "2026-12-16T10:00:00Z",
+    sessionId: session,
+    message: {
+      id,
+      model: "claude-opus-5-5",
+      usage: { input_tokens: 7, output_tokens: output },
+    },
+  })
+}
+
+Deno.test("counts a Claude message copied into a second file once, at its larger output", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(`${dir}/first.jsonl`, reply("s1", "m1", 10))
+    await Deno.writeTextFile(`${dir}/second.jsonl`, reply("s1", "m1", 500))
+    const { stdout } = await runScript([
+      "--json",
+      "--only",
+      "claude",
+      "--claude-projects",
+      dir,
+      "--claude-plan",
+      `mine=${dir}`,
+      "--since",
+      "2026-12-15T00:00Z",
+    ])
+    const model = JSON.parse(stdout).unmatchedClaude.models["claude-opus-5-5"]
+    assertEquals([model.requests, model.output], [1, 500])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})
+
+Deno.test("adds up every Claude request of one plan in its window", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(
+      `${dir}/session.jsonl`,
+      [reply("s1", "m1", 10), reply("s1", "m2", 20), reply("s1", "m3", 40)]
+        .join("\n"),
+    )
+    await Deno.writeTextFile(`${dir}/sessions.json`, `{"s1":"mine"}`)
+    await Deno.writeTextFile(
+      `${dir}/plan-usage-history.json`,
+      JSON.stringify({
+        samples: [
+          { t: at("2026-12-16T09:00:00Z"), u: { sd: 0 } },
+          { t: at("2026-12-16T11:00:00Z"), u: { sd: 50 } },
+        ],
+      }),
+    )
+    const { stdout } = await runScript([
+      "--json",
+      "--only",
+      "claude",
+      "--claude-projects",
+      dir,
+      "--claude-plan",
+      `mine=${dir}`,
+      "--claude-sessions",
+      `${dir}/sessions.json`,
+      "--since",
+      "2026-12-15T00:00Z",
+    ])
+    const [w] = JSON.parse(stdout).windows
+    assertEquals([w.requests, w.models["claude-opus-5-5"].output], [3, 70])
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
+})

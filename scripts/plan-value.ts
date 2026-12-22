@@ -502,8 +502,11 @@ async function claudeWindows(
   const unmatched: Request[] = []
   for (const r of byId.values()) {
     const plan = planOf.get(r.session ?? "")
-    if (plan) byPlan.set(plan, [...byPlan.get(plan) ?? [], r])
-    else if (!skipped.has(r.session ?? "")) unmatched.push(r)
+    if (plan) {
+      const own = byPlan.get(plan)
+      if (own) own.push(r)
+      else byPlan.set(plan, [r])
+    } else if (!skipped.has(r.session ?? "")) unmatched.push(r)
   }
   const windows: PlanWindow[] = []
   for (const p of plans) {
