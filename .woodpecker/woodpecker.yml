@@ -129,7 +129,9 @@ steps:
   # installs. One
   # step, after the browser shards: a busy CPU lowers the performance score.
   # Pages near the 95 line failed both beside the browser shards and when three
-  # Lighthouse shards ran side by side (pipelines 1998 and 2004).
+  # Lighthouse shards ran side by side (pipelines 1998 and 2004). On a pull
+  # request a performance miss from a busy host passes only if the merge base,
+  # built here, serves the same bytes (run.sh); run.sh fetches that history.
   lighthouse:
     image: *playwright
     commands:

@@ -9,6 +9,13 @@
 # median, and measures a page below budget once more before failing it (verdict.ts). The Umami
 # script is blocked during the runs: its `/umami` proxy exists only in production, and its 404
 # would cost best practices. Each run's report lands in .lighthouseci/reports/.
+# A busy host lowers performance scores. When every page that failed twice missed only performance,
+# mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
+# (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
+# those pages loaded (compare.ts). All the same bytes: the change cannot have slowed the pages, and
+# the check passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any
+# step that fails: it stays red. Limits: a page whose bytes the change touches gets no relief, and a
+# change that only makes the server slower passes here on a busy host, left to the nightly run.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
@@ -32,6 +39,8 @@ SCRATCH=$(mktemp -d)
 # scratch folder names any Chrome left over, which gets a KILL.
 SERVER_GROUPS=()
 RUNNER=
+# The base's worktree, when the comparison below makes one.
+BASE_DIR=
 cleanup() {
   set +e
   for group in "${SERVER_GROUPS[@]}"; do kill -TERM -- "-$group" 2>/dev/null; done
@@ -46,6 +55,11 @@ cleanup() {
   # `deno serve` does not exit on SIGTERM when it has open connections: stop it for good.
   for group in "${SERVER_GROUPS[@]}"; do kill -KILL -- "-$group" 2>/dev/null; done
   [ -n "$RUNNER" ] && kill -KILL "$RUNNER" 2>/dev/null
+  # Only this run's own worktree, by path, locked or not (twice -f): no prune.
+  if [ -n "$BASE_DIR" ]; then
+    git -C "$ROOT" worktree remove -f -f "$BASE_DIR" 2>/dev/null
+    [ -d "$BASE_DIR" ] && find "$BASE_DIR" -delete 2>/dev/null
+  fi
   pkill -KILL -f -- "--user-data-dir=$SCRATCH/chrome" 2>/dev/null
   SERVER_GROUPS=()
   RUNNER=
@@ -66,11 +80,66 @@ wait_for() { # <name> <pid> <url>
   return 1
 }
 
+# Runs a command of the base comparison under its own deadline and process group, so a signal to
+# this script runs the traps at once and cleanup stops it; its output goes to $SCRATCH/<name>.log.
+step() { # <name> <seconds> <command...>
+  timeout -k 10 "$2" "${@:3}" >"$SCRATCH/$1.log" 2>&1 &
+  SERVER_GROUPS+=($!)
+  wait "$!" && return 0
+  tail -n 40 "$SCRATCH/$1.log"
+  return 1
+}
+
+red() { # <why>
+  echo "lighthouse: the red verdict stands: $1"
+  return 1
+}
+
+# Passes (0) only when the merge base's build serves the same bytes as this one for every path the
+# doubtful pages loaded. Every failure returns 1 itself: `set -e` is off under `||`.
+same_as_base() {
+  local head base target shallow port
+  target=${CI_COMMIT_TARGET_BRANCH:-main}
+  head=$(git rev-parse HEAD) || { red "no git HEAD"; return 1; }
+  shallow=$(git rev-parse --is-shallow-repository) || { red "no git repository"; return 1; }
+  # CI clones one commit with no trees: get the history, still with no trees. A full clone is left
+  # as it is: --filter would turn it into a partial one.
+  local fetch=(git fetch --no-tags origin "+refs/heads/$target:refs/remotes/origin/$target")
+  [ "$shallow" = true ] && fetch+=("$head" --unshallow --filter=tree:0)
+  step fetch 300 "${fetch[@]}" || { red "git fetch of $target failed"; return 1; }
+  base=$(git merge-base HEAD "origin/$target") || { red "no merge base with $target"; return 1; }
+  [ "$base" != "$head" ] || { red "HEAD is on $target: no base to compare with"; return 1; }
+  echo "lighthouse: only performance, mostly on a busy CPU: comparing with the base $base"
+  # Inside this checkout (ignored by git), not in $SCRATCH: the build's chunks depend on where
+  # the sources are, and a build under /tmp named its files unlike one under /home.
+  BASE_DIR=$(mktemp -d "$ROOT/.lighthouseci/base.XXXXXX") || { red "no folder for $base"; return 1; }
+  step worktree 300 git worktree add --detach "$BASE_DIR" "$base" ||
+    { red "no worktree of $base"; return 1; }
+  cd "$BASE_DIR" || { red "no worktree of $base"; return 1; }
+  step install 600 deno install --frozen || { red "install of $base failed"; return 1; }
+  # The build id is in the pages: HEAD's, as this build has, or every page would differ.
+  step build 600 env "DENO_DEPLOYMENT_ID=$head" deno task build ||
+    { red "build of $base failed"; return 1; }
+  port=$(free_ports 1) || { red "no free port"; return 1; }
+  timeout "$SERVER_LIMIT" deno serve -A --port "$port" --host 127.0.0.1 _fresh/server.js \
+    >"$SCRATCH/base-site.log" 2>&1 &
+  SERVER_GROUPS+=($!)
+  wait_for base-site "$!" "http://127.0.0.1:$port/" || { red "the base site did not start"; return 1; }
+  cd "$SCRATCH" || return 1
+  step compare 600 deno run --no-config --no-lock --allow-net=127.0.0.1 --allow-read="$SCRATCH" \
+    "$HERE/compare.ts" "$SCRATCH/doubtful.json" "http://127.0.0.1:$SITE_PORT" \
+    "http://127.0.0.1:$port" "$base" || { red "not the same bytes as $base"; return 1; }
+  cat "$SCRATCH/compare.log"
+}
+
 # Two free ports from the OS, both held until both are known, so they differ. Another process can
 # take one before the servers bind it; then that server fails to start and wait_for says so.
-read -r SITE_PORT NGINX_PORT < <(deno eval --no-config \
-  'const [a, b] = [0, 0].map(() => Deno.listen({ hostname: "127.0.0.1", port: 0 }))
-   console.log(a.addr.port, b.addr.port); a.close(); b.close()')
+free_ports() { # <count>
+  deno eval --no-config \
+    'const all = [...Array(Number(Deno.args[0]))].map(() => Deno.listen({ hostname: "127.0.0.1", port: 0 }))
+     console.log(all.map((l) => l.addr.port).join(" ")); all.forEach((l) => l.close())' "$1"
+}
+read -r SITE_PORT NGINX_PORT < <(free_ports 2)
 [ -n "${NGINX_PORT:-}" ] || { echo "no free ports"; exit 1; }
 echo "site on 127.0.0.1:$SITE_PORT, nginx on 127.0.0.1:$NGINX_PORT"
 
@@ -94,7 +163,7 @@ wait_for nginx "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$NGINX_PORT/"
 # the Deno cache: no node_modules folder. In the background, so a signal to this script runs the
 # traps at once instead of after Lighthouse finishes.
 cd "$SCRATCH"
-deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
+LIGHTHOUSE_DOUBTFUL_FILE="$SCRATCH/doubtful.json" deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
   "$HERE/runner.ts" "$HERE/lighthouserc.json" "$ROOT/.lighthouseci/reports" \
   "http://127.0.0.1:$NGINX_PORT" "$SCRATCH/chrome" "$@" &
 RUNNER=$!
@@ -102,4 +171,8 @@ status=0
 wait "$RUNNER" || status=$?
 RUNNER=
 cd "$ROOT"
+if [ "$status" = 3 ]; then
+  status=0
+  same_as_base || status=1
+fi
 exit "$status"

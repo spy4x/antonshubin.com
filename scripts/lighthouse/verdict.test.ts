@@ -1,5 +1,6 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
+  doubtfulPages,
   failedPages,
   median,
   needsAnotherRun,
@@ -167,4 +168,65 @@ Deno.test(`readProfile defaults to mobile and accepts mobile and desktop`, () =>
 
 Deno.test(`readProfile refuses any other profile`, () => {
   assertThrows(() => readProfile(`tablet`), Error, `must be mobile or desktop`)
+})
+
+// Which pages that failed both passes may have failed from host load alone.
+
+/** One failed pass: every run's performance score, and the CPU index it was taken on. */
+const pass = (...runs: [number | null, number?][]) => ({
+  url: `${BASE}/about`,
+  runs: runs.map(([performance]) => run(performance)),
+  benchmarks: runs.map(([, index]) => index),
+})
+const doubtful = (
+  first: ReturnType<typeof pass>,
+  retried: ReturnType<typeof pass>,
+) => doubtfulPages([first], [retried], budgets, 3)
+
+Deno.test("performance missed only on a busy CPU is doubtful", () => {
+  const busy = pass([0.7, 800], [0.6, 130])
+  assertEquals(doubtful(busy, busy), [`${BASE}/about`])
+})
+
+Deno.test("a page that also misses another budget, in either pass, is not doubtful", () => {
+  const busy = pass([0.7, 800], [0.6, 130])
+  const seo = { ...busy, runs: [run(0.7, 0.9), run(0.6, 0.9)] }
+  assertEquals(doubtful(seo, busy), [])
+  assertEquals(doubtful(busy, seo), [])
+})
+
+Deno.test("a run with no performance score is not doubtful", () => {
+  const busy = pass([0.7, 800], [0.6, 130])
+  const broken = pass([null, 800], [0.6, 130])
+  assertEquals(doubtful(broken, busy), [])
+  assertEquals(doubtful(busy, broken), [])
+})
+
+Deno.test("two failing runs on a quiet CPU, across both passes, are a real miss", () => {
+  const one = pass([0.7, 2000], [0.6, 130])
+  const busy = pass([0.7, 800], [0.6, 130])
+  assertEquals(doubtful(one, busy), [`${BASE}/about`])
+  assertEquals(doubtful(one, one), [])
+})
+
+Deno.test("a benchmark index just under the quiet line counts as busy", () => {
+  const under = pass([0.7, 1999], [0.6, 1999])
+  assertEquals(doubtful(under, under), [`${BASE}/about`])
+})
+
+Deno.test("a passing run on a quiet CPU does not count against the page", () => {
+  const mixed = pass([0.99, 2900], [0.6, 130], [0.6, 130])
+  assertEquals(doubtful(mixed, mixed), [`${BASE}/about`])
+})
+
+Deno.test("a missing or NaN benchmark index counts as quiet", () => {
+  for (const index of [undefined, NaN]) {
+    const unknown = pass([0.7, index], [0.6, 130])
+    assertEquals(doubtful(unknown, unknown), [])
+  }
+})
+
+Deno.test("a failing page with no retry is not doubtful", () => {
+  const busy = pass([0.7, 800], [0.6, 130])
+  assertEquals(doubtfulPages([busy], [], budgets, 3), [])
 })

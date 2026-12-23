@@ -1,6 +1,7 @@
 // The budget logic of the Lighthouse check (scripts/lighthouse/runner.ts): what lighthouserc.json
-// asks for, which of its pages to measure, when a page's median verdict is settled, and which
-// pages get their one retry and still fail. No imports, so the project's `deno check`
+// asks for, which of its pages to measure, when a page's median verdict is settled, which pages
+// get their one retry and still fail, and which of those a busy host alone may have failed (run.sh
+// then compares their bytes with the base, compare.ts). No imports, so the project's `deno check`
 // and `deno test` cover it while runner.ts, which imports Lighthouse from npm, runs outside the
 // project config.
 
@@ -137,6 +138,8 @@ export function selectUrls(
 export interface PageRuns {
   url: string
   runs: Record<string, number | null>[]
+  /** Lighthouse's `environment.benchmarkIndex` of each run: how fast the CPU was then. */
+  benchmarks?: (number | undefined)[]
 }
 
 /** The budgets a page's runs miss, by median verdict. */
@@ -178,6 +181,45 @@ export function failedPages(
   return pagesToRetry(first, budgets, runs).filter((url) => {
     const again = retried.find((p) => p.url === url)
     return !again || missedBudgets(again, budgets, runs).length > 0
+  })
+}
+
+/**
+ * A run with a `benchmarkIndex` from here up had a quiet CPU, so its score counts. The idle CI
+ * host reads about 2600 to 3000; the low scores a busy host gave came with 130 to 1900.
+ */
+export const QUIET_BENCHMARK_INDEX = 2000
+
+/**
+ * The failed pages that host load alone may have failed: in both passes only `performance` is
+ * missed, every run has a performance score, and the failing runs on a quiet CPU (a missing index
+ * counts as quiet) are too few to decide a median. Every other failed page is a real failure.
+ */
+export function doubtfulPages(
+  first: PageRuns[],
+  retried: PageRuns[],
+  budgets: Budget[],
+  runs: number,
+): string[] {
+  const needed = (runs + 1) / 2
+  const minScore = budgets.find((b) => b.category === `performance`)?.minScore
+  return failedPages(first, retried, budgets, runs).filter((url) => {
+    const passes = [first, retried].map((pass) =>
+      pass.find((p) => p.url === url)
+    )
+    let quietFailures = 0
+    for (const page of passes) {
+      if (!page || minScore === undefined) return false
+      const missed = missedBudgets(page, budgets, runs)
+      if (missed.some((b) => b.category !== `performance`)) return false
+      for (const [i, run] of page.runs.entries()) {
+        const score = run.performance ?? null
+        if (score === null) return false
+        const busy = (page.benchmarks?.[i] ?? NaN) < QUIET_BENCHMARK_INDEX
+        if (score < minScore && !busy) quietFailures++
+      }
+    }
+    return quietFailures < needed
   })
 }
 

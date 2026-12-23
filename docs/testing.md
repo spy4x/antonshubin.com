@@ -43,7 +43,17 @@ them.
   (`scripts/lighthouse/verdict.ts`). A page below budget is measured once more,
   fresh, after the full pass, and fails the step only if it fails again: under a
   loaded CI host a page nobody touched can drop just under 95. The site and
-  nginx run on free ports, so two runs on one machine do not collide.
+  nginx run on free ports, so two runs on one machine do not collide. A much
+  busier host can fail both passes. When every failed page missed only
+  performance, with a score in every run and at most one failing run on a quiet
+  CPU (`benchmarkIndex` 2000 or more), `run.sh` builds the merge base with the
+  target branch and compares the two servers' answers for every path those pages
+  loaded (`scripts/lighthouse/compare.ts`). The same status, headers and bytes
+  (CSP nonce aside) pass the step, and the log says which pages were relaxed.
+  Everything else stays red. A page whose bytes the change touches gets no
+  relief. A change that only makes the server slower passes on a busy host and
+  is left to the nightly run on `main`, which has no base to compare with and so
+  stays strict. `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
