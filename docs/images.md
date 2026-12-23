@@ -25,6 +25,10 @@ no Chromium) never runs it, it only serves the PNGs already committed.
 exactly 1200×630, reading each file's PNG header directly — deterministic and
 offline, no browser needed to run the check itself.
 
+`.ringmaster/generated.json` lists what `deno task og` writes, so a merge can
+rebuild those files instead of resolving their conflicts by hand. Update it when
+the task starts writing somewhere else or one of its paths moves.
+
 The repository's GitHub social preview, `docs/social-preview.png` (1280×640,
 #291), is a separate task because its screenshot comes from the built home page:
 `deno task social-preview` builds first, boots the site with `startSite()`,
