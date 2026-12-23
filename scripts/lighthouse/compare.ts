@@ -1,9 +1,11 @@
-// Whether the base's build serves what this one does, for run.sh when a busy host may have failed
+// Whether the base's build serves what this one does, and as fast, for run.sh when a busy host may have failed
 // Lighthouse's performance budget: `deno run ... compare.ts <doubtful.json> <this site's URL>
 // <base site's URL> <base sha>`. doubtful.json is runner.ts's list of those pages and the paths
-// their runs loaded. Asks both servers for every path, once, one after another, and compares
-// status, headers and body bytes. Exits 0 when all are the same, else 1, naming the first that
-// differs. No imports: run.sh runs it with --no-config.
+// their runs loaded. For every path it asks both servers, one after another: once to compare
+// status, headers and body bytes, then, both warm, to time full answers. Exits 0 when all are the
+// same and none is slower here, else 1, naming the first that differs. run.sh runs it with
+// --no-config, so it imports only local files that need no config.
+import { median } from "./verdict.ts"
 
 /**
  * Headers whose value says when an answer or its file was made: two builds of the same source
@@ -11,6 +13,15 @@
  * presence is compared; the content is compared byte for byte anyway.
  */
 const TIMED = [`date`, `etag`, `last-modified`]
+
+/** This build's median full response may trail the base's by this much, and no more. */
+const SLOWER_MS = 100
+
+/** Timed answers per server and path, after the compared one has warmed it. */
+const TIMINGS = 5
+
+const request = (url: string, get: typeof fetch) =>
+  get(url, { redirect: `manual`, signal: AbortSignal.timeout(30_000) })
 
 /**
  * One answer as comparable text, the body byte for byte (`latin1` maps every byte to its own
@@ -20,10 +31,7 @@ async function read(
   url: string,
   get: typeof fetch,
 ): Promise<{ status: string; headers: string; body: string }> {
-  const response = await get(url, {
-    redirect: `manual`,
-    signal: AbortSignal.timeout(30_000),
-  })
+  const response = await request(url, get)
   const csp = response.headers.get(`content-security-policy`) ?? ``
   const nonce = csp.match(/'nonce-([^']+)'/)?.[1]
   const plain = (text: string) =>
@@ -41,7 +49,35 @@ async function read(
 }
 
 /**
- * Null when both servers answer every path alike, else the first path that differs and how. No
+ * Null unless this build's median time from request to last body byte is over `SLOWER_MS` above
+ * the base's. The requests go one at a time and take turns at going first, so what else loads the
+ * host falls on both alike.
+ */
+async function slower(
+  head: string,
+  base: string,
+  get: typeof fetch,
+  now: () => number,
+): Promise<string | null> {
+  const ours: number[] = []
+  const theirs: number[] = []
+  const sides = [[head, ours], [base, theirs]] as const
+  for (let i = 0; i < TIMINGS; i++) {
+    for (const [url, times] of i % 2 ? sides.toReversed() : sides) {
+      const start = now()
+      await (await request(url, get)).arrayBuffer()
+      times.push(now() - start)
+    }
+  }
+  const [here, there] = [median(ours), median(theirs)]
+  if (here - there <= SLOWER_MS) return null
+  return `median response ${Math.round(here)} ms, ${
+    Math.round(there)
+  } ms on the base`
+}
+
+/**
+ * Null when both servers answer every path alike and this one no slower, else the first path that differs and how. No
  * path to ask and a request that fails count as different: nothing was shown to be the same.
  */
 export async function firstDifference(
@@ -49,6 +85,7 @@ export async function firstDifference(
   head: string,
   base: string,
   get: typeof fetch = fetch,
+  now: () => number = () => performance.now(),
 ): Promise<string | null> {
   if (paths.length === 0) return `no path to compare`
   for (const path of paths) {
@@ -58,6 +95,8 @@ export async function firstDifference(
       for (const part of [`status`, `headers`, `body`] as const) {
         if (ours[part] !== theirs[part]) return `${path}: different ${part}`
       }
+      const slow = await slower(head + path, base + path, get, now)
+      if (slow) return `${path}: ${slow}`
     } catch (error) {
       return `${path}: ${(error as Error).message}`
     }
@@ -90,6 +129,8 @@ if (import.meta.main) {
     )
   }
   console.log(
-    `Each serves the same bytes as ${sha}, so this change cannot have slowed it.`,
+    `Each serves the same bytes as ${sha}, no path over ${SLOWER_MS} ms ` +
+      `slower at the median: nothing measured here points at this change. Not seen: a smaller ` +
+      `slowdown, or one only under parallel requests (the nightly run covers both).`,
   )
 }

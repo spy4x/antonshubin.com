@@ -71,12 +71,15 @@ Deno.test("every path is asked of both servers, without following redirects", as
     return Promise.resolve(answer(`aaaa`))
   }
   await compare(get)
-  assertEquals(asked, [
-    `${HEAD}/ manual`,
-    `${BASE}/ manual`,
-    `${HEAD}/a.js?v=1 manual`,
-    `${BASE}/a.js?v=1 manual`,
-  ])
+  // Per path: one request each to compare, then five timed pairs whose first
+  // server alternates.
+  const order = [`hb`, `hb`, `bh`, `hb`, `bh`, `hb`].join(``)
+  assertEquals(
+    asked,
+    [`/`, `/a.js?v=1`].flatMap((path) =>
+      [...order].map((s) => `${s === `h` ? HEAD : BASE}${path} manual`)
+    ),
+  )
 })
 
 Deno.test("a file's time, and the etag made from it, are not a difference, a missing one is", async () => {
@@ -89,4 +92,54 @@ Deno.test("a file's time, and the etag made from it, are not a difference, a mis
     })
   assertEquals(await compare(servers(file(`a`), file(`b`))), null)
   assert(await compare(servers(file(`a`), file())))
+})
+
+/**
+ * Compares one path of two servers on a clock only they move: each answer's
+ * body arrives after the given milliseconds. The first answer of each, the one
+ * compared, takes 5 s, as a cold server's does.
+ */
+function timed(head: number[], base: number[]) {
+  let clock = 0
+  const times: Record<string, number[]> = {
+    [HEAD]: [5000, ...head],
+    [BASE]: [5000, ...base],
+  }
+  const get: typeof fetch = (input) => {
+    const ms = times[new URL(String(input)).origin].shift()!
+    const body = new ReadableStream({
+      pull(controller) {
+        clock += ms
+        controller.close()
+      },
+    }, { highWaterMark: 0 })
+    return Promise.resolve(new Response(body))
+  }
+  return firstDifference([`/`], HEAD, BASE, get, () => clock)
+}
+
+const five = (ms: number) => Array<number>(5).fill(ms)
+
+Deno.test("a server slower than the base is a difference naming both medians", async () => {
+  assertEquals(
+    await timed(five(1508), five(8)),
+    `/: median response 1508 ms, 8 ms on the base`,
+  )
+})
+
+Deno.test("two equally slow servers show no difference", async () => {
+  assertEquals(await timed(five(1500), five(1500)), null)
+})
+
+Deno.test("one slow answer out of five is not a difference", async () => {
+  assertEquals(await timed([10, 10, 3000, 10, 10], five(10)), null)
+})
+
+Deno.test("a median exactly 100 ms above the base's passes, 101 ms does not", async () => {
+  assertEquals(await timed(five(110), five(10)), null)
+  assert(await timed(five(111), five(10)))
+})
+
+Deno.test("a base slower than this build is not a difference", async () => {
+  assertEquals(await timed(five(10), five(500)), null)
 })

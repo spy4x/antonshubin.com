@@ -1,7 +1,7 @@
 // The budget logic of the Lighthouse check (scripts/lighthouse/runner.ts): what lighthouserc.json
 // asks for, which of its pages to measure, when a page's median verdict is settled, which pages
 // get their one retry and still fail, and which of those a busy host alone may have failed (run.sh
-// then compares their bytes with the base, compare.ts). No imports, so the project's `deno check`
+// then compares their bytes and response times with the base, compare.ts). No imports, so the project's `deno check`
 // and `deno test` cover it while runner.ts, which imports Lighthouse from npm, runs outside the
 // project config.
 

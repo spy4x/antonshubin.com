@@ -48,14 +48,16 @@ them.
   performance, with a score in every run and at most one failing run on a quiet
   CPU (`benchmarkIndex` 2000 or more), `run.sh` builds the merge base with the
   target branch and compares the two servers' answers for every path those pages
-  loaded (`scripts/lighthouse/compare.ts`). The same status, headers and bytes
-  (CSP nonce aside) pass the step, and the log says which pages were relaxed.
-  Everything else stays red. A page whose bytes the change touches gets no
-  relief, and neither does a change under `scripts/lighthouse/` or
-  `.woodpecker/`, which can lower a score with the same bytes. A change that
-  only makes the server slower, there or anywhere else, is not seen by the
-  bytes: outside those two folders it passes on a busy host and is left to the
-  nightly run on `main`, which has no base to compare with and so stays strict.
+  loaded (`scripts/lighthouse/compare.ts`). It then times five full responses
+  per server and path, one at a time, alternating which server goes first. The
+  step passes when the status, headers and bytes are the same (CSP nonce aside)
+  and no path's median is more than 100 ms above the base's: nothing measured
+  here points at the change. The log says which pages were relaxed. Everything
+  else stays red. A page whose bytes the change touches gets no relief, and
+  neither does a change under `scripts/lighthouse/` or `.woodpecker/`, which can
+  lower a score with the same bytes. Not seen: a slowdown under 100 ms per
+  response, or one that shows only under parallel requests. The nightly run on
+  `main` covers those: it has no base to compare with and so stays strict.
   `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:

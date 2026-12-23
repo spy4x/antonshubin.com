@@ -12,12 +12,13 @@
 # A busy host lowers performance scores. When every page that failed twice missed only performance,
 # mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
 # (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
-# those pages loaded (compare.ts). All the same bytes: the change cannot have slowed the pages, and
-# the check passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any
-# step that fails: it stays red. Limits: a page whose bytes the change touches gets no relief; nor
-# does a change under scripts/lighthouse/ or .woodpecker/, which can lower a score with the same
-# bytes; and a change elsewhere that only makes the server slower passes here on a busy host, left
-# to the nightly run.
+# those pages loaded (compare.ts), then times both on each. All the same bytes and no response more
+# than 100 ms slower at the median: nothing measured here points at this change, and the check
+# passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any step that
+# fails: it stays red. Limits: a page whose bytes the change touches gets no relief; nor does a
+# change under scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not
+# seen: a slowdown under 100 ms per response, or one that shows only under parallel requests; the
+# strict nightly run on main covers those.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
@@ -97,8 +98,8 @@ red() { # <why>
   return 1
 }
 
-# Passes (0) only when the merge base's build serves the same bytes as this one for every path the
-# doubtful pages loaded. Every failure returns 1 itself: `set -e` is off under `||`.
+# Passes (0) only when the merge base's build serves the same bytes as this one, and no faster by
+# more than 100 ms, for every path the doubtful pages loaded. Every failure returns 1 itself: `set -e` is off under `||`.
 same_as_base() {
   local head base target shallow port
   target=${CI_COMMIT_TARGET_BRANCH:-main}
@@ -138,7 +139,7 @@ same_as_base() {
   cd "$SCRATCH" || return 1
   step compare 600 deno run --no-config --no-lock --allow-net=127.0.0.1 --allow-read="$SCRATCH" \
     "$HERE/compare.ts" "$SCRATCH/doubtful.json" "http://127.0.0.1:$SITE_PORT" \
-    "http://127.0.0.1:$port" "$base" || { red "not the same bytes as $base"; return 1; }
+    "http://127.0.0.1:$port" "$base" || { red "not the same bytes as $base, or slower"; return 1; }
   cat "$SCRATCH/compare.log"
 }
 
