@@ -51,9 +51,12 @@ them.
   loaded (`scripts/lighthouse/compare.ts`). The same status, headers and bytes
   (CSP nonce aside) pass the step, and the log says which pages were relaxed.
   Everything else stays red. A page whose bytes the change touches gets no
-  relief. A change that only makes the server slower passes on a busy host and
-  is left to the nightly run on `main`, which has no base to compare with and so
-  stays strict. `lighthouse:live` never relaxes anything.
+  relief, and neither does a change under `scripts/lighthouse/` or
+  `.woodpecker/`, which can lower a score with the same bytes. A change that
+  only makes the server slower, there or anywhere else, is not seen by the
+  bytes: outside those two folders it passes on a busy host and is left to the
+  nightly run on `main`, which has no base to compare with and so stays strict.
+  `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of

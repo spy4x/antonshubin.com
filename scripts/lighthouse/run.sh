@@ -14,8 +14,10 @@
 # (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
 # those pages loaded (compare.ts). All the same bytes: the change cannot have slowed the pages, and
 # the check passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any
-# step that fails: it stays red. Limits: a page whose bytes the change touches gets no relief, and a
-# change that only makes the server slower passes here on a busy host, left to the nightly run.
+# step that fails: it stays red. Limits: a page whose bytes the change touches gets no relief; nor
+# does a change under scripts/lighthouse/ or .woodpecker/, which can lower a score with the same
+# bytes; and a change elsewhere that only makes the server slower passes here on a busy host, left
+# to the nightly run.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
@@ -109,6 +111,14 @@ same_as_base() {
   step fetch 300 "${fetch[@]}" || { red "git fetch of $target failed"; return 1; }
   base=$(git merge-base HEAD "origin/$target") || { red "no merge base with $target"; return 1; }
   [ "$base" != "$head" ] || { red "HEAD is on $target: no base to compare with"; return 1; }
+  # A change to the check itself (no gzip, another image) can slow the pages with the same bytes.
+  # Any git error counts as a change.
+  local measure=(scripts/lighthouse .woodpecker)
+  { step committed 300 git diff --quiet "$base" HEAD -- "${measure[@]}" &&
+    step uncommitted 300 git diff --quiet HEAD -- "${measure[@]}"; } || {
+    red "the check itself changed (${measure[*]}): run it again when the host is quieter"
+    return 1
+  }
   echo "lighthouse: only performance, mostly on a busy CPU: comparing with the base $base"
   # Inside this checkout (ignored by git), not in $SCRATCH: the build's chunks depend on where
   # the sources are, and a build under /tmp named its files unlike one under /home.
@@ -163,7 +173,8 @@ wait_for nginx "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$NGINX_PORT/"
 # the Deno cache: no node_modules folder. In the background, so a signal to this script runs the
 # traps at once instead of after Lighthouse finishes.
 cd "$SCRATCH"
-LIGHTHOUSE_DOUBTFUL_FILE="$SCRATCH/doubtful.json" deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
+LIGHTHOUSE_DOUBTFUL_FILE="$SCRATCH/doubtful.json" \
+  deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
   "$HERE/runner.ts" "$HERE/lighthouserc.json" "$ROOT/.lighthouseci/reports" \
   "http://127.0.0.1:$NGINX_PORT" "$SCRATCH/chrome" "$@" &
 RUNNER=$!
