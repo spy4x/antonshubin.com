@@ -6,6 +6,7 @@ import { Breadcrumb } from "../../components/Breadcrumb.tsx"
 import { Layout } from "../../components/Layout.tsx"
 import { NewsletterBlock } from "../../components/NewsletterBlock.tsx"
 import { PostCover } from "../../components/PostCover.tsx"
+import { SearchFieldTrigger } from "../../components/SearchFieldTrigger.tsx"
 import { type BlogArticle, blogArticles } from "../../lib/data.ts"
 import {
   archivedPosts,
@@ -151,7 +152,9 @@ export default define.page(function Blog(ctx) {
           </p>
         </div>
 
-        <nav aria-label="Topics" class="mt-8">
+        <SearchFieldTrigger class="mt-6" />
+
+        <nav aria-label="Topics" class="mt-6">
           <ul class="flex flex-wrap gap-2">
             {[...topicSections.map((s) => s.topic), {
               id: "archive",

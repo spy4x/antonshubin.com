@@ -224,6 +224,16 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("shadow-raised max-sm:min-w-24 sm:min-w-32 noscript:hidden pe-3 border-s-2 text-end bg-[var(--color-border-strong,oklch(0.64_0.025_264.364))] motion-safe:transition-[color,background-color,border-color] [[data-theme=ink]_&]:dark:bg-(--color-track) -mt-1 [[data-theme=ink]_&]:hover:bg-canvas max-w-2/5 first:nth-last-2:max-w-1/2 last:nth-2:max-w-1/2 only:max-w-none backdrop:bg-[oklch(0_0_0)] ring-(--color-scrim-foreground)/40 transition-shadow hover:ring-(--color-scrim-foreground) max-w-prose");
 /* @spy4x/preact-charts/bars (stacked, with a reference line) and /dot-plot. */
 @source inline("[--chart-1:#2a78d6] [--chart-2:#d95926] [--chart-3:#15935f] [--chart-4:#4a3aa7] [--chart-5:#c93f75] [--chart-6:#9a5b00] [--chart-7:#0b8aa0] [--chart-8:#6b7a00] flex-1 overflow-hidden rounded-sm h-full justify-end items-center self-stretch absolute -inset-y-1 border-l-2 border-dashed min-w-[4.5rem] text-right tabular-nums size-3 h-4 flex-wrap gap-x-4 gap-y-1 py-1 pr-3 font-normal sr-only w-4 grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(3.5rem,auto)] gap-x-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(4rem,auto)] py-2 mt-1 border-t pt-3 italic h-5 inset-x-0 top-1/2 h-px bg-[var(--color-border-subtle,oklch(0.928_0.006_264.531))] -translate-y-1/2 inset-y-0 bg-[var(--color-border-strong,oklch(0.707_0.022_261.325))] rounded-full border-2 size-4");
+/* @spy4x/preact-ui/site-search, /command-palette, /kbd and /palette-trigger (#485). */
+@source inline("contents flex flex-col flex-row items-center justify-between gap-1 gap-1.5 gap-2 gap-3 gap-4 border border-b border-t border-subtle border-control bg-surface bg-canvas bg-hover bg-track bg-selected text-foreground text-muted text-selected-foreground rounded rounded-sm rounded-md rounded-lg rounded-xl rounded-card px-1 px-1.5 px-2 px-3 px-4 py-0.5 py-1 py-1.5 py-2 py-2.5 py-3 ps-3 pe-2 pe-16 p-0 p-1 p-2 p-3 p-4 m-0 -mx-1 mt-1 mt-2 mb-auto mx-auto max-w-lg max-w-xl max-w-2xl max-h-[60dvh] max-h-[70dvh] max-h-[80dvh] max-h-[85dvh] min-h-9 min-h-11 sm:min-h-9 w-full w-fit min-w-0 min-w-6 shrink-0 flex-1 overflow-y-auto overflow-hidden truncate text-xs text-sm text-base text-start text-center text-pretty text-balance font-medium font-semibold leading-none leading-tight leading-snug tracking-tight cursor-pointer select-none outline-hidden focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus backdrop:bg-scrim backdrop:opacity-80 fixed inset-x-4 top-[10dvh] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 shadow-raised shadow-2xl size-3.5 size-4 size-5 hidden sm:inline-flex [@media(pointer:fine)]:inline-flex pointer-fine:flex [&_kbd]:text-current max-sm:absolute max-sm:end-16 max-sm:bottom-0 max-sm:translate-y-1/2 max-sm:bg-surface max-sm:px-1");
+
+/* Search sits under the portrait on desktop and replaces Tools in the phone
+   tab bar; Tools moves into the phone More sheet (#485). */
+@media (min-width: 768px) {
+  [data-e2e="rail-shell-rail"] li:has([data-nav-search-tab]) {
+    display: none;
+  }
+}
 
 /*
  * Self-hosted type (#184). Latin + Cyrillic subsets only (the site has no

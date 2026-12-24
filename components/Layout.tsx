@@ -4,6 +4,11 @@ import { SCHEDULE_URL } from "../lib/config.ts"
 import { Footer } from "./Footer.tsx"
 import { CONTACT_LABEL, contactHref } from "../lib/nav.ts"
 import { eventAttrs } from "../lib/analytics.ts"
+import { EMAIL_ADDRESS, profile } from "../lib/profiles.ts"
+import { blogArticles } from "../lib/data.ts"
+import { byNewest } from "../lib/blog-posts.ts"
+import { postDate } from "../lib/blog.ts"
+import SiteSearchHost from "../islands/SiteSearchHost.tsx"
 
 interface LayoutProps {
   children: ComponentChildren
@@ -18,6 +23,16 @@ interface LayoutProps {
  * where it keeps its `contentinfo` landmark.
  */
 export function Layout({ children, currentPath }: LayoutProps) {
+  const latestPosts = [...blogArticles]
+    .filter((a) => !a.archived)
+    .sort(byNewest)
+    .slice(0, 2)
+    .map((a) => ({
+      slug: a.slug,
+      title: a.title,
+      dateLabel: postDate(a.publishedAt),
+    }))
+
   return (
     <Nav
       currentPath={currentPath}
@@ -66,6 +81,13 @@ export function Layout({ children, currentPath }: LayoutProps) {
       >
         {children}
       </div>
+      <SiteSearchHost
+        scheduleUrl={SCHEDULE_URL}
+        emailAddress={EMAIL_ADDRESS}
+        githubUrl={profile("github").href}
+        linkedinUrl={profile("linkedin").href}
+        latestPosts={latestPosts}
+      />
     </Nav>
   )
 }

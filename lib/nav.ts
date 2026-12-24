@@ -11,6 +11,7 @@
 export type NavIcon =
   | "work"
   | "services"
+  | "search"
   | "how"
   | "tools"
   | "writing"
@@ -36,6 +37,7 @@ const HOW_I_WORK: NavItem = {
   icon: "how",
 }
 const TOOLS: NavItem = { href: "/tools", label: "Tools", icon: "tools" }
+const SEARCH: NavItem = { href: "/search", label: "Search", icon: "search" }
 const WRITING: NavItem = { href: "/blog", label: "Writing", icon: "writing" }
 const HOME: NavItem = { href: "/", label: "Home", icon: "home" }
 const ABOUT: NavItem = { href: "/about", label: "About", icon: "about" }
@@ -45,16 +47,22 @@ const INFRASTRUCTURE: NavItem = {
   icon: "infrastructure",
 }
 
+/** The search page's path and label (#485). */
+export const SEARCH_HREF = SEARCH.href
+export const SEARCH_LABEL = SEARCH.label
+
 /**
- * The rail's destinations, top to bottom under the portrait (#433, #529). On
- * a phone the library's `Rail` makes the first four tabs and puts the rest in
- * the "More" sheet: that is why Writing comes before How I work.
+ * The rail's destinations, top to bottom under the portrait (#433, #529, #485).
+ * On a phone the library's `Rail` makes the first four tabs and puts the rest
+ * in the "More" sheet: Search replaces Tools in the tab bar, while on desktop
+ * Search sits under the portrait and the tab-only Search item is hidden in CSS.
  */
 export const railItems: NavItem[] = [
   WORK,
   SERVICES,
-  TOOLS,
+  SEARCH,
   WRITING,
+  TOOLS,
   HOW_I_WORK,
 ]
 
@@ -70,6 +78,7 @@ const allItems: NavItem[] = [
   HOME,
   WORK,
   SERVICES,
+  SEARCH,
   HOW_I_WORK,
   TOOLS,
   WRITING,
@@ -149,7 +158,7 @@ export const WHY_NOT_JUST_AI: Pick<NavItem, "href" | "label"> = {
  * no icons, so an entry is a link only.
  */
 export const siteItems: Pick<NavItem, "href" | "label">[] = [
-  ...railItems,
+  ...railItems.filter((item) => item.href !== SEARCH_HREF),
   INFRASTRUCTURE,
   ABOUT,
   WHY_NOT_JUST_AI,

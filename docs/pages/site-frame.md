@@ -27,8 +27,14 @@ it, and pads the shell by the dock's height so the footer still clears it.
   (`lib/nav.ts`'s `navLabel()`); the `BreadcrumbList` JSON-LD is unchanged.
 - `components/NotFound.tsx` is the one not-found page: `routes/_404.tsx` and the
   `[slug]` routes of blog, work, catalog, tools and hackathons (which answer 404
-  themselves) render it. It has a title, one H1, buttons to Work, Tools and
-  Writing with the requested section's button first, and an email line.
+  themselves) render it. It has a title, one H1, up to three closest matches
+  from the search index (`notFoundMatches()`), a search trigger link for the
+  missing path's words, buttons to Work, Tools and Writing with the requested
+  section's button first, and an email line.
+- `islands/SiteSearchHost.tsx` mounts the single site-wide `SiteSearch` dialog
+  inside `Layout.tsx` (with its own trigger hidden). Plain left-clicks on
+  `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
+  and `/search` renders the no-JS results page over `/search.json`.
 - `components/ServerError.tsx` is the one server-error page (#781).
   `routes/_middleware.ts` renders it when a route throws, so it gets the CSP,
   `no-store` and `noindex` headers; `routes/_500.tsx` renders it only for an

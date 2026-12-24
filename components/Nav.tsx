@@ -8,6 +8,7 @@ import {
   IconMail,
   IconPen,
   type IconProps,
+  IconSearch,
   IconServer,
   IconWrench,
 } from "@spy4x/preact-icons"
@@ -25,6 +26,8 @@ import {
   type NavItem,
   portraitCurrent,
   railItems,
+  SEARCH_HREF,
+  SEARCH_LABEL,
   sheetBottomItems,
   sheetTopItems,
 } from "../lib/nav.ts"
@@ -34,6 +37,7 @@ import { eventAttrs } from "../lib/analytics.ts"
 const NAV_ICONS: Record<NavIcon, ComponentType<IconProps>> = {
   work: IconFolder,
   services: IconGrid,
+  search: IconSearch,
   how: IconBriefcase,
   tools: IconWrench,
   writing: IconPen,
@@ -72,7 +76,22 @@ function contactItem(scheduleUrl: string): RailItem {
   }
 }
 
+function searchItem(tabOnly = false): RailItem {
+  return {
+    key: tabOnly ? "search-tab" : SEARCH_HREF,
+    label: SEARCH_LABEL,
+    ariaLabel: "Search the site",
+    href: SEARCH_HREF,
+    Icon: IconSearch,
+    keyshortcuts: tabOnly ? undefined : ["mod+k", "/"],
+    attributes: tabOnly
+      ? { "data-nav-search": "", "data-nav-search-tab": "" }
+      : { "data-nav-search": "" },
+  }
+}
+
 function railItem(item: NavItem): RailItem {
+  if (item.href === SEARCH_HREF) return searchItem(true)
   return {
     key: item.href,
     label: item.label,
@@ -130,14 +149,25 @@ export function Nav({ currentPath, scheduleUrl, children, footer }: NavProps) {
   // Contact's href carries `#brief` without a calendar, so it never equals
   // the path: on /book it is current by its key.
   const onBook = currentPath === BOOK_HREF
+  const onSearch = currentPath === SEARCH_HREF
   const top = (place: RailPlace) =>
     place === "rail" && (
-      <RailEntry
-        item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
-        place="rail"
-        variant="labels"
-        current={portraitCurrent(currentPath)}
-      />
+      <>
+        <RailEntry
+          item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
+          place="rail"
+          variant="labels"
+          current={portraitCurrent(currentPath)}
+        />
+        <div class="mt-2">
+          <RailEntry
+            item={searchItem(false)}
+            place="rail"
+            variant="labels"
+            current={onSearch ? "page" : undefined}
+          />
+        </div>
+      </>
     )
   // The column's Contact. The sheet's Contact is a `sheetOnly` item instead,
   // so the More tab is marked current on /book like on Home or About.
