@@ -220,6 +220,13 @@ Deno.test("the browser check fails unless every other GitHub job succeeded", () 
   }])
   for (const [name, job] of Object.entries(github.jobs)) {
     assertEquals(job["continue-on-error"], undefined, `${name} hides failures`)
+    if (name !== "browser") {
+      assertEquals(
+        job.if,
+        undefined,
+        `${name} can be skipped: remove its \`if\` in .github/workflows/browser.yml`,
+      )
+    }
     for (const step of job.steps) {
       assertEquals(step["continue-on-error"], undefined, `${name} hides one`)
       assertEquals(step.if, undefined, `${name} skips a step`)
