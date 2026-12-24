@@ -238,6 +238,12 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
       assertEquals(text.includes("content/blog/bad-post.md"), true, text)
       assertEquals(text.includes(message), true, `${message} not in: ${text}`)
     }
+    const reserved = assertThrows(() => parseBlogArticle("topic", VALID, dir))
+    assertEquals(
+      (reserved as Error).message.includes("reserved for /blog/topic/<id>"),
+      true,
+      (reserved as Error).message,
+    )
   } finally {
     Deno.removeSync(dir, { recursive: true })
   }

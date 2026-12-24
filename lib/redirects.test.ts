@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import {
+  blogTabRedirect,
   buildRedirectTable,
   redirectTable,
   redirectTarget,
@@ -104,7 +105,10 @@ Deno.test("no redirect lands on another redirect", () => {
 
 Deno.test("every redirect lands on a page that exists", () => {
   for (const to of new Set(redirectTable.values())) {
-    if (to === "/work" || to === "/book" || to.startsWith("/blog/")) continue
+    if (
+      to === "/work" || to === "/book" || to === "/blog" ||
+      to.startsWith("/blog/")
+    ) continue
     const [, section, slug] = to.split("/")
     const found = section === "tools" ? findTool(slug) : findWorkProject(slug)
     assert(found, `${to} has no page`)
@@ -214,5 +218,33 @@ Deno.test("the retired homelab slug's target is a real tool and homelab itself i
   assert(
     !projects.freelance.some((p) => p.slug === "homelab"),
     "homelab is still a project",
+  )
+})
+
+Deno.test("/blog/topic redirects to /blog and trailing slashes on /blog/topic/<id>/ are stripped", () => {
+  assertEquals(redirectTarget("/blog/topic"), "/blog")
+  assertEquals(redirectTarget("/blog/topic/"), "/blog")
+  assertEquals(redirectTarget("/blog/topic/founders/"), "/blog/topic/founders")
+  assertEquals(redirectTarget("/blog/topic/founders"), undefined)
+})
+
+Deno.test("blogTabRedirect sends valid topics to /blog/topic/<id> and unknown tabs to /blog", () => {
+  assertEquals(
+    blogTabRedirect(new URL("https://antonshubin.com/blog?tab=founders")),
+    "/blog/topic/founders",
+  )
+  assertEquals(
+    blogTabRedirect(
+      new URL("https://antonshubin.com/blog?tab=developers&utm_source=x"),
+    ),
+    "/blog/topic/developers?utm_source=x",
+  )
+  assertEquals(
+    blogTabRedirect(new URL("https://antonshubin.com/blog?tab=unknown")),
+    "/blog",
+  )
+  assertEquals(
+    blogTabRedirect(new URL("https://antonshubin.com/blog?utm_source=x")),
+    undefined,
   )
 })

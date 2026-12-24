@@ -19,8 +19,11 @@ their page's one mark, and the phone header's links are never current (a fixed
 `aria-current="false"`, so Fresh's renderer does not mark them itself). Links
 outside the navigation are never current either (#692): the footer's links, the
 site `Button` and every page link to `/` or to the page's own section (the
-breadcrumb, a post's byline and topic) carry the same fixed "false". On desktop,
-the portrait is the current page on Home and the current section
+breadcrumb, a post's byline and topic) carry the same fixed "false". The one
+exception is the Topics filter row (`LinkChips`, `aria-label="Topics"`) on
+`/blog` and `/blog/topic/<id>` (#728), where the active filter chip carries
+`aria-current="page"` and every other chip carries `aria-current="false"`. On
+desktop, the portrait is the current page on Home and the current section
 (`aria-current="true"`) on About and Infrastructure, which the column does not
 list (`portraitCurrent()` in `lib/nav.ts`). The icons come from
 `@spy4x/preact-icons`. Keep the markup small, because under `scripts/lcp.ts`'s

@@ -120,6 +120,7 @@ Deno.test("REPORTS holds the five goals and a funnel for each outcome, with uniq
     ["/book", "call-booked"],
     ["/work/*", "/book", "call-booked"],
     ["/*", "brief-sent"],
+    ["/blog", "/blog/*"],
   ])
 })
 

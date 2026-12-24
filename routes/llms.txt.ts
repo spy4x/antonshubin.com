@@ -134,7 +134,7 @@ ${promisesList}
 - [Contact](${BASE_URL}${BOOK_HREF}) — ${BOOK_LABEL} on the page, ${
       decapitalize(BRIEF_LABEL)
     } (${BASE_URL}${WRITE_FALLBACK_HREF}), or email ${EMAIL_ADDRESS}, or Telegram @spy4x
-- [Writing](${BASE_URL}/blog) — Posts on decisions for founders, developer craft, AI and MCP, self-hosting, and Scars (my own mistakes and what I changed after them)
+- [Writing](${BASE_URL}/blog) — Newest-first list of posts on decisions for founders, developer craft, AI and MCP, self-hosting, and Scars (my own mistakes and what I changed after them), with topic filter pages and an Archive of older posts kept as written
 - [Work](${BASE_URL}/work) — ${workLine}
 - [Tools](${BASE_URL}/tools) — Tools I build and use, led by demo clips, each with its status and its own page
 - [Privacy](${BASE_URL}/privacy) — What the brief form, the newsletter and analytics collect${hackathonsLink}

@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { BASE_URL } from "./config.ts"
 import { blogArticles } from "./data.ts"
+import { indexedTopics } from "./blog.ts"
 import { sitemapXml } from "./sitemap.ts"
 
 /** The `<url>` block of one path. */
@@ -33,6 +34,6 @@ Deno.test("without the file only the posts and /blog carry a lastmod", () => {
   )
   assertEquals(
     [...xml.matchAll(/<lastmod>/g)].length,
-    blogArticles.length + 1,
+    blogArticles.length + indexedTopics().length + 1,
   )
 })

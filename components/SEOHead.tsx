@@ -27,7 +27,7 @@ import { toJsonLd } from "../lib/json-ld.ts"
  * through `toJsonLd`, which escapes more than the library's `jsonLdText`.
  */
 export function headTags(h: PageHead): HeadTag[] {
-  return seoHeadTags({
+  const tags = seoHeadTags({
     title: h.title,
     description: h.description,
     canonical: h.canonical,
@@ -41,6 +41,17 @@ export function headTags(h: PageHead): HeadTag[] {
     twitterSite: X_HANDLE,
     twitterCreator: X_HANDLE,
   })
+  if (h.robots) {
+    const existing = tags.find((t) =>
+      t.tag === "meta" && t.attrs.name === "robots"
+    )
+    if (existing && existing.tag === "meta") {
+      existing.attrs.content = h.robots
+    } else {
+      tags.push({ tag: "meta", attrs: { name: "robots", content: h.robots } })
+    }
+  }
+  return tags
 }
 
 /** Renders one tag, like the library's `SEOHead`, without a `key`. */

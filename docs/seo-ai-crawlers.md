@@ -237,18 +237,23 @@ Five entities in a `@graph` array (six on `/about`):
 - `BlogPosting.image` is an `ImageObject` of the post's 1200×630 PNG from
   `deno task og`, never an SVG cover; `articleSection` is the post's topic;
   `dateModified` is `updatedAt`, which the byline also shows as "Updated"
-- `/blog`'s title names three subject topics (For developers and Scars are not
+- `/blog`'s title names three subject topics (Developer craft and Scars are not
   in it); a post's `<title>` is its `seoTitle`, or its title with " — Anton
   Shubin" only when that fits in 55 characters (`postTitleTag()` in
   `lib/blog.ts`)
+- Each topic has its own filter page at `/blog/topic/<id>` (`CollectionPage`
+  with an `ItemList` of its current posts). A topic with at least
+  `TOPIC_INDEX_MIN` (5) current posts is indexed and listed in `/sitemap.xml`; a
+  smaller topic serves `<meta name="robots" content="noindex, follow">` and
+  stays out of `/sitemap.xml` (#728)
 - Every `h2` and `h3` in a post has a stable id from its text, so a section can
   be linked; posts of 8 minutes or more list their `h2`s under "Contents"
 - Every post opens with a "TL;DR" `h2` (id `tldr`) and its front matter's `tldr`
   lines, the first heading after the `h1`; `llms-full.txt` lists the same lines
   under each post. The `description` stays the meta description
-- The old `/blog?tab=<topic>` filters answer one 301 to `/blog`
-  (`blogTabRedirect()` in `lib/redirects.ts`); the topics are sections of the
-  one page
+- The old `/blog?tab=<topic>` filters answer one 301 to `/blog/topic/<topic>`
+  for a valid topic id or `/blog` otherwise (`blogTabRedirect()` in
+  `lib/redirects.ts`), keeping other query parameters
 - Archived posts stay indexed and in the sitemap with a dated note at the top;
   they leave "Read next" and the RSS feed (title "Anton Shubin — Writing", with
   a `lastBuildDate`). When a replacement post ships, 301 the old URL to it in

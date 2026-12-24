@@ -117,6 +117,22 @@ export const REPORTS: UmamiReport[] = [
       ],
     },
   },
+  // Note: Umami's `getFunnel.ts` turns trailing `*` into SQL `%`. Using `/blog`
+  // as step 1 tracks the main Writing index without matching `/blog/<slug>` as
+  // both entry and destination.
+  {
+    name: "Funnel: /blog → post",
+    type: "funnel",
+    description:
+      `Of visitors who open /blog, how many open a post under /blog/? ${MANAGED}`,
+    parameters: {
+      window: FUNNEL_WINDOW_MINUTES,
+      steps: [
+        { type: "path", value: "/blog" },
+        { type: "path", value: "/blog/*" },
+      ],
+    },
+  },
 ]
 
 /**
