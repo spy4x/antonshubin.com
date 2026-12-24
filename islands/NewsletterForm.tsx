@@ -6,11 +6,11 @@ import { useHydrated } from "../components/use-hydrated.ts"
 import { track } from "../lib/analytics.ts"
 
 /**
- * The site's focus ring, on the field and Subscribe alike (#645): Chromium's
+ * The site's focus ring, matching `Button`'s library ring (#645): Chromium's
  * default ring differs between an input and a button.
  */
 const FOCUS_RING =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parchment"
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus"
 
 /** Shown when the server refuses without saying why in JSON. */
 const SERVER_ERROR = "Could not subscribe right now. Please try again later."
