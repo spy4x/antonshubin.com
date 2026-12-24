@@ -131,11 +131,11 @@ Deno.test("typing a theme command's word puts that command first, ahead of a com
       ?.label,
     "Toastr",
   )
-  // A component's alias never jumps it ahead: "tab" keeps Table before Tabs.
+  // A component's alias never jumps it ahead: "tab" keeps Table before Tabs
+  // (TableCellLabel, new in 19.0.0, sits between them).
   assertEquals(
-    commandWordFirst(matchOptions(rows, "tab"), "tab").slice(0, 2).map((o) =>
-      o.label
-    ),
+    commandWordFirst(matchOptions(rows, "tab"), "tab").map((o) => o.label)
+      .filter((label) => label === "Table" || label === "Tabs"),
     ["Table", "Tabs"],
   )
 })

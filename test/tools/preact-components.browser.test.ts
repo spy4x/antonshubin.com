@@ -254,12 +254,13 @@ async function liveTrigger(page: Page) {
 
 /**
  * Waits for the open palette's first row, as listed on screen, to be named
- * exactly `label`. The name, not the row's text: "Show a toast" shows the
- * hint "Toastr" too.
+ * `label` first. The name, not the row's text: "Show a toast" shows the hint
+ * "Toastr" too. Since 19.0.0 a row's name is its whole text (label, then
+ * description), so the label is matched at the start of it.
  */
 async function firstResult(page: Page, label: string) {
   await page.locator("dialog[open] [role=option]").first()
-    .and(page.getByRole("option", { name: label, exact: true }))
+    .and(page.getByRole("option", { name: new RegExp(`^${label}(\\s|$)`) }))
     .waitFor({ timeout: WAIT_MS })
 }
 
@@ -321,14 +322,13 @@ Deno.test("Ctrl K and / open the palette, Escape closes it back on the field, an
         await page.keyboard.press("Enter")
         await dialog.waitFor({ state: "detached", timeout: WAIT_MS })
         // Wait for the close event to move focus back, or it can land after
-        // the next chip's focus and send its Enter to the field.
+        // the next chip's focus and send its Enter to the field. Since 19.0.0
+        // focus returns to the control that opened the palette: this chip.
         await page.waitForFunction(
-          () =>
+          (part) =>
             document.activeElement ===
-              document.querySelector(
-                "[data-palette-demo] [aria-haspopup=dialog]",
-              ),
-          undefined,
+              document.querySelector(`[data-palette-example=${part}]`),
+          part,
           { timeout: WAIT_MS },
         )
         const stage = page.locator("[data-palette-stage=filled]")

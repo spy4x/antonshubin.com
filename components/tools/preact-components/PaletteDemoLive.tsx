@@ -396,7 +396,7 @@ export function PaletteDemoLive(
                 <CopyButton
                   textToCopy={importLine(shown.component)}
                   copy={copyPort("import")}
-                  title="Copy"
+                  text="Copy"
                   copyLabel="Copy the import line"
                 />
               </div>

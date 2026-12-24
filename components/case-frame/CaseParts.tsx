@@ -29,17 +29,15 @@ function splitParagraphs(text: string): string[] {
 /**
  * From 1024px no slide is wider than the hero and no screenshot taller
  * (#562), so the strip never outgrows the page's main picture and a tall
- * phone screen never towers over it. Every slide keeps one width, since the
- * library steps Previous and Next by the first slide's width; a narrower
- * picture and its caption sit centred in it. Slides snap to the row's start
- * from 1024px: several fit in the row, and centring one would make Next
- * land past the next slide. The sizes come from the section's
+ * phone screen never towers over it. Every slide keeps one width, and a
+ * narrower picture and its caption sit centred in it. Snapping stays with
+ * the library's `snap="center"` so CSS scroll-snap matches the scroll
+ * targets `ImageGallery` 19.0.0 measures. The sizes come from the section's
  * `--case-tile-*` variables.
  */
 const TILE_CLASS = [
   "lg:items-start",
   "lg:[&>li]:max-w-(--case-tile-width)",
-  "lg:[&>li]:snap-start",
   "lg:[&_figure]:items-center",
   "lg:[&_figcaption]:text-center",
   "lg:[&_figure>button]:w-fit",
