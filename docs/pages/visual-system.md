@@ -20,40 +20,42 @@ grids, tables and maps (`test/container-widths.test.ts`); `:root` sets
 
 ## Buttons
 
-`components/Button.tsx` is the one button component: a plain `<a>` or
-`<button type="button">` styled with `buttonClassesJoined` from
-`@spy4x/preact-ui/button-classes` (#371, #717), rendered with `size="none"`, so
-the library adds no padding, gap or text size and every call site sizes its own
-button through `class`. It avoids `@spy4x/preact-ui/button`'s `Button`, which
-uses `cn()` since 15.0.0 and would pull tailwind-merge into every island that
-shows a site button. `variant` defaults to `secondary` (the library's `ghost`
-plus a Rule strong border: the library's `outline` fills itself with Paper);
+`components/Button.tsx` is the one button component: a plain `<a>` or `<button>`
+(defaulting to `type="button"`, or `type="submit"` / `type="reset"` when passed)
+styled with `buttonClassesJoined` from `@spy4x/preact-ui/button-classes` (#371,
+#717, #658) on the library's `sm` / `md` / `lg` size scale (`md` by default;
+`BookCallLink` defaults to `lg`), so buttons get consistent padding, gap, text
+size, and 44 px phone tap targets on `md` and `lg` without call sites
+hand-sizing them. It avoids `@spy4x/preact-ui/button`'s `Button`, which uses
+`cn()` since 15.0.0 and would pull tailwind-merge into every island that shows a
+site button. `variant` defaults to `secondary` (the library's `ghost` plus a
+Rule strong border: the library's `outline` fills itself with Paper);
 `variant="primary"` (the accent fill, Ink text) is reserved for the Book action
 in the page body, and a primary button carries `data-primary-book` — the marker
 `test/visual-system.browser.test.ts`'s "the accent colour is a background only
 on Book buttons in the page body, never in navigation" guard looks for, instead
 of guessing from text content or element shape. With `href` it renders an `<a>`,
-without one a `<button type="button">`. `buttonClassesJoined` appends a caller's
-classes after its own with `join` instead of merging them, so `SITE_VARIANT`
-replaces the library's `rounded-md` with `rounded-lg!` (important; no call site
-sets a radius), and the library's `font-medium` already renders 600 here
-(below). Never add a second class for a property the library sets without `!`:
-two Tailwind classes for the same property in one `class` attribute resolve by
-their order in the compiled stylesheet, not in the attribute.
-`components/BookCallLink.tsx` (every "Book a call" link on the site) renders
-this `Button`, to `/book` in the same tab unless the page passes its own `href`
-(#387: never the scheduler, never `target="_blank"`), and renders nothing while
-`SCHEDULE_URL` is unset unless a page passes its own `href`
-(`test/action-wording.test.ts` checks every `data-primary-book` link).
-`buttonClass(variant, extra)` is the same class string for an element that is
-not a `Button`: a few plain links. Because `buttonClassesJoined` composes
-classes with `join`, not `cn()`, an island that renders or imports `Button`
-ships no tailwind-merge. Never call `cn()` (tailwind-merge, about 28 KB) from
-code an island imports; use it only in server-rendered components.
-`test/library-classes.test.tsx` fails when a site button carries the library's
-default size or fill, when one of the library's `dark:` classes gets a rule
-(Tailwind's `dark:` follows the system theme and the site maps no accent step
-600 or 700), or when tailwind-merge reaches a client chunk.
+without one a `<button>`. `buttonClassesJoined` appends a caller's classes after
+its own with `join` instead of merging them, so `SITE_VARIANT` replaces the
+library's `rounded-md` with `rounded-lg!` (important; no call site sets a
+radius), and the library's `font-medium` already renders 600 here (below). Never
+add a second class for a property the library sets without `!`: two Tailwind
+classes for the same property in one `class` attribute resolve by their order in
+the compiled stylesheet, not in the attribute. `components/BookCallLink.tsx`
+(every "Book a call" link on the site) renders this `Button`, to `/book` in the
+same tab unless the page passes its own `href` (#387: never the scheduler, never
+`target="_blank"`), and renders nothing while `SCHEDULE_URL` is unset unless a
+page passes its own `href` (`test/action-wording.test.ts` checks every
+`data-primary-book` link). `buttonClass(variant, size, extra)` is the same class
+string for an element that is not a `Button`: a few plain links. Because
+`buttonClassesJoined` composes classes with `join`, not `cn()`, an island that
+renders or imports `Button` ships no tailwind-merge. Never call `cn()`
+(tailwind-merge, about 28 KB) from code an island imports; use it only in
+server-rendered components. `test/library-classes.test.tsx` fails when a site
+button misses the library's size classes, carries the library's `outline` fill,
+when one of the library's `dark:` classes gets a rule (Tailwind's `dark:`
+follows the system theme and the site maps no accent step 600 or 700), or when
+tailwind-merge reaches a client chunk.
 
 ## Library tokens and classes
 

@@ -62,14 +62,14 @@ export function ServicePriceCard(
         <div class="mt-5 space-y-3">
           <BookCallLink
             event={eventAttrs("book", { place: "card", item: item.slug })}
-            class="w-full justify-center px-5 py-3"
+            class="w-full"
           >
             {BOOK_LABEL}
           </BookCallLink>
           <a
             href={briefPath(item.slug)}
             {...eventAttrs("brief", { place: "card", item: item.slug })}
-            class={buttonClass("secondary", "w-full justify-center px-5 py-3")}
+            class={buttonClass("secondary", "lg", "w-full")}
           >
             {BRIEF_LABEL}
           </a>

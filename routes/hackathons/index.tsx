@@ -211,7 +211,6 @@ export default define.page(function Hackathons(ctx) {
           <div class="flex flex-wrap justify-center gap-4">
             <BookCallLink
               event={eventAttrs("book", { place: "band" })}
-              class="gap-2 px-6 py-3"
             >
               {BOOK_LABEL}
             </BookCallLink>

@@ -213,7 +213,6 @@ export default define.page(function SaasArchGuide() {
             </p>
             <BookCallLink
               event={eventAttrs("book", { place: "end" })}
-              class="gap-2 px-6 py-3"
             >
               {BOOK_LABEL}
             </BookCallLink>

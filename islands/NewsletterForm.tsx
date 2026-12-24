@@ -1,6 +1,7 @@
 import { useRef, useState } from "preact/hooks"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
+import Button from "../components/Button.tsx"
 import { useHydrated } from "../components/use-hydrated.ts"
 import { track } from "../lib/analytics.ts"
 
@@ -99,13 +100,13 @@ export default function NewsletterForm() {
                 : undefined}
               class={`flex-1 min-w-[200px] px-3 py-2 bg-ink border border-rule-strong rounded-lg text-parchment text-sm placeholder-graphite focus:border-parchment ${FOCUS_RING}`}
             />
-            <button
+            <Button
               type="submit"
+              size="md"
               disabled={status === "loading"}
-              class={`px-4 py-2 bg-transparent border border-rule-strong text-parchment hover:bg-lamp font-semibold rounded-lg transition-colors disabled:opacity-50 text-sm ${FOCUS_RING}`}
             >
               {status === "loading" ? "..." : "Subscribe"}
-            </button>
+            </Button>
             {status === "error" && (
               <p
                 id="newsletter-form-error"

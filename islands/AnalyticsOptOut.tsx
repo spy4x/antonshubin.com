@@ -23,7 +23,7 @@ export default function AnalyticsOptOut() {
 
   return (
     <div data-analytics-opt-out data-hydrated={hydrated}>
-      <Button class="px-4 py-2 text-sm" onClick={toggle}>
+      <Button onClick={toggle}>
         {off ? "Count my visits again" : "Stop counting my visits"}
       </Button>
       <p class="mt-3" role="status">
