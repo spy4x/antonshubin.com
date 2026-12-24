@@ -1300,6 +1300,23 @@ Deno.test("/blog keeps chips on one line at 390px, sticks newsletter at 1440px, 
     assert(coverBox.width >= 340, `first cover narrow: ${coverBox.width}px`)
     await phone.close()
 
+    // The cover's `sizes` matches the width it is drawn at, so no cover is an
+    // upscaled small file: a `w` srcset's naturalWidth is the `sizes` width.
+    for (const width of [390, 620, 1024, 1100, 1280]) {
+      const page = await newPage(browser, { viewport: { width, height: 900 } })
+      await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+      const cover = await page.locator('[data-e2e="post-list"] img').first()
+        .evaluate((el) => {
+          const img = el as HTMLImageElement
+          return { drawn: img.clientWidth, declared: img.naturalWidth }
+        })
+      assert(
+        Math.abs(cover.drawn - cover.declared) <= 8,
+        `at ${width}px sizes says ${cover.declared}px, drawn ${cover.drawn}px`,
+      )
+      await page.close()
+    }
+
     // 1440px desktop: sticky newsletter column stays in view while scrolling.
     const desktop = await newPage(browser, {
       viewport: { width: 1440, height: 900 },

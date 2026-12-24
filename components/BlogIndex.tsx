@@ -35,7 +35,12 @@ export const BLOG_FORMAT = {
   },
 }
 
-const COVER_SIZES = "(min-width: 640px) 224px, calc(100vw - 2rem)"
+/**
+ * `PostList` puts the cover beside the text once the list is 576px wide: from a
+ * 608px screen, except at 1024-1101px, where the newsletter column narrows it.
+ */
+const COVER_SIZES =
+  "(min-width: 1024px) and (max-width: 1101px) calc(100vw - 33rem), (min-width: 608px) 224px, calc(100vw - 2rem)"
 
 function toPostListItem(
   article: BlogArticle,

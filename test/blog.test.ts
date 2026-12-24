@@ -797,7 +797,7 @@ siteTest(
       )
       assert(
         unbusted(row).includes(
-          `srcset="${base}-480.webp 480w, ${base}-720.webp 720w, ${base}.webp 1000w" sizes="(min-width: 640px) 224px, calc(100vw - 2rem)"`,
+          `srcset="${base}-480.webp 480w, ${base}-720.webp 720w, ${base}.webp 1000w" sizes="(min-width: 1024px) and (max-width: 1101px) calc(100vw - 33rem), (min-width: 608px) 224px, calc(100vw - 2rem)"`,
         ),
         `${article.slug}: the row's srcset must offer the 480, 720 and 1000px WebP copies, sized to the drawn width`,
       )
