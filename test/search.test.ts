@@ -197,7 +197,11 @@ Deno.test("/search.json, /search and 404 closest matches work with JS off", asyn
     // Its search button searches for something the site has, not for the section name too.
     const words = html404.match(/data-search-query="([^"]*)"/)?.[1]
     assertEquals(words, "smartlite iot")
-    assert(!(await site.html(`/search?q=${encodeURIComponent(words!)}`)).includes("No results for"))
+    assert(
+      !(await site.html(`/search?q=${encodeURIComponent(words!)}`)).includes(
+        "No results for",
+      ),
+    )
   } finally {
     await site.stop()
   }
