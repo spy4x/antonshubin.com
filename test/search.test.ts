@@ -1,14 +1,25 @@
 // Guards for #485: prebuilt `/search.json` index, < 100 KB gzipped budget,
 // core-page cache header, no-JS `/search` page, and 404 closest matches.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { loadIndex } from "@spy4x/search"
+import { loadIndex, type SearchHit } from "@spy4x/search"
 import { buildSearchEntries, getSearchIndexJson } from "../lib/search-index.ts"
+import { sitemapEntries } from "../lib/sitemap.ts"
 import { corePages } from "../lib/pages.ts"
-import { blogArticles, hackathons } from "../lib/data.ts"
-import { workHref, workProjects } from "../lib/work.ts"
-import { catalogItems } from "../lib/catalog.ts"
-import { tools } from "../lib/tools.ts"
+import { CONTACT_LABEL } from "../lib/nav.ts"
 import { startSite } from "./harness.ts"
+
+const BUDGET = 102400
+const BROWSER_UA = "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0 Safari/537.36"
+
+/**
+ * Sitemap pages that are deliberately not search results, each with its reason.
+ * A key ending in `/` covers every page under it.
+ */
+const NOT_SEARCHABLE: Record<string, string> = {
+  "/privacy": "legal page",
+  "/blog/topic/":
+    "a filtered view of /blog; each of its posts is its own result",
+}
 
 async function gzipSize(text: string): Promise<number> {
   const stream = new Blob([text]).stream().pipeThrough(
@@ -18,72 +29,120 @@ async function gzipSize(text: string): Promise<number> {
   return buf.byteLength
 }
 
-Deno.test("search index covers all public sections and stays under 100 KB gzipped", async () => {
-  const entries = buildSearchEntries()
-  const hrefs = new Set(entries.map((e) => e.href))
+/** Whether the result shows the reader why it matched. */
+function isMarked(hit: SearchHit): boolean {
+  return hit.alias !== undefined ||
+    [...hit.labelParts, ...hit.detailParts, ...(hit.snippet ?? [])].some((p) =>
+      p.match
+    )
+}
 
-  for (const page of corePages) {
-    if (
-      page.path === "/privacy" ||
-      page.path === "/pay" ||
-      (page.path === "/hackathons" && hackathons.length === 0)
-    ) {
-      assert(!hrefs.has(page.path), `${page.path} should not be indexed`)
-      continue
-    }
-    assert(hrefs.has(page.path), `missing core page ${page.path}`)
-  }
+function decodeEntities(text: string): string {
+  return text.replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll(
+    "&lt;",
+    "<",
+  )
+    .replaceAll("&gt;", ">").replaceAll("&amp;", "&")
+}
 
-  for (const article of blogArticles) {
-    assert(hrefs.has(`/blog/${article.slug}`), `missing post ${article.slug}`)
-  }
-  for (const project of workProjects()) {
-    assert(hrefs.has(workHref(project.slug!)), `missing work ${project.slug}`)
-  }
-  for (const item of catalogItems) {
-    assert(hrefs.has(`/catalog/${item.slug}`), `missing service ${item.slug}`)
-  }
-  for (const tool of tools) {
-    assert(hrefs.has(`/tools/${tool.slug}`), `missing tool ${tool.slug}`)
-  }
+Deno.test("search index covers every sitemap URL and stays under 100 KB gzipped", async () => {
+  const hrefs = new Set(buildSearchEntries().map((e) => e.href))
+  const skipped = (loc: string) =>
+    Object.keys(NOT_SEARCHABLE).some((key) =>
+      key.endsWith("/") && key !== "/" ? loc.startsWith(key) : loc === key
+    )
 
-  const json = getSearchIndexJson()
-  const gz = await gzipSize(json)
+  const missing = sitemapEntries().map((e) => e.loc).filter((loc) =>
+    !skipped(loc) && !hrefs.has(loc)
+  )
+  assertEquals(missing, [], "sitemap URLs that search cannot find")
+  assert(!hrefs.has("/privacy"), "/privacy should not be indexed")
+  assert(!hrefs.has("/pay"), "/pay should not be indexed")
+
+  const gz = await gzipSize(getSearchIndexJson())
   assert(
-    gz < 102400,
-    `gzipped /search.json is ${gz} bytes, over 100 KB (102400 bytes) budget`,
+    gz < BUDGET,
+    `gzipped /search.json is ${gz} bytes, over the ${BUDGET} byte budget`,
   )
 })
 
-Deno.test("search index answers core queries, aliases and typos with marked parts", () => {
+Deno.test("search finds a post by a phrase from inside its body", () => {
   const index = loadIndex(getSearchIndexJson())
-
-  const cases: { query: string; expectedHref: string }[] = [
-    { query: "saas", expectedHref: "/catalog/zero-to-production-saas-mvp" },
-    { query: "self-hosting", expectedHref: "/infrastructure" },
-    {
-      query: "аудит кода",
-      expectedHref: "/catalog/codebase-health-audit",
-    },
-    {
-      query: "mvp cost",
-      expectedHref: "/catalog/zero-to-production-saas-mvp",
-    },
-    { query: "CTO", expectedHref: "/catalog/cto-advisory-retainer" },
-    { query: "smatlite", expectedHref: "/work/smartlite" },
+  const phrases: [phrase: string, slug: string][] = [
+    [
+      "This site's tests drive a real Chromium",
+      "self-hosted-ci-with-woodpecker",
+    ],
+    // The second to last section of its post.
+    ["Woodpecker serves a status badge", "self-hosted-ci-with-woodpecker"],
+    ["Most MVP budgets don't blow up", "how-much-does-a-saas-mvp-cost"],
+    ["The scanner is the cheap part", "code-audit-ai-built-app"],
+    ["two forms for one thing drift", "one-editor-per-entity"],
   ]
-
-  for (const { query, expectedHref } of cases) {
-    const result = index.search(query, { limit: 10 })
-    assert(result.hits.length > 0, `no hits for "${query}"`)
+  for (const [phrase, slug] of phrases) {
+    const top = index.search(phrase, { limit: 3 }).hits.map((h) =>
+      h.entry.href!
+    )
     assert(
-      result.hits.some((h) => h.entry.href === expectedHref),
-      `query "${query}" did not return ${expectedHref}; got: ${
-        result.hits.slice(0, 5).map((h) => h.entry.href).join(", ")
+      top.some((href) => href.startsWith(`/blog/${slug}`)),
+      `"${phrase}" did not find ${slug} in the first three; got: ${
+        top.join(", ") || "nothing"
       }`,
     )
-    const first = result.hits[0]
-    assert(first.labelParts.length > 0, `no labelParts for "${query}"`)
+  }
+})
+
+Deno.test("search puts the right page in the first three results and marks why", () => {
+  const index = loadIndex(getSearchIndexJson())
+  const cases: [query: string, href: string][] = [
+    ["react native", "/how-i-work"],
+    ["mvp cost", "/catalog/zero-to-production-saas-mvp"],
+    ["fixed price or horly", "/blog/fixed-price-or-hourly"],
+    ["аудит кода", "/catalog/codebase-health-audit"],
+    ["saas", "/catalog/zero-to-production-saas-mvp"],
+    ["CTO", "/catalog/cto-advisory-retainer"],
+    ["smatlite", "/work/smartlite"],
+  ]
+  for (const [query, href] of cases) {
+    const top = index.search(query, { limit: 3 }).hits
+    const hit = top.find((h) => h.entry.href === href)
+    assert(
+      hit,
+      `"${query}" did not return ${href} in the first three; got: ${
+        top.map((h) => h.entry.href).join(", ") || "nothing"
+      }`,
+    )
+    assert(isMarked(hit), `"${query}" returned ${href} with nothing marked`)
+  }
+  // A broad word: the posts about self-hosting rank first, the page is still listed.
+  const broad = index.search("self-hosting", { limit: 10 }).hits.map((h) => h.entry.href)
+  assert(broad.includes("/infrastructure"), `"self-hosting" lost /infrastructure: ${broad}`)
+})
+
+Deno.test("the booking page is listed in search as a place, under its own name", () => {
+  const entry = buildSearchEntries().find((e) => e.href === "/book")
+  assertEquals(entry?.label, CONTACT_LABEL)
+})
+
+Deno.test("search describes each core page with the page's own description", async () => {
+  const site = await startSite()
+  try {
+    const { entries } = JSON.parse(await site.html("/search.json"))
+    for (const page of corePages.filter((p) => p.search)) {
+      const meta = (await site.html(page.path)).match(
+        /<meta name="description" content="([^"]*)"/,
+      )
+      assert(meta, `${page.path} has no meta description`)
+      const entry = (entries as { href: string; detail: string }[])
+        .find((e) => e.href === page.path)
+      assertEquals(
+        entry?.detail,
+        decodeEntities(meta[1]),
+        `${page.path} description differs`,
+      )
+    }
+  } finally {
+    await site.stop()
   }
 })
 
@@ -100,9 +159,8 @@ Deno.test("/search.json, /search and 404 closest matches work with JS off", asyn
       jsonRes.headers.get("cache-control"),
       "public, max-age=300, stale-while-revalidate=60",
     )
-    const payload = await jsonRes.text()
-    const gz = await gzipSize(payload)
-    assert(gz < 102400, `/search.json gzipped size ${gz} >= 102400`)
+    const gz = await gzipSize(await jsonRes.text())
+    assert(gz < BUDGET, `/search.json gzipped size ${gz} >= ${BUDGET}`)
 
     const searchHtml = await site.html("/search?q=saas")
     assert(searchHtml.includes(`<meta name="robots" content="noindex, follow"`))
@@ -113,11 +171,49 @@ Deno.test("/search.json, /search and 404 closest matches work with JS off", asyn
     assert(emptyHtml.includes("Try instead"))
     assert(emptyHtml.includes("No results for"))
 
+    for (const query of ["", "%20%20%20", "a".repeat(300)]) {
+      assert(
+        (await site.html(`/search?q=${query}`)).includes(`action="/search"`),
+      )
+    }
+    const injected = await site.html(
+      `/search?q=${encodeURIComponent(`"><img src=x onerror=alert(1)>`)}`,
+    )
+    assert(
+      !injected.includes("<img src=x"),
+      "query HTML reached the page unescaped",
+    )
+
     const res404 = await site.get("/blog/smartlite-iot")
     assertEquals(res404.status, 404)
     const html404 = await res404.text()
     assert(html404.includes("Closest matches"))
     assert(html404.includes("data-search-trigger"))
+  } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("what was typed on /search is kept out of analytics page addresses", async () => {
+  const site = await startSite({
+    env: {
+      UMAMI_URL: "https://stats.example.com/script.js",
+      UMAMI_ID: "test-site",
+    },
+  })
+  try {
+    const html = async (path: string) =>
+      await (await site.get(path, { headers: { "user-agent": BROWSER_UA } }))
+        .text()
+    const search = await html("/search?q=private+words")
+    assert(
+      /<script[^>]*data-exclude-search="true"/.test(search),
+      "query is sent with the view",
+    )
+    // Or the next page's view would carry the query as its referrer.
+    assert(search.includes(`<meta name="referrer" content="strict-origin"`))
+    // Elsewhere the query stays: campaign tags arrive in it.
+    assert(!(await html("/blog")).includes("data-exclude-search"))
   } finally {
     await site.stop()
   }

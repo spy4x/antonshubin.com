@@ -1,4 +1,5 @@
 import { cn } from "@spy4x/preact-cn"
+import { PAGE_DESCRIPTIONS } from "../../lib/page-descriptions.ts"
 import { type ComponentChildren, Fragment } from "preact"
 import { define } from "../../lib/utils.ts"
 import { getBreadcrumb, head, ROLE } from "../../lib/head.ts"
@@ -6,7 +7,7 @@ import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
 import { Layout } from "../../components/Layout.tsx"
 import { formatPeriod, type Project } from "../../lib/data.ts"
-import { firstSentence, metaDescription, projectLead } from "../../lib/llms.ts"
+import { firstSentence, projectLead } from "../../lib/llms.ts"
 import { projectTestimonials } from "../../lib/testimonials.ts"
 import {
   type ArchiveEntry,
@@ -18,7 +19,6 @@ import {
   projectStatus,
   repeatClientsSegments,
   WORK_PATH,
-  workDescription,
   workHref,
   workScopeLine,
   yearSpan,
@@ -316,7 +316,7 @@ export default define.page(function Work(ctx) {
   const work = clientWork()
   const { highlights, archive } = work
   const all = clientWorkInOrder(work)
-  const description = metaDescription(workDescription(ROLE, work))
+  const description = PAGE_DESCRIPTIONS["/work"]
   head.value = {
     ...head.value,
     title: "Client work and case studies — Anton Shubin",

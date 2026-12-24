@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
 import { define } from "../lib/utils.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
@@ -19,7 +20,6 @@ import { head } from "../lib/head.ts"
 import {
   HOME_AI_ANSWER,
   HOME_AI_LINK_LABEL,
-  HOME_DESCRIPTION,
   HOME_DIRECT,
   HOME_H1_CLAIM,
   HOME_H1_NAME,
@@ -143,7 +143,7 @@ function HomeSection(
  * brief form. Book appears twice: in the hero and in the band.
  */
 export default define.page(function Home(ctx) {
-  head.value = { ...head.value, description: HOME_DESCRIPTION }
+  head.value = { ...head.value, description: PAGE_DESCRIPTIONS["/"] }
   const visible = visibleTestimonials(homeTestimonialIds.map(testimonial))
   return (
     <Layout currentPath={ctx.url.pathname}>

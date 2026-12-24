@@ -1,4 +1,5 @@
 import { BOOK_LABEL } from "../lib/nav.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { define } from "../lib/utils.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Layout } from "../components/Layout.tsx"
@@ -149,10 +150,7 @@ export default define.page(function SaasArchGuide() {
     ...head.value,
     title: "SaaS Architecture Guide — Anton Shubin",
     pageName: "SaaS Architecture Guide",
-    description:
-      `A reading order from idea to production: architecture, client projects with their outcomes, infrastructure and AI, with lessons from ${
-        proof("projects")
-      } projects.`,
+    description: PAGE_DESCRIPTIONS["/saas-architecture-guide"],
     canonical: "https://antonshubin.com/saas-architecture-guide",
     ogType: "article",
   }

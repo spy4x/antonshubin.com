@@ -1,4 +1,5 @@
 import { define } from "../lib/utils.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { getBreadcrumb, head } from "../lib/head.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Breadcrumb } from "../components/Breadcrumb.tsx"
@@ -76,7 +77,7 @@ export default define.page(function HowIWork() {
     ...head.value,
     title: HOW_I_WORK_TITLE,
     pageName: HOW_I_WORK_NAME,
-    description: howIWorkDescription(),
+    description: PAGE_DESCRIPTIONS["/how-i-work"],
     canonical: "https://antonshubin.com/how-i-work",
     ogType: "website",
     ogImage: "https://antonshubin.com/img/og/how-i-work.png",

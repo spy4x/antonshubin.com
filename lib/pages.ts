@@ -9,6 +9,8 @@
  * `lib/tools.ts`.
  */
 
+import { CONTACT_LABEL } from "./nav.ts"
+
 export type PageSurface = "sitemap" | "edge"
 
 export interface CorePage {
@@ -22,11 +24,14 @@ export interface CorePage {
    * entry. Everything else is in both.
    */
   notIn?: readonly PageSurface[]
-  /** Label and summary for the site search index (`lib/search-index.ts`). */
+  /**
+   * Set when site search lists the page (`lib/search-index.ts`); its summary is
+   * the page's own, from `lib/page-descriptions.ts`.
+   */
   search?: {
     title: string
-    description: string
     keywords?: string[]
+    aliases?: string[]
   }
 }
 
@@ -37,8 +42,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "weekly",
     search: {
       title: "Home",
-      description:
-        "Senior full-stack engineer and tech lead taking the software side off a founder's plate.",
       keywords: ["anton shubin", "freelance", "neatsoft", "portfolio"],
     },
   },
@@ -48,8 +51,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "weekly",
     search: {
       title: "Services & prices",
-      description:
-        "Fixed-price and hourly offers: strategy session, code & security audit, SaaS MVP, and fractional CTO.",
       keywords: ["pricing", "price", "cost", "quote", "hire", "services"],
     },
   },
@@ -59,9 +60,9 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "How I work",
-      description:
-        "Process, guarantees, communication, AI agent workflow, and frequently asked questions.",
       keywords: ["process", "faq", "workflow", "terms", "guarantee"],
+      // The page that answers it: "Mobile apps. I don't build them yet".
+      aliases: ["mobile apps", "react native app"],
     },
   },
   {
@@ -70,8 +71,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "Why not just AI?",
-      description:
-        "What changes when a senior engineer leads AI coding agents instead of prompting alone.",
       keywords: ["ai", "lovable", "cursor", "claude code", "comparison"],
     },
   },
@@ -81,8 +80,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "About Anton Shubin",
-      description:
-        "Background, Upwork track record, NeatSoft PTE LTD, and how I build software.",
       keywords: ["bio", "singapore", "upwork", "neatsoft", "experience"],
     },
   },
@@ -91,8 +88,7 @@ export const corePages: readonly CorePage[] = [
     priority: "0.7",
     changefreq: "monthly",
     search: {
-      title: "Contact & book a call",
-      description: "Book a free 30-minute intro call or send a written brief.",
+      title: CONTACT_LABEL,
       keywords: ["book", "call", "contact", "brief", "schedule", "meeting"],
     },
   },
@@ -102,8 +98,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "Client work & case studies",
-      description:
-        "Client projects, outcomes, reviews and technical case studies.",
       keywords: ["portfolio", "projects", "case studies", "clients"],
     },
   },
@@ -116,8 +110,6 @@ export const corePages: readonly CorePage[] = [
     notIn: ["edge"],
     search: {
       title: "Open-source tools",
-      description:
-        "Libraries, self-hosted services, CLIs and starter kits I build and run.",
       keywords: ["open source", "github", "oss", "libraries", "self-hosting"],
     },
   },
@@ -127,8 +119,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "weekly",
     search: {
       title: "Writing",
-      description:
-        "Notes on SaaS architecture, AI agents, self-hosting, developer craft and mistakes.",
       keywords: ["blog", "articles", "posts", "newsletter", "essays"],
     },
   },
@@ -138,8 +128,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "Infrastructure",
-      description:
-        "The Hetzner servers, self-hosted services, monitoring and backups running my stack.",
       keywords: ["hetzner", "self-hosting", "docker", "traefik", "devops"],
     },
   },
@@ -149,8 +137,6 @@ export const corePages: readonly CorePage[] = [
     changefreq: "monthly",
     search: {
       title: "SaaS architecture guide",
-      description:
-        "Practical guide to building and self-hosting a production SaaS application.",
       keywords: ["architecture", "guide", "saas", "database", "deployment"],
     },
   },

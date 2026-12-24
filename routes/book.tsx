@@ -1,4 +1,5 @@
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { Head } from "fresh/runtime"
 import { define } from "../lib/utils.ts"
 import { Layout } from "../components/Layout.tsx"
@@ -59,9 +60,7 @@ export default define.page(function Book(ctx) {
     title: booking
       ? `Contact Anton Shubin: ${decapitalize(BOOK_LABEL)}`
       : "Contact Anton Shubin",
-    description: booking
-      ? `Book a ${INTRO_CALL} with Anton Shubin, senior full-stack engineer and tech lead, or write by email or Telegram. Invoices via ${COMPANY.name}, ${COMPANY.country}.`
-      : `Send a written brief to Anton Shubin, senior full-stack engineer and tech lead, or write by email or Telegram. Invoices via ${COMPANY.name}, ${COMPANY.country}.`,
+    description: PAGE_DESCRIPTIONS["/book"],
     canonical: "https://antonshubin.com/book",
     ogType: "website",
     pageName: "Contact",

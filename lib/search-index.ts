@@ -18,6 +18,8 @@ import { workHref, workProjects } from "./work.ts"
 import { catalogItems, priceLabel } from "./catalog.ts"
 import { tools } from "./tools.ts"
 import { slugify } from "./markdown.ts"
+import { PAGE_DESCRIPTIONS } from "./page-descriptions.ts"
+import { NOT_A_FIT } from "./how-i-work.ts"
 
 /** Group ordering shared between the palette and the index. */
 export const SEARCH_GROUPS = [
@@ -30,11 +32,12 @@ export const SEARCH_GROUPS = [
 ] as const
 
 /**
- * Plain-text cap per blog section. Heading-only section entries keep gzipped
- * `/search.json` well under 100 KB while leaving full phrase previews on each
- * post entry (`BODY_TEXT_LIMIT`).
+ * Plain-text cap per blog section: a phrase is found only if it opens a section
+ * (or sits in a post's first `BODY_TEXT_LIMIT` characters). 60 puts gzipped
+ * `/search.json` at about 94 KB of its 100 KB budget. Lower it when a new post
+ * pushes the file over: `test/search.test.ts` fails then.
  */
-const SECTION_TEXT_LIMIT = 0
+const SECTION_TEXT_LIMIT = 60
 
 /** Plain-text cap for work / catalog / tool / post descriptions. */
 const BODY_TEXT_LIMIT = 350
@@ -121,13 +124,7 @@ function extractSections(body: string): ParsedSection[] {
       continue
     }
     if (!current) continue
-    if (
-      token.type === "paragraph" ||
-      token.type === "blockquote" ||
-      token.type === "list"
-    ) {
-      buf.push(token.raw)
-    }
+    if (token.type !== "code") buf.push(token.raw)
   }
   flush()
   return sections
@@ -152,8 +149,10 @@ export function buildSearchEntries(): SearchEntry[] {
     entries.push({
       id: `page:${page.path}`,
       label: page.search.title,
-      detail: page.search.description,
+      detail: PAGE_DESCRIPTIONS[page.path as keyof typeof PAGE_DESCRIPTIONS],
+      aliases: page.search.aliases,
       keywords: page.search.keywords,
+      ...(page.path === "/how-i-work" ? { text: NOT_A_FIT.join(" ") } : {}),
       group: "Pages",
       href: page.path,
     })
@@ -234,7 +233,7 @@ export function buildSearchEntries(): SearchEntry[] {
       id: `post:${article.slug}`,
       label: article.title,
       detail: when ? `${when} · ${article.description}` : article.description,
-      keywords: [article.topic, ...(article.tldr ?? [])],
+      keywords: [article.topic],
       text: bodyPreview,
       group: "Writing",
       href,
@@ -246,7 +245,7 @@ export function buildSearchEntries(): SearchEntry[] {
         id: `section:${article.slug}#${section.id}`,
         label: section.heading,
         detail: `in ${article.title}`,
-        ...(SECTION_TEXT_LIMIT > 0 && section.text
+        ...(section.text
           ? { text: section.text }
           : {}),
         group: "Sections",
