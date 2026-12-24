@@ -105,7 +105,6 @@ export default function LaunchCheck({ post }: { post: string }) {
           )}
           <div>
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value || passes.value.size === 0}
               onClick={() => {
                 passes.value = new Set()

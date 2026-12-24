@@ -12,6 +12,7 @@ import {
   IconUser as PersonIcon,
 } from "@spy4x/preact-icons"
 import { BookCallLink } from "../../components/BookCallLink.tsx"
+import Button from "../../components/Button.tsx"
 import { eventAttrs } from "../../lib/analytics.ts"
 
 function HackathonCard({ h }: { h: Hackathon }) {
@@ -211,16 +212,12 @@ export default define.page(function Hackathons(ctx) {
           <div class="flex flex-wrap justify-center gap-4">
             <BookCallLink
               event={eventAttrs("book", { place: "band" })}
-              class="gap-2 px-6 py-3"
             >
               {BOOK_LABEL}
             </BookCallLink>
-            <a
-              href="/catalog"
-              class="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-rule-strong hover:bg-lamp text-parchment font-semibold rounded-lg transition-colors"
-            >
+            <Button href="/catalog" size="lg">
               View services
-            </a>
+            </Button>
           </div>
         </div>
       </div>

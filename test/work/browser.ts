@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
 import { launchChromium } from "../browser.ts"
+import { HERO_WIDTH_REM } from "../../lib/case-page.ts"
 
 // @axe-core/playwright types its page with its own playwright-core, a minor
 // version ahead of the site's; the methods it calls are the same.
@@ -60,7 +61,8 @@ export async function casePageProblems(path: string): Promise<string[]> {
  * line has its "·" outside a box that clips it, so no line starts or ends
  * with one. At 1440px
  * the title block starts at the top of the hero row, and no strip
- * screenshot is wider or taller than the hero picture (2px for its frame).
+ * screenshot is taller than the hero picture (2px for its frame) or wider
+ * than a landscape hero, 33rem (#991).
  */
 export async function caseLayoutProblems(paths: string[]): Promise<string[]> {
   const site = await startSite({ env: { SCHEDULE_URL: SCHEDULE } })
@@ -79,7 +81,7 @@ export async function caseLayoutProblems(paths: string[]): Promise<string[]> {
           await page.goto(`${site.origin}${path}`, {
             waitUntil: "networkidle",
           })
-          const problems = await page.evaluate(async (wide) => {
+          const problems = await page.evaluate(async ({ wide, maxWidth }) => {
             const out: string[] = []
             const top = document.querySelector("[data-case-top]")!
             const box = top.parentElement!.getBoundingClientRect()
@@ -122,16 +124,18 @@ export async function caseLayoutProblems(paths: string[]): Promise<string[]> {
             const h = hero.getBoundingClientRect()
             for (const img of shots) {
               const r = img.getBoundingClientRect()
-              if (r.width > h.width + 2 || r.height > h.height + 2) {
+              if (r.width > maxWidth || r.height > h.height + 2) {
                 out.push(
                   `${img.alt} is ${Math.round(r.width)}x${
                     Math.round(r.height)
-                  }, the hero ${Math.round(h.width)}x${Math.round(h.height)}`,
+                  }, over ${maxWidth}px wide or the hero's ${
+                    Math.round(h.height)
+                  }px height`,
                 )
               }
             }
             return out
-          }, width >= 1024)
+          }, { wide: width >= 1024, maxWidth: HERO_WIDTH_REM.landscape * 16 })
           for (const p of problems) found.push(`${path} at ${width}px: ${p}`)
         }
       } finally {

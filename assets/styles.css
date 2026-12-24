@@ -178,10 +178,10 @@ div:has(> [data-gallery-counter]) > button {
  */
 /* @spy4x/preact-ui/status-mark: every status. */
 @source inline("inline-flex items-center gap-1 text-sm font-medium shrink-0 size-4 text-success text-muted text-warning text-danger text-foreground");
-/* @spy4x/preact-ui/button: base, `primary` and `ghost` at size `none`
-   (components/Button.tsx). Its `dark:` classes stay out: Tailwind's `dark:`
-   follows the system theme, and the site has one dark look. */
-@source inline("inline-flex items-center justify-center rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover");
+/* @spy4x/preact-ui/button: base, `primary` and `ghost`, and the `sm` / `md` /
+   `lg` sizes (components/Button.tsx). Its `dark:` classes stay out: Tailwind's
+   `dark:` follows the system theme, and the site has one dark look. */
+@source inline("inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover min-h-8 min-h-11 sm:min-h-9 sm:min-h-10 px-2 px-3 px-4 py-1 text-xs text-sm text-base");
 /* @spy4x/preact-ui/badge: base and the filled `gray`. */
 @source inline("inline-flex items-center border py-1 whitespace-nowrap capitalize border-subtle bg-track text-foreground");
 /* @spy4x/preact-ui/image-gallery: the strip's row, slides (landscape and
@@ -1246,7 +1246,7 @@ dialog::backdrop {
   @apply block font-semibold text-parchment break-words;
 }
 [data-dare-node] > small {
-  @apply block text-xs text-graphite;
+  @apply block text-xs text-graphite break-words;
 }
 [data-dare-lit] {
   @apply absolute right-2 top-2 size-4 bg-parchment;
@@ -1262,12 +1262,47 @@ dialog::backdrop {
   content: "";
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-[data-dare-map] [data-dare-sentence],
+@media (width < 64rem) {
+  [data-dare-tier] > ul > :nth-child(3):last-child,
+  [data-dare-tier="services"] > ul > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 40rem) {
+  [data-dare-tier] {
+    @apply p-2.5;
+  }
+  [data-dare-tier] > ul {
+    @apply mt-2 gap-1.5;
+  }
+  [data-dare-node] {
+    @apply py-1.5 pl-2.5 pr-7;
+  }
+  [data-dare-node]:not([data-flows]) {
+    @apply pr-2.5;
+  }
+  [data-dare-node] > b {
+    @apply text-sm leading-snug;
+  }
+  [data-dare-lit] {
+    @apply right-1.5 top-2 size-3.5;
+  }
+  [data-dare-edge] {
+    @apply mt-2 px-2.5 py-1;
+  }
+}
+[data-dare-map] [data-dare-sentence] {
+  display: none;
+  visibility: hidden;
+}
 [data-dare-map] [data-dare-lit] {
   visibility: hidden;
 }
 [data-dare-map]:has(#dare-flow-requests:checked) [data-dare-sentence=requests],
-[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat] {
+  display: block;
+  visibility: visible;
+}
 [data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests] [data-dare-lit],
 [data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] [data-dare-lit] {
   visibility: visible;

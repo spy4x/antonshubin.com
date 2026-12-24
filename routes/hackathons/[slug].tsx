@@ -184,7 +184,7 @@ export default define.page(function HackathonDetail(ctx) {
                     <BookCallLink
                       href={h.ctaLink || undefined}
                       event={eventAttrs("book", { place: "end", item: h.slug })}
-                      class="gap-2 px-5 py-2.5 text-sm"
+                      size="md"
                     >
                       {h.ctaLabel || BOOK_LABEL}
                     </BookCallLink>
@@ -195,7 +195,7 @@ export default define.page(function HackathonDetail(ctx) {
                           place: "end",
                           item: h.slug,
                         })}
-                        class="gap-2 px-5 py-2.5 text-sm"
+                        size="md"
                       >
                         {BOOK_LABEL}
                       </BookCallLink>

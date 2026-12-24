@@ -88,7 +88,7 @@ export default function MigTryCalendar(
           () => globalThis.location.assign("/book#book"),
         )
       }}
-      class={buttonClass("secondary", "px-5 py-3 text-base")}
+      class={buttonClass("secondary", "lg")}
     >
       {LOAD_CALENDAR_LABEL}
     </a>

@@ -156,6 +156,10 @@ function renderedLibraryMarkup(): string {
     render(honeypotField("_website", "Website")),
     render(<Button href="/a">Link</Button>),
     render(<Button href="/a" variant="primary">Book</Button>),
+    render(<Button size="sm">Small</Button>),
+    render(<Button size="md">Medium</Button>),
+    render(<Button size="lg">Large</Button>),
+    render(<Button type="submit">Submit</Button>),
     render(<Button>Button</Button>),
     render(<Button variant="primary">Book</Button>),
     render(<BookCallLink href="/book">Book</BookCallLink>),
@@ -549,17 +553,10 @@ Deno.test("no dark: class a library component renders has a rule in the built st
   assertEquals(ruled, [], "a dark: class reached the built CSS")
 })
 
-// The library's `md` size and its `outline` variant's Paper fill are what
-// the site's buttons replace; the call site sizes every button itself.
-Deno.test("a site button carries no library size or fill and the site's radius", () => {
-  const forbidden = [
-    "gap-2",
-    "px-3",
-    "py-2",
-    "text-sm",
-    "bg-surface",
-    "border-control",
-  ]
+// Every site button uses the library's `sm` / `md` / `lg` scale instead of
+// hand-set padding or text size, and never the library's `outline` fill.
+Deno.test("a site button carries a library size, no library outline fill, and the site's radius", () => {
+  const forbidden = ["bg-surface", "border-control"]
   const html = renderedLibraryMarkup()
   const buttons = [...html.matchAll(/<(?:a|button)\b[^>]*class="([^"]*)"/g)]
     .map(([, list]) => list.split(" "))
@@ -568,11 +565,30 @@ Deno.test("a site button carries no library size or fill and the site's radius",
     .filter((list) =>
       list.includes("transition-colors") && !list.includes("whitespace-nowrap")
     )
-  assertEquals(buttons.length, 8, html)
+  assertEquals(buttons.length, 12, html)
   for (const list of buttons) {
     assertEquals(list.filter((c) => forbidden.includes(c)), [], list.join(" "))
+    assert(list.includes("gap-2"), list.join(" "))
+    assert(
+      list.includes("min-h-8") || list.includes("min-h-11"),
+      list.join(" "),
+    )
     assert(list.includes("rounded-lg!"), list.join(" "))
   }
+})
+
+Deno.test("buttonClass emits the library size classes for sm, md and lg", () => {
+  assert(buttonClass("secondary", "sm").includes("min-h-8 px-2 py-1 text-xs"))
+  assert(
+    buttonClass("secondary", "md").includes(
+      "min-h-11 px-3 py-1 text-sm sm:min-h-9",
+    ),
+  )
+  assert(
+    buttonClass("secondary", "lg").includes(
+      "min-h-11 px-4 py-1 text-base sm:min-h-10",
+    ),
+  )
 })
 
 Deno.test("a primary Button or BookCallLink carries data-primary-book and a secondary one does not", () => {
@@ -591,10 +607,13 @@ Deno.test("a primary Button or BookCallLink carries data-primary-book and a seco
   )
 })
 
-Deno.test("a Button without href is a type=button with the secondary button's classes", () => {
-  const html = render(<Button>x</Button>)
-  assert(html.includes(`type="button"`), html)
-  assert(html.includes(`class="${buttonClass("secondary")}"`), html)
+Deno.test("a Button without href defaults to type=button and forwards type=submit", () => {
+  const def = render(<Button>x</Button>)
+  assert(def.includes(`type="button"`), def)
+  assert(def.includes(`class="${buttonClass("secondary", "md")}"`), def)
+  const submit = render(<Button type="submit" size="lg">x</Button>)
+  assert(submit.includes(`type="submit"`), submit)
+  assert(submit.includes(`class="${buttonClass("secondary", "lg")}"`), submit)
 })
 
 // tailwind-merge (behind the library's `cn()`) is about 28 KB minified. An

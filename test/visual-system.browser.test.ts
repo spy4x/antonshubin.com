@@ -4,7 +4,11 @@
 // computed styles and `document.fonts`, same reasoning as
 // test/a11y.browser.test.ts and test/contrast.browser.test.ts. Runs under
 // `deno task test:browser`, sharing test/browser.ts's Chromium launch.
-import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import {
+  assert,
+  assertEquals,
+  assertStringIncludes,
+} from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "./browser.ts"
@@ -1191,15 +1195,22 @@ Deno.test("a post's email field and Subscribe show the same 2px Parchment focus 
     const field = page.locator('[data-closing-band] input[type="email"]')
     const button = page.locator('[data-closing-band] button[type="submit"]')
     // Tab from the field to Subscribe and back, so both are keyboard focus.
+    const boxShadowRing = (el: Element): [string, string] => {
+      const s = getComputedStyle(el)
+      return [s.outlineStyle, s.boxShadow]
+    }
     await field.focus()
     await page.keyboard.press("Tab")
     assert(await button.evaluate((el) => el.matches(":focus-visible")))
-    const buttonRing = await button.evaluate(focusRing)
+    const buttonRing = await button.evaluate(boxShadowRing)
     await page.keyboard.press("Shift+Tab")
     assert(await field.evaluate((el) => el.matches(":focus-visible")))
-    const fieldRing = await field.evaluate(focusRing)
-    // The site's ring: 2px Parchment, 2px off the edge.
-    assertEquals(buttonRing, ["solid", "2px", "rgb(239, 235, 226)", "2px"])
+    const fieldRing = await field.evaluate(boxShadowRing)
+    // Both use Button's library ring: no browser outline, 2px Ink offset, 2px
+    // Parchment ring outside it (4px spread).
+    assertEquals(buttonRing[0], "none")
+    assertStringIncludes(buttonRing[1], "rgb(21, 18, 15) 0px 0px 0px 2px")
+    assertStringIncludes(buttonRing[1], "rgb(239, 235, 226) 0px 0px 0px 4px")
     assertEquals(fieldRing, buttonRing)
   } finally {
     await browser?.close()

@@ -119,7 +119,7 @@ export function ProjectFactCard({ project }: { project: Project }) {
       <div class="mt-5 space-y-3">
         <BookCallLink
           event={eventAttrs("book", { place: "card", item: project.slug })}
-          class="w-full justify-center px-5 py-3"
+          class="w-full"
         >
           {BOOK_LABEL}
         </BookCallLink>

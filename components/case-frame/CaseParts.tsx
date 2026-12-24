@@ -9,7 +9,12 @@ import { ClosingBand, DEFAULT_BAND_PROMISES } from "../ClosingBand.tsx"
 import { MoreWorkCard } from "../MoreWorkCard.tsx"
 import { ProjectFactCard, SimilarWorkLink } from "../ProjectFactCard.tsx"
 import { PullQuote } from "../ProjectReviews.tsx"
-import { heroShot, shortName, stripTile } from "../../lib/case-page.ts"
+import {
+  heroShot,
+  shortName,
+  stripSlideWidth,
+  stripTile,
+} from "../../lib/case-page.ts"
 import ImageGallery from "../../islands/ImageGallery.tsx"
 import { WORK_PATH } from "../../lib/work.ts"
 
@@ -27,42 +32,54 @@ function splitParagraphs(text: string): string[] {
 }
 
 /**
- * From 1024px no slide is wider than the hero and no screenshot taller
- * (#562), so the strip never outgrows the page's main picture and a tall
- * phone screen never towers over it. Every slide keeps one width, and a
- * narrower picture and its caption sit centred in it. Snapping stays with
- * the library's `snap="center"` so CSS scroll-snap matches the scroll
- * targets `ImageGallery` 19.0.0 measures. The sizes come from the section's
- * `--case-tile-*` variables.
+ * From 1024px each slide gets a definite width from its own aspect ratio
+ * (`stripSlideWidth()`), at most `33rem` wide and no taller than the hero
+ * (#562, #991), so landscape shots stay readable beside a portrait hero,
+ * phone shots stay tight, and pending lazy images keep their final size
+ * without collapsing. Snapping stays with the library's `snap="center"` so
+ * CSS scroll-snap matches the scroll targets `ImageGallery` 19.0.0 measures.
+ * The widths come from the section's `--case-slide-*` and
+ * `--case-tile-width` variables (up to 8 slides; any slide past 8 falls back
+ * to `--case-tile-width`).
  */
 const TILE_CLASS = [
   "lg:items-start",
-  "lg:[&>li]:max-w-(--case-tile-width)",
-  "lg:[&_figure]:items-center",
+  "lg:[&>li]:w-(--case-tile-width)",
+  "lg:[&>li:nth-child(1)]:w-[var(--case-slide-1,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(2)]:w-[var(--case-slide-2,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(3)]:w-[var(--case-slide-3,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(4)]:w-[var(--case-slide-4,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(5)]:w-[var(--case-slide-5,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(6)]:w-[var(--case-slide-6,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(7)]:w-[var(--case-slide-7,var(--case-tile-width))]",
+  "lg:[&>li:nth-child(8)]:w-[var(--case-slide-8,var(--case-tile-width))]",
   "lg:[&_figcaption]:text-center",
-  "lg:[&_figure>button]:w-fit",
-  "lg:[&_img]:w-auto",
-  "lg:[&_img]:max-w-full",
-  "lg:[&_img]:max-h-(--case-tile-height)",
 ].join(" ")
 
 /**
  * The screenshots after the hero's first one, as the strip gallery (every
  * image lazy; the counter numbers each slide among all the screenshots, the
  * hero's being the first, like the captions), sized from 1024px by the hero
- * (`stripTile()`). Nothing for a project with one screenshot or none.
+ * (`stripTile()`) and each slide's own dimensions (`stripSlideWidth()`).
+ * Nothing for a project with one screenshot or none.
  */
 export function CaseGallery({ project }: { project: Project }) {
   const rest = projectScreenshots(project).slice(1)
   if (rest.length === 0) return null
   const tile = stripTile(heroShot(project))
+  const style = tile
+    ? [
+      `--case-tile-width:${tile.width}rem`,
+      ...rest.map((shot, i) =>
+        `--case-slide-${i + 1}:${stripSlideWidth(shot, tile)}rem`
+      ),
+    ].join(";")
+    : undefined
   return (
     <section
       aria-labelledby="project-screenshots"
       data-case-strip
-      style={tile
-        ? `--case-tile-width:${tile.width}rem;--case-tile-height:${tile.height}rem`
-        : undefined}
+      style={style}
     >
       <h2 id="project-screenshots" class="sr-only">Screenshots</h2>
       <ImageGallery images={rest} class={tile ? TILE_CLASS : undefined} />
