@@ -188,6 +188,85 @@ Deno.test("the /pay copy button holds Copied for the full 3 seconds after the la
   })
 })
 
+/**
+ * Presses the copy buttons `selector` matches one by one, and returns those
+ * no longer under the pointer that pressed them once they read `outcome`.
+ */
+const movedAway = async (page: Page, selector: string, outcome: string) => {
+  const moved: string[] = []
+  const buttons = await page.locator(selector).all()
+  assert(buttons.length > 0, `no copy button matches ${selector}`)
+  for (const button of buttons) {
+    const name = await button.getAttribute("aria-label")
+    // A package row of /tools/ts-libs; opening one closes the one before it.
+    await button.evaluate((el) =>
+      el.closest("details")?.setAttribute("open", "")
+    )
+    const before = await button.boundingBox()
+    assert(before, `${name} is not visible`)
+    await button.evaluate((el: HTMLElement) => el.click())
+    await button.filter({ hasText: outcome }).waitFor({ timeout: WAIT_MS })
+    const after = await button.boundingBox()
+    assert(after, `${name} vanished`)
+    const x = before.x + before.width / 2
+    const y = before.y + before.height / 2
+    if (
+      x < after.x || x > after.x + after.width || y < after.y ||
+      y > after.y + after.height
+    ) moved.push(`${name}: ${JSON.stringify({ before, after })}`)
+  }
+  return moved
+}
+
+const INSTALL_BUTTONS = `[data-copy-button][aria-label^="Copy the install"]`
+
+Deno.test("a copy button beside or under its text stays under the pointer when it reads Copied or Copy failed, and /pay's seven copy their own text", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (
+      const [path, width, selector] of [
+        ["/pay", 360, "[data-copy-button]"],
+        ["/pay", 768, "[data-copy-button]"],
+        ["/tools/rostok", 1440, INSTALL_BUTTONS],
+        ["/tools/mig", 1024, INSTALL_BUTTONS],
+        ["/tools/ts-libs", 360, INSTALL_BUTTONS],
+      ] as const
+    ) {
+      for (
+        const [mode, outcome] of [
+          ["async-ok", "Copied"],
+          ["fails", "Copy failed"],
+        ] as const
+      ) {
+        const page = await newPage(browser, {
+          viewport: { width, height: 800 },
+        })
+        await fakeClipboard(page, mode)
+        const problems = watchProblems(page, site.origin)
+        await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+        await waitUntilReady(page, COPY_BUTTONS_READY, problems)
+        assertEquals(
+          await movedAway(page, selector, outcome),
+          [],
+          `${path} at ${width}px, ${outcome}`,
+        )
+        if (path === "/pay" && mode === "async-ok") {
+          const own = await page.locator(
+            "#evm-addr, #btc-addr, #sol-addr, #swift-acct, #swift-addr, #swift-ach, #swift-aba",
+          ).allTextContents()
+          assertEquals(await copied(page), own.map((t) => t.trim()))
+        }
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("COPY_BUTTONS_READY does not match while a copy button is disabled", async () => {
   const site = await startSite()
   let browser: Browser | undefined

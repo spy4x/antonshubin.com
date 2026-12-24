@@ -129,13 +129,12 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">Account number</p>
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex flex-col items-start gap-2">
                     <p id="swift-acct" class="text-parchment font-mono">
                       8331896611
                     </p>
                     <CopyButton
                       elementId="swift-acct"
-                      class="shrink-0"
                       title="Copy account number"
                     />
                   </div>
@@ -146,39 +145,36 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">Bank address</p>
-                  <div class="flex flex-wrap items-start gap-2">
+                  <div class="flex flex-col items-start gap-2">
                     <p id="swift-addr" class="text-parchment text-xs">
                       5 Penn Plaza, 14th Floor, New York, NY 10001
                     </p>
                     <CopyButton
                       elementId="swift-addr"
-                      class="shrink-0 mt-0.5"
                       title="Copy bank address"
                     />
                   </div>
                 </div>
                 <div>
                   <p class="text-graphite text-sm">ACH routing</p>
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex flex-col items-start gap-2">
                     <p id="swift-ach" class="text-parchment font-mono">
                       026073150
                     </p>
                     <CopyButton
                       elementId="swift-ach"
-                      class="shrink-0"
                       title="Copy ACH routing"
                     />
                   </div>
                 </div>
                 <div>
                   <p class="text-graphite text-sm">ABA / Fedwire</p>
-                  <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex flex-col items-start gap-2">
                     <p id="swift-aba" class="text-parchment font-mono">
                       026073008
                     </p>
                     <CopyButton
                       elementId="swift-aba"
-                      class="shrink-0"
                       title="Copy ABA / Fedwire"
                     />
                   </div>

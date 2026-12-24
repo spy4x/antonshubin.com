@@ -59,7 +59,9 @@ tailwind-merge reaches a client chunk.
 
 The copy buttons on `/pay` and the tool pages are the library's `CopyButton`
 (`islands/CopyButton.tsx`), in its `outline` look with the site's radius: the
-one site button filled with Paper.
+one site button filled with Paper. Its width follows its label, so in a wrapping
+row give it `COPY_LABEL_WIDTH` (`components/InstallLine.tsx`), or put it on its
+own line, or it jumps when it reads "Copied" (`test/copy.browser.test.ts`).
 
 ## Library tokens and classes
 
