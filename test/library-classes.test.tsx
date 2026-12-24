@@ -31,6 +31,7 @@ import { Toastr } from "@spy4x/preact-ui/toastr"
 import { findTool } from "../lib/tools.ts"
 import type { CiSnapshot } from "../lib/github-snapshot.ts"
 import CachedShareSlider from "../islands/CachedShareSlider.tsx"
+import SiteCopyButton from "../islands/CopyButton.tsx"
 import FrameworkChecklist from "../islands/FrameworkChecklist.tsx"
 import ProposalChecklist from "../islands/ProposalChecklist.tsx"
 import RunsCalculator from "../islands/RunsCalculator.tsx"
@@ -320,6 +321,15 @@ function renderedPaletteMarkup(): string {
   ].join("\n")
 }
 
+/**
+ * The copy button of /pay and the tool pages. Apart from
+ * `renderedLibraryMarkup()`: it is the library's `outline` button, which the
+ * site's `Button` never is.
+ */
+function renderedCopyButtonMarkup(): string {
+  return render(<SiteCopyButton elementId="a" title="Copy it" />)
+}
+
 /** A class name as Tailwind writes it in a selector: `hover:x` → `hover\:x`. */
 function selectorFor(className: string): string {
   return "." + className.replace(/[:.!\[\]\/(),+=&<>*%@#]/g, (c) => `\\${c}`)
@@ -373,7 +383,11 @@ function cssFor(
 /** The classes the palette demo renders and no other library markup does. */
 function paletteOnly(): Set<string> {
   const others = classesIn(
-    [renderedLibraryMarkup(), renderedGalleryMarkup()].join("\n"),
+    [
+      renderedLibraryMarkup(),
+      renderedGalleryMarkup(),
+      renderedCopyButtonMarkup(),
+    ].join("\n"),
   )
   return new Set(
     [...classesIn(renderedPaletteMarkup())].filter((c) => !others.has(c)),
@@ -404,6 +418,7 @@ function renderedClasses(): { light: Set<string>; dark: Set<string> } {
     const [, list] of [
       renderedLibraryMarkup(),
       renderedGalleryMarkup(),
+      renderedCopyButtonMarkup(),
       renderedPaletteMarkup(),
     ].join("\n")
       .matchAll(/class="([^"]*)"/g)

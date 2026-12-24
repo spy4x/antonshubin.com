@@ -8,6 +8,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser, Page } from "playwright"
 import { startSite } from "./harness.ts"
 import {
+  COPY_BUTTONS_READY,
   launchChromium,
   newPage,
   WAIT_MS,
@@ -87,38 +88,41 @@ const tokenColor = (page: Page, cls: string) =>
   }, cls)
 
 /**
- * Whether a button reading `text` settles on `color`. Polled, because the
+ * Whether a button's text `text` settles on `color`. Polled, because the
  * button's colour transition takes a moment to settle.
  */
 const settlesOn = (page: Page, text: string, color: string) =>
   page.waitForFunction(
     ([t, c]) =>
-      [...document.querySelectorAll("button")].some((b) =>
+      [...document.querySelectorAll("button, button *")].some((b) =>
         b.textContent?.trim() === t && getComputedStyle(b).color === c
       ),
     [text, color],
     { timeout: WAIT_MS },
   ).then(() => true, () => false)
 
-Deno.test("the /pay copy button reads its label in Graphite, then Copied in Parchment after the clipboard takes the address", async () => {
+/** /pay's first copy button, found by the name it keeps through every outcome. */
+const evmButton = (page: Page) =>
+  page.getByRole("button", { name: "Copy EVM address" })
+
+/** What the page's status regions tell a screen reader now. */
+const announced = async (page: Page) =>
+  (await page.getByRole("status").allTextContents()).filter(Boolean)
+
+Deno.test("the /pay copy button reads its label in Parchment, then Copied, seen and announced, after the clipboard takes the address", async () => {
   await withPage("async-ok", "/pay", async (page) => {
-    const button = page.getByRole("button", { name: "Copy EVM address" })
+    const parchment = await tokenColor(page, "text-parchment")
     assert(
-      await settlesOn(
-        page,
-        "Copy EVM address",
-        await tokenColor(page, "text-graphite"),
-      ),
-      "the idle button is not in Graphite",
+      await settlesOn(page, "Copy EVM address", parchment),
+      "the idle button is not in Parchment",
     )
-    await button.click()
-    await page.getByText("Copied", { exact: true }).first().waitFor({
-      timeout: WAIT_MS,
-    })
+    await evmButton(page).click()
     assert(
-      await settlesOn(page, "Copied", await tokenColor(page, "text-parchment")),
-      "Copied is not in Parchment",
+      await settlesOn(page, "Copied", parchment),
+      "the button does not read Copied in Parchment",
     )
+    assertEquals(await announced(page), ["Copied"])
+    assertEquals(await evmButton(page).count(), 1, "the button lost its name")
     const [text] = await copied(page)
     assert(/^0x[0-9a-fA-F]{40}$/.test(text), `copied ${text}`)
   })
@@ -126,7 +130,7 @@ Deno.test("the /pay copy button reads its label in Graphite, then Copied in Parc
 
 Deno.test("the /pay copy button still copies through the textarea fallback when the clipboard API rejects", async () => {
   await withPage("legacy-ok", "/pay", async (page) => {
-    await page.getByRole("button", { name: "Copy EVM address" }).click()
+    await evmButton(page).click()
     await page.getByText("Copied", { exact: true }).first().waitFor({
       timeout: WAIT_MS,
     })
@@ -134,21 +138,75 @@ Deno.test("the /pay copy button still copies through the textarea fallback when 
   })
 })
 
-Deno.test("the /pay copy button says Copy failed in Brick, not Copied, when nothing could be copied", async () => {
+Deno.test("the /pay copy button says Copy failed in Brick, seen and announced, when nothing could be copied", async () => {
   await withPage("fails", "/pay", async (page) => {
-    await page.getByRole("button", { name: "Copy EVM address" }).click()
-    const failed = page.getByRole("button", { name: "Copy failed" })
-    await failed.waitFor({ timeout: WAIT_MS })
-    assertEquals(await page.getByText("Copied", { exact: true }).count(), 0)
+    await evmButton(page).click()
     assert(
       await settlesOn(
         page,
         "Copy failed",
         await tokenColor(page, "text-brick"),
       ),
-      "Copy failed is not in the error colour",
+      "the button does not read Copy failed in the error colour",
     )
+    assertEquals(await announced(page), ["Copy failed"])
+    assertEquals(await evmButton(page).count(), 1, "the button lost its name")
   })
+})
+
+Deno.test("the /pay copy button says Copy failed and leaves the clipboard alone when the address is empty or missing", async () => {
+  await withPage("async-ok", "/pay", async (page) => {
+    const brick = await tokenColor(page, "text-brick")
+    await page.locator("#evm-addr").evaluate((el) => el.textContent = " ")
+    await evmButton(page).click()
+    assert(
+      await settlesOn(page, "Copy failed", brick),
+      "an empty address does not read Copy failed",
+    )
+    await page.locator("#btc-addr").evaluate((el) => el.remove())
+    const bitcoin = page.getByRole("button", { name: "Copy Bitcoin address" })
+    await bitcoin.click()
+    await bitcoin.filter({ hasText: "Copy failed" }).waitFor({
+      timeout: WAIT_MS,
+    })
+    assertEquals(await copied(page), [])
+  })
+})
+
+Deno.test("the /pay copy button holds Copied for the full 3 seconds after the last of two quick presses", async () => {
+  await withPage("async-ok", "/pay", async (page) => {
+    const button = evmButton(page)
+    await button.click()
+    await page.waitForTimeout(2000)
+    const second = await page.evaluate(() => performance.now())
+    await button.click()
+    await button.filter({ hasText: "Copy EVM address" }).waitFor({
+      timeout: WAIT_MS,
+    })
+    const held = await page.evaluate((t) => performance.now() - t, second)
+    assert(held >= 2900, `Copied held ${held} ms after the second press`)
+  })
+})
+
+Deno.test("COPY_BUTTONS_READY does not match while a copy button is disabled", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    // Without JavaScript the buttons never hydrate, so they stay disabled.
+    const page = await newPage(browser, { javaScriptEnabled: false })
+    await page.goto(`${site.origin}/pay`)
+    assertEquals(
+      await page.getByRole("button", { name: /^Copy /, disabled: true })
+        .count(),
+      7,
+      "disabled copy buttons",
+    )
+    assertEquals(await page.locator(COPY_BUTTONS_READY).count(), 0)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
 })
 
 Deno.test("a post's code Copy button reads Copied on success and Copy failed when nothing could be copied", async () => {

@@ -58,7 +58,7 @@ export default define.page(function Pay() {
                   </p>
                   <CopyButton
                     elementId="evm-addr"
-                    class="mt-2 inline-flex items-center gap-1"
+                    class="mt-2"
                     title="Copy EVM address"
                   />
                 </div>
@@ -76,7 +76,7 @@ export default define.page(function Pay() {
                   </p>
                   <CopyButton
                     elementId="btc-addr"
-                    class="mt-2 inline-flex items-center gap-1"
+                    class="mt-2"
                     title="Copy Bitcoin address"
                   />
                 </div>
@@ -94,7 +94,7 @@ export default define.page(function Pay() {
                   </p>
                   <CopyButton
                     elementId="sol-addr"
-                    class="mt-2 inline-flex items-center gap-1"
+                    class="mt-2"
                     title="Copy Solana address"
                   />
                 </div>
@@ -129,7 +129,7 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">Account number</p>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <p id="swift-acct" class="text-parchment font-mono">
                       8331896611
                     </p>
@@ -146,7 +146,7 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">Bank address</p>
-                  <div class="flex items-start gap-2">
+                  <div class="flex flex-wrap items-start gap-2">
                     <p id="swift-addr" class="text-parchment text-xs">
                       5 Penn Plaza, 14th Floor, New York, NY 10001
                     </p>
@@ -159,7 +159,7 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">ACH routing</p>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <p id="swift-ach" class="text-parchment font-mono">
                       026073150
                     </p>
@@ -172,7 +172,7 @@ export default define.page(function Pay() {
                 </div>
                 <div>
                   <p class="text-graphite text-sm">ABA / Fedwire</p>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <p id="swift-aba" class="text-parchment font-mono">
                       026073008
                     </p>
