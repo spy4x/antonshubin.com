@@ -239,7 +239,8 @@ last compound of the selector (`section .c:visible`) or use
   horizontal-scroll check on six sample project pages, and on `/tools` and every
   tool page, at 390 and 1440px. At 390px those tool pages also get axe's
   `target-size` rule (#452), walked half a screen at a time with the sticky tab
-  bar hidden, and every visible copy button must be at least 44px tall.
+  bar hidden, and every visible copy button must be at least 44px tall. `/pay`
+  gets the same axe, scroll and copy-button height checks.
 - `test/contrast.browser.test.ts` (#160): axe-core's `color-contrast` rule
   (version pinned exactly in `deno.json`, like `playwright`) against six
   representative pages, served with a placeholder `SCHEDULE_URL` because the
