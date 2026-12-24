@@ -1263,7 +1263,7 @@ export const tools: Tool[] = [
         src: "/img/tools/toread-today/1.webp",
         srcset:
           "/img/tools/toread-today/1-720.webp 720w, /img/tools/toread-today/1.webp 1600w",
-        alt: "Screenshot 1 of 3",
+        alt: "Links list with filters, tags and monthly statistics",
         width: 1600,
         height: 1306,
       },
@@ -1271,7 +1271,7 @@ export const tools: Tool[] = [
         src: "/img/tools/toread-today/2.webp",
         srcset:
           "/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 1600w",
-        alt: "Screenshot 2 of 3",
+        alt: "Tags list with colours and link counts",
         width: 1600,
         height: 1307,
       },
@@ -1279,7 +1279,7 @@ export const tools: Tool[] = [
         src: "/img/tools/toread-today/3.webp",
         srcset:
           "/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 1600w",
-        alt: "Screenshot 3 of 3",
+        alt: "Fast Add & Import: saving a link with the bookmarklet",
         width: 1600,
         height: 1306,
       },

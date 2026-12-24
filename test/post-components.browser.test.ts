@@ -39,6 +39,7 @@ const NEED = "do-you-need-a-developer-ai-app"
 const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 const STEP = "neon-hydrogen-carbon-fable-agent-costs"
 const PLANS = "claude-code-vs-antigravity-vs-codex"
+const WEEK = "claude-codex-antigravity-200-plans"
 
 /**
  * Loads a post and waits until the figure with `id` has hydrated, the web
@@ -975,6 +976,181 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
         await button.evaluate((el) => el === document.activeElement),
         "closing the lightbox left focus off its image",
       )
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the week calculator opens on the post's week, survives bad input and sends no value", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    const html = await site.html(`/blog/${WEEK}`)
+    assertStringIncludes(
+      html,
+      "That week of Opus 5.5 costs $2,332.86 on the API.",
+    )
+    assert(
+      /id="price-your-week-figure"[^>]*data-live="false"/.test(html),
+      "the calculator is live before any script ran",
+    )
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 360, height: 800 },
+    })
+    try {
+      await recordUmami(page)
+      await openPost(page, site.origin, WEEK, "price-your-week-figure")
+      const figure = page.locator("#price-your-week-figure")
+      const result = figure.locator("[data-result]")
+      const output = page.getByLabel("Output, millions of tokens")
+      const writes = page.getByLabel("Cache writes, millions of tokens")
+
+      for (const bad of ["-5", "abc", "1e999", "9".repeat(400)]) {
+        await output.fill(bad)
+        assertStringIncludes((await result.textContent()) ?? "", "needs a fix")
+        assertEquals(await output.getAttribute("aria-invalid"), "true")
+        const text = (await figure.textContent()) ?? ""
+        assert(!/NaN|Infinity/.test(text), `${bad} shows as ${text}`)
+      }
+      await output.fill("")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "That week of Opus 5.5 costs $1,807.86 on the API.",
+      )
+      assertEquals(await output.getAttribute("aria-invalid"), null)
+      assertStringIncludes(
+        (await figure.textContent()) ?? "",
+        "at most 81%",
+      )
+
+      assertEquals(await writes.count(), 1)
+      await page.getByRole("radio", { name: "GPT-6.3 Astra", exact: true })
+        .focus()
+      await page.keyboard.press("Space")
+      assertStringIncludes(
+        (await result.textContent()) ?? "",
+        "That week of GPT-6.3 Astra costs",
+      )
+      assertEquals(await writes.count(), 0)
+
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth > globalThis.innerWidth
+      )
+      assert(!overflow, `${WEEK} scrolls sideways at 360px`)
+      assertEquals(new URL(page.url()).search, "")
+      assertEquals(new URL(page.url()).hash, "")
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: WEEK, part: "PlanWeekCalculator" }],
+      ])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the week calculator keeps the shares in view while a phone types, and announces them once", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    // A 390px phone while its keyboard is open.
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 508 },
+    })
+    try {
+      await page.clock.install()
+      await openPost(page, site.origin, WEEK, "price-your-week-figure")
+      const figure = page.locator("#price-your-week-figure")
+      const status = figure.getByRole("status")
+      const bar = figure.locator("[data-compact]")
+      const shares = figure.locator("li > :nth-child(2)")
+      const compact = bar.locator("> div > :nth-child(2)")
+      const output = page.getByLabel("Output, millions of tokens")
+
+      /**
+       * Focuses the field the way a phone brings one into view, then checks
+       * that the compact answer is on screen, clear of it, and current.
+       */
+      const assertBarAbove = async (label: string) => {
+        const field = page.getByLabel(`${label}, millions of tokens`, {
+          exact: true,
+        })
+        await field.evaluate((el) => el.scrollIntoView({ block: "start" }))
+        await field.focus()
+        const top = (await bar.boundingBox())!
+        const box = (await field.boundingBox())!
+        assert(
+          top.y >= -1 && top.y + top.height <= 508,
+          `${label}: the compact answer is off screen at ${top.y}`,
+        )
+        assert(
+          top.y + top.height <= box.y,
+          `${label}: the compact answer covers the field`,
+        )
+        assertEquals(
+          await compact.allTextContents(),
+          await shares.allTextContents(),
+        )
+        const colours = await bar.evaluate((el) => {
+          let frame = el.parentElement!
+          while (getComputedStyle(frame).backgroundColor.endsWith(", 0)")) {
+            frame = frame.parentElement!
+          }
+          return [el, frame].map((e) => getComputedStyle(e).backgroundColor)
+        })
+        assertEquals(colours[0], colours[1], "the compact answer's background")
+      }
+
+      // From here on, time passes only when the test says so.
+      await page.clock.pauseAt(Date.now() + 60_000)
+      assertEquals(await status.textContent(), "", "announced on load")
+
+      await output.fill("9")
+      await page.clock.runFor(500)
+      await output.fill("4,2")
+      assertStringIncludes(
+        (await figure.locator("[data-result]").textContent()) ?? "",
+        "costs $1,891.86 on the API.",
+      )
+      await page.clock.runFor(500)
+      assertEquals(await status.textContent(), "", "announced mid-typing")
+      await page.clock.runFor(500)
+      assertEquals(
+        await status.textContent(),
+        "$1,891.86 on the API. Claude about 81%, Codex a projected 85%, " +
+          "Antigravity at most 85%.",
+      )
+
+      const rights = await shares.evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().right)
+      )
+      assertEquals(rights.length, 3)
+      assert(
+        Math.max(...rights) - Math.min(...rights) <= 1,
+        `the shares' right edges differ: ${rights}`,
+      )
+
+      for (const label of ["Uncached input", "Cache writes", "Cached input"]) {
+        await assertBarAbove(label)
+      }
+      await assertBarAbove("Output")
+
+      await output.fill("4 2")
+      assertEquals(await shares.allTextContents(), ["?", "?", "?"])
+      assertEquals(await compact.allTextContents(), ["?", "?", "?"])
+      await page.clock.runFor(1_000)
+      assertStringIncludes((await status.textContent()) ?? "", "needs a fix")
+
+      await page.setViewportSize({ width: 1440, height: 900 })
+      assert(await bar.isHidden(), "the compact answer shows on a wide screen")
+    } finally {
+      await page.close()
     }
   } finally {
     await browser?.close()

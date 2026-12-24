@@ -24,6 +24,7 @@ import {
   homeProofLine,
 } from "../lib/home.ts"
 import { BRIEF_LABEL } from "../lib/nav.ts"
+import { PICKED_AI_SLUGS } from "../routes/saas-architecture-guide.tsx"
 import {
   type CatalogItem,
   catalogItems,
@@ -984,14 +985,12 @@ siteTest(
 siteTest(
   "/saas-architecture-guide step 4 lists exactly the hand-picked LLM and MCP feature posts",
   async (site) => {
-    const picked = [
-      "mcp-server-for-your-saas",
-      "building-mcp-servers-with-deno",
-    ]
+    const picked = PICKED_AI_SLUGS
     for (const slug of picked) {
+      const post = blogArticles.find((a) => a.slug === slug)
       assert(
-        blogArticles.some((a) => a.slug === slug),
-        `step 4 names the post ${slug}, which no longer loads: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
+        post && !post.archived,
+        `step 4 names the post ${slug}, which no longer loads or is archived: update PICKED_AI_SLUGS in routes/saas-architecture-guide.tsx`,
       )
     }
     const html = await site.html("/saas-architecture-guide")

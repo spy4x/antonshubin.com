@@ -422,6 +422,8 @@ export const projects = {
       slug: "gopingu",
       kind: "Trello-like app for marketing teams",
       heroSize: { width: 1600, height: 1000 },
+      heroSrcset:
+        "/img/projects/gopingu/01-projects-800.webp 800w, /img/projects/gopingu/01-projects.webp 1600w",
       catalogSlug: "cto-advisory-retainer",
       role: "Team lead & tech lead (full-stack)",
       tags: ["Angular", "Node.js", "Firebase", "Firestore"],
@@ -448,6 +450,8 @@ export const projects = {
       slug: "microwork",
       kind: "classification platform for freelancers",
       heroSize: { width: 1600, height: 1049 },
+      heroSrcset:
+        "/img/projects/microwork/01-public-stream-800.webp 800w, /img/projects/microwork/01-public-stream.webp 1600w",
       catalogSlug: "cto-advisory-retainer",
       externalURL: "https://microwork.io",
       externalURLDead: true,
@@ -499,6 +503,8 @@ export const projects = {
       slug: "sajari",
       kind: "AngularJS dashboard",
       heroSize: { width: 1600, height: 998 },
+      heroSrcset:
+        "/img/projects/sajari/01-dashboard-800.webp 800w, /img/projects/sajari/01-dashboard.webp 1600w",
       role: "Frontend",
       externalURL: "https://sajari.com",
       externalURLDead: true,

@@ -30,6 +30,11 @@ when:
     evaluate: 'CI_PIPELINE_EVENT_REASON contains "edited" && not (CI_COMMIT_MESSAGE startsWith "[WIP]")'
   - event: cron
 
+# Route `now/<slug>` pull requests to the reserved `!lane=now/` CI lanes; other PRs match
+# general `lane=*` agents, and push/tag/cron events leave CI_COMMIT_SOURCE_BRANCH empty.
+labels:
+  lane: "${CI_COMMIT_SOURCE_BRANCH:0:4}"
+
 steps:
   # One build that every later step shares through the workspace: the Deno
   # cache (DENO_DIR in .ci/, gitignored), node_modules, _fresh/ and a copy of
@@ -129,7 +134,9 @@ steps:
   # installs. One
   # step, after the browser shards: a busy CPU lowers the performance score.
   # Pages near the 95 line failed both beside the browser shards and when three
-  # Lighthouse shards ran side by side (pipelines 1998 and 2004).
+  # Lighthouse shards ran side by side (pipelines 1998 and 2004). On a pull
+  # request a performance miss from a busy host passes only if the merge base,
+  # built here, serves the same bytes no slower (run.sh); it fetches the history.
   lighthouse:
     image: *playwright
     commands:
