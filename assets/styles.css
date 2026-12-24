@@ -224,6 +224,8 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("shadow-raised max-sm:min-w-24 sm:min-w-32 noscript:hidden pe-3 border-s-2 text-end bg-[var(--color-border-strong,oklch(0.64_0.025_264.364))] motion-safe:transition-[color,background-color,border-color] [[data-theme=ink]_&]:dark:bg-(--color-track) -mt-1 [[data-theme=ink]_&]:hover:bg-canvas max-w-2/5 first:nth-last-2:max-w-1/2 last:nth-2:max-w-1/2 only:max-w-none backdrop:bg-[oklch(0_0_0)] ring-(--color-scrim-foreground)/40 transition-shadow hover:ring-(--color-scrim-foreground) max-w-prose");
 /* @spy4x/preact-charts/bars (stacked, with a reference line) and /dot-plot. */
 @source inline("[--chart-1:#2a78d6] [--chart-2:#d95926] [--chart-3:#15935f] [--chart-4:#4a3aa7] [--chart-5:#c93f75] [--chart-6:#9a5b00] [--chart-7:#0b8aa0] [--chart-8:#6b7a00] flex-1 overflow-hidden rounded-sm h-full justify-end items-center self-stretch absolute -inset-y-1 border-l-2 border-dashed min-w-[4.5rem] text-right tabular-nums size-3 h-4 flex-wrap gap-x-4 gap-y-1 py-1 pr-3 font-normal sr-only w-4 grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(3.5rem,auto)] gap-x-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(4rem,auto)] py-2 mt-1 border-t pt-3 italic h-5 inset-x-0 top-1/2 h-px bg-[var(--color-border-subtle,oklch(0.928_0.006_264.531))] -translate-y-1/2 inset-y-0 bg-[var(--color-border-strong,oklch(0.707_0.022_261.325))] rounded-full border-2 size-4");
+/* Classes the 19.4.0 components render that no line above carries. */
+@source inline("grid-cols-1 [--toastr-max:calc(100%-2rem)] aria-pressed:bg-selected-soft aria-pressed:border-selected");
 
 /*
  * Self-hosted type (#184). Latin + Cyrillic subsets only (the site has no
