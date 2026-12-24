@@ -400,3 +400,79 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await site.stop()
   }
 })
+
+Deno.test("choosing a result further down the open page scrolls to it, and closing search keeps the place", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
+  const browser = await launchChromium()
+  try {
+    const post = "/blog/self-hosted-ci-with-woodpecker"
+    // Page, what opens the dialog, what is typed, the row chosen, the id it leads to.
+    const jumps = [
+      ["/book", null, "brief", "Send a written brief", "brief"],
+      ["/blog", null, "newsletter", "Subscribe to", "newsletter-heading"],
+      [
+        "/blog",
+        "main [data-search-trigger]",
+        "newsletter",
+        "Subscribe to",
+        "newsletter-heading",
+      ],
+      [post, null, "what you get", "What you get", "what-you-get"],
+    ] as const
+    await Promise.all([DESKTOP, MOBILE].map(async (viewport) => {
+      const page = await newPage(browser, { viewport })
+      const dialog = page.locator("dialog[open]")
+      const scrollY = () => page.evaluate(() => Math.round(globalThis.scrollY))
+      for (const [path, opener, query, row, id] of jumps) {
+        const label = `${path} at ${viewport.width}px, ${opener ?? "Ctrl+K"}`
+        await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+        if (opener === null) await page.keyboard.press("Control+k")
+        else await page.locator(opener).first().click()
+        await dialog.locator("input").fill(query)
+        await dialog.locator('[role="option"]').filter({ hasText: row }).first()
+          .click({ timeout: WAIT_MS })
+        await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+        // Two frames: the dialog's close event, which returns focus, comes a frame late.
+        await page.evaluate(() =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done))
+          )
+        )
+        const seen = await page.evaluate((id) => {
+          const { top } = document.getElementById(id)!.getBoundingClientRect()
+          return {
+            top,
+            height: innerHeight,
+            focused: document.activeElement?.id,
+          }
+        }, id)
+        assert(
+          seen.top >= 0 && seen.top < seen.height,
+          `${label}: #${id} is not on screen, its top is at ${seen.top}`,
+        )
+        assert(await scrollY() > 0, `${label}: the page did not scroll`)
+        assertEquals(seen.focused, id, `${label}: focus is not on the target`)
+      }
+
+      await page.evaluate(() => globalThis.scrollTo(0, 3000))
+      const before = await scrollY()
+      assert(before > 1000, "the post is too short to scroll")
+      await page.keyboard.press("Control+k")
+      await dialog.waitFor({ state: "visible", timeout: WAIT_MS })
+      const open = await scrollY()
+      await page.keyboard.press("Escape")
+      await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+      assertEquals(
+        [open, await scrollY()],
+        [before, before],
+        `${viewport.width}px: search moved the page behind it`,
+      )
+      await page.close()
+    }))
+  } finally {
+    await browser.close()
+    await site.stop()
+  }
+})

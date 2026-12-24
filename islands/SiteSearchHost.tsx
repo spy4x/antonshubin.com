@@ -34,8 +34,20 @@ const GROUP_ORDER = [
   "Sections",
 ] as const
 
+/**
+ * Opens `href` in this tab. A jump within this page also moves focus to its
+ * target: with focus nowhere, the closing dialog would hand it back to the
+ * control that opened it and scroll the page back there.
+ */
 function go(href: string): void {
+  const { origin, pathname } = globalThis.location
+  const url = new URL(href, origin)
   globalThis.location.assign(href)
+  if (url.pathname !== pathname || url.hash === "") return
+  const target = document.getElementById(url.hash.slice(1))
+  if (target === null) return
+  if (!target.hasAttribute("tabindex")) target.tabIndex = -1
+  target.focus({ preventScroll: true })
 }
 
 function openExternal(href: string): void {
