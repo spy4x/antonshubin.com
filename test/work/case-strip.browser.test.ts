@@ -41,16 +41,15 @@ Deno.test("mixed strip slides are readable for landscape and tight for portrait 
           await page.goto(`${site.origin}/work/${slug}`, {
             waitUntil: "networkidle",
           })
+          await page.locator("[data-case-strip]").scrollIntoViewIfNeeded()
           const slides = await page.evaluate(() =>
             [...document.querySelectorAll("[data-case-strip] li")].map(
               (li) => {
                 const img = li.querySelector("img")!
-                const btn = li.querySelector("button")!
                 return {
                   alt: img.alt,
                   liWidth: li.getBoundingClientRect().width,
                   imgWidth: img.getBoundingClientRect().width,
-                  btnWidth: btn.getBoundingClientRect().width,
                   natW: Number(img.getAttribute("width")),
                   natH: Number(img.getAttribute("height")),
                 }
@@ -59,6 +58,9 @@ Deno.test("mixed strip slides are readable for landscape and tight for portrait 
           )
           if (slides.length === 0) found.push(`${slug}: no strip slides`)
           for (const s of slides) {
+            if (s.imgWidth <= 0) {
+              found.push(`${slug} at ${width}px (${s.alt}): image width is 0`)
+            }
             if (s.liWidth > MAX_SLIDE_PX + 1) {
               found.push(
                 `${slug} at ${width}px (${s.alt}): slide ${s.liWidth}px > ${MAX_SLIDE_PX}px`,
