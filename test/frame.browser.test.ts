@@ -158,7 +158,8 @@ Deno.test("at 390px the footer and its last line clear the tab bar", async () =>
         height = now
       }
       const { gap, under } = await page.evaluate(() => {
-        const last = document.querySelector("footer > p:last-child")!
+        const last = [...document.querySelectorAll("footer p")]
+          .find((p) => p.textContent!.startsWith("©"))!
           .getBoundingClientRect()
         const bar = document.querySelector('[data-e2e="rail-shell-tabbar"]')!
           .getBoundingClientRect()
