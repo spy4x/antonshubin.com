@@ -85,7 +85,6 @@ function searchItem(tabOnly: boolean, hotkeys: string[] = []): RailItem {
   return {
     key: tabOnly ? "search-tab" : SEARCH_HREF,
     label: SEARCH_LABEL,
-    ariaLabel: "Search the site",
     href: SEARCH_HREF,
     Icon: IconSearch,
     keyshortcuts: hotkeys.length > 0 ? hotkeys : undefined,
