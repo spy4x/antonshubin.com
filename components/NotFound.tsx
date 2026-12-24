@@ -22,6 +22,8 @@ function pathWords(pathname: string): string {
   }
   return decoded
     .replace(/\.(?:html?|php|aspx?)$/i, "")
+    // A section's own name (`/blog/…`) is in no result, so it would empty the search.
+    .replace(/^\/(?:blog|work|catalog|tools)\/(?=.)/i, "")
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length > 1)
     .slice(0, 6)
