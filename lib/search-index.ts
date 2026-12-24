@@ -245,9 +245,7 @@ export function buildSearchEntries(): SearchEntry[] {
         id: `section:${article.slug}#${section.id}`,
         label: section.heading,
         detail: `in ${article.title}`,
-        ...(section.text
-          ? { text: section.text }
-          : {}),
+        ...(section.text ? { text: section.text } : {}),
         group: "Sections",
         href: `${href}#${section.id}`,
       })

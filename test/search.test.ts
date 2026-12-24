@@ -115,8 +115,13 @@ Deno.test("search puts the right page in the first three results and marks why",
     assert(isMarked(hit), `"${query}" returned ${href} with nothing marked`)
   }
   // A broad word: the posts about self-hosting rank first, the page is still listed.
-  const broad = index.search("self-hosting", { limit: 10 }).hits.map((h) => h.entry.href)
-  assert(broad.includes("/infrastructure"), `"self-hosting" lost /infrastructure: ${broad}`)
+  const broad = index.search("self-hosting", { limit: 10 }).hits.map((h) =>
+    h.entry.href
+  )
+  assert(
+    broad.includes("/infrastructure"),
+    `"self-hosting" lost /infrastructure: ${broad}`,
+  )
 })
 
 Deno.test("the booking page is listed in search as a place, under its own name", () => {
