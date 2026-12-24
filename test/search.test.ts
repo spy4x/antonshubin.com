@@ -3,6 +3,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { loadIndex, type SearchHit } from "@spy4x/search"
 import { buildSearchEntries, getSearchIndexJson } from "../lib/search-index.ts"
+import { postBody, renderBlogMarkdown } from "../lib/markdown.ts"
 import { sitemapEntries } from "../lib/sitemap.ts"
 import { corePages } from "../lib/pages.ts"
 import { CONTACT_LABEL } from "../lib/nav.ts"
@@ -88,6 +89,25 @@ Deno.test("search finds a post by a phrase from inside its body", () => {
       `"${phrase}" did not find ${slug} in the first three; got: ${
         top.join(", ") || "nothing"
       }`,
+    )
+  }
+})
+
+Deno.test("every section result links to a heading its post has", async () => {
+  const sections = new Map<string, string[]>()
+  for (const { href } of buildSearchEntries()) {
+    const [, slug, id] = href?.match(/^\/blog\/([^#]+)#(.+)$/) ?? []
+    if (slug) sections.set(slug, [...(sections.get(slug) ?? []), id])
+  }
+  assert(sections.size > 0, "search has no section results")
+  for (const [slug, ids] of sections) {
+    const html = await renderBlogMarkdown(
+      postBody(Deno.readTextFileSync(`content/blog/${slug}.md`)),
+    )
+    assertEquals(
+      ids.filter((id) => !html.includes(`id="${id}"`)),
+      [],
+      `/blog/${slug} lacks these headings`,
     )
   }
 })
@@ -222,6 +242,11 @@ Deno.test("what was typed on /search is kept out of analytics page addresses", a
     assert(
       /<script[^>]*data-exclude-search="true"/.test(search),
       "query is sent with the view",
+    )
+    // The same page answers with a trailing slash.
+    assert(
+      (await html("/search/?q=private+words")).includes("data-exclude-search"),
+      "query is sent with the view of /search/",
     )
     // Or the next page's view would carry the query as its referrer.
     assert(search.includes(`<meta name="referrer" content="strict-origin"`))

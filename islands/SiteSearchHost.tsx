@@ -1,3 +1,4 @@
+import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
 import { useEffect } from "preact/hooks"
 import {
   openSiteSearch,
@@ -32,14 +33,6 @@ const GROUP_ORDER = [
   "Pages",
   "Sections",
 ] as const
-
-function copyText(text: string): void {
-  try {
-    void navigator.clipboard?.writeText(text)
-  } catch {
-    // Clipboard access may be blocked in restricted contexts.
-  }
-}
 
 function go(href: string): void {
   globalThis.location.assign(href)
@@ -154,7 +147,7 @@ export default function SiteSearchHost(
       detail: emailAddress,
       group: "Actions",
       aliases: ["copy email"],
-      run: () => copyText(emailAddress),
+      run: () => void copyToClipboard(emailAddress),
     },
     {
       id: "action:newsletter",
@@ -162,7 +155,7 @@ export default function SiteSearchHost(
       detail: "Weekly at most, when there is a new post",
       group: "Actions",
       aliases: ["newsletter", "subscribe"],
-      run: () => go("/blog#newsletter"),
+      run: () => go("/blog#newsletter-heading"),
     },
     {
       id: "action:rss",
@@ -193,7 +186,7 @@ export default function SiteSearchHost(
       label: "Copy link to this page",
       group: "Actions",
       aliases: ["copy link", "copy url", "share"],
-      run: () => copyText(globalThis.location.href),
+      run: () => void copyToClipboard(globalThis.location.href),
     },
   ]
 

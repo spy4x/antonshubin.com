@@ -322,6 +322,23 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await mobile.keyboard.press("Escape")
     await mDialog.waitFor({ state: "hidden", timeout: WAIT_MS })
 
+    // The newsletter command brings its form on screen, below a long list.
+    await tabSearch.click()
+    await mDialog.locator("input").fill("subscribe")
+    await mDialog.locator('[role="option"]').filter({
+      hasText: "Subscribe to the newsletter",
+    }).click()
+    await mobile.waitForURL(/\/blog#/, { timeout: WAIT_MS })
+    await mobile.waitForFunction(
+      () => {
+        const top = document.querySelector('main input[type="email"]')
+          ?.getBoundingClientRect().top ?? -1
+        return top > 0 && top < innerHeight
+      },
+      undefined,
+      { timeout: WAIT_MS },
+    )
+
     await mobile.goto(`${site.origin}/search?q=saas`, {
       waitUntil: "networkidle",
     })

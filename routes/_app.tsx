@@ -105,7 +105,9 @@ export default define.page(function App({ Component, req }) {
               data-domains="antonshubin.com"
               data-performance="true"
               // What was typed on `/search` is in its address (#485).
-              data-exclude-search={new URL(req.url).pathname === "/search"
+              data-exclude-search={/^\/search\/*$/.test(
+                  new URL(req.url).pathname,
+                )
                 ? "true"
                 : undefined}
             />
