@@ -33,7 +33,6 @@ import {
   HOW_I_WORK_NAME,
   HOW_I_WORK_SUBTITLE,
   HOW_I_WORK_TITLE,
-  howIWorkDescription,
   NOT_A_FIT,
   PRICING_RULE,
 } from "../lib/how-i-work.ts"

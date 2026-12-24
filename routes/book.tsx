@@ -20,7 +20,6 @@ import { INTRO_CALL } from "../lib/catalog.ts"
 import { originOf } from "../lib/csp.ts"
 import { leadService } from "../lib/lead.ts"
 import { decapitalize, promise } from "../lib/promises.ts"
-import { COMPANY } from "../lib/company.ts"
 import {
   contactTestimonialId,
   testimonial,

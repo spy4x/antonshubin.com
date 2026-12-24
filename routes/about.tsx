@@ -15,7 +15,6 @@ import {
   ABOUT_NAME,
   ABOUT_PATH,
   ABOUT_TRAVEL,
-  aboutDescription,
   aboutSteps,
   paymentSentence,
 } from "../lib/about.ts"
