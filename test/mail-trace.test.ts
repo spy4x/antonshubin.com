@@ -77,15 +77,14 @@ Deno.test("each mail a form route sends logs the request id whose request line n
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
 
-      const expected: [string, string, string[]][] = [
-        ["/api/subscribe", "203.0.113.1", ["reader@example.com"]],
-        ["/api/lead", "203.0.113.2", ["owner@example.com"]],
-        ["/subscribe/confirm", "203.0.113.3", [
-          "new@example.com",
-          "owner@example.com",
-        ]],
+      // The send line names no recipient since @spy4x/email 1.149.0 (a log
+      // keeps no subscriber's address), so each route's mails are counted.
+      const expected: [string, string, number][] = [
+        ["/api/subscribe", "203.0.113.1", 1],
+        ["/api/lead", "203.0.113.2", 1],
+        ["/subscribe/confirm", "203.0.113.3", 2],
       ]
-      for (const [path, ip, recipients] of expected) {
+      for (const [path, ip, count] of expected) {
         const line = site.stdout().split("\n").find((l) =>
           l.startsWith(`[request] POST ${path} `)
         )
@@ -93,10 +92,12 @@ Deno.test("each mail a form route sends logs the request id whose request line n
         assert(id && id !== ip, `${path}: no request line with its own id`)
         assert(line?.includes(` ip=${ip} `), `${path}: ${line}`)
         const mailed = sends()
-          .filter((l) => l.includes(` requestId=${id} ip=${ip} `))
-          .map((l) => l.match(/ to=(\S+)$/)?.[1])
-          .sort()
-        assertEquals(mailed, recipients, `${path}: ${sends().join("\n")}`)
+          .filter((l) => l.includes(` requestId=${id} ip=${ip}`))
+        assertEquals(mailed.length, count, `${path}: ${sends().join("\n")}`)
+        assert(
+          mailed.every((l) => !l.includes(" to=")),
+          `${path}: a send line names a recipient`,
+        )
       }
     } finally {
       await site.stop()

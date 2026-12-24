@@ -271,10 +271,12 @@ If Traefik's `trustedIPs` or the Cloudflare setup changes, revisit that module.
 A rendered-site test that posts to either form sends its own `X-Real-IP`, or
 every test shares one bucket.
 
-One address is sent at most three confirmation mails an hour, whichever client
+One mailbox is sent at most three confirmation mails an hour, whichever client
 asks (#428): `flowDeps()` passes the package's `limits.recipient` an in-memory
-limiter, keyed by the package on the address's keyed hash. A request over it
-answers 200 like any other and no mail goes out.
+limiter, keyed by the package on the keyed hash of the mailbox the address
+reaches, so `jane+a@example.com` and `jane@example.com` share one count, as do
+Gmail spellings with and without dots. A request over it answers 200 like any
+other and no mail goes out.
 
 The site as a whole sends at most 30 confirmation mails an hour, across all
 addresses (#733): `lib/mailing-list.ts` checks a site-wide in-memory limiter

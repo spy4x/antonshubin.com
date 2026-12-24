@@ -97,7 +97,7 @@ export const CONFIRM_MAIL_WINDOW_MS = 3600_000
 // One limiter for the whole process, because `flowDeps` runs on every request.
 // It lives in memory like the per-client one (lib/rate-limit.ts): the site is
 // one process, and a restart only starts the hour again. The package keys it
-// on the address's keyed hash, so no address is held here, and the limiter
+// on the mailbox's keyed hash, so no address is held here, and the limiter
 // sweeps idle keys, so rotating addresses cannot grow memory without bound.
 const RECIPIENT_LIMITER = createMemoryRateLimiter({
   limit: CONFIRM_MAILS_PER_RECIPIENT,
