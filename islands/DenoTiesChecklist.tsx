@@ -96,7 +96,6 @@ export default function DenoTiesChecklist({ post }: { post: string }) {
           )}
           <div class="flex flex-wrap gap-3">
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value || ticked.value.size === 0}
               onClick={() => {
                 set(new Set())
@@ -106,7 +105,6 @@ export default function DenoTiesChecklist({ post }: { post: string }) {
               Clear answers
             </Button>
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value}
               onClick={() => set(SEED_TIES)}
             >

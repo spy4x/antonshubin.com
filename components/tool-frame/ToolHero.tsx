@@ -151,7 +151,8 @@ export function ToolHero(
                 item: tool.slug,
                 place: "hero",
               })}
-              class="w-full gap-2 px-5 py-3 text-base sm:w-auto"
+              size="lg"
+              class="w-full sm:w-auto"
             >
               {button.label}
               <IconArrowRight class="size-4" />

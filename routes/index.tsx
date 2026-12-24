@@ -186,7 +186,6 @@ export default define.page(function Home(ctx) {
               <BookCallLink
                 event={eventAttrs("book", { place: "hero" })}
                 data-e2e="hero-book-call"
-                class="justify-center gap-2 px-6 py-3 text-base"
               >
                 <CalendarIcon class="w-5 h-5" />
                 {BOOK_LABEL}
@@ -194,7 +193,7 @@ export default define.page(function Home(ctx) {
               <Button
                 href="#audit-form"
                 {...eventAttrs("brief", { place: "hero" })}
-                class="justify-center px-6 py-3 text-base"
+                size="lg"
               >
                 {BRIEF_LABEL}
               </Button>

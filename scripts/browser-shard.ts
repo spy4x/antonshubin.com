@@ -8,7 +8,8 @@
  * The test files are every `*.browser.test.ts` in the repository outside
  * {@link SKIP}: the name is the one list, so a new browser test joins a shard
  * without being listed here, wherever it lives.
- * CI runs `1/4` to `4/4` as four parallel steps (.woodpecker/woodpecker.yml);
+ * CI runs `1/4` to `4/4` in parallel (.github/workflows/browser.yml on a pull
+ * request, .woodpecker/woodpecker.yml nightly);
  * the task runs `1/1`, every file in one process. A shard with no files fails
  * instead of running `deno test` without arguments, which would run the whole
  * unit suite.

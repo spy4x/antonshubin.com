@@ -9,6 +9,7 @@ import {
   IconWallet as WalletIcon,
 } from "@spy4x/preact-icons"
 import { NewTabHint } from "../components/NewTabHint.tsx"
+import Button from "../components/Button.tsx"
 import CopyButton from "../islands/CopyButton.tsx"
 import { INTERNATIONAL_BANK_LINE } from "../lib/about.ts"
 
@@ -211,16 +212,16 @@ export default define.page(function Pay() {
               <p class="text-graphite text-sm mb-6">
                 Fast checkout. Credit or debit card.
               </p>
-              <a
+              <Button
                 href="https://buy.stripe.com/4gw171g4hcwC06IdQS"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-rule-strong text-parchment hover:bg-lamp font-semibold rounded-lg transition-colors"
+                size="lg"
               >
                 Pay with Stripe
                 <ArrowRightIcon class="w-5 h-5" />
                 <NewTabHint />
-              </a>
+              </Button>
               <img
                 class="w-full max-w-[200px] mx-auto mt-6 object-cover"
                 src="/img/qr-stripe.svg"

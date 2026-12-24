@@ -158,7 +158,6 @@ export function ToolBand(
           <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
             <BookCallLink
               event={eventAttrs("book", { place: "band", item: tool.slug })}
-              class="justify-center px-6 py-3"
             >
               {BOOK_LABEL}
             </BookCallLink>

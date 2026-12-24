@@ -108,7 +108,7 @@ export function NotFound({ pathname }: { pathname: string }) {
             <span>{searchLabel}</span>
           </a>
           {buttons.map((b) => (
-            <Button key={b.href} href={b.href} class="px-5 py-2.5">
+            <Button key={b.href} href={b.href} size="lg">
               {b.label}
             </Button>
           ))}

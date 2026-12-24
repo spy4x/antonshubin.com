@@ -6,6 +6,7 @@ import {
   IconChevronDown,
 } from "@spy4x/preact-icons"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
+import Button from "../components/Button.tsx"
 import { NewTabHint } from "../components/NewTabHint.tsx"
 import { useHydrated } from "../components/use-hydrated.ts"
 import { proof } from "../lib/proof.ts"
@@ -365,10 +366,11 @@ export default function LeadForm(
             </p>
           )}
 
-          <button
+          <Button
             type="submit"
+            size="lg"
             disabled={status.value.type === "submitting"}
-            class="w-full px-8 py-3.5 bg-transparent border border-rule-strong text-parchment hover:bg-lamp font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+            class="w-full"
           >
             {status.value.type === "submitting" ? "Sending..." : (
               <>
@@ -376,7 +378,7 @@ export default function LeadForm(
                 <ArrowRightIcon class="w-5 h-5" />
               </>
             )}
-          </button>
+          </Button>
         </form>
 
         <div class="flex flex-wrap justify-center gap-x-6 gap-y-1 mt-5 text-graphite text-xs">

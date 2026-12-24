@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact"
-import Button, { type ButtonVariant } from "./Button.tsx"
+import Button, { type ButtonSize, type ButtonVariant } from "./Button.tsx"
 import { type EventAttrs, eventAttrs } from "../lib/analytics.ts"
 import { SCHEDULE_URL } from "../lib/config.ts"
 import { BOOK_HREF } from "../lib/nav.ts"
@@ -29,8 +29,10 @@ interface BookCallLinkProps {
    * routes/hackathons/[slug].tsx).
    */
   variant?: ButtonVariant
-  /** Page-specific layout classes (icon gap, padding, text size) appended
-   * to the variant's own class string — never a colour override. */
+  /** Library button size; defaults to `"lg"` for hero, band and card CTAs. */
+  size?: ButtonSize
+  /** Page-specific layout classes appended to the variant's own class string
+   * — never padding, text size or a colour override. */
   class?: string
   children?: ComponentChildren
 }
@@ -51,6 +53,7 @@ export function BookCallLink({
   "data-e2e": dataE2e,
   "data-primary-cta": dataPrimaryCta,
   variant = "primary",
+  size = "lg",
   class: extraClass,
   children,
 }: BookCallLinkProps) {
@@ -62,6 +65,7 @@ export function BookCallLink({
       data-e2e={dataE2e}
       data-primary-cta={dataPrimaryCta}
       variant={variant}
+      size={size}
       class={extraClass}
     >
       {children}

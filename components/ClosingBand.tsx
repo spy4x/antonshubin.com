@@ -118,7 +118,6 @@ export function ClosingBand(
               href={bookHref}
               event={eventAttrs("book", { place: "band", item: bookItem })}
               data-primary-cta={primaryCta}
-              class="justify-center px-6 py-3"
             >
               {bookLabel}
             </BookCallLink>

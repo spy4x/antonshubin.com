@@ -2,7 +2,8 @@
 // deno.json's test:browser task through scripts/browser-shard.ts) — every one
 // launches Chromium through the same pinned Playwright version. An upgrade
 // changes that version here, in deno.json's import map and in the Playwright
-// image tag in .woodpecker/woodpecker.yml (docs/testing.md cites it too). See docs/testing.md "Browser-driven tests"
+// image tag in both CI files, .woodpecker/woodpecker.yml and
+// .github/workflows/browser.yml (docs/testing.md cites it too). See docs/testing.md "Browser-driven tests"
 // for why these tests need Chromium and their own `-A` task instead of the
 // plain `deno task test` glob.
 import { chromium } from "playwright"
@@ -44,7 +45,7 @@ export async function colourShare(
 
 /**
  * Must match the `"playwright"` entry in deno.json's import map and the
- * Playwright image tag in .woodpecker/woodpecker.yml — on a mismatch the image holds a
+ * Playwright image tag in the CI files — on a mismatch the image holds a
  * different Chromium build than the one these tests launch.
  */
 export const PLAYWRIGHT_VERSION = "1.63.0"
@@ -56,7 +57,7 @@ export const PLAYWRIGHT_VERSION = "1.63.0"
  */
 export async function launchChromium(): Promise<Browser> {
   try {
-    // CI (Woodpecker, the Playwright image) runs this container as root, and
+    // CI (the Playwright image) runs this container as root, and
     // Chromium's own sandbox refuses to start as root without this flag.
     // Harmless here: the browser only ever loads the site the calling test
     // just booted, never third-party content.

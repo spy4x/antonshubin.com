@@ -96,7 +96,6 @@ export default function ProposalChecklist({ post }: { post: string }) {
           </p>
           <div>
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value || ticked.value.size === 0}
               onClick={() => {
                 ticked.value = new Set()
