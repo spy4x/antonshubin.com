@@ -6,7 +6,7 @@
     "check": "deno fmt --check . && deno lint . && deno check && deno task test && deno task test:browser",
     "test": "deno task build && deno task test:unit",
     "test:unit": "deno test --allow-env --allow-read --allow-write --allow-net=127.0.0.1,0.0.0.0 --allow-run=deno --ignore='**/*.browser.test.ts',.ci/,seed-site/",
-    "guards": "deno test --allow-env --allow-read --allow-write --allow-net=127.0.0.1,0.0.0.0 --allow-run=deno lib/post-components.test.ts lib/post-image-sizes.test.ts scripts/ci-workflows.test.ts scripts/task-list.test.ts test/asset-metadata.test.ts test/blog-images.test.ts test/blog-links.test.ts test/blog-svg-fonts.test.ts test/container-widths.test.ts test/generated-files.test.ts test/hero-size.test.ts test/json-ld-usage.test.ts test/lighthouse-pages.test.ts test/no-hand-smtp.test.ts test/og-images.test.ts test/post-openers.test.ts test/process-state.test.ts test/screenshot-width.test.ts test/theme-weight.test.ts",
+    "guards": "deno test --allow-env --allow-read --allow-write --allow-net=127.0.0.1,0.0.0.0 --allow-run=deno lib/post-components.test.ts lib/post-image-sizes.test.ts lib/project-screenshots.test.ts scripts/ci-workflows.test.ts scripts/task-list.test.ts test/asset-metadata.test.ts test/blog-images.test.ts test/blog-links.test.ts test/blog-svg-fonts.test.ts test/container-widths.test.ts test/generated-files.test.ts test/hero-size.test.ts test/json-ld-usage.test.ts test/lighthouse-pages.test.ts test/no-hand-smtp.test.ts test/og-images.test.ts test/post-openers.test.ts test/process-state.test.ts test/screenshot-width.test.ts test/theme-weight.test.ts",
     "test:browser": "deno run -A scripts/browser-shard.ts 1/1",
     "dev": "vite",
     "build": "vite build",

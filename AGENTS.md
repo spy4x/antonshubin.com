@@ -101,10 +101,9 @@ deno task strip-metadata        # strip EXIF/XMP/text chunks from every image un
 A red test fails `deno task check` and blocks the merge like a red lint.
 
 After the last merge of `main` and before review, run `deno task guards`: in the
-root for a change outside `seed-site/`, in `seed-site/` for a change under it,
-and both for a change to both. A change to `.woodpecker/seed-site.yml` or
-`seed-site/.woodpecker/ci.yml` needs the root one too, because
-`scripts/ci-workflows.test.ts` compares them.
+root for a change outside `seed-site/` or to `seed-site/.woodpecker/ci.yml`
+(`scripts/ci-workflows.test.ts` reads it), in `seed-site/` for a change under
+it, and both for a change to both.
 
 ## Environment setup for a new worktree
 
