@@ -1,6 +1,8 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
   archiveNoteText,
+  groupByMonth,
+  indexedTopics,
   latestPostDate,
   llmsBlogSections,
   postDate,
@@ -9,6 +11,8 @@ import {
   relatedService,
   relatedToolLink,
   supersedingPost,
+  TOPIC_INDEX_MIN,
+  topicPosts,
 } from "./blog.ts"
 import type { BlogArticle } from "./blog-posts.ts"
 import { blogArticles } from "./data.ts"
@@ -193,4 +197,27 @@ Deno.test("the full llms list carries every post's TL;DR, the short list none", 
       assert(entry.includes(`  - ${line}`), `${article.slug}: no "${line}"`)
     }
   }
+})
+
+Deno.test("groupByMonth groups consecutive same-month posts preserving input order", () => {
+  const groups = groupByMonth([
+    post("a", { publishedAt: "2026-11-20" }),
+    post("b", { publishedAt: "2026-11-05" }),
+    post("c", { publishedAt: "2026-10-12" }),
+  ])
+  assertEquals(
+    groups.map((g) => [g.key, g.label, g.posts.map((p) => p.slug)]),
+    [
+      ["2026-11", "November 2026", ["a", "b"]],
+      ["2026-10", "October 2026", ["c"]],
+    ],
+  )
+})
+
+Deno.test("indexedTopics keeps only topics with at least TOPIC_INDEX_MIN current posts", () => {
+  const indexed = indexedTopics()
+  for (const t of indexed) {
+    assert(topicPosts(t.id).length >= TOPIC_INDEX_MIN, t.id)
+  }
+  assertEquals(indexed.some((t) => t.id === "developers"), false)
 })

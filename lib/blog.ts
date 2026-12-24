@@ -6,18 +6,38 @@
  */
 import { dayLabel, monthLabel } from "@spy4x/time/locale"
 import { blogArticles } from "./data.ts"
-import { type BlogArticle, byNewest, topic, topics } from "./blog-posts.ts"
+import {
+  type BlogArticle,
+  byNewest,
+  type Topic,
+  topic,
+  type TopicId,
+  topics,
+} from "./blog-posts.ts"
 import { type CatalogItem, catalogItem } from "./catalog.ts"
 import { findTool, repoUrl, type ToolLink as LiveLink } from "./tools.ts"
 
-export { topic, topics }
+export { type Topic, topic, type TopicId, topics }
 
 /** Posts of this many minutes or more get a contents list (#191, #274). */
 export const TOC_MIN_MINUTES = 8
 
+/** Minimum number of current posts for a topic page to be indexed and listed in the sitemap. */
+export const TOPIC_INDEX_MIN = 5
+
 /** The post's path. */
 export function postHref(slug: string): string {
   return `/blog/${slug}`
+}
+
+/** The topic filter page's path. */
+export function topicHref(id: TopicId): string {
+  return `/blog/topic/${id}`
+}
+
+/** Looks up a topic by an untrusted route/query id, returning undefined if not found. */
+export function findTopic(id: string): Topic | undefined {
+  return topics.find((t) => t.id === id)
 }
 
 /** The tool a post links to, resolved to a page and a repository. */
@@ -133,6 +153,41 @@ export function latestPostDate(
     .at(-1)!
 }
 
+/** Current (non-archived) posts, newest first. */
+export function currentPosts(
+  list: readonly BlogArticle[] = blogArticles,
+): BlogArticle[] {
+  return list.filter((a) => !a.archived).sort(byNewest)
+}
+
+/** Topics with at least {@linkcode TOPIC_INDEX_MIN} current posts, in `topics` order. */
+export function indexedTopics(
+  list: readonly BlogArticle[] = blogArticles,
+): Topic[] {
+  return topics.filter((t) => topicPosts(t.id, list).length >= TOPIC_INDEX_MIN)
+}
+
+/** Groups posts by publication month (`YYYY-MM`), preserving input order within each group. */
+export function groupByMonth(
+  posts: readonly BlogArticle[],
+): { key: string; label: string; posts: BlogArticle[] }[] {
+  const groups: { key: string; label: string; posts: BlogArticle[] }[] = []
+  for (const post of posts) {
+    const key = post.publishedAt.slice(0, 7)
+    const last = groups.at(-1)
+    if (last && last.key === key) {
+      last.posts.push(post)
+    } else {
+      groups.push({
+        key,
+        label: monthLabel(post.publishedAt, "en-US"),
+        posts: [post],
+      })
+    }
+  }
+  return groups
+}
+
 /** Current posts of one topic, newest first. */
 export function topicPosts(
   id: BlogArticle["topic"],
@@ -150,8 +205,9 @@ export function archivedPosts(
 
 /**
  * The llms files' post list (SEO 10): current posts grouped under their
- * topic, each with its tool link, then the Archive. `detailed` adds the
- * description, read time, date and TL;DR, for llms-full.txt.
+ * topic (with each topic's page URL), each with its tool link, then the
+ * Archive. `detailed` adds the description, read time, date and TL;DR, for
+ * llms-full.txt.
  */
 export function llmsBlogSections(
   baseUrl: string,
@@ -179,7 +235,9 @@ export function llmsBlogSections(
     })${detail}${toolPart}${tldr}`
   }
   const sections = topics.map((t) =>
-    `${hashes} ${t.title}\n${topicPosts(t.id).map(line).join("\n")}`
+    `${hashes} ${t.title} (${baseUrl}${topicHref(t.id)})\n${
+      topicPosts(t.id).map(line).join("\n")
+    }`
   )
   const archive = archivedPosts()
   if (archive.length > 0) {

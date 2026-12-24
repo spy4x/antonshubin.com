@@ -25,6 +25,12 @@ export interface PageHead
   ogImageWidth?: number
   ogImageHeight?: number
   /**
+   * Optional `robots` meta content override (for example `"noindex, follow"`
+   * on a thin topic filter page). `noindex: true` in the library emits
+   * `"noindex, nofollow"`.
+   */
+  robots?: string
+  /**
    * The bare page name for the breadcrumb (visible nav and JSON-LD
    * BreadcrumbList) — "Ship It Today", not "Ship It Today — Anton Shubin".
    * `title` carries the " — Anton Shubin" (or "| ROLE") suffix meant for the
@@ -103,6 +109,17 @@ export function getBreadcrumb(
   pageName: string,
 ): { name: string; href?: string }[] {
   const segments = new URL(canonical).pathname.split("/").filter(Boolean)
+
+  // `/blog/topic/<id>` collapses the `topic` segment to Home > Writing > <topic>.
+  if (
+    segments.length === 3 && segments[0] === "blog" && segments[1] === "topic"
+  ) {
+    return [
+      { name: "Home", href: "/" },
+      { name: "Writing", href: "/blog" },
+      { name: pageName },
+    ]
+  }
 
   const items: { name: string; href?: string }[] = [{
     name: "Home",

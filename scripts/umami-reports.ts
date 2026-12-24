@@ -117,6 +117,23 @@ export const REPORTS: UmamiReport[] = [
       ],
     },
   },
+  // Umami's `getFunnel.ts` turns trailing `*` into SQL `%` with no exclusion,
+  // so `/blog/*` would match `/blog/topic/<id>` filter clicks as posts. Ending
+  // on `post-read` (fired only by `islands/PostRead.tsx` on `/blog/<slug>`)
+  // avoids counting filter clicks as reading a post (#728).
+  {
+    name: "Funnel: /blog → post-read",
+    type: "funnel",
+    description:
+      `Of visitors who open /blog, how many go on to read a post? ${MANAGED}`,
+    parameters: {
+      window: FUNNEL_WINDOW_MINUTES,
+      steps: [
+        { type: "path", value: "/blog" },
+        { type: "event", value: "post-read" },
+      ],
+    },
+  },
 ]
 
 /**

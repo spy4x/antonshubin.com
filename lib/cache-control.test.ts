@@ -14,10 +14,18 @@ Deno.test("production keeps a route's own no-store, even on a core page", () => 
   )
 })
 
-Deno.test("production caches core pages and leaves other pages alone", () => {
+Deno.test("production caches core pages and /blog/topic/* and leaves other pages alone", () => {
   assertEquals(
     cacheControlFor({ ...PAGE, pathname: "/how-i-work" }),
     "public, max-age=300, stale-while-revalidate=60",
+  )
+  assertEquals(
+    cacheControlFor({ ...PAGE, pathname: "/blog/topic/founders" }),
+    "public, max-age=300, stale-while-revalidate=60",
+  )
+  assertEquals(
+    cacheControlFor({ ...PAGE, pathname: "/blog/topic/nope", status: 404 }),
+    "no-store",
   )
   assertEquals(cacheControlFor(PAGE), undefined)
 })

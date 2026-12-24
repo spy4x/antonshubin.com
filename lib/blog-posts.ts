@@ -19,8 +19,9 @@ import { proof } from "./proof.ts"
 /**
  * The topics, in the order `/blog` lists them: the three #191 decided, plus
  * Scars (Anton, 9 October 2026), posts about a mistake of mine and what I
- * changed after it, plus For developers (Anton, 13 November 2026), so a
- * post written for developers ends with the newsletter, not Book.
+ * changed after it, plus Developer craft (Anton, 13 November 2026, renamed
+ * from "For developers" in #728), so a post written for developers ends with
+ * the newsletter, not Book.
  */
 export type TopicId =
   | "founders"
@@ -32,14 +33,51 @@ export type TopicId =
 export interface Topic {
   id: TopicId
   title: string
+  /** `<title>` and `og:title` for `/blog/topic/<id>`. */
+  seoTitle: string
+  /** `<h1>` for `/blog/topic/<id>` when it differs from `title`. */
+  h1?: string
+  /** Lead paragraph on `/blog/topic/<id>` and its meta description. */
+  intro: string
 }
 
 export const topics: Topic[] = [
-  { id: "founders", title: "For founders" },
-  { id: "developers", title: "For developers" },
-  { id: "ai-mcp", title: "AI and MCP" },
-  { id: "self-hosting", title: "Self-hosting" },
-  { id: "scars", title: "Scars" },
+  {
+    id: "founders",
+    title: "For founders",
+    seoTitle: "For founders: MVP cost, hiring, AI-built apps — Anton Shubin",
+    intro:
+      "What to decide before and while you build: cost, scope, hiring, and whether your AI-built app is ready to launch.",
+  },
+  {
+    id: "developers",
+    title: "Developer craft",
+    seoTitle: "Developer craft: patterns and components — Anton Shubin",
+    intro:
+      "Patterns and components from my own code, and the reasons behind them. The AI and MCP and Self-hosting posts are written for developers too.",
+  },
+  {
+    id: "ai-mcp",
+    title: "AI and MCP",
+    seoTitle: "AI coding agents and MCP servers — Anton Shubin",
+    intro:
+      "How I run AI coding agents and what they cost, and how to add an MCP server, the part that lets AI assistants use your app.",
+  },
+  {
+    id: "self-hosting",
+    title: "Self-hosting",
+    seoTitle: "Self-hosted CI, dashboards and tools — Anton Shubin",
+    intro:
+      "Running your own servers, and the open-source tools I built for it: CI, a dashboard, scheduling and tasks.",
+  },
+  {
+    id: "scars",
+    title: "Scars",
+    seoTitle: "Scars: my mistakes and what I changed — Anton Shubin",
+    h1: "Scars: my mistakes and what I changed",
+    intro:
+      "Things I got wrong in my own projects and agents, and what I changed after each one.",
+  },
 ]
 
 /** Looks a topic up by id and throws on a typo. */
@@ -216,6 +254,11 @@ export function parseBlogArticle(
   staticDir = "static",
 ): BlogArticle {
   const where = `content/blog/${slug}.md`
+  if (slug === "topic") {
+    throw new Error(
+      `${where}: slug "topic" is reserved for /blog/topic/<id> pages`,
+    )
+  }
   let attrs: Record<string, unknown>
   try {
     attrs = extractYaml<Record<string, unknown>>(raw).attrs ?? {}

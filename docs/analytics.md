@@ -93,6 +93,7 @@ one question:
 | Funnel: /book → call-booked             | Of the visitors who open the booking page, how many book?                                                                 |
 | Funnel: case page → /book → call-booked | Of the visitors who open a client case page (`/work/<slug>`), how many open the booking page, and how many of those book? |
 | Funnel: any page → brief-sent           | How many visitors send a written brief?                                                                                   |
+| Funnel: /blog → post-read               | Of visitors who open `/blog`, how many go on to read a post?                                                              |
 
 Every funnel gives a visitor 60 minutes from its first step. A step may match
 the same page view or event as the step before it (Umami's `getFunnel.ts`

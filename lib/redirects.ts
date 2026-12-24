@@ -8,6 +8,7 @@
 import { WORK_PATH, workHref, workProjects } from "./work.ts"
 import { movedSlugs } from "./tools.ts"
 import { BOOK_HREF } from "./nav.ts"
+import { findTopic, topicHref } from "./blog.ts"
 
 const TOOLS_PATH = "/tools"
 
@@ -85,6 +86,7 @@ export function buildRedirectTable(
   for (const [old, now] of Object.entries(RETIRED_BLOG_SLUGS)) {
     add(`/blog/${old}`, `/blog/${now}`)
   }
+  add("/blog/topic", "/blog")
   add(OLD_BOOK_PATH, BOOK_HREF)
   return table
 }
@@ -113,21 +115,26 @@ export function redirectTarget(
   if (pathname === "/") return undefined
   const target = table.get(pathname)
   if (target) return target
-  return pathname.match(/^(\/(?:blog|work|tools)\/[^/]+)\/$/)?.[1]
+  return pathname.match(/^(\/(?:blog|work|tools)\/[^/]+)\/$/)?.[1] ??
+    pathname.match(/^(\/blog\/topic\/[^/]+)\/$/)?.[1]
 }
 
 /**
- * `/blog?tab=<topic>` was the old list's filter (#274, SEO 4): the topics
- * are sections of one page now, so any `tab` answers a 301 to `/blog`,
- * keeping every other query parameter (launch links carry UTM tags).
+ * `/blog?tab=<topic>` was the old list's filter (#274, SEO 4): valid topic
+ * ids now have their own `/blog/topic/<id>` page (#728), so a valid `tab`
+ * answers a 301 to `/blog/topic/<tab>`, and any other `tab` answers a 301 to
+ * `/blog`, keeping every other query parameter (launch links carry UTM tags).
  * Returns undefined for any other URL. `routes/blog/index.tsx` calls it.
  */
 export function blogTabRedirect(url: URL): string | undefined {
   if (url.pathname !== "/blog" || !url.searchParams.has("tab")) {
     return undefined
   }
+  const tab = url.searchParams.get("tab") ?? ""
+  const found = findTopic(tab)
+  const target = found ? topicHref(found.id) : "/blog"
   const params = new URLSearchParams(url.search)
   params.delete("tab")
   const rest = params.toString()
-  return rest ? `/blog?${rest}` : "/blog"
+  return rest ? `${target}?${rest}` : target
 }

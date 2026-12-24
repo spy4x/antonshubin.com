@@ -224,6 +224,8 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("shadow-raised max-sm:min-w-24 sm:min-w-32 noscript:hidden pe-3 border-s-2 text-end bg-[var(--color-border-strong,oklch(0.64_0.025_264.364))] motion-safe:transition-[color,background-color,border-color] [[data-theme=ink]_&]:dark:bg-(--color-track) -mt-1 [[data-theme=ink]_&]:hover:bg-canvas max-w-2/5 first:nth-last-2:max-w-1/2 last:nth-2:max-w-1/2 only:max-w-none backdrop:bg-[oklch(0_0_0)] ring-(--color-scrim-foreground)/40 transition-shadow hover:ring-(--color-scrim-foreground) max-w-prose");
 /* @spy4x/preact-charts/bars (stacked, with a reference line) and /dot-plot. */
 @source inline("[--chart-1:#2a78d6] [--chart-2:#d95926] [--chart-3:#15935f] [--chart-4:#4a3aa7] [--chart-5:#c93f75] [--chart-6:#9a5b00] [--chart-7:#0b8aa0] [--chart-8:#6b7a00] flex-1 overflow-hidden rounded-sm h-full justify-end items-center self-stretch absolute -inset-y-1 border-l-2 border-dashed min-w-[4.5rem] text-right tabular-nums size-3 h-4 flex-wrap gap-x-4 gap-y-1 py-1 pr-3 font-normal sr-only w-4 grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(3.5rem,auto)] gap-x-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(4rem,auto)] py-2 mt-1 border-t pt-3 italic h-5 inset-x-0 top-1/2 h-px bg-[var(--color-border-subtle,oklch(0.928_0.006_264.531))] -translate-y-1/2 inset-y-0 bg-[var(--color-border-strong,oklch(0.707_0.022_261.325))] rounded-full border-2 size-4");
+/* @spy4x/preact-ui/link-chips and /post-list: /blog and /blog/topic/<id> (#728). */
+@source inline("flex-nowrap -my-1 -ms-1 ps-1 pe-12 scroll-ps-1 scroll-pe-12 max-sm:ltr:[mask-image:linear-gradient(to_left,transparent,#000_2rem)] max-sm:rtl:[mask-image:linear-gradient(to_right,transparent,#000_2rem)] sm:overflow-visible sm:pe-0 bg-selected text-selected-foreground max-sm:min-w-11 py-6 after:inset-y-0 after:-inset-x-2 after:rounded-primary focus-visible:after:ring-2 focus-visible:after:ring-focus [text-align:match-parent] order-first @container @xl:flex-row @xl:items-start @xl:gap-6 @xl:order-none @xl:w-56 @xl:shrink-0");
 /* Classes the 19.4.0 components render that no line above carries. */
 @source inline("grid-cols-1 [--toastr-max:calc(100%-2rem)] aria-pressed:bg-selected-soft aria-pressed:border-selected");
 /* @spy4x/preact-ui/site-search, /command-palette, /kbd and /palette-trigger (#485). */
@@ -1254,7 +1256,7 @@ dialog::backdrop {
   @apply block font-semibold text-parchment break-words;
 }
 [data-dare-node] > small {
-  @apply block text-xs text-graphite;
+  @apply block text-xs text-graphite break-words;
 }
 [data-dare-lit] {
   @apply absolute right-2 top-2 size-4 bg-parchment;
@@ -1270,12 +1272,47 @@ dialog::backdrop {
   content: "";
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-[data-dare-map] [data-dare-sentence],
+@media (width < 64rem) {
+  [data-dare-tier] > ul > :nth-child(3):last-child,
+  [data-dare-tier="services"] > ul > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 40rem) {
+  [data-dare-tier] {
+    @apply p-2.5;
+  }
+  [data-dare-tier] > ul {
+    @apply mt-2 gap-1.5;
+  }
+  [data-dare-node] {
+    @apply py-1.5 pl-2.5 pr-7;
+  }
+  [data-dare-node]:not([data-flows]) {
+    @apply pr-2.5;
+  }
+  [data-dare-node] > b {
+    @apply text-sm leading-snug;
+  }
+  [data-dare-lit] {
+    @apply right-1.5 top-2 size-3.5;
+  }
+  [data-dare-edge] {
+    @apply mt-2 px-2.5 py-1;
+  }
+}
+[data-dare-map] [data-dare-sentence] {
+  display: none;
+  visibility: hidden;
+}
 [data-dare-map] [data-dare-lit] {
   visibility: hidden;
 }
 [data-dare-map]:has(#dare-flow-requests:checked) [data-dare-sentence=requests],
-[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat] {
+  display: block;
+  visibility: visible;
+}
 [data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests] [data-dare-lit],
 [data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] [data-dare-lit] {
   visibility: visible;

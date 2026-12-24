@@ -35,6 +35,7 @@ import {
   supersedingPost,
   TOC_MIN_MINUTES,
   topic,
+  topicHref,
 } from "../../lib/blog.ts"
 import { eventAttrs, linkEvent } from "../../lib/analytics.ts"
 
@@ -257,6 +258,14 @@ export default define.page(function BlogPost(ctx) {
                 </p>
                 <PostToc items={tocItems} />
               </nav>
+              <div class="mt-6 border-t border-rule pt-4">
+                <a
+                  href="#newsletter"
+                  class="text-sm text-graphite hover:text-parchment underline-offset-4 hover:underline"
+                >
+                  {NEWSLETTER_HEADING}
+                </a>
+              </div>
             </div>
           </aside>
         )}
@@ -267,7 +276,7 @@ export default define.page(function BlogPost(ctx) {
           <header>
             <p class="text-sm text-graphite">
               <a
-                href={`/blog#${postTopic.id}`}
+                href={topicHref(postTopic.id)}
                 aria-current="false"
                 class="hover:text-parchment underline-offset-4 hover:underline"
               >

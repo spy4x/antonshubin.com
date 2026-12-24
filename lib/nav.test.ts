@@ -85,10 +85,10 @@ Deno.test("the footer's Site group is the rail plus Infrastructure, About and Wh
   )
 })
 
-Deno.test("the rail lists Work, Services, Tools, Writing, then How I work", () => {
+Deno.test("the rail lists Work, Services, Search, Writing, Tools, then How I work", () => {
   assertEquals(
     railItems.map((i) => i.label),
-    ["Work", "Services", "Tools", "Writing", "How I work"],
+    ["Work", "Services", "Search", "Writing", "Tools", "How I work"],
   )
 })
 
