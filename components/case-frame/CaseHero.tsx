@@ -81,7 +81,8 @@ function SecondaryLink({ project }: { project: Project }) {
         item: project.slug,
         place: "hero",
       })}
-      class="mt-6 w-full justify-center gap-2 px-5 py-3 sm:w-auto"
+      size="lg"
+      class="mt-6 w-full sm:w-auto"
     >
       {project.externalURLLabel ?? href.replace(/^https?:\/\//, "")}
       <ExternalLinkIcon class="w-4 h-4" />

@@ -103,7 +103,6 @@ export default function FrameworkChecklist({ post }: { post: string }) {
           <p class="text-graphite">{mirror.compare}</p>
           <div>
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value || ticked.value.size === 0}
               onClick={() => {
                 ticked.value = new Set()

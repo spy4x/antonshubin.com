@@ -159,7 +159,7 @@ export default define.page(function About(ctx) {
                 <div class="mt-5 space-y-3">
                   <BookCallLink
                     event={eventAttrs("book", { place: "card" })}
-                    class="w-full justify-center px-5 py-3"
+                    class="w-full"
                   >
                     {BOOK_LABEL}
                   </BookCallLink>

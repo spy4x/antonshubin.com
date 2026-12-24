@@ -1,5 +1,6 @@
 import { Head } from "fresh/runtime"
 import { Layout } from "./Layout.tsx"
+import Button from "./Button.tsx"
 import { IconWrench as WrenchIcon } from "@spy4x/preact-icons"
 
 /**
@@ -26,19 +27,12 @@ export function ServerError() {
           it shortly.
         </p>
         <div class="flex flex-wrap justify-center gap-4">
-          <a
-            href="/"
-            aria-current="false"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-rule-strong text-parchment hover:bg-lamp font-semibold rounded-lg transition-colors"
-          >
+          <Button href="/" size="lg">
             ← Back to home
-          </a>
-          <a
-            href="/book"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-rule-strong hover:bg-lamp text-parchment font-semibold rounded-lg transition-colors"
-          >
+          </Button>
+          <Button href="/book" size="lg">
             Report this issue
-          </a>
+          </Button>
         </div>
       </div>
     </Layout>

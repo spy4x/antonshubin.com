@@ -101,7 +101,6 @@ export default function DeveloperNeedQuiz({ post }: { post: string }) {
             : <p data-verdict="none" data-verdict-title>{PROMPT}</p>}
           <div>
             <Button
-              class="min-h-11 px-4"
               disabled={!live.value || result.answered === 0}
               onClick={() => {
                 answers.value = {}

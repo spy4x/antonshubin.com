@@ -297,7 +297,7 @@ export function Spotlight({ tool }: { tool: Tool }) {
             place: "hero",
             target: `/tools/${tool.slug}`,
           })}
-          class="gap-2 px-5 py-3 text-base"
+          size="lg"
         >
           See {tool.name}
           <IconArrowRight class="size-4" />

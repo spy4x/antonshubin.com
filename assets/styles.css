@@ -178,10 +178,10 @@ div:has(> [data-gallery-counter]) > button {
  */
 /* @spy4x/preact-ui/status-mark: every status. */
 @source inline("inline-flex items-center gap-1 text-sm font-medium shrink-0 size-4 text-success text-muted text-warning text-danger text-foreground");
-/* @spy4x/preact-ui/button: base, `primary` and `ghost` at size `none`
-   (components/Button.tsx). Its `dark:` classes stay out: Tailwind's `dark:`
-   follows the system theme, and the site has one dark look. */
-@source inline("inline-flex items-center justify-center rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover");
+/* @spy4x/preact-ui/button: base, `primary` and `ghost`, and the `sm` / `md` /
+   `lg` sizes (components/Button.tsx). Its `dark:` classes stay out: Tailwind's
+   `dark:` follows the system theme, and the site has one dark look. */
+@source inline("inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover min-h-8 min-h-11 sm:min-h-9 sm:min-h-10 px-2 px-3 px-4 py-1 text-xs text-sm text-base");
 /* @spy4x/preact-ui/badge: base and the filled `gray`. */
 @source inline("inline-flex items-center border py-1 whitespace-nowrap capitalize border-subtle bg-track text-foreground");
 /* @spy4x/preact-ui/image-gallery: the strip's row, slides (landscape and

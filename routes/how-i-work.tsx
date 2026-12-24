@@ -142,14 +142,13 @@ export default define.page(function HowIWork() {
                 <BookCallLink
                   href={BOOK_HREF}
                   event={eventAttrs("book", { place: "card" })}
-                  class="justify-center px-6 py-3"
                 >
                   {BOOK_LABEL}
                 </BookCallLink>
                 <Button
                   href={WRITE_FALLBACK_HREF}
                   {...eventAttrs("brief", { place: "card" })}
-                  class="justify-center px-6 py-3"
+                  size="lg"
                 >
                   {BRIEF_LABEL}
                 </Button>

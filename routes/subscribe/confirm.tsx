@@ -1,6 +1,7 @@
 import { page } from "fresh"
 import { define } from "../../lib/utils.ts"
 import { Layout } from "../../components/Layout.tsx"
+import Button from "../../components/Button.tsx"
 import { head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import {
@@ -136,12 +137,9 @@ function Body(data: PageData) {
           </h1>
           <form method="post" action="/subscribe/confirm">
             <input type="hidden" name="token" value={data.token} />
-            <button
-              type="submit"
-              class="bg-transparent border border-rule-strong text-parchment hover:bg-lamp font-semibold rounded-lg transition-colors px-6 py-3"
-            >
+            <Button type="submit" size="lg">
               Subscribe
-            </button>
+            </Button>
           </form>
         </>
       )
