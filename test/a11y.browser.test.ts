@@ -644,6 +644,44 @@ Deno.test("the tools hub and every tool page have no horizontal scroll and no ax
   }
 })
 
+Deno.test("/pay has no horizontal scroll and no axe violations at 390 and 1440px, and its 7 copy buttons are 44px tall on a phone", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+      const page: Page = await newPage(browser, { viewport })
+      const problems = watchProblems(page, site.origin)
+      const where = `/pay at ${viewport.width}px`
+      await page.goto(`${site.origin}/pay`, { waitUntil: "networkidle" })
+      await waitUntilReady(page, COPY_BUTTONS_READY, problems)
+      const scrollWidth = await page.evaluate(() =>
+        document.documentElement.scrollWidth
+      )
+      assert(
+        scrollWidth <= viewport.width,
+        `${where} scrolls sideways: ${scrollWidth}px wide`,
+      )
+      assertEquals(await axeViolations(page), [], where)
+      if (viewport === MOBILE_VIEWPORT) {
+        const heights = await page.getByRole("button", { name: /^Copy / })
+          .evaluateAll((els) =>
+            els.map((el) => el.getBoundingClientRect().height)
+          )
+        assertEquals(heights.length, 7, `${where}: copy buttons`)
+        assertEquals(
+          heights.filter((h) => h < 44),
+          [],
+          `${where}: copy buttons under 44px tall`,
+        )
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 for (
   const [label, scheduleUrl] of [
     ["with the calendar", "https://meet.example.com/book"],

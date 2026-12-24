@@ -128,14 +128,16 @@ reader tells them apart: "Copy the install command for <tool or package>"
 quick-start command", or the file or block (`Copy compose.yml`, "Copy the embed
 code"); two buttons share a name only when they copy the same text. It sits
 inside the bordered box with its code, beside it or in the box's header row,
-never above the box. After a copy it reads "Copied" in Parchment; a failure
-reads "Copy failed" in Brick. `test/tools.test.ts` pins the names on each custom
-page and `test/tool-frame.browser.test.ts` the placement. `test/tool-frame.ts`
-and `test/tool-frame-browser.ts` hold the shared checks a custom page's test
-calls: `assertToolFrame()` on the built HTML, `toolPageProblems()` in a browser
-(axe, no sideways scroll, one `<h1>` at 390 and 1440px).
-`test/tool-frame.test.ts` runs the first over every tool page;
-`test/a11y.browser.test.ts` runs axe over every tool page.
+never above the box. For 3 seconds after a copy it reads "Copied", or "Copy
+failed" in Brick, which includes a code element that is missing or empty; a
+screen reader hears the same words from a status region, and the button keeps
+its name. `test/tools.test.ts` pins the names on each custom page and
+`test/tool-frame.browser.test.ts` the placement. `test/tool-frame.ts` and
+`test/tool-frame-browser.ts` hold the shared checks a custom page's test calls:
+`assertToolFrame()` on the built HTML, `toolPageProblems()` in a browser (axe,
+no sideways scroll, one `<h1>` at 390 and 1440px). `test/tool-frame.test.ts`
+runs the first over every tool page; `test/a11y.browser.test.ts` runs axe over
+every tool page.
 
 "What you get" (`features`, drawn by `components/ToolShowcase.tsx`) is one
 library `FeatureCard` per entry in a six-column grid: `size` makes a card a

@@ -9,6 +9,12 @@ import { eventAttrs } from "../lib/analytics.ts"
 export const COPY_INSTALL_TITLE = "Copy the install command"
 
 /**
+ * Holds the width of the widest label, "Copy failed", on a "Copy" button in a
+ * wrapping row, so a press never moves the button to another line.
+ */
+export const COPY_LABEL_WIDTH = "min-w-32"
+
+/**
  * A tool's one install command, pinned to a version, with the registry named
  * (#189), under a visible "Install" label that names it (#507). While `registry.published` is false the command is shown marked
  * "Not yet available" and gets no copy button, so nobody copies a command
@@ -41,6 +47,7 @@ export function InstallLine(
             elementId={id}
             label="Copy"
             title={`${COPY_INSTALL_TITLE} for ${tool.name}`}
+            class={COPY_LABEL_WIDTH}
             analytics={eventAttrs("tool-install-copy", { item: tool.slug })}
           />
         )}

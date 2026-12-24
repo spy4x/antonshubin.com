@@ -3,7 +3,7 @@ import { Card } from "@spy4x/preact-ui/card"
 import { IconChevronDown } from "@spy4x/preact-icons"
 import CopyButton from "../../../islands/CopyButton.tsx"
 import { FACT_LINK } from "../../FactCard.tsx"
-import { COPY_INSTALL_TITLE } from "../../InstallLine.tsx"
+import { COPY_INSTALL_TITLE, COPY_LABEL_WIDTH } from "../../InstallLine.tsx"
 import { eventAttrs } from "../../../lib/analytics.ts"
 import {
   TS_LIBS_QUICK_START,
@@ -139,6 +139,7 @@ function PackageItem({ pkg, open }: { pkg: TsLibsPackage; open: boolean }) {
             elementId={installId}
             label="Copy"
             title={`${COPY_INSTALL_TITLE} for ${full}`}
+            class={COPY_LABEL_WIDTH}
             analytics={eventAttrs("tool-install-copy", { item: SLUG })}
           />
         </div>

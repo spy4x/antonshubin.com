@@ -205,13 +205,12 @@ export function notReady(selector: string, problems: string[], cause: unknown) {
 
 /**
  * Matches `<body>` once no copy button on the page is disabled: `CopyButton`
- * renders disabled and enables itself after it hydrates, and is the site's
- * only button with `aria-live`. Wait for it with {@link waitUntilReady}
- * before an axe run, since axe's contrast rule skips disabled controls. A
- * page without copy buttons matches at once.
+ * renders disabled and enables itself after it hydrates, and marks its button
+ * with `data-copy-button`. Wait for it with {@link waitUntilReady} before an
+ * axe run, since axe's contrast rule skips disabled controls. A page without
+ * copy buttons matches at once.
  */
-export const COPY_BUTTONS_READY =
-  `body:not(:has(button[aria-live="polite"]:disabled))`
+export const COPY_BUTTONS_READY = `body:not(:has([data-copy-button]:disabled))`
 
 /**
  * Matches once the library's `ScreenTour` has hydrated: it then takes every
