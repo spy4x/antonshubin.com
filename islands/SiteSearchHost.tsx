@@ -220,7 +220,7 @@ export default function SiteSearchHost(
       class="hidden"
       labels={{
         search: "Site search",
-        placeholder: "Search pages, work, posts, tools…",
+        placeholder: "Search the site…",
         empty: (query) =>
           query.trim()
             ? `No results for “${query.trim()}”. Try “SaaS”, “self-hosting” or “tools”, or pick an action below.`
