@@ -20,6 +20,8 @@ interface SiteSearchHostProps {
   githubUrl: string
   linkedinUrl: string
   latestPosts: LatestPostItem[]
+  /** The keys that open it: `searchHotkeys()` in `lib/nav.ts`. */
+  hotkeys: string[]
 }
 
 const GROUP_ORDER = [
@@ -71,7 +73,7 @@ function reportSearch(event: SiteSearchEvent): void {
  * this dialog via `openSiteSearch()`.
  */
 export default function SiteSearchHost(
-  { scheduleUrl, emailAddress, githubUrl, linkedinUrl, latestPosts }:
+  { scheduleUrl, emailAddress, githubUrl, linkedinUrl, latestPosts, hotkeys }:
     SiteSearchHostProps,
 ) {
   useEffect(() => {
@@ -214,7 +216,7 @@ export default function SiteSearchHost(
     <SiteSearch
       src="/search.json"
       fetch={(url) => fetch(url)}
-      hotkeys={["mod+k", "/"]}
+      hotkeys={hotkeys}
       groupOrder={GROUP_ORDER}
       searchPage="/search?q="
       commands={commands}

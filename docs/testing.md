@@ -227,7 +227,7 @@ last compound of the selector (`section .c:visible`) or use
   nothing when already closed), the desktop rail's top-to-bottom Tab order with
   no rotated ancestor, horizontal labels and an icon on every stop, the absence
   of any Links control in the rail and the More sheet, More filled on Home,
-  About and Infrastructure, and the 390px tab bar (Work, Services, Tools,
+  About and Infrastructure, and the 390px tab bar (Work, Services, Search,
   Writing and More, no Book, the current page and section filled, More filled on
   a page listed under it, its sheet marking that page, and a backdrop tap
   closing the sheet and returning focus to More), and the site footer as the

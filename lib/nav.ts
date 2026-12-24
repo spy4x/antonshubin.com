@@ -51,6 +51,20 @@ const INFRASTRUCTURE: NavItem = {
 export const SEARCH_HREF = SEARCH.href
 export const SEARCH_LABEL = SEARCH.label
 
+/** The tool page whose own demo palette opens with Ctrl+K and `/`. */
+const PALETTE_DEMO_PATH = "/tools/preact-components"
+
+/**
+ * The keys that open the site search on a page (#485). None on the page that
+ * demonstrates the library's palette: the same keys open that demo there, and
+ * the site search opens from its rail and tab bar entries.
+ */
+export function searchHotkeys(currentPath: string): string[] {
+  return currentPath.replace(/\/$/, "") === PALETTE_DEMO_PATH
+    ? []
+    : ["mod+k", "/"]
+}
+
 /**
  * The rail's destinations, top to bottom under the portrait (#433, #529, #485).
  * On a phone the library's `Rail` makes the first four tabs and puts the rest

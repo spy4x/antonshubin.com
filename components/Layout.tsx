@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact"
 import { Nav } from "./Nav.tsx"
 import { SCHEDULE_URL } from "../lib/config.ts"
 import { Footer } from "./Footer.tsx"
-import { CONTACT_LABEL, contactHref } from "../lib/nav.ts"
+import { CONTACT_LABEL, contactHref, searchHotkeys } from "../lib/nav.ts"
 import { eventAttrs } from "../lib/analytics.ts"
 import { EMAIL_ADDRESS, profile } from "../lib/profiles.ts"
 import { blogArticles } from "../lib/data.ts"
@@ -87,6 +87,7 @@ export function Layout({ children, currentPath }: LayoutProps) {
         githubUrl={profile("github").href}
         linkedinUrl={profile("linkedin").href}
         latestPosts={latestPosts}
+        hotkeys={searchHotkeys(currentPath)}
       />
     </Nav>
   )

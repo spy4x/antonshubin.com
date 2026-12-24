@@ -36,7 +36,9 @@ it, and pads the shell by the dock's height so the footer still clears it.
   inside `Layout.tsx` (with its own trigger hidden). Plain left-clicks on
   `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
   and `/search` renders the no-JS results page over the same index that
-  `/search.json` serves.
+  `/search.json` serves. Ctrl+K and `/` open it on every page but
+  `/tools/preact-components`, whose own palette demo has those keys
+  (`searchHotkeys()` in `lib/nav.ts`).
 - `lib/search-index.ts` builds that index, which stays under 100 KB gzipped. A
   post's section carries only its first 60 characters, so a phrase deeper in a
   section is not findable. `test/search.test.ts` fails when a sitemap URL is

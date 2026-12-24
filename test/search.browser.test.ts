@@ -152,6 +152,13 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
 
     // One no-match session: both fallbacks, and exactly one event with the query capped.
+    // The session above reports a moment after its dialog closes.
+    await page.waitForFunction(
+      () =>
+        (globalThis as unknown as { __events: unknown[] }).__events.length > 0,
+      undefined,
+      { timeout: WAIT_MS },
+    )
     await page.evaluate(() => {
       ;(globalThis as unknown as { __events: unknown[] }).__events.length = 0
     })
@@ -202,23 +209,29 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await page.keyboard.press("Escape")
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
 
-    // A modified or middle click is the browser's: the link opens in a new tab.
-    for (
-      const click of [{ modifiers: ["Control" as const] }, {
-        button: "middle" as const,
-      }]
-    ) {
-      const [tab] = await Promise.all([
-        page.context().waitForEvent("page", { timeout: WAIT_MS }),
-        railSearch.click(click),
-      ])
-      await tab.close()
-      assertEquals(
-        await dialog.count(),
-        0,
-        "a modified click opened the palette",
-      )
-    }
+    // A modified or middle click is the browser's: the site leaves it alone.
+    // The listener reads the site's decision, then stops the new tab, which
+    // headless Chromium does not open every time.
+    await page.evaluate(() => {
+      const seen: boolean[] = []
+      ;(globalThis as unknown as { __prevented: boolean[] }).__prevented = seen
+      for (const type of ["click", "auxclick"]) {
+        globalThis.addEventListener(type, (event) => {
+          seen.push(event.defaultPrevented)
+          event.preventDefault()
+        })
+      }
+    })
+    await railSearch.click({ modifiers: ["Control"] })
+    await railSearch.click({ button: "middle" })
+    assertEquals(
+      await page.evaluate(() =>
+        (globalThis as unknown as { __prevented: boolean[] }).__prevented
+      ),
+      [false, false],
+      "the site took over a modified click",
+    )
+    assertEquals(await dialog.count(), 0, "a modified click opened the palette")
 
     // Zero CSP violations across dynamic import + /search.json fetch.
     const violations = await page.evaluate(() =>
@@ -249,6 +262,30 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
       await page.keyboard.press("Escape")
       await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
     }
+
+    // On the palette demo's page the keys open the demo alone, and the rail
+    // still opens the site search.
+    await page.goto(`${site.origin}/tools/preact-components`, {
+      waitUntil: "networkidle",
+    })
+    await page.locator("[data-palette-demo] [aria-haspopup=dialog]").waitFor({
+      state: "visible",
+      timeout: WAIT_MS,
+    })
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
+    await page.keyboard.press("Control+k")
+    await dialog.first().waitFor({ state: "visible", timeout: WAIT_MS })
+    assertEquals(await dialog.count(), 1, "Ctrl+K opened two palettes")
+    assertEquals(await dialog.getByPlaceholder("Search the site…").count(), 0)
+    await page.keyboard.press("Escape")
+    await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+    await railSearch.click()
+    await dialog.getByPlaceholder("Search the site…").waitFor({
+      state: "visible",
+      timeout: WAIT_MS,
+    })
+    await page.keyboard.press("Escape")
+    await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
 
     // /search?q=saas axe + overflow.
     await page.goto(`${site.origin}/search?q=saas`, {

@@ -79,7 +79,7 @@ siteTest(
 )
 
 siteTest(
-  "the rail lists Work, Services, Tools, Writing and How I work, then Contact last",
+  "the rail lists Work, Services, Search, Writing, Tools and How I work, then Contact last",
   async (site) => {
     const html = await site.html("/")
     const hrefs = (part: string) =>
@@ -87,8 +87,11 @@ siteTest(
     assertEquals(hrefs(railColumn(html)), [
       "/work",
       "/catalog",
-      "/tools",
+      // The phone's Search tab: CSS hides it in the desktop column, which has
+      // its own Search under the portrait.
+      "/search",
       "/blog",
+      "/tools",
       "/how-i-work",
     ])
     // `/book`, or `/book#brief` when this run has no SCHEDULE_URL.
@@ -1012,11 +1015,12 @@ siteTest(
     // would otherwise slip through unnoticed, since the names read as
     // plausible words rather than obviously broken markup.
     // The brief form's "Where did you find me?" options say "search
-    // engine" on purpose (#729), so they are left out.
+    // engine" on purpose (#729), so they are left out; so are the navigation
+    // and the hidden trigger of the search palette, which say "Search" (#485).
     const iconNames = catalogItems.map((i) => i.icon)
     for (const path of ["/", "/catalog"]) {
-      const html = (await site.html(path)).replace(
-        /<select\b[\s\S]*?<\/select>/g,
+      const html = mainContent(await site.html(path)).replace(
+        /<select\b[\s\S]*?<\/select>|<!--frsh:island:SiteSearchHost[\s\S]*?<!--\/frsh:island-->/g,
         "",
       )
       const text = visibleText(html).toLowerCase()
