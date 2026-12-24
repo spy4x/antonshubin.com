@@ -90,13 +90,15 @@ export default define.page(function BlogTopic(ctx) {
           }),
         }}
       />
-      <Breadcrumb
-        items={getBreadcrumb(head.value.canonical, activeTopic.title)}
-      />
       <BlogIndex
         posts={posts}
         allCurrent={allCurrent}
         activeTopic={activeTopic}
+        breadcrumb={
+          <Breadcrumb
+            items={getBreadcrumb(head.value.canonical, activeTopic.title)}
+          />
+        }
       />
       <LinkChipsScroll />
     </Layout>

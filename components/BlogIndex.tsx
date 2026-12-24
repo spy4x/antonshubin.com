@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact"
 import { type LinkChipOption, LinkChips } from "@spy4x/preact-ui/link-chips"
 import { PostList, type PostListItem } from "@spy4x/preact-ui/post-list"
 import { FormatContext } from "@spy4x/preact-ui/format"
@@ -77,6 +78,8 @@ export interface BlogIndexProps {
   activeTopic?: Topic
   /** Archived posts, shown in a text-only section at the bottom of `/blog`. */
   archive?: readonly BlogArticle[]
+  /** Optional breadcrumb placed above the H1 inside the content column. */
+  breadcrumb?: ComponentChildren
 }
 
 /**
@@ -85,7 +88,7 @@ export interface BlogIndexProps {
  * sticky `NewsletterBlock` on the right from `lg:` (1024px) up.
  */
 export function BlogIndex(
-  { posts, allCurrent, activeTopic, archive = [] }: BlogIndexProps,
+  { posts, allCurrent, activeTopic, archive = [], breadcrumb }: BlogIndexProps,
 ) {
   const chipOptions: LinkChipOption[] = [
     {
@@ -112,6 +115,7 @@ export function BlogIndex(
 
   return (
     <div class="max-w-[65rem] mx-auto py-4 sm:py-8">
+      {breadcrumb}
       <h1 class="post-title text-parchment">
         {activeTopic ? (activeTopic.h1 ?? activeTopic.title) : "Writing"}
       </h1>
