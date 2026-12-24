@@ -1,16 +1,11 @@
-import type { ComponentChildren } from "preact"
-import {
-  Button as LibraryButton,
-  buttonClasses,
-  type ButtonLinkProps as LibraryLinkProps,
-  type ButtonProps as LibraryButtonProps,
-} from "@spy4x/preact-ui/button"
+import type { ComponentChildren, JSX } from "preact"
+import { buttonClassesJoined } from "@spy4x/preact-ui/button-classes"
 import { join } from "@spy4x/preact-cn/join"
 
 export type ButtonVariant = "primary" | "secondary"
 
-/** What the site sets itself and never takes from a call site: the size. */
-type SiteOwned = "variant" | "size" | "class" | "children"
+/** What the site sets itself and never takes from a call site. */
+type SiteOwned = "class" | "className" | "children" | "type"
 
 interface SharedProps {
   variant?: ButtonVariant
@@ -18,12 +13,15 @@ interface SharedProps {
   children: ComponentChildren
 }
 
-type AnchorProps = SharedProps & Omit<LibraryLinkProps, SiteOwned>
+type AnchorProps =
+  & SharedProps
+  & { href: string }
+  & Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, SiteOwned | "href">
 
 type ButtonProps =
   & SharedProps
   & { href?: undefined }
-  & Omit<LibraryButtonProps, SiteOwned>
+  & Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, SiteOwned | "href">
 
 /**
  * The `@spy4x/preact-ui/button` variant each site variant renders. The site's
@@ -55,17 +53,17 @@ export const SITE_VARIANT: Record<ButtonVariant, string> = {
 
 /**
  * The primary/secondary button classes as a plain string, for the call sites
- * that style their own `<a>`: a link that needs its own `data-*` markers.
- * `extra` adds the call site's sizing and layout,
- * appended plainly by the library's `join` (no tailwind-merge reaches an
- * island). `variant="primary"` is reserved for the Book action — see
- * `Button`'s own doc comment.
+ * that style their own `<a>` and for `Button` itself. Built on the library's
+ * `buttonClassesJoined`, which composes with `join`: `extra` (the call site's
+ * sizing and layout) is appended, and no tailwind-merge reaches an island.
+ * `variant="primary"` is reserved for the Book action — see `Button`'s own
+ * doc comment.
  */
 export function buttonClass(
   variant: ButtonVariant = "secondary",
   extra = "",
 ): string {
-  return buttonClasses(
+  return buttonClassesJoined(
     LIBRARY_VARIANT[variant],
     "none",
     join(SITE_VARIANT[variant], extra),
@@ -73,9 +71,11 @@ export function buttonClass(
 }
 
 /**
- * The site's one button component (#184): `@spy4x/preact-ui/button`'s
- * `Button` with `size="none"`, the variant mapped by `LIBRARY_VARIANT` and the
- * site's look from `SITE_VARIANT`. `variant` defaults to `secondary`.
+ * The site's one button component (#184): a plain `<a>` or `<button>` with
+ * the library's button classes from `buttonClass`. It does not render
+ * `@spy4x/preact-ui/button`'s `Button`, because that one merges classes
+ * through `cn()` since 15.0.0 and would bring tailwind-merge into every
+ * island that shows a site button (#717). `variant` defaults to `secondary`.
  * `variant="primary"` is reserved for the booking action — never use it for
  * anything else, or the accent-is-only-for-Book contrast test fails. Renders
  * an `<a>` when `href` is given and a `<button type="button">` otherwise.
@@ -84,34 +84,35 @@ export function buttonClass(
  * instead of guessing from text content or element shape.
  */
 export default function Button(
-  { variant = "secondary", class: className, href, ...rest }:
+  { variant = "secondary", class: className, href, children, ...rest }:
     | AnchorProps
     | ButtonProps,
 ) {
   const marker = variant === "primary" ? { "data-primary-book": true } : {}
-  const look = {
-    variant: LIBRARY_VARIANT[variant],
-    size: "none" as const,
-    class: join(SITE_VARIANT[variant], className),
-  }
+  const look = buttonClass(variant, className)
   if (href !== undefined) {
     // A button is never "you are here" (#561, #692): without this, Fresh's
     // renderer marks one to `/` or to the page's section current.
     return (
-      <LibraryButton
+      <a
         {...(rest as Omit<AnchorProps, "href" | keyof SharedProps>)}
         {...marker}
-        {...look}
-        href={href}
         aria-current="false"
-      />
+        href={href}
+        class={look}
+      >
+        {children}
+      </a>
     )
   }
   return (
-    <LibraryButton
+    <button
       {...(rest as Omit<ButtonProps, "href" | keyof SharedProps>)}
       {...marker}
-      {...look}
-    />
+      type="button"
+      class={look}
+    >
+      {children}
+    </button>
   )
 }

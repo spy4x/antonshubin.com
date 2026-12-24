@@ -30,11 +30,19 @@ function pinnedVersion(): string {
 }
 
 const version = pinnedVersion()
+// One `llms/<package>.txt` per package since 19.0.0 (no root `llms.txt`).
 const url =
-  `https://raw.githubusercontent.com/spy4x/preact-components/v${version}/llms.txt`
-const response = await fetch(url)
-if (!response.ok) throw new Error(`${url}: ${response.status}`)
-const llms = await response.text()
+  `https://raw.githubusercontent.com/spy4x/preact-components/v${version}/llms`
+const llms = (await Promise.all(
+  Object.keys(config.imports)
+    .filter((name) => name.startsWith("@spy4x/preact-"))
+    .map(async (name) => {
+      const file = `${url}/${name.slice("@spy4x/preact-".length)}.txt`
+      const response = await fetch(file)
+      if (!response.ok) throw new Error(`${file}: ${response.status}`)
+      return await response.text()
+    }),
+)).join("\n")
 
 const guide = new Map<string, string>()
 for (const section of catalogueSections) {

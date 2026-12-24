@@ -77,7 +77,7 @@ Deno.test("each mail a form route sends logs the request id whose request line n
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
 
-      // The send line names no recipient since @spy4x/email 1.149.0 (a log
+      // The send line names no recipient since @spy4x/email 1.152.0 (a log
       // keeps no subscriber's address), so each route's mails are counted.
       const expected: [string, string, number][] = [
         ["/api/subscribe", "203.0.113.1", 1],

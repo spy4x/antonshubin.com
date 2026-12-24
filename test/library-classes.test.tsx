@@ -295,7 +295,7 @@ function renderedPaletteMarkup(): string {
         onSelect={() => {}}
       />,
     ),
-    render(<CopyButton textToCopy="x" title="Copy" copyLabel="Copy it" />),
+    render(<CopyButton textToCopy="x" text="Copy" copyLabel="Copy it" />),
     render(
       <Toastr
         toasts={[

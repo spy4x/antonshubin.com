@@ -163,16 +163,20 @@ Deno.test("the project gallery counts its slides among all the screenshots and i
         document.querySelector("[data-gallery-counter]")?.textContent
           ?.trim() === "3 / 7"
       )
-      const scrolled = await page.locator("[data-gallery-strip]").evaluate(
-        (el) => el.scrollLeft,
-      )
-      assert(scrolled > 0, "Next did not scroll the strip")
 
       await prev.click()
       await page.waitForFunction(() =>
         document.querySelector("[data-gallery-counter]")?.textContent
           ?.trim() === "2 / 7"
       )
+
+      // Several slides are in view, so the early presses only move the
+      // counter; the strip scrolls once Next reaches the slides beyond them.
+      await walk(page, next, 6)
+      const scrolled = await page.locator("[data-gallery-strip]").evaluate(
+        (el) => el.scrollLeft,
+      )
+      assert(scrolled > 0, "Next did not scroll the strip")
     } finally {
       await page.close()
     }
@@ -188,25 +192,27 @@ async function counterText(page: Page): Promise<string> {
 }
 
 /**
- * Clicks `button` until it is disabled (at most `limit` clicks), waiting
- * after each click for the strip's smooth scroll to end, and returns every
- * counter value seen, starting with the one before the first click. Fails
- * when a click does not scroll the strip at all.
+ * Clicks `button` until it is disabled (at most `limit` clicks), and returns
+ * every counter value seen, starting with the one before the first click.
+ * Fails when a click does not move the counter. Since 19.0.0 a press moves
+ * the counter by one slide and scrolls only when that slide's scroll target
+ * differs, so several slides in view at once share a scroll position.
  */
 async function walk(page: Page, button: Locator, limit: number) {
-  const strip = page.locator("[data-gallery-strip]")
   const seen = [await counterText(page)]
   for (let i = 0; i < limit && await button.isEnabled(); i++) {
-    const scrolled = strip.evaluate(
-      (el, ms) =>
-        new Promise<boolean>((resolve) => {
-          el.addEventListener("scrollend", () => resolve(true), { once: true })
-          setTimeout(() => resolve(false), ms)
-        }),
-      WAIT_MS,
-    )
     await button.click()
-    assert(await scrolled, `click ${i + 1} did not scroll the strip`)
+    try {
+      await page.waitForFunction(
+        (before) =>
+          document.querySelector("[data-gallery-counter]")?.textContent
+            ?.trim() !== before,
+        seen[seen.length - 1],
+        { timeout: WAIT_MS },
+      )
+    } catch {
+      throw new Error(`click ${i + 1} did not move the counter`)
+    }
     seen.push(await counterText(page))
   }
   return seen
