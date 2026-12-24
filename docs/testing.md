@@ -174,10 +174,15 @@ process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
-**How to add a guard.** Call `startSite()`, fetch with `site.html()`/
-`site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`, then
-`await site.stop()` in a `finally`. Consume or cancel every response body
+**How to add a rendered-page guard.** Call `startSite()`, fetch with
+`site.html()` or `site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`,
+then `await site.stop()` in a `finally`. Consume or cancel every response body
 (`res.body?.cancel()`) so tests keep passing Deno's resource sanitizers.
+
+**The `guards` task.** `deno task guards` runs the fast checks that read the
+whole site, with no build or browser. Whole-site tests that need a build
+(`startSite()`) stay in `test:unit` only. Add a new whole-site test that needs
+no build to the `guards` list in `deno.json`.
 
 ## Browser-driven tests
 

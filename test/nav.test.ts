@@ -236,7 +236,16 @@ Deno.test("every page has exactly one current mark on desktop and one on a phone
  * `aria-current` of its own, so these must set "false" (#692).
  */
 function currentOutsideNav(path: string, html: string): string[] {
-  return currentEntries(mainContent(html)).map((tag) => `${path}: ${tag}`)
+  let content = mainContent(html)
+  // On /blog and /blog/topic/<id>, the Topics LinkChips filter row marks the
+  // active chip with aria-current="page" (docs/pages/navigation.md).
+  if (path === "/blog" || path.startsWith("/blog/topic/")) {
+    content = content.replace(
+      /<nav[^>]*aria-label="Topics"[\s\S]*?<\/nav>/,
+      "",
+    )
+  }
+  return currentEntries(content).map((tag) => `${path}: ${tag}`)
 }
 
 Deno.test("no link in the page or the footer is marked current, on any page", async () => {

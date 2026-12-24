@@ -18,6 +18,10 @@ import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { DemoVideo } from "@spy4x/preact-ui/demo-video"
 import { ComparisonTable } from "@spy4x/preact-ui/comparison-table"
 import { RadioChips } from "@spy4x/preact-ui/radio-chips"
+import { LinkChips } from "@spy4x/preact-ui/link-chips"
+import { PostList } from "@spy4x/preact-ui/post-list"
+import { FormatContext } from "@spy4x/preact-ui/format"
+import { BLOG_FORMAT } from "../components/BlogIndex.tsx"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
 import { ScreenTour } from "@spy4x/preact-ui/screen-tour"
 import Button, { buttonClass } from "../components/Button.tsx"
@@ -240,6 +244,48 @@ function renderedLibraryMarkup(): string {
         name="pick2"
         options={[{ value: "a", label: "A" }]}
       />,
+    ),
+    // /blog and /blog/topic/<id> (#728): server-rendered LinkChips filter row
+    // and month-grouped PostList with and without a cover image.
+    render(
+      <LinkChips
+        ariaLabel="Topics"
+        countUnit={(n) => n === 1 ? " post" : " posts"}
+        options={[
+          { href: "/blog", label: "All", count: 10, current: true },
+          { href: "/blog/topic/founders", label: "For founders", count: 5 },
+        ]}
+      />,
+    ),
+    render(
+      <FormatContext.Provider value={BLOG_FORMAT}>
+        <PostList
+          headingLevel={3}
+          eagerFirst
+          posts={[
+            {
+              href: "/blog/a",
+              title: "With cover",
+              description: "Summary.",
+              publishedAt: "2026-11-16",
+              readMinutes: 5,
+              meta: ["For founders", "With video"],
+              image: {
+                src: "/img/a.webp",
+                width: 1000,
+                height: 420,
+              },
+            },
+            {
+              href: "/blog/b",
+              title: "Text only",
+              description: "Summary.",
+              publishedAt: "2026-11-15",
+              readMinutes: 4,
+            },
+          ]}
+        />
+      </FormatContext.Provider>,
     ),
     // The posts' interactive components (#537): Explorable, Slider with and
     // without marks, stacked and plain Bars with a reference line, DotPlot
@@ -529,7 +575,11 @@ Deno.test("a site button carries a library size, no library outline fill, and th
   const html = renderedLibraryMarkup()
   const buttons = [...html.matchAll(/<(?:a|button)\b[^>]*class="([^"]*)"/g)]
     .map(([, list]) => list.split(" "))
-    .filter((list) => list.includes("transition-colors"))
+    // LinkChips anchors share `transition-colors` with Button; exclude them
+    // via `whitespace-nowrap`, which site buttons never carry.
+    .filter((list) =>
+      list.includes("transition-colors") && !list.includes("whitespace-nowrap")
+    )
   assertEquals(buttons.length, 12, html)
   for (const list of buttons) {
     assertEquals(list.filter((c) => forbidden.includes(c)), [], list.join(" "))

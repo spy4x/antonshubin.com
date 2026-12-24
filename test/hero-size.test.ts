@@ -5,6 +5,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { projects } from "../lib/data.ts"
 import { heroShot } from "../lib/case-page.ts"
+import { webpForPng } from "../lib/image-path.ts"
 
 /** Width and height from a PNG's IHDR or a WebP's VP8/VP8L/VP8X header. */
 function imageSize(bytes: Uint8Array): { width: number; height: number } {
@@ -76,4 +77,21 @@ Deno.test("every hero srcset entry is a file as wide as its descriptor, in the h
     }
   }
   assert(checked >= 4, `only ${checked} srcset entries checked`)
+})
+
+Deno.test("every screenshotSizes entry has the width and height of the served file", async () => {
+  let checked = 0
+  for (const p of projects.freelance) {
+    if (!p.screenshotSizes) continue
+    for (const [file, expected] of Object.entries(p.screenshotSizes)) {
+      const src = `/img/projects/${p.slug}/${file}`
+      const served = webpForPng(src) ?? src
+      const bytes = await Deno.readFile(
+        new URL(`../static${served}`, import.meta.url),
+      )
+      assertEquals(imageSize(bytes), expected, `${p.slug}/${file}`)
+      checked++
+    }
+  }
+  assert(checked >= 20, `only ${checked} screenshotSizes entries checked`)
 })

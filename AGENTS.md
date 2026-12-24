@@ -68,6 +68,7 @@ any change to headings or structure.
 deno task check                 # fmt --check + lint + type check + test + test:browser
 deno task test                  # build, then test:unit (see docs/testing.md)
 deno task test:unit             # deno test without the browser tests; needs a built site
+deno task guards                # the fast checks that read the whole site; no build or browser
 deno task test:browser          # every **/*.browser.test.ts (Playwright, scripts/browser-shard.ts); needs a built site and Chromium
 deno task dev                   # dev server (Vite, HMR)
 deno task build                 # production build (Vite)
@@ -98,6 +99,11 @@ deno task strip-metadata        # strip EXIF/XMP/text chunks from every image un
 ```
 
 A red test fails `deno task check` and blocks the merge like a red lint.
+
+After the last merge of `main` and before review, run `deno task guards`: in the
+root for a change outside `seed-site/` or to `seed-site/.woodpecker/ci.yml`
+(`scripts/ci-workflows.test.ts` reads it), in `seed-site/` for a change under
+it, and both for a change to both.
 
 ## Environment setup for a new worktree
 
