@@ -104,6 +104,10 @@ export default define.page(function App({ Component, req }) {
               data-website-id={UMAMI_ID}
               data-domains="antonshubin.com"
               data-performance="true"
+              // What was typed on `/search` is in its address (#485).
+              data-exclude-search={new URL(req.url).pathname === "/search"
+                ? "true"
+                : undefined}
             />
           </>
         )}
