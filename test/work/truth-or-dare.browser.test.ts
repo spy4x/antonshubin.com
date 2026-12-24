@@ -1,8 +1,10 @@
-// /work/truth-or-dare (#523) in a browser: axe and no sideways scroll at 390
-// and 1440px, and the architecture map lights exactly the boxes of the picked
-// flow, from the keyboard, with JavaScript on and off. Needs a built site and
-// Chromium; see docs/testing.md "Browser-driven tests".
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+// /work/truth-or-dare (#523) in a browser: axe and no sideways scroll at 360,
+// 390 and 1440px, and the architecture map lights exactly the boxes of the
+// picked flow, from the keyboard, with JavaScript on and off. At 390×844, every
+// lit box and arrow fits above the mobile tab bar and the sentence wrapper hugs
+// the active sentence. Needs a built site and Chromium; see docs/testing.md
+// "Browser-driven tests".
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
@@ -37,7 +39,7 @@ function litState(page: Page) {
   })
 }
 
-Deno.test("/work/truth-or-dare has no axe violations and no sideways scroll at 390 and 1440px", async () => {
+Deno.test("/work/truth-or-dare has no axe violations and no sideways scroll at 360, 390 and 1440px", async () => {
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
   })
@@ -45,7 +47,7 @@ Deno.test("/work/truth-or-dare has no axe violations and no sideways scroll at 3
   try {
     browser = await launchChromium()
     const found: string[] = []
-    for (const width of [390, 1440]) {
+    for (const width of [360, 390, 1440]) {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
         serviceWorkers: "block",
@@ -110,6 +112,115 @@ Deno.test("picking a flow from the keyboard lights exactly its boxes and arrows 
             `${at}, ${flow}`,
           )
         }
+      } finally {
+        await context.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+/** Measures lit map boxes, arrows, tab bar top and sentence heights. */
+function mapGeometry(page: Page, flow: string) {
+  return page.evaluate((f) => {
+    const mapEl = document.querySelector<HTMLElement>("[data-dare-map]")!
+    const tabBar = document.querySelector<HTMLElement>(
+      `[data-e2e="rail-shell-tabbar"]`,
+    )
+    const tabBarTop = tabBar ? tabBar.getBoundingClientRect().top : innerHeight
+    const box = (el: HTMLElement, id: string) => {
+      const r = el.getBoundingClientRect()
+      return { id, top: Math.round(r.top), bottom: Math.round(r.bottom) }
+    }
+    const litNodes = [
+      ...mapEl.querySelectorAll<HTMLElement>(
+        `[data-dare-node][data-flows~="${f}"]`,
+      ),
+    ].map((el) => box(el, el.dataset.dareNode!))
+    const litEdges = [
+      ...mapEl.querySelectorAll<HTMLElement>(
+        `[data-dare-edge][data-flows~="${f}"]`,
+      ),
+    ].map((el) => box(el, el.dataset.dareEdge!))
+    const wrapper = mapEl.querySelector<HTMLElement>(`[aria-live="polite"]`)!
+    const visible = [
+      ...mapEl.querySelectorAll<HTMLElement>("[data-dare-sentence]"),
+    ].filter((el) => getComputedStyle(el).visibility === "visible")
+    return {
+      tabBarTop: Math.round(tabBarTop),
+      litNodes,
+      litEdges,
+      sentenceWrapperHeight: Math.round(wrapper.getBoundingClientRect().height),
+      visibleSentenceHeights: visible.map((el) =>
+        Math.round(el.getBoundingClientRect().height)
+      ),
+    }
+  }, flow)
+}
+
+Deno.test("at 390×844 every lit box and arrow fits above the tab bar and the sentence wrapper hugs the active sentence, with JavaScript on and off", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const javaScriptEnabled of [true, false]) {
+      const context = await browser.newContext({
+        javaScriptEnabled,
+        viewport: { width: 390, height: 844 },
+        serviceWorkers: "block",
+      })
+      try {
+        const page = await context.newPage()
+        await page.goto(site.origin + PATH, { waitUntil: "load" })
+        await page.locator("[data-dare-map]").evaluate((el) =>
+          el.scrollIntoView({ block: "start" })
+        )
+        const at = `JavaScript ${javaScriptEnabled ? "on" : "off"}`
+        const problems: string[] = []
+        const heights: Record<string, number> = {}
+        for (let i = 0; i < dareFlows.length; i++) {
+          const flow = dareFlows[i].id
+          if (i > 0) {
+            await page.locator(`#dare-flow-${dareFlows[0].id}`).focus()
+            for (let k = 0; k < i; k++) {
+              await page.keyboard.press("ArrowRight")
+            }
+          }
+          const g = await mapGeometry(page, flow)
+          heights[flow] = g.sentenceWrapperHeight
+          if (
+            g.visibleSentenceHeights.length !== 1 ||
+            g.sentenceWrapperHeight !== g.visibleSentenceHeights[0]
+          ) {
+            problems.push(
+              `${at} ${flow}: sentence wrapper ${g.sentenceWrapperHeight}px != visible ${
+                JSON.stringify(g.visibleSentenceHeights)
+              }`,
+            )
+          }
+          for (const n of g.litNodes) {
+            if (n.top < 0 || n.bottom > g.tabBarTop) {
+              problems.push(
+                `${at} ${flow}: node ${n.id} (${n.top}..${n.bottom}) outside 0..${g.tabBarTop}`,
+              )
+            }
+          }
+          for (const e of g.litEdges) {
+            if (e.top < 0 || e.bottom > g.tabBarTop) {
+              problems.push(
+                `${at} ${flow}: edge ${e.id} (${e.top}..${e.bottom}) outside 0..${g.tabBarTop}`,
+              )
+            }
+          }
+        }
+        if (!(heights.chat < heights.requests)) {
+          problems.push(
+            `${at}: chat sentence wrapper (${heights.chat}px) should be shorter than requests (${heights.requests}px)`,
+          )
+        }
+        assert(problems.length === 0, problems.join("\n"))
       } finally {
         await context.close()
       }

@@ -1244,7 +1244,7 @@ dialog::backdrop {
   @apply block font-semibold text-parchment break-words;
 }
 [data-dare-node] > small {
-  @apply block text-xs text-graphite;
+  @apply block text-xs text-graphite break-words;
 }
 [data-dare-lit] {
   @apply absolute right-2 top-2 size-4 bg-parchment;
@@ -1260,12 +1260,47 @@ dialog::backdrop {
   content: "";
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-[data-dare-map] [data-dare-sentence],
+@media (width < 64rem) {
+  [data-dare-tier] > ul > :nth-child(3):last-child,
+  [data-dare-tier="services"] > ul > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 40rem) {
+  [data-dare-tier] {
+    @apply p-2.5;
+  }
+  [data-dare-tier] > ul {
+    @apply mt-2 gap-1.5;
+  }
+  [data-dare-node] {
+    @apply py-1.5 pl-2.5 pr-7;
+  }
+  [data-dare-node]:not([data-flows]) {
+    @apply pr-2.5;
+  }
+  [data-dare-node] > b {
+    @apply text-sm leading-snug;
+  }
+  [data-dare-lit] {
+    @apply right-1.5 top-2 size-3.5;
+  }
+  [data-dare-edge] {
+    @apply mt-2 px-2.5 py-1;
+  }
+}
+[data-dare-map] [data-dare-sentence] {
+  display: none;
+  visibility: hidden;
+}
 [data-dare-map] [data-dare-lit] {
   visibility: hidden;
 }
 [data-dare-map]:has(#dare-flow-requests:checked) [data-dare-sentence=requests],
-[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat] {
+  display: block;
+  visibility: visible;
+}
 [data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests] [data-dare-lit],
 [data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] [data-dare-lit] {
   visibility: visible;
