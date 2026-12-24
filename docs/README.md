@@ -28,8 +28,8 @@ root holds the code structure, tasks and conventions.
   hold each category of claim.
 - [Tools registry](tools-registry.md): `lib/tools.ts`, the GitHub snapshot and
   the hourly refresh.
-- [Testing and CI](testing.md): the Woodpecker pipeline, rendered-page tests and
-  browser-driven tests.
+- [Testing and CI](testing.md): the Woodpecker and GitHub pipelines,
+  rendered-page tests and browser-driven tests.
 - [Content-Security-Policy](csp.md): how the policy and its nonce are built.
 - [Cache-Control headers](cache-control.md): the cache tiers.
 - [Redirect table](redirects.md): the one 301 table.
