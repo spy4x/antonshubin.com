@@ -74,9 +74,12 @@ Deno.test("mixed strip slides are readable for landscape and tight for portrait 
             )
           )
           const heroHeight = await page.evaluate(() =>
-            document.querySelector("[data-case-hero-media] img")
+            document.querySelector("img[data-case-hero]")
               ?.getBoundingClientRect().height ?? 0
           )
+          if (heroHeight <= 0) {
+            found.push(`${slug} at ${width}px: hero image height is 0`)
+          }
           if (slides.length === 0) found.push(`${slug}: no strip slides`)
           for (const s of slides) {
             if (!s.complete || s.loadedW <= 0) {
@@ -87,7 +90,7 @@ Deno.test("mixed strip slides are readable for landscape and tight for portrait 
             if (s.imgWidth <= 0) {
               found.push(`${slug} at ${width}px (${s.alt}): image width is 0`)
             }
-            if (heroHeight > 0 && s.imgHeight > heroHeight + 1) {
+            if (s.imgHeight > heroHeight + 1) {
               found.push(
                 `${slug} at ${width}px (${s.alt}): img height ${s.imgHeight}px > hero ${heroHeight}px + 1`,
               )
