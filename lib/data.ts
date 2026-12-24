@@ -26,6 +26,13 @@ export interface Project {
    */
   screenshotSize?: { width: number; height: number }
   /**
+   * Per-file pixel sizes keyed by file name in `screenshotURLs`, for a
+   * gallery whose files differ in size (matching the served WebP when the
+   * listed file is a PNG). Falls back to `heroSize` for the first file and
+   * `screenshotSize` otherwise.
+   */
+  screenshotSizes?: Record<string, { width: number; height: number }>
+  /**
    * The picture on the project's `/work` highlight card (#270): a WebP about
    * 720px wide made from the first screenshot, with its pixel size. A phone
    * screenshot is its own narrow file, centred on a Lamp panel in the card's
@@ -211,6 +218,12 @@ export const projects = {
         "05-truth-or-dare.webp",
         "06-players-list.webp",
       ],
+      screenshotSizes: {
+        "03-swagger-overview.png": { width: 1280, height: 800 },
+        "04-game-modes.webp": { width: 600, height: 1299 },
+        "05-truth-or-dare.webp": { width: 600, height: 1299 },
+        "06-players-list.webp": { width: 600, height: 1299 },
+      },
       period: { from: 2022 },
       madeForName: "Rustam Zaripov",
       madeForURL: "https://www.linkedin.com/in/rustam-zaripov-69436559/",
@@ -435,6 +448,12 @@ export const projects = {
         "04-projects-list-mobile.webp",
         "05-architecture.webp",
       ],
+      screenshotSizes: {
+        "02-task.webp": { width: 1600, height: 1000 },
+        "03-projects-menu-mobile.webp": { width: 730, height: 1292 },
+        "04-projects-list-mobile.webp": { width: 734, height: 1298 },
+        "05-architecture.webp": { width: 1600, height: 1277 },
+      },
       description:
         "Manage marketing teams via a Trello-like app that utilized a marketplace for project templates.",
       externalURL: "https://app.gopingu.com",
@@ -469,6 +488,14 @@ export const projects = {
         "06-task-completed.webp",
         "07-review-answers.webp",
       ],
+      screenshotSizes: {
+        "02-tasks-overview.webp": { width: 1600, height: 957 },
+        "03-task-details.webp": { width: 1600, height: 944 },
+        "04-payment-info.webp": { width: 1600, height: 839 },
+        "05-text-classification.webp": { width: 1600, height: 918 },
+        "06-task-completed.webp": { width: 1600, height: 839 },
+        "07-review-answers.webp": { width: 1600, height: 918 },
+      },
       period: { from: 2015, to: 2016 },
       madeForName: "Andy Gough",
       madeForURL: "https://www.linkedin.com/in/andy-gough-bb262b55/",
@@ -494,6 +521,14 @@ export const projects = {
         "06-code-snippet.webp",
         "07-apps.webp",
       ],
+      screenshotSizes: {
+        "02-call-history.webp": { width: 1600, height: 767 },
+        "03-rules.webp": { width: 1600, height: 740 },
+        "04-add-rule.webp": { width: 1600, height: 1135 },
+        "05-settings.webp": { width: 1600, height: 1017 },
+        "06-code-snippet.webp": { width: 1600, height: 775 },
+        "07-apps.webp": { width: 1600, height: 742 },
+      },
       period: { from: 2014 },
       madeForName: "Thomas Wusatiuk",
       madeForURL: "https://www.linkedin.com/in/wusatiuk/",
@@ -519,6 +554,12 @@ export const projects = {
         "04-edit-engine.webp",
         "05-setup-guide.webp",
       ],
+      screenshotSizes: {
+        "02-install.webp": { width: 1600, height: 1000 },
+        "03-search.webp": { width: 1600, height: 1000 },
+        "04-edit-engine.webp": { width: 1600, height: 1000 },
+        "05-setup-guide.webp": { width: 1600, height: 1000 },
+      },
       period: { from: 2014 },
       companyOutcome: {
         text: "Later renamed Search.io and acquired by Algolia in 2022",
@@ -549,6 +590,10 @@ export const projects = {
         "02-codebase.webp",
         "03-recommendations.webp",
       ],
+      screenshotSizes: {
+        "02-codebase.webp": { width: 1600, height: 1097 },
+        "03-recommendations.webp": { width: 1600, height: 1097 },
+      },
     },
   ] as Project[],
 }
@@ -652,22 +697,27 @@ export function screenshotCaption(
 
 /**
  * Build the gallery image list for a project: one entry per screenshot, with
- * `width`/`height` carried over from `screenshotSize` when the project has
- * one. Used by the project detail page to feed `<ImageGallery>` without
- * repeating the src/alt convention inline. The caption doubles as the `alt`
- * text (`screenshotCaption()`).
+ * `width`/`height` taken from `screenshotSizes[file]`, `heroSize` for the
+ * first file, or `screenshotSize`. Used by the project detail page to feed
+ * `<ImageGallery>` without repeating the src/alt convention inline. The
+ * caption doubles as the `alt` text (`screenshotCaption()`).
  */
 export function projectScreenshots(
   project: Project,
 ): { src: string; alt: string; width?: number; height?: number }[] {
   if (!project.screenshotURLs) return []
   const total = project.screenshotURLs.length
-  return project.screenshotURLs.map((file, index) => ({
-    src: `/img/projects/${project.slug}/${file}`,
-    alt: screenshotCaption(file, index, total),
-    width: project.screenshotSize?.width,
-    height: project.screenshotSize?.height,
-  }))
+  return project.screenshotURLs.map((file, index) => {
+    const size = project.screenshotSizes?.[file] ??
+      (index === 0 ? project.heroSize : undefined) ??
+      project.screenshotSize
+    return {
+      src: `/img/projects/${project.slug}/${file}`,
+      alt: screenshotCaption(file, index, total),
+      width: size?.width,
+      height: size?.height,
+    }
+  })
 }
 
 /**
