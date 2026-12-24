@@ -11,6 +11,10 @@ that was booked, and a post that was read to the end. Issue #318 set this up.
   the Umami script out on these pages, as it does for crawlers. An unsubscribe
   link's token is a working credential, a confirmation link's token holds the
   address, and Umami stores the full query string of every page view.
+- **What was typed on `/search`.** `/search?q=` carries it in the address, so
+  that page's script tag has `data-exclude-search="true"` and the page sends a
+  `strict-origin` referrer policy, which keeps it out of the next page view too.
+  Campaign tags on `/search` are dropped with it.
 - **Crawlers.** `lib/bots.ts`'s `isBot()` decides at render time.
 - **Any host but `antonshubin.com`.** The script tag carries
   `data-domains="antonshubin.com"`, so a copy of the build on staging, a preview
