@@ -19,7 +19,6 @@ export function SearchFieldTrigger(
       href={href}
       data-search-trigger
       data-search-query={query}
-      aria-label="Search the site"
       aria-current="false"
       class={`flex items-center gap-2.5 min-h-11 sm:min-h-9 w-full max-w-md px-3 rounded-md border border-rule-strong bg-paper text-sm text-graphite transition-colors hover:border-parchment hover:text-parchment focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-parchment ${className}`}
     >
