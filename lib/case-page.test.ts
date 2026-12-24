@@ -170,7 +170,7 @@ Deno.test("the meta description leaves out a kind line that repeats the outcome'
   assertEquals(caseDescription(p), "About 200 lamp poles live.")
 })
 
-Deno.test("a strip slide is as wide and as tall as the hero, narrow for a portrait hero (#562)", () => {
+Deno.test("a strip slide caps width at 33rem and height at the hero's height (#562, #991)", () => {
   const shot = { src: "/a.webp", alt: "A", phone: false }
   assertEquals(
     stripTile({ ...shot, width: 1600, height: 1000, portrait: false }),
@@ -178,7 +178,7 @@ Deno.test("a strip slide is as wide and as tall as the hero, narrow for a portra
   )
   assertEquals(
     stripTile({ ...shot, width: 1600, height: 2021, portrait: true }),
-    { width: 16, height: 20.05 },
+    { width: 33, height: 20.05 },
   )
   assertEquals(stripTile({ ...shot, portrait: false }), undefined)
   assertEquals(stripTile(undefined), undefined)

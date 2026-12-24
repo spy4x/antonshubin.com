@@ -67,6 +67,41 @@ Deno.test("carries width and height when the project has a screenshotSize", () =
   ])
 })
 
+Deno.test("prefers screenshotSizes per file, then heroSize for index 0, then screenshotSize", () => {
+  const project: Project = {
+    title: "Mixed",
+    slug: "mixed",
+    description: "…",
+    screenshotURLs: ["01-hero.png", "02-desk.webp", "03-phone.webp"],
+    heroSize: { width: 1600, height: 1000 },
+    screenshotSize: { width: 800, height: 600 },
+    screenshotSizes: {
+      "03-phone.webp": { width: 600, height: 1299 },
+    },
+  }
+
+  assertEquals(projectScreenshots(project), [
+    {
+      src: "/img/projects/mixed/01-hero.png",
+      alt: "Hero",
+      width: 1600,
+      height: 1000,
+    },
+    {
+      src: "/img/projects/mixed/02-desk.webp",
+      alt: "Desk",
+      width: 800,
+      height: 600,
+    },
+    {
+      src: "/img/projects/mixed/03-phone.webp",
+      alt: "Phone",
+      width: 600,
+      height: 1299,
+    },
+  ])
+})
+
 Deno.test("leaves width and height undefined without a screenshotSize", () => {
   const project: Project = {
     title: "Toread.Today",
