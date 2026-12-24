@@ -172,6 +172,22 @@ export function stripTile(shot: HeroShot | undefined): StripTile | undefined {
 }
 
 /**
+ * A strip slide's width from 1024px, in rem: sized from its own aspect ratio
+ * so the picture never exceeds the hero's height, capped at `tile.width`
+ * (`33rem`), plus `0.125rem` (`2px`) for the button's 1px border on each side.
+ * Falls back to `tile.width` when the slide has no known size.
+ */
+export function stripSlideWidth(
+  shot: { width?: number; height?: number },
+  tile: StripTile,
+): number {
+  if (!shot.width || !shot.height) return tile.width
+  return Math.round(
+    Math.min(tile.width, tile.height * shot.width / shot.height + 0.125) * 100,
+  ) / 100
+}
+
+/**
  * The 2014–2018 projects show their reviews before "What I built" (#523):
  * dated screens, strong reviews. It matters only on a page whose middle the
  * frame builds; a route with its own middle places its reviews itself.

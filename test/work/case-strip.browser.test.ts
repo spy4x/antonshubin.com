@@ -42,24 +42,55 @@ Deno.test("mixed strip slides are readable for landscape and tight for portrait 
             waitUntil: "networkidle",
           })
           await page.locator("[data-case-strip]").scrollIntoViewIfNeeded()
+          const imgCount = await page.locator("[data-case-strip] img").count()
+          for (let i = 0; i < imgCount; i++) {
+            await page.locator("[data-case-strip] img").nth(i)
+              .scrollIntoViewIfNeeded()
+          }
+          await page.waitForFunction(() => {
+            const imgs = [
+              ...document.querySelectorAll<HTMLImageElement>(
+                "[data-case-strip] img",
+              ),
+            ]
+            return imgs.length > 0 &&
+              imgs.every((img) => img.complete && img.naturalWidth > 0)
+          })
           const slides = await page.evaluate(() =>
             [...document.querySelectorAll("[data-case-strip] li")].map(
               (li) => {
                 const img = li.querySelector("img")!
                 return {
                   alt: img.alt,
+                  complete: img.complete,
+                  loadedW: img.naturalWidth,
                   liWidth: li.getBoundingClientRect().width,
                   imgWidth: img.getBoundingClientRect().width,
+                  imgHeight: img.getBoundingClientRect().height,
                   natW: Number(img.getAttribute("width")),
                   natH: Number(img.getAttribute("height")),
                 }
               },
             )
           )
+          const heroHeight = await page.evaluate(() =>
+            document.querySelector("[data-case-hero-media] img")
+              ?.getBoundingClientRect().height ?? 0
+          )
           if (slides.length === 0) found.push(`${slug}: no strip slides`)
           for (const s of slides) {
+            if (!s.complete || s.loadedW <= 0) {
+              found.push(
+                `${slug} at ${width}px (${s.alt}): image failed to load`,
+              )
+            }
             if (s.imgWidth <= 0) {
               found.push(`${slug} at ${width}px (${s.alt}): image width is 0`)
+            }
+            if (heroHeight > 0 && s.imgHeight > heroHeight + 1) {
+              found.push(
+                `${slug} at ${width}px (${s.alt}): img height ${s.imgHeight}px > hero ${heroHeight}px + 1`,
+              )
             }
             if (s.liWidth > MAX_SLIDE_PX + 1) {
               found.push(
@@ -185,6 +216,84 @@ Deno.test("opening a strip slide's lightbox shows that screenshot's caption", as
       `no caption "${alt}" in the lightbox`,
     )
     assertEquals(await caption.isVisible(), true)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("pending lazy strip slides keep their widths and Next button on truth-or-dare", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1024, height: 900 },
+    })
+    const problems = watchProblems(page, site.origin)
+    const release: Array<() => Promise<void>> = []
+    await page.route("**/img/projects/truth-or-dare/**", async (route) => {
+      const url = route.request().url()
+      // Let the hero image load normally; hold all strip images pending.
+      if (url.includes("/01-")) {
+        await route.continue()
+        return
+      }
+      await new Promise<void>((resolve) => {
+        release.push(async () => {
+          await route.abort().catch(() => {})
+          resolve()
+        })
+      })
+    })
+    try {
+      await page.goto(`${site.origin}/work/truth-or-dare`, {
+        waitUntil: "domcontentloaded",
+      })
+      await waitUntilHydrated(
+        page,
+        "[data-gallery-strip] figure button",
+        problems,
+      )
+      await page.locator("[data-case-strip]").scrollIntoViewIfNeeded()
+      const slides = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-case-strip] li")].map((li) => {
+          const img = li.querySelector("img")!
+          const natW = Number(img.getAttribute("width"))
+          const natH = Number(img.getAttribute("height"))
+          return {
+            alt: img.alt,
+            liWidth: li.getBoundingClientRect().width,
+            landscape: natW > 0 && natH > 0 && natW > natH,
+            portrait: natW > 0 && natH > 0 && natH > natW,
+          }
+        })
+      )
+      assert(slides.length > 0, "truth-or-dare has strip slides")
+      for (const s of slides) {
+        if (s.landscape) {
+          assert(
+            s.liWidth >= MIN_LANDSCAPE_PX,
+            `pending landscape slide "${s.alt}" collapsed to ${s.liWidth}px`,
+          )
+        }
+        if (s.portrait) {
+          assert(
+            s.liWidth >= 100,
+            `pending portrait slide "${s.alt}" collapsed to ${s.liWidth}px`,
+          )
+        }
+      }
+      const nextBtn = page.getByRole("button", { name: "Next screenshot" })
+      assert(
+        await nextBtn.isVisible(),
+        "Next button hidden while lazy strip images are pending",
+      )
+    } finally {
+      await Promise.all(release.map((fn) => fn()))
+      await page.unrouteAll({ behavior: "ignoreErrors" })
+      await page.close()
+    }
   } finally {
     await browser?.close()
     await site.stop()

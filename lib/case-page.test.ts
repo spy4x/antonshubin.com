@@ -10,6 +10,7 @@ import {
   sameFounder,
   shortName,
   SITE_SUFFIX,
+  stripSlideWidth,
   stripTile,
   TITLE_MAX,
 } from "./case-page.ts"
@@ -182,4 +183,16 @@ Deno.test("a strip slide caps width at 33rem and height at the hero's height (#5
   )
   assertEquals(stripTile({ ...shot, portrait: false }), undefined)
   assertEquals(stripTile(undefined), undefined)
+})
+
+Deno.test("stripSlideWidth caps landscape at 33rem, sizes portrait to hero height + border, and falls back without size", () => {
+  const tile = { width: 33, height: 20.05 }
+  // Landscape wider than hero aspect caps at tile.width (33rem).
+  assertEquals(stripSlideWidth({ width: 1600, height: 900 }, tile), 33)
+  // Portrait sizes to hero height * (width / height) + 0.125rem (2px borders).
+  assertEquals(stripSlideWidth({ width: 600, height: 1299 }, tile), 9.39)
+  // Missing width or height falls back to tile.width.
+  assertEquals(stripSlideWidth({}, tile), 33)
+  assertEquals(stripSlideWidth({ width: 800 }, tile), 33)
+  assertEquals(stripSlideWidth({ height: 600 }, tile), 33)
 })
