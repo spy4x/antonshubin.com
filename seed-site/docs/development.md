@@ -34,6 +34,7 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `fmt:check`, `fmt:fix`       | Check the format, or format                                                                     |
 | `ts:check`                   | Type check                                                                                      |
 | `test`                       | Unit tests, in parallel; one file or folder too (below the table)                               |
+| `guards`                     | Fast checks that read the whole repository; run after the last merge of `main`, before review   |
 | `test:integration`           | Integration tests (Postgres, Valkey); one file or folder too                                    |
 | `test:integration:throwaway` | The same, against a Postgres and Valkey of their own, removed when it ends                      |
 | `test:backup`                | Backs a database up and restores it, in containers of its own                                   |
