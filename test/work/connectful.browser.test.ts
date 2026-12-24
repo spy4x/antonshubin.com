@@ -13,7 +13,7 @@ Deno.test("/work/connectful has no axe violation and no sideways scroll at 390 a
   assertEquals(await casePageProblems("/work/connectful"), [])
 })
 
-Deno.test("every client page's top line wraps without a stray dot, its title starts at the top, and no strip screenshot outgrows the hero", async () => {
+Deno.test("every client page's top line wraps without a stray dot, its title starts at the top, and no strip screenshot is taller than the hero or wider than 33rem", async () => {
   assertEquals(
     await caseLayoutProblems(
       projects.freelance.map((p) => `/work/${p.slug}`),
