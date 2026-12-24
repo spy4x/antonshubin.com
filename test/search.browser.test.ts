@@ -1,12 +1,12 @@
 // Browser-driven guards for #485: desktop rail & phone tab bar search
 // triggers, Ctrl+K & `/` hotkeys, Escape focus return, <mark> highlighting,
 // no-results fallback + analytics event, 404 search button, zero CSP
-// violations (including dynamic import of arktype check module), zero axe-core
-// violations, and zero horizontal overflow at 390px and 1440px.
+// violations, the no-JS 404 and /search pages, zero axe-core violations, and zero horizontal overflow at 390px and 1440px.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import { startSite } from "./harness.ts"
 import { launchChromium, newPage, WAIT_MS } from "./browser.ts"
+import { BOOK_LABEL } from "../lib/nav.ts"
 
 const DESKTOP = { width: 1440, height: 900 }
 const MOBILE = { width: 390, height: 844 }
@@ -29,15 +29,42 @@ async function checkAxeAndOverflow(
   )
 }
 
+/** Classes in the open dialog that no stylesheet rule styles (a missing `@source inline`). */
+function unstyledClasses(
+  page: Awaited<ReturnType<typeof newPage>>,
+): Promise<string[]> {
+  return page.evaluate(() => {
+    let selectors = ""
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        selectors += (rule as CSSStyleRule).selectorText ?? ""
+        const nested = (rule as CSSGroupingRule).cssRules
+        if (nested) walk(nested)
+      }
+    }
+    for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules)
+    const dialog = document.querySelector("dialog[open]")!
+    const classes = [dialog, ...Array.from(dialog.querySelectorAll("*"))]
+      .flatMap((el) => Array.from(el.classList))
+    return [...new Set(classes)].filter((c) =>
+      !selectors.includes("." + CSS.escape(c))
+    ).sort()
+  })
+}
+
 Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and a11y", async () => {
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
   })
   const browser = await launchChromium()
+  // Axe needs a context of its own, not the implicit one `browser.newPage` makes.
+  const axePage = async (viewport: typeof DESKTOP) =>
+    await (await browser.newContext({ viewport, serviceWorkers: "block" }))
+      .newPage()
   try {
     // 1. Desktop 1440px: rail trigger, Ctrl+K, `/`, CSP, queries, <mark>,
     //    no-results fallback + analytics event, Escape focus return, axe.
-    const page = await newPage(browser, { viewport: DESKTOP })
+    const page = await axePage(DESKTOP)
     const cspViolations: string[] = []
     await page.addInitScript(() => {
       ;(globalThis as unknown as { __csp: string[] }).__csp = []
@@ -81,59 +108,92 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     const input = dialog.locator("input")
     await input.waitFor({ state: "visible", timeout: WAIT_MS })
 
-    // Verify key queries return hits with <mark> highlight.
+    // The page a query is after is among the first three rows, and shows why.
+    const options = dialog.locator('[role="option"]')
     for (
-      const query of ["saas", "self-hosting", "аудит кода", "mvp cost", "CTO"]
+      const [query, row, why] of [
+        ["react native", "How I work", "react native app"],
+        ["mvp cost", "SaaS MVP", "mvp cost"],
+        ["аудит кода", "Code & security audit", "аудит кода"],
+      ]
     ) {
       await input.fill(query)
-      await dialog.locator("mark").first().waitFor({
+      const hit = options.filter({ hasText: row }).filter({ hasText: why })
+      await hit.first().waitFor({ state: "visible", timeout: WAIT_MS })
+      const first = await options.allInnerTexts()
+      assert(
+        first.slice(0, 3).some((text) =>
+          text.includes(row) && text.includes(why)
+        ),
+        `"${query}": ${row} not in the first three rows: ${
+          first.slice(0, 3).join(" | ")
+        }`,
+      )
+    }
+    await input.fill("smatlite")
+    await options.filter({ hasText: "SmartLite" }).locator("mark").first()
+      .waitFor({
         state: "visible",
         timeout: WAIT_MS,
       })
-      const marks = await dialog.locator("mark").count()
-      assert(marks > 0, `query "${query}" rendered no <mark> highlight`)
-    }
+    // One dialog holds the search, whatever opened it.
+    assertEquals(await page.locator("dialog[open]").count(), 1)
+    assertEquals(await page.locator('[role="combobox"]').count(), 1)
 
     // Axe on open palette (with results showing).
     await input.fill("saas")
     await page.waitForSelector('dialog[open] [role="option"]', {
       timeout: WAIT_MS,
     })
+    assertEquals(await unstyledClasses(page), [], "palette classes with no CSS")
     await checkAxeAndOverflow(page, "open palette (desktop)")
 
-    // No-results fallback + search-no-results event.
-    await input.fill("zzzzznonexistent999")
-    await page.waitForTimeout(300)
-    const dialogText = await dialog.innerText()
-    assert(
-      dialogText.includes("Email me") || dialogText.includes("Book a free"),
-      `no-results fallback missing: ${dialogText}`,
-    )
     await page.keyboard.press("Escape")
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
 
+    // One no-match session: both fallbacks, and exactly one event with the query capped.
+    await page.evaluate(() => {
+      ;(globalThis as unknown as { __events: unknown[] }).__events.length = 0
+    })
+    await page.keyboard.press("Control+k")
+    await input.fill("z".repeat(300))
+    for (const name of [BOOK_LABEL, "Email me"]) {
+      await options.filter({ hasText: name }).waitFor({
+        state: "visible",
+        timeout: WAIT_MS,
+      })
+    }
+    await page.keyboard.press("Escape")
+    await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+    await page.waitForFunction(
+      () =>
+        (globalThis as unknown as { __events: unknown[] }).__events.length > 0,
+      undefined,
+      { timeout: WAIT_MS },
+    )
     const events = await page.evaluate(() =>
       (globalThis as unknown as {
         __events: Array<{ name: string; data?: Record<string, string> }>
       }).__events
     )
-    assert(
-      events.some((e) => e.name === "search-no-results" && e.data?.query),
-      `expected search-no-results event, got: ${JSON.stringify(events)}`,
-    )
+    assertEquals(events, [{
+      name: "search-no-results",
+      data: { query: "z".repeat(64) },
+    }])
 
     // Clicking rail Search opens palette, Escape returns focus to rail Search.
     await railSearch.click()
     await dialog.waitFor({ state: "visible", timeout: WAIT_MS })
     await page.keyboard.press("Escape")
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
-    await page.waitForTimeout(100)
-    const focusedIsRailSearch = await page.evaluate(() =>
-      document.activeElement?.matches(
-        '[data-e2e="rail-shell-top"] a[data-nav-search]',
-      ) ?? false
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.matches(
+          '[data-e2e="rail-shell-top"] a[data-nav-search]',
+        ),
+      undefined,
+      { timeout: WAIT_MS },
     )
-    assert(focusedIsRailSearch, "Escape did not return focus to rail Search")
 
     // `/` hotkey opens palette.
     await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
@@ -141,6 +201,24 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await dialog.waitFor({ state: "visible", timeout: WAIT_MS })
     await page.keyboard.press("Escape")
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+
+    // A modified or middle click is the browser's: the link opens in a new tab.
+    for (
+      const click of [{ modifiers: ["Control" as const] }, {
+        button: "middle" as const,
+      }]
+    ) {
+      const [tab] = await Promise.all([
+        page.context().waitForEvent("page", { timeout: WAIT_MS }),
+        railSearch.click(click),
+      ])
+      await tab.close()
+      assertEquals(
+        await dialog.count(),
+        0,
+        "a modified click opened the palette",
+      )
+    }
 
     // Zero CSP violations across dynamic import + /search.json fetch.
     const violations = await page.evaluate(() =>
@@ -152,6 +230,14 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
       [],
       `CSP violations during search: ${cspViolations.join("; ")}`,
     )
+
+    // `/` typed in a field is text.
+    await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+    const email = page.locator('input[type="email"]').first()
+    await email.focus()
+    await page.keyboard.press("/")
+    assertEquals(await email.inputValue(), "/")
+    assertEquals(await dialog.count(), 0, "`/` in a field opened the palette")
 
     // /blog and /work field-shaped triggers.
     for (const path of ["/blog", "/work"]) {
@@ -187,7 +273,7 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     await page.close()
 
     // 2. Mobile 390px: tab bar Search, Tools in More, /search & 404 axe.
-    const mobile = await newPage(browser, { viewport: MOBILE })
+    const mobile = await axePage(MOBILE)
     await mobile.goto(`${site.origin}/`, { waitUntil: "networkidle" })
     const tabSearch = mobile.locator(
       '[data-e2e="rail-shell-dock"] a[data-nav-search-tab]',
@@ -209,6 +295,52 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     })
     await checkAxeAndOverflow(mobile, "404 (mobile)")
     await mobile.close()
+
+    // 3. Without /search.json the palette still offers its commands, and says what failed.
+    const offline = await newPage(browser, { viewport: DESKTOP })
+    await offline.route("**/search.json", (route) => route.abort())
+    await offline.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+    await offline.keyboard.press("Control+k")
+    const offlineDialog = offline.locator("dialog[open]")
+    await offlineDialog.locator('[role="option"]').filter({
+      hasText: BOOK_LABEL,
+    }).waitFor({
+      state: "visible",
+      timeout: WAIT_MS,
+    })
+    await offlineDialog.locator("input").fill("saas")
+    await offlineDialog.getByText("Couldn't load search results").first()
+      .waitFor({
+        state: "visible",
+        timeout: WAIT_MS,
+      })
+    await offline.close()
+
+    // 4. JavaScript off: a misspelled post URL lists the post, and /search works.
+    const noJs = await newPage(browser, {
+      viewport: MOBILE,
+      javaScriptEnabled: false,
+    })
+    const notFound = await noJs.goto(
+      `${site.origin}/blog/how-much-does-a-saas-mvp-cots`,
+    )
+    assertEquals(notFound?.status(), 404)
+    const main = noJs.locator("main")
+    await main.locator('a[href="/blog/how-much-does-a-saas-mvp-cost"]').first()
+      .waitFor({
+        state: "visible",
+        timeout: WAIT_MS,
+      })
+    await noJs.goto(`${site.origin}/search`)
+    await noJs.locator("#site-search-input").fill("woodpecker secrets")
+    await noJs.locator("#site-search-input").press("Enter")
+    await noJs.waitForURL(/\/search\?q=woodpecker/, { timeout: WAIT_MS })
+    await noJs.locator('main a[href^="/blog/self-hosted-ci-with-woodpecker"]')
+      .first().waitFor({
+        state: "visible",
+        timeout: WAIT_MS,
+      })
+    await noJs.close()
   } finally {
     await browser.close()
     await site.stop()
