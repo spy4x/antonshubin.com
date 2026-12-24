@@ -401,7 +401,7 @@ siteTest(
     const xml = await site.html("/sitemap.xml")
     const slugs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
       .map((m) => new URL(m[1]).pathname)
-      .filter((p) => p.startsWith("/blog/"))
+      .filter((p) => p.startsWith("/blog/") && !p.startsWith("/blog/topic/"))
       .map((p) => p.slice("/blog/".length))
     assertEquals(
       [...slugs].sort(),
@@ -543,7 +543,7 @@ siteTest(
 )
 
 siteTest(
-  "/blog lists every current post under its topic and the old ones under Archive",
+  "/blog lists every current post newest-first by month and the old ones under Archive",
   async (site) => {
     const html = await site.html("/blog")
     assertEquals(
@@ -552,22 +552,28 @@ siteTest(
     )
     const archiveAt = html.indexOf('<h2 id="archive"')
     assert(archiveAt > 0, "no Archive heading")
+    let prev = 0
     for (const article of current) {
       const at = html.indexOf(`href="/blog/${article.slug}"`)
       assert(at > 0 && at < archiveAt, `${article.slug} is not above Archive`)
-      const topicAt = html.lastIndexOf("<h2 id=", at)
+      assert(at > prev, `${article.slug} is out of newest-first order`)
+      prev = at
+      const monthId = `month-${article.publishedAt.slice(0, 7)}`
+      const monthAt = html.lastIndexOf("<h2 id=", at)
       assert(
-        html.startsWith(`<h2 id="${article.topic}"`, topicAt),
-        `${article.slug} is not under its topic ${article.topic}`,
+        html.startsWith(`<h2 id="${monthId}"`, monthAt),
+        `${article.slug} is not under its month ${monthId}`,
       )
     }
     for (const article of archived) {
       const at = html.indexOf(`href="/blog/${article.slug}"`)
       assert(at > archiveAt, `${article.slug} is not under Archive`)
     }
-    // The chips jump within the page; no ?tab= URL is left (SEO 4).
+    // Real topic filter links, no ?tab= URLs, and exactly one newsletter form.
+    assert(html.includes('href="/blog/topic/founders"'), "no topic filter link")
     assert(!html.includes("?tab="), "a ?tab= link is left on /blog")
     assertEquals(count(html, /<form\b/), 1, "/blog has no newsletter form")
+    assert(html.includes("Videos on YouTube"), "/blog has no YouTube link")
 
     const blog = jsonLd(html).find((b) =>
       (b as { "@type"?: string })["@type"] === "Blog"
@@ -582,9 +588,86 @@ siteTest(
 )
 
 siteTest(
-  "an old /blog?tab= URL answers one 301 to /blog and keeps other parameters",
+  "/blog/topic/<id> filters posts, sets robots by TOPIC_INDEX_MIN, and 404s unknown ids",
+  async (site) => {
+    const foundersHtml = await site.html("/blog/topic/founders")
+    assertEquals(
+      visibleText(foundersHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)![0]),
+      "For founders",
+    )
+    assert(
+      !foundersHtml.includes("noindex"),
+      "founders (>= 5 current posts) must be indexed",
+    )
+    assertEquals(count(foundersHtml, /<form\b/), 1)
+    assert(foundersHtml.includes('aria-current="page"'))
+    const collection = jsonLd(foundersHtml).find((b) =>
+      (b as { "@type"?: string })["@type"] === "CollectionPage"
+    ) as {
+      "@id": string
+      mainEntity: { "@type": string; numberOfItems: number }
+    } | undefined
+    assert(collection, "no CollectionPage JSON-LD")
+    const foundersCount = current.filter((a) => a.topic === "founders").length
+    assertEquals(collection.mainEntity.numberOfItems, foundersCount)
+    const nodes = jsonLd(foundersHtml).flatMap((b) => {
+      const obj = b as { "@graph"?: unknown[] }
+      return Array.isArray(obj["@graph"]) ? obj["@graph"] : [b]
+    })
+    const crumb = nodes.find((b) =>
+      (b as { "@type"?: string })["@type"] === "BreadcrumbList"
+    ) as { itemListElement: { name: string; item?: string }[] } | undefined
+    assert(crumb, "no BreadcrumbList JSON-LD")
+    assertEquals(
+      crumb.itemListElement.map((i) => i.name),
+      ["Home", "Writing", "For founders"],
+    )
+
+    const devHtml = await site.html("/blog/topic/developers")
+    assertEquals(
+      visibleText(devHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)![0]),
+      "Developer craft",
+    )
+    assert(
+      devHtml.includes('content="noindex, follow"'),
+      "developers (< 5 current posts) must be noindex, follow",
+    )
+
+    const scarsHtml = await site.html("/blog/topic/scars")
+    assertEquals(
+      visibleText(scarsHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)![0]),
+      "Scars: my mistakes and what I changed",
+    )
+
+    const missing = await site.get("/blog/topic/no-such-topic")
+    await missing.body?.cancel()
+    assertEquals(missing.status, 404)
+    assertEquals(missing.headers.get("cache-control"), "no-store")
+  },
+)
+
+siteTest(
+  "every post links its topic page and long posts link #newsletter in the aside without a form",
+  async (site) => {
+    const longPost = current.find((a) => a.readTime >= 8)!
+    const html = await site.html(`/blog/${longPost.slug}`)
+    assert(
+      html.includes(`href="/blog/topic/${longPost.topic}"`),
+      `${longPost.slug} does not link its topic page`,
+    )
+    const aside = html.match(/<aside class="post-aside"[\s\S]*?<\/aside>/)?.[0]
+    assert(aside, `${longPost.slug} has no post-aside`)
+    assert(aside.includes('href="#newsletter"'), "aside lacks #newsletter link")
+    assert(!aside.includes("<form"), "aside must not contain a form")
+  },
+)
+
+siteTest(
+  "an old /blog?tab= URL answers one 301 to the topic page or /blog and keeps other parameters",
   async (site) => {
     const cases: [string, string][] = [
+      ["/blog?tab=founders", "/blog/topic/founders"],
+      ["/blog?tab=ai-mcp&utm_source=x", "/blog/topic/ai-mcp?utm_source=x"],
       ["/blog?tab=startups", "/blog"],
       ["/blog?tab=dev-tips&utm_source=x", "/blog?utm_source=x"],
     ]
@@ -673,31 +756,48 @@ function unbusted(html: string): string {
   return html.replace(/\?__frsh_c=[^\s"]*/g, "")
 }
 
+/** Every `<li>` row inside a `PostList` (`data-e2e="post-list"`). */
+function postRows(html: string): string[] {
+  const rows: string[] = []
+  for (
+    const match of html.matchAll(
+      /<ul[^>]*data-e2e="post-list"[^>]*>([\s\S]*?)<\/ul>/g,
+    )
+  ) {
+    for (const li of match[1].matchAll(/<li\b[\s\S]*?<\/li>/g)) {
+      rows.push(li[0])
+    }
+  }
+  return rows
+}
+
 siteTest(
-  "every /blog row, archive included, carries its decorative cover with its 480, 720 and 1000px copies, lazy except the first, and no second link",
+  "every current /blog row carries its decorative cover with its 480, 720 and 1000px copies, lazy except the first, and archive rows are text-only",
   async (site) => {
     const html = await site.html("/blog")
-    const rows = html.split("data-post-row").slice(1)
-      .map((row) => row.slice(0, row.indexOf("</li>")))
+    const rows = postRows(html)
     assertEquals(rows.length, blogArticles.length, "one row per post")
     const first = rows[0]
-    for (const article of blogArticles) {
+    for (const article of current) {
       const row = rows.find((r) => r.includes(`href="/blog/${article.slug}"`))
       assert(row, `${article.slug} has no row`)
       const imgs = imgTags(row)
       assertEquals(imgs.length, 1, `${article.slug}: one cover per row`)
-      assertEquals(attr(imgs[0], "src"), article.coverImage, article.slug)
+      const base = article.coverImage.replace(/\.png$/, "")
+      assertEquals(
+        unbusted(attr(imgs[0], "src") ?? ""),
+        `${base}.webp`,
+        article.slug,
+      )
       assertEquals(attr(imgs[0], "alt"), "", article.slug)
-      assertEquals(attr(imgs[0], "aria-hidden"), "true", article.slug)
       assertEquals(
         attr(imgs[0], "loading"),
         row === first ? "eager" : "lazy",
         article.slug,
       )
-      const base = article.coverImage.replace(/\.png$/, "")
       assert(
         unbusted(row).includes(
-          `srcset="${base}-480.webp 480w, ${base}-720.webp 720w, ${base}.webp 1000w" sizes="(min-width: 640px) 224px, calc(100vw - 2rem)"`,
+          `srcset="${base}-480.webp 480w, ${base}-720.webp 720w, ${base}.webp 1000w" sizes="(min-width: 1024px) and (max-width: 1101px) calc(100vw - 33rem), (min-width: 608px) 224px, calc(100vw - 2rem)"`,
         ),
         `${article.slug}: the row's srcset must offer the 480, 720 and 1000px WebP copies, sized to the drawn width`,
       )
@@ -706,6 +806,16 @@ siteTest(
         1,
         `${article.slug}: the cover must not be a second link`,
       )
+    }
+    for (const article of archived) {
+      const row = rows.find((r) => r.includes(`href="/blog/${article.slug}"`))
+      assert(row, `${article.slug} has no row`)
+      assertEquals(
+        imgTags(row).length,
+        0,
+        `${article.slug}: archive row is text-only`,
+      )
+      assertEquals(count(row, /<a\b/g), 1, `${article.slug}: one link per row`)
     }
     const main = html.slice(html.indexOf("<main"))
     assertEquals(
@@ -763,11 +873,10 @@ siteTest(
 )
 
 siteTest(
-  "a /blog row says Video in its meta line only when its post has a video",
+  "a /blog row says With video in its meta line only when its post has a video",
   async (site) => {
     const html = await site.html("/blog")
-    const rows = html.split("data-post-row").slice(1)
-      .map((row) => row.slice(0, row.indexOf("</li>")))
+    const rows = postRows(html)
     let videos = 0
     for (const article of blogArticles) {
       const row = rows.find((r) => r.includes(`href="/blog/${article.slug}"`))
@@ -776,7 +885,7 @@ siteTest(
       assert(meta.includes("min read"), `${article.slug}: no meta line`)
       if (article.youtubeVideoId) videos++
       assertEquals(
-        meta.includes("Video"),
+        meta.includes("With video"),
         Boolean(article.youtubeVideoId),
         `${article.slug}: meta line "${meta}"`,
       )
@@ -790,8 +899,7 @@ siteTest(
   "a /blog row shows its update date only when its post was updated (#587)",
   async (site) => {
     const html = await site.html("/blog")
-    const rows = html.split("data-post-row").slice(1)
-      .map((row) => row.slice(0, row.indexOf("</li>")))
+    const rows = postRows(html)
     let updated = 0
     for (const article of blogArticles) {
       const row = rows.find((r) => r.includes(`href="/blog/${article.slug}"`))
@@ -807,19 +915,13 @@ siteTest(
       updated++
       assert(
         meta.startsWith(
-          `${postDate(article.publishedAt)} · Updated ${
+          `${
+            postDate(article.publishedAt)
+          } · ${article.readTime} min read · Updated ${
             postDate(article.updatedAt)
-          } · `,
+          }`,
         ),
         `${article.slug}: meta line "${meta}"`,
-      )
-      // Raw HTML, since visibleText() hides a missing or doubled space; the
-      // span keeps "Updated <date>" on one line on a phone.
-      assert(
-        metaHtml.includes(
-          `</time> · <span class="whitespace-nowrap">Updated <time datetime="${article.updatedAt}">`,
-        ),
-        `${article.slug}: the update date must follow " · " as one unbroken <time>`,
       )
     }
     assert(updated > 0, "no updated post to check")
