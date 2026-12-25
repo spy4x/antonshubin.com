@@ -393,7 +393,7 @@ Deno.test("alerts and log lines hold none of the visitor's values, even when the
       assertStringIncludes(t.output(), "550 rejected")
       assertNoVisitorValues(t.output())
       assertNoVisitorValues(JSON.stringify(t.alerts))
-      assert(!JSON.stringify(t.alerts).includes("550"), "no SMTP text")
+      assert(!JSON.stringify(t.alerts).includes("rejected"), "no SMTP text")
     })
   }
 })
