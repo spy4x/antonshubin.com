@@ -57,10 +57,18 @@ export const WHOLE_RING = { left: true, right: true, top: true, bottom: true }
  * ancestor cuts off, or one in another colour, is `false`.
  */
 export async function ringSides(page: Page): Promise<typeof WHOLE_RING> {
-  const { x, y, right, bottom } = await page.evaluate(() => {
+  const { x, y, right, bottom } = await page.evaluate(async () => {
     const focused = document.activeElement!
-    focused.scrollIntoView({ block: "center" })
-    const box = focused.getBoundingClientRect()
+    // Scrolling draws `content-visibility: auto` sections, which moves the
+    // element for a few frames: measure once it has held still for five.
+    let box = focused.getBoundingClientRect()
+    for (let frame = 0, still = 0; frame < 120 && still < 5; frame++) {
+      focused.scrollIntoView({ block: "center" })
+      await new Promise((done) => requestAnimationFrame(done))
+      const now = focused.getBoundingClientRect()
+      still = now.y === box.y && now.x === box.x ? still + 1 : 0
+      box = now
+    }
     return { x: box.x, y: box.y, right: box.right, bottom: box.bottom }
   })
   const midX = Math.round((x + right) / 2) - 4

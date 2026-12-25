@@ -529,7 +529,7 @@ body {
    phone: its links keep their real offsets, so they would sit on top of the
    next section's links, and Lighthouse's touch-target audit fails (#615). The
    client work cards, the reviews, the timeline and the closing band stack at
-   390px (about 80rem, 57rem, 46rem and 62rem);
+   390px (about 80rem, 57rem, 46rem and 73rem);
    test/home-lcp.browser.test.ts guards them. */
 @media (max-width: 1023px) {
   [data-home-section][data-home-section="work"] {
@@ -542,7 +542,7 @@ body {
     contain-intrinsic-size: auto 50rem;
   }
   [data-home-section][data-home-section="cta"] {
-    contain-intrinsic-size: auto 64rem;
+    contain-intrinsic-size: auto 76rem;
   }
 }
 [data-home-section]:not([data-home-section="hero"], [data-home-section="cta"]) {

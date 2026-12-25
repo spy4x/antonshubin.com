@@ -112,7 +112,7 @@ export default function NewsletterForm() {
                     }}
                     aria-invalid={error?.invalid ? "true" : undefined}
                     aria-describedby={wiring["aria-describedby"]}
-                    class="pc-input flex-1 min-w-[200px]"
+                    class="pc-input flex-1 min-w-[200px] text-base"
                   />
                   <Button
                     type="submit"

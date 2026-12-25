@@ -184,18 +184,20 @@ list on every sitemap page, `/pay` and a not-found page.
 Outcomes are tracked where they happen: `islands/LeadForm.tsx` sends
 `brief-sent` (with `service`) only after `/api/lead` accepted the brief and
 `brief-error` (`reason` `invalid` or `server`) otherwise, the submit click is
-not an event; `islands/MeetEmbed.tsx` sends `calendar-shown` on the first valid
-`mig:height`, `calendar-failed` on the timeout and `call-booked` for each
-`{ type: "mig:booked" }` message under the same origin and `event.source` guard
-as `mig:height`; `islands/NewsletterForm.tsx` sends `newsletter-signup`;
-`islands/PostRead.tsx` sends `post-read`; a post's component (#537) calls
-`trackPostTry(post, tag)` on every input and the helper sends `post-try` once
-per page view; `islands/CaseScreenTour.tsx` calls
-`trackCaseTry(item, part,
-step)` when a step is picked and the helper sends
-`case-try` once per step per page view (#523); `components/NotFound.tsx` sends
-`not-found` through `islands/TrackPageEvent.tsx`. Links to other sites inside a
-post get `outbound` from `lib/markdown.ts`.
+not an event. Since #1049 the form, not the browser, refuses an empty or
+malformed field, so `invalid` counts those submits too; `islands/MeetEmbed.tsx`
+sends `calendar-shown` on the first valid `mig:height`, `calendar-failed` on the
+timeout and `call-booked` for each `{ type: "mig:booked" }` message under the
+same origin and `event.source` guard as `mig:height`;
+`islands/NewsletterForm.tsx` sends `newsletter-signup`; `islands/PostRead.tsx`
+sends `post-read`; a post's component (#537) calls `trackPostTry(post, tag)` on
+every input and the helper sends `post-try` once per page view;
+`islands/CaseScreenTour.tsx` calls `trackCaseTry(item, part,
+step)` when a step
+is picked and the helper sends `case-try` once per step per page view (#523);
+`components/NotFound.tsx` sends `not-found` through
+`islands/TrackPageEvent.tsx`. Links to other sites inside a post get `outbound`
+from `lib/markdown.ts`.
 
 `routes/_app.tsx` loads no tracker for crawlers or on `UNTRACKED_PATHS`
 (`/unsubscribe` and `/subscribe/confirm`, whose URLs carry a token, and `/pay`).

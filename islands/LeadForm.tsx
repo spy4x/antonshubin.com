@@ -363,7 +363,7 @@ export default function LeadForm(
             disabled={status.value.type === "submitting"}
             class="w-full min-h-12!"
           >
-            {status.value.type === "submitting" ? "Sending..." : (
+            {status.value.type === "submitting" ? "Sending…" : (
               <>
                 Send my brief
                 <ArrowRightIcon class="w-5 h-5" />
