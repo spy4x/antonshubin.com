@@ -160,14 +160,15 @@ the brief before the pull request opens.
    `cover-full-480.webp` and `cover-zoom.webp` (the lightbox copy, at most
    1000px, never loaded by the page; the loader fails without it) into
    `static/img/blog/<slug>/`, and prints the `coverSize` line; open both and
-   check every caption fits before committing. Set `coverImage` to the PNG's
-   site path, `coverSize` to the printed size, and `coverAlt` to one sentence
-   naming the meme and quoting its captions. `lib/blog-posts.ts` fails on a
-   missing cover, alt text, size or WebP sibling, a path outside `/img/` or a
-   non-PNG, and `lib/blog-posts.test.ts` on a cover that is not 1000×420. The
-   body gets the same kind of picture, about one per `##` section (Anton, 1
-   November 2026: posts should be fun, with memes "into articles, bodies
-   themselves"):
+   check every caption fits before committing; to redraw, pass the original
+   picture, since the post's own `cover.png` is never rewritten. Set
+   `coverImage` to the PNG's site path, `coverSize` to the printed size, and
+   `coverAlt` to one sentence naming the meme and quoting its captions.
+   `lib/blog-posts.ts` fails on a missing cover, alt text, size or WebP sibling,
+   a path outside `/img/` or a non-PNG, and `lib/blog-posts.test.ts` on a cover
+   that is not 1000×420. The body gets the same kind of picture, about one per
+   `##` section (Anton, 1 November 2026: posts should be fun, with memes "into
+   articles, bodies themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
