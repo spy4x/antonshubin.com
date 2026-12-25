@@ -42,7 +42,7 @@ dock's height so the footer still clears it.
   meanwhile. Until then the pressed trigger is `aria-busy` (every search entry,
   for a hotkey), Backspace edits those words, Enter does nothing and Escape
   cancels the press; if the import fails, the press goes to the link or to
-  `/search`. The dialog waits up to 3 s for `assets/palette-demo.css`. So search
+  `/search`. The dialog waits up to 3 s for `assets/palette-demo.css`. Search
   asks for no JavaScript before a page's `load` event. Plain left-clicks on
   `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
   and `/search` renders the no-JS results page over the same index that
