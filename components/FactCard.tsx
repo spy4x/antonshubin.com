@@ -28,10 +28,10 @@ export function Fact(
 
 /**
  * The shell of a fact card (#246, #269): a named `<aside>` around the
- * library's `Card`, which holds a `<dl>` of `Fact` rows and the actions under it. The project page's
- * card (`components/ProjectFactCard.tsx`) and the home page's card
- * (`routes/index.tsx`) both render inside it, so the box is styled in one
- * place. Extra attributes (a `data-*` marker) go on the `<aside>`.
+ * library's `Card`, which holds a `<dl>` of `Fact` rows and the actions under
+ * it. The project page's card (`components/ProjectFactCard.tsx`) and the home
+ * page's card (`routes/index.tsx`) both render inside it, so the box is styled
+ * in one place. Extra attributes (a `data-*` marker) go on the `<aside>`.
  */
 export function FactCard(
   {
