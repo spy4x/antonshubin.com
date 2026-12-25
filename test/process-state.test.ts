@@ -1,5 +1,5 @@
-// CI runs the unit test files two at a time in one process
-// (`deno test --parallel`, DENO_JOBS=2, #725). Each file gets its own
+// CI runs the unit test files several at a time in one process
+// (`deno test --parallel`, #725). Each file gets its own
 // globals, but the environment and the working directory belong to the
 // process, so a file that changes them changes them for the file beside it
 // too (#726). A unit test passes env to a spawned server through
