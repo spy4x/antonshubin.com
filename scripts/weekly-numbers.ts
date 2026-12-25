@@ -115,8 +115,8 @@ export const GOAL_EVENTS = [
   "post-read",
 ]
 
-/** How long one Umami API call may take before it is abandoned. */
-export const UMAMI_TIMEOUT_MS = 10_000
+/** How long one request (Umami, GitHub, YouTube, NTFY) may take, body included. */
+export const REQUEST_TIMEOUT_MS = 10_000
 
 /** Title of the section the NTFY summary is built from. */
 export const UMAMI_STATS_TITLE = "Umami — last 7 days"
@@ -183,7 +183,7 @@ export function umamiSource(
       if (!pending) {
         pending = fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         }).then(async (res) => {
           if (!res.ok) {
             await res.body?.cancel()
@@ -760,6 +760,7 @@ export async function fetchGithubStarsSection(
           Accept: "application/vnd.github+json",
           "User-Agent": "antonshubin.com-weekly-numbers",
         },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       const data = await res.json()
@@ -790,7 +791,9 @@ export async function fetchYoutubeSection(
   try {
     const url = `https://www.googleapis.com/youtube/v3/channels` +
       `?part=statistics&id=${channelId}&key=${apiKey}`
-    const res = await fetch(url)
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    })
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
     const data = await res.json()
     const stats = data.items?.[0]?.statistics
@@ -813,18 +816,21 @@ export async function fetchYoutubeSection(
   }
 }
 
-/** Sends `message` to the configured NTFY topic. Fails open: never throws. */
+/**
+ * Sends `message` to the configured NTFY topic. Fails open: never throws.
+ * Returns false only when a configured push failed.
+ */
 export async function sendNtfy(
   message: string,
   env: EnvReader = Deno.env,
   title = "Weekly numbers",
-): Promise<void> {
+): Promise<boolean> {
   const url = env.get("NTFY_URL")
   const topic = env.get("NTFY_TOPIC")
   const token = env.get("NTFY_TOKEN")
   if (!url || !topic) {
     console.warn("  ⚠ NTFY_URL or NTFY_TOPIC not set — skipped the push")
-    return
+    return true
   }
   try {
     const res = await fetch(`${url.replace(/\/$/, "")}/${topic}`, {
@@ -834,11 +840,14 @@ export async function sendNtfy(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: message,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
     console.log("  ✓ NTFY push sent")
+    return true
   } catch (err) {
     console.warn(`  ⚠ NTFY push failed: ${(err as Error).message}`)
+    return false
   }
 }
 
@@ -869,7 +878,8 @@ async function main() {
     if (s.warning) console.warn(`  ⚠ ${s.title}: ${s.warning}`)
   }
 
-  await sendNtfy(buildNtfySummary(sections))
+  // The push is the report's only product: a red step starts the CI notifier.
+  if (!await sendNtfy(buildNtfySummary(sections))) Deno.exitCode = 1
 }
 
 if (import.meta.main) {

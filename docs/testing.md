@@ -86,6 +86,12 @@ it does not block a merge. The top of each file explains the conditions;
   slow server response, which is why the responses are timed apart.
   `lighthouse:live` never relaxes anything.
 
+  Lighthouse's npm packages come from the committed
+  `scripts/lighthouse/deno.lock`, frozen, so a package that differs from the
+  lock is refused when Deno downloads it (one already in the Deno cache is not
+  checked again). The command that regenerates the lock is beside the pins in
+  [chrome.ts](../scripts/lighthouse/chrome.ts).
+
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
 `scripts/lighthouse/lighthouserc.json`'s pages; no paths measures them all.
@@ -111,9 +117,10 @@ link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token` secrets, which
 must be allowed on the `cron` event. A red nightly run blocks nothing.
 
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
-and only runs `deno task weekly-numbers`; every other step names the `nightly`
-cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
-vars it needs and the one-time Woodpecker cron setup.
+and only runs `deno task weekly-numbers`. When it fails, `notify-weekly-numbers`
+pushes the pipeline's link to NTFY; every other step names the `nightly` cron,
+so none runs on that trigger. See `docs/weekly-numbers.md` for the env vars it
+needs and the one-time Woodpecker cron setup.
 
 A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
 apart from the steps above: Seed's own `install`, `check` and `integration`
@@ -244,7 +251,11 @@ last compound of the selector (`section .c:visible`) or use
   that a refused brief shows every field's error and focuses the first, that
   each control's focus ring is whole at 360 px (`ringSides()` in
   `test/browser.ts`), and that the panel fits its `max-height` on phones with
-  every error shown.
+  every error shown. It checks the wait shown for a 429 and that a brief posts
+  how long the form was open (`_elapsed`), not a wall-clock time.
+- `test/lead-stored.test.ts`: on the built site, against a relay that never
+  answers, a brief is on disk after the answer and mailed again by a restarted
+  site with no request.
 - `test/a11y.browser.test.ts` (#165): the project and blog lightboxes' dialog
   naming, button names and focus-return to the trigger; the nav (#185): the
   phone More sheet's Escape handling (closes it, returns focus to More, and does

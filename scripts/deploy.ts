@@ -15,6 +15,8 @@
  *     (scripts/deploy-lock.ts, #942)
  *  -  Fetch main and refuse an uncommitted change, or a HEAD that is not
  *     origin/main (scripts/deploy-source-check.ts, #1089)
+ *  -  Refuse a .env.prod that is missing or differs from .env.prod.age
+ *     (scripts/deploy-env-check.ts, #1132)
  *  0. Load every blog post as the server does and stop the deploy if one
  *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
@@ -52,6 +54,7 @@ import {
   purgeAfterDeploy,
   waitForBuild,
 } from "./cloudflare-purge.ts"
+import { checkDeployEnv } from "./deploy-env-check.ts"
 import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
 import {
   cleanupCommand,
@@ -67,6 +70,7 @@ import {
 import { checkDeploySource } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
+import { SSH_OPTIONS } from "./ssh-options.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
 const LASTMOD_FILE = "lib/sitemap-lastmod.json"
@@ -85,6 +89,8 @@ const TARGET = {
 
 const REMOTE_PATH = `${PRODUCTION.appDir}/`
 const REMOTE = `${SERVER}:${REMOTE_PATH}`
+/** rsync's remote shell: ssh that ends a dead connection. */
+const RSH = `-e "ssh ${SSH_OPTIONS.join(" ")}"`
 
 console.log(`\n  🎯 Deploying to ${TARGET.name} (${TARGET.domain})\n`)
 
@@ -149,6 +155,10 @@ try {
   // deploy (scripts/deploy-source-check.ts, #1089).
   await checkDeploySource(git, Deno.args.includes("--older-commit"))
 
+  // Step 2 uploads the git-ignored env file, so it must match the committed
+  // settings (scripts/deploy-env-check.ts, #1132).
+  await checkDeployEnv(".", TARGET.envFile)
+
   // Step 0: refuse a build whose posts fail to load, before anything reaches
   // the server (scripts/posts-check.ts).
   checkPosts()
@@ -195,7 +205,7 @@ try {
       () => {
         console.log("  rsync source...")
         return run(
-          `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+          `rsync -avz --delete ${RSH} --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
         )
       },
     )
@@ -206,7 +216,7 @@ try {
 
     // Step 2: env file (bypasses dockerignore)
     console.log("  rsync env file...")
-    const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)
+    const r2 = await run(`rsync -avz ${RSH} ${TARGET.envFile} ${REMOTE}`)
     if (r2.code !== 0) {
       throw new Error(r2.stderr)
     }

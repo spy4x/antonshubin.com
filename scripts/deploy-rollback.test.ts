@@ -42,6 +42,13 @@ Deno.test("parseSnapshot drops anything that is not a commit id", () => {
   )
 })
 
+Deno.test("sshCommand ends a dead connection, with its options before the server", () => {
+  assertEquals(
+    sshCommand("host", "true"),
+    "ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 host 'true'",
+  )
+})
+
 Deno.test("no command holds a single quote, so it fits inside ssh '…'", () => {
   for (
     const command of [

@@ -73,7 +73,28 @@ Deno.test("the env rsync uploads only the target's env file", () => {
     lines("scripts/deploy.ts").filter((line) =>
       line.includes("rsync -avz") && !line.includes("--delete")
     ),
-    ["const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)"],
+    [
+      "const r2 = await run(`rsync -avz ${RSH} ${TARGET.envFile} ${REMOTE}`)",
+    ],
+  )
+})
+
+Deno.test("every rsync of the deploy ends a dead ssh connection", () => {
+  const rsyncs = lines("scripts/deploy.ts").filter((line) =>
+    line.includes("rsync -avz")
+  )
+  assertEquals(rsyncs.length, 2, "expected the source and the env rsync")
+  for (const line of rsyncs) {
+    assert(
+      line.includes("${RSH}"),
+      `An rsync must end a dead connection, so add \${RSH} to: ${line}`,
+    )
+  }
+  assert(
+    lines("scripts/deploy.ts").includes(
+      'const RSH = `-e "ssh ${SSH_OPTIONS.join(" ")}"`',
+    ),
+    'RSH must pass the shared options to rsync, so set it to -e "ssh <SSH_OPTIONS>"',
   )
 })
 
@@ -95,6 +116,32 @@ Deno.test("the deploy checks its source after the lock, before the server", () =
     assert(
       check < source.indexOf(later),
       `checkDeploySource must run before ${later.trim()}`,
+    )
+  }
+})
+
+// The env rsync uploads whatever .env.prod lies in the checkout (#1132).
+Deno.test("the deploy checks its env file after the source, before the server", () => {
+  const source = read("scripts/deploy.ts")
+  const check = source.indexOf(
+    '\n  await checkDeployEnv(".", TARGET.envFile)\n',
+  )
+  assert(
+    check > source.indexOf("await checkDeploySource("),
+    "checkDeployEnv must follow checkDeploySource",
+  )
+  for (
+    const later of [
+      "\n  checkPosts()",
+      "await run(",
+      "await liveBuildId(TARGET.domain",
+      "rsync -avz --delete",
+      "${TARGET.envFile} ${REMOTE}",
+    ]
+  ) {
+    assert(
+      check < source.indexOf(later),
+      `checkDeployEnv must run before ${later.trim()}`,
     )
   }
 })

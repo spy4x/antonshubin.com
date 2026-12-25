@@ -21,26 +21,30 @@ and the latest finished push pipeline's status on the default branch in
 Woodpecker (the newest one when none has finished) — live in
 `lib/github-snapshot.json`, written by `deno run -A scripts/github-snapshot.ts`
 (read through `lib/github-snapshot.ts`) and committed: the file is what a page
-renders from when the hourly refresh (below) is off, has not finished yet or
-fails. It sits in `lib/`, not `data/`: the deploy's rsync excludes `/data/` and
-`compose.yml` bind-mounts the host's `data/` over it, so nothing committed under
-`data/` reaches production. Rerun the script and commit the JSON when a CI
-status matters; `test/tools.test.ts` checks each page shows what the snapshot
-holds. Each tool page's 1200×630 preview comes from `deno task og`, like a
-post's.
+renders from when the hourly refresh (below) is off, has not finished yet or has
+never succeeded. It sits in `lib/`, not `data/`: the deploy's rsync excludes
+`/data/` and `compose.yml` bind-mounts the host's `data/` over it, so nothing
+committed under `data/` reaches production. Rerun the script and commit the JSON
+when a CI status matters; `test/tools.test.ts` checks each page shows what the
+snapshot holds. Each tool page's 1200×630 preview comes from `deno task og`,
+like a post's.
 
 **Hourly refresh (#273).** On the server, `lib/tools-live.ts` refreshes each
 tool's latest version (JSR, npm or Docker Hub, from `registry.latestFrom`),
-stars and CI status at most once an hour, in memory, through the same calls the
-script makes (`lib/snapshot-fetch.ts`). A failed call keeps the committed value
-for that item and never throws, every call times out after 5 seconds, and a page
-never waits for a refresh: a request gets the last answer (or the committed
-file) at once and the refresh runs in the background. It runs only when
-`TOOLS_LIVE_REFRESH=1` (set in `compose.yml`), so `deno task test` and a dev
-server never call out; tests build a refresher with a stub `fetch`
-(`lib/tools-live.test.ts`). Pages say when the CI status was checked and whether
-it is the committed file (`checkedLabel()`; a repository counts as live only
-when its GitHub and Woodpecker calls both succeeded). `/tools` and `/tools/*`
+stars and CI status, in memory, through the same calls the script makes
+(`lib/snapshot-fetch.ts`). Each call keeps its own last good answer and the time
+it was fetched: a good one is asked again after an hour, a failed one after five
+minutes, and only the calls that are due are made. A failed call keeps the last
+good answer (the committed value until the first success) and never throws, a
+pipeline list with no push run keeps the CI status already shown, every call
+times out after 5 seconds, and a page never waits for a refresh: a request gets
+the last answer (or the committed file) at once and the refresh runs in the
+background. It runs only when `TOOLS_LIVE_REFRESH=1` (set in `compose.yml`), so
+`deno task test` and a dev server never call out; tests build a refresher with a
+stub `fetch` (`lib/tools-live.test.ts`). A tool page says when its CI status was
+fetched or that it is the committed file, and the hub's "Versions" line gives
+the oldest version fetch and, when some were never fetched, how many were
+(`checkedLabel()`). Nothing is kept across a restart. `/tools` and `/tools/*`
 are cached for an hour so a refresh reaches visitors (`lib/cache-control.ts`).
 preact-components has no `latestFrom`: its version and install command are the
 `@spy4x/preact-ui` pin in `deno.json` (`importedVersion()`), the release the

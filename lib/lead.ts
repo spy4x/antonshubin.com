@@ -1,24 +1,10 @@
-// What `/api/lead` does with a posted audit request: validate it, then mail it
-// to the owner. Kept out of the route so a test can run it against a fake
-// mail relay.
+// What `/api/lead` accepts as an audit request. Delivering it is
+// lib/lead-outbox.ts.
 import { catalogItem } from "./catalog.ts"
 import { isEmptyBrief } from "./brief-prefill.ts"
 import { leadSource } from "./lead-source.ts"
 import { parseBareAddress } from "@spy4x/email/address"
-import { type Lead, type LeadMailDeps, notifyOwner } from "./lead-mail.ts"
-
-/** The HTTP answer, plus the owner's mail still in flight (the route does not
- * wait for it; a test does). */
-export interface AcceptLeadOutcome {
-  status: number
-  body: Record<string, unknown>
-  mail: Promise<void>
-}
-
-/** The dependencies of {@link acceptLead}: the owner's mail, and a clock. */
-export interface AcceptLeadDeps extends LeadMailDeps {
-  now?: () => number
-}
+import type { Lead } from "./lead-mail.ts"
 
 /**
  * The catalog item named by a `?service=` value or a posted `service` field,
@@ -43,7 +29,6 @@ export function leadService(
  */
 export function validateLead(
   payload: unknown,
-  now: number,
 ): { ok: false; error: string } | { ok: true; data: Lead } {
   if (!payload || typeof payload !== "object") {
     return { ok: false, error: "Invalid request body" }
@@ -56,13 +41,14 @@ export function validateLead(
     return { ok: false, error: "Invalid request" }
   }
 
-  // Time gate: if _t is present and valid, reject <3s (bots submit instantly)
-  // Missing/invalid _t is tolerated — some Preact hydration paths lose it.
-  if (typeof body._t === "number" && body._t > 1e12) {
-    const elapsed = now - body._t
-    if (elapsed < 3000) {
-      return { ok: false, error: "Please wait a moment before submitting" }
-    }
+  // Time gate: refuse under 3 s on the form (bots submit instantly). The
+  // browser measures it itself, so its wall clock cannot matter. A missing or
+  // non-numeric `_elapsed` is tolerated: some Preact hydration paths lose it.
+  if (
+    typeof body._elapsed === "number" && Number.isFinite(body._elapsed) &&
+    body._elapsed < 3000
+  ) {
+    return { ok: false, error: "Please wait a moment before submitting" }
   }
 
   if (typeof body.name !== "string" || !body.name.trim()) {
@@ -91,27 +77,4 @@ export function validateLead(
       ...(source ? { source } : {}),
     },
   }
-}
-
-/**
- * Validates `payload` and, when it passes, mails it to the owner. A refused
- * lead answers 400 and mails nothing.
- */
-export function acceptLead(
-  payload: unknown,
-  deps: AcceptLeadDeps,
-): AcceptLeadOutcome {
-  const result = validateLead(payload, deps.now?.() ?? Date.now())
-  if (!result.ok) {
-    return {
-      status: 400,
-      body: { error: result.error },
-      mail: Promise.resolve(),
-    }
-  }
-  const log = deps.log ?? console
-  const mail = notifyOwner(result.data, deps).then(() => {}, (err) => {
-    log.error("[LEAD] failed:", err)
-  })
-  return { status: 200, body: { ok: true }, mail }
 }

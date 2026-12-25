@@ -1,0 +1,117 @@
+/**
+ * Briefs waiting to be mailed (#1087), one file per brief: `<uuidV7>.json`
+ * holding `{ receivedAt, lead }`, in `data/leads/` (override with
+ * `LEADS_DIR`), inside the app's bind-mounted `data/` directory, so it survives
+ * a deploy and is backed up with it. The directory and the files are readable
+ * by their owner only, since they hold what visitors typed.
+ *
+ * The directory is capped ({@link leadsMaxBytes}, 10 MB by default), so a
+ * flood of failing sends cannot fill the host's disk, which also holds the
+ * subscriber list.
+ */
+import { join } from "@std/path"
+import { type } from "arktype"
+import {
+  atomicWriteJson,
+  readJsonFile,
+  type ReadJsonResult,
+} from "@spy4x/platform/server/atomic-json"
+import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import type { Lead } from "./lead-mail.ts"
+
+/** Where briefs wait: `LEADS_DIR`, or `data/leads`. */
+export function leadsDir(): string {
+  return Deno.env.get("LEADS_DIR") || "data/leads"
+}
+
+/** Default size limit of the directory: 10 MB. */
+export const LEADS_DEFAULT_MAX_BYTES = 10 * 1024 * 1024
+
+/** The size limit: `LEADS_MAX_BYTES` when it is a positive integer, else
+ * {@link LEADS_DEFAULT_MAX_BYTES}. */
+export function leadsMaxBytes(
+  raw: string | undefined = Deno.env.get("LEADS_MAX_BYTES"),
+): number {
+  const value = Number(raw)
+  return Number.isSafeInteger(value) && value > 0
+    ? value
+    : LEADS_DEFAULT_MAX_BYTES
+}
+
+const STORED_LEAD = type({
+  receivedAt: "string",
+  lead: {
+    name: "string",
+    email: "string",
+    techStack: "string",
+    "service?": { slug: "string", shortTitle: "string" },
+    "source?": "string",
+  },
+})
+
+/** One file: when the brief arrived, and the brief as validated. */
+export interface StoredLead {
+  receivedAt: string
+  lead: Lead
+}
+
+export interface LeadStore {
+  dir: string
+  /** Writes the brief and returns its id. Throws when it cannot, or when the
+   * directory would pass its cap. */
+  save(lead: Lead, now: Date): Promise<string>
+  /** The ids on disk, oldest first; empty without a directory. */
+  list(): Promise<string[]>
+  read(id: string): Promise<ReadJsonResult<StoredLead>>
+  remove(id: string): Promise<void>
+  /** Deletes what an interrupted write left behind. */
+  removeTemp(): Promise<void>
+}
+
+export function createLeadStore(
+  { dir, maxBytes = leadsMaxBytes() }: { dir: string; maxBytes?: number },
+): LeadStore {
+  const fs = runtimeFileSystem
+  const path = (id: string) => join(dir, `${id}.json`)
+  const names = async () =>
+    (await fs.readDir(dir)).filter((e) => e.isFile).map((e) => e.name)
+  let sequence = 0
+
+  return {
+    dir,
+    async save(lead, now) {
+      await fs.mkdirp(dir, { mode: 0o700 })
+      const value: StoredLead = { receivedAt: now.toISOString(), lead }
+      // As `atomicWriteJson` writes it: two-space indent.
+      let size = new TextEncoder().encode(JSON.stringify(value, null, 2)).length
+      for (const name of await names()) {
+        size += (await fs.stat!(join(dir, name)))?.size ?? 0
+      }
+      if (size > maxBytes) {
+        throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
+      }
+      const id = uuidV7()
+      await atomicWriteJson(fs, {
+        path: path(id),
+        value,
+        pid: 0,
+        sequence: sequence++,
+        write: { mode: 0o600 },
+      })
+      return id
+    },
+    async list() {
+      return (await names()).filter((n) => n.endsWith(".json"))
+        .map((n) => n.slice(0, -".json".length)).sort()
+    },
+    read: (id) =>
+      readJsonFile<StoredLead>(fs, path(id), { schema: STORED_LEAD }),
+    remove: (id) => fs.remove(path(id)),
+    async removeTemp() {
+      for (const name of await names()) {
+        if (name.endsWith(".tmp")) await fs.remove(join(dir, name))
+      }
+    },
+  }
+}
