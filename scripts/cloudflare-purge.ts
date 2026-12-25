@@ -3,12 +3,13 @@
  *
  * During the container restart Traefik briefly answers 404, and Cloudflare can
  * cache that 404 for `/sw.js`. Files under `static/` are cached at the edge for
- * days, so a replaced image keeps showing the old one. After a deploy,
- * `scripts/deploy.ts` waits for the new build, then purges `/sw.js` and every
- * `static/` file that changed since the previously deployed commit.
+ * days, so a replaced image keeps showing the old one. Once the new build is
+ * proven live, or the previous one restored (scripts/deploy-rollback.ts),
+ * `/sw.js` and every `static/` file changed since the given commits are purged.
  *
- * Everything here fails open: a purge error is reported, never thrown, so the
- * deploy itself still succeeds. No message ever contains the API token.
+ * The purge fails open: an error is reported, never thrown, so it cannot fail
+ * the deploy. {@link waitForBuild} only answers; the deploy decides what a
+ * timeout means. No message ever contains the API token.
  *
  * The Cloudflare client itself (zone lookup, batches of 30, the purge calls)
  * is `purgeUrls` from `@spy4x/integrations/cloudflare`; this file keeps what
@@ -145,14 +146,15 @@ export type GitRunner = (
 
 /**
  * The static/ files changed between the previously deployed commit and this
- * one, or undefined when the previous commit is unknown or not in this clone.
+ * one, undefined when the previous commit is unknown or not in this clone, and
+ * null when it is here but git cannot diff it.
  * --no-renames lists a moved file under both names, so both URLs get purged.
  */
 export async function changedStaticFiles(
   git: GitRunner,
   previous: string | undefined,
   current: string,
-): Promise<string[] | undefined> {
+): Promise<string[] | null | undefined> {
   if (!previous) return undefined
   const known = await git(["cat-file", "-e", `${previous}^{commit}`])
   if (known.code !== 0) return undefined
@@ -165,39 +167,41 @@ export async function changedStaticFiles(
     "--",
     "static/",
   ])
-  if (diff.code !== 0) return undefined
+  if (diff.code !== 0) return null
   return diff.stdout.split("\n").map((line) => line.trim()).filter(Boolean)
 }
 
-/** Everything step 4 of the deploy needs, injected so tests can stub it. */
+/** Everything the purge after a deploy needs, injected so tests can stub it. */
 export interface PurgeAfterDeployOptions {
   domain: string
+  /** The build now live. */
   buildId: string
-  /** The build live before the deploy, from {@link liveBuildId}. */
-  previousBuildId: string | undefined
+  /**
+   * The commits whose changed files the edge may still hold, such as the build
+   * live before the deploy and the last one purged. Unknown ones are omitted.
+   */
+  bases: (string | undefined)[]
   git: GitRunner
   /** Returns the Cloudflare API token, or undefined when there is none. */
   token: () => string | undefined
-  /** Used for the `/sw.js` reads and passed on to `purge`. */
+  /** Saves `buildId` as the last purged build; called after a purge only. */
+  record: (buildId: string) => Promise<void>
+  /** Passed on to `purge`. */
   fetch?: typeof globalThis.fetch
   /** The Cloudflare purge client, `purgeUrls` by default. */
   purge?: typeof purgeUrls
   log?: (message: string) => void
   warn?: (message: string) => void
-  /** Overrides for the wait; production uses the defaults (60 s, 2 s). */
-  wait?: Pick<
-    WaitOptions,
-    "timeoutMs" | "intervalMs" | "requestTimeoutMs" | "sleep" | "now"
-  >
   /** Limit for each Cloudflare API call, {@link API_TIMEOUT_MS} by default. */
   requestTimeoutMs?: number
 }
 
 /**
- * Step 4 of the deploy: waits for the new build to answer, then purges
- * `/sw.js` and the changed static files. Every problem, a throwing dependency
- * included, becomes a warning: this never throws, because the deploy has
- * already succeeded by the time it runs.
+ * Purges `/sw.js` and the static files changed between any of `bases` and
+ * `buildId`, then records `buildId`. Nothing is recorded when the purge did not
+ * happen or a commit this clone has could not be diffed, so the next deploy
+ * purges those files again. Every problem, a throwing dependency included,
+ * becomes a warning: this never throws.
  */
 export async function purgeAfterDeploy(
   options: PurgeAfterDeployOptions,
@@ -205,33 +209,34 @@ export async function purgeAfterDeploy(
   const {
     domain,
     buildId,
-    previousBuildId,
+    bases,
     git,
     token,
+    record,
     fetch = globalThis.fetch,
     purge = purgeUrls,
     log = console.log,
     warn = console.warn,
-    wait = {},
     requestTimeoutMs = API_TIMEOUT_MS,
   } = options
   try {
-    log("  waiting for the new build...")
-    if (!(await waitForBuild({ domain, buildId, fetch, ...wait }))) {
-      warn(
-        `  ⚠️  ${domain}/sw.js did not serve ${buildId} in time; purging anyway`,
-      )
+    const known = new Set(bases.filter((base): base is string => !!base))
+    if (known.size === 0) {
+      warn("  ⚠️  previous build unknown; purging /sw.js only")
     }
-
-    const changed = await changedStaticFiles(git, previousBuildId, buildId)
-    if (!changed) {
-      warn(
-        `  ⚠️  previous build ${
-          previousBuildId ?? "unknown"
-        } cannot be diffed; purging /sw.js only`,
-      )
+    const changed = new Set<string>()
+    let diffFailed = false
+    for (const base of known) {
+      const files = await changedStaticFiles(git, base, buildId)
+      if (files) { for (const file of files) changed.add(file) }
+      else {
+        diffFailed ||= files === null
+        warn(
+          `  ⚠️  previous build ${base} cannot be diffed; its files are not purged`,
+        )
+      }
     }
-    const urls = purgeList(domain, changed ?? [])
+    const urls = purgeList(domain, [...changed])
 
     const key = token()
     if (!key) {
@@ -247,8 +252,18 @@ export async function purgeAfterDeploy(
       fetch,
       requestTimeoutMs,
     })
-    if (result.success) log(`  Cloudflare: ${result.output}`)
-    else warn(`  ⚠️  Cloudflare purge skipped: ${result.error}`)
+    if (!result.success) {
+      warn(`  ⚠️  Cloudflare purge skipped: ${result.error}`)
+      return
+    }
+    log(`  Cloudflare: ${result.output}`)
+    if (diffFailed) return
+    try {
+      await record(buildId)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      warn(`  ⚠️  purged build not recorded: ${message}`)
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     warn(`  ⚠️  Cloudflare purge skipped: ${message}`)

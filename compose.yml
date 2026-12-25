@@ -15,6 +15,24 @@ services:
     # Env vars for container: loaded from file at runtime
     # YAML substitution (${DOMAIN}) comes from `--env-file .env.prod` CLI flag
     env_file: .env.prod
+    # `up --wait` in scripts/deploy.ts fails, and the deploy rolls back, unless
+    # this passes (#1090). The image has no curl or wget, and a Deno process is
+    # too heavy for the memory limit, so bash asks. Traefik drops an unhealthy
+    # container, hence the slack once it is up. `$$` is compose's `$`.
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+            exec 3<>/dev/tcp/127.0.0.1/8000 &&
+            printf "GET /sw.js HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+            read -r answer <&3 && [[ $$answer == *" 200 "* ]]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+      start_interval: 2s
     # /tools refreshes versions, stars and CI status from JSR, GitHub and
     # Woodpecker at most once an hour (lib/tools-live.ts). Off everywhere else,
     # so a test or a dev server never calls out.
