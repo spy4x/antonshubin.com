@@ -76,6 +76,19 @@ Deno.test("a static-file tier wins over Fresh's default no-store (#183 follow-up
   )
 })
 
+Deno.test("a picture asked for by its current version is kept for a year", () => {
+  const picture = { ...PAGE, pathname: "/img/a.webp", versioned: true }
+  const year = "public, max-age=31536000, immutable"
+  assertEquals(cacheControlFor(picture), year)
+  assertEquals(cacheControlFor({ ...picture, status: 304 }), year)
+  assertEquals(
+    cacheControlFor({ ...picture, versioned: false }),
+    "public, max-age=604800, stale-while-revalidate=86400",
+  )
+  assertEquals(cacheControlFor({ ...picture, status: 404 }), "no-store")
+  assertEquals(cacheControlFor({ ...picture, status: 307 }), "no-store")
+})
+
 Deno.test("a route's own no-store still wins everywhere else", () => {
   assertEquals(
     cacheControlFor({ ...PAGE, pathname: "/unsubscribe", current: "no-store" }),

@@ -40,7 +40,10 @@ versions assets with a build id in two places: the server HTML
 (`?__frsh_c=<id>`) and the client bundle, which rewrites `src` and `srcset` on
 hydration. It reads the id from that variable or from git, else picks a random
 one for each side; the image has no `.git`, so without the variable the two
-differ and every hydrated image downloads twice (#593).
+differ and every hydrated image downloads twice (#593). Pictures under `/img/`
+carry their own content version instead of the build id
+([cache-control.md](cache-control.md) "Picture versions"); stylesheets, scripts
+and the files under `/video/` still carry it.
 
 Once `/sw.js` serves the new build, the deploy reads `https://<domain>/tools`
 (with its own query string) and its `/assets/client-entry-*.js`, and fails

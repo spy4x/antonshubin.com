@@ -1,4 +1,10 @@
 import { App, staticFiles } from "fresh"
+import { options } from "preact"
+import {
+  isCurrentImageVersion,
+  setImageVersions,
+  versionPicture,
+} from "./lib/image-versions.ts"
 import type { State } from "./lib/utils.ts"
 import { buildCsp, originOf, readFreshNonce } from "./lib/csp.ts"
 import { SCHEDULE_URL, UMAMI_PRECONNECT_ORIGIN } from "./lib/config.ts"
@@ -12,6 +18,20 @@ import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
 import { getSearchIndexJson } from "./lib/search-index.ts"
 
 export const app = new App<State>()
+
+// Every picture the server draws carries its content version
+// (lib/image-versions.ts). vite.config.ts defines the map at build; without a
+// build (a test importing this module) there is none.
+declare const __IMAGE_VERSIONS__: Record<string, string> | undefined
+if (typeof __IMAGE_VERSIONS__ !== "undefined") {
+  setImageVersions(__IMAGE_VERSIONS__)
+}
+// Runs before Fresh's hook, installed when "fresh" was imported above.
+const freshVNodeHook = options.vnode
+options.vnode = (vnode) => {
+  versionPicture(vnode)
+  freshVNodeHook?.(vnode)
+}
 
 // Briefs a restart left unmailed are retried at once (#1087). Not awaited, so
 // it never delays serving; it never throws.
@@ -63,6 +83,7 @@ app.use(async (ctx) => {
     pathname: ctx.url.pathname,
     status: resp.status,
     current: resp.headers.get("Cache-Control"),
+    versioned: isCurrentImageVersion(ctx.url),
   })
   if (cacheControl) resp.headers.set("Cache-Control", cacheControl)
   return resp

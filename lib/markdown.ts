@@ -2,6 +2,7 @@ import { Marked, Parser, Renderer, TextRenderer } from "marked"
 import type { Tokens } from "marked"
 import type { ImageSize } from "@spy4x/platform/universal/image-size"
 import { outboundTo } from "./analytics.ts"
+import { versionedImage } from "./image-versions.ts"
 import {
   POST_COMPONENTS,
   type PostComponentRegistry,
@@ -516,7 +517,7 @@ blogMarked.use({
       )
       const cleanHref = cleanUrl(href)
       if (cleanHref === null) return alt
-      let out = `<img src="${cleanHref}" alt="${alt}"`
+      let out = `<img src="${versionedImage(cleanHref)}" alt="${alt}"`
       if (title) out += ` title="${escapeNoEncode(title)}"`
       const size = imageSizes.get(href)
       if (size) {

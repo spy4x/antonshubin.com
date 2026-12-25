@@ -393,7 +393,7 @@ siteTest(
         /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)[^>]*>/,
       )![0]
       assertEquals(tag, first, `${p.slug}: the hero is not the first picture`)
-      // Fresh may append a cache key (`?__frsh_c=`) to the path.
+      // The path may carry a cache key (`?v=` or `?__frsh_c=`).
       const heroTab = html.includes("data-case-hero-media")
         ? region(html, "data-case-hero-media", "header")
           .match(/<button\b[^>]*role="tab"[^>]*\sid="([^"]+)-tab"/)
@@ -431,7 +431,7 @@ siteTest(
       const srcset = heroShot(p)?.srcset
       if (srcset) {
         assert(
-          tag.replace(/\?__frsh_c=\w+/g, "").includes(`srcset="${srcset}"`),
+          tag.replace(/\?(__frsh_c|v)=\w+/g, "").includes(`srcset="${srcset}"`),
           `${p.slug}: no srcset`,
         )
         assert(/\ssizes="[^"]+"/.test(tag), `${p.slug}: srcset without sizes`)
