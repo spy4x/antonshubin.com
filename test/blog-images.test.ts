@@ -3,11 +3,12 @@
 // ships in the repository and the Docker image for nothing. A file counts as
 // used when its site path appears in the source, the posts or the docs (tests
 // excluded, so a test cannot keep a dead image alive), or when it is one of
-// the WebP copies `coverWebp()` derives from a post's `coverImage`. Fix a
+// the copies `coverWebp()` and `coverMail()` derive from a post's `coverImage`.
+// Fix a
 // failure by deleting the file, or by referencing it.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { imageSize } from "@spy4x/platform/universal/image-size"
-import { coverWebp, loadBlogArticles } from "../lib/blog-posts.ts"
+import { coverMail, coverWebp, loadBlogArticles } from "../lib/blog-posts.ts"
 
 const root = new URL("../", import.meta.url)
 
@@ -52,7 +53,7 @@ async function namedPaths(): Promise<Set<string>> {
   return named
 }
 
-/** Site paths found by convention: the WebP copies of each post's cover. */
+/** Site paths found by convention: the copies of each post's cover. */
 function conventionPaths(): Set<string> {
   const derived = new Set<string>()
   const posts = loadBlogArticles(new URL("content/blog", root).pathname)
@@ -61,6 +62,7 @@ function conventionPaths(): Set<string> {
     for (const path of Object.values(coverWebp(post.coverImage))) {
       derived.add(path)
     }
+    derived.add(coverMail(post.coverImage))
   }
   return derived
 }
