@@ -20,7 +20,7 @@ export const TITLE_MAX = 60
 export const CASE_DESCRIPTION_MAX = 155
 
 /** What follows a page's own title when it fits within `TITLE_MAX`. */
-const SITE_SUFFIX = ` · ${SITE_NAME}`
+const SITE_SUFFIX = ` — ${SITE_NAME}`
 
 /** The small words a case page prints around its data. */
 export const CASE_WORDS = {

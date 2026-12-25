@@ -33,9 +33,9 @@ describe(`a case page's words`, () => {
   })
 
   it(`names the site after the headline when both fit, and keeps the kind line alone when not`, () => {
-    expect(caseTitle({ ...base, kind: `app for lamps` })).toBe(`Lamp: app for lamps · Anton Shubin`)
-    const kind = `x`.repeat(TITLE_MAX - `Lamp:  · Anton Shubin`.length)
-    expect(caseTitle({ ...base, kind })).toBe(`Lamp: ${kind} · Anton Shubin`)
+    expect(caseTitle({ ...base, kind: `app for lamps` })).toBe(`Lamp: app for lamps — Anton Shubin`)
+    const kind = `x`.repeat(TITLE_MAX - `Lamp:  — Anton Shubin`.length)
+    expect(caseTitle({ ...base, kind })).toBe(`Lamp: ${kind} — Anton Shubin`)
     expect(caseTitle({ ...base, kind: `${kind}x` })).toBe(`Lamp: ${kind}x`)
   })
 
