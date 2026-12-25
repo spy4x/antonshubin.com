@@ -25,6 +25,25 @@ import {
   yearSpan,
 } from "./work.ts"
 
+/** A lossy or extended WebP's pixel size, from its header. */
+function webpSize(bytes: Uint8Array): { width: number; height: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const chunk = new TextDecoder().decode(bytes.subarray(12, 16))
+  if (chunk === `VP8X`) {
+    return {
+      width: (view.getUint32(24, true) & 0xffffff) + 1,
+      height: (view.getUint32(26, true) >>> 8) + 1,
+    }
+  }
+  if (chunk === `VP8 `) {
+    return {
+      width: view.getUint16(26, true) & 0x3fff,
+      height: view.getUint16(28, true) & 0x3fff,
+    }
+  }
+  throw new Error(`Cannot read the size of a WebP whose first chunk is "${chunk}"`)
+}
+
 /** A project with only the fields a test sets. */
 const project = (fields: Partial<Project>): Project => ({
   title: `Demo`,
@@ -138,6 +157,15 @@ describe(`the work data`, () => {
           Deno.statSync(file).isFile,
           `${p.slug} lists ${url}, which is not in apps/mpa/static/: rename the entry in projects.ts or the file`,
         ).toBe(true)
+      }
+    }
+  })
+
+  it(`states every screenshot's real pixel size, so no page moves while a picture loads`, () => {
+    for (const p of PROJECTS) {
+      for (const { src, width, height } of projectScreenshots(p)) {
+        const file = Deno.readFileSync(new URL(`../static${src}`, import.meta.url))
+        expect({ width, height }, `${src}: fix its size in projects.ts`).toEqual(webpSize(file))
       }
     }
   })

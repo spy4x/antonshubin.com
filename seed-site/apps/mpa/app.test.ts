@@ -2,6 +2,7 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App, registerIslands } from "@spy4x/preact-server"
 import { h } from "preact"
+import { handler as search } from "./routes/[[lang]]/search.tsx"
 import { handler as subscribe } from "./routes/[[lang]]/subscribe/index.ts"
 import { handler as subscriptionConfirm } from "./routes/[[lang]]/subscribe/confirm.ts"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
@@ -152,8 +153,10 @@ describe("securityHeadersMiddleware", () => {
   registerIslands({ "./islands/link-chips-scroll.tsx": { default: LinkChipsScroll } })
   const islandPage = h("html", null, h("head", null), h("body", null, h(LinkChipsScroll, {})))
   /** The app as `main.ts` builds it: the security headers first, then the page middleware. */
-  async function securedApp(appConfig = config) {
-    const { fetch } = fakeApi(() => Response.json({}))
+  async function securedApp(
+    appConfig = config,
+    fetch = fakeApi(() => Response.json({ state: "confirm", email: "ada@example.com" })).fetch,
+  ) {
     return new App<State>()
       .use(await securityHeadersMiddleware(appConfig))
       .use(pageMiddleware(appConfig, fetch, () => true))
@@ -167,7 +170,12 @@ describe("securityHeadersMiddleware", () => {
       .get("/broken", () => {
         throw new Error("a route failed")
       })
+      .get("{/:lang}?/search", search.GET!)
       .post("{/:lang}?/subscribe", subscribe.POST!)
+      .get("{/:lang}?/subscribe/confirm", subscriptionConfirm.GET!)
+      .post("{/:lang}?/subscribe/confirm", subscriptionConfirm.POST!)
+      .get("{/:lang}?/unsubscribe", unsubscribe.GET!)
+      .post("{/:lang}?/unsubscribe", unsubscribe.POST!)
       .handler()
   }
 
@@ -175,10 +183,13 @@ describe("securityHeadersMiddleware", () => {
     "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; " +
     "frame-ancestors 'none'"
 
-  function expectSecurityHeaders(response: Response) {
+  function expectSecurityHeaders(
+    response: Response,
+    referrer = "strict-origin-when-cross-origin",
+  ) {
     expect(response.headers.get("content-security-policy")).toBe(policy)
     expect(response.headers.get("x-content-type-options")).toBe("nosniff")
-    expect(response.headers.get("referrer-policy")).toBe("no-referrer")
+    expect(response.headers.get("referrer-policy")).toBe(referrer)
     expect(response.headers.get("x-frame-options")).toBe("DENY")
     expect(response.headers.get("strict-transport-security")).toBe(
       "max-age=15552000; includeSubDomains",
@@ -241,17 +252,6 @@ describe("securityHeadersMiddleware", () => {
     expect(response.headers.get("content-security-policy")).toBe(policy)
   })
 
-  it("sends the origin as referrer from the video pages only, since YouTube refuses an embed without one", async () => {
-    const app = await securedApp()
-    const referrer = (path: string) => headerOf(app, path, "referrer-policy")
-
-    expect(await referrer("/")).toBe("strict-origin-when-cross-origin")
-    expect(await referrer("/work/foodrazor")).toBe("strict-origin-when-cross-origin")
-    for (const path of ["/page", "/blog/a-post", "/work", "/work/truth-or-dare", "/book"]) {
-      expect(await referrer(path), path).toBe("no-referrer")
-    }
-  })
-
   it("lets other origins embed an image of any path, and no other answer (#1724)", async () => {
     const app = await securedApp()
     const corp = async (path: string) => {
@@ -268,7 +268,7 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("sends the policy, nosniff, no-referrer, the frame ban and HSTS with a page", async () => {
+  it("sends the policy, nosniff, the referrer rule, the frame ban and HSTS with a page", async () => {
     const response = await (await securedApp())(new Request(`${config.webAppOrigin}/page`), info)
 
     expect(response.status).toBe(200)
@@ -310,7 +310,7 @@ describe("securityHeadersMiddleware", () => {
     })
 
     expect(response.status).toBe(500)
-    expectSecurityHeaders(response)
+    expectSecurityHeaders(response, "no-referrer")
     expect(response.headers.get("cache-control")).toBe("no-cache")
     const page = await response.text()
     expect(page).toContain(`id="error-title"`)

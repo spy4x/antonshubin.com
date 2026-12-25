@@ -1,6 +1,12 @@
 import type { JSX } from "preact"
 import { eventAttrs } from "../../content/analytics.ts"
-import { CASE_WORDS, heroShot, stripTile } from "../../content/case-page.ts"
+import {
+  CASE_WORDS,
+  heroShot,
+  stripSlideWidth,
+  type StripTile,
+  stripTile,
+} from "../../content/case-page.ts"
 import {
   formatPeriod,
   type Project,
@@ -24,38 +30,43 @@ function splitParagraphs(text: string): string[] {
 }
 
 /**
- * From 1024px no slide is wider than the hero and no screenshot taller, so the strip never
- * outgrows the page's main picture and a tall phone screen never towers over it. Every slide
- * keeps one width, since the library steps Previous and Next by the first slide's width; a
- * narrower picture and its caption sit centred in it. Slides snap to the row's start from 1024px:
- * several fit in the row, and centring one would make Next land past the next slide. The sizes
- * come from `stripTile()`; the CSP forbids a `style` attribute, so each size is a literal class,
- * keyed by its rem value (a size missing here leaves that bound off, and a test catches it).
+ * From 1024px each slide of a strip is as wide as its picture, and the pictures sit on one top
+ * line. Every width is definite, so a picture holds its place before it loads. The widths come from
+ * `stripSlideWidth()`; the CSP forbids a `style` attribute, so each is a literal class, keyed by its
+ * rem value (a width missing here leaves the slide the strip's widest, and a test catches it).
  */
-const TILE_CLASS = [
-  `lg:items-start`,
-  `lg:[&>li]:snap-start`,
-  `lg:[&_figure]:items-center`,
-  `lg:[&_figcaption]:text-center`,
-  `lg:[&_figure>button]:w-fit`,
-  `lg:[&_img]:w-auto`,
-  `lg:[&_img]:max-w-full`,
-].join(` `)
+const TILE_CLASS = `lg:items-start lg:[&_figcaption]:text-center`
 
-/** The slide's largest width (the hero's column) by `stripTile().width`, in rem. */
-const TILE_WIDTH: Record<number, string> = {
-  16: `lg:[&>li]:max-w-64`,
-  33: `lg:[&>li]:max-w-132`,
+/** Every slide's width, by the strip's widest picture's `stripSlideWidth()`, in rem. */
+const SLIDE_WIDTH: Record<number, string> = {
+  16: `lg:[&>li]:w-64`,
+  32.21: `lg:[&>li]:w-[32.21rem]`,
+  32.8: `lg:[&>li]:w-[32.8rem]`,
+  32.94: `lg:[&>li]:w-[32.94rem]`,
+  33: `lg:[&>li]:w-132`,
 }
 
-/** The slide's largest height (the hero picture's) by `stripTile().height`, in rem. */
-const TILE_HEIGHT: Record<number, string> = {
-  20.51: `lg:[&_img]:max-h-[20.51rem]`,
-  20.55: `lg:[&_img]:max-h-[20.55rem]`,
-  21.55: `lg:[&_img]:max-h-[21.55rem]`,
-  22.4: `lg:[&_img]:max-h-[22.4rem]`,
-  34.37: `lg:[&_img]:max-h-[34.37rem]`,
-  17.35: `lg:[&_img]:max-h-[17.35rem]`,
+/** A narrower picture's slide, over the width above, by its position in the strip and rem width. */
+const NARROW_WIDTH: Record<string, string> = {
+  "2 9.39": `lg:[&>li:nth-child(2)]:w-[9.39rem]`,
+  "2 11.74": `lg:[&>li:nth-child(2)]:w-[11.74rem]`,
+  "3 9.39": `lg:[&>li:nth-child(3)]:w-[9.39rem]`,
+  "3 11.75": `lg:[&>li:nth-child(3)]:w-[11.75rem]`,
+  "3 24.58": `lg:[&>li:nth-child(3)]:w-[24.58rem]`,
+  "4 9.39": `lg:[&>li:nth-child(4)]:w-[9.39rem]`,
+  "4 25.87": `lg:[&>li:nth-child(4)]:w-[25.87rem]`,
+  "4 27.42": `lg:[&>li:nth-child(4)]:w-[27.42rem]`,
+}
+
+/** The strip's width classes for `shots`, none of which outgrows `tile`. */
+function stripClass(
+  shots: readonly { width?: number; height?: number }[],
+  tile: StripTile,
+): string {
+  const widths = shots.map((shot) => stripSlideWidth(shot, tile))
+  const slide = Math.max(...widths)
+  const narrow = widths.map((width, i) => width < slide && NARROW_WIDTH[`${i + 1} ${width}`])
+  return [TILE_CLASS, SLIDE_WIDTH[slide], ...narrow].filter(Boolean).join(` `)
 }
 
 /**
@@ -72,9 +83,7 @@ export function CaseGallery({ project }: { project: Project }): JSX.Element | nu
       <h2 id="project-screenshots" class="sr-only">{CASE_WORDS.screenshots}</h2>
       <ImageGallery
         images={rest}
-        class={tile
-          ? `${TILE_CLASS} ${TILE_WIDTH[tile.width] ?? ``} ${TILE_HEIGHT[tile.height] ?? ``}`
-          : undefined}
+        class={tile && stripClass(rest, tile)}
       />
     </section>
   )

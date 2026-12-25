@@ -99,11 +99,12 @@ function events(html: string): string[] {
   })
 }
 
-/** The questions and answers the page shows, as `<details>` disclosures. */
+/** The questions and answers the page shows, as `<details>` disclosures, with each answer's `id`. */
 function shownFaqs(html: string): { id: string; q: string; a: string }[] {
   const section = slice(html, `data-faq-section`, `</section>`)
-  return [...section.matchAll(/<details[^>]*id="([^"]+)"[\s\S]*?<\/details>/g)].map((m) => ({
-    id: m[1],
+  return [...section.matchAll(/<details[\s\S]*?<\/details>/g)].map((m) => ({
+    // Inside the answer: a browser opens a closed `<details>` for a link to an element inside it.
+    id: m[0].match(/<\/summary>[\s\S]*?\bid="([^"]+)"/)?.[1] ?? ``,
     q: textOf(m[0], `h3`),
     a: plain(m[0].slice(m[0].indexOf(`</summary>`) + `</summary>`.length)),
   }))
@@ -200,6 +201,8 @@ describe(`the why-not-just-ai page`, () => {
     expect(faqs[who + 1]?.q).toBe(`If you bill hourly, do I pay while the AI works?`)
     expect(shown).toEqual(faqs.map(({ id, q, a }) => ({ id: `faq-${id}`, q, a })))
     expect(shown.find((f) => f.id === `faq-hourly-while-ai-works`)?.a).toBe(HOURLY_AI_BILLING)
+    // The margin leaves room above the answer for the question and the sticky header.
+    expect(html).toContain(`<div id="faq-hourly-while-ai-works" class="faq-anchor">`)
     const faq = jsonLdNodes(html).find((n) => n["@type"] === `FAQPage`) as {
       "@id": string
       mainEntity: { name: string; acceptedAnswer: { text: string } }[]

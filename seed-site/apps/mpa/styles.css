@@ -69,6 +69,11 @@
     scroll-margin-top: calc(--spacing(16) + --spacing(2));
   }
 }
+/* A link to `#faq-<id>` lands on the answer, so the margin also leaves room for the question above
+   it, up to 80 px on a phone, and for the 69 px header from `lg`. */
+.faq-anchor {
+  scroll-margin-top: calc(--spacing(16) + --spacing(16));
+}
 
 /* Motion only for readers who did not ask for less of it. No smooth scrolling on the page: it
    keeps a control moving while Playwright scrolls it into view, so a click waits for it forever. */

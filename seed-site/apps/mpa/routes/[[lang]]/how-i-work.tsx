@@ -264,9 +264,10 @@ export default define.page(function HowIWork({ state }) {
                 items={FAQS.map((faq) => ({
                   question: faq.question,
                   // The anchor sits inside the answer, not on the `<details>`, so a link to
-                  // `#faq-<id>` opens the answer as the old page's always-open list showed it.
+                  // `#faq-<id>` opens the answer as the old page's always-open list showed it. The
+                  // scroll margin keeps the question above it in view, below the sticky header.
                   answer: (
-                    <div id={`faq-${faq.id}`} class="scroll-mt-16">
+                    <div id={`faq-${faq.id}`} class="faq-anchor">
                       <p class="leading-relaxed">{faq.answer}</p>
                       {faq.link && (
                         <a

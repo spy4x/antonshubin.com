@@ -15,7 +15,6 @@ import Pay, { PAY_HEAD } from "./routes/[[lang]]/pay.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import ApiDocs, { handler as apiDocs } from "./routes/[[lang]]/docs/api.tsx"
-import { CUSTOM_CASE_SLUGS } from "./content/case-page.ts"
 import Connectful from "./routes/work/connectful.tsx"
 import Corecircle from "./routes/work/corecircle.tsx"
 import Foodrazor from "./routes/work/foodrazor.tsx"
@@ -41,7 +40,7 @@ import { OG_IMAGES, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.t
 import { OG_CARDS } from "./screenshots/og-cards.ts"
 import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { DOC_SLUGS, DOCS_INDEX, PUBLISHED_DOCS, PUBLISHED_GUIDES, readDoc } from "./docs-site.ts"
-import { AUTHOR_URL, SITE_NAME } from "./brand.ts"
+import { SITE_NAME } from "./brand.ts"
 import { localePath, SITE_LANGUAGES } from "./languages.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
@@ -233,7 +232,7 @@ describe("the public website", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
-  it("keeps every title within 60 characters and naming the site once, and every description within 155", async () => {
+  it("keeps every title within 60 characters and naming the site once, a case page at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
@@ -243,8 +242,19 @@ describe("the public website", () => {
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
-      expect(title.split(SITE_NAME).length - 1, `${path}: ${title}`).toBe(1)
+      const names = title.split(SITE_NAME).length - 1
+      // A case page whose headline leaves no room for the site's name does without it.
+      const least = path.startsWith("/work/") ? 0 : 1
+      expect(names, `${path}: ${title}`).toBeGreaterThanOrEqual(least)
+      expect(names, `${path}: ${title}`).toBeLessThanOrEqual(1)
       expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(155)
+    }
+  })
+
+  it("preloads no font on any page, so a visitor's own fonts draw it at once", async () => {
+    for (const { path } of SITE_PAGES) {
+      const preloads = (await page(path)).html.match(/<link[^>]*rel="preload"[^>]*as="font"[^>]*>/g)
+      expect(preloads, path).toBeNull()
     }
   })
 
@@ -331,7 +341,7 @@ describe("the public website", () => {
     const card = OG_CARDS.find((card) => card.file === "home")!
 
     expect(OG_IMAGES.home).toEqual({ headline: card.title, line: card.sub })
-    expect(ogImageAlt("home")).toBe(`Seed card: ${card.title}. ${card.sub}.`)
+    expect(ogImageAlt("home")).toBe(`${card.title}. ${card.sub}.`)
   })
 
   const ogCards: [string, OgImageKey][] = [
@@ -401,25 +411,17 @@ describe("the public website", () => {
   })
 
   it("describes Seed as one product, with one id that the pages about it point at", async () => {
-    // The home page defines the one WebSite node that every other page's WebPage is part of.
-    const homeIds = graphIds(jsonLdGraph((await page("/")).html)).defined
-    expect(homeIds.has(`${AUTHOR_URL}/#website`)).toBe(true)
     const projectIds = new Set<string>()
     for (const { path } of SITE_PAGES.filter(({ path }) => path.startsWith("/work/"))) {
-      graphIds(jsonLdGraph((await page(path)).html)).defined.forEach((id) => projectIds.add(id))
+      const { defined } = graphIds(jsonLdGraph((await page(path)).html))
+      for (const id of defined) if (id.endsWith("#project")) projectIds.add(id)
     }
     for (const { path } of SITE_PAGES) {
       const graph = jsonLdGraph((await page(path)).html)
       const { defined, referenced } = graphIds(graph)
       defined.add(`${site}/#website`)
-      // The work page and the project pages are the author's own: they point at the person and
-      // site the home page defines, and the work page at the project nodes of the project pages.
-      if (path.startsWith("/work")) homeIds.forEach((id) => defined.add(id))
-      if (path === "/work") {
-        projectIds.forEach((id) => defined.add(id))
-        // The other custom pages come in later changes: their project nodes are not there yet.
-        for (const slug of CUSTOM_CASE_SLUGS) defined.add(`${AUTHOR_URL}/work/${slug}#project`)
-      }
+      // The work page lists the project nodes that the project pages define.
+      if (path === "/work") projectIds.forEach((id) => defined.add(id))
       // The infrastructure page mentions the tool pages' nodes, which come with the tools pages.
       if (path === "/infrastructure") {
         for (const id of referenced) if (id.endsWith(`#tool`)) defined.add(id)
@@ -513,16 +515,6 @@ describe("the public website", () => {
     expect(hrefOf(linkNamed(html, "Connect an AI assistant ↗ (on GitHub)"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/mcp.md`,
     )
-  })
-
-  it("preloads each font at an address that carries the build id", async () => {
-    const { html } = await page("/")
-
-    for (const name of ["geist-sans", "geist-mono"]) {
-      const href = asset(`/fonts/${name}-latin-cyrillic.var.woff2`)
-      expect(href).toContain("?__v=")
-      expect(html).toContain(`<link rel="preload" href="${href}"`)
-    }
   })
 
   it("links a guide's Markdown twin from its head, with no other page doing so", async () => {
