@@ -415,7 +415,10 @@ async function runCommand(page: Page, name: string) {
  */
 async function shownToast(page: Page, role: "status" | "alert", text: string) {
   const toast = page.getByRole(role).filter({ hasText: text }).last()
-  await toast.waitFor({ timeout: WAIT_MS })
+  assert(
+    await toast.waitFor({ timeout: 5000 }).then(() => true, () => false),
+    `no ${role} toast reads "${text}"`,
+  )
   await settleTransitions(page)
   assert(
     await toast.evaluate((el) => {

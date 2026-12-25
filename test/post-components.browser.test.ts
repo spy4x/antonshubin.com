@@ -1178,7 +1178,15 @@ Deno.test("the step-vs-rate explorer's Reset shows only after a change and retur
       const reachable = figure.getByRole("button", {
         name: "Reset to measured values",
       })
-      const hidden = () => reachable.waitFor({ state: "detached" })
+      // To the accessibility tree an invisible button is not there.
+      const settles = async (state: "attached" | "detached", says: string) =>
+        assert(
+          await reachable.waitFor({ state, timeout: 5000 })
+            .then(() => true, () => false),
+          says,
+        )
+      const hidden = () => settles("detached", "Reset is still offered")
+      const offered = () => settles("attached", "no Reset after a change")
       const fable = page.getByRole("radio", { name: "Fable 5.2" })
       await fable.focus()
       await page.keyboard.press("Space")
@@ -1198,7 +1206,7 @@ Deno.test("the step-vs-rate explorer's Reset shows only after a change and retur
       for (let i = 0; i < 3; i++) {
         await sliders.nth(i).focus()
         await page.keyboard.press("ArrowRight")
-        await reachable.waitFor()
+        await offered()
         assertEquals(await height(), still, "the figure jumped")
         await reachable.focus()
         await page.keyboard.press("Enter")
@@ -1214,7 +1222,7 @@ Deno.test("the step-vs-rate explorer's Reset shows only after a change and retur
       // The token price moved back by hand hides it again.
       await sliders.nth(0).focus()
       await page.keyboard.press("ArrowRight")
-      await reachable.waitFor()
+      await offered()
       await page.keyboard.press("ArrowLeft")
       await hidden()
     } finally {
