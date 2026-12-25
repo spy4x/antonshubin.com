@@ -248,6 +248,33 @@ describe("the public website", () => {
     }
   })
 
+  it("fills the header's demo button on every page, since the home page's hero has none", async () => {
+    for (const path of ["/", "/terms"]) {
+      const { html } = await page(path)
+      const button = html.match(/<a\b[^>]*data-e2e="site-try-demo"[^>]*>/)?.[0]
+
+      expect(button, path).toContain("bg-primary-fill")
+    }
+  })
+
+  it("points every page's canonical address at the path pages.ts lists", async () => {
+    for (const { path } of SITE_PAGES) {
+      const { html } = await page(path)
+
+      expect(html, path).toContain(`<link rel="canonical" href="${site}${path}"`)
+    }
+  })
+
+  it("writes the same title in <title>, og:title and twitter:title", async () => {
+    for (const { path } of SITE_PAGES) {
+      const { html } = await page(path)
+      const title = html.match(/<title>([^<]*)<\/title>/)![1]
+
+      expect(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1], path).toBe(title)
+      expect(html.match(/<meta name="twitter:title" content="([^"]*)"/)?.[1], path).toBe(title)
+    }
+  })
+
   it("gives every page the Seed mark as its tab icon and the canvas of the page's palette as its theme colour", async () => {
     for (const path of ["/", "/privacy", "/subscribe"]) {
       const { html } = await page(path)
