@@ -33,7 +33,7 @@ const USES: TsLibsUse[] = [
     },
   },
   {
-    text: "This site imports six of them.",
+    text: "This site imports seven of them.",
     proof: {
       label: "This site's imports in deno.json",
       href: "https://github.com/spy4x/antonshubin.com/blob/main/deno.json",

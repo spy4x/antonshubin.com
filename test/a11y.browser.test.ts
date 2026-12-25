@@ -1025,10 +1025,12 @@ Deno.test("Tabbing through the desktop rail goes top to bottom with upright labe
         stops.map((s) => s.label),
         [
           "Anton",
+          // The key hint is hidden from screen readers.
+          "SearchCtrl+K",
           "Work",
           "Services",
-          "Tools",
           "Writing",
+          "Tools",
           "How I work",
           "Contact",
         ],
@@ -1091,7 +1093,7 @@ Deno.test("neither the rail nor the More dialog has a Links control, and More li
       const names = await dialog.getByRole("link").allTextContents()
       assertEquals(
         names.map((n) => n.trim()),
-        ["Home", "About", "How I work", "Infrastructure", "Contact"],
+        ["Home", "About", "Tools", "How I work", "Infrastructure", "Contact"],
       )
       assertEquals(
         await dialog.locator('a[href^="http"]').count(),
@@ -1142,7 +1144,7 @@ Deno.test("a 390px phone shows five tabs with no Book, the current section fille
       await load("/catalog")
       assertEquals(
         (await tabs.allInnerTexts()).map((t) => t.trim()),
-        ["Work", "Services", "Tools", "Writing", "More"],
+        ["Work", "Services", "Search", "Writing", "More"],
       )
       for (let i = 0; i < 5; i++) {
         const box = await tabs.nth(i).boundingBox()

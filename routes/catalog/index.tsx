@@ -1,4 +1,5 @@
 import { define } from "../../lib/utils.ts"
+import { PAGE_DESCRIPTIONS } from "../../lib/page-descriptions.ts"
 import { getBreadcrumb, head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
@@ -36,9 +37,7 @@ export default define.page(function Catalog() {
     title:
       "Services and prices: SaaS MVP, code audit, fractional CTO — Anton Shubin",
     pageName: "Services",
-    description: `Prices: ${
-      catalogItems.map((i) => `${i.shortTitle} (${priceLabel(i)})`).join(", ")
-    }.`,
+    description: PAGE_DESCRIPTIONS["/catalog"],
     canonical: CANONICAL,
     ogType: "website",
   }

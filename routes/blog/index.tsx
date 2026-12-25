@@ -1,4 +1,5 @@
 import { page } from "fresh"
+import { PAGE_DESCRIPTIONS } from "../../lib/page-descriptions.ts"
 import { define } from "../../lib/utils.ts"
 import { getBreadcrumb, head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
@@ -40,8 +41,7 @@ export default define.page(function Blog(ctx) {
     ...head.value,
     title: "Writing on SaaS, AI agents and self-hosting — Anton Shubin",
     pageName: "Writing",
-    description:
-      `Anton Shubin writes about decisions for founders, developer craft, AI and MCP, self-hosting, and his own mistakes, from the work and the tools he builds.`,
+    description: PAGE_DESCRIPTIONS["/blog"],
     canonical: `${SITE}/blog`,
     ogType: "website",
   }

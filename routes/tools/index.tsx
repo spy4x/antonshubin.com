@@ -1,4 +1,5 @@
 import { define } from "../../lib/utils.ts"
+import { PAGE_DESCRIPTIONS } from "../../lib/page-descriptions.ts"
 import { getBreadcrumb, head } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
@@ -32,8 +33,7 @@ export default define.page(async function ToolsIndex(ctx) {
     ...head.value,
     title: `${TITLE} — Anton Shubin`,
     pageName: "Tools",
-    description:
-      "Tools Anton Shubin builds and uses in his own work: libraries, services and apps, each with its status.",
+    description: PAGE_DESCRIPTIONS["/tools"],
     canonical: CANONICAL,
     ogType: "website",
     ogImage: "https://antonshubin.com/img/og/tools.png",

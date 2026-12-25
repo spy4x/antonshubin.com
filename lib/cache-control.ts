@@ -101,7 +101,10 @@ export function cacheControlFor(
   // browser is the only cache and the server load does not change. The short
   // stale-while-revalidate keeps a stale list from showing for long: a day
   // of it would still serve the old /blog on the first visit back.
-  if (CORE_PAGES.has(pathname) || pathname.startsWith("/blog/topic/")) {
+  if (
+    CORE_PAGES.has(pathname) || pathname === "/search.json" ||
+    pathname.startsWith("/blog/topic/")
+  ) {
     return "public, max-age=300, stale-while-revalidate=60"
   }
 

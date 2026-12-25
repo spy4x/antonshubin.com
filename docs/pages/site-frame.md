@@ -23,14 +23,33 @@ dock's height so the footer still clears it.
   (`lib/cache-control.ts`) and the sitemap's static entries read it through
   `pagesFor(surface)`. An entry is in both unless its `notIn` says why not
   (`/tools` has its own one-hour cache tier, `/pay` is not for search). A new
-  page is one entry there, not two edits.
+  page is one entry there, not two edits. Its meta description is in
+  `lib/page-descriptions.ts`, which the route's head and site search both read.
 - `components/Breadcrumb.tsx` renders one "‹ Section" back link on a page two
   levels deep, first in the content column, under the nav's word for the section
   (`lib/nav.ts`'s `navLabel()`); the `BreadcrumbList` JSON-LD is unchanged.
 - `components/NotFound.tsx` is the one not-found page: `routes/_404.tsx` and the
   `[slug]` routes of blog, work, catalog, tools and hackathons (which answer 404
-  themselves) render it. It has a title, one H1, buttons to Work, Tools and
-  Writing with the requested section's button first, and an email line.
+  themselves) render it. It has a title, one H1, up to three closest matches
+  from the search index (`notFoundMatches()`), a search trigger link for the
+  missing path's words, buttons to Work, Tools and Writing with the requested
+  section's button first, and an email line.
+- `components/SiteSearchHost.tsx` is the single site-wide `SiteSearch` dialog
+  (with its own trigger hidden). It is not an island: `Layout.tsx` renders
+  `components/SiteSearchLoader.tsx`, whose inline script imports
+  `components/search-mount.tsx` once the page has loaded and is idle, or at the
+  first click or hotkey, which then opens the dialog with what was typed
+  meanwhile; if the import fails, the press goes to `/search`. So search asks
+  for no JavaScript before a page's `load` event. Plain left-clicks on
+  `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
+  and `/search` renders the no-JS results page over the same index that
+  `/search.json` serves. Ctrl+K and `/` open it on every page but
+  `/tools/preact-components`, whose own palette demo has those keys
+  (`searchHotkeys()` in `lib/nav.ts`).
+- `lib/search-index.ts` builds that index, which stays under 100 KB gzipped. A
+  post's section carries only its first 60 characters, so a phrase deeper in a
+  section is not findable. `test/search.test.ts` fails when a sitemap URL is
+  missing or the file is over budget; lower the cap then.
 - `components/ServerError.tsx` is the one server-error page (#781).
   `routes/_middleware.ts` renders it when a route throws, so it gets the CSP,
   `no-store` and `noindex` headers; `routes/_500.tsx` renders it only for an
