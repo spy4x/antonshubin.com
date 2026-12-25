@@ -1,10 +1,12 @@
-// Whether the base's build serves what this one does, and as fast, for run.sh when a busy host may have failed
-// Lighthouse's performance budget: `deno run ... compare.ts <doubtful.json> <this site's URL>
-// <base site's URL> <base sha>`. doubtful.json is runner.ts's list of those pages and the paths
-// their runs loaded. For every path it asks both servers, one after another: once to compare
-// status, headers and body bytes, then, both warm, to time full answers. Exits 0 when all are the
-// same and none is slower here, else 1, naming the first that differs. run.sh runs it with
-// --no-config, so it imports only local files that need no config.
+// Whether the base's build serves what this one does, and as fast, for run.sh when a busy host may
+// have failed Lighthouse's performance budget: `deno run ... compare.ts <doubtful.json>
+// <this site's URL> <base site's URL> <base sha> <changed.json>`. doubtful.json is runner.ts's list
+// of those pages and the paths their runs loaded. For every path it asks both servers, one after
+// another: once to compare status, headers and body bytes, then, when those are the same and both
+// are warm, to time full answers. Exits 1 when a path with the same bytes is slower here, a request
+// fails or a page has no path; else 3 when some page's paths differ, writing those pages to
+// changed.json for turns.ts; else 0. run.sh runs it with --no-config, so it imports only local
+// files that need no config.
 import { median } from "./verdict.ts"
 
 /**
@@ -76,9 +78,16 @@ async function slower(
   } ms on the base`
 }
 
+/** A path that does not match the base. `red` fails the check; else only its answer differs. */
+export interface Difference {
+  red: boolean
+  text: string
+}
+
 /**
- * Null when both servers answer every path alike and this one no slower, else the first path that differs and how. No
- * path to ask and a request that fails count as different: nothing was shown to be the same.
+ * Null when both servers answer every path alike and this one no slower. Else the first path that
+ * is red (slower with the same answer, a failed request, or no path to ask), and with none, the
+ * first whose answer differs.
  */
 export async function firstDifference(
   paths: string[],
@@ -86,51 +95,87 @@ export async function firstDifference(
   base: string,
   get: typeof fetch = fetch,
   now: () => number = () => performance.now(),
-): Promise<string | null> {
-  if (paths.length === 0) return `no path to compare`
+): Promise<Difference | null> {
+  if (paths.length === 0) return { red: true, text: `no path to compare` }
+  let differs: Difference | null = null
   for (const path of paths) {
     try {
       const ours = await read(head + path, get)
       const theirs = await read(base + path, get)
-      for (const part of [`status`, `headers`, `body`] as const) {
-        if (ours[part] !== theirs[part]) return `${path}: different ${part}`
+      const part = ([`status`, `headers`, `body`] as const).find((p) =>
+        ours[p] !== theirs[p]
+      )
+      if (part) {
+        differs ??= { red: false, text: `${path}: different ${part}` }
+        continue
       }
       const slow = await slower(head + path, base + path, get, now)
-      if (slow) return `${path}: ${slow}`
+      if (slow) return { red: true, text: `${path}: ${slow}` }
     } catch (error) {
-      return `${path}: ${(error as Error).message}`
+      return { red: true, text: `${path}: ${(error as Error).message}` }
     }
   }
-  return null
+  return differs
+}
+
+/** One page of runner.ts's doubtful file. */
+export interface DoubtfulPage {
+  page: string
+  scores: number[]
+  benchmarks: number[]
+  paths: string[]
+}
+
+/**
+ * Compares every path of every page. Exit code 1: some page is red. 3: the `changed` pages differ
+ * and are to be measured. 0: all are the same. `log` is what to print.
+ */
+export async function comparePages(
+  pages: DoubtfulPage[],
+  head: string,
+  base: string,
+  sha: string,
+  get: typeof fetch = fetch,
+  now: () => number = () => performance.now(),
+): Promise<{ code: 0 | 1 | 3; changed: string[]; log: string[] }> {
+  const same: DoubtfulPage[] = []
+  const changed: string[] = []
+  const log: string[] = []
+  for (const page of pages) {
+    const found = await firstDifference(page.paths, head, base, get, now)
+    if (!found) {
+      same.push(page)
+      continue
+    }
+    const line = `${page.page} differs from the base ${sha} at ${found.text}`
+    if (found.red) return { code: 1, changed: [], log: [line] }
+    changed.push(page.page)
+    log.push(`${line}: measuring it on both builds in turn`)
+  }
+  if (same.length > 0) {
+    log.push(
+      `Performance budget relaxed, only for:`,
+      ...same.map(({ page, scores, benchmarks, paths }) =>
+        `${page}  scores [${scores.join(`, `)}]  benchmarkIndex [${
+          benchmarks.join(`, `)
+        }]  ${paths.length} paths the same`
+      ),
+      `Each of these serves the same bytes as ${sha}, no path over ${SLOWER_MS} ms ` +
+        `slower at the median: nothing measured for them points at this change. Not seen: a ` +
+        `smaller slowdown, or one only under parallel requests (the nightly run covers both).`,
+    )
+  }
+  return { code: changed.length > 0 ? 3 : 0, changed, log }
 }
 
 if (import.meta.main) {
-  const [file, head, base, sha] = Deno.args
-  const pages: {
-    page: string
-    scores: number[]
-    benchmarks: number[]
-    paths: string[]
-  }[] = JSON.parse(await Deno.readTextFile(file))
+  const [file, head, base, sha, changedFile] = Deno.args
+  const pages: DoubtfulPage[] = JSON.parse(await Deno.readTextFile(file))
   if (pages.length === 0) throw new Error(`${file} names no page`)
-  for (const { page, paths } of pages) {
-    const difference = await firstDifference(paths, head, base)
-    if (difference) {
-      console.log(`${page} differs from the base ${sha} at ${difference}`)
-      Deno.exit(1)
-    }
+  const { code, changed, log } = await comparePages(pages, head, base, sha)
+  console.log(log.join(`\n`))
+  if (code === 3) {
+    await Deno.writeTextFile(changedFile, JSON.stringify(changed))
   }
-  console.log(`Performance budget relaxed, only for:`)
-  for (const { page, scores, benchmarks, paths } of pages) {
-    console.log(
-      `${page}  scores [${scores.join(`, `)}]  benchmarkIndex [${
-        benchmarks.join(`, `)
-      }]  ${paths.length} paths the same`,
-    )
-  }
-  console.log(
-    `Each serves the same bytes as ${sha}, no path over ${SLOWER_MS} ms ` +
-      `slower at the median: nothing measured here points at this change. Not seen: a smaller ` +
-      `slowdown, or one only under parallel requests (the nightly run covers both).`,
-  )
+  Deno.exit(code)
 }

@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { firstDifference } from "./compare.ts"
+import { comparePages, firstDifference } from "./compare.ts"
 
 const HEAD = `http://head.test`
 const BASE = `http://base.test`
@@ -44,7 +44,9 @@ Deno.test("a different body, status or header names the first differing path", a
     }]
   ) {
     const get = servers(() => answer(`aaaa`, change), () => answer(`bbbb`))
-    assert((await compare(get))?.startsWith(`/:`), JSON.stringify(change))
+    const found = await compare(get)
+    assert(found?.text.startsWith(`/:`), JSON.stringify(change))
+    assertEquals(found?.red, false, JSON.stringify(change))
   }
 })
 
@@ -61,7 +63,7 @@ Deno.test("an empty path list counts as different", async () => {
 
 Deno.test("a request that fails counts as different", async () => {
   const get: typeof fetch = () => Promise.reject(new TypeError(`refused`))
-  assertEquals(await compare(get), `/: refused`)
+  assertEquals(await compare(get), { red: true, text: `/: refused` })
 })
 
 Deno.test("every path is asked of both servers, without following redirects", async () => {
@@ -123,7 +125,7 @@ const five = (ms: number) => Array<number>(5).fill(ms)
 Deno.test("a server slower than the base is a difference naming both medians", async () => {
   assertEquals(
     await timed(five(1508), five(8)),
-    `/: median response 1508 ms, 8 ms on the base`,
+    { red: true, text: `/: median response 1508 ms, 8 ms on the base` },
   )
 })
 
@@ -142,4 +144,85 @@ Deno.test("a median exactly 100 ms above the base's passes, 101 ms does not", as
 
 Deno.test("a base slower than this build is not a difference", async () => {
   assertEquals(await timed(five(10), five(500)), null)
+})
+
+/**
+ * A fetch over pages of one path each: `differs` has another body here, `slow` takes 500 ms more
+ * here on a clock only it moves, `refused` fails, anything else answers alike.
+ */
+function sites() {
+  let clock = 0
+  const get: typeof fetch = (input) => {
+    const { origin, pathname } = new URL(String(input))
+    const here = origin === HEAD
+    if (pathname.startsWith(`/refused`)) {
+      return Promise.reject(new TypeError(`refused`))
+    }
+    const text = here && pathname.startsWith(`/differs`) ? `new` : `old`
+    const ms = here && pathname.startsWith(`/slow`) ? 500 : 1
+    const body = new ReadableStream({
+      pull(controller) {
+        clock += ms
+        controller.enqueue(new TextEncoder().encode(text))
+        controller.close()
+      },
+    }, { highWaterMark: 0 })
+    return Promise.resolve(new Response(body))
+  }
+  return { get, now: () => clock }
+}
+
+const compared = (pages: Record<string, string[]>) => {
+  const { get, now } = sites()
+  const list = Object.entries(pages).map(([page, paths]) => ({
+    page,
+    paths,
+    scores: [0.9],
+    benchmarks: [800],
+  }))
+  return comparePages(list, HEAD, BASE, `abc`, get, now)
+}
+
+Deno.test("pages with the same bytes, none slower, are relaxed with nothing to measure", async () => {
+  const { code, changed, log } = await compared({ "/a": [`/x`], "/b": [`/y`] })
+  assertEquals([code, changed], [0, []])
+  assertEquals(log[0], `Performance budget relaxed, only for:`)
+  assert(log[1].startsWith(`/a  scores [0.9]`), log[1])
+  assert(log[2].startsWith(`/b  scores [0.9]`), log[2])
+})
+
+Deno.test("a page whose bytes differ is to be measured, the others still relaxed and logged", async () => {
+  const { code, changed, log } = await compared({
+    "/a": [`/x`, `/differs`],
+    "/b": [`/y`],
+  })
+  assertEquals([code, changed], [3, [`/a`]])
+  assert(log[0].startsWith(`/a differs from the base abc at /differs:`), log[0])
+  assert(log.some((line) => line.startsWith(`/b  scores`)), log.join(`\n`))
+  assert(!log.some((line) => line.startsWith(`/a  scores`)), log.join(`\n`))
+})
+
+Deno.test("a slower path with the same bytes wins over a differing one, on its page or another", async () => {
+  for (
+    const pages of [
+      { "/a": [`/differs`, `/slow`] },
+      { "/a": [`/differs`], "/b": [`/slow`] },
+    ] as Record<string, string[]>[]
+  ) {
+    const { code, changed, log } = await compared(pages)
+    assertEquals([code, changed], [1, []], JSON.stringify(pages))
+    assert(log.join().includes(`/slow: median response`), log.join(`\n`))
+  }
+})
+
+Deno.test("a failed request or a page with no path is red, though another path or page differs", async () => {
+  for (
+    const pages of [
+      { "/a": [`/differs`, `/refused`] },
+      { "/a": [`/differs`], "/b": [] },
+    ] as Record<string, string[]>[]
+  ) {
+    const { code, changed } = await compared(pages)
+    assertEquals([code, changed], [1, []], JSON.stringify(pages))
+  }
 })

@@ -137,8 +137,8 @@ steps:
   # failed both beside the browser shards and when three Lighthouse shards ran
   # side by side (pipelines 1998 and 2004). The shard dependencies are optional
   # because a pull request has no shard step here. On a pull request a
-  # performance miss from a busy host passes only if the merge base, built here,
-  # serves the same bytes no slower (run.sh); it fetches the history.
+  # performance miss from a busy host passes only if each such page is as fast as
+  # on the merge base, built here (run.sh); it fetches the history.
   lighthouse:
     image: *playwright
     commands:

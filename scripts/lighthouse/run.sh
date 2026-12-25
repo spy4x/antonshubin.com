@@ -12,13 +12,16 @@
 # A busy host lowers performance scores. When every page that failed twice missed only performance,
 # mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
 # (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
-# those pages loaded (compare.ts), then times both on each. All the same bytes and no response more
-# than 100 ms slower at the median: nothing measured here points at this change, and the check
-# passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any step that
-# fails: it stays red. Limits: a page whose bytes the change touches gets no relief; nor does a
-# change under scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not
-# seen: a slowdown under 100 ms per response, or one that shows only under parallel requests; the
-# strict nightly run on main covers those.
+# those pages loaded (compare.ts), then times both on each path with the same bytes. All the same
+# and no response more than 100 ms slower at the median: nothing measured here points at this
+# change, and the check passes. A page whose bytes differ is measured with Lighthouse on both builds
+# in turn (turns.ts): it passes when its median performance is at most 3 points below the base's.
+# A slower path, a failed request, a lower median, a run with no score, no base (HEAD is on the
+# target, as in the nightly run) or any step that fails: it stays red. So does a change under
+# scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not seen: a
+# slowdown of 3 points or less per change on a page whose bytes differ, a slowdown under 100 ms per
+# response, or one that shows only under parallel requests on a page with the same bytes; the strict
+# nightly run on main covers those.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
@@ -85,12 +88,15 @@ wait_for() { # <name> <pid> <url>
 
 # Runs a command of the base comparison under its own deadline and process group, so a signal to
 # this script runs the traps at once and cleanup stops it; its output goes to $SCRATCH/<name>.log.
+# Returns the command's exit code. 3 is a verdict of compare.ts or turns.ts, whose caller prints
+# the whole log; any other failure prints the log's end here.
 step() { # <name> <seconds> <command...>
   timeout -k 10 "$2" "${@:3}" >"$SCRATCH/$1.log" 2>&1 &
   SERVER_GROUPS+=($!)
-  wait "$!" && return 0
-  tail -n 40 "$SCRATCH/$1.log"
-  return 1
+  local code=0
+  wait "$!" || code=$?
+  [ "$code" = 0 ] || [ "$code" = 3 ] || tail -n 40 "$SCRATCH/$1.log"
+  return "$code"
 }
 
 red() { # <why>
@@ -98,10 +104,12 @@ red() { # <why>
   return 1
 }
 
-# Passes (0) only when the merge base's build serves the same bytes as this one, and no faster by
-# more than 100 ms, for every path the doubtful pages loaded. Every failure returns 1 itself: `set -e` is off under `||`.
+# Passes (0) only when, for every doubtful page, the merge base's build either serves the same bytes
+# no faster by more than 100 ms for every path the page loaded, or, where the bytes differ,
+# Lighthouse run on both in turn puts this build's median at most 3 points below the base's. Every
+# failure returns 1 itself: `set -e` is off under `||`.
 same_as_base() {
-  local head base target shallow port
+  local head base target shallow port nginx_port code
   target=${CI_COMMIT_TARGET_BRANCH:-main}
   head=$(git rev-parse HEAD) || { red "no git HEAD"; return 1; }
   shallow=$(git rev-parse --is-shallow-repository) || { red "no git repository"; return 1; }
@@ -137,10 +145,44 @@ same_as_base() {
   SERVER_GROUPS+=($!)
   wait_for base-site "$!" "http://127.0.0.1:$port/" || { red "the base site did not start"; return 1; }
   cd "$SCRATCH" || return 1
+  code=0
   step compare 600 deno run --no-config --no-lock --allow-net=127.0.0.1 --allow-read="$SCRATCH" \
-    "$HERE/compare.ts" "$SCRATCH/doubtful.json" "http://127.0.0.1:$SITE_PORT" \
-    "http://127.0.0.1:$port" "$base" || { red "not the same bytes as $base, or slower"; return 1; }
-  cat "$SCRATCH/compare.log"
+    --allow-write="$SCRATCH" "$HERE/compare.ts" "$SCRATCH/doubtful.json" \
+    "http://127.0.0.1:$SITE_PORT" "http://127.0.0.1:$port" "$base" "$SCRATCH/changed.json" ||
+    code=$?
+  case $code in
+    0) cat "$SCRATCH/compare.log"; return 0 ;;
+    3) cat "$SCRATCH/compare.log" ;;
+    *) red "a path is slower than on $base, or the comparison failed (exit $code)"; return 1 ;;
+  esac
+  # Gzip in front of the base too, as in front of this build, or the scores would not compare. Its
+  # own prefix folder: nginx.conf's pid file is relative to it.
+  nginx_port=$(free_ports 1) || { red "no free port"; return 1; }
+  start_nginx base-nginx "$SCRATCH/base-nginx" "$nginx_port" "$port" ||
+    { red "the base's nginx did not start"; return 1; }
+  code=0
+  step turns 1200 deno run -A --no-config --no-lock --node-modules-dir=none \
+    --minimum-dependency-age=1440 "$HERE/turns.ts" "$SCRATCH/changed.json" \
+    "http://127.0.0.1:$NGINX_PORT" "http://127.0.0.1:$nginx_port" "$SCRATCH/chrome" \
+    "$HERE/lighthouserc.json" || code=$?
+  case $code in
+    0) cat "$SCRATCH/turns.log" ;;
+    3) cat "$SCRATCH/turns.log"
+      red "measured in turn with $base: a page is slower, or a run has no score"; return 1 ;;
+    124 | 137) red "measuring in turn with $base passed its deadline"; return 1 ;;
+    *) red "measuring in turn with $base failed (exit $code)"; return 1 ;;
+  esac
+}
+
+# Starts nginx with gzip (nginx.conf) in front of a site, under the server's backstop timeout.
+start_nginx() { # <name> <prefix folder> <port> <site port>
+  mkdir -p "$2" || return 1
+  sed -e "s/@NGINX_PORT@/$3/" -e "s/@SITE_PORT@/$4/" "$HERE/nginx.conf" >"$2/nginx.conf" ||
+    return 1
+  timeout "$SERVER_LIMIT" nginx -p "$2" -e stderr -c "$2/nginx.conf" -g 'daemon off;' \
+    >"$SCRATCH/$1.log" 2>&1 &
+  SERVER_GROUPS+=($!)
+  wait_for "$1" "$!" "http://127.0.0.1:$3/"
 }
 
 # Two free ports from the OS, both held until both are known, so they differ. Another process can
@@ -162,12 +204,7 @@ timeout "$SERVER_LIMIT" deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fres
 SERVER_GROUPS+=($!)
 wait_for site "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$SITE_PORT/"
 
-sed -e "s/@NGINX_PORT@/$NGINX_PORT/" -e "s/@SITE_PORT@/$SITE_PORT/" "$HERE/nginx.conf" \
-  >"$SCRATCH/nginx.conf"
-timeout "$SERVER_LIMIT" nginx -p "$SCRATCH" -e stderr -c "$SCRATCH/nginx.conf" -g 'daemon off;' \
-  >"$SCRATCH/nginx.log" 2>&1 &
-SERVER_GROUPS+=($!)
-wait_for nginx "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$NGINX_PORT/"
+start_nginx nginx "$SCRATCH" "$NGINX_PORT" "$SITE_PORT"
 
 # Run from the scratch folder, outside deno.json, deno.lock and node_modules: a tool for this check
 # only, pinned in runner.ts, with the repository's minimum dependency age. The packages stay in
