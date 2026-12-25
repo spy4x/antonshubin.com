@@ -9,9 +9,10 @@ const MODULE = "/assets/search-mount.js"
  * or at the first need: a click on a search trigger or a hotkey. That first
  * need opens the dialog when the module is in, with what was typed meanwhile;
  * until then the pressed trigger is `aria-busy` (every search entry, for a
- * hotkey), Backspace edits those words, Enter does nothing and Escape cancels
- * the press. A failed import sends a waiting visitor to the link, or to
- * `/search` with the words.
+ * hotkey), "/" and the other keys are text, Backspace edits those words, Enter
+ * does nothing, and Escape or focus on another link or control cancels the
+ * press. A failed import sends a waiting visitor to the link, or to `/search`
+ * with the words.
  *
  * Inline, because a script file would itself be a request before `load`.
  */
@@ -29,11 +30,31 @@ const SCRIPT = `(() => {
     for (const trigger of busy) trigger.setAttribute("aria-busy", "true")
   }
 
+  const cancel = () => {
+    pending = undefined
+    wait([])
+  }
+
+  // Focus on another link or control: the visitor has moved on, and their keys
+  // belong there. A search trigger takes focus just before its own click.
+  const onFocus = ({ target }) => {
+    if (pending &&
+      !target.closest("[data-nav-search], [data-search-trigger]") &&
+      (target.isContentEditable ||
+        target.closest("a[href], button, input, textarea, select"))) cancel()
+  }
+
+  // While a press waits, fetches the dialog's code beside its stylesheet: the
+  // library does that when the pointer reaches its trigger's button.
+  const warm = () => pending && root.querySelector("button")
+    ?.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }))
+
   const load = () => loading ||= import(root.dataset.module)
-    .then((module) => module.mount(root))
+    .then((module) => module.mount(root, warm))
     .then((open) => {
       document.removeEventListener("click", onClick)
       document.removeEventListener("keydown", onKey)
+      document.removeEventListener("focusin", onFocus)
       if (pending) {
         // The library may still be fetching its palette: busy until focused.
         root.addEventListener("focusin", () => wait([]), { once: true })
@@ -62,6 +83,7 @@ const SCRIPT = `(() => {
     pending = { query, href: query === own && link.href }
     wait([link])
     load()
+    warm()
   }
 
   // A letter or "/" is matched by its physical key on a non-Latin layout.
@@ -80,8 +102,9 @@ const SCRIPT = `(() => {
       target.matches?.("textarea, select, input:not([type=checkbox], " +
         "[type=radio], [type=button], [type=submit], [type=reset], " +
         "[type=range], [type=color], [type=file], [type=image])")
+    // While a press waits, "/" is one of its words.
     return hotkeys.includes("/") && !typing && !event.ctrlKey &&
-      !event.metaKey && !event.altKey && is(event, "/", "Slash")
+      !event.metaKey && !event.altKey && is(event, "/", "Slash") && !pending
   }
 
   const onKey = (event) => {
@@ -91,12 +114,12 @@ const SCRIPT = `(() => {
       pending ||= { query: "" }
       wait(document.querySelectorAll("[data-nav-search]"))
       load()
+      warm()
     } else if (!pending) {
       return
     } else if (event.key === "Escape") {
       event.preventDefault()
-      pending = undefined
-      wait([])
+      cancel()
     } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
       // Typed after asking for search, before it is here. Enter changes
       // nothing, and must not press the focused link again.
@@ -112,6 +135,7 @@ const SCRIPT = `(() => {
 
   document.addEventListener("click", onClick)
   document.addEventListener("keydown", onKey)
+  document.addEventListener("focusin", onFocus)
   const idle = () => "requestIdleCallback" in window
     ? requestIdleCallback(load, { timeout: 2000 })
     : setTimeout(load, 200)

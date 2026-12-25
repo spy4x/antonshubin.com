@@ -42,15 +42,22 @@ async function heldPage(
   return { page, release: () => gate.resolve() }
 }
 
-/** Waits until the module has rendered the search into its container. */
+/**
+ * Waits until search is ready: rendered, its stylesheet applied, and so any
+ * waiting press handed on to the dialog.
+ */
 async function mounted(page: Page): Promise<void> {
   await page.waitForFunction(
     () =>
-      (document.querySelector("[data-site-search]")?.childElementCount ?? 0) >
-        0,
+      document.querySelector("[data-site-search] button") !== null &&
+      [...document.styleSheets].some((sheet) =>
+        sheet.href?.includes("/assets/palette-demo-")
+      ),
     undefined,
     { timeout: WAIT_MS },
   )
+  // The hand-on follows the stylesheet's load event.
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)))
 }
 
 /** Releases the module, then checks that one site search dialog opened. */
@@ -545,5 +552,229 @@ Deno.test("once the early press has opened the dialog, keys are its own", () =>
     await page.waitForURL((url) => url.pathname !== "/about", {
       timeout: WAIT_MS,
     })
+    await page.close()
+  }))
+
+Deno.test("a slash typed while a press waits is text", () =>
+  withSite(async (origin, browser) => {
+    for (const opener of ["Control+k", "/"]) {
+      const { page, release } = await heldPage(browser)
+      await page.goto(`${origin}/about`)
+      await page.keyboard.press(opener)
+      await page.keyboard.type("ci/cd")
+      await opensOnce(page, release)
+      assertEquals(
+        await page.locator(SITE_INPUT).inputValue(),
+        "ci/cd",
+        opener,
+      )
+      await page.close()
+    }
+  }))
+
+Deno.test("focus moving to a field or a link drops the waiting press", () =>
+  withSite(async (origin, browser) => {
+    const field = 'main input[type="email"]'
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/blog`)
+    await page.locator(RAIL).click()
+    await page.locator(field).first().focus()
+    await page.keyboard.type("me@x.io")
+    assertEquals(await page.locator(field).first().inputValue(), "me@x.io")
+    assertEquals(await busy(page), 0)
+    release()
+    await mounted(page)
+    assertEquals(await page.locator("dialog[open]").count(), 0)
+    await page.close()
+    ;({ page, release } = await heldPage(browser))
+    await page.goto(`${origin}/about`)
+    await page.locator(RAIL).click()
+    await focusLink(page)
+    assertEquals(await busy(page), 0, "a link")
+    release()
+    await mounted(page)
+    assertEquals(await page.locator("dialog[open]").count(), 0)
+    await page.close() // Every other kind of control.
+    ;({ page, release } = await heldPage(browser))
+    await page.goto(`${origin}/about`)
+    for (
+      const html of [
+        "<textarea></textarea>",
+        "<select><option>a</option></select>",
+        "<button>b</button>",
+        '<div contenteditable="true">c</div>',
+        '<div contenteditable="true"><span tabindex="0">d</span></div>',
+      ]
+    ) {
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement | null)?.blur()
+      )
+      await page.keyboard.press("Control+k")
+      assert(await busy(page) > 0, `${html}: no press waiting`)
+      await page.evaluate((html) => {
+        const main = document.querySelector("main")!
+        main.insertAdjacentHTML("afterbegin", html)
+        const added = main.firstElementChild!
+        ;((added.querySelector("span") ?? added) as HTMLElement).focus()
+      }, html)
+      assertEquals(await busy(page), 0, html)
+    }
+    release()
+    await mounted(page)
+    assertEquals(await page.locator("dialog[open]").count(), 0)
+    await page.close() // A dropped press goes nowhere on failure.
+    ;({ page, release } = await heldPage(browser, "abort"))
+    await page.goto(`${origin}/blog`)
+    const asked = navigations(page)
+    await page.locator(RAIL).click()
+    await page.locator(field).first().focus()
+    await fail(page, release)
+    assertEquals(asked, [])
+    await page.close()
+  }))
+
+Deno.test("focus on a search trigger or a plain container keeps the words", () =>
+  withSite(async (origin, browser) => {
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/blog`)
+    await page.locator(RAIL).click()
+    await page.keyboard.type("react")
+    await page.locator("a[data-search-trigger]").first().click()
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    await page.close()
+    ;({ page, release } = await heldPage(browser))
+    await page.goto(`${origin}/about`)
+    await page.keyboard.press("Control+k")
+    await page.locator("main").evaluate((main) => {
+      main.tabIndex = -1
+      main.focus()
+    })
+    await page.keyboard.type("react")
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    await page.close()
+  }))
+
+Deno.test("only the latest pressed trigger shows that it is waiting", () =>
+  withSite(async (origin, browser) => {
+    const { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/blog`)
+    const second = page.locator("a[data-search-trigger]").first()
+    await page.locator(RAIL).click()
+    await second.click()
+    assertEquals(await page.locator(RAIL).getAttribute("aria-busy"), null)
+    assertEquals(await second.getAttribute("aria-busy"), "true")
+    release()
+    await page.close()
+  }))
+
+/** The built name of the dialog's own code, which the library imports. */
+function paletteChunk(): string {
+  const assets = new URL("../_fresh/client/assets", import.meta.url)
+  const chunk = [...Deno.readDirSync(assets)].map((entry) => entry.name)
+    .find((name) => /^site-search-palette-.*\.js$/.test(name))
+  assert(chunk, "no built chunk for the dialog's code")
+  return chunk
+}
+
+/**
+ * Holds the dialog's stylesheet, and stops the module giving up on it after
+ * STYLE_LIMIT. `asked` resolves when the module asks for it.
+ */
+async function holdStylesheet(page: Page) {
+  await page.addInitScript(() => {
+    const real = globalThis.setTimeout
+    globalThis.setTimeout = ((run: () => void, ms?: number) =>
+      real(run, ms === 3000 ? 600_000 : ms)) as typeof setTimeout
+  })
+  const asked = Promise.withResolvers<void>()
+  const gate = Promise.withResolvers<void>()
+  await page.route("**/assets/palette-demo-*.css", async (route) => {
+    asked.resolve()
+    await gate.promise
+    await route.continue()
+  })
+  return { asked: asked.promise, release: () => gate.resolve() }
+}
+
+/** Whether the page asks for `file` within a few seconds. */
+const asksFor = (page: Page, file: string): Promise<boolean> =>
+  page.waitForRequest((request) => request.url().endsWith(file), {
+    timeout: 5000,
+  }).then(() => true, () => false)
+
+/**
+ * With the dialog's code in and its stylesheet still held: no press opens it,
+ * and releasing the stylesheet opens one.
+ */
+async function opensWithStylesheet(page: Page, release: () => void) {
+  await page.locator("[data-site-search] dialog").first().waitFor({
+    state: "attached",
+    timeout: WAIT_MS,
+  })
+  await page.keyboard.press("Control+k")
+  await page.locator(RAIL).click()
+  await page.waitForTimeout(200)
+  assertEquals(await page.locator("dialog[open]").count(), 0)
+  release()
+  await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
+  assertEquals(await page.locator("dialog[open]").count(), 1)
+}
+
+Deno.test("an early press fetches the dialog's code beside its stylesheet", () =>
+  withSite(async (origin, browser) => {
+    const { page, release } = await heldPage(browser)
+    const stylesheet = await holdStylesheet(page)
+    await page.goto(`${origin}/about`)
+    await page.locator(RAIL).click()
+    const fetched = asksFor(page, paletteChunk())
+    release()
+    await stylesheet.asked
+    assert(await fetched, "the dialog's code waited for the stylesheet")
+    await opensWithStylesheet(page, stylesheet.release)
+    await page.close()
+  }))
+
+Deno.test("a press during the stylesheet wait fetches the dialog's code", () =>
+  withSite(async (origin, browser) => {
+    const page = await newPage(browser, { viewport: DESKTOP })
+    const stylesheet = await holdStylesheet(page)
+    const chunk = paletteChunk()
+    const requests: string[] = []
+    page.on("request", (request) => requests.push(request.url()))
+    await page.goto(`${origin}/about`)
+    await stylesheet.asked
+    // Long enough for the render, and for a fetch that nobody asked for.
+    await page.waitForTimeout(1000)
+    assertEquals(
+      requests.filter((url) => url.endsWith(chunk)),
+      [],
+      "a visitor who never searches paid for the dialog's code",
+    )
+    const fetched = asksFor(page, chunk)
+    await page.locator(RAIL).click()
+    assert(await fetched, "the dialog's code waited for the stylesheet")
+    await opensWithStylesheet(page, stylesheet.release)
+    await page.close()
+  }))
+
+Deno.test("while the dialog's code is still coming, its trigger stays busy", () =>
+  withSite(async (origin, browser) => {
+    const { page, release } = await heldPage(browser)
+    const gate = Promise.withResolvers<void>()
+    await page.route(`**/assets/${paletteChunk()}`, async (route) => {
+      await gate.promise
+      await route.continue()
+    })
+    await page.goto(`${origin}/blog`)
+    await page.locator(RAIL).click()
+    release()
+    await mounted(page)
+    // The press is the library's now: focus elsewhere no longer drops it.
+    await page.locator('main input[type="email"]').first().focus()
+    assertEquals(await page.locator(RAIL).getAttribute("aria-busy"), "true")
+    gate.resolve()
+    await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
     await page.close()
   }))
