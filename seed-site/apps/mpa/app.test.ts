@@ -285,8 +285,7 @@ describe("securityHeadersMiddleware", () => {
         expect(await referrerPolicy(formPost(path, token)), `POST ${path}`).toBe("no-referrer")
       }
       expect(await referrerPolicy(`${page}?${query}`, failing), `${page} error`).toBe("no-referrer")
-      expect(await referrerPolicy(formPost(page, token), failing), `POST ${page} error`)
-        .toBe("no-referrer")
+      expect(await referrerPolicy(formPost(page, token), failing), page).toBe("no-referrer")
       // A mail program that takes the sentence's full stop into the link.
       expect(await referrerPolicy(`${page}.?${query}`), `${page}. mangled`).toBe("no-referrer")
     }

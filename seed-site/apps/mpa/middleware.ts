@@ -82,7 +82,8 @@ export function isPostPage(pathname: string): boolean {
 /**
  * The `Referrer-Policy` of the answer to `url`. Another site learns which site its visitor came
  * from, never which page; YouTube refuses an embed that carries no referrer (error 153). The
- * search page's address holds what the visitor typed, so not even this site's own server gets it.
+ * search page's address holds what the visitor typed, so no request made from that page carries it,
+ * not even one to this site.
  * A mailed link's page sends nothing at all, nor does any other address with a `token`, such as
  * that link mistyped. A page counts in any language, served or not, trailing slash or none.
  */
