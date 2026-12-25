@@ -137,5 +137,5 @@ export function mainContent(html: string): string {
  * links or words leaves out the footer's.
  */
 export function pageBody(html: string): string {
-  return between(html, `id="main-content"`, `<footer class="site-footer`)
+  return between(html, `id="main-content"`, "<footer")
 }

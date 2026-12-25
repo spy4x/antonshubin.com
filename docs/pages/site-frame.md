@@ -4,14 +4,16 @@ The frame is what every page shares (#293). `components/Layout.tsx` renders the
 nav, which owns `<main>`, and puts the phone header and the page
 (`#main-content`) inside it; `components/Footer.tsx` goes in the `Rail`'s
 `footer` slot, after `<main>`, so it keeps its `contentinfo` landmark. The
-footer is plain server markup on Desk with five parts: identity (name, `ROLE`,
-`LOCATION` and `TIMEZONE_LABEL`, the NeatSoft invoices sentence) and four
-labelled lists, Site (`lib/nav.ts`'s `siteItems` plus Privacy), Contact,
-Elsewhere and For machines. Below 768px the tab bar is docked at the window's
-foot. `assets/styles.css` makes its dock (the bar and the fade above it)
-`position: fixed` instead of the library's sticky, because axe's target-size
-rule (and so Lighthouse) counts a sticky bar's links as covering the links under
-it, and pads the shell by the dock's height so the footer still clears it.
+footer is the library's `SiteFooter`, server markup on Desk with five parts:
+identity (name, `ROLE`, `LOCATION` and `TIMEZONE_LABEL`, the NeatSoft invoices
+sentence), four link groups, each a `<nav>` named by its `<h2>`, Site
+(`lib/nav.ts`'s `siteItems` plus Privacy), Contact, Elsewhere and For machines,
+and the copyright line. An `http` link opens in the same tab and shows an icon.
+Below 768px the tab bar is docked at the window's foot. `assets/styles.css`
+makes its dock (the bar and the fade above it) `position: fixed` instead of the
+library's sticky, because axe's target-size rule (and so Lighthouse) counts a
+sticky bar's links as covering the links under it, and pads the shell by the
+dock's height so the footer still clears it.
 
 - `lib/profiles.ts` is the only list of profile URLs. The footer's Elsewhere
   group (`footerProfiles`), the `/book` side panel's email, Telegram and Upwork

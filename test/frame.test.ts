@@ -56,10 +56,12 @@ siteTest(
     for (const [path, html] of pages) {
       const footer = footerOf(html, path)
       assertEquals(count(html, /<footer\b/g), 1, `${path}: footers`)
-      assertEquals(count(footer, /<ul aria-labelledby=/g), 4, path)
+      assertEquals(count(footer, /<nav\b/g), 4, `${path}: footer groups`)
       for (const name of GROUPS) {
         assert(
-          new RegExp(`<p id="footer-[a-z]+"[^>]*>${name}</p>`).test(footer),
+          new RegExp(
+            `<nav\\b[^>]*aria-label="${name}"[^>]*><h2\\b[^>]*>${name}</h2>`,
+          ).test(footer),
           `${path}: footer lacks its "${name}" group`,
         )
       }
@@ -98,6 +100,22 @@ siteTest(
     assert(text.includes("Singapore (UTC+8)"), text)
     assert(text.includes(ROLE), text)
     assert(text.includes("NeatSoft PTE LTD"), text)
+  },
+)
+
+siteTest(
+  "footer links open in the same tab, and only the external ones carry an icon",
+  async (site) => {
+    const footer = footerOf(await site.html("/"), "/")
+    const links = [...footer.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+    let external = 0
+    for (const [link, attributes, body] of links) {
+      assert(!attributes.includes("target="), link)
+      const leaves = /href="https?:/.test(attributes)
+      if (leaves) external++
+      assertEquals(body.includes("<svg"), leaves, link)
+    }
+    assert(external > 0, "no external link in the footer")
   },
 )
 

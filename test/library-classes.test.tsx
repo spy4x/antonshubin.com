@@ -28,6 +28,7 @@ import Button, { buttonClass } from "../components/Button.tsx"
 import { BookCallLink } from "../components/BookCallLink.tsx"
 import { CiPill } from "../components/CiPill.tsx"
 import { Nav } from "../components/Nav.tsx"
+import { Footer } from "../components/Footer.tsx"
 import { PaletteSlice } from "../components/tools/preact-components/PaletteSlice.tsx"
 import { CommandPalette } from "@spy4x/preact-ui/command-palette"
 import { CopyButton } from "@spy4x/preact-ui/copy-button"
@@ -155,6 +156,7 @@ function renderedLibraryMarkup(): string {
   return [
     ...STATUSES.map((s) => render(<StatusMark status={s} />)),
     render(honeypotField("_website", "Website")),
+    render(<Footer canBook />),
     render(<Button href="/a">Link</Button>),
     render(<Button href="/a" variant="primary">Book</Button>),
     render(<Button size="sm">Small</Button>),
