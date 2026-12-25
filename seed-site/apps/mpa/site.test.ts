@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
@@ -32,6 +32,7 @@ import { handler as subscribe } from "./routes/[[lang]]/subscribe/index.ts"
 import { handler as theme } from "./routes/theme.js.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
+import { handler as llmsFull } from "./routes/llms-full.txt.ts"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
 import { pageMiddleware } from "./middleware.ts"
 // Seed's own site: see docs/start-a-product.md
@@ -103,6 +104,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .get("/theme.js", theme.GET!)
     .get("/sitemap.xml", sitemap.GET!)
     .get("/llms.txt", llms.GET!)
+    .get("/llms-full.txt", llmsFull.GET!)
     .get("/unsubscribe", unsubscribe.GET!)
     .handler()
 }
@@ -256,6 +258,23 @@ describe("the public website", () => {
     }
   })
 
+  it("fills the header's demo button on every page, since the home page's hero has none", async () => {
+    for (const path of ["/", "/terms"]) {
+      const { html } = await page(path)
+      const button = html.match(/<a\b[^>]*data-e2e="site-try-demo"[^>]*>/)?.[0]
+
+      expect(button, path).toContain("bg-primary-fill")
+    }
+  })
+
+  it("points every page's canonical address at the path pages.ts lists", async () => {
+    for (const { path } of SITE_PAGES) {
+      const { html } = await page(path)
+
+      expect(html, path).toContain(`<link rel="canonical" href="${site}${path}"`)
+    }
+  })
+
   it("gives every page the Seed mark as its tab icon and the canvas of the page's palette as its theme colour", async () => {
     for (const path of ["/", "/privacy", "/subscribe"]) {
       const { html } = await page(path)
@@ -335,7 +354,7 @@ describe("the public website", () => {
     it(`shares ${path} with the ${key} card, its size and its alt text`, async () => {
       const { html } = await page(path)
 
-      expect(metaContent(html, "og:image")).toBe(`${site}/og/${key}.png`)
+      expect(metaContent(html, "og:image")).toBe(`${site}${asset(`/og/${key}.png`)}`)
       expect(metaContent(html, "og:image:width")).toBe("1200")
       expect(metaContent(html, "og:image:height")).toBe("630")
       expect(metaContent(html, "og:image:alt")).toBe(ogImageAlt(key))
@@ -482,20 +501,89 @@ describe("the public website", () => {
     expect(await response.text()).toContain("prefers-color-scheme")
   })
 
-  it("shows the API reference from docs/token-api.md, with its sections and the footer link to it", async () => {
+  it("shows the API reference from docs/token-api.md, with its sections and no second docs link in the footer", async () => {
     const { status, html } = await page("/docs/api")
 
     expect(status).toBe(200)
     expect(headingOne(html)).toBe("API reference")
     expect(html).toContain(`<h2 id="quick-start">Quick start</h2>`)
     expect(hrefOf(linkNamed(html, "Quick start"))).toBe("#quick-start")
-    expect(hrefOf(linkNamed(html, "API docs"))).toBe("/docs/api")
+    expect(linkNamed(html, "API docs")).toBeUndefined()
     expect(hrefOf(linkNamed(html, "docs/token-api.md"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/token-api.md`,
     )
     expect(hrefOf(linkNamed(html, "Connect an AI assistant ↗ (on GitHub)"))).toBe(
       `${REPOSITORY_URL}/blob/main/docs/mcp.md`,
     )
+  })
+
+  it("links a guide's Markdown twin from its head, with no other page doing so", async () => {
+    const slug = PUBLISHED_GUIDES[0].slug
+    const link = `<link rel="alternate" type="text/markdown" href="${site}/docs/${slug}.md"`
+    expect((await page(`/docs/${slug}`)).html).toContain(link)
+    expect((await page(`/docs`)).html).not.toContain(`text/markdown`)
+  })
+
+  describe("the Markdown twin of a guide", () => {
+    const guide = PUBLISHED_GUIDES.find(({ slug }) => slug === `ai-agents`)!
+
+    for (const path of [`/docs/ai-agents.md`]) {
+      it(`answers ${path} with the guide's file text as text/markdown`, async () => {
+        const response = await handler(new Request(`${site}${path}`), info)
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get(`content-type`)).toBe(`text/markdown; charset=utf-8`)
+        expect(await response.text()).toBe(guide.text)
+      })
+    }
+
+    it("still draws the page at /docs/ai-agents", async () => {
+      const response = await handler(new Request(`${site}/docs/ai-agents`), info)
+
+      expect(response.status).toBe(200)
+      expect(response.headers.get(`content-type`)).toContain(`text/html`)
+    })
+
+    for (const path of [`/docs/handoff.md`, `/docs/nope.md`, `/docs/ai-agents.md.md`]) {
+      it(`answers 404 for ${path}, with the guide's 404 page`, async () => {
+        const { status, html } = await page(path)
+
+        expect(status).toBe(404)
+        expect(headingOne(html)).toBe("This doc isn't here")
+      })
+    }
+  })
+
+  it("holds every published guide's text in /llms-full.txt, in reading order", async () => {
+    const response = await handler(new Request(`${site}/llms-full.txt`), info)
+    const text = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get(`content-type`)).toBe(`text/plain; charset=utf-8`)
+    let from = 0
+    for (const { slug, text: guide } of PUBLISHED_GUIDES) {
+      const at = text.indexOf(guide, from)
+      expect(at, slug).toBeGreaterThanOrEqual(from)
+      from = at + guide.length
+    }
+  })
+
+  it("dates each page's WebPage in its structured data with the day its sitemap entry carries", async () => {
+    for (
+      const { path, updated } of SITE_PAGES.filter(({ path }) =>
+        ["/terms", "/docs/api"].includes(path)
+      )
+    ) {
+      const webPage = jsonLdGraph((await page(path)).html).find((entity) =>
+        isType(entity, "WebPage")
+      )
+
+      expect(webPage, path).toMatchObject({
+        "@id": `${site}${path}#webpage`,
+        url: `${site}${path}`,
+        dateModified: updated,
+      })
+    }
   })
 
   it("leads /docs with the list's first guide and words, then every published guide and the API reference under its group", async () => {
@@ -811,7 +899,7 @@ describe("the public website", () => {
       "/book": "2026-12-20T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",
-      "/docs/api": "2026-12-07T00:00:00.000Z",
+      "/docs/api": "2026-12-25T00:00:00.000Z",
       // With no history to read, as under `deno test`, the guides and the changelog carry the day
       // they were first published.
       "/docs": "2026-11-01T00:00:00.000Z",

@@ -157,7 +157,8 @@ function mappingOf(summary: ImportSummary): ColumnMap {
  * can re-read the open import when a hint for its group arrives ({@link refresh}); `groupId` is
  * that group while an import is open.
  *
- * Answers the page no longer waits for (another import opened, a newer check sent) are dropped.
+ * Answers the page no longer waits for (another import opened, the mapping changed while a check
+ * ran) are dropped. One check runs at a time; a change meanwhile sends one more after it.
  * A save or undo that got no answer keeps its idempotency key, so pressing again cannot act twice.
  */
 export function createImportsStore(
@@ -186,10 +187,16 @@ export function createImportsStore(
   /** Rows to save despite an overridable skip. */
   const keep = signal<readonly number[]>([])
   let openId: string | null = null
+  /** Bumped by every `startNew` and `loadRecent`, so a late answer for an earlier one is dropped. */
+  let recentReads = 0
   /** Bumped by every open and close, so a late answer for another import is dropped. */
   let opened = 0
   let checks = 0
   let pendingCheck: number | null = null
+  /** The `opened` of the check in flight, or `null`; one import has one check at a time. */
+  let checkRunning: number | null = null
+  /** Whether the mapping changed while that check ran, so one more check follows its answer. */
+  let checkAgain = false
   const keys = {
     upload: null as string | null,
     commit: null as string | null,
@@ -246,14 +253,31 @@ export function createImportsStore(
     else if (result.status === 404 && !cancelling.value) gone.value = true
   }
 
+  /**
+   * Checks the open import under the current mapping, one check at a time: the API refuses a
+   * second check of an import while one runs (429). A change while one runs waits for its answer,
+   * drops it as stale and sends one more check with the latest mapping.
+   */
   async function runCheck(): Promise<void> {
     const group = groupId.value
     const id = openId
     if (group === null || id === null) return
+    if (checkRunning === opened) {
+      checkAgain = true
+      return
+    }
     const mine = ++checks
+    const run = opened
+    checkRunning = run
+    checkAgain = false
     checking.value = true
     const result = await transport.check(group, id, sent(mapping.value))
+    if (checkRunning === run) checkRunning = null
     if (mine !== checks) return
+    if (checkAgain) {
+      void runCheck()
+      return
+    }
     checking.value = false
     if (result.ok) check.value = result.data
     else if (result.status === 409 || result.status === 404) refused(result)
@@ -286,13 +310,17 @@ export function createImportsStore(
 
     /** Reads the person's recent imports in `group`, newest first. */
     async loadRecent(group: string): Promise<void> {
+      const mine = ++recentReads
       const result = await transport.list(group)
+      // The picker may have opened for another group meanwhile: its answer is the one that counts.
+      if (mine !== recentReads) return
       if (result.ok) recent.value = result.data.imports
       else if (result.status === 403 && result.code === `ROLE_INSUFFICIENT`) forbidden.value = true
     },
 
     /** Clears what the picker showed, as it opens. */
     startNew(): void {
+      recentReads++
       uploadError.value = null
       forbidden.value = false
       recent.value = null

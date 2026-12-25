@@ -20,7 +20,7 @@ import { insertUser, team, withSchema } from "./group-team.ts"
  * Image processing (#464, docs/files.md) against a real Postgres built from schema.sql, with the
  * store, the folder on disk and `vips` faked: what the job keeps, what it deletes, and how a
  * profile picture is served before and after. Needs "DB_HOST", "DB_USER", "DB_PASS" and "DB_NAME"
- * (recipe in docs/handoff.md); it fails when they are missing.
+ * (`test:integration:throwaway`); it fails when they are missing.
  */
 
 /** A store that keeps what it was given and counts every put. */
@@ -31,6 +31,7 @@ function memoryFiles() {
     put: (key, body) => (puts.push(key), stored.set(key, body), Promise.resolve()),
     read: (key) => Promise.resolve(stored.get(key) ?? null),
     delete: (key) => (stored.delete(key), Promise.resolve()),
+    readRange: () => Promise.resolve(null),
     deleteOlderThan: () => Promise.resolve(0),
   }
   return { files, stored, puts }

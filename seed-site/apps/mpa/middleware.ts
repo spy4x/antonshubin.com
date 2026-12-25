@@ -1,5 +1,5 @@
 import type { MpaConfig } from "./config.ts"
-import { createApi } from "./api.ts"
+import { type Api, createApi } from "./api.ts"
 import { renderErrorPage } from "./error-page.tsx"
 import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
@@ -12,6 +12,7 @@ import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import { HTTPException } from "hono/http-exception"
 import { createSameOriginCheck } from "@spy4x/server/http/same-origin"
 import { securityHeaderList, withSecurityHeaders } from "@spy4x/server/http/security-headers"
+import { TURNSTILE_ORIGIN } from "@spy4x/server/http/turnstile"
 
 const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
 
@@ -26,12 +27,17 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  *
  * Every form posts to the MPA itself and redirects within it, so `form-action` stays `'self'`. With
  * analytics on, the Umami origin is allowed in `script-src` (its tracker) and `connect-src` (the
- * events it sends), and nowhere else.
+ * events it sends), and nowhere else. With the bot check on (docs/bot-check.md), Cloudflare's origin
+ * is allowed in `script-src` (Turnstile's script) and `frame-src` (its widget); framing the site
+ * itself stays forbidden.
  *
  * With `postImages`, `img-src` also allows any `https:` image: a blog post's cover and the images
  * in its body are `https:` addresses wherever the operator keeps them. Only operators write posts,
- * and an image runs no code. Only the blog's post pages get it ({@link isPostPage}); every other
- * page keeps `img-src 'self' data:`.
+ * and an image runs no code. Only the blog's list and post pages get it ({@link isBlogPage});
+ * every other page keeps `img-src 'self' data:`.
+ *
+ * With `embeddable`, another origin may embed the response (`Cross-Origin-Resource-Policy:
+ * cross-origin`), such as a feed reader that shows the images of the RSS feed.
  *
  * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
  * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
@@ -42,41 +48,44 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  */
 async function securityHeaderSet(
   config: MpaConfig,
-  { postImages, videoFrame, schedulerFrame }: {
+  { postImages, videoFrame, schedulerFrame, embeddable = false }: {
     postImages: boolean
     videoFrame: boolean
     schedulerFrame?: string
+    embeddable?: boolean
   },
 ): Promise<[string, string][]> {
   const umami = config.analytics?.origin
   // Vite's dev server injects the styles it hot-reloads and talks to the page over a WebSocket.
   const dev: boolean = import.meta.env?.DEV ?? false
-  const headers = await securityHeaderList({
+  const botCheck = config.botCheckSiteKey ? [TURNSTILE_ORIGIN] : []
+  const scriptSrc = [...(umami ? [umami] : []), ...botCheck]
+  const frameSrc = [
+    ...botCheck,
+    ...(videoFrame ? [YOUTUBE_FRAME_ORIGIN] : []),
+    ...(schedulerFrame ? [schedulerFrame] : []),
+  ]
+  return await securityHeaderList({
+    ...(embeddable ? { crossOriginResourcePolicy: `cross-origin` as const } : {}),
     extraSources: {
       ...(postImages ? { imgSrc: [`https:`] } : {}),
-      ...(umami ? { scriptSrc: [umami], connectSrc: [umami] } : {}),
+      ...(scriptSrc.length ? { scriptSrc } : {}),
+      ...(frameSrc.length ? { frameSrc } : {}),
+      ...(umami ? { connectSrc: [umami] } : {}),
       ...(dev
         ? { styleSrc: [`'unsafe-inline'`], connectSrc: [...(umami ? [umami] : []), `ws:`] }
         : {}),
     },
   })
-  // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
-  const frames = [
-    ...(videoFrame ? [YOUTUBE_FRAME_ORIGIN] : []),
-    ...(schedulerFrame ? [schedulerFrame] : []),
-  ]
-  return frames.length > 0
-    ? headers.map(([name, value]) =>
-      name.toLowerCase() === `content-security-policy`
-        ? [name, `${value}; frame-src 'self' ${frames.join(` `)}`]
-        : [name, value]
-    )
-    : headers
 }
 
-/** Whether `pathname` is under `/blog/` in any language: a post's page, which shows its images. */
-export function isPostPage(pathname: string): boolean {
-  return pathLanguage(pathname).path.startsWith(`${BLOG_PATH}/`)
+/**
+ * Whether `pathname` is the blog's list or under `/blog/` in any language: a page that shows
+ * posts' images.
+ */
+export function isBlogPage(pathname: string): boolean {
+  const { path } = pathLanguage(pathname)
+  return path === BLOG_PATH || path.startsWith(`${BLOG_PATH}/`)
 }
 
 /**
@@ -112,8 +121,13 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
     videoFrame: false,
     schedulerFrame: config.scheduleUrl && new URL(config.scheduleUrl).origin,
   })
+  const images = await securityHeaderSet(config, {
+    postImages: false,
+    videoFrame: false,
+    embeddable: true,
+  })
   return define.middleware(async (ctx) => {
-    const set = isPostPage(ctx.url.pathname)
+    const set = isBlogPage(ctx.url.pathname)
       ? posts
       : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
       ? home
@@ -126,8 +140,9 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
     } catch (error) {
       response = errorResponse(error)
     }
+    const image = response.headers.get(`content-type`)?.toLowerCase().startsWith(`image/`)
     return withSecurityHeaders(response, [
-      ...set,
+      ...(image ? images : set),
       [`Referrer-Policy`, referrerPolicy(ctx.url)],
     ])
   })
@@ -145,7 +160,8 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    newsletter is on, as `newsletter()` says. It is required, so a
  *    caller cannot leave the status out by accident: the website starts through
  *    {@link newsletterPageMiddleware}, whether the notes are on (`config.notes`, missing counts as
- *    on), and where analytics go, if anywhere;
+ *    on), and where analytics go, if anywhere. A browser's `GET` of a page while the newsletter is
+ *    on also gets a fresh form ticket from the API (`State.formTicket`), none when the call fails;
  * 4. answers a form it cannot read with the status `readFormBody` names (413, 408 or 400);
  * 5. answers any other error, the 404 of an unknown address included, with the error page inside
  *    the site's frame (`error-page.tsx`);
@@ -197,8 +213,12 @@ export function pageMiddleware(
       fetch,
     })
     ctx.state.newsletter = newsletter()
+    if (ctx.state.newsletter && isPageView(ctx.req)) {
+      ctx.state.formTicket = await formTicket(ctx.state.api)
+    }
     ctx.state.notes = config.notes !== false
     ctx.state.analytics = config.analytics
+    ctx.state.botCheckSiteKey = config.botCheckSiteKey
     let response: Response
     try {
       response = await ctx.next()
@@ -236,9 +256,21 @@ const READS = [`GET`, `HEAD`]
 
 const NEWSLETTER_PATHS: string[] = Object.values(FORM_ACTIONS)
 
+/** A browser opening a page, the only request whose newsletter forms need a ticket. */
+function isPageView(request: Request): boolean {
+  return request.method === `GET` && (request.headers.get(`accept`) ?? ``).includes(`text/html`)
+}
+
+/** A fresh form ticket from the API, or `undefined` when it gives none: the form then posts none. */
+async function formTicket(api: Api): Promise<string | undefined> {
+  const answer = await api.call(`GET`, `/api/subscribers/ticket`)
+  const ticket = answer.status === 200 && (answer.body as { ticket?: unknown } | null)?.ticket
+  return typeof ticket === `string` ? ticket : undefined
+}
+
 function withPageHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers)
-  if (NEWSLETTER_PATHS.includes(pathLanguage(pathname).path)) {
+  if (NEWSLETTER_PATHS.includes(pathLanguage(pathname.replace(/\/+$/, ``) || `/`).path)) {
     headers.set("cache-control", "no-store")
   } else if (
     !headers.has("cache-control") && headers.get("content-type")?.startsWith("text/html")
@@ -281,11 +313,10 @@ export const UNVERSIONED_FILE_CACHE = "public, max-age=3600"
  * carries no build id.
  *
  * `staticFiles` sends a file as immutable for a year when its address carries the build id
- * (`?__v=`, which the renderer adds to every `<img>`) or a hashed name (`/assets/`). Any other
- * file, such as a font
- * the stylesheet names or the Open Graph image a crawler fetches, it sends as never to be stored,
- * so every page view downloads it again. Such a file can change in the next deploy under the same
- * address, so it must not be immutable: a browser keeps it for {@link UNVERSIONED_FILE_CACHE} and
+ * (`?__v=`, which the renderer adds to every `<img>`, the Open Graph image and,
+ * at build time, the stylesheet's fonts) or a hashed name (`/assets/`). Any other file, such as the
+ * favicon, it sends as never to be stored, so every page view downloads it again. Such a file can
+ * change in the next deploy under the same address, so it must not be immutable: a browser keeps it for {@link UNVERSIONED_FILE_CACHE} and
  * then revalidates it with its ETag. In development Vite serves the files and this rule does not
  * apply.
  */

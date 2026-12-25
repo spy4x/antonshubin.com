@@ -1,5 +1,5 @@
 import type { ComponentChildren, JSX } from "preact"
-import { Head } from "@spy4x/preact-server"
+import { asset, Head } from "@spy4x/preact-server"
 import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
@@ -24,8 +24,7 @@ import { FORM_ACTIONS, SCREEN_PATHS } from "@ui/progressive.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY } from "./brand.ts"
-import { API_DOCS_PATH } from "./api-docs.ts"
-import { CHANGELOG_PATH } from "./changelog.ts"
+import { CHANGELOG_FORMAT, CHANGELOG_PATH } from "./changelog.ts"
 import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
 import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
@@ -65,7 +64,7 @@ export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> =
   },
   subscribe: {
     headline: `What shipped in Seed, briefly.`,
-    line: `A short email when it changes`,
+    line: `A short email when Seed has news`,
   },
   about: {
     headline: `About Anton Shubin`,
@@ -226,6 +225,8 @@ export interface SitePageHead {
   ogType?: `website` | `article` | `profile`
   /** Structured data about the page, such as a FAQ or the software, for its JSON-LD graph. */
   jsonLd?: readonly unknown[]
+  /** The path of the page's Markdown twin, linked from the head: `/docs/deploy.md`. */
+  markdown?: string
 }
 
 /**
@@ -267,7 +268,7 @@ export function languageAlternates(
 export interface SiteFrameProps {
   /**
    * The request's state: the website's own origin for canonical links, the SPA's for actions, and
-   * whether the footer offers the newsletter and the API docs.
+   * whether the footer offers the newsletter.
    */
   state: Pick<
     State,
@@ -276,7 +277,7 @@ export interface SiteFrameProps {
     | "demoOrigin"
     | "scheduleUrl"
     | "newsletter"
-    | "notes"
+    | "formTicket"
     | "blog"
     | "blogLanguages"
     | "contactLinks"
@@ -336,7 +337,7 @@ export function SiteFrame(
           description={head.description}
           canonical={`${origin}${localePath(head.oneLanguage ? DEFAULT_LANGUAGE : language, path)}`}
           ogType={head.ogType}
-          ogImage={head.image?.url ?? `${origin}/og/${og}.png`}
+          ogImage={head.image?.url ?? `${origin}${asset(`/og/${og}.png`)}`}
           imageAlt={head.image?.alt ?? ogImageAlt(og)}
           imageWidth={head.image ? head.image.width : OG_IMAGE_SIZE.width}
           imageHeight={head.image ? head.image.height : OG_IMAGE_SIZE.height}
@@ -347,6 +348,9 @@ export function SiteFrame(
           alternates={languageAlternates(origin, path, head)
             .map(({ hreflang, href }) => ({ lang: hreflang, url: href }))}
         />
+        {head.markdown && (
+          <link rel="alternate" type="text/markdown" href={`${origin}${head.markdown}`} />
+        )}
         {blog && (
           <link
             rel="alternate"
@@ -431,8 +435,10 @@ export function SiteFrame(
             <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
           </div>
         }
-        groups={footerGroups(t, href, path, spa, blog, state.notes, state.contactLinks ?? [])}
-        aside={state.newsletter && footerNewsletter ? <FooterNewsletter /> : undefined}
+        groups={footerGroups(t, href, path, spa, blog, state.contactLinks ?? [])}
+        aside={state.newsletter && footerNewsletter
+          ? <FooterNewsletter ticket={state.formTicket} />
+          : undefined}
         bottom={
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <p>
@@ -484,12 +490,37 @@ export interface LegalPageProps extends Omit<SiteFrameProps, "head"> {
   /** The `<title>` and social title, when it says more than the `h1`. Defaults to `title`. */
   headTitle?: string
   description: string
-  /** The date the text last changed, as people read it, such as `16 October 2026`. */
+  /** The day the text last changed, `YYYY-MM-DD`: shown as `16 October 2026` and in the JSON-LD. */
   updated: string
   /** The page's `h2` anchors, for its table of contents. */
   sections: readonly { label: string; href: string }[]
   /** Shown under the date in place of the legal notice, on a page that is not a legal one. */
   lead?: ComponentChildren
+}
+
+/**
+ * A translated page's `WebPage` entity: its head, the day it last changed and its author, about
+ * Seed. `head` is the one the page's `<head>` uses, so the two never differ.
+ */
+export function webPageJsonLd(
+  origin: string,
+  language: Language,
+  path: string,
+  head: { title: string; description: string },
+  dateModified: string,
+): unknown {
+  const url = `${origin}${localePath(language, path)}`
+  return {
+    "@type": `WebPage`,
+    "@id": `${url}#webpage`,
+    url,
+    name: head.title,
+    description: head.description,
+    inLanguage: language,
+    dateModified,
+    author: { "@id": PERSON_JSON_LD["@id"] },
+    about: { "@id": softwareId(origin) },
+  }
 }
 
 /**
@@ -502,6 +533,7 @@ function legalPageJsonLd(
   crumb: string,
   name: string,
   description: string,
+  updated: string,
 ): unknown[] {
   const url = `${origin}${path}`
   return [
@@ -512,6 +544,7 @@ function legalPageJsonLd(
       name,
       description,
       inLanguage: DEFAULT_LANGUAGE,
+      dateModified: updated,
       isPartOf: { "@id": `${origin}/#website` },
     },
     siteBreadcrumbsJsonLd(origin, path, crumb),
@@ -539,7 +572,14 @@ export function LegalPage(
         title: headTitle ?? title,
         description,
         oneLanguage: true,
-        jsonLd: legalPageJsonLd(state.webAppOrigin, path, title, headTitle ?? title, description),
+        jsonLd: legalPageJsonLd(
+          state.webAppOrigin,
+          path,
+          title,
+          headTitle ?? title,
+          description,
+          updated,
+        ),
       }}
     >
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -551,7 +591,7 @@ export function LegalPage(
           <header class="flex max-w-3xl flex-col gap-4">
             <h1 class="text-3xl font-semibold tracking-tight lg:text-4xl">{title}</h1>
             <p class="font-mono text-sm text-muted">
-              {en.t(`LegalPage.updated`, { date: updated })}
+              {en.t(`LegalPage.updated`, { date: CHANGELOG_FORMAT.date(updated, `long`) })}
             </p>
             {lead ?? (
               <Notice title={en.t(`LegalPage.noticeTitle`)}>
@@ -591,8 +631,7 @@ export function sectionLinks(
 
 /**
  * The footer's link columns: the product, the source, the person and rules behind it, and, once the
- * operator has added any, the contact links. The Blog link is there once a post is live, and the
- * API docs link while the notes are on.
+ * operator has added any, the contact links. The Blog link is there once a post is live.
  */
 function footerGroups(
   t: Translator<string>,
@@ -600,7 +639,6 @@ function footerGroups(
   path: string,
   spa: { signIn: string; try: string },
   blog: boolean,
-  notes: boolean,
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
   const contact: SiteFooterGroup[] = contactLinks.length > 0
@@ -626,7 +664,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
         { label: t.t(`SiteFooter.quickStart`), href: section(`/`, `quick-start`) },
         { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
-        ...(notes ? [{ label: t.t(`SiteFooter.apiDocs`), href: href(API_DOCS_PATH) }] : []),
         { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
       ],
     },
@@ -649,13 +686,13 @@ function footerGroups(
 }
 
 /** The footer's newsletter: a heading, one line on what it sends, and {@link NewsletterForm}. */
-function FooterNewsletter(): JSX.Element {
+function FooterNewsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t } = useSite()
   return (
     <section aria-labelledby="footer-news" class="flex flex-col gap-3">
       <h2 id="footer-news" class="text-sm font-semibold">{t.t(`FooterNewsletter.title`)}</h2>
       <p class="text-sm text-muted">{t.t(`FooterNewsletter.lead`, { site: SITE_NAME })}</p>
-      <NewsletterForm id="footer" />
+      <NewsletterForm id="footer" ticket={ticket} />
     </section>
   )
 }
@@ -665,8 +702,11 @@ function FooterNewsletter(): JSX.Element {
  * page's language, so it works without JavaScript and answers in that language. `id` names its
  * field (`<id>-email`) and its `data-e2e` hooks, so two forms never share an id; a page shows at
  * most one besides the footer's, and hides the footer's then (`SiteFrameProps.footerNewsletter`).
+ * `ticket` is the page view's `State.formTicket`, posted as a hidden field when there is one.
  */
-export function NewsletterForm({ id }: { id: string }): JSX.Element {
+export function NewsletterForm(
+  { id, ticket }: { id: string; ticket?: string },
+): JSX.Element {
   const { t, href, language } = useSite()
   return (
     <form
@@ -678,6 +718,7 @@ export function NewsletterForm({ id }: { id: string }): JSX.Element {
       {honeypotField(HONEYPOT_FIELD_NAME, t.t(`NewsletterForm.honeypot`))}
       <input type="hidden" name="list" value={DEFAULT_SUBSCRIBER_LIST} />
       <input type="hidden" name="language" value={language} />
+      {ticket && <input type="hidden" name="ticket" value={ticket} />}
       <label for={`${id}-email`} class="sr-only">{t.t(`NewsletterForm.email`)}</label>
       <Input
         id={`${id}-email`}
