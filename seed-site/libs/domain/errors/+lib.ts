@@ -19,6 +19,7 @@ import type { BillingErrorCode, PlanErrorCode } from "@domain/billing"
 import type { BlogErrorCode, BlogSharingErrorCode, BlogVideoErrorCode } from "@domain/blog"
 import type { CatalogErrorCode } from "@domain/catalog"
 import type { ContactLinkErrorCode } from "@domain/contact-links"
+import type { FeedbackErrorCode } from "@domain/feedback"
 import type { GroupErrorCode, InvitationErrorCode } from "@domain/groups"
 import type {
   AccessErrorCode,
@@ -73,6 +74,8 @@ export const API_ERROR_REASONS = [
   `DEMO_ADMIN_ELSEWHERE`,
   /** The call needs the file store, and this server runs with files off (`FILES=false`). */
   `FILES_OFF`,
+  /** The bot check is on and Cloudflare did not answer in time: nothing was mailed. */
+  `BOT_CHECK_UNAVAILABLE`,
 ] as const
 
 /** Every `reason` an error may carry. Closed: the compiler refuses one that is not listed. */
@@ -88,6 +91,7 @@ export type ErrorReason =
   | BlogVideoErrorCode
   | CatalogErrorCode
   | ContactLinkErrorCode
+  | FeedbackErrorCode
   | GroupErrorCode
   | InvitationErrorCode
   | ImportErrorCode

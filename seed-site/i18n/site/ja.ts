@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "GitHubのソースコード",
   "SiteFooter.issue": "問題を報告",
   "SiteFooter.quickStart": "クイックスタート",
-  "SiteFooter.apiDocs": "APIドキュメント",
   "SiteFooter.docs": "ドキュメント",
   "SiteFooter.changelog": "変更履歴",
   "SiteFooter.company": "運営",
@@ -52,6 +51,11 @@ export default {
   "SubscribeForm.email": "メールアドレス",
   "SubscribeForm.sending": "送信中…",
   "SubscribeForm.submit": "購読する",
+  "SubscribeForm.botCheckHandoff":
+    "あと一歩です。下の確認が完了すると、このページが自動的に登録を送信します。何も起こらない場合は「購読する」を押してください。",
+  "SubscribeForm.botCheckRefused": "人間であることを確認してから、もう一度お試しください。",
+  "SubscribeForm.botCheckNoScript":
+    "ボット対策の確認にはJavaScriptが必要です。購読するには、ブラウザでJavaScriptを有効にしてください。",
   "SubscriptionConfirm.askAgain": "新しいリンクをリクエスト",
   "SubscriptionConfirm.doneTitle": "購読が完了しました",
   "SubscriptionConfirm.doneText":
@@ -125,6 +129,44 @@ export default {
   "HomeHero.lead":
     "Seedは、実際のプロダクトが動いている無料のSaaSスターターです。新規登録、決済、グループ、管理画面はもう動くので、作るのはあなたのプロダクトならではの部分だけです。",
   "HomeHero.github": "GitHubで見る",
+  "BuiltOnSeed.issuemill":
+    "GitHubのissueをもとに私のAIコーディングエージェントを動かし、すべての変更を取り込む前にレビューします。私は毎日使っていますが、新しいユーザーはまだ受け付けていません。",
+  "BuiltOnSeed.issuemillLink": "Issuemillについて",
+  "BuiltWith.title": "Seedで作ったプロダクト：実際に動いているサービス",
+  "BuiltWith.description":
+    "私自身のプロダクトであるPursekinとIssuemillは、無料のSaaSスターターSeedで作られています。Seedが何を提供し、それぞれが何を加えたかを紹介します。",
+  "BuiltWith.crumb": "Seedで作ったプロダクト",
+  "BuiltWith.heading": "Seedで作ったプロダクト",
+  "BuiltWith.lead":
+    "ここにあるプロダクトはどちらも私のものです。Seedの上に作っているので、足りないところに気づいたら、まずSeedで直します。それぞれがSeedから何を受け取り、何を加えたかを紹介します。",
+  "BuiltWith.gave": "Seedが提供したもの",
+  "BuiltWith.added": "独自に加えたもの",
+  "BuiltWith.visit": "<name>{site}</name>を見る",
+  "BuiltWith.demo": "デモを開く",
+  "BuiltWith.code": "GitHubでソースを見る",
+  "BuiltWith.end": "自分のプロダクトを作りませんか？<link>Seedでプロダクトを始める</link>",
+  "BuiltWith.pursekin":
+    "個人や家族のための家計管理アプリで、複数の通貨を自由に組み合わせて使えます。",
+  "BuiltWith.pursekinStatus":
+    "デモはアカウントなしで開けます。有料のクラウド版が公開されるまで、登録は招待制です。",
+  "BuiltWith.pursekinGave":
+    "ログイン、ロール付きのグループとしての世帯、すべての端末でのリアルタイム同期、オフラインアプリ、9言語対応、管理画面、1台のサーバーへのデプロイ。",
+  "BuiltWith.pursekinAdded":
+    "どの通貨でも使えて合計をまとめて見られる口座、予算、振替、定期的な支払い、スプレッドシートへの書き出し、Telegramボット。",
+  "BuiltWith.pursekinAlt":
+    "サンプル世帯の過去30日間を表示したPursekinの概要画面：収入€3,800.00、支出€1,534.20、残り€2,265.80。",
+  "BuiltWith.issuemill":
+    "GitHubのissueをもとに私のAIコーディングエージェントを動かし、すべての変更を取り込む前にレビューします。",
+  "BuiltWith.issuemillStatus":
+    "私は毎日使っています。新しいユーザーはまだ受け付けておらず、コードは非公開です。",
+  "BuiltWith.issuemillGave": "ログイン、管理画面、9言語のWebサイト、1台のサーバーへのデプロイ。",
+  "BuiltWith.issuemillAdded":
+    "issueの取得、エージェントの実行、マージ前のレビュー、すべての実行を一覧できるダッシュボード。",
+  "FeatureSignIn.mcp":
+    "MCPエンドポイント<code>/api/v1/mcp</code>：ClaudeやGeminiを1つのグループに対して承認し、いつでも取り消せます。<guide>設定方法を見る</guide>",
+  "FeaturePush.fact5":
+    "グループの変更をまとめた週次ダイジェストメール。本人がオンにするまでオフで、曜日・時刻・タイムゾーンはプロフィールで選べます",
+  "FeatureAdmin.fact4": "アプリ内フィードバック。F キーで送られた声が管理画面に届く",
   "Blog.title": "ブログ",
   "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
@@ -150,6 +192,9 @@ export default {
     "新しい記事が出たときや何かをリリースしたときに、短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
   "Blog.readNext": "次に読む",
   "Blog.morePosts": "ほかの記事",
+  "Blog.comments": "コメント",
+  "Blog.commentByNobody": "読者",
+  "Blog.writeComment": "コメントを書く",
   "Blog.breadcrumb": "パンくずリスト",
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",
@@ -173,6 +218,8 @@ export default {
     "Seedの送信キューを再現したモデルです。実際のキューはIndexedDBにあり、書き込みごとに冪等キーを付けて送信します。",
   "PostFigure.OfflineSyncDemo.fallback":
     "オフラインでは、新しいメモは端末に保存され「同期待ち」と表示されます。ネットワークが戻ると、キューは書いた順にサーバーへ送られます。",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "オフラインで、同期待ちのメモが1件ある状態を表示しています。自分で試すにはJavaScriptを有効にしてください。",
   "PostFigure.CostCalculator.title": "デモのProプランでチームにかかる費用",
   "PostFigure.CostCalculator.lead": "Proはメンバーごとの課金です。チームの人数を設定してください。",
   "PostFigure.CostCalculator.members": "チームのメンバー",
@@ -225,6 +272,81 @@ export default {
   "SearchPage.title": "検索",
   "SearchPage.description": "{site}のサイト内を検索：ページ、機能、料金、比較。",
   "SearchPage.label": "サイト内を検索",
+  "GetApp.title": "{site}をスマートフォンやパソコンにインストール",
+  "GetApp.description":
+    "数回タップするだけで{site}をスマートフォンやパソコンに追加できます。iPhone、iPad、Android、パソコンそれぞれの手順を紹介します。アプリストアは不要で、オフラインでも使えます。",
+  "GetApp.lead":
+    "{site}はアプリストアではなく、ブラウザからインストールします。専用のアイコンができ、ほかのアプリと同じように開けます。数回タップするだけです。",
+  "GetApp.open": "{site}を開く",
+  "GetApp.benefits": "専用アイコン · 全画面で開く · オフラインで使える · アプリストア不要",
+  "GetApp.devices": "デバイス",
+  "GetApp.yourDevice": "お使いのデバイス",
+  "GetApp.notYours": "お使いのデバイスと違いますか？下から選んでください。",
+  "GetApp.unknown": "お使いのデバイスを選んで手順をご確認ください。",
+  "GetApp.navLink": "アプリを入手",
+  "GetApp.iosHeading": "iPhone・iPad",
+  "GetApp.iosSafari": "Safari",
+  "GetApp.iosStep1": "上のボタンから{site}をSafariで開きます。",
+  "GetApp.iosStep2":
+    "「共有」をタップします。iPhoneでは画面の下部、または•••ボタンの中にあります。iPadでは右上にあります。",
+  "GetApp.iosStep3":
+    "下にスクロールして「ホーム画面に追加」をタップします。「Webアプリとして開く」が表示されたら、オンのままにします。最後に「追加」をタップします。",
+  "GetApp.iosDone": "{site}がホーム画面に追加されました。ホーム画面から開けます。",
+  "GetApp.iosOther": "Chrome、Firefox、Edge",
+  "GetApp.iosOtherText":
+    "アドレスバーの横にある「共有」をタップし、「ホーム画面に追加」、「追加」の順にタップします。",
+  "GetApp.inAppTitle": "まずこのページをSafariで開いてください",
+  "GetApp.inAppText":
+    "このページはInstagramやGmailなど、ほかのアプリの中で開かれています。それらのアプリからは{site}をホーム画面に追加できません。アプリの•••または「共有」ボタンをタップし、「Safariで開く」または「ブラウザで開く」を選んでから、下の手順に進んでください。",
+  "GetApp.iosAlt": "iPhoneのSafari。「共有」ボタンに印が付いています。",
+  "GetApp.androidHeading": "Android",
+  "GetApp.androidChrome": "Chrome",
+  "GetApp.androidStep1":
+    "上のボタンから{site}をChromeで開きます。Chromeがインストールを提案したら、「インストール」をタップします。これで完了です。",
+  "GetApp.androidStep2": "提案が出ない場合は、右上の⋮メニューをタップします。",
+  "GetApp.androidStep3":
+    "「アプリをインストール」または「ホーム画面に追加」をタップし、「インストール」をタップします。",
+  "GetApp.androidDone": "{site}がほかのアプリと並びました。アプリ一覧から開けます。",
+  "GetApp.samsung": "Samsung Internet",
+  "GetApp.samsungText":
+    "アドレスバーのインストールアイコンをタップします。見当たらない場合は、≡メニューを開いて「ページを追加」、「ホーム画面」の順にタップします。ほかのブラウザでは、メニューで「インストール」または「ホーム画面に追加」を探してください。",
+  "GetApp.androidAlt": "AndroidスマートフォンのChrome。⋮メニューに印が付いています。",
+  "GetApp.desktopHeading": "パソコン",
+  "GetApp.desktopChrome": "Chrome・Edge",
+  "GetApp.desktopStep1": "上のボタンから{site}を開きます。",
+  "GetApp.desktopStep2":
+    "アドレスバーの端にあるインストールアイコンをクリックします。アイコンがない場合、Chromeでは⋮メニューから「キャスト、保存、共有」、「ページをアプリとしてインストール」の順に選びます。Edgeでは•••メニューから「アプリ」、「このサイトをアプリとしてインストール」の順に選びます。",
+  "GetApp.desktopStep3":
+    "「インストール」をクリックします。{site}が専用のウィンドウで開き、ほかのアプリと並んでアイコンが追加されます。",
+  "GetApp.macSafari": "MacのSafari",
+  "GetApp.macText":
+    "メニューバーで「ファイル」、「Dockに追加」の順に選び、「追加」をクリックします。macOS Sonoma以降が必要です。",
+  "GetApp.ipadText": "iPadをお使いですか？<link>iPhone・iPadの手順</link>をご覧ください。",
+  "GetApp.firefox": "Firefox",
+  "GetApp.firefoxText":
+    "パソコン版のFirefoxはまだアプリをインストールできません。{site}をChrome、Edge、Safariで開くか、そのままFirefoxでお使いください。",
+  "GetApp.desktopAlt": "パソコンのChrome。アドレスバーのインストールアイコンに印が付いています。",
+  "GetApp.faqHeading": "よくある質問",
+  "GetApp.faqRealQ": "本物のアプリですか？",
+  "GetApp.faqRealA":
+    "はい。専用のアイコンがあり、アドレスバーのない専用のウィンドウで開き、インターネットなしでも動きます。ストアではなくブラウザからインストールするので、先にダウンロードするものはありません。",
+  "GetApp.faqSafeQ": "安全ですか？",
+  "GetApp.faqSafeA":
+    "はい。ほかのWebサイトと同じく、ブラウザの保護機能の中で動きます。ほかのアプリやファイル、連絡先は見えず、通知を送る前には許可を求めます。送受信するデータはすべて暗号化されます。",
+  "GetApp.faqSpaceQ": "容量を使いますか？",
+  "GetApp.faqSpaceA":
+    "ごくわずかです。インターネットなしでも動くように、自身のファイルと開いたデータを保存します。ストアのアプリよりずっと小さいのが普通です。",
+  "GetApp.faqRemoveQ": "削除するには？",
+  "GetApp.faqRemoveA":
+    "スマートフォンでは、アイコンを長押しして削除を選びます。パソコンでは、アプリのメニューを開いて「アンインストール」を選ぶか、Dockからドラッグして外します。アカウントは残り、いつでもまたインストールできます。",
+  "GetApp.faqStoreQ": "App StoreやGoogle Playにアプリはありますか？",
+  "GetApp.faqStoreA":
+    "まだありません。このページからインストールするアプリが{site}のすべてで、アカウントもデータも同じです。",
+  "GetApp.faqStoreAWithLinks":
+    "はい、上にリンクがあります。ストアのアプリもこのページからインストールするアプリも同じ{site}で、アカウントも同じです。",
+  "GetApp.storesHeading": "アプリストアでも配信中",
+  "GetApp.appStore": "App Storeからダウンロード",
+  "GetApp.googlePlay": "Google Play で手に入れよう",
   "SearchPage.submit": "検索",
   "SearchPage.prompt": "探しているものを入力してください（例：「料金」「Stripe」）。",
   "SearchPage.results": "「{query}」の検索結果",

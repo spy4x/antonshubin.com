@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Código no GitHub",
   "SiteFooter.issue": "Relatar um problema",
   "SiteFooter.quickStart": "Primeiros passos",
-  "SiteFooter.apiDocs": "Documentação da API",
   "SiteFooter.docs": "Documentação",
   "SiteFooter.changelog": "Registro de mudanças",
   "SiteFooter.company": "Sobre",
@@ -52,6 +51,11 @@ export default {
   "SubscribeForm.email": "E-mail",
   "SubscribeForm.sending": "Enviando…",
   "SubscribeForm.submit": "Inscrever-se",
+  "SubscribeForm.botCheckHandoff":
+    "Só mais um passo: quando a verificação abaixo for concluída, esta página enviará sua inscrição automaticamente. Se nada acontecer, pressione “Inscrever-se”.",
+  "SubscribeForm.botCheckRefused": "Confirme que você é uma pessoa e tente de novo.",
+  "SubscribeForm.botCheckNoScript":
+    "A verificação anti-robô precisa de JavaScript. Ative-o no navegador para se inscrever.",
   "SubscriptionConfirm.askAgain": "Pedir um link novo",
   "SubscriptionConfirm.doneTitle": "Inscrição confirmada",
   "SubscriptionConfirm.doneText":
@@ -122,6 +126,46 @@ export default {
   "HomeHero.lead":
     "O Seed é o starter kit de SaaS gratuito que já roda produtos reais. Cadastro, pagamentos, grupos e painel de administração já funcionam, então você só constrói a parte que torna o produto seu.",
   "HomeHero.github": "Ver no GitHub",
+  "BuiltOnSeed.issuemill":
+    "Ele coloca meus agentes de IA para programar em issues do GitHub, com uma revisão antes de cada mudança entrar. Uso todo dia, e ele ainda não aceita novos usuários.",
+  "BuiltOnSeed.issuemillLink": "Sobre o Issuemill",
+  "BuiltWith.title": "Feito com o Seed: produtos que rodam nele",
+  "BuiltWith.description":
+    "O Pursekin e o Issuemill, dois produtos meus, são feitos com o Seed, o starter kit de SaaS gratuito. Veja o que o Seed deu a cada um e o que eles somaram.",
+  "BuiltWith.crumb": "Feito com o Seed",
+  "BuiltWith.heading": "Produtos feitos com o Seed",
+  "BuiltWith.lead":
+    "Os dois produtos daqui são meus. Eu os construo com o Seed, então cada lacuna que encontro é corrigida primeiro no Seed. Veja o que cada um pegou dele e o que acrescentou.",
+  "BuiltWith.gave": "O que o Seed deu",
+  "BuiltWith.added": "O que ele acrescentou",
+  "BuiltWith.visit": "Visitar <name>{site}</name>",
+  "BuiltWith.demo": "Abrir a demo",
+  "BuiltWith.code": "Código no GitHub",
+  "BuiltWith.end": "Quer criar o seu? <link>Comece um produto com o Seed</link>",
+  "BuiltWith.pursekin":
+    "Um app de controle financeiro para uma pessoa ou uma família, com qualquer mistura de moedas.",
+  "BuiltWith.pursekinStatus":
+    "A demo abre sem conta. O cadastro é só por convite até a versão paga na nuvem abrir.",
+  "BuiltWith.pursekinGave":
+    "Login, famílias como grupos com papéis, sincronização ao vivo em todos os aparelhos, o app offline, nove idiomas, o painel de administração e o deploy em um só servidor.",
+  "BuiltWith.pursekinAdded":
+    "Contas em qualquer moeda com um total único, orçamentos, transferências, pagamentos recorrentes, exportação para planilha e um bot no Telegram.",
+  "BuiltWith.pursekinAlt":
+    "Visão geral do Pursekin de uma família de exemplo nos últimos 30 dias: € 3.800,00 de receitas, € 1.534,20 de gastos e € 2.265,80 guardados.",
+  "BuiltWith.issuemill":
+    "Ele coloca meus agentes de IA para programar em issues do GitHub, com uma revisão antes de cada mudança entrar.",
+  "BuiltWith.issuemillStatus":
+    "Uso todo dia. Ele ainda não aceita novos usuários, e o código é privado.",
+  "BuiltWith.issuemillGave":
+    "Login, o painel de administração, o site em nove idiomas e o deploy em um só servidor.",
+  "BuiltWith.issuemillAdded":
+    "Pegar issues, rodar os agentes, a revisão antes de cada merge e um painel com cada execução.",
+  "FeatureSignIn.mcp":
+    "Um endpoint MCP, <code>/api/v1/mcp</code>: a pessoa aprova o Claude ou o Gemini para um grupo e pode revogar o acesso quando quiser. <guide>Como configurar</guide>",
+  "FeaturePush.fact5":
+    "Um resumo semanal por e-mail do que mudou nos seus grupos, desligado até alguém ativar: a pessoa escolhe o dia, a hora e o fuso horário no perfil",
+  "FeatureAdmin.fact4":
+    "Feedback no app: as pessoas apertam F e a mensagem fica esperando no painel",
   "Blog.title": "Blog",
   "Blog.intro": "O que estamos construindo e o que aprendemos no caminho.",
   "Blog.rssLabel": "Assinar o feed RSS do blog",
@@ -149,6 +193,9 @@ export default {
     "Um e-mail curto quando sai um post novo ou alguma coisa é lançada. Você confirma uma vez por e-mail e sai com um clique.",
   "Blog.readNext": "Leia também",
   "Blog.morePosts": "Mais posts",
+  "Blog.comments": "Comentários",
+  "Blog.commentByNobody": "Um leitor",
+  "Blog.writeComment": "Escrever um comentário",
   "Blog.breadcrumb": "Trilha de navegação",
   "PostFigure.noScript": "Mostrado com os números do post. Ative o JavaScript para testar os seus.",
   "PostFigure.rssLink": "Teste no site: {link}",
@@ -170,6 +217,8 @@ export default {
     "Um modelo da fila de alterações do Seed. A fila de verdade fica no IndexedDB e envia cada gravação com sua chave de idempotência.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Offline, uma nota nova é salva no aparelho e marcada como “Aguardando sincronização”. Quando a rede volta, a fila vai para o servidor na ordem em que foi escrita.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Mostrado offline, com uma nota aguardando sincronização. Ative o JavaScript para testar você mesmo.",
   "PostFigure.CostCalculator.title": "Quanto o plano Pro da demo custa para sua equipe",
   "PostFigure.CostCalculator.lead": "O Pro é cobrado por membro. Defina o tamanho da sua equipe.",
   "PostFigure.CostCalculator.members": "Membros da equipe",
@@ -222,6 +271,82 @@ export default {
   "SearchPage.title": "Buscar",
   "SearchPage.description": "Busque no site do {site}: páginas, recursos, preços e comparação.",
   "SearchPage.label": "Buscar no site",
+  "GetApp.title": "Instale o {site} no celular ou no computador",
+  "GetApp.description":
+    "Coloque o {site} no celular ou no computador com poucos toques. Passos para iPhone, iPad, Android e computadores. Sem loja de apps, e funciona offline.",
+  "GetApp.lead":
+    "O {site} é instalado pelo navegador, não por uma loja de apps. Ele ganha um ícone próprio e abre como qualquer outro app. Leva poucos toques.",
+  "GetApp.open": "Abrir o {site}",
+  "GetApp.benefits": "Ícone próprio · Abre em tela cheia · Funciona offline · Sem loja de apps",
+  "GetApp.devices": "Dispositivos",
+  "GetApp.yourDevice": "Seu dispositivo",
+  "GetApp.notYours": "Não é o seu dispositivo? Escolha o seu abaixo.",
+  "GetApp.unknown": "Escolha seu dispositivo para ver os passos.",
+  "GetApp.navLink": "Instalar o app",
+  "GetApp.iosHeading": "iPhone e iPad",
+  "GetApp.iosSafari": "Safari",
+  "GetApp.iosStep1": "Abra o {site} no Safari com o botão acima.",
+  "GetApp.iosStep2":
+    "Toque em “Compartilhar”. No iPhone, ele fica na parte de baixo da tela ou atrás do botão •••. No iPad, fica no canto superior direito.",
+  "GetApp.iosStep3":
+    "Role para baixo e toque em “Adicionar à Tela de Início”. Se aparecer “Abrir como App Web”, deixe ativado. Depois toque em “Adicionar”.",
+  "GetApp.iosDone": "O {site} agora está na sua Tela de Início. Abra por lá.",
+  "GetApp.iosOther": "Chrome, Firefox ou Edge",
+  "GetApp.iosOtherText":
+    "Toque em “Compartilhar” ao lado da barra de endereço, depois em “Adicionar à Tela de Início” e em “Adicionar”.",
+  "GetApp.inAppTitle": "Abra esta página no Safari primeiro",
+  "GetApp.inAppText":
+    "Você abriu esta página dentro de outro app, como Instagram ou Gmail. Esses apps não conseguem adicionar o {site} à sua Tela de Início. Toque no botão ••• ou “Compartilhar” deles, escolha “Abrir no Safari” ou “Abrir no navegador” e siga os passos abaixo.",
+  "GetApp.iosAlt": "Safari em um iPhone, com o botão Compartilhar destacado.",
+  "GetApp.androidHeading": "Android",
+  "GetApp.androidChrome": "Chrome",
+  "GetApp.androidStep1":
+    "Abra o {site} no Chrome com o botão acima. Se o Chrome oferecer a instalação, toque em “Instalar”. Pronto.",
+  "GetApp.androidStep2": "Não apareceu? Toque no menu ⋮ no canto superior direito.",
+  "GetApp.androidStep3":
+    "Toque em “Instalar app” ou “Adicionar à tela inicial” e depois em “Instalar”.",
+  "GetApp.androidDone": "O {site} agora está com seus outros apps. Abra por lá.",
+  "GetApp.samsung": "Samsung Internet",
+  "GetApp.samsungText":
+    "Toque no ícone de instalar na barra de endereço. Se não houver, abra o menu ≡ e toque em “Adicionar página a” e depois em “Tela inicial”. Em outro navegador, procure “Instalar” ou “Adicionar à tela inicial” no menu.",
+  "GetApp.androidAlt": "Chrome em um celular Android, com o menu ⋮ destacado.",
+  "GetApp.desktopHeading": "Computador",
+  "GetApp.desktopChrome": "Chrome ou Edge",
+  "GetApp.desktopStep1": "Abra o {site} com o botão acima.",
+  "GetApp.desktopStep2":
+    "Clique no ícone de instalar no fim da barra de endereço. Sem ícone? No Chrome, abra o menu ⋮, depois “Transmitir, salvar e compartilhar” e “Instalar página como app”. No Edge, abra o menu •••, depois “Aplicativos” e “Instalar este site como um aplicativo”.",
+  "GetApp.desktopStep3":
+    "Clique em “Instalar”. O {site} abre em uma janela própria e ganha um ícone junto aos seus outros apps.",
+  "GetApp.macSafari": "Safari no Mac",
+  "GetApp.macText":
+    "Na barra de menus, escolha “Arquivo”, depois “Adicionar ao Dock” e clique em “Adicionar”. Precisa do macOS Sonoma ou posterior.",
+  "GetApp.ipadText": "Está num iPad? Siga os <link>passos para iPhone e iPad</link>.",
+  "GetApp.firefox": "Firefox",
+  "GetApp.firefoxText":
+    "O Firefox no computador ainda não instala apps. Abra o {site} no Chrome, no Edge ou no Safari, ou continue usando no Firefox.",
+  "GetApp.desktopAlt":
+    "Chrome em um computador, com o ícone de instalar na barra de endereço destacado.",
+  "GetApp.faqHeading": "Perguntas",
+  "GetApp.faqRealQ": "É um app de verdade?",
+  "GetApp.faqRealA":
+    "Sim. Ele tem ícone próprio, abre em uma janela própria sem a barra de endereço e funciona sem internet. É instalado pelo navegador em vez de uma loja, então não há nada para baixar antes.",
+  "GetApp.faqSafeQ": "É seguro?",
+  "GetApp.faqSafeA":
+    "Sim. Ele roda dentro das proteções do seu navegador, como qualquer site. Não consegue ver seus outros apps, arquivos ou contatos, e pede permissão antes de enviar notificações. Tudo o que ele envia e recebe é criptografado.",
+  "GetApp.faqSpaceQ": "Ocupa espaço?",
+  "GetApp.faqSpaceA":
+    "Muito pouco. Ele guarda os próprios arquivos e os dados que você abriu, para funcionar sem internet. Costuma ser bem menos que um app de loja.",
+  "GetApp.faqRemoveQ": "Como removo?",
+  "GetApp.faqRemoveA":
+    "No celular, toque e segure o ícone e escolha remover ou apagar. No computador, abra o menu do app e escolha “Desinstalar”, ou arraste-o para fora do Dock. Sua conta continua, e você pode instalar de novo quando quiser.",
+  "GetApp.faqStoreQ": "Existe um app na App Store ou no Google Play?",
+  "GetApp.faqStoreA":
+    "Ainda não. O app que você instala por esta página é o {site} completo, com a mesma conta e os mesmos dados.",
+  "GetApp.faqStoreAWithLinks":
+    "Sim, os links estão acima. O app da loja e o que você instala por esta página são o mesmo {site}, com a mesma conta.",
+  "GetApp.storesHeading": "Também nas lojas de apps",
+  "GetApp.appStore": "Baixar na App Store",
+  "GetApp.googlePlay": "Disponível no Google Play",
   "SearchPage.submit": "Buscar",
   "SearchPage.prompt": "Digite o que você procura, como “preços” ou “Stripe”.",
   "SearchPage.results": "Resultados para “{query}”",
