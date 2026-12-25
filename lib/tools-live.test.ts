@@ -248,7 +248,7 @@ const migCalls = (calls: string[]) =>
     u.includes("@spy4x/server")
   )
 
-Deno.test("a first successful refresh is dated by its start and is next due in an hour", async () => {
+Deno.test("a first successful refresh shows its time and is next due in an hour", async () => {
   const { step } = clocked()
   const { live } = await step()
   assertEquals(checkedLabel(live, MIG), AT_NOON)
