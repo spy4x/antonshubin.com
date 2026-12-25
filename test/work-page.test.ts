@@ -379,10 +379,21 @@ siteTest(
     const tourStarts = new Set<string>()
     for (const p of clients) {
       const html = await site.html(`/work/${p.slug}`)
+      const images = count(
+        html,
+        /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)/,
+      )
+      const lazy = count(
+        html,
+        /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)[^"]*"[^>]*loading="lazy"/,
+      )
       // Corecircle's story replaces the hero picture and its tour sits below
-      // the first screen, so no image there loads with high priority (#562).
+      // the first screen, so no image there loads with high priority (#562),
+      // and every screenshot is lazy.
       if (NO_HERO_PICTURE.has(p.slug!)) {
         assertEquals(count(html, /fetchpriority="high"/), 0, p.slug)
+        assert(images > 0, `${p.slug}: no screenshot`)
+        assertEquals(lazy, images, `${p.slug}: a screenshot is not lazy`)
         continue
       }
       assertEquals(count(html, /fetchpriority="high"/), 1, p.slug)
@@ -438,21 +449,12 @@ siteTest(
       } else if (!heroTab && p.slug !== "foodrazor") {
         assert(!/\s(srcset|sizes)=/.test(tag), `${p.slug}: stray srcset`)
       }
-      const images = count(
-        html,
-        /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)/,
-      )
-      const lazy = count(
-        html,
-        /<img\b[^>]*src="\/img\/projects\/[^"]+\/(?!logo)[^"]*"[^>]*loading="lazy"/,
-      )
-      // The strip is `lazy` (preact-ui 10.3.0), so no screenshot but the
-      // hero competes for bandwidth. FoodRazor's walkthrough, under its
-      // video, renders its first screenshot without `loading`, since
-      // ScreenTour has no lazy option.
+      // The strip is `lazy` (preact-ui 10.3.0), and so is a walkthrough that
+      // is not the hero (FoodRazor's, under its video), so no screenshot but
+      // the hero competes for bandwidth.
       assertEquals(
         lazy,
-        images - (p.slug === "foodrazor" ? 2 : 1),
+        images - 1,
         `${p.slug}: not every other screenshot is lazy`,
       )
     }

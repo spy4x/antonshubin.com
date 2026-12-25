@@ -1,6 +1,6 @@
 ---
 title: "My journey from an office job to freelance to my startups"
-description: "While traveling and enjoying life"
+description: "How I went from an office job to freelance in 2013, then to my own products: the savings, the English, the clients and what raised my rate."
 tldr:
   - "I went from an office job to freelance in 2013, then to part-time consulting, to free up time for my own products."
   - "Before you leave a job, save two or three times the expenses you expect and have a plan B; it always takes longer than planned."
