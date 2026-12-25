@@ -3,7 +3,12 @@
 // violations and no sideways scroll at 390 and 1440px, and no link under the
 // phone tab bar is too small a tap target (#531). Needs a built
 // site and Chromium; see docs/testing.md "Browser-driven tests".
-import { assert, assertEquals, assertMatch } from "jsr:@std/assert@^1.0.0"
+import {
+  assert,
+  assertEquals,
+  assertMatch,
+  assertNotEquals,
+} from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import axeCore from "axe-core"
 import type { Browser, Page } from "playwright"
@@ -97,7 +102,17 @@ Deno.test("axe reads a Book button held at a transition's start as its final col
       return [final, colour()]
     })
     assert(held !== final, `the button is not held at a start colour: ${held}`)
+    await page.evaluate(() =>
+      document.adoptedStyleSheets.push(new CSSStyleSheet())
+    )
     assertEquals(await axeViolations(page), [])
+    // Settling leaves the page's own sheets, and its transitions, as they were.
+    const [sheets, transition] = await book.evaluate((el: HTMLElement) => [
+      document.adoptedStyleSheets.length,
+      getComputedStyle(el).transitionProperty,
+    ])
+    assertEquals(sheets, 1)
+    assertNotEquals(transition, "none")
 
     // Text a shade off its own fill; the same colour would be only
     // "incomplete" to axe.
