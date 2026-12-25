@@ -158,6 +158,24 @@ Deno.test("answers 200 while the relay is still pending, with the brief already 
   })
 })
 
+Deno.test("a mailed brief whose file cannot be deleted is not mailed again", async () => {
+  let deletable = false
+  const store = (real: LeadStore): LeadStore => ({
+    ...real,
+    remove: (id) =>
+      deletable ? real.remove(id) : Promise.reject(new Error("read-only")),
+  })
+  await withOutbox({ store }, async (t) => {
+    await t.deliver()
+    await t.fire()
+    assertEquals([t.relay.mails.length, t.alerts.length], [1, 0])
+    deletable = true
+    await t.fire()
+    assertEquals(t.relay.mails.length, 1)
+    assertEquals([await t.store.list(), t.timers.length], [[], 0])
+  })
+})
+
 Deno.test("a saved brief the relay refuses is kept, retried in a minute and alerted as waiting", async () => {
   await withOutbox({ relay: "refuse-recipient" }, async (t) => {
     const answer = await t.deliver()

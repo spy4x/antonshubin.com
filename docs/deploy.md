@@ -188,8 +188,8 @@ start, then after 1, 5, 15 and 60 minutes, then hourly, and logs each failure
 without the brief. To read one, use `sudo cat`; delete it only after you have
 answered it by hand. A file the site cannot parse is logged by name and left.
 
-A brief can arrive twice: once if the site stops between the relay accepting it
-and the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
+A brief can arrive twice if the site stops between the relay accepting it and
+the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
 overrides). At the cap, or when the write fails, the site mails the brief while
 the visitor waits, and tells them it did not send if that fails too.
 

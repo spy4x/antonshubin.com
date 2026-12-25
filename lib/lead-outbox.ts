@@ -41,6 +41,8 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
   const log = deps.log ?? console
   const inFlight = new Set<string>()
   const unreadable = new Set<string>()
+  /** Mailed, but the file could not be deleted: a retry only deletes it. */
+  const mailed = new Set<string>()
   const alerted: Partial<Record<"waiting" | "lost", number>> = {}
   let timer: unknown
   let step = 0
@@ -143,10 +145,13 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
         log.error(`[LEAD] skipping unreadable stored lead ${id}.json`)
       }
       if (file.kind !== "ok") return
-      if (await send(file.value.lead, trace)) await store.remove(id)
-      else failed = true
+      if (mailed.has(id) || await send(file.value.lead, trace)) {
+        mailed.add(id)
+        await store.remove(id)
+        mailed.delete(id)
+      } else failed = true
     } catch (err) {
-      failed = true
+      failed = !mailed.has(id)
       log.error(`[LEAD] could not handle ${id}.json:`, reason(err))
     } finally {
       inFlight.delete(id)
