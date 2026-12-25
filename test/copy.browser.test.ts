@@ -476,5 +476,10 @@ Deno.test("both search copy commands say they could not copy, seen and announced
       "alert",
       "Couldn't copy. Copy the link from the address bar.",
     )
+    // A toast leaves after 5 s by default; one to act on waits to be dismissed.
+    const left = await page.getByRole("alert").last()
+      .waitFor({ state: "hidden", timeout: 6000 })
+      .then(() => true, () => false)
+    assert(!left, "the failure message left on its own")
   })
 })

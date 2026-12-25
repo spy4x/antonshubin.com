@@ -114,11 +114,11 @@ export default function SiteSearchHost(
 
   const toasts = useMemo(() => createToastStore(), [])
   // The palette has closed by the time a command runs, so a toast says how
-  // the copy went.
+  // the copy went. A failure stays until dismissed: the visitor acts on it.
   const copy = async (text: string, done: string, failed: string) => {
     if (await copyToClipboard(text)) {
       toasts.success({ title: "", body: done })
-    } else toasts.error({ title: "", body: failed })
+    } else toasts.error({ title: "", body: failed, duration: 0 })
   }
 
   const commands: SiteSearchCommand[] = [
