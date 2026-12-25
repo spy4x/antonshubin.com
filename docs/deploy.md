@@ -211,17 +211,26 @@ Three things keep it there:
 The app runs as root inside the container, so the file on the host is owned by
 root. Read it with `sudo cat`.
 
-### Failed leads
+### Stored briefs
 
-When the relay cannot send a lead's mail, `/api/lead` appends the lead to
-`data/leads-failed.jsonl` (one JSON object per line: `failedAt` and `lead`;
-`LEADS_FAILED_FILE` overrides the path) and logs
-`[LEAD] kept the lead for a
-retry`, never the lead's contents. The visitor still
-sees success. The file is in the same bind-mounted, backed-up directory as the
-list. Read it with `sudo
-cat`, answer the leads by hand, then delete the lines
-you handled. Nothing retries them.
+`/api/lead` writes each brief to `data/leads/<id>.json` (`receivedAt` and
+`lead`; `LEADS_DIR` overrides the directory) before it answers the visitor, and
+deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
+directory is in the same bind-mounted, backed-up directory as the list.
+
+A file that stays means the mail has not gone out. The site retries it at every
+start, then after 1, 5, 15 and 60 minutes, then hourly, and logs each failure
+without the brief. To read one, use `sudo cat`; delete it only after you have
+answered it by hand. A file the site cannot parse is logged by name and left.
+
+A brief can arrive twice if the site stops between the relay accepting it and
+the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
+overrides). At the cap, or when the write fails, the site mails the brief while
+the visitor waits, and tells them it did not send if that fails too.
+
+With `NTFY_URL` and `NTFY_TOPIC` set (`NTFY_TOKEN` if the server asks), the site
+pushes an alert when briefs are waiting and when one is lost, each at most once
+a day. The alert never holds anything the visitor typed.
 
 ### Shared mail password
 
@@ -261,8 +270,9 @@ monthly snapshots.
 The job's config is `servers/cloud/configs/backup/antonshubin.backup.ts` in the
 rostok checkout (untracked, per-server state), which rostok's deploy copies to
 `~/apps/rostok/configs/backup/` on cloudlab. It does not stop the container: the
-file is small and written only on a subscribe or unsubscribe, so a torn snapshot
-is unlikely and the previous night's one would still be good.
+files are small and written only on a subscribe, an unsubscribe, a brief or a
+newsletter send, so a torn snapshot is unlikely and the previous night's one
+would still be good.
 
 The job reports to NTFY and healthchecks. To see this repository's last run:
 

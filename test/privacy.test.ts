@@ -1,6 +1,7 @@
 // /privacy says only what the code proves (#301): its line on embedded
 // videos matches how the pages load them (#562), and it says what the server
-// logs, where the calendar loads and nothing about GitHub (#1093).
+// logs, where the calendar loads and nothing about GitHub (#1093). A brief is
+// saved to a file before it is mailed, and never logged (#1087).
 import { assert } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
@@ -41,6 +42,17 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
         ) assert(privacy.includes(fact), `missing: ${fact}`)
       },
     )
+
+    await t.step("says a brief is saved before it is mailed", () => {
+      for (
+        const fact of [
+          "The site first saves them to a file on the server",
+          "deletes the file once my mail server has accepted the mail",
+          "the file stays and the site keeps trying",
+          "The site's log does not record your answers",
+        ]
+      ) assert(privacy.includes(fact), `missing: ${fact}`)
+    })
 
     await t.step("does not mention GitHub", () => {
       // The page's own text: the footer around it links to GitHub.

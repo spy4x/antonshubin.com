@@ -52,11 +52,11 @@ export default define.page(function Privacy(ctx) {
           <p>
             The form asks for your name, your email address and a description of
             your tech stack, and it can carry the service you chose and where
-            you found me, if you say. Sending it emails those answers to me. The
-            site writes no database record for them. If the mail cannot be sent,
-            the brief is appended to a file on the server so it is not lost, and
-            the site's log says that it was kept. If the site's mail is not set
-            up, the whole brief is written to the server's log instead.
+            you found me, if you say. The site first saves them to a file on the
+            server, so a brief is not lost, then emails them to me and deletes
+            the file once my mail server has accepted the mail. If the mail
+            cannot be sent, the file stays and the site keeps trying. The site's
+            log does not record your answers.
           </p>
         </Section>
 
@@ -108,8 +108,8 @@ export default define.page(function Privacy(ctx) {
           <p>
             Your address stays on the newsletter list until you unsubscribe. A
             brief reaches me as an email in my own mailbox. I keep it while we
-            talk, and I delete it when you ask, together with any copy kept in
-            the server file above. The nightly backups keep older copies for up
+            talk, and I delete it when you ask, together with any copy still in
+            a file on the server. The nightly backups keep older copies for up
             to three months, so a deleted address or brief leaves them within
             that time.
           </p>
