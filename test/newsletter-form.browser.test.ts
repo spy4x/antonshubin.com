@@ -258,7 +258,7 @@ Deno.test("the newsletter form sends one request for two submits in a row", asyn
         el.requestSubmit()
         el.requestSubmit()
       })
-      await form.getByRole("button", { name: "Subscribing…" }).waitFor({
+      await form.getByRole("button", { name: "Sending…" }).waitFor({
         timeout: WAIT_MS,
       })
       held.resolve()

@@ -120,7 +120,7 @@ export default function NewsletterForm() {
                     disabled={status === "loading"}
                     class="min-h-12!"
                   >
-                    {status === "loading" ? "Subscribing…" : "Subscribe"}
+                    {status === "loading" ? "Sending…" : "Subscribe"}
                   </Button>
                 </div>
               )}

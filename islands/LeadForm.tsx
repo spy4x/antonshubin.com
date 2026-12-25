@@ -267,7 +267,7 @@ export default function LeadForm(
                 name.value = (e.target as HTMLInputElement).value
                 clearError("lead-name")
               }}
-              class="pc-input"
+              class="pc-input disabled:opacity-50"
             />
           </Field>
 
@@ -285,7 +285,7 @@ export default function LeadForm(
                 email.value = (e.target as HTMLInputElement).value
                 clearError("lead-email")
               }}
-              class="pc-input"
+              class="pc-input disabled:opacity-50"
             />
           </Field>
 
@@ -304,7 +304,7 @@ export default function LeadForm(
                 clearError("lead-stack")
               }}
               rows={4}
-              class="pc-textarea px-3! py-3! resize-y"
+              class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
             />
           </Field>
 
@@ -319,7 +319,7 @@ export default function LeadForm(
               value={source}
               onChange={(e) =>
                 source.value = (e.target as HTMLSelectElement).value}
-              class="pc-select"
+              class="pc-select disabled:opacity-50"
               data-lead-source
             >
               <option value="">Choose one</option>
@@ -342,7 +342,7 @@ export default function LeadForm(
                 value={sourceOther}
                 onInput={(e) =>
                   sourceOther.value = (e.target as HTMLInputElement).value}
-                class="pc-input"
+                class="pc-input disabled:opacity-50"
               />
             </Field>
           )}
