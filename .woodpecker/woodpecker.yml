@@ -41,9 +41,9 @@ steps:
   # One build that every later step shares through the workspace: the Deno
   # cache (DENO_DIR in .ci/, gitignored), node_modules, _fresh/ and a copy of
   # this image's deno binary, so the Playwright and ffmpeg images below run
-  # the same Deno 2.9.0 with no download. The steps after it run side by side.
+  # the same Deno 2.9.7 with no download. The steps after it run side by side.
   build:
-    image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
       - mkdir -p .ci/bin && cp "$(command -v deno)" .ci/bin/deno
@@ -60,7 +60,7 @@ steps:
   # `lighthouse` starts only when `unit` has ended, so the test files run two
   # at a time: not more, as the nightly's four browser shards share the host.
   unit:
-    image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" DENO_JOBS=2
       - deno fmt --check .
@@ -159,7 +159,7 @@ steps:
   # A red nightly run blocks nothing, so it pushes to NTFY instead: the same
   # secrets as weekly-numbers. Runs only when an earlier step failed.
   notify-nightly:
-    image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
     commands:
       - >-
           deno eval 'const e = (k) => Deno.env.get(k);
@@ -187,7 +187,7 @@ steps:
   # docs/weekly-numbers.md for the one-time cron setup and the env vars this
   # step needs.
   weekly-numbers:
-    image: denoland/deno:2.9.0@sha256:8d24854de78a79c56e74b49aa4c5996c60e1fe3730efba8fbdd2692c582e6e29
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
     commands:
       # Two retries: an npm download that drops mid-body fails the whole run.
       - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"

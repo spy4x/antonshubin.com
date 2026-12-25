@@ -15,7 +15,7 @@
  * Which cards a run renders is `scripts/og-plan.ts`; the HTML hash of every
  * committed card is recorded in `scripts/og-hashes.json`.
  *
- * Dev-machine only. The production Docker build (`denoland/deno:2.9.0`, no
+ * Dev-machine only. The production Docker build (`denoland/deno:2.9.7`, no
  * Chromium) never runs this script — it only serves the PNGs this script
  * already committed. Renders through the Chromium already pinned for the
  * browser-driven tests (`test/browser.ts`'s `launchChromium()`, version
