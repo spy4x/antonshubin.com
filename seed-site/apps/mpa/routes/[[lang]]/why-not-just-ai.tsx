@@ -410,7 +410,7 @@ export default define.page(function WhyNotJustAi({ state }) {
                   // The anchor sits inside the answer, not on the `<details>`, so a link to
                   // `#faq-<id>` opens the answer. The scroll margin keeps the question above it in
                   // view, below the sticky header.
-                  answer: <div id={`faq-${id}`} class="scroll-mt-32">{a}</div>,
+                  answer: <div id={`faq-${id}`} class="faq-anchor">{a}</div>,
                 }))}
               />
             </section>

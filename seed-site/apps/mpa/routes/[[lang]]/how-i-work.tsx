@@ -267,7 +267,7 @@ export default define.page(function HowIWork({ state }) {
                   // `#faq-<id>` opens the answer as the old page's always-open list showed it. The
                   // scroll margin keeps the question above it in view, below the sticky header.
                   answer: (
-                    <div id={`faq-${faq.id}`} class="scroll-mt-32">
+                    <div id={`faq-${faq.id}`} class="faq-anchor">
                       <p class="leading-relaxed">{faq.answer}</p>
                       {faq.link && (
                         <a

@@ -202,7 +202,7 @@ describe(`the why-not-just-ai page`, () => {
     expect(shown).toEqual(faqs.map(({ id, q, a }) => ({ id: `faq-${id}`, q, a })))
     expect(shown.find((f) => f.id === `faq-hourly-while-ai-works`)?.a).toBe(HOURLY_AI_BILLING)
     // The margin leaves room above the answer for the question and the sticky header.
-    expect(html).toContain(`<div id="faq-hourly-while-ai-works" class="scroll-mt-32">`)
+    expect(html).toContain(`<div id="faq-hourly-while-ai-works" class="faq-anchor">`)
     const faq = jsonLdNodes(html).find((n) => n["@type"] === `FAQPage`) as {
       "@id": string
       mainEntity: { name: string; acceptedAnswer: { text: string } }[]
