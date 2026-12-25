@@ -110,10 +110,22 @@ cat > /tmp/newsletter.html << 'EOF'
 <p>Content...</p>
 EOF
 
-# Copy it into the container, then send to all subscribers
-ssh cloudlab 'docker exec -i antonshubincom-web sh -c "cat > /tmp/newsletter.html"' < /tmp/newsletter.html
-ssh cloudlab 'docker exec antonshubincom-web deno run -A scripts/send-newsletter.ts "Newsletter Title" /tmp/newsletter.html'
+# Copy it into the container and, only if that worked, send one test copy to
+# CONTACT_EMAIL
+ssh cloudlab 'docker exec -i antonshubincom-web sh -c "cat > /tmp/newsletter.html"' < /tmp/newsletter.html &&
+  ssh cloudlab 'docker exec antonshubincom-web deno run -A scripts/send-newsletter.ts --issue 2026-12-note --test "Newsletter Title" /tmp/newsletter.html'
+
+# The same without --test sends to all subscribers
+ssh cloudlab 'docker exec -i antonshubincom-web sh -c "cat > /tmp/newsletter.html"' < /tmp/newsletter.html &&
+  ssh cloudlab 'docker exec antonshubincom-web deno run -A scripts/send-newsletter.ts --issue 2026-12-note "Newsletter Title" /tmp/newsletter.html'
 ```
+
+`--issue` is the id of this newsletter in the sent log (lowercase words joined
+by hyphens). If a send fails or is interrupted, run the same command again: it
+resumes and mails only the subscribers who were missed. A finished issue is
+refused. Give each newsletter a new id, and never one that a blog post uses as
+its slug: both share one log (see "Announcing a new blog post" below, which also
+lists the other refusals and the exit codes).
 
 Any link to the site in it is a tagged `email` link from
 `deno task links <path>` (docs/utm.md), never typed by hand.
@@ -131,6 +143,8 @@ The guard is a per-recipient sent log, `data/newsletter-log.json`, next to
 `subscribers.json` in the same bind-mounted directory, so it survives deploys
 and is backed up with the list. An entry is
 `{ slug, subject, startedAt, audience, recipients, sent, failed, completedAt? }`.
+Its `slug` is the post's slug, or a manual send's `--issue` id.
+
 `audience` holds the keyed hashes of everyone on the list when the first run
 started, and a resumed run mails only its missing members, so a subscriber who
 joins later never gets an old post, even when a mail failed and kept the post
