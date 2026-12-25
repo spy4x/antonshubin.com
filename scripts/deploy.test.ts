@@ -147,3 +147,20 @@ Deno.test("the deploy checks the posts before it contacts the server", () => {
   assert(check >= 0, "scripts/deploy.ts must call checkPosts()")
   assert(check < firstRun && check < liveRead, "checkPosts() must run first")
 })
+
+// A second deploy waits at the lock, and main may move meanwhile, so nothing
+// of the checkout or the server is read before it.
+Deno.test("the deploy takes the lock before it reads the checkout", () => {
+  const source = read("scripts/deploy.ts")
+  const lock = source.indexOf("\n  await acquireDeployLock(")
+  assert(lock >= 0, "scripts/deploy.ts must call acquireDeployLock")
+  for (
+    const step of [
+      "\n  checkPosts()",
+      "await run(",
+      "await liveBuildId(TARGET.domain",
+    ]
+  ) {
+    assert(lock < source.indexOf(step), `the lock must come before ${step}`)
+  }
+})

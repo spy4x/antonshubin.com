@@ -6,6 +6,14 @@ Review the pull request, merge it, then deploy from the default branch:
 deno task deploy
 ```
 
+Deploys started by one user on one machine run one at a time: a second one waits
+up to 30 minutes, then deploys the checkout as it is at that moment
+(`scripts/deploy-lock.ts`, #942). The lock of a killed deploy frees itself. The
+lock file is
+`~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
+from another machine or user is not covered. A deploy killed with `SIGKILL` can
+leave its `ssh` child working on the server; that is accepted.
+
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
 the deploy reads it back (see "Cloudflare purge"). Nothing is written back to a

@@ -10,6 +10,8 @@
  *   deno task deploy           # production → antonshubin.com
  *
  * Steps:
+ *  -  Wait for a deploy already running on this machine, up to 30 minutes
+ *     (scripts/deploy-lock.ts, #942)
  *  0. Load every blog post as the server does and stop the deploy if one
  *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
@@ -36,6 +38,7 @@
 
 import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
+import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
 import { checkPosts } from "./posts-check.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
@@ -101,6 +104,13 @@ async function git(args: string[]): Promise<{ code: number; stdout: string }> {
 }
 
 try {
+  // One deploy at a time: a second one waits here, before it reads anything
+  // from the checkout. Never released: the kernel drops the lock when the
+  // process ends, after success and after Deno.exit(1) alike.
+  const home = Deno.env.get("HOME")
+  if (!home) throw new Error("HOME is not set: the deploy lock needs it")
+  await acquireDeployLock(deployLockPath(home, SERVER, REMOTE_PATH))
+
   // Step 0: refuse a build whose posts fail to load, before anything reaches
   // the server (scripts/posts-check.ts).
   checkPosts()
