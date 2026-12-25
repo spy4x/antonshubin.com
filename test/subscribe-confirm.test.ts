@@ -17,6 +17,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 async function withSite(
   fn: (site: Site, file: string) => Promise<void>,
+  previousSecrets = "",
 ): Promise<void> {
   const dir = await Deno.makeTempDir()
   const file = `${dir}/subscribers.json`
@@ -26,6 +27,7 @@ async function withSite(
       env: {
         SUBSCRIBERS_FILE: file,
         UNSUBSCRIBE_SECRET: SECRET,
+        UNSUBSCRIBE_SECRETS_PREVIOUS: previousSecrets,
         SMTP_HOST: "",
       },
     })
@@ -130,6 +132,17 @@ Deno.test("a forged, expired or unsubscribe token subscribes nobody and answers 
     await res.body?.cancel()
     assertEquals(res.status, 400, "no token at all")
   })
+})
+
+Deno.test("a confirmation link signed with an earlier secret subscribes nobody", async () => {
+  const earlier = "f".repeat(32)
+  await withSite(async (site, file) => {
+    const token = await createConfirmToken("reader@example.com", earlier)
+    const res = await site.get(linkFor(token), { method: "POST" })
+    await res.body?.cancel()
+    assertEquals(res.status, 400)
+    assertEquals(await listed(file), [])
+  }, earlier)
 })
 
 Deno.test("an expired link says so, apart from one that is not recognised", async () => {
