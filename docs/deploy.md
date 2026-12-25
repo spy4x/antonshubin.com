@@ -41,8 +41,10 @@ instead of swapping in a container that crashes at start.
 
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
-#495) and removes it after; if that step fails, it warns and the deploy goes on
-with a sitemap that dates only the posts and `/blog`.
+#495) and removes it after, also when the rsync throws or the deploy gets
+Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
+it warns and the deploy goes on with a sitemap that dates only the posts and
+`/blog`.
 
 Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
 

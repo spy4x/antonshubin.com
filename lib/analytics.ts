@@ -29,6 +29,8 @@ export const ANALYTICS_EVENTS = [
   "post-read",
   "post-try",
   "case-try",
+  "search",
+  "search-no-results",
   "not-found",
 ] as const
 
@@ -87,6 +89,14 @@ export interface EventProps {
   part?: string
   /** `case-try` only: the step of the interaction that was picked. */
   step?: string
+  /** `search` only: how many rows the last query listed (as a string). */
+  results?: string
+  /** `search` only: the 1-based position of the chosen row (as a string). */
+  position?: string
+  /** `search` only: whether the chosen row was an index `"result"` or a `"command"`. */
+  kind?: string
+  /** `search-no-results` only: the query text (trimmed, capped at 64 chars). */
+  query?: string
 }
 
 /** The attributes `eventAttrs()` returns, ready to spread onto an element. */

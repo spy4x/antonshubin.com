@@ -133,8 +133,12 @@ function openHtmlElement(tokens: Tokens.Generic[]): string | undefined {
  */
 function checkRawHtmlTag(token: Tokens.Generic) {
   if (token.type !== "html") return
-  const lines = (token.raw as string).split("\n")
-  const at = lines.findIndex((line, i) => i > 0 && TAG_START.test(line))
+  // A closed comment reaches no reader; its newlines stay, so lines keep their
+  // places. Any indent counts: raw HTML has no code blocks.
+  const lines = (token.raw as string)
+    .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ""))
+    .split("\n")
+  const at = lines.findIndex((line, i) => i > 0 && /^[ \t]*<[A-Z]/.test(line))
   if (at < 0) return
   const tag = /<([A-Za-z0-9]*)/.exec(lines[at])![1]
   const element = openHtmlElement([

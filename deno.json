@@ -58,6 +58,7 @@
     "@spy4x/preact-theme": "jsr:@spy4x/preact-theme@19.5.2",
     "@spy4x/preact-ui": "jsr:@spy4x/preact-ui@19.5.2",
     "@spy4x/preact-ui-guide": "jsr:@spy4x/preact-ui-guide@19.5.2",
+    "@spy4x/search": "jsr:@spy4x/search@1.157.0",
     "@spy4x/server": "jsr:@spy4x/server@1.157.0",
     "@spy4x/time": "jsr:@spy4x/time@1.157.0",
     "@std/front-matter": "jsr:@std/front-matter@^1.0.9",

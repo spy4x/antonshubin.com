@@ -4,6 +4,7 @@ import { PostList, type PostListItem } from "@spy4x/preact-ui/post-list"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { createFormatters } from "@spy4x/time/format"
 import { NewsletterBlock } from "./NewsletterBlock.tsx"
+import { SearchFieldTrigger } from "./SearchFieldTrigger.tsx"
 import { ROLE } from "../lib/head.ts"
 import { type BlogArticle, coverWebp } from "../lib/blog-posts.ts"
 import {
@@ -138,6 +139,8 @@ export function BlogIndex(
             </a>
           </p>
         )}
+
+      <SearchFieldTrigger class="mt-6" />
 
       <LinkChips
         ariaLabel="Topics"

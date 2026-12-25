@@ -41,7 +41,7 @@ export default define.page(function Privacy(ctx) {
         <h1 class="text-3xl sm:text-4xl text-parchment">Privacy</h1>
         <p class="mt-4">
           This page lists what this site collects and where it goes. It was
-          checked against the site's code on 12 October 2026. How long things
+          checked against the site's code on 24 December 2026. How long things
           are kept is my own rule, stated below.
         </p>
 
@@ -122,7 +122,11 @@ export default define.page(function Privacy(ctx) {
             and buttons with Umami, an analytics tool I host myself and serve
             from this site's own domain. It also counts whether a written brief
             or a booking went through, and whether a post was read to the end.
-            None of these include what you typed.
+            When you search the site, it counts how many results appeared and,
+            if you pick one, what kind of item it was and its position in the
+            list. When a search returns no results, it also records the search
+            text itself (up to 64 characters), with nothing attached that
+            identifies you. None of the other counts include what you typed.
           </p>
           <p>
             Umami is not loaded for known search and AI crawlers, or on the

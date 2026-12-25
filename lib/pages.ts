@@ -9,6 +9,8 @@
  * `lib/tools.ts`.
  */
 
+import { CONTACT_LABEL } from "./nav.ts"
+
 export type PageSurface = "sitemap" | "edge"
 
 export interface CorePage {
@@ -22,16 +24,83 @@ export interface CorePage {
    * entry. Everything else is in both.
    */
   notIn?: readonly PageSurface[]
+  /**
+   * Set when site search lists the page (`lib/search-index.ts`); its summary is
+   * the page's own, from `lib/page-descriptions.ts`.
+   */
+  search?: {
+    title: string
+    keywords?: string[]
+    aliases?: string[]
+  }
 }
 
 export const corePages: readonly CorePage[] = [
-  { path: "/", priority: "1.0", changefreq: "weekly" },
-  { path: "/catalog", priority: "0.9", changefreq: "weekly" },
-  { path: "/how-i-work", priority: "0.8", changefreq: "monthly" },
-  { path: "/why-not-just-ai", priority: "0.8", changefreq: "monthly" },
-  { path: "/about", priority: "0.8", changefreq: "monthly" },
-  { path: "/book", priority: "0.7", changefreq: "monthly" },
-  { path: "/work", priority: "0.8", changefreq: "monthly" },
+  {
+    path: "/",
+    priority: "1.0",
+    changefreq: "weekly",
+    search: {
+      title: "Home",
+      keywords: ["anton shubin", "freelance", "neatsoft", "portfolio"],
+    },
+  },
+  {
+    path: "/catalog",
+    priority: "0.9",
+    changefreq: "weekly",
+    search: {
+      title: "Services & prices",
+      keywords: ["pricing", "price", "cost", "quote", "hire", "services"],
+    },
+  },
+  {
+    path: "/how-i-work",
+    priority: "0.8",
+    changefreq: "monthly",
+    search: {
+      title: "How I work",
+      keywords: ["process", "faq", "workflow", "terms", "guarantee"],
+      // The page that answers it: "Mobile apps. I don't build them yet".
+      aliases: ["mobile apps", "react native app"],
+    },
+  },
+  {
+    path: "/why-not-just-ai",
+    priority: "0.8",
+    changefreq: "monthly",
+    search: {
+      title: "Why not just AI?",
+      keywords: ["ai", "lovable", "cursor", "claude code", "comparison"],
+    },
+  },
+  {
+    path: "/about",
+    priority: "0.8",
+    changefreq: "monthly",
+    search: {
+      title: "About Anton Shubin",
+      keywords: ["bio", "singapore", "upwork", "neatsoft", "experience"],
+    },
+  },
+  {
+    path: "/book",
+    priority: "0.7",
+    changefreq: "monthly",
+    search: {
+      title: CONTACT_LABEL,
+      keywords: ["book", "call", "contact", "brief", "schedule", "meeting"],
+    },
+  },
+  {
+    path: "/work",
+    priority: "0.8",
+    changefreq: "monthly",
+    search: {
+      title: "Client work & case studies",
+      keywords: ["portfolio", "projects", "case studies", "clients"],
+    },
+  },
   {
     path: "/tools",
     priority: "0.8",
@@ -39,10 +108,38 @@ export const corePages: readonly CorePage[] = [
     // Versions, stars and CI status refresh hourly (`lib/tools-live.ts`), so
     // `cacheControlFor()` gives the hub and every tool page a one-hour tier.
     notIn: ["edge"],
+    search: {
+      title: "Open-source tools",
+      keywords: ["open source", "github", "oss", "libraries", "self-hosting"],
+    },
   },
-  { path: "/blog", priority: "0.8", changefreq: "weekly" },
-  { path: "/infrastructure", priority: "0.7", changefreq: "monthly" },
-  { path: "/saas-architecture-guide", priority: "0.9", changefreq: "monthly" },
+  {
+    path: "/blog",
+    priority: "0.8",
+    changefreq: "weekly",
+    search: {
+      title: "Writing",
+      keywords: ["blog", "articles", "posts", "newsletter", "essays"],
+    },
+  },
+  {
+    path: "/infrastructure",
+    priority: "0.7",
+    changefreq: "monthly",
+    search: {
+      title: "Infrastructure",
+      keywords: ["hetzner", "self-hosting", "docker", "traefik", "devops"],
+    },
+  },
+  {
+    path: "/saas-architecture-guide",
+    priority: "0.9",
+    changefreq: "monthly",
+    search: {
+      title: "SaaS architecture guide",
+      keywords: ["architecture", "guide", "saas", "database", "deployment"],
+    },
+  },
   {
     path: "/hackathons",
     priority: "0.7",

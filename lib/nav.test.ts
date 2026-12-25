@@ -5,6 +5,7 @@ import {
   navLabel,
   portraitCurrent,
   railItems,
+  searchHotkeys,
   sheetBottomItems,
   sheetTopItems,
   siteItems,
@@ -73,11 +74,11 @@ Deno.test("navItemFor finds the section a path is inside, and never Home", () =>
   assertEquals(navItemFor("/"), undefined)
 })
 
-Deno.test("the footer's Site group is the rail plus Infrastructure, About and Why not just AI", () => {
+Deno.test("the footer's Site group is the rail without Search, plus Infrastructure, About and Why not just AI", () => {
   assertEquals(
     siteItems.map((i) => i.href),
     [
-      ...railItems.map((i) => i.href),
+      ...railItems.map((i) => i.href).filter((href) => href !== "/search"),
       "/infrastructure",
       "/about",
       "/why-not-just-ai",
@@ -85,14 +86,22 @@ Deno.test("the footer's Site group is the rail plus Infrastructure, About and Wh
   )
 })
 
-Deno.test("the rail lists Work, Services, Tools, Writing, then How I work", () => {
+Deno.test("the rail lists Work, Services, Search, Writing, Tools, then How I work", () => {
   assertEquals(
     railItems.map((i) => i.label),
-    ["Work", "Services", "Tools", "Writing", "How I work"],
+    ["Work", "Services", "Search", "Writing", "Tools", "How I work"],
   )
 })
 
 Deno.test("the More sheet opens with Home then About and ends with Infrastructure", () => {
   assertEquals(sheetTopItems.map((i) => i.href), ["/", "/about"])
   assertEquals(sheetBottomItems.map((i) => i.href), ["/infrastructure"])
+})
+
+Deno.test("Ctrl+K and / open the site search everywhere but on the palette demo's page", () => {
+  for (const path of ["/", "/blog", "/tools", "/tools/ts-libs"]) {
+    assertEquals(searchHotkeys(path), ["mod+k", "/"], path)
+  }
+  assertEquals(searchHotkeys("/tools/preact-components"), [])
+  assertEquals(searchHotkeys("/tools/preact-components/"), [])
 })

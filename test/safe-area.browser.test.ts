@@ -78,9 +78,10 @@ Deno.test("the rail and the main column keep out of a landscape iPhone's notch",
         const rail = document.querySelector('aside[aria-label="Sidebar"]')!
         const main = document.getElementById("main-content")!
         return {
-          linkLefts: [...rail.querySelectorAll("a, button")].map((el) =>
-            el.getBoundingClientRect().left
-          ),
+          // The phone's Search tab is in the column too, not displayed (#485).
+          linkLefts: [...rail.querySelectorAll("a, button")]
+            .filter((el) => el.checkVisibility())
+            .map((el) => el.getBoundingClientRect().left),
           railRight: rail.getBoundingClientRect().right,
           mainLeft: main.getBoundingClientRect().left,
           mainPaddingRight: parseFloat(getComputedStyle(main).paddingRight),

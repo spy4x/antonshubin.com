@@ -19,7 +19,7 @@ a card looks the same on any machine and matches the site.
 Regeneration is one command: `deno task og` (no build needed). Run it whenever a
 post or project title or description changes, then commit the changed PNGs — for
 example after #201 renames the mig post from "200-line" to "lightweight". This
-script is dev-machine only: the production Docker build (`denoland/deno:2.9.0`,
+script is dev-machine only: the production Docker build (`denoland/deno:2.9.7`,
 no Chromium) never runs it, it only serves the PNGs already committed.
 `test/og-images.test.ts` guards that every post and project has its PNG at
 exactly 1200×630, reading each file's PNG header directly — deterministic and

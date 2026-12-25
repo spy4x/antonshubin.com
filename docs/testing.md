@@ -24,7 +24,7 @@ without a push. Putting `[WIP]` back without a push keeps the earlier status, so
 it does not block a merge. The top of each file explains the conditions;
 `scripts/ci-workflows.test.ts` checks them.
 
-- `build` (`denoland/deno:2.9.0`, Woodpecker): `deno install --frozen` (retried
+- `build` (`denoland/deno:2.9.7`, Woodpecker): `deno install --frozen` (retried
   twice, because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
   workspace carries both, `node_modules` and `_fresh/` to every later Woodpecker
@@ -227,7 +227,7 @@ last compound of the selector (`section .c:visible`) or use
   nothing when already closed), the desktop rail's top-to-bottom Tab order with
   no rotated ancestor, horizontal labels and an icon on every stop, the absence
   of any Links control in the rail and the More sheet, More filled on Home,
-  About and Infrastructure, and the 390px tab bar (Work, Services, Tools,
+  About and Infrastructure, and the 390px tab bar (Work, Services, Search,
   Writing and More, no Book, the current page and section filled, More filled on
   a page listed under it, its sheet marking that page, and a backdrop tap
   closing the sheet and returning focus to More), and the site footer as the

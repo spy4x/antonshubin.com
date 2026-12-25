@@ -932,6 +932,13 @@ Deno.test("no hover, focus or active rule in any style sheet paints the accent e
     })
     try {
       await page.goto(`${site.origin}/`, { waitUntil: "load" })
+      // The search dialog's sheet arrives after hydration; read too early, it
+      // would be added below and then counted twice.
+      await page.waitForFunction(() =>
+        Array.from(document.styleSheets).some((sheet) =>
+          sheet.href?.includes("/palette-demo-")
+        )
+      )
       const loaded = await page.evaluate(() =>
         Array.from(
           document.styleSheets,

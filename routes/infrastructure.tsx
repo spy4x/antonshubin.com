@@ -1,4 +1,5 @@
 import { cn } from "@spy4x/preact-cn"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import {
   BOOK_HREF,
   BOOK_LABEL,
@@ -104,8 +105,7 @@ export default define.page(function Infrastructure() {
     title:
       "How I self-host production: Docker Compose, Traefik, CI — Anton Shubin",
     pageName: "Infrastructure",
-    description:
-      "How Anton runs production: Docker Compose behind Traefik, Authelia sign-in, restic backups, Gatus checks and self-hosted CI, with the live services linked.",
+    description: PAGE_DESCRIPTIONS["/infrastructure"],
     canonical,
     ogType: "article",
     ogImage: `${BASE}/img/og/infrastructure.png`,

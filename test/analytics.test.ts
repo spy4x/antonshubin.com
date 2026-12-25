@@ -20,6 +20,10 @@ const PROP_KEYS: Record<keyof EventProps, true> = {
   service: true,
   part: true,
   step: true,
+  results: true,
+  position: true,
+  kind: true,
+  query: true,
 }
 
 /** The properties each clicked event must carry, per the table in #318. */
