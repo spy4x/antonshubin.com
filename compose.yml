@@ -34,8 +34,9 @@ services:
       start_period: 60s
       start_interval: 2s
     # /tools refreshes versions, stars and CI status from JSR, GitHub and
-    # Woodpecker at most once an hour (lib/tools-live.ts). Off everywhere else,
-    # so a test or a dev server never calls out.
+    # Woodpecker once an hour, and a failed call again after five minutes
+    # (lib/tools-live.ts). Off everywhere else, so a test or a dev server never
+    # calls out.
     environment:
       TOOLS_LIVE_REFRESH: "1"
       # Traefik's fixed address on `proxy` (rostok's traefik stack,
