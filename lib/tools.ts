@@ -93,7 +93,7 @@ export interface ToolRegistry {
   /**
    * Where the server asks for the latest version once an hour
    * (`lib/tools-live.ts`). `version` and `install` are the committed
-   * fallback when that call fails or the refresh is off.
+   * fallback until that call succeeds once, and while the refresh is off.
    */
   latestFrom?: RegistryPackage
 }

@@ -25,7 +25,10 @@ live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
 The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
-leave its `ssh` child working on the server; that is accepted.
+leave its `ssh` child working on the server; that is accepted. A dead ssh
+connection does not hang the deploy: the call gives up after 10 seconds while
+connecting, or after about 75 seconds of silence (`scripts/ssh-options.ts`), and
+the deploy ends, which frees the lock.
 
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
@@ -46,10 +49,10 @@ unless every `__frsh_c` and the script both carry `BUILD_ID`
 three tries a few seconds apart, an unreachable page fails the deploy too, and
 it rolls back (see "Roll back").
 
-After the source check, the deploy loads every blog post as the server does
-(`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
-file is missing under `static/`, stops the deploy before it reaches the server,
-instead of swapping in a container that crashes at start.
+After the source and env checks, the deploy loads every blog post as the server
+does (`scripts/posts-check.ts`, #928). A post that fails, such as one whose
+cover file is missing under `static/`, stops the deploy before it reaches the
+server, instead of swapping in a container that crashes at start.
 
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
@@ -58,7 +61,14 @@ Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
 it warns and the deploy goes on with a sitemap that dates only the posts and
 `/blog`.
 
-Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
+Right after the source check, the deploy compares `.env.prod` with the committed
+`.env.prod.age` (`scripts/deploy-env-check.ts`, #1132). It refuses a `.env.prod`
+that is missing or differs, and names the keys that differ, never a value. It
+also stops when `.env.prod.age` is missing, holds an unencrypted value or does
+not decrypt. It never changes `.env.prod`, which may hold a newer edit: encrypt
+that edit with `deno task env:encrypt` and merge it first. Otherwise take the
+committed settings, also after checking out an older commit to deploy (this
+overwrites `.env.prod` and `.env.deploy`):
 
 ```bash
 deno task env:decrypt
@@ -76,7 +86,7 @@ not confirmed up. The very first deploy of a server has nothing to restore.
 To roll back by hand:
 
 ```bash
-ssh cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
+ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
 ```
 
 It restores the version that ran before the last deploy: its image, its
@@ -167,7 +177,8 @@ most) and does not wait for it. It measures every page of
 then in the desktop profile, about 15 to 20 minutes in all, with the budget and
 the retry of docs/testing.md. A new deploy stops a check still running, and so
 does the 45-minute deadline: the stopped check removes its scratch folder and
-pushes "could not measure, stopped" through NTFY before it exits. Follow it with
+pushes "could not measure, stopped" through NTFY before it exits, with the miss
+or error of a profile that had already finished. Follow it with
 `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are in
 `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
 
@@ -211,17 +222,26 @@ Three things keep it there:
 The app runs as root inside the container, so the file on the host is owned by
 root. Read it with `sudo cat`.
 
-### Failed leads
+### Stored briefs
 
-When the relay cannot send a lead's mail, `/api/lead` appends the lead to
-`data/leads-failed.jsonl` (one JSON object per line: `failedAt` and `lead`;
-`LEADS_FAILED_FILE` overrides the path) and logs
-`[LEAD] kept the lead for a
-retry`, never the lead's contents. The visitor still
-sees success. The file is in the same bind-mounted, backed-up directory as the
-list. Read it with `sudo
-cat`, answer the leads by hand, then delete the lines
-you handled. Nothing retries them.
+`/api/lead` writes each brief to `data/leads/<id>.json` (`receivedAt` and
+`lead`; `LEADS_DIR` overrides the directory) before it answers the visitor, and
+deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
+directory is in the same bind-mounted, backed-up directory as the list.
+
+A file that stays means the mail has not gone out. The site retries it at every
+start, then after 1, 5, 15 and 60 minutes, then hourly, and logs each failure
+without the brief. To read one, use `sudo cat`; delete it only after you have
+answered it by hand. A file the site cannot parse is logged by name and left.
+
+A brief can arrive twice if the site stops between the relay accepting it and
+the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
+overrides). At the cap, or when the write fails, the site mails the brief while
+the visitor waits, and tells them it did not send if that fails too.
+
+With `NTFY_URL` and `NTFY_TOPIC` set (`NTFY_TOKEN` if the server asks), the site
+pushes an alert when briefs are waiting and when one is lost, each at most once
+a day. The alert never holds anything the visitor typed.
 
 ### Shared mail password
 
@@ -261,8 +281,9 @@ monthly snapshots.
 The job's config is `servers/cloud/configs/backup/antonshubin.backup.ts` in the
 rostok checkout (untracked, per-server state), which rostok's deploy copies to
 `~/apps/rostok/configs/backup/` on cloudlab. It does not stop the container: the
-file is small and written only on a subscribe or unsubscribe, so a torn snapshot
-is unlikely and the previous night's one would still be good.
+files are small and written only on a subscribe, an unsubscribe, a brief or a
+newsletter send, so a torn snapshot is unlikely and the previous night's one
+would still be good.
 
 The job reports to NTFY and healthchecks. To see this repository's last run:
 

@@ -1,6 +1,7 @@
 // /privacy says only what the code proves (#301): its line on embedded
 // videos matches how the pages load them (#562), and it says what the server
-// logs, where the calendar loads and nothing about GitHub (#1093).
+// logs, where the calendar loads and nothing about GitHub (#1093). A brief is
+// saved to a file before it is mailed, and never logged (#1087).
 import { assert } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
@@ -34,13 +35,24 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
         for (
           const fact of [
             "The line holds your network address",
-            "That log has no fixed time limit",
+            "The server's log has no fixed time limit",
             "deleted each time I put a new version of the site online",
             "once it reaches about 30 MB",
           ]
         ) assert(privacy.includes(fact), `missing: ${fact}`)
       },
     )
+
+    await t.step("says a brief is saved before it is mailed", () => {
+      for (
+        const fact of [
+          "The site first saves them to a file on the server",
+          "deletes the file once my mail server has accepted the mail",
+          "the file stays and the site keeps trying",
+          "The site's log does not record your answers",
+        ]
+      ) assert(privacy.includes(fact), `missing: ${fact}`)
+    })
 
     await t.step("does not mention GitHub", () => {
       // The page's own text: the footer around it links to GitHub.
@@ -61,6 +73,35 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
         ) assert(privacy.includes(place), `missing: ${place}`)
       },
     )
+
+    await t.step("says the email address is not stored yet", () => {
+      assert(!privacy.includes("stores nothing"), 'says "stores nothing"')
+      assert(
+        privacy.includes("The site does not store your email address yet"),
+        "does not say the address is not stored yet",
+      )
+    })
+
+    await t.step("says how long the log is kept with the other rules", () => {
+      const from = privacy.indexOf("How long things are kept")
+      const to = privacy.indexOf("Analytics and cookies")
+      assert(from !== -1 && to !== -1, "a heading is gone")
+      assert(
+        privacy.slice(from, to).includes(
+          "The server's log has no fixed time limit",
+        ),
+        "the log's time limit is not under How long things are kept",
+      )
+    })
+
+    await t.step("says network address means IP address at first use", () => {
+      const first = privacy.indexOf("network address")
+      assert(first !== -1, 'no "network address"')
+      assert(
+        first === privacy.indexOf("network address (IP address)"),
+        "the first use does not say IP address",
+      )
+    })
   } finally {
     await site.stop()
   }

@@ -3,9 +3,41 @@
 // site (#733). Each boots the
 // built site through test/harness.ts with a temp SUBSCRIBERS_FILE. X-Real-IP
 // stands in for the value Traefik writes in production.
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { countingRelay } from "./counting-relay.ts"
 import { startSite } from "./harness.ts"
+
+const BRIEF = {
+  name: "Jane Doe",
+  email: "jane@example.com",
+  techStack: "Deno",
+  _website: "",
+}
+
+Deno.test("refused briefs spend no tries: a valid one still goes through, and the fourth valid one in the hour is 429", async () => {
+  const site = await startSite({ env: { SMTP_HOST: "" } })
+  try {
+    const statuses = []
+    let retryAfter: string | null = null
+    for (const body of ["{}", "{}", "{}", BRIEF, BRIEF, BRIEF, BRIEF]) {
+      const res = await site.get("/api/lead", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-real-ip": "192.0.2.3",
+        },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      })
+      statuses.push(res.status)
+      retryAfter = res.headers.get("retry-after")
+      await res.body?.cancel()
+    }
+    assertEquals(statuses, [400, 400, 400, 200, 200, 200, 429])
+    assert(Number(retryAfter) > 0, `Retry-After: ${retryAfter}`)
+  } finally {
+    await site.stop()
+  }
+})
 
 Deno.test("both forms answer 429 on the fourth post even when the first X-Forwarded-For hop rotates", async () => {
   const dir = await Deno.makeTempDir()
@@ -20,7 +52,12 @@ Deno.test("both forms answer 429 on the fourth post even when the first X-Forwar
       },
     })
     try {
-      for (const path of ["/api/subscribe", "/api/lead"]) {
+      // A brief spends a try only once it passes validation, so it must be valid.
+      const forms: [string, string, number[]][] = [
+        ["/api/subscribe", "{}", [400, 400, 400, 429]],
+        ["/api/lead", JSON.stringify(BRIEF), [200, 200, 200, 429]],
+      ]
+      for (const [path, body, expected] of forms) {
         const statuses = []
         for (let i = 1; i <= 4; i++) {
           const res = await site.get(path, {
@@ -31,12 +68,12 @@ Deno.test("both forms answer 429 on the fourth post even when the first X-Forwar
               "x-forwarded-for": `203.0.113.${i}, 192.0.2.1`,
               "cf-connecting-ip": `198.18.0.${i}`,
             },
-            body: "{}",
+            body,
           })
           statuses.push(res.status)
           await res.body?.cancel()
         }
-        assertEquals(statuses, [400, 400, 400, 429], path)
+        assertEquals(statuses, expected, path)
       }
       // Another client still gets through.
       const other = await site.get("/api/subscribe", {

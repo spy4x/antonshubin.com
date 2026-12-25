@@ -7,9 +7,11 @@
  * the app folder, which `rsync --delete` and the Docker build context never
  * see. A deploy that fails after that restores all three.
  *
- * Each command runs as `ssh <server> '<command>'`, so none may hold a single
- * quote, and each must work in zsh and bash.
+ * Each command runs as `ssh <options> <server> '<command>'`, so none may hold a
+ * single quote, and each must work in zsh and bash.
  */
+
+import { SSH_OPTIONS } from "./ssh-options.ts"
 
 /** Where one deploy lives on its server. */
 export interface RemoteDeploy {
@@ -34,7 +36,7 @@ const WAIT_SECONDS = 90
 
 /** The ssh call that runs `command` on `server`. */
 export function sshCommand(server: string, command: string): string {
-  return `ssh ${server} '${command}'`
+  return `ssh ${SSH_OPTIONS.join(" ")} ${server} '${command}'`
 }
 
 function compose(t: RemoteDeploy): string {
