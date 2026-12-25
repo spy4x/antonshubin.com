@@ -233,6 +233,24 @@ Deno.test("the deploy reads the live build first and uploads only inside the rol
   )
 })
 
+// Docker's default log dies with the container every deploy replaces (#1121).
+Deno.test("the web container logs to the journal, which outlives a deploy", () => {
+  assert(
+    read("compose.yml").includes("\n    logging:\n      driver: journald\n"),
+    "compose.yml must set logging.driver: journald on web, or a deploy deletes its log",
+  )
+})
+
+// Only the new version is worth reading, and a warning must not wait out the
+// Lighthouse step.
+Deno.test("the deploy checks the sitemap's pages after the rollback step, before Lighthouse", () => {
+  const source = read("scripts/deploy.ts")
+  const guarded = source.indexOf("await deployWithRollback(")
+  const check = source.indexOf("await failingSitemapPages(TARGET.domain)")
+  assert(guarded >= 0 && check > guarded, "check after deployWithRollback")
+  assert(check < source.indexOf("systemdRunArgs("), "check before Lighthouse")
+})
+
 Deno.test("the deploy checks the posts before it contacts the server", () => {
   const source = read("scripts/deploy.ts")
   const check = source.indexOf("\n  checkPosts()")
