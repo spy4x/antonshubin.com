@@ -7,9 +7,14 @@ import { redirectTarget } from "./lib/redirects.ts"
 import { siteCsrf } from "./lib/csrf.ts"
 import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
+import { leadOutbox } from "./lib/site-outbox.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
 
 export const app = new App<State>()
+
+// Briefs a restart left unmailed are retried at once (#1087). Not awaited, so
+// it never delays serving; it never throws.
+leadOutbox.start()
 
 // www → non-www redirect (301 permanent)
 app.use(async (ctx) => {

@@ -258,12 +258,13 @@ token is in the query, so a one-click unsubscribe (RFC 8058) works with any
 body.
 
 `/api/subscribe` and `/api/lead` allow three posts per client per hour through
-`lib/rate-limit.ts` (#252), which uses `@spy4x/platform`'s `clientIp`,
-`clientIpBucket` and sweeping `createMemoryRateLimiter` (#310). Production is
-Cloudflare → Traefik (empty `forwardedHeaders.trustedIPs`) → app, so the client
-is `X-Real-IP` (Traefik writes it; counted only from the socket peers in
-`TRUSTED_PROXIES`, as another container on `proxy` can reach the app and forge
-it, see `docs/deploy.md`), or `CF-Connecting-IP` when `X-Real-IP` is a
+`lib/rate-limit.ts` (#252; on `/api/lead` only a brief that passed validation
+counts, and the form says how long to wait), which uses `@spy4x/platform`'s
+`clientIp`, `clientIpBucket` and sweeping `createMemoryRateLimiter` (#310).
+Production is Cloudflare → Traefik (empty `forwardedHeaders.trustedIPs`) → app,
+so the client is `X-Real-IP` (Traefik writes it; counted only from the socket
+peers in `TRUSTED_PROXIES`, as another container on `proxy` can reach the app
+and forge it, see `docs/deploy.md`), or `CF-Connecting-IP` when `X-Real-IP` is a
 Cloudflare edge (`clientIp`'s `trustedProxies`, fed `@spy4x/net/ip`'s
 `CLOUDFLARE_IP_RANGES`); `X-Forwarded-For` is never read, and a header that is
 not exactly one IP address counts as absent. An IPv6 client is keyed on its /64.
@@ -316,13 +317,11 @@ the `email` channel's tagged URL (`scripts/utm.ts`). They are sent as
 reaches Anton, so they set no `Reply-To`; the welcome and every newsletter carry
 the subscriber's own one-click `List-Unsubscribe` (`listUnsubscribe` on
 `EmailMessage`). Lead mail still sets `Reply-To` to the visitor (#266), and the
-owner notice stays plain text. A lead whose send failed is appended to
-`data/leads-failed.jsonl` (`lib/failed-leads.ts`) and the log says only that it
-was kept; at 10 MB (`LEADS_FAILED_MAX_BYTES` overrides, #327) a lead is not kept
-and one log line without its contents says so. The `noreply` password is shared
-by three senders (mig, Healthchecks and Vaultwarden) and must rotate in all
-three together; this site left that login in #364 (`docs/deploy.md` "Shared mail
-password").
+owner notice stays plain text. A brief is stored in `data/leads/` before the
+visitor is answered and retried until the relay accepts it (`docs/deploy.md`
+"Stored briefs"). The `noreply` password is shared by three senders (mig,
+Healthchecks and Vaultwarden) and must rotate in all three together; this site
+left that login in #364 (`docs/deploy.md` "Shared mail password").
 
 Sign-up is double opt-in (#253): `/api/subscribe` only mails a signed
 confirmation link (the package's confirm token, valid three days) and stores

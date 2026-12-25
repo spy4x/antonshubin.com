@@ -74,6 +74,19 @@ type FieldErrors = Partial<
 const SEND_FAILED =
   "Your brief didn't send. Try again in a minute, or email me directly."
 
+/** What a 429 says, from its Retry-After seconds. */
+function tooManyMessage(retryAfter: string | null): string {
+  const seconds = Number(retryAfter)
+  if (!Number.isFinite(seconds) || seconds <= 0) return SEND_FAILED
+  const minutes = Math.ceil(seconds / 60)
+  const [count, unit] = minutes < 60
+    ? [minutes, "minute"]
+    : [Math.ceil(minutes / 60), "hour"]
+  return `Your brief didn't send. Try again in ${count} ${unit}${
+    count === 1 ? "" : "s"
+  }, or email me directly.`
+}
+
 /** Every invalid field's error, in the order the form shows the fields. */
 function validate(form: FormState, serviceTitle?: string): FieldErrors {
   const errors: FieldErrors = {}
@@ -120,8 +133,8 @@ export default function LeadForm(
     }
   }
 
-  // Set page-load timestamp on mount
-  const pageLoad = useSignal(Date.now())
+  // When the form mounted, on the browser's monotonic clock.
+  const mountedAt = useSignal(performance.now())
 
   // Focus moves to the success heading once the submit succeeds, so a screen
   // reader announces it — see the note on the success wrapper below for why
@@ -162,7 +175,7 @@ export default function LeadForm(
           ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
             ? { sourceOther: sourceOther.value }
             : {}),
-          _t: pageLoad.value,
+          _elapsed: performance.now() - mountedAt.value,
           [HONEYPOT_FIELD]: trap?.value ?? "",
         }),
       })
@@ -175,6 +188,9 @@ export default function LeadForm(
           if (typeof body?.error === "string" && body.error) {
             message = body.error
           }
+        }
+        if (resp.status === 429) {
+          message = tooManyMessage(resp.headers.get("Retry-After"))
         }
         throw new Error(message)
       }
