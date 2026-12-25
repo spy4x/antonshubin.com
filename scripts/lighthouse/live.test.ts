@@ -3,7 +3,12 @@ import {
   assertEquals,
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
-import { liveOutcome, type ProfileResult, systemdRunArgs } from "./live.ts"
+import {
+  liveOutcome,
+  type ProfileResult,
+  stoppedBody,
+  systemdRunArgs,
+} from "./live.ts"
 
 const OK: ProfileResult = { code: 0, output: `all fine` }
 const MISS: ProfileResult = {
@@ -89,6 +94,23 @@ Deno.test(`liveOutcome says could not measure when Chromium is not found`, () =>
   const out = liveOutcome({ mobile: none, desktop: none })
   assertEquals(out?.title, `antonshubin.com: live Lighthouse could not measure`)
   assertStringIncludes(out!.body, `no Chromium found`)
+})
+
+const STOPPED = `stopped by SIGTERM (a new deploy or the 45-minute deadline)`
+
+Deno.test(`a check stopped before mobile ends pushes only the reason`, () => {
+  assertEquals(stoppedBody({}), STOPPED)
+})
+
+Deno.test(`a check stopped after mobile passed pushes only the reason`, () => {
+  assertEquals(stoppedBody({ mobile: OK }), STOPPED)
+})
+
+Deno.test(`a stopped check includes the error of a mobile run that could not measure`, () => {
+  assertEquals(
+    stoppedBody({ mobile: BROKEN }),
+    `${STOPPED}\n\nmobile (exit 2):\na\nb\nChrome crashed`,
+  )
 })
 
 Deno.test(`systemdRunArgs sets CHROME_PATH only when it is known`, () => {
