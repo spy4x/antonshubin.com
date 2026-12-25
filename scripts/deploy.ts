@@ -104,10 +104,10 @@ async function git(args: string[]): Promise<{ code: number; stdout: string }> {
 }
 
 try {
-  // One deploy at a time: a second one waits here. This script and its imports
-  // are loaded already; the posts, git HEAD, the live build id and the uploaded
-  // files are read after the wait. Never released: the kernel drops the lock
-  // when the process ends, after success and after Deno.exit(1) alike.
+  // One deploy at a time: a second one waits here. This script and its static
+  // imports are loaded already; the posts, git HEAD, the live build id and the
+  // uploaded files are read after the wait. Never released: the kernel drops
+  // the lock when the process ends, after success and Deno.exit(1) alike.
   const home = Deno.env.get("HOME")
   if (!home) throw new Error("HOME is not set: the deploy lock needs it")
   await acquireDeployLock(deployLockPath(home, SERVER, REMOTE_PATH))

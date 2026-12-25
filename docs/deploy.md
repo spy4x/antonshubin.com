@@ -9,9 +9,10 @@ deno task deploy
 Deploys started by one user on one machine run one at a time: a second one waits
 up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
 posts, git HEAD, the live build id and the uploaded files after the wait. The
-deploy script and its imports load before it, so a merge that changes them while
-a deploy waits takes effect from the next deploy. The lock of a killed deploy
-frees itself. The lock file is
+deploy script and its static imports load before it, so a merge that changes
+them while a deploy waits takes effect from the next deploy. The sitemap and
+live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
+The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
 leave its `ssh` child working on the server; that is accepted.

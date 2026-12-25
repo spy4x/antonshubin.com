@@ -136,7 +136,8 @@ Deno.test("a second deploy waits for the running one, then succeeds", async () =
     const first = start()
     await settled(first)
     assertStringIncludes(first.output(), "WORKING")
-    const second = start()
+    // Its wait outlasts waitFor's 60 s, so a timer left running is caught.
+    const second = start({ waitMs: 120_000 })
     await settled(second)
     assertStringIncludes(second.output(), WAITING)
     assert(!second.output().includes("WORKING"), second.output())
@@ -145,6 +146,7 @@ Deno.test("a second deploy waits for the running one, then succeeds", async () =
     assertEquals(await first.done, 0, first.output())
     await worksOrEnds(second)
     await second.child.stdin.close()
+    await waitFor("the second deploy to exit", second.exited)
     assertEquals(await second.done, 0, second.output())
     assertStringIncludes(second.output(), "WORKING")
   })
