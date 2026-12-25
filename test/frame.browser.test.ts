@@ -104,6 +104,8 @@ Deno.test("axe reads a Book button held at a transition's start as its final col
       el.style.color = "blue"
       colour()
       el.removeAttribute("style")
+      // Long, so a frame drawn before axe reads it cannot end it.
+      el.style.transitionDuration = "1000s"
       return [final, colour()]
     })
     assert(held !== final, `the button is not held at a start colour: ${held}`)
