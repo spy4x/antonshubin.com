@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
 import {
   pngChunks,
   stripPng,
@@ -91,4 +91,35 @@ Deno.test("stripSvg drops editor stamps but keeps other comments", () => {
     stripSvg(svg),
     `<?xml version="1.0"?>\n<svg><!-- clapper mark --><path d="M0 0"/></svg>`,
   )
+})
+
+Deno.test("strip-metadata exits 1 with git's message when git cannot list the files", async () => {
+  const dir = await Deno.makeTempDir()
+  try {
+    // CI's image may have no git, so the child finds this one first.
+    await Deno.writeTextFile(
+      `${dir}/git`,
+      `#!/bin/sh\necho "fatal: not a git repository" >&2\nexit 128\n`,
+    )
+    await Deno.chmod(`${dir}/git`, 0o755)
+    const r = await new Deno.Command(Deno.execPath(), {
+      args: [
+        "run",
+        "-A",
+        new URL("./strip-metadata.ts", import.meta.url).pathname,
+      ],
+      cwd: dir,
+      env: { PATH: `${dir}:${Deno.env.get("PATH")}` },
+    }).output()
+    const dec = new TextDecoder()
+    const out = dec.decode(r.stdout)
+    const err = dec.decode(r.stderr)
+
+    assertEquals(r.code, 1, err)
+    assertStringIncludes(err, "✗ ")
+    assertStringIncludes(err, "fatal: not a git repository")
+    assertEquals(out.includes("stripped"), false, out)
+  } finally {
+    await Deno.remove(dir, { recursive: true })
+  }
 })
