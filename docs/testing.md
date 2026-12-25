@@ -111,9 +111,10 @@ link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token` secrets, which
 must be allowed on the `cron` event. A red nightly run blocks nothing.
 
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
-and only runs `deno task weekly-numbers`; every other step names the `nightly`
-cron, so none runs on that trigger. See `docs/weekly-numbers.md` for the env
-vars it needs and the one-time Woodpecker cron setup.
+and only runs `deno task weekly-numbers`. When it fails, `notify-weekly-numbers`
+pushes the pipeline's link to NTFY; every other step names the `nightly` cron,
+so none runs on that trigger. See `docs/weekly-numbers.md` for the env vars it
+needs and the one-time Woodpecker cron setup.
 
 A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
 apart from the steps above: Seed's own `install`, `check` and `integration`
