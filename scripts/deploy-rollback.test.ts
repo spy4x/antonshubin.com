@@ -249,3 +249,18 @@ Deno.test("a failed image cleanup only warns", async () => {
     run.output.join("\n"),
   )
 })
+
+// The shell itself is rehearsed against Docker (PR for #1090); here its guard.
+Deno.test("the snapshot saves nothing unless the running container is healthy or unchecked", () => {
+  const [before, saving] = snapshotCommand(PRODUCTION).split("; then ")
+  assert(
+    before.endsWith(
+      `if [ "$health" = "running healthy" ] || [ "$health" = "running none" ]`,
+    ),
+    before,
+  )
+  for (const step of ["cp ", "docker tag ", "mv "]) {
+    assert(!before.includes(step), `${step}runs outside the guard`)
+    assert(saving.includes(step), `${step}is missing`)
+  }
+})
