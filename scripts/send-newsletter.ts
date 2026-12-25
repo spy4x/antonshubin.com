@@ -4,13 +4,14 @@
  * the only place with the subscriber list and the SMTP settings.
  *
  * Usage:
- *   deno run -A scripts/send-newsletter.ts "Subject" body.txt
- *   deno run -A scripts/send-newsletter.ts "Subject" "inline body text"
+ *   deno run -A scripts/send-newsletter.ts --issue <id> [--test] "Subject" body.html
  *   deno run -A scripts/send-newsletter.ts --stdin-json < issue.json
  *   deno run -A scripts/send-newsletter.ts --stdin-json --test < issue.json
  *
- * The body file/text supports HTML; it goes into the letter layout
+ * The body file supports HTML; it goes into the letter layout
  * (`lib/letter.ts`) with each subscriber's unsubscribe link in the footer.
+ * `--issue` is the kebab-case id of a manual send in the sent log: rerunning
+ * it mails only who was missed, and `--test` works as below.
  *
  * `--stdin-json` is the blog post announcement `deno task publish:blog <slug>`
  * pipes in over SSH: `{ "slug", "subject", "html", "text"
@@ -65,7 +66,47 @@ export function parsePostAnnouncement(json: string): PostAnnouncement {
   return { slug, subject, html, text }
 }
 
-/** Turns the legacy "subject body" arguments into a letter; the text part is the body without tags. */
+const USAGE =
+  "Usage: deno run -A scripts/send-newsletter.ts --issue <id> [--test] <subject> <body-file>\n" +
+  "   or: deno run -A scripts/send-newsletter.ts --stdin-json [--test] < issue.json"
+
+/**
+ * Parses a manual send's arguments. Throws, with the usage, on anything it
+ * does not expect: a mistyped `--test` must never become a real send.
+ */
+export function parseManualArgs(
+  args: readonly string[],
+): { issue: string; subject: string; bodyFile: string } {
+  const refuse = (problem: string): never => {
+    throw new Error(`${problem}\n${USAGE}`)
+  }
+  let issue: string | undefined
+  const positionals: string[] = []
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (arg === "--test") continue
+    if (arg === "--issue" && issue === undefined) {
+      issue = args[++i] ?? refuse("--issue needs a value.")
+    } else if (arg.startsWith("-")) {
+      refuse(`Unexpected argument "${arg}".`)
+    } else {
+      positionals.push(arg)
+    }
+  }
+  if (issue === undefined) return refuse("--issue <id> is required.")
+  try {
+    assertKebab("--issue", issue)
+  } catch (err) {
+    refuse((err as Error).message)
+  }
+  const [subject, bodyFile] = positionals
+  if (positionals.length !== 2 || !subject || !bodyFile) {
+    refuse("Expected exactly a subject and a body file.")
+  }
+  return { issue, subject, bodyFile }
+}
+
+/** Turns a manual send's HTML body into a letter; the text part is the body without tags. */
 export function legacyLetter(body: string): Letter {
   const text = body.replace(/<[^>]*>/g, "").trim()
   return renderLetter({
@@ -122,11 +163,12 @@ function fail(message: string): never {
 }
 
 async function main() {
-  let announcement: PostAnnouncement | undefined
+  let issue: string
   let subject: string
   let letter: Letter
   const testOnly = Deno.args.includes("--test")
   if (Deno.args[0] === "--stdin-json") {
+    let announcement: PostAnnouncement
     try {
       announcement = parsePostAnnouncement(
         await new Response(Deno.stdin.readable).text(),
@@ -134,22 +176,30 @@ async function main() {
     } catch (err) {
       fail(err instanceof Error ? err.message : String(err))
     }
-    ;({ subject } = announcement)
+    ;({ slug: issue, subject } = announcement)
     letter = { html: announcement.html, text: announcement.text }
   } else {
-    const [subjectArg, bodyArg] = Deno.args
-    if (!subjectArg || !bodyArg) {
-      fail(
-        "Usage: deno run -A scripts/send-newsletter.ts <subject> <body-file|body-text>\n" +
-          "   or: deno run -A scripts/send-newsletter.ts --stdin-json < issue.json",
-      )
+    let manual: ReturnType<typeof parseManualArgs>
+    try {
+      manual = parseManualArgs(Deno.args)
+    } catch (err) {
+      fail(err instanceof Error ? err.message : String(err))
     }
-    subject = subjectArg
+    ;({ issue, subject } = manual)
     let body: string
     try {
-      body = Deno.readTextFileSync(bodyArg)
-    } catch {
-      body = bodyArg // treat as inline text
+      body = Deno.readTextFileSync(manual.bodyFile)
+    } catch (err) {
+      fail(
+        `Cannot read the body file ${manual.bodyFile}: ${
+          (err as Error).message
+        }. Nothing was sent or recorded.`,
+      )
+    }
+    if (!body.trim()) {
+      fail(
+        `The body file ${manual.bodyFile} is empty. Nothing was sent or recorded.`,
+      )
     }
     letter = legacyLetter(body)
   }
@@ -229,30 +279,16 @@ async function main() {
     )
   }
 
-  if (!announcement) {
-    // The legacy arguments have no slug, so no sent log: one run, one issue.
-    console.log(`Sending to ${subs.length} subscribers...`)
-    const result = await sendIssue({
-      ...common,
-      issue: `manual-${Date.now()}`,
-      subject,
-      subscribers: subs,
-    }, createMemorySendLog())
-    const counts = result.status === "sent" ? result : { sent: 0, failed: 0 }
-    console.log(`\nDone. Sent: ${counts.sent}, Failed: ${counts.failed}`)
-    return
-  }
-
   const logFile = newsletterLogFile()
   const result = await sendIssue({
     ...common,
-    issue: announcement.slug,
+    issue,
     subject,
     subscribers: subs,
   }, newsletterLog())
   if (result.status === "already-sent") {
     console.error(
-      `Refused: the newsletter for "${announcement.slug}" was already sent ` +
+      `Refused: the newsletter for "${issue}" was already sent ` +
         `(started ${result.entry.startedAt.toISOString()}, ${logFile}). Nothing was sent.`,
     )
     Deno.exit(ALREADY_SENT_EXIT_CODE)
