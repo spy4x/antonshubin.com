@@ -11,11 +11,13 @@ import {
   COPY_BUTTONS_READY,
   launchChromium,
   newPage,
+  settleTransitions,
   WAIT_MS,
   waitUntilReady,
   watchProblems,
 } from "./browser.ts"
 import { blogArticles } from "../lib/data.ts"
+import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 
 type Mode = "async-ok" | "legacy-ok" | "fails"
 
@@ -395,5 +397,81 @@ Deno.test("a post's code Copy button copies a wrapped long line as written, with
       document.querySelector("[data-copy-code]")?.textContent === "Copied"
     )
     assertEquals(await copied(page), [block])
+  })
+})
+
+/** Runs a copy command of site search by its name. */
+async function runCommand(page: Page, name: string) {
+  await page.keyboard.press("Control+k")
+  const dialog = page.locator("dialog[open]")
+  await dialog.locator("input").fill("copy")
+  await dialog.getByRole("option", { name }).click()
+  await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+}
+
+/**
+ * The toast reading `text`, once it has slid in: fails when any of its corners
+ * is off the screen or under something else, such as the phone tab bar.
+ */
+async function shownToast(page: Page, role: "status" | "alert", text: string) {
+  const toast = page.getByRole(role).filter({ hasText: text }).last()
+  await toast.waitFor({ timeout: WAIT_MS })
+  await settleTransitions(page)
+  assert(
+    await toast.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      // Inside the rounded corners.
+      return [r.left + 8, r.right - 8].every((x) =>
+        [r.top + 8, r.bottom - 8].every((y) =>
+          el.contains(document.elementFromPoint(x, y))
+        )
+      )
+    }),
+    `"${text}" is covered or off the screen`,
+  )
+}
+
+const COPIES = [
+  ["Copy my email address", "Copied my email address."],
+  ["Copy link to this page", "Copied the link to this page."],
+] as const
+
+for (const width of [360, 1440]) {
+  Deno.test(`both search copy commands say they copied, seen and announced, at ${width}px`, async () => {
+    await withPage("async-ok", "/pay", async (page) => {
+      await page.setViewportSize({ width, height: 800 })
+      for (const [command, said] of COPIES) {
+        await runCommand(page, command)
+        await shownToast(page, "status", said)
+      }
+      assertEquals(await copied(page), [EMAIL_ADDRESS, page.url()])
+      // A second copy says so again.
+      await runCommand(page, COPIES[0][0])
+      await page.waitForFunction(
+        (said) =>
+          [...document.querySelectorAll('[role="status"]')]
+            .filter((el) => el.textContent?.includes(said)).length === 2,
+        COPIES[0][1],
+        { timeout: WAIT_MS },
+      )
+    })
+  })
+}
+
+Deno.test("both search copy commands say they could not copy, seen and announced as an alert", async () => {
+  await withPage("fails", "/pay", async (page) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await runCommand(page, "Copy my email address")
+    await shownToast(
+      page,
+      "alert",
+      `Couldn't copy. My email address is ${EMAIL_ADDRESS}.`,
+    )
+    await runCommand(page, "Copy link to this page")
+    await shownToast(
+      page,
+      "alert",
+      "Couldn't copy. Copy the link from the address bar.",
+    )
   })
 })
