@@ -123,9 +123,9 @@ worktrees.
 Order: review the pull request, merge it, then deploy from a clean default
 branch (`deno task deploy`) right after the merge, without asking. Never deploy
 unreviewed or unmerged code. `docs/deploy.md` has the `BUILD_ID`, the Cloudflare
-purge, the live build-id check and the retired `/sw.js` (kept until about
-January 2027). `.env.deploy` is read locally and never uploaded. Keep
-`compose.yml`'s bind mount of the host's `data/` and the deploy's
+purge, the live build-id check, the rollback and the retired `/sw.js` (kept
+until about January 2027). `.env.deploy` is read locally and never uploaded.
+Keep `compose.yml`'s bind mount of the host's `data/` and the deploy's
 `rsync --delete` exclusion of `/data/`, or a deploy empties the subscriber list
 and the newsletter's sent log.
 

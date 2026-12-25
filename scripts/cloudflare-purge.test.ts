@@ -218,12 +218,6 @@ function deployFetch(
   return { fetch, purge, purged, purgeCalls }
 }
 
-const quickWait = {
-  timeoutMs: 0,
-  intervalMs: 1,
-  sleep: () => Promise.resolve(),
-}
-
 Deno.test("purgeAfterDeploy purges only /sw.js when the previous build is unknown", async () => {
   const { fetch, purge, purged } = deployFetch("bee5678")
   const gitCalls: string[][] = []
@@ -231,7 +225,8 @@ Deno.test("purgeAfterDeploy purges only /sw.js when the previous build is unknow
   await purgeAfterDeploy({
     domain: "antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: undefined,
+    bases: [],
+    record: () => Promise.resolve(),
     git: (args) => {
       gitCalls.push(args)
       return Promise.resolve({ code: 0, stdout: "static/img/a.png\n" })
@@ -241,7 +236,6 @@ Deno.test("purgeAfterDeploy purges only /sw.js when the previous build is unknow
     purge,
     log: () => {},
     warn: (message) => warnings.push(message),
-    wait: quickWait,
   })
   assertEquals(purged, [["https://antonshubin.com/sw.js"]])
   assertEquals(gitCalls, [])
@@ -257,7 +251,8 @@ Deno.test("purgeAfterDeploy purges sw.js and the static files changed since the 
   await purgeAfterDeploy({
     domain: "antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: "a0a1234",
+    bases: ["a0a1234"],
+    record: () => Promise.resolve(),
     git: (args) => {
       gitCalls.push(args)
       return Promise.resolve({
@@ -270,7 +265,6 @@ Deno.test("purgeAfterDeploy purges sw.js and the static files changed since the 
     purge,
     log: () => {},
     warn: () => {},
-    wait: quickWait,
   })
   assertEquals(purged, [[
     "https://antonshubin.com/sw.js",
@@ -293,11 +287,11 @@ Deno.test("purgeAfterDeploy resolves with a warning when a dependency throws", a
   const base = {
     domain: "antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: "a0a1234",
+    bases: ["a0a1234"],
+    record: () => Promise.resolve(),
     fetch,
     purge,
     log: () => {},
-    wait: quickWait,
   }
 
   const gitWarnings: string[] = []
@@ -346,14 +340,14 @@ Deno.test("purgeAfterDeploy skips the purge with a warning when there is no toke
   await purgeAfterDeploy({
     domain: "antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: undefined,
+    bases: [],
+    record: () => Promise.resolve(),
     git: () => Promise.resolve({ code: 0, stdout: "" }),
     token: () => undefined,
     fetch,
     purge,
     log: () => {},
     warn: (message) => warnings.push(message),
-    wait: quickWait,
   })
   assertEquals(purged, [])
   assert(
@@ -368,14 +362,14 @@ Deno.test("purgeAfterDeploy asks purgeUrls for the antonshubin.com zone with a 1
   await purgeAfterDeploy({
     domain: "sub.antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: undefined,
+    bases: [],
+    record: () => Promise.resolve(),
     git: () => Promise.resolve({ code: 0, stdout: "" }),
     token: () => TOKEN,
     fetch,
     purge,
     log: (message) => logs.push(message),
     warn: () => {},
-    wait: quickWait,
   })
   assertEquals(purgeCalls.length, 1)
   const call = purgeCalls[0]
@@ -400,14 +394,14 @@ Deno.test("purgeAfterDeploy resolves with a warning when purgeUrls reports a fai
   await purgeAfterDeploy({
     domain: "antonshubin.com",
     buildId: "bee5678",
-    previousBuildId: undefined,
+    bases: [],
+    record: () => Promise.resolve(),
     git: () => Promise.resolve({ code: 0, stdout: "" }),
     token: () => TOKEN,
     fetch,
     purge,
     log: (message) => logs.push(message),
     warn: (message) => warnings.push(message),
-    wait: quickWait,
   })
   assert(
     warnings.some((w) =>
@@ -432,13 +426,13 @@ Deno.test("purgeAfterDeploy gives up on a stalled Cloudflare call with a warning
     purgeAfterDeploy({
       domain: "antonshubin.com",
       buildId: "bee5678",
-      previousBuildId: undefined,
+      bases: [],
+      record: () => Promise.resolve(),
       git: () => Promise.resolve({ code: 0, stdout: "" }),
       token: () => TOKEN,
       fetch,
       log: (message) => output.push(message),
       warn: (message) => output.push(message),
-      wait: quickWait,
       requestTimeoutMs: 20,
     }),
   )
@@ -448,4 +442,142 @@ Deno.test("purgeAfterDeploy gives up on a stalled Cloudflare call with a warning
     output.join("\n"),
   )
   assert(!output.some((line) => line.includes(TOKEN)), output.join("\n"))
+})
+
+/** A git stub: `trees` maps a base commit to the files its diff lists. */
+function baseGit(trees: Record<string, string[] | "diff fails">) {
+  return (args: string[]) => {
+    if (args[0] === "cat-file") {
+      const known = args[2].replace("^{commit}", "") in trees
+      return Promise.resolve({ code: known ? 0 : 1, stdout: "" })
+    }
+    const files = trees[args[3]]
+    return Promise.resolve(
+      files === "diff fails"
+        ? { code: 128, stdout: "" }
+        : { code: 0, stdout: files.join("\n") },
+    )
+  }
+}
+
+/** Runs one purge of `bee5678` and reports what was purged and recorded. */
+async function purgeFrom(
+  bases: (string | undefined)[],
+  trees: Record<string, string[] | "diff fails">,
+  over: Partial<Parameters<typeof purgeAfterDeploy>[0]> = {},
+) {
+  const { fetch, purge, purged } = deployFetch("bee5678")
+  const recorded: string[] = []
+  const warnings: string[] = []
+  await purgeAfterDeploy({
+    domain: "antonshubin.com",
+    buildId: "bee5678",
+    bases,
+    git: baseGit(trees),
+    token: () => TOKEN,
+    fetch,
+    purge,
+    record: (id) => {
+      recorded.push(id)
+      return Promise.resolve()
+    },
+    log: () => {},
+    warn: (message) => warnings.push(message),
+    ...over,
+  })
+  const paths = purged.flat().map((url) => new URL(url).pathname)
+  return { paths, recorded, warnings }
+}
+
+const LIVE = "a0a1234"
+const RECORDED = "c0c9999"
+
+Deno.test("purgeAfterDeploy purges the files changed since the recorded purge when the live build is unknown", async () => {
+  const run = await purgeFrom([undefined, RECORDED], {
+    [RECORDED]: ["static/img/missed.png"],
+  })
+  assertEquals(run.paths, ["/sw.js", "/img/missed.png"])
+})
+
+Deno.test("purgeAfterDeploy purges the union of the diffs from the live and the recorded build, once each", async () => {
+  const run = await purgeFrom([LIVE, RECORDED], {
+    [LIVE]: ["static/img/both.png", "static/img/live.png"],
+    [RECORDED]: ["static/img/both.png", "static/img/record.png"],
+  })
+  assertEquals(run.paths, [
+    "/sw.js",
+    "/img/both.png",
+    "/img/live.png",
+    "/img/record.png",
+  ])
+})
+
+Deno.test("purgeAfterDeploy purges the missed files when the same commit is deployed again", async () => {
+  // The first deploy of bee5678 went live but its purge failed.
+  const run = await purgeFrom(["bee5678", RECORDED], {
+    bee5678: [],
+    [RECORDED]: ["static/img/missed.png"],
+  })
+  assertEquals(run.paths, ["/sw.js", "/img/missed.png"])
+  assertEquals(run.recorded, ["bee5678"])
+})
+
+Deno.test("purgeAfterDeploy diffs a base once when the live and the recorded build are equal", async () => {
+  const diffs: string[] = []
+  const git = baseGit({ [LIVE]: ["static/a.png"] })
+  await purgeFrom([LIVE, LIVE], {}, {
+    git: (args) => {
+      if (args[0] === "diff") diffs.push(args[3])
+      return git(args)
+    },
+  })
+  assertEquals(diffs, [LIVE])
+})
+
+Deno.test("purgeAfterDeploy records the purged build", async () => {
+  const run = await purgeFrom([LIVE], { [LIVE]: [] })
+  assertEquals(run.recorded, ["bee5678"])
+})
+
+Deno.test("purgeAfterDeploy records nothing when the purge fails or is skipped", async () => {
+  const failed = await purgeFrom([LIVE], { [LIVE]: [] }, {
+    purge: () =>
+      Promise.resolve({ success: false, output: "", error: "HTTP 403" }),
+  })
+  const thrown = await purgeFrom([LIVE], { [LIVE]: [] }, {
+    purge: () => Promise.reject(new Error("boom")),
+  })
+  const noToken = await purgeFrom([LIVE], { [LIVE]: [] }, {
+    token: () => undefined,
+  })
+  assertEquals([failed.recorded, thrown.recorded, noToken.recorded], [
+    [],
+    [],
+    [],
+  ])
+})
+
+Deno.test("purgeAfterDeploy records nothing when a known build cannot be diffed", async () => {
+  const run = await purgeFrom([LIVE, RECORDED], {
+    [LIVE]: ["static/a.png"],
+    [RECORDED]: "diff fails",
+  })
+  assertEquals(run.paths, ["/sw.js", "/a.png"])
+  assertEquals(run.recorded, [])
+})
+
+Deno.test("purgeAfterDeploy records past a commit this clone does not have", async () => {
+  const run = await purgeFrom([LIVE, RECORDED], { [LIVE]: ["static/a.png"] })
+  assertEquals(run.paths, ["/sw.js", "/a.png"])
+  assertEquals(run.recorded, ["bee5678"])
+})
+
+Deno.test("purgeAfterDeploy only warns when the record cannot be written", async () => {
+  const run = await purgeFrom([LIVE], { [LIVE]: [] }, {
+    record: () => Promise.reject(new Error("ssh died")),
+  })
+  assert(
+    run.warnings.some((w) => w.includes("not recorded") && w.includes("ssh")),
+    run.warnings.join("\n"),
+  )
 })

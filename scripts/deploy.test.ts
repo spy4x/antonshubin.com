@@ -153,18 +153,6 @@ Deno.test("the Dockerfile build sets DENO_DEPLOYMENT_ID from BUILD_ID", () => {
   )
 })
 
-// The build id check reads the live site, so it runs once compose has started
-// the new build and the purge has waited for it.
-Deno.test("the deploy checks the live build id after the purge", () => {
-  const source = read("scripts/deploy.ts")
-  const purge = source.indexOf("await purgeAfterDeploy(")
-  const check = source.indexOf(
-    "await checkLiveBuildId(TARGET.domain, BUILD_ID)",
-  )
-  assert(check >= 0, "scripts/deploy.ts must call checkLiveBuildId")
-  assert(check > purge, "checkLiveBuildId must run after purgeAfterDeploy")
-})
-
 // The sitemap dates file is gitignored and carried only by the source rsync
 // (#495); scripts/sitemap-dates-file.ts writes and removes it around it.
 Deno.test("the deploy runs the source rsync inside withSitemapDates", () => {
@@ -178,26 +166,24 @@ Deno.test("the deploy runs the source rsync inside withSitemapDates", () => {
   )
 })
 
-// The purge needs the build that was live before anything is uploaded, and it
-// may only run once compose has started the new build (#268).
-Deno.test("the deploy reads the live build before the upload and purges after compose", () => {
+// The purge needs the build that was live before anything is uploaded (#268),
+// and only deployWithRollback may start the upload, so a failure rolls back.
+Deno.test("the deploy reads the live build first and uploads only inside the rollback", () => {
   const source = read("scripts/deploy.ts")
   const liveRead = source.indexOf("await liveBuildId(TARGET.domain")
-  const upload = source.indexOf("rsync -avz --delete")
-  const compose = source.indexOf("docker compose -p")
-  const composeRun = source.indexOf("`ssh ${SERVER} '${composeCmd}'`")
-  const purge = source.indexOf("await purgeAfterDeploy(")
+  const release = source.indexOf("const release = async () => {")
+  const end = source.indexOf("\n  }\n", release)
+  const guarded = source.indexOf("await deployWithRollback(")
+  assert(liveRead >= 0 && release > liveRead, "liveBuildId must run first")
+  assert(guarded > end, "deploy.ts must call deployWithRollback")
+  const body = source.slice(release, end)
+  for (const step of ["rsync -avz --delete", "upCommand(PRODUCTION"]) {
+    assert(body.includes(step), `${step} must be part of release`)
+  }
   assert(
-    liveRead >= 0,
-    "scripts/deploy.ts must read the live build with liveBuildId",
+    source.slice(guarded).includes("\n    release,\n"),
+    "release is not passed",
   )
-  assert(purge >= 0, "scripts/deploy.ts must call purgeAfterDeploy")
-  assert(
-    upload >= 0 && compose >= 0 && composeRun >= 0,
-    "deploy steps not found",
-  )
-  assert(liveRead < upload, "liveBuildId must run before the first rsync")
-  assert(purge > composeRun, "purgeAfterDeploy must run after docker compose")
 })
 
 Deno.test("the deploy checks the posts before it contacts the server", () => {
