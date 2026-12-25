@@ -20,10 +20,15 @@ is not in the table and answers 404. Besides the table, a trailing slash on any
 `catalogRedirects`), and `/blog/topic` (with or without a trailing slash)
 redirects to `/blog`. An address whose path does not decode, such as a link cut
 off at a `%`, is not redirected: `lib/decodable-request.ts` writes each `%` in
-the path as `%25` before the app sees it, so it answers the not-found page. An
-old `/blog?tab=<x>` or `/blog/?tab=<x>` link (the retired tab filter) answers
-one 301 to `/blog/topic/<x>` when `<x>` is a valid topic id or `/blog`
-otherwise, keeping any other parameters: `lib/redirects.ts`'s
+the path as `%25` before the app sees it, so it answers the not-found page. On
+the live site only an address with whole escapes that are not valid text, such
+as `/%ff`, gets that far. A broken `%` is refused in front of the app: for a
+cut-off one (`/blog/100%`) Traefik answers 400 and the visitor sees Cloudflare's
+error 520, and for one before other characters (`/a%zz`) Cloudflare itself
+answers a bare 400. Nothing in this repository can change that, and the limit is
+accepted (#1098). An old `/blog?tab=<x>` or `/blog/?tab=<x>` link (the retired
+tab filter) answers one 301 to `/blog/topic/<x>` when `<x>` is a valid topic id
+or `/blog` otherwise, keeping any other parameters: `lib/redirects.ts`'s
 `blogTabRedirect()`, called from `routes/blog/index.tsx`'s handler, since it
 depends on the query rather than the path. `redirectTarget()` is a pure
 function, unit-tested in `lib/redirects.test.ts` without a server — the same
