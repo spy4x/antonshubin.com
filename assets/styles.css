@@ -228,6 +228,9 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("flex-nowrap -my-1 -ms-1 ps-1 pe-12 scroll-ps-1 scroll-pe-12 max-sm:ltr:[mask-image:linear-gradient(to_left,transparent,#000_2rem)] max-sm:rtl:[mask-image:linear-gradient(to_right,transparent,#000_2rem)] sm:overflow-visible sm:pe-0 bg-selected text-selected-foreground max-sm:min-w-11 py-6 after:inset-y-0 after:-inset-x-2 after:rounded-primary focus-visible:after:ring-2 focus-visible:after:ring-focus [text-align:match-parent] order-first @container @xl:flex-row @xl:items-start @xl:gap-6 @xl:order-none @xl:w-56 @xl:shrink-0");
 /* Classes the 19.4.0 components render that no line above carries. */
 @source inline("grid-cols-1 [--toastr-max:calc(100%-2rem)] aria-pressed:bg-selected-soft aria-pressed:border-selected");
+/* @spy4x/preact-system/site-footer (components/Footer.tsx): the classes no line
+   above carries. */
+@source inline("pc-focus-offset-surface print:hidden mx-auto max-w-7xl gap-8 py-12 sm:px-6 lg:px-8 lg:grid-cols-3 lg:col-span-3 grid-cols-2 lg:flex lg:flex-wrap lg:gap-x-12 wrap-anywhere focus-visible:outline-[color:var(--color-ring,var(--color-accent-900,oklch(0.381_0.176_304.987)))] lg:py-1 pt-8");
 
 /*
  * Self-hosted type (#184). Latin + Cyrillic subsets only (the site has no
@@ -472,14 +475,22 @@ body {
   }
 }
 
-/* The footer's links (#293). One rule instead of a class string on each of
-   its ~25 links: the footer is on every page, and its bytes compete with the
-   home page's LCP element on a slow connection. */
+/* The footer (#293), drawn by the library's `SiteFooter`. */
 .site-footer {
+  /* The cap of the library's `max-w-7xl` box, its 4rem of padding included, so
+     the footer lines up with the pages' `max-w-6xl` (72rem) column. */
+  --container-7xl: 76rem;
   /* Below the fold on almost every page: skip its layout and paint until it
      scrolls near, so it costs the first paint nothing. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 32rem;
+  /* Not shorter than the footer (see #615 below): 1038px stacked at 390 and
+     768px, 594px from 1024px up. */
+  contain-intrinsic-size: auto 38rem;
+}
+@media (max-width: 1023px) {
+  .site-footer {
+    contain-intrinsic-size: auto 65rem;
+  }
 }
 /* The home page's sections under the hero (#368): on a phone every one is
    below the first screen, and their layout and style work, redone when the
@@ -517,18 +528,6 @@ body {
 [data-home-section]:not([data-home-section="hero"], [data-home-section="cta"]) {
   margin-inline: -0.5rem;
   padding-inline: 0.5rem;
-}
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  /* A one-letter label ("X") is 9px wide; 24px is the smallest tap target. */
-  min-width: 1.5rem;
-  color: var(--color-parchment);
-  text-underline-offset: 4px;
-}
-.site-footer a:hover {
-  text-decoration: underline;
 }
 
 h1,
