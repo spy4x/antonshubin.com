@@ -12,6 +12,10 @@ services:
         BUILD_ID: ${BUILD_ID:-dev}
     container_name: antonshubincom-web
     restart: unless-stopped
+    # The host's journal keeps the log after a deploy replaces the container
+    # (#1121); Docker's default log is deleted with it. See docs/deploy.md.
+    logging:
+      driver: journald
     # Env vars for container: loaded from file at runtime
     # YAML substitution (${DOMAIN}) comes from `--env-file .env.prod` CLI flag
     env_file: .env.prod

@@ -49,6 +49,11 @@ unless every `__frsh_c` and the script both carry `BUILD_ID`
 three tries a few seconds apart, an unreachable page fails the deploy too, and
 it rolls back (see "Roll back").
 
+After that step passes, the deploy asks once for every page the live
+`/sitemap.xml` lists, past Cloudflare's cache, and prints how many answered 200
+or a warning naming each that did not (`scripts/sitemap-check.ts`, #1121). It
+only warns: a failing page never rolls the deploy back or fails it.
+
 After the source and env checks, the deploy loads every blog post as the server
 does (`scripts/posts-check.ts`, #928). A post that fails, such as one whose
 cover file is missing under `static/`, stops the deploy before it reaches the
@@ -239,9 +244,16 @@ the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
 overrides). At the cap, or when the write fails, the site mails the brief while
 the visitor waits, and tells them it did not send if that fails too.
 
+The site mails at most 10 briefs an hour and 30 a day, all visitors together. A
+brief over that is stored as usual, the visitor is told it was received, and it
+is mailed at the first retry after the limit has room, oldest first. A brief
+over the limit that cannot be stored is answered as lost. The counts live in
+memory, so a restart clears them.
+
 With `NTFY_URL` and `NTFY_TOPIC` set (`NTFY_TOKEN` if the server asks), the site
-pushes an alert when briefs are waiting and when one is lost, each at most once
-a day. The alert never holds anything the visitor typed.
+pushes an alert when briefs are waiting, when one is lost and when the mail
+limit is reached, each at most once a day. The alert never holds anything the
+visitor typed.
 
 ### Shared mail password
 
@@ -263,11 +275,25 @@ three places above together, or the ones left behind stop mailing. Rostok's
 steps.
 
 Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
-`X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
-cloudlab to find the `[request]` line with the visitor's address and the answer,
-and the `[email:smtp]` line of each mail that request sent. That log is deleted
-when a deploy replaces the container, and between deploys Docker keeps at most
-three files of 10 MB. `/privacy` states this, so change them together.
+`X-Request-Id` header. Run
+`journalctl CONTAINER_NAME=antonshubincom-web | grep <id>` on cloudlab to find
+the `[request]` line with the visitor's address and the answer, and the
+`[email:smtp]` line of each mail that request sent ("Server log" below).
+
+### Server log
+
+`compose.yml` sends the web container's log to cloudlab's journal (`journald`),
+so it outlives the container a deploy replaces. `docker logs antonshubincom-web`
+shows only the running container; older lines need
+`journalctl CONTAINER_NAME=antonshubincom-web` on cloudlab (add
+`--since "2 days ago"`, or `| grep <id>`). The journal is shared with the
+server's system services (other containers keep their own logs) and drops its
+oldest lines at 500 MB, about three weeks on 2026-12-25. `/privacy` states this,
+so change them together.
+
+A failed page logs `[error] <method> <path> requestId=<id>` and the error
+(`lib/error-log.ts`), and the error page shows the same id. To trace a code a
+visitor sends, `grep -A 20` it in the journal: the lines below hold the stack.
 
 ### Backup
 

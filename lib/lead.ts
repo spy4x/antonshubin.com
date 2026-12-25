@@ -1,7 +1,13 @@
 // What `/api/lead` accepts as an audit request. Delivering it is
 // lib/lead-outbox.ts.
 import { catalogItem } from "./catalog.ts"
-import { isEmptyBrief } from "./brief-prefill.ts"
+import {
+  BRIEF_MAX,
+  BRIEF_TOO_LONG,
+  isEmptyBrief,
+  NAME_MAX,
+  NAME_TOO_LONG,
+} from "./brief-prefill.ts"
 import { leadSource } from "./lead-source.ts"
 import { parseBareAddress } from "@spy4x/email/address"
 import type { Lead } from "./lead-mail.ts"
@@ -54,6 +60,9 @@ export function validateLead(
   if (typeof body.name !== "string" || !body.name.trim()) {
     return { ok: false, error: "Name is required" }
   }
+  if (body.name.trim().length > NAME_MAX) {
+    return { ok: false, error: NAME_TOO_LONG }
+  }
   const email = parseBareAddress(body.email)
   if (!email) {
     return { ok: false, error: "Valid email is required" }
@@ -65,6 +74,9 @@ export function validateLead(
     isEmptyBrief(body.techStack, service?.shortTitle)
   ) {
     return { ok: false, error: "Tech stack description is required" }
+  }
+  if (body.techStack.trim().length > BRIEF_MAX) {
+    return { ok: false, error: BRIEF_TOO_LONG }
   }
   const source = leadSource(body.source, body.sourceOther)
   return {

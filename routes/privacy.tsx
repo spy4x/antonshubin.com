@@ -11,8 +11,8 @@ import { EMAIL_ADDRESS, emailContact } from "../lib/profiles.ts"
  * What the site collects (#192). Every sentence is something the code in this
  * repository shows, except the "How long things are kept" and mail-server
  * lines, which are Anton's own rule and his setup (#301, 30 Sep 2026), and the
- * log's size limit, which is the server's Docker setting (json-file, max-size
- * 10m, max-file 3).
+ * log's size limit, which is the server's journal setting (journald,
+ * SystemMaxUse=500M).
  * Change a sentence only together with the code or the rule it describes.
  */
 function Section(
@@ -115,9 +115,9 @@ export default define.page(function Privacy(ctx) {
             that time.
           </p>
           <p>
-            The server's log has no fixed time limit. It is deleted each time I
-            put a new version of the site online, and between versions the
-            oldest lines go once it reaches about 30 MB.
+            The server's log has no fixed time limit. The site shares it with
+            the server's own system services, and the oldest lines go once it
+            reaches about 500 MB. At the moment that is about three weeks.
           </p>
           <p>
             The site sends its mail through my own mail server, Stalwart, on a
@@ -180,6 +180,13 @@ export default define.page(function Privacy(ctx) {
             sends per network address (IP address) in the server's memory, and
             accept three an hour.
           </p>
+          <p>
+            The newsletter form also counts confirmation emails per mailbox, so
+            one mailbox gets at most three an hour and five a day. The server
+            keeps that count in memory under a keyed hash of the address, not
+            the address itself. The count looks back one day, and a restart
+            clears it.
+          </p>
         </Section>
 
         <Section title="The server's log">
@@ -194,6 +201,14 @@ export default define.page(function Privacy(ctx) {
             Any mail that request sends carries the same number. For each of
             those mails, the log repeats your network address and that number.
             This lets me trace a mail back to the request that caused it.
+          </p>
+          <p>
+            When a page fails, the site also writes a line with the page's
+            address (without anything after a "?"), the time, a request number
+            and the error. That line does not hold your network address. If the
+            request was one of those above, their line with your network address
+            carries the same number. The error page shows it as a code, so you
+            can quote it.
           </p>
         </Section>
 

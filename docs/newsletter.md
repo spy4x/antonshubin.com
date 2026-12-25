@@ -328,18 +328,20 @@ If Traefik's `trustedIPs` or the Cloudflare setup changes, revisit that module.
 A rendered-site test that posts to either form sends its own `X-Real-IP`, or
 every test shares one bucket.
 
-One mailbox is sent at most three confirmation mails an hour, whichever client
-asks (#428): `flowDeps()` passes the package's `limits.recipient` an in-memory
-limiter, keyed by the package on the keyed hash of the mailbox the address
-reaches, so `jane+a@example.com` and `jane@example.com` share one count, as do
-Gmail spellings with and without dots. A request over it answers 200 like any
-other and no mail goes out.
+One mailbox is sent at most three confirmation mails an hour and five a day,
+whichever client asks (#428): `flowDeps()` passes the package's
+`limits.recipient` an in-memory limiter (`createConfirmLimiter` in
+`lib/mailing-list.ts`), keyed by the package on the keyed hash of the mailbox
+the address reaches, so `jane+a@example.com` and `jane@example.com` share one
+count, as do Gmail spellings with and without dots. A request over either
+answers 200 like any other and no mail goes out.
 
-The site as a whole sends at most 30 confirmation mails an hour, across all
-addresses (#733): `lib/mailing-list.ts` checks a site-wide in-memory limiter
-after the per-recipient one. A request over it also answers 200 with no mail,
-and the address gets its per-recipient slot back. The count lives in memory, so
-a restart clears it.
+The site as a whole sends at most 30 confirmation mails an hour and 100 a day,
+across all addresses (#733), checked after the per-mailbox limits. A request
+over either also answers 200 with no mail. A mail that a later limit holds back
+gives back the slots the earlier ones took. A reached site-wide limit pushes an
+ntfy alert, at most once a day, with no address in it; a per-mailbox limit
+alerts nobody. The counts live in memory, so a restart clears them.
 
 Both forms carry a honeypot, a hidden field a person never fills (#733).
 `/api/subscribe` answers 400 with no mail when `hp-field` (the shared

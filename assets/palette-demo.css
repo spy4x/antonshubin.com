@@ -1,10 +1,10 @@
 /*
  * The library palette's rules, outside the render-blocking site stylesheet:
  * the palette demo on /tools/preact-components (#522) and site search
- * (components/SiteSearchHost.tsx, #485) each import it when they need it. It
- * holds the classes of the library components those two render that the site
- * stylesheet does not have; the demo's own files stay in the site
- * stylesheet's scan. Utilities only: the theme and the preset are
+ * (components/SiteSearchHost.tsx, #485, with its copy toasts) each import it
+ * when they need it. It holds the classes of the library components those two
+ * render that the site stylesheet does not have; the demo's own files stay in
+ * the site stylesheet's scan. Utilities only: the theme and the preset are
  * references, and the page already has the site stylesheet's variables.
  */
 @import "tailwindcss/theme.css" theme(reference);
