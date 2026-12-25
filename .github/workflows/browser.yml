@@ -1,6 +1,7 @@
-# The browser shards and video-cut of a pull request, on GitHub's machines
-# (docs/testing.md, "Continuous integration"). The nightly Woodpecker run still
-# runs them too. scripts/ci-workflows.test.ts keeps the two in step.
+# A pull request's checks but the build, on GitHub's machines: the browser
+# shards, video-cut, unit and Lighthouse (docs/testing.md, "Continuous
+# integration"). The nightly Woodpecker run runs them too.
+# scripts/ci-workflows.test.ts keeps the two in step.
 #
 # Default pull_request types only: the merge tools take a newer run on the same
 # head as replacing the older one, so a title or body edit must start none. A
@@ -35,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: v2.9.0
+          deno-version: v2.9.7
       # Two retries: an npm download that drops mid-body fails the whole run.
       - run: deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }
       - run: deno task build
@@ -50,15 +51,56 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: v2.9.0
+          deno-version: v2.9.7
       # Two retries: an npm download that drops mid-body fails the whole run.
       - run: deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }
       - run: deno test -A scripts/video-cut.test.ts
 
+  # Format, lint, types and every unit test but video-cut's, which needs ffmpeg.
+  # The unit tests read the built site. No DENO_JOBS: the job has its own
+  # machine, so Deno runs as many test files at a time as it has CPUs.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - run: deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }
+      - run: deno task build
+      - run: deno fmt --check .
+      - run: deno lint .
+      - run: deno check
+      - run: deno task test:unit --parallel --ignore=scripts/video-cut.test.ts
+
+  # The Lighthouse budget, as the nightly's `lighthouse` step runs it
+  # (.woodpecker/woodpecker.yml).
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends unzip
+      # The whole history: when only a performance score misses, run.sh builds
+      # the merge base with main and compares.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # The job's user does not own the checkout, so git refuses it to run.sh.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.7
+      # Two retries: an npm download that drops mid-body fails the whole run.
+      - run: deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }
+      - run: deno task build
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends nginx
+      - run: deno task lighthouse
+
   # The one check name branch protection requires. It runs whatever happened
   # before it: a skipped job would count as passed there.
   browser:
-    needs: [shard, video-cut]
+    needs: [shard, video-cut, unit, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -67,4 +109,4 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "$RESULTS"
-          test "$RESULTS" = "success success"
+          test "$RESULTS" = "success success success success"

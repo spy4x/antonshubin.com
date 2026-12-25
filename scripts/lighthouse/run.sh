@@ -16,12 +16,13 @@
 # than 100 ms slower at the median: nothing measured here points at this change, and the check
 # passes. Any difference, no base (HEAD is on the target, as in the nightly run) or any step that
 # fails: it stays red. Limits: a page whose bytes the change touches gets no relief; nor does a
-# change under scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not
-# seen: a slowdown under 100 ms per response, or one that shows only under parallel requests; the
-# strict nightly run on main covers those.
-# CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
-# repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
-# installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
+# change under scripts/lighthouse/ or .github/workflows/, which can lower a score with the same
+# bytes. Not seen: a slowdown under 100 ms per response, or one that shows only under parallel
+# requests; the strict nightly run on main covers those.
+# CI runs this script (.github/workflows/browser.yml on a pull request,
+# .woodpecker/woodpecker.yml nightly); run it the same way on a machine, from the repository root.
+# Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright installed. No server or
+# Chrome outlives it, also when it is interrupted or sent TERM.
 set -euo pipefail
 
 ROOT=$PWD
@@ -105,8 +106,8 @@ same_as_base() {
   target=${CI_COMMIT_TARGET_BRANCH:-main}
   head=$(git rev-parse HEAD) || { red "no git HEAD"; return 1; }
   shallow=$(git rev-parse --is-shallow-repository) || { red "no git repository"; return 1; }
-  # CI clones one commit with no trees: get the history, still with no trees. A full clone is left
-  # as it is: --filter would turn it into a partial one.
+  # A shallow clone: get the history, with no trees. A full clone, as CI's on a pull request, is
+  # left as it is: --filter would turn it into a partial one.
   local fetch=(git fetch --no-tags origin "+refs/heads/$target:refs/remotes/origin/$target")
   [ "$shallow" = true ] && fetch+=("$head" --unshallow --filter=tree:0)
   step fetch 300 "${fetch[@]}" || { red "git fetch of $target failed"; return 1; }
@@ -114,7 +115,7 @@ same_as_base() {
   [ "$base" != "$head" ] || { red "HEAD is on $target: no base to compare with"; return 1; }
   # A change to the check itself (no gzip, another image) can slow the pages with the same bytes.
   # Any git error counts as a change.
-  local measure=(scripts/lighthouse .woodpecker)
+  local measure=(scripts/lighthouse .github/workflows)
   { step committed 300 git diff --quiet "$base" HEAD -- "${measure[@]}" &&
     step uncommitted 300 git diff --quiet HEAD -- "${measure[@]}"; } || {
     red "the check itself changed (${measure[*]}): run it again when the host is quieter"
@@ -154,7 +155,7 @@ read -r SITE_PORT NGINX_PORT < <(free_ports 2)
 [ -n "${NGINX_PORT:-}" ] || { echo "no free ports"; exit 1; }
 echo "site on 127.0.0.1:$SITE_PORT, nginx on 127.0.0.1:$NGINX_PORT"
 
-# Each server's timeout is only a backstop for a cleanup that never ran: it matches the pipeline's
+# Each server's timeout is only a backstop for a cleanup that never ran: it matches the CI job's
 # 60-minute limit, as a loaded host stretches a run past 20 minutes (pipeline 2800's took 1222 s).
 SERVER_LIMIT=3600
 timeout "$SERVER_LIMIT" deno serve -A --port "$SITE_PORT" --host 127.0.0.1 _fresh/server.js \

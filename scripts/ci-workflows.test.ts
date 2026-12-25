@@ -33,7 +33,7 @@ interface GitHubJob {
   env?: Record<string, string>
   steps: {
     uses?: string
-    with?: Record<string, string>
+    with?: Record<string, string | number>
     run?: string
     if?: string
     "continue-on-error"?: unknown
@@ -46,7 +46,6 @@ const read = async (name: string) =>
     await Deno.readTextFile(new URL(`../.woodpecker/${name}`, import.meta.url)),
   ) as Workflow
 const full = await read("woodpecker.yml")
-const wip = await read("wip.yml")
 const seed = await read("seed-site.yml")
 const githubText = await Deno.readTextFile(
   new URL("../.github/workflows/browser.yml", import.meta.url),
@@ -57,28 +56,29 @@ const github = parse(githubText) as {
   concurrency: unknown
   jobs: Record<string, GitHubJob>
 }
-const { shard, "video-cut": videoCut, browser } = github.jobs
+const { shard, "video-cut": videoCut, unit, lighthouse, browser } = github.jobs
 const githubSteps = Object.values(github.jobs).flatMap((job) => job.steps)
 const runs = (steps: { run?: string }[]) =>
   steps.flatMap(({ run }) => run ? [run] : [])
 const SHARDS = [1, 2, 3, 4]
+const NOT_WIP = 'not (CI_COMMIT_MESSAGE startsWith "[WIP]")'
+/** A Woodpecker step's commands, without the workspace's `export` line. */
+const commandsOf = (name: string) =>
+  full.steps[name].commands.filter((c) => !c.startsWith("export "))
 const on = (w: Workflow, event: string) =>
   w.when.find((c) => [c.event].flat().includes(event))
 const runsOn = (s: Step, event: string) =>
   [s.when ?? []].flat().some((c) => [c.event].flat().includes(event))
 
-Deno.test("a pull request runs exactly one of the two workflows", () => {
-  const isWip = on(wip, "pull_request")?.evaluate
-  assertEquals(isWip, 'CI_COMMIT_MESSAGE startsWith "[WIP]"')
-  assertEquals(on(full, "pull_request")?.evaluate, `not (${isWip})`)
-  assertEquals(wip.when.length, 1)
+Deno.test("a [WIP] pull request starts no Woodpecker workflow for the site", () => {
+  // The required status stays missing, so a [WIP] commit cannot merge.
+  assertEquals(on(full, "pull_request")?.evaluate, NOT_WIP)
 })
 
 Deno.test("removing [WIP] from the title starts the full workflow", () => {
-  const isWip = on(wip, "pull_request")?.evaluate
   assertEquals(
     on(full, "pull_request_metadata")?.evaluate,
-    `CI_PIPELINE_EVENT_REASON contains "edited" && not (${isWip})`,
+    `CI_PIPELINE_EVENT_REASON contains "edited" && ${NOT_WIP}`,
   )
 })
 
@@ -86,7 +86,7 @@ Deno.test("every full step that runs on pull_request runs on a title edit too", 
   const prSteps = Object.entries(full.steps).filter(([, s]) =>
     runsOn(s, "pull_request")
   )
-  assert(prSteps.length > 1, "no step runs on pull_request")
+  assert(prSteps.length > 0, "no step runs on pull_request")
   for (const [name, step] of prSteps) {
     assert(
       runsOn(step, "pull_request_metadata"),
@@ -102,14 +102,16 @@ Deno.test("a push to main runs only build and unit", () => {
   assertEquals(pushSteps, ["build", "unit"])
 })
 
-Deno.test("a pull request runs Lighthouse but no browser shard on Woodpecker", () => {
+Deno.test("a pull request runs only build on Woodpecker", () => {
+  // Branch protection requires this workflow's status: with no step left it
+  // would only clone, and still report green.
   const prSteps = Object.keys(full.steps).filter((name) =>
     runsOn(full.steps[name], "pull_request")
   )
-  assertEquals(prSteps, ["build", "unit", "lighthouse"])
+  assertEquals(prSteps, ["build"])
 })
 
-Deno.test("the nightly runs every browser shard once, and video-cut", () => {
+Deno.test("the nightly runs unit, Lighthouse, video-cut and every browser shard once", () => {
   const nightly = Object.entries(full.steps).filter(([, s]) =>
     [s.when ?? []].flat().some((c) =>
       [c.event].flat().includes("cron") &&
@@ -122,15 +124,15 @@ Deno.test("the nightly runs every browser shard once, and video-cut", () => {
     )
   )
   assertEquals(shards, SHARDS.map((n) => `${n}/4`))
-  assert(nightly.some(([name]) => name === "video-cut"), "no nightly video-cut")
+  for (const name of ["unit", "lighthouse", "video-cut"]) {
+    assert(nightly.some(([step]) => step === name), `no nightly ${name}`)
+  }
 })
 
 Deno.test("Lighthouse waits for unit, and for every browser shard that runs", () => {
-  // Optional: a pull request has no shard step here, and a required dependency
-  // on a filtered-out step would not do.
   assertEquals(full.steps.lighthouse.depends_on, [
     "unit",
-    ...SHARDS.map((n) => ({ name: `browser-${n}`, optional: true })),
+    ...SHARDS.map((n) => `browser-${n}`),
   ])
 })
 
@@ -189,16 +191,60 @@ Deno.test("GitHub runs every browser shard once, as the nightly does", () => {
   )
 })
 
+Deno.test("GitHub's unit job runs Woodpecker's unit commands on a fresh build", () => {
+  const install = commandsOf("build").find((c) => c.includes("deno install"))
+  assertEquals(runs(unit.steps), [
+    install,
+    "deno task build",
+    ...commandsOf("unit"),
+  ])
+})
+
+Deno.test("GitHub's Lighthouse job builds, then runs Woodpecker's Lighthouse commands", () => {
+  const order = runs(lighthouse.steps)
+  const own = commandsOf("lighthouse")
+  assertEquals(order.slice(-own.length - 1), ["deno task build", ...own])
+})
+
+Deno.test("GitHub's Lighthouse job can compare with the merge base", () => {
+  // run.sh calls git on a performance miss only, so a green run proves nothing.
+  const checkout = lighthouse.steps.find((s) =>
+    s.uses?.startsWith("actions/checkout@")
+  )
+  assertEquals(checkout?.with?.["fetch-depth"], 0)
+  const order = runs(lighthouse.steps)
+  const safe = order.indexOf(
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
+  )
+  assert(
+    safe >= 0 && safe < order.indexOf("deno task lighthouse"),
+    "add the safe.directory step before Lighthouse in .github/workflows/browser.yml",
+  )
+})
+
+Deno.test("a change to the GitHub workflow counts as a change to the Lighthouse check", async () => {
+  const script = await Deno.readTextFile(
+    new URL("lighthouse/run.sh", import.meta.url),
+  )
+  const measure = script.match(/local measure=\(([^)]*)\)/)?.[1].split(" ")
+  assert(
+    measure?.includes(".github/workflows"),
+    "list .github/workflows in `measure` in scripts/lighthouse/run.sh",
+  )
+})
+
 Deno.test("GitHub and Woodpecker use the same images and Deno version", () => {
   for (const n of SHARDS) {
     assertEquals(full.steps[`browser-${n}`].image, shard.container)
   }
   assertEquals(full.steps["video-cut"].image, videoCut.container)
+  assertEquals(full.steps.unit.image, unit.container)
+  assertEquals(full.steps.lighthouse.image, lighthouse.container)
   const test = "deno test -A scripts/video-cut.test.ts"
   assert(full.steps["video-cut"].commands.includes(test))
   assert(runs(videoCut.steps).includes(test))
   const version = full.steps.build.image.match(/^denoland\/deno:([\d.]+)@/)?.[1]
-  for (const job of [shard, videoCut]) {
+  for (const job of [shard, videoCut, lighthouse]) {
     const setup = job.steps.find((s) =>
       s.uses?.startsWith("denoland/setup-deno@")
     )
@@ -234,40 +280,30 @@ Deno.test("the browser check fails unless every other GitHub job succeeded", () 
   }
 })
 
-Deno.test("the WIP workflow runs no browser, video-cut or Lighthouse step", () => {
-  assertEquals(Object.keys(wip.steps), ["check"])
-  const { image, commands } = wip.steps.check
-  assert(image.startsWith("denoland/deno:"), image)
-  const run = commands.join("\n").replace(
-    "--ignore=scripts/video-cut.test.ts",
-    "",
-  )
-  for (const slow of ["browser", "video-cut", "lighthouse"]) {
-    assert(!run.includes(slow), `the WIP check runs ${slow}`)
-  }
-})
-
-Deno.test("the unit step runs test files two at a time", () => {
+Deno.test("unit runs test files two at a time on the shared Woodpecker host only", () => {
   const run = full.steps.unit.commands.join("\n")
   assert(run.includes(" DENO_JOBS=2"), "unit sets no DENO_JOBS=2")
   assert(run.includes("deno task test:unit --parallel"), "unit runs serially")
+  assert(
+    !JSON.stringify(github.jobs).includes("DENO_JOBS"),
+    "a GitHub job has its own machine: set no DENO_JOBS there",
+  )
 })
 
 Deno.test("every deno install in CI retries a dropped download", () => {
   const installs = [
-    ...[full, wip, seed].flatMap((w) =>
+    ...[full, seed].flatMap((w) =>
       Object.values(w.steps).flatMap((s) => s.commands)
     ),
     ...runs(githubSteps),
   ].filter((c) => /\bdeno (?:i|install)\b/.test(c))
-  assert(installs.length >= 5)
+  assert(installs.length >= 7)
   for (const command of installs) {
     assertEquals(command.split("deno install --frozen").length - 1, 3, command)
   }
 })
 
 Deno.test("the seed-site workflow runs only for a change under seed-site/", () => {
-  const isWip = on(wip, "pull_request")?.evaluate
   const triggers = seed.when.map(({ event, branch, evaluate, path }) => ({
     event,
     branch,
@@ -276,7 +312,7 @@ Deno.test("the seed-site workflow runs only for a change under seed-site/", () =
   }))
   const path = { include: ["seed-site/**", ".woodpecker/seed-site.yml"] }
   assertEquals(triggers, [
-    { event: "pull_request", branch: "main", evaluate: `not (${isWip})`, path },
+    { event: "pull_request", branch: "main", evaluate: NOT_WIP, path },
     {
       event: "pull_request_metadata",
       branch: "main",

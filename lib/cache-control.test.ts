@@ -83,6 +83,46 @@ Deno.test("a route's own no-store still wins everywhere else", () => {
   )
 })
 
+Deno.test("a static file's redirect is never stored", () => {
+  for (
+    const pathname of [
+      "/assets/client-entry-a1b2c3.js",
+      "/_fresh/client/assets/some-chunk-a1b2c3.js",
+      "/img/photo-mobile.webp",
+      "/favicon-32x32.png",
+      "/video/tools/oko/demo.mp4",
+    ]
+  ) {
+    assertEquals(
+      cacheControlFor({ ...PAGE, pathname, status: 307 }),
+      "no-store",
+      pathname,
+    )
+  }
+})
+
+Deno.test("a static file's 200 and 304 keep its cache tier", () => {
+  const pathname = "/assets/client-entry-a1b2c3.js"
+  for (const status of [200, 304]) {
+    assertEquals(
+      cacheControlFor({ ...PAGE, pathname, status }),
+      "public, max-age=31536000, immutable",
+      `${status}`,
+    )
+  }
+  assertEquals(
+    cacheControlFor({ ...PAGE, pathname: "/img/photo.webp", status: 304 }),
+    "public, max-age=604800, stale-while-revalidate=86400",
+  )
+})
+
+Deno.test("a page's redirect keeps the page's cache tier", () => {
+  assertEquals(
+    cacheControlFor({ ...PAGE, pathname: "/blog/topic/x", status: 301 }),
+    "public, max-age=300, stale-while-revalidate=60",
+  )
+})
+
 Deno.test("production caches /about as a core page", () => {
   assertEquals(
     cacheControlFor({ ...PAGE, pathname: "/about" }),
