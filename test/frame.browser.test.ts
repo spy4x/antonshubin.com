@@ -91,6 +91,11 @@ Deno.test("axe reads a Book button held at a transition's start as its final col
     const page: Page = await newPage(browser, { viewport: MOBILE_VIEWPORT })
     await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
     const book = page.locator("[data-closing-band] [data-primary-book]")
+    // A sheet of the page's own. Adopted before the freeze: a restyle after it
+    // would release the held colour.
+    await page.evaluate(() =>
+      document.adoptedStyleSheets.push(new CSSStyleSheet())
+    )
     // Restyling it from blue starts a transition the skipped section holds.
     const [final, held] = await book.evaluate((el: HTMLElement) => {
       const colour = () => getComputedStyle(el).color
@@ -102,9 +107,6 @@ Deno.test("axe reads a Book button held at a transition's start as its final col
       return [final, colour()]
     })
     assert(held !== final, `the button is not held at a start colour: ${held}`)
-    await page.evaluate(() =>
-      document.adoptedStyleSheets.push(new CSSStyleSheet())
-    )
     assertEquals(await axeViolations(page), [])
     // Settling leaves the page's own sheets, and its transitions, as they were.
     const [sheets, transition] = await book.evaluate((el: HTMLElement) => [
