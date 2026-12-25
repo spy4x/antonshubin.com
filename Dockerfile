@@ -11,8 +11,9 @@ RUN deno install --frozen
 # Build id: the deploy commit hash, passed by compose.yml from
 # scripts/deploy.ts. Fresh versions assets with one id in the server HTML
 # (?__frsh_c=) and another baked into the client bundle; with no git and no id
-# in the env it picks a random one for each, and every hydrated image then
-# downloads twice (#593). DENO_DEPLOYMENT_ID gives both the same id. Declared
+# in the env it picks a random one for each, and every hydrated image outside
+# /img/ (whose pictures carry a content version instead) then downloads twice
+# (#593). DENO_DEPLOYMENT_ID gives both the same id. Declared
 # after the install so the dependency layer stays cached; the build layer
 # below is invalidated by `COPY . .` on every commit anyway.
 ARG BUILD_ID=dev

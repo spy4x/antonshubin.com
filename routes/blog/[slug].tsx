@@ -7,6 +7,7 @@ import type { PostHeading, PostSegment } from "../../lib/markdown.ts"
 import { renderedPost } from "../../lib/rendered-post.ts"
 import { PostBody } from "../../components/PostBody.tsx"
 import { coverWebp } from "../../lib/blog-posts.ts"
+import { versionedImage } from "../../lib/image-versions.ts"
 import BlogImageEnhancer from "../../islands/BlogImageEnhancer.tsx"
 import PostToc from "../../islands/PostToc.tsx"
 import PostRead from "../../islands/PostRead.tsx"
@@ -398,7 +399,7 @@ export default define.page(function BlogPost(ctx) {
                 loading="eager"
                 fetchpriority="high"
                 decoding="async"
-                data-zoom-src={cover.zoom}
+                data-zoom-src={versionedImage(cover.zoom)}
                 style={{ aspectRatio: `${coverWidth} / ${coverHeight}` }}
                 class="block w-full h-auto rounded-lg border border-rule bg-paper"
               />

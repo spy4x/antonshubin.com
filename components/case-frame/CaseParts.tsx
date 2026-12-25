@@ -1,5 +1,7 @@
 import { IconArrowRight as ArrowRightIcon } from "@spy4x/preact-icons"
 import { type Project, projectScreenshots } from "../../lib/data.ts"
+import { webpForPng } from "../../lib/image-path.ts"
+import { versionedImage } from "../../lib/image-versions.ts"
 import type { Testimonial } from "../../lib/testimonials.ts"
 import { projectLead } from "../../lib/llms.ts"
 import { linkEvent } from "../../lib/analytics.ts"
@@ -82,7 +84,18 @@ export function CaseGallery({ project }: { project: Project }) {
       style={style}
     >
       <h2 id="project-screenshots" class="sr-only">Screenshots</h2>
-      <ImageGallery images={rest} class={tile ? TILE_CLASS : undefined} />
+      {/* The island has no version map: both addresses are built here. */}
+      <ImageGallery
+        images={rest.map((shot) => {
+          const webp = webpForPng(shot.src)
+          return {
+            ...shot,
+            src: versionedImage(shot.src),
+            webpSrc: webp ? versionedImage(webp) : undefined,
+          }
+        })}
+        class={tile ? TILE_CLASS : undefined}
+      />
     </section>
   )
 }
