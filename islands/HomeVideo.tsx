@@ -3,7 +3,7 @@ import { useEffect, useRef } from "preact/hooks"
 import { IconPlaySolid } from "@spy4x/preact-icons"
 import { eventAttrs, track } from "../lib/analytics.ts"
 import { NewTabHint } from "../components/NewTabHint.tsx"
-import { FACT_LINK } from "../components/FactCard.tsx"
+import { FACT_LINK } from "../components/fact-link.ts"
 import { useHydrated } from "../components/use-hydrated.ts"
 
 /** The self-hosted 9:16 still: the short's thumbnail cropped above YouTube's overlay text. */

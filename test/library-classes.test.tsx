@@ -27,6 +27,8 @@ import { ScreenTour } from "@spy4x/preact-ui/screen-tour"
 import Button, { buttonClass } from "../components/Button.tsx"
 import { BookCallLink } from "../components/BookCallLink.tsx"
 import { CiPill } from "../components/CiPill.tsx"
+import { FactCard } from "../components/FactCard.tsx"
+import { Questions } from "../components/Questions.tsx"
 import { Nav } from "../components/Nav.tsx"
 import { Footer } from "../components/Footer.tsx"
 import { PaletteSlice } from "../components/tools/preact-components/PaletteSlice.tsx"
@@ -199,6 +201,18 @@ function renderedLibraryMarkup(): string {
       />,
     ),
     render(<Card class="p-6">Card</Card>),
+    // The fact card's box and the pages' questions, one with its link.
+    render(<FactCard label="Facts">Rows</FactCard>),
+    render(
+      <Questions
+        faqs={[{
+          id: "a",
+          q: "Why?",
+          a: "Because.",
+          link: { href: "/a", label: "More" },
+        }]}
+      />,
+    ),
     // A case page's hero (#523): the plain frame and the phone frame, with
     // the caption, as components/case-frame/CaseHero.tsx renders them.
     ...(["plain", "phone"] as const).map((variant) =>

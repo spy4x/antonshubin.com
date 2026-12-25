@@ -201,6 +201,9 @@ div:has(> [data-gallery-counter]) > button {
    components/ToolShowcase.tsx). Their `dark:` classes stay out, as the
    button's do. */
 @source inline("pc-card lg:col-span-2 text-pretty");
+/* @spy4x/preact-ui/faq-list (components/Questions.tsx): the classes no other
+   line here carries. */
+@source inline("divide-subtle group-open/faq:rotate-180 motion-safe:duration-200 target:bg-selected-soft");
 /* @spy4x/preact-ui/comparison-table: the legend, the scrolling box, the
    table with its sticky capability column and the highlighted first product,
    and the method and fit list (/why-not-just-ai, #486). */
