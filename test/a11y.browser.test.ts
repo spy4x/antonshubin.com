@@ -370,6 +370,118 @@ for (
   })
 }
 
+/**
+ * Waits until the answer at `#faq-<id>` is unfolded with both it and its
+ * question inside the viewport, and asserts every other question is folded.
+ */
+async function assertAnswerShown(page: Page, id: string, where: string) {
+  const shown = await page.waitForFunction(
+    (id) => {
+      const answer = document.getElementById(`faq-${id}`)
+      const fold = answer?.closest("details")
+      if (!fold?.open) return false
+      return [fold.querySelector("summary")!, answer!].every((el) => {
+        const box = el.getBoundingClientRect()
+        return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight
+      })
+    },
+    id,
+    { timeout: 5_000 },
+  ).then(() => true, () => false)
+  assert(shown, `${where}: ${id}'s question and answer are not both in view`)
+  assertEquals(await page.locator("details[open]").count(), 1, where)
+}
+
+for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+  Deno.test(`a link to an answer on /how-i-work unfolds it with its question in view at ${viewport.width}px`, async () => {
+    const site = await startSite()
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      // "pricing" is the longest question, which wraps to the most lines.
+      for (const id of ["ai-and-your-code", "pricing"]) {
+        const page = await newPage(browser, { viewport })
+        await page.goto(`${site.origin}/how-i-work#faq-${id}`, {
+          waitUntil: "networkidle",
+        })
+        await assertAnswerShown(page, id, `opening #faq-${id}`)
+        if (viewport === MOBILE_VIEWPORT && id === "pricing") {
+          const link = await page.locator(`#faq-${id} a`).boundingBox()
+          assert(link, "the pricing answer's link is not shown")
+          assert(link.height >= 44, `link is ${link.height}px high`)
+        }
+        await page.close()
+      }
+      const page = await newPage(browser, { viewport })
+      await page.goto(`${site.origin}/how-i-work`, { waitUntil: "networkidle" })
+      await page.click('a[href="#faq-ai-and-your-code"]')
+      await assertAnswerShown(page, "ai-and-your-code", "the in-page link")
+    } finally {
+      await browser?.close()
+      await site.stop()
+    }
+  })
+}
+
+Deno.test("a question on /how-i-work opens and closes with Enter", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, { viewport: DESKTOP_VIEWPORT })
+    await page.goto(`${site.origin}/how-i-work`, { waitUntil: "networkidle" })
+    const fold = page.locator("[data-faq-section] details").first()
+    const isOpen = () => fold.evaluate((el) => (el as HTMLDetailsElement).open)
+    await fold.locator("summary").focus({ timeout: 5_000 })
+    await page.keyboard.press("Enter")
+    assertEquals(await isOpen(), true, "Enter did not open the question")
+    await page.keyboard.press("Enter")
+    assertEquals(await isOpen(), false, "Enter did not close the question")
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+for (
+  const path of [
+    "/how-i-work",
+    "/why-not-just-ai",
+    "/catalog/zero-to-production-saas-mvp",
+  ]
+) {
+  Deno.test(`${path} with every answer unfolded has no horizontal scroll and no axe violations at 390 and 1440px`, async () => {
+    const site = await startSite()
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      for (const viewport of [MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
+        const page = await newPage(browser, { viewport })
+        const where = `${path} at ${viewport.width}px`
+        await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+        const unfolded = await page.evaluate(() => {
+          const folds = document.querySelectorAll("details")
+          folds.forEach((fold) => fold.open = true)
+          return folds.length
+        })
+        assert(unfolded > 0, `${where}: nothing to unfold`)
+        const scrollWidth = await page.evaluate(() =>
+          document.documentElement.scrollWidth
+        )
+        assert(
+          scrollWidth <= viewport.width,
+          `${where} scrolls sideways: ${scrollWidth}px wide`,
+        )
+        assertEquals(await axeViolations(page), [], where)
+        await page.close()
+      }
+    } finally {
+      await browser?.close()
+      await site.stop()
+    }
+  })
+}
+
 Deno.test("/about has no horizontal scroll and no axe violations at 390 and 1440px", async () => {
   // Book renders only with a booking URL; RFC 2606 host.
   const site = await startSite({

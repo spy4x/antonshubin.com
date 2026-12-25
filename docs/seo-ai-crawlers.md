@@ -165,9 +165,10 @@ Five entities in a `@graph` array (six on `/about`):
 
 - One `FAQPage` node (`#faq`, `isPartOf` the site's `#website` node) with one
   Question/Answer per entry of `lib/faqs.ts`, at most `MAX_FAQS` (eight). The
-  page shows the same strings, open, and `llms-full.txt` has a "Frequently Asked
-  Questions" section built from them, so a policy change is one edit there.
-  Answers splice the promises through `promise()`; none is hand-written.
+  page shows the same strings, each answer folded under its question but in the
+  server's HTML, and `llms-full.txt` has a "Frequently Asked Questions" section
+  built from them, so a policy change is one edit there. Answers splice the
+  promises through `promise()`; none is hand-written.
 - Every question has a stable anchor, `/how-i-work#faq-<id>`; every promise has
   `/how-i-work#<promise id>`.
 - Google shows no FAQ rich results for any site since 7 May 2026 (government and

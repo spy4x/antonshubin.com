@@ -67,7 +67,7 @@ const promiseLinks: Record<string, PromiseLink> = {
  * `/how-i-work` (#275): the project page's frame. An H1 and one line, then a
  * sticky card (the pricing rule, the four prices, Book, the written brief)
  * beside who I suit, one proof line, the five promises as one timeline in
- * the order a client meets them, how I use AI and the questions, open.
+ * the order a client meets them, how I use AI and the questions, folded.
  * The closing band ends the page. The questions come from `lib/faqs.ts`, the
  * `FAQPage` JSON-LD from the same list.
  */

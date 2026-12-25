@@ -8,9 +8,9 @@ brief), then "When a subscription is enough" (ending on `ENOUGH_POST`, one link
 to the post "Do you need a developer if AI can build your app?" and its quiz),
 the library's `ComparisonTable`, "Will you just run Claude and bill me for it?"
 with two figures linked to their posts, "Already built it with AI?", three
-projects with `StatusMark`, five questions (also the `FAQPage`; hourly billing
-while the agents work is #516) and `ClosingBand` with the ownership and bug-fix
-promises, since the last answer already gives the refund and the first
+projects with `StatusMark`, five folded questions (also the `FAQPage`; hourly
+billing while the agents work is #516) and `ClosingBand` with the ownership and
+bug-fix promises, since the last answer already gives the refund and the first
 milestone. `lib/why-not-just-ai.ts` holds the wording; promises come through
 `promise()`. The comparison table says "Checked on" `COMPARISON_CHECKED_ON`;
 bump it when a row changes. The footer's Site group alone lists it
