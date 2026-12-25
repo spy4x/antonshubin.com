@@ -57,8 +57,10 @@ dock's height so the footer still clears it.
 - `components/ServerError.tsx` is the one server-error page (#781).
   `routes/_middleware.ts` renders it when a route throws, so it gets the CSP,
   `no-store` and `noindex` headers; `routes/_500.tsx` renders it only for an
-  error thrown before that middleware runs. `test/server-error.test.ts` throws
-  through `routes/__error-probe.ts`, inert unless `SITE_ERROR_PROBE=1`.
+  error thrown before that middleware runs. Both log the failure and show its id
+  on the page (`lib/error-log.ts`, `docs/deploy.md` "Server log"); a 4xx gets
+  neither. `test/server-error.test.ts` throws through `routes/__error-probe.ts`,
+  inert unless `SITE_ERROR_PROBE=1`.
 - `routes/privacy.tsx` says only what the code proves, plus Anton's own
   retention rule and mail server (#301), in "How long things are kept". Change a
   sentence only together with the code or the rule it describes.
