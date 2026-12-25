@@ -1,8 +1,9 @@
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import { fromFileUrl } from "@std/path"
 import {
-  absolutizeImageUrls,
+  absolutizeSiteUrls,
   buildDevToPayload,
+  DEVTO_TIMEOUT_MS,
   devToApiKey,
   type DevToArticlePayload,
   devToOpening,
@@ -116,10 +117,85 @@ Deno.test("buildDevToPayload rewrites a site-relative image path to an absolute 
   )
 })
 
-Deno.test("buildDevToPayload leaves a body with no images unchanged", () => {
-  const body = "just text, and a [link](/blog/other-post) with no image"
-  const payload = buildDevToPayload("post title", "post-slug", body)
-  assertEquals(bodyOf(payload), body)
+Deno.test("buildDevToPayload rewrites a site-relative link to an absolute url", () => {
+  const payload = buildDevToPayload(
+    "post title",
+    "post-slug",
+    "just text, and a [text](/blog/x) with no image",
+  )
+  assertEquals(
+    bodyOf(payload),
+    "just text, and a [text](https://antonshubin.com/blog/x) with no image",
+  )
+})
+
+Deno.test("absolutizeSiteUrls keeps the query, fragment, title and angle bracket of a rewritten link", () => {
+  const body = [
+    '[home](/) [part](/#how) [q](/a?b=1#c "Title")',
+    "[spaced](</a b>) ![img](</img/a b.png>)",
+  ].join("\n")
+  const expected = [
+    "[home](https://antonshubin.com/) [part](https://antonshubin.com/#how) " +
+    '[q](https://antonshubin.com/a?b=1#c "Title")',
+    "[spaced](<https://antonshubin.com/a b>) " +
+    "![img](<https://antonshubin.com/img/a b.png>)",
+  ].join("\n")
+  assertEquals(absolutizeSiteUrls(body), expected)
+})
+
+Deno.test("absolutizeSiteUrls rewrites both the image and the link of a linked image", () => {
+  assertEquals(
+    absolutizeSiteUrls("[![a](/i.png)](/x)"),
+    "[![a](https://antonshubin.com/i.png)](https://antonshubin.com/x)",
+  )
+})
+
+Deno.test("absolutizeSiteUrls leaves a destination that is not a path on this site as written", () => {
+  const body = [
+    "[a](#x) [b](//host/x) [c](https://example.com/x)",
+    "[d](mailto:a@example.com) [e](img/x) [f](<//host/x>)",
+    "[g]: //host/x",
+  ].join("\n")
+  assertEquals(absolutizeSiteUrls(body), body)
+})
+
+Deno.test("absolutizeSiteUrls rewrites a site-relative reference definition and leaves an absolute one", () => {
+  const body = [
+    "[wna]: /why-not-just-ai",
+    '   [b]: </b> "Title"',
+    "[c]: https://example.com/c",
+  ].join("\n")
+  const expected = [
+    "[wna]: https://antonshubin.com/why-not-just-ai",
+    '   [b]: <https://antonshubin.com/b> "Title"',
+    "[c]: https://example.com/c",
+  ].join("\n")
+  assertEquals(absolutizeSiteUrls(body), expected)
+})
+
+Deno.test("absolutizeSiteUrls leaves a definition indented by four spaces as written", () => {
+  const body = "    [d]: /d"
+  assertEquals(absolutizeSiteUrls(body), body)
+})
+
+Deno.test("absolutizeSiteUrls leaves a link and a reference definition inside a fence untouched", () => {
+  const body = [
+    "[text](/blog/x)",
+    "```md",
+    "[text](/blog/x)",
+    "[ref]: /blog/x",
+    "```",
+    "[ref]: /blog/x",
+  ].join("\n")
+  const expected = [
+    "[text](https://antonshubin.com/blog/x)",
+    "```md",
+    "[text](/blog/x)",
+    "[ref]: /blog/x",
+    "```",
+    "[ref]: https://antonshubin.com/blog/x",
+  ].join("\n")
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
 Deno.test("buildDevToPayload leaves an already-absolute image url alone", () => {
@@ -143,38 +219,38 @@ Deno.test("buildDevToPayload rewrites images to the same origin as canonical_url
   assertEquals(imageOrigin, canonicalOrigin)
 })
 
-Deno.test("absolutizeImageUrls leaves a protocol-relative image url alone", () => {
+Deno.test("absolutizeSiteUrls leaves a protocol-relative image url alone", () => {
   const body = "![alt](//cdn.example.com/img/x.png)"
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls leaves a data uri image alone", () => {
+Deno.test("absolutizeSiteUrls leaves a data uri image alone", () => {
   const body = "![alt](data:image/png;base64,AAAA)"
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls leaves a relative, non-rooted image path alone", () => {
+Deno.test("absolutizeSiteUrls leaves a relative, non-rooted image path alone", () => {
   const body = "![alt](img/x.png)"
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls rewrites an image whose alt text contains a bracket", () => {
+Deno.test("absolutizeSiteUrls rewrites an image whose alt text contains a bracket", () => {
   const body = "![a [b] c](/img/blog/x.png)"
   assertEquals(
-    absolutizeImageUrls(body),
+    absolutizeSiteUrls(body),
     "![a [b] c](https://antonshubin.com/img/blog/x.png)",
   )
 })
 
-Deno.test("absolutizeImageUrls rewrites an image whose alt text nests brackets two levels deep", () => {
+Deno.test("absolutizeSiteUrls rewrites an image whose alt text nests brackets two levels deep", () => {
   const body = "![a [b [c] d] e](/img/blog/x.png)"
   assertEquals(
-    absolutizeImageUrls(body),
+    absolutizeSiteUrls(body),
     "![a [b [c] d] e](https://antonshubin.com/img/blog/x.png)",
   )
 })
 
-Deno.test("absolutizeImageUrls leaves an image inside a ``` fence untouched but still rewrites one outside it", () => {
+Deno.test("absolutizeSiteUrls leaves an image inside a ``` fence untouched but still rewrites one outside it", () => {
   const body = [
     "before ![alt](/img/blog/a.png) after",
     "```",
@@ -187,10 +263,10 @@ Deno.test("absolutizeImageUrls leaves an image inside a ``` fence untouched but 
     "![alt](/img/blog/b.png)",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls leaves an image inside a ~~~ fence untouched but still rewrites one outside it", () => {
+Deno.test("absolutizeSiteUrls leaves an image inside a ~~~ fence untouched but still rewrites one outside it", () => {
   const body = [
     "before ![alt](/img/blog/a.png) after",
     "~~~",
@@ -203,10 +279,10 @@ Deno.test("absolutizeImageUrls leaves an image inside a ~~~ fence untouched but 
     "![alt](/img/blog/b.png)",
     "~~~",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls treats a shorter fence line inside a longer fence as fenced content", () => {
+Deno.test("absolutizeSiteUrls treats a shorter fence line inside a longer fence as fenced content", () => {
   const body = [
     "````",
     "```",
@@ -221,10 +297,10 @@ Deno.test("absolutizeImageUrls treats a shorter fence line inside a longer fence
     "````",
     "after ![alt](https://antonshubin.com/img/blog/y.png)",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls leaves an image inside an unclosed fence untouched to the end of the document", () => {
+Deno.test("absolutizeSiteUrls leaves an image inside an unclosed fence untouched to the end of the document", () => {
   const body = [
     "before ![alt](/img/blog/a.png) after",
     "```md",
@@ -235,10 +311,10 @@ Deno.test("absolutizeImageUrls leaves an image inside an unclosed fence untouche
     "```md",
     "![alt](/img/blog/b.png)",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls rewrites an image again once a fence has closed", () => {
+Deno.test("absolutizeSiteUrls rewrites an image again once a fence has closed", () => {
   const body = [
     "```",
     "![alt](/img/blog/a.png)",
@@ -251,19 +327,19 @@ Deno.test("absolutizeImageUrls rewrites an image again once a fence has closed",
     "```",
     "![alt](https://antonshubin.com/img/blog/b.png)",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls treats a fence indented by three spaces as a real fence", () => {
+Deno.test("absolutizeSiteUrls treats a fence indented by three spaces as a real fence", () => {
   const body = [
     "   ```",
     "![alt](/img/blog/x.png)",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls does not treat a fence indented by four spaces as a fence", () => {
+Deno.test("absolutizeSiteUrls does not treat a fence indented by four spaces as a fence", () => {
   const body = [
     "    ```",
     "![alt](/img/blog/x.png)",
@@ -274,30 +350,30 @@ Deno.test("absolutizeImageUrls does not treat a fence indented by four spaces as
     "![alt](https://antonshubin.com/img/blog/x.png)",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls does not close a fence on a delimiter line followed by text", () => {
+Deno.test("absolutizeSiteUrls does not close a fence on a delimiter line followed by text", () => {
   const body = [
     "```",
     "``` not actually closing",
     "![alt](/img/blog/x.png)",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls does not let a ~~~ line close a ``` fence", () => {
+Deno.test("absolutizeSiteUrls does not let a ~~~ line close a ``` fence", () => {
   const body = [
     "```",
     "~~~",
     "![alt](/img/blog/x.png)",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls does not treat two backticks as a fence delimiter", () => {
+Deno.test("absolutizeSiteUrls does not treat two backticks as a fence delimiter", () => {
   const body = [
     "``",
     "![alt](/img/blog/x.png)",
@@ -306,28 +382,32 @@ Deno.test("absolutizeImageUrls does not treat two backticks as a fence delimiter
     "``",
     "![alt](https://antonshubin.com/img/blog/x.png)",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), expected)
+  assertEquals(absolutizeSiteUrls(body), expected)
 })
 
-Deno.test("absolutizeImageUrls never rewrites an image written in the opening fence line's info string", () => {
+Deno.test("absolutizeSiteUrls never rewrites an image written in the opening fence line's info string", () => {
   const body = [
     "```md ![alt](/img/blog/x.png)",
     "content",
     "```",
   ].join("\n")
-  assertEquals(absolutizeImageUrls(body), body)
+  assertEquals(absolutizeSiteUrls(body), body)
 })
 
-Deno.test("absolutizeImageUrls leaves an image alone when its alt text has an unmatched opening bracket", () => {
-  const body = "![a [b](/img/x.png)"
-  assertEquals(absolutizeImageUrls(body), body)
+Deno.test("absolutizeSiteUrls rewrites the plain link left by an unmatched opening bracket in alt text", () => {
+  // CommonMark reads this as the text `![a ` followed by a link.
+  assertEquals(
+    absolutizeSiteUrls("![a [b](/img/x.png)"),
+    "![a [b](https://antonshubin.com/img/x.png)",
+  )
 })
 
-Deno.test("absolutizeImageUrls skips only the malformed image and still rewrites a later well-formed one on the same line", () => {
-  const body = "![a [b](/img/x.png) and ![c](/img/y.png)"
-  const expected =
-    "![a [b](/img/x.png) and ![c](https://antonshubin.com/img/y.png)"
-  assertEquals(absolutizeImageUrls(body), expected)
+Deno.test("absolutizeSiteUrls rewrites two destinations on one line", () => {
+  assertEquals(
+    absolutizeSiteUrls("![a [b](/img/x.png) and ![c](/img/y.png)"),
+    "![a [b](https://antonshubin.com/img/x.png) and " +
+      "![c](https://antonshubin.com/img/y.png)",
+  )
 })
 
 Deno.test("publishOnDevTo skips the network call and reports failure without throwing when DEVTO_API_KEY is unset", async () => {
@@ -487,6 +567,60 @@ Deno.test("publishOnDevTo creates nothing and reports failure when it cannot lis
     }
   }
 })
+
+for (
+  const [stalled, request, limited] of [
+    ["GET", "list", [30_000]],
+    ["POST", "create", [30_000, 30_000]],
+  ] as const
+) {
+  Deno.test(`publishOnDevTo drops a stalled ${request} request after 30 seconds, warns and reports failure`, async () => {
+    const originalFetch = globalThis.fetch
+    const originalTimeout = AbortSignal.timeout
+    const originalWarn = console.warn
+    const limits: number[] = []
+    const controllers: AbortController[] = []
+    const passed: (AbortSignal | null | undefined)[] = []
+    const warnings: string[] = []
+    const reached = Promise.withResolvers<void>()
+    AbortSignal.timeout = (ms: number) => {
+      limits.push(ms)
+      const controller = new AbortController()
+      controllers.push(controller)
+      return controller.signal
+    }
+    // The stalled request never answers, but rejects when its signal aborts.
+    globalThis.fetch = ((_: string, init?: RequestInit) => {
+      passed.push(init?.signal)
+      if ((init?.method ?? "GET") !== stalled) {
+        return Promise.resolve(Response.json([]))
+      }
+      reached.resolve()
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener(
+          "abort",
+          () => reject(new Error("aborted")),
+        )
+      })
+    }) as typeof fetch
+    console.warn = (line: string) => warnings.push(line)
+    try {
+      const done = publishOnDevTo("t", "s", "body", "s", undefined, "k")
+      await reached.promise
+      // Asserted before awaiting: without a limit `done` would never settle.
+      assertEquals(limits, [...limited])
+      assert(passed.every((signal, i) => signal === controllers[i].signal))
+      assertEquals(DEVTO_TIMEOUT_MS, 30_000)
+      controllers.at(-1)!.abort()
+      assertEquals(await done, false)
+      assertEquals(warnings, ["  ⚠ Dev.to publish failed: aborted"])
+    } finally {
+      globalThis.fetch = originalFetch
+      AbortSignal.timeout = originalTimeout
+      console.warn = originalWarn
+    }
+  })
+}
 
 Deno.test("publishOnDevTo sends the post's cover as an absolute main_image", async () => {
   const stub = stubDevTo()
