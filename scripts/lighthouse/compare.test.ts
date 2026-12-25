@@ -147,8 +147,8 @@ Deno.test("a base slower than this build is not a difference", async () => {
 })
 
 /**
- * A fetch over pages of one path each: `differs` has another body here, `slow` takes 500 ms more
- * here on a clock only it moves, `refused` fails, anything else answers alike.
+ * A fetch over pages of one path each: `differs` has another body here, `new` is a 404 on the
+ * base, a path with `slow` in it takes 500 ms more here on a clock only it moves, `refused` fails, anything else answers alike.
  */
 function sites() {
   let clock = 0
@@ -159,7 +159,8 @@ function sites() {
       return Promise.reject(new TypeError(`refused`))
     }
     const text = here && pathname.startsWith(`/differs`) ? `new` : `old`
-    const ms = here && pathname.startsWith(`/slow`) ? 500 : 1
+    const ms = here && pathname.includes(`slow`) ? 500 : 1
+    const status = !here && pathname.startsWith(`/new`) ? 404 : 200
     const body = new ReadableStream({
       pull(controller) {
         clock += ms
@@ -167,7 +168,7 @@ function sites() {
         controller.close()
       },
     }, { highWaterMark: 0 })
-    return Promise.resolve(new Response(body))
+    return Promise.resolve(new Response(body, { status }))
   }
   return { get, now: () => clock }
 }
@@ -213,6 +214,13 @@ Deno.test("a slower path with the same bytes wins over a differing one, on its p
     assertEquals([code, changed], [1, []], JSON.stringify(pages))
     assert(log.join().includes(`/slow: median response`), log.join(`\n`))
   }
+})
+
+Deno.test("a slower path is red though its bytes differ too, but not when the base lacks it", async () => {
+  const slow = await compared({ "/a": [`/differs-slow`] })
+  assertEquals([slow.code, slow.changed], [1, []])
+  const added = await compared({ "/a": [`/new-slow`] })
+  assertEquals([added.code, added.changed], [3, [`/a`]])
 })
 
 Deno.test("a failed request or a page with no path is red, though another path or page differs", async () => {

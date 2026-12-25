@@ -2,9 +2,9 @@
 // have failed Lighthouse's performance budget: `deno run ... compare.ts <doubtful.json>
 // <this site's URL> <base site's URL> <base sha> <changed.json>`. doubtful.json is runner.ts's list
 // of those pages and the paths their runs loaded. For every path it asks both servers, one after
-// another: once to compare status, headers and body bytes, then, when those are the same and both
-// are warm, to time full answers. Exits 1 when a path with the same bytes is slower here, a request
-// fails or a page has no path; else 3 when some page's paths differ, writing those pages to
+// another: once to compare status, headers and body bytes, then, both warm, to time full answers
+// when the status is the same. Exits 1 when a path is slower here, a request fails or a page has no
+// path; else 3 when some page's paths differ, writing those pages to
 // changed.json for turns.ts; else 0. run.sh runs it with --no-config, so it imports only local
 // files that need no config.
 import { median } from "./verdict.ts"
@@ -86,7 +86,7 @@ export interface Difference {
 
 /**
  * Null when both servers answer every path alike and this one no slower. Else the first path that
- * is red (slower with the same answer, a failed request, or no path to ask), and with none, the
+ * is red (slower with the same status, a failed request, or no path to ask), and with none, the
  * first whose answer differs.
  */
 export async function firstDifference(
@@ -107,7 +107,8 @@ export async function firstDifference(
       )
       if (part) {
         differs ??= { red: false, text: `${path}: different ${part}` }
-        continue
+        // A path the base answers with another status, as a new file's 404, has no time to compare.
+        if (part === `status`) continue
       }
       const slow = await slower(head + path, base + path, get, now)
       if (slow) return { red: true, text: `${path}: ${slow}` }

@@ -12,7 +12,7 @@
 # A busy host lowers performance scores. When every page that failed twice missed only performance,
 # mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
 # (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
-# those pages loaded (compare.ts), then times both on each path with the same bytes. All the same
+# those pages loaded (compare.ts), then times both on each path with the same status. All the same
 # and no response more than 100 ms slower at the median: nothing measured here points at this
 # change, and the check passes. A page whose bytes differ is measured with Lighthouse on both builds
 # in turn (turns.ts): it passes when its median performance is at most 3 points below the base's.
@@ -21,8 +21,7 @@
 # scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not seen: a
 # slowdown of 3 points or less per change on a page whose bytes differ, a slowdown under 100 ms per
 # response, or one that shows only under parallel requests on a page with the same bytes; the strict
-# nightly run on main covers those. Nor on a page whose bytes differ: one slower server response,
-# which Lighthouse's simulated throttling barely counts, in the budget runs too.
+# nightly run on main covers those.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
@@ -105,9 +104,9 @@ red() { # <why>
   return 1
 }
 
-# Passes (0) only when, for every doubtful page, the merge base's build either serves the same bytes
-# no faster by more than 100 ms for every path the page loaded, or, where the bytes differ,
-# Lighthouse run on both in turn puts this build's median at most 3 points below the base's. Every
+# Passes (0) only when, for every doubtful page, the merge base's build answers every path the
+# page loaded no faster by more than 100 ms, and, where the bytes differ, Lighthouse run on both in
+# turn puts this build's median at most 3 points below the base's. Every
 # failure returns 1 itself: `set -e` is off under `||`.
 same_as_base() {
   local head base target shallow port nginx_port code
