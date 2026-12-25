@@ -13,7 +13,7 @@ name: browser
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, trial/skip-1095-base]
 
 permissions:
   contents: read

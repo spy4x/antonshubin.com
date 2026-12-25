@@ -148,7 +148,9 @@ Deno.test("Lighthouse waits for unit, and for every browser shard that runs", ()
 Deno.test("GitHub runs on a pushed pull request only, never on a title or body edit", () => {
   // A newer run on the same head replaces the older one in the merge tools, so
   // `edited` (or any other added type) must not start one.
-  assertEquals(github.on, { pull_request: { branches: ["main"] } })
+  assertEquals(github.on, {
+    pull_request: { branches: ["main", "trial/skip-1095-base"] },
+  })
   assertEquals(github.concurrency, {
     group: "browser-${{ github.event.pull_request.number }}",
     "cancel-in-progress": true,
