@@ -15,11 +15,17 @@ error answers included.
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `Content-Security-Policy`                                                                                                          | Names everything a page may load or run; the tables below list it.              |
 | `X-Content-Type-Options: nosniff`                                                                                                  | The browser never guesses a file's type, so an upload cannot run as script.     |
-| `Referrer-Policy: no-referrer`                                                                                                     | No address leaves in a `Referer`; some carry a reset code or a token.           |
+| `Referrer-Policy: no-referrer`                                                                                                     | No address leaves in a `Referer`; some carry a reset code or a token. The website differs, as below. |
 | `X-Frame-Options: DENY`, and `frame-ancestors 'none'` in the policy                                                                | No site can show the app in a frame to trick a click.                           |
 | `Strict-Transport-Security: max-age=15552000; includeSubDomains`                                                                   | For 180 days the browser reaches the domain and its subdomains over HTTPS only. |
 | `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`                                                       | Another site can neither hold a handle on the app's window nor embed its files. |
 | `Origin-Agent-Cluster`, `X-DNS-Prefetch-Control`, `X-Download-Options`, `X-Permitted-Cross-Domain-Policies`, `X-XSS-Protection: 0` | The remaining defaults of Hono's `secureHeaders`, which the helper wraps.       |
+
+The website sends `Referrer-Policy: strict-origin-when-cross-origin`, so another site learns which
+site its visitor came from, but not which page. Two kinds of address keep more back
+(`referrerPolicy` in [`apps/mpa/middleware.ts`](../apps/mpa/middleware.ts)): `/search` sends
+`strict-origin`, because its address holds what the visitor typed, and `/subscribe/confirm`,
+`/unsubscribe` and any address with a `token` send `no-referrer`.
 
 `Strict-Transport-Security` covers subdomains, so every host under the product's domain must be
 served over HTTPS. The production Compose file does that, the MPA's `MPA_DOMAIN` included. Grafana

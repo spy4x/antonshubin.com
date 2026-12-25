@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
 import { BOOK_PATH } from "./content/book.ts"
+import { SEARCH_PAGE_PATH } from "./search-paths.ts"
 import { define, type State } from "./utils.ts"
 import { HttpError, type ServeInfo, staticFiles } from "@spy4x/preact-server"
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
@@ -21,8 +22,7 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
  * and the MPA's server is not Hono. A page here loads one stylesheet from its own origin and no
  * font, so the policy is the library's strictest: everything from `'self'` only, no plugins and no
- * framing, images aside (below). Its
- * `Referrer-Policy: no-referrer` also covers the newsletter pages, whose address carries a token.
+ * framing, images aside (below). Its `Referrer-Policy` gives way to {@link referrerPolicy}'s.
  *
  * Every form posts to the MPA itself and redirects within it, so `form-action` stays `'self'`. With
  * analytics on, the Umami origin is allowed in `script-src` (its tracker) and `connect-src` (the
@@ -35,9 +35,7 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  *
  * With `videoFrame`, `frame-src` also allows YouTube's privacy-enhanced player, which the home
  * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
- * it ({@link VIDEO_PAGES}), and they send `Referrer-Policy: strict-origin-when-cross-origin`
- * instead, because YouTube refuses an embed that carries no referrer. Neither page's address
- * carries a token.
+ * it ({@link VIDEO_PAGES}).
  *
  * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
  * gets it, and only while `SCHEDULE_URL` is set.
@@ -63,7 +61,6 @@ async function securityHeaderSet(
     },
   })
   // The pinned `@spy4x/server` has no `frameSrc` source yet, so the directive is appended here.
-  // YouTube refuses an embed that sends no referrer (error 153), so a video page sends its origin.
   const frames = [
     ...(videoFrame ? [YOUTUBE_FRAME_ORIGIN] : []),
     ...(schedulerFrame ? [schedulerFrame] : []),
@@ -72,8 +69,6 @@ async function securityHeaderSet(
     ? headers.map(([name, value]) =>
       name.toLowerCase() === `content-security-policy`
         ? [name, `${value}; frame-src 'self' ${frames.join(` `)}`]
-        : videoFrame && name.toLowerCase() === `referrer-policy`
-        ? [name, `strict-origin-when-cross-origin`]
         : [name, value]
     )
     : headers
@@ -82,6 +77,23 @@ async function securityHeaderSet(
 /** Whether `pathname` is under `/blog/` in any language: a post's page, which shows its images. */
 export function isPostPage(pathname: string): boolean {
   return pathLanguage(pathname).path.startsWith(`${BLOG_PATH}/`)
+}
+
+/**
+ * The `Referrer-Policy` of the answer to `url`. Another site learns which site its visitor came
+ * from, never which page; YouTube refuses an embed that carries no referrer (error 153). The
+ * search page's address holds what the visitor typed, so not even this site's own server gets it.
+ * A mailed link's page sends nothing at all, nor does any other address with a `token`, such as
+ * that link mistyped. A page counts in any language, served or not, trailing slash or none.
+ */
+function referrerPolicy(url: URL): string {
+  const path = url.pathname.replace(/\/+$/, ``)
+  const isPage = (page: string) => path === page || path.replace(/^\/[^/]+/, ``) === page
+  if (
+    isPage(FORM_ACTIONS.subscribeConfirm) || isPage(FORM_ACTIONS.unsubscribe) ||
+    url.searchParams.has(`token`)
+  ) return `no-referrer`
+  return isPage(SEARCH_PAGE_PATH) ? `strict-origin` : `strict-origin-when-cross-origin`
 }
 
 /**
@@ -113,7 +125,10 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
     } catch (error) {
       response = errorResponse(error)
     }
-    return withSecurityHeaders(response, set)
+    return withSecurityHeaders(response, [
+      ...set,
+      [`Referrer-Policy`, referrerPolicy(ctx.url)],
+    ])
   })
 }
 
