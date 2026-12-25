@@ -372,7 +372,7 @@ export function mentionedToolIds(): string[] {
 export const COLOPHON = [
   { term: `Built with`, text: `Deno, Preact and Tailwind` },
   { term: `Runs in`, text: `Docker Compose behind Traefik on a Hetzner Cloud server in Germany` },
-  { term: `Checked by`, text: `Woodpecker runs the tests on every push` },
+  { term: `Checked by`, text: `GitHub Actions and Woodpecker check every pull request` },
   { term: `Analytics`, text: `Umami, self-hosted` },
   { term: `Backups`, text: `A nightly restic job of the site's data` },
 ]

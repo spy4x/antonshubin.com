@@ -363,7 +363,7 @@ function ColophonCard({ commit }: { commit: string }) {
         <Fact term="Runs in">
           Docker Compose behind Traefik on a Hetzner Cloud server in Germany
         </Fact>
-        <Fact term="Checked by">Woodpecker runs the tests on every push</Fact>
+        <Fact term="Checked by">GitHub Actions and Woodpecker check every pull request</Fact>
         <Fact term="Analytics">Umami, self-hosted</Fact>
         <Fact term="Backups">A nightly restic job of the site's data</Fact>
         <Fact term="Source">
