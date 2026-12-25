@@ -75,7 +75,9 @@ without a push. The top of each file explains the conditions;
   bytes differ, and on a page with the same bytes a slowdown under 100 ms per
   response or one that shows only under parallel requests. The nightly run on
   `main` covers those: it has no base to compare with and so stays strict.
-  `lighthouse:live` never relaxes anything.
+  Lighthouse's simulated throttling also barely counts one slow server response,
+  so neither these runs nor the budget itself see it on a page whose bytes
+  differ. `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of

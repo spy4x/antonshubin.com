@@ -21,7 +21,8 @@
 # scripts/lighthouse/ or .woodpecker/, which can lower a score with the same bytes. Not seen: a
 # slowdown of 3 points or less per change on a page whose bytes differ, a slowdown under 100 ms per
 # response, or one that shows only under parallel requests on a page with the same bytes; the strict
-# nightly run on main covers those.
+# nightly run on main covers those. Nor on a page whose bytes differ: one slower server response,
+# which Lighthouse's simulated throttling barely counts, in the budget runs too.
 # CI runs this script (.woodpecker/woodpecker.yml); run it the same way on a machine, from the
 # repository root. Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright
 # installed. No server or Chrome outlives it, also when it is interrupted or sent TERM.
