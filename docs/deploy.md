@@ -39,12 +39,14 @@ hydration. It reads the id from that variable or from git, else picks a random
 one for each side; the image has no `.git`, so without the variable the two
 differ and every hydrated image downloads twice (#593).
 
-After the purge, the deploy reads `https://<domain>/tools` (with its own query
-string) and its `/assets/client-entry-*.js`, and fails unless every `__frsh_c`
-and the script both carry `BUILD_ID` (`scripts/build-id-check.ts`). Unlike the
-purge, this step fails closed: an unreachable page fails the deploy too.
+Once `/sw.js` serves the new build, the deploy reads `https://<domain>/tools`
+(with its own query string) and its `/assets/client-entry-*.js`, and fails
+unless every `__frsh_c` and the script both carry `BUILD_ID`
+(`scripts/build-id-check.ts`). Unlike the purge, this step fails closed: after
+three tries a few seconds apart, an unreachable page fails the deploy too, and
+it rolls back (see "Roll back").
 
-After that check, the deploy loads every blog post as the server does
+After the source check, the deploy loads every blog post as the server does
 (`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
 file is missing under `static/`, stops the deploy before it reaches the server,
 instead of swapping in a container that crashes at start.
@@ -61,6 +63,34 @@ Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
 ```bash
 deno task env:decrypt
 ```
+
+## Roll back
+
+A deploy that fails anywhere from the first upload to the build id check puts
+the running version back by itself and still exits with an error: a failed
+upload or build, a container that does not become healthy within 90 s
+(`compose.yml`'s health check), a `/sw.js` that does not serve the new build, or
+a failed build id check. It prints which version is live, or that the site is
+not confirmed up. The very first deploy of a server has nothing to restore.
+
+To roll back by hand:
+
+```bash
+ssh cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
+```
+
+It restores the version that ran before the last deploy: its image, its
+`compose.yml` and its `.env.prod`. After another deploy the older one is gone.
+`data/` is not touched. Changed pictures stay at Cloudflare's edge until you
+purge them by hand (below) or the next deploy does.
+
+The server keeps these in `~/.local/state/antonshubin-deploy/`, outside the app
+folder, which the upload overwrites and the image is built from. Before each
+upload the deploy tags the running image `antonshubincom-web:previous` and
+copies the two files there, but only while the container is healthy (or has no
+health check); otherwise the last good ones stay. After a successful deploy it
+removes this project's untagged images. The logic is
+`scripts/deploy-rollback.ts`.
 
 ## Cloudflare purge after a deploy
 
@@ -83,28 +113,33 @@ right after a deploy: `cf-cache-status` must be `DYNAMIC` or absent, never a
 `HIT` on a 404. Order it after any existing Cache Rule that matches `*.js`, or
 that rule wins. The rule is a manual step; whoever sets it up ticks it here.
 
-So after `docker compose up` succeeds, `scripts/deploy.ts`:
+So once the new build has passed its checks, `scripts/deploy.ts`:
 
-1. Waits about 60 s at most until `https://<domain>/sw.js` serves the new
-   `BUILD_ID`. The check adds its own query string, so Cloudflare's cached copy
-   does not answer it. On timeout it warns and purges anyway.
-2. Works out which `static/` files changed. Before uploading anything it read
-   the live `/sw.js`, whose cache name holds the build id that was live; the
-   step runs `git diff --name-only --no-renames <that id> <this id> -- static/`.
-   When that id is unknown (a `dev` build, a 404, or a commit this clone lacks)
-   it says so and purges `/sw.js` only. The diff uses the committed `HEAD`,
-   which matches the upload because the deploy refuses uncommitted changes.
-3. Purges `https://<domain>/sw.js` plus each changed file's URL (`static/x` is
+1. Works out which `static/` files changed, from two commits. Before uploading
+   anything it read the live `/sw.js`, whose cache name holds the build id that
+   was live, and the server's `purged-build` file, which holds the last build
+   whose purge succeeded. The step runs
+   `git diff --name-only --no-renames <id>
+   <this id> -- static/` for each and
+   takes every file either lists. An id it does not know (a `dev` build, a 404,
+   or a commit this clone lacks) is left out; with neither it says so and purges
+   `/sw.js` only. The diff uses the committed `HEAD`, which matches the upload
+   because the deploy refuses uncommitted changes.
+2. Purges `https://<domain>/sw.js` plus each changed file's URL (`static/x` is
    served at `/x`) through Cloudflare's purge-by-URL API, 30 URLs per call. The
    zone id is looked up by name (`antonshubin.com`). Only the apex is purged:
    `www.antonshubin.com` answers every path with a redirect to the apex.
+3. Writes this build id to `purged-build`. After a skipped or failed purge, or a
+   commit git could not diff, it stays, so the next deploy purges those files.
+
+After a rollback the same purge runs from the failed build to the restored one,
+once the site serves it again.
 
 Every failure in this step (no token, network, API error, timeout) prints a
-warning and the deploy still counts as successful. Each request has its own
-limit: 5 s for a read of `/sw.js`, 10 s for each Cloudflare API call, so a
-stalled server cannot hang the deploy before the upload or after it. The step
-lives in `scripts/cloudflare-purge.ts` (`purgeAfterDeploy()`), with its git
-runner, token reader, `fetch` and purge client passed in, so its tests need no
+warning and does not fail the deploy. Each request has its own limit: 5 s for a
+read of `/sw.js`, 10 s for each Cloudflare API call. The step lives in
+`scripts/cloudflare-purge.ts` (`purgeAfterDeploy()`), with its git runner, token
+reader, record writer, `fetch` and purge client passed in, so its tests need no
 network. The Cloudflare calls themselves (zone lookup, batches of 30, redacted
 errors) are `purgeUrls` from `jsr:@spy4x/integrations/cloudflare`, pinned in
 `deno.json`. Neither prints the token or the request headers.

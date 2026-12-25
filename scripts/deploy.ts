@@ -20,14 +20,20 @@
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
  *  2. Rsync .env.prod separately (blocked by .dockerignore from step 1)
- *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash> docker compose up -d --build
- *  4. Wait (about 60 s at most) until /sw.js serves the new BUILD_ID, then purge
- *     Cloudflare: /sw.js plus every static/ file changed since the build that
- *     was live before this deploy (#268). Fails open: a purge problem only
- *     warns. The token comes from .env.deploy, which is never uploaded.
+ *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash>
+ *     docker compose up -d --build --wait, which fails unless the container
+ *     becomes healthy
+ *  4. Wait (about 60 s at most) until /sw.js serves the new BUILD_ID
  *  5. Check that /tools and its client-entry script both carry BUILD_ID, the
- *     id Fresh versions assets with (#593). Fails the deploy on a mismatch or
- *     a fetch failure: different ids make hydrated images download twice.
+ *     id Fresh versions assets with (#593), up to three times: different ids
+ *     make hydrated images download twice.
+ *     Before step 1 the server saves the running version; a failure from step 1
+ *     to here restores it and the deploy still fails (#1090,
+ *     scripts/deploy-rollback.ts).
+ *  5b. Purge Cloudflare: /sw.js plus every static/ file changed since the build
+ *     that was live before this deploy or since the last purged one (#268),
+ *     then remove this project's untagged images. Both fail open. The token
+ *     comes from .env.deploy, which is never uploaded.
  *  6. Start the live Lighthouse check (scripts/lighthouse/live.ts) detached, as
  *     the transient user unit antonshubin-lighthouse-live: mobile and desktop
  *     scores of every page, a push through NTFY on a miss. Replaces a check
@@ -40,8 +46,24 @@
  */
 
 import { checkLiveBuildId } from "./build-id-check.ts"
-import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
+import {
+  envValue,
+  liveBuildId,
+  purgeAfterDeploy,
+  waitForBuild,
+} from "./cloudflare-purge.ts"
 import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
+import {
+  cleanupCommand,
+  deployWithRollback,
+  parseSnapshot,
+  PRODUCTION,
+  recordPurgedCommand,
+  rollbackCommand,
+  snapshotCommand,
+  sshCommand,
+  upCommand,
+} from "./deploy-rollback.ts"
 import { checkDeploySource } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
@@ -52,16 +74,16 @@ const LASTMOD_FILE = "lib/sitemap-lastmod.json"
 // Cloud server (23.88.101.28). antonshubin.com used to run on the home server
 // as well; it was consolidated onto cloud, where Umami also lives — which is
 // what lets the first-party /umami/ proxy work from Traefik labels alone.
-const SERVER = "cloudlab"
+const SERVER = PRODUCTION.server
 
 const TARGET = {
   name: "production",
-  project: "antonshubincom",
+  project: PRODUCTION.project,
   envFile: ".env.prod",
   domain: "antonshubin.com",
 }
 
-const REMOTE_PATH = "~/apps/antonshubin.com/"
+const REMOTE_PATH = `${PRODUCTION.appDir}/`
 const REMOTE = `${SERVER}:${REMOTE_PATH}`
 
 console.log(`\n  🎯 Deploying to ${TARGET.name} (${TARGET.domain})\n`)
@@ -98,7 +120,7 @@ function cloudflareToken(): string | undefined {
   }
 }
 
-/** Runs git in this checkout: the source check and step 4's static/ diff. */
+/** Runs git in this checkout: the source check and the purge's static/ diff. */
 async function git(
   args: string[],
 ): Promise<{ code: number; stdout: string; stderr: string }> {
@@ -140,69 +162,93 @@ try {
   }
   const BUILD_ID = buildIdResult.stdout.trim()
 
-  // The build live before this deploy, read from its /sw.js, so step 4 knows
-  // which static/ files changed. Unknown is fine: step 4 then purges /sw.js only.
-  const previousBuildId = await liveBuildId(TARGET.domain)
-
-  // Step 1: source code (exclude env files via dockerignore filter).
-  // `/data/` is excluded explicitly, not only through .dockerignore: rsync
-  // never deletes an excluded path, even with --delete, and the subscriber
-  // list there must survive a later edit of .dockerignore.
-  // It carries the sitemap's lastmod dates, from git history the image lacks
-  // (#495), in a gitignored file removed afterwards, also on a failure or a
-  // signal. Writing it fails open: with no file the sitemap dates only the
-  // posts and /blog. Imported inside the write step, not at the top, so a
-  // module that fails to load is caught too.
-  const r1 = await withSitemapDates(
-    LASTMOD_FILE,
-    async () => {
-      const { writeSitemapLastmods } = await import("./sitemap-lastmod.ts")
-      console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
-    },
-    () => {
-      console.log("  rsync source...")
-      return run(
-        `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
-      )
-    },
-  )
-  if (r1.code !== 0) {
-    throw new Error(r1.stderr)
+  // Runs a command on the server and returns its output; throws when it fails.
+  const remote = async (command: string) => {
+    const result = await run(sshCommand(SERVER, command))
+    if (result.code !== 0) {
+      throw new Error(result.stderr)
+    }
+    return result.stdout
   }
-  console.log(r1.stdout)
 
-  // Step 2: env file (bypasses dockerignore)
-  console.log("  rsync env file...")
-  const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)
-  if (r2.code !== 0) {
-    throw new Error(r2.stderr)
+  // The build live before this deploy, read from its /sw.js, so the purge knows
+  // which static/ files changed. Unknown is fine: the last purged build remains.
+  const liveBefore = await liveBuildId(TARGET.domain)
+
+  /** Steps 1 to 3: upload, build and start the new version. */
+  const release = async () => {
+    // Step 1: source code (exclude env files via dockerignore filter).
+    // `/data/` is excluded explicitly, not only through .dockerignore: rsync
+    // never deletes an excluded path, even with --delete, and the subscriber
+    // list there must survive a later edit of .dockerignore.
+    // It carries the sitemap's lastmod dates, from git history the image lacks
+    // (#495), in a gitignored file removed afterwards, also on a failure or a
+    // signal. Writing it fails open: with no file the sitemap dates only the
+    // posts and /blog. Imported inside the write step, not at the top, so a
+    // module that fails to load is caught too.
+    const r1 = await withSitemapDates(
+      LASTMOD_FILE,
+      async () => {
+        const { writeSitemapLastmods } = await import("./sitemap-lastmod.ts")
+        console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
+      },
+      () => {
+        console.log("  rsync source...")
+        return run(
+          `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+        )
+      },
+    )
+    if (r1.code !== 0) {
+      throw new Error(r1.stderr)
+    }
+    console.log(r1.stdout)
+
+    // Step 2: env file (bypasses dockerignore)
+    console.log("  rsync env file...")
+    const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)
+    if (r2.code !== 0) {
+      throw new Error(r2.stderr)
+    }
+    console.log(r2.stdout)
+
+    // Step 3: build and restart on remote
+    console.log("  docker compose...")
+    console.log(await remote(upCommand(PRODUCTION, BUILD_ID)))
+    console.log("  waiting for the new build...")
   }
-  console.log(r2.stdout)
 
-  // Step 3: build and restart on remote
-  console.log("  docker compose...")
-  const composeCmd =
-    `cd ${REMOTE_PATH} && mkdir -p data && BUILD_ID=${BUILD_ID} docker compose -p ${TARGET.project} --env-file ${TARGET.envFile} up -d --build`
-  const r3 = await run(
-    `ssh ${SERVER} '${composeCmd}'`,
-  )
-  if (r3.code !== 0) {
-    throw new Error(r3.stderr)
-  }
-  console.log(r3.stdout)
-
-  // Step 4: Cloudflare purge. Never fails the deploy.
-  await purgeAfterDeploy({
+  // Steps 1 to 5b, with the way back to the running version.
+  await deployWithRollback({
     domain: TARGET.domain,
     buildId: BUILD_ID,
-    previousBuildId,
-    git,
-    token: cloudflareToken,
+    liveBefore,
+    snapshot: async () =>
+      parseSnapshot(await remote(snapshotCommand(PRODUCTION))),
+    release,
+    waitForBuild: (buildId) => waitForBuild({ domain: TARGET.domain, buildId }),
+    check: () => {
+      console.log("  build id check...")
+      return checkLiveBuildId(TARGET.domain, BUILD_ID)
+    },
+    rollback: async () => {
+      console.log(await remote(rollbackCommand(PRODUCTION)))
+    },
+    purge: (buildId, bases) =>
+      purgeAfterDeploy({
+        domain: TARGET.domain,
+        buildId,
+        bases,
+        git,
+        token: cloudflareToken,
+        record: async (id) => {
+          await remote(recordPurgedCommand(PRODUCTION, id))
+        },
+      }),
+    cleanup: async () => {
+      console.log(await remote(cleanupCommand(PRODUCTION)))
+    },
   })
-
-  // Step 5: server and client bundle share the build id. Fails the deploy.
-  console.log("  build id check...")
-  await checkLiveBuildId(TARGET.domain, BUILD_ID)
 
   // Step 6: the live Lighthouse check, detached (about 15-20 min) in a user unit
   // that replaces one still running. Never fails or delays the deploy.
