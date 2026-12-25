@@ -230,7 +230,11 @@ last compound of the selector (`section .c:visible`) or use
   with the submit button pinned to the bottom of the viewport. Since #272 it
   also checks that a brief sent from `/book?service=<slug>` posts the slug and
   its success panel points up to `#book` instead of a second calendar, and that
-  the home page mounts the calendar only after a submit.
+  the home page mounts the calendar only after a submit. Since #1049 it checks
+  that a refused brief shows every field's error and focuses the first, that
+  each control's focus ring is whole at 360 px (`ringSides()` in
+  `test/browser.ts`), and that the panel fits its `max-height` on phones with
+  every error shown.
 - `test/a11y.browser.test.ts` (#165): the project and blog lightboxes' dialog
   naming, button names and focus-return to the trigger; the nav (#185): the
   phone More sheet's Escape handling (closes it, returns focus to More, and does

@@ -14,6 +14,7 @@ import {
 import { IconChevronLeft } from "@spy4x/preact-icons"
 import { Lightbox } from "@spy4x/preact-ui/lightbox"
 import { Card } from "@spy4x/preact-ui/card"
+import { Field } from "@spy4x/preact-ui/field"
 import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { DemoVideo } from "@spy4x/preact-ui/demo-video"
 import { ComparisonTable } from "@spy4x/preact-ui/comparison-table"
@@ -150,6 +151,9 @@ function renderedGalleryMarkup(): string {
   ].join("\n")
 }
 
+/** What the brief form spreads on every control. */
+const FIELD_CONTROL = { disabled: false }
+
 /** The paths the nav is rendered at: each current state it can draw. */
 const NAV_PATHS = ["/", "/blog", "/work/smartlite", "/book", "/about"]
 
@@ -201,6 +205,22 @@ function renderedLibraryMarkup(): string {
       />,
     ),
     render(<Card class="p-6">Card</Card>),
+    // The two forms' fields (#1049): each native control, idle and refused.
+    // The spread keeps the control a real element for `Field` to wire
+    // (docs/pages/visual-system.md, "Form fields").
+    ...[undefined, "Enter your name"].flatMap((error) =>
+      [
+        <input key="input" {...FIELD_CONTROL} class="pc-input" />,
+        <textarea key="textarea" {...FIELD_CONTROL} class="pc-textarea" />,
+        <select key="select" {...FIELD_CONTROL} class="pc-select" />,
+      ].map((control) =>
+        render(
+          <Field id="f" label="Label" hint="Hint" error={error} required>
+            {control}
+          </Field>,
+        )
+      )
+    ),
     // The fact card's box and the pages' questions, one with its link.
     render(<FactCard label="Facts">Rows</FactCard>),
     render(
@@ -238,9 +258,8 @@ function renderedLibraryMarkup(): string {
       />,
     ),
     // /tools/caldav-tasks-web (#465), /tools/zond, /tools/caldav-mcp: RadioChips as the site renders it (its
-    // own legend classes: the library's default `pc-label` is a preset class
-    // the site does not load), a checked chip and a disabled one, and a
-    // hidden legend.
+    // own legend classes, not the library's default `pc-label`), a checked
+    // chip and a disabled one, and a hidden legend.
     render(
       <RadioChips
         legend="Pick"

@@ -264,9 +264,9 @@ Deno.test("?service= with a catalog slug prefills the brief, and any other value
     const slug = "codebase-health-audit"
     const known = await site.html(`/book?service=${slug}`)
     const about = `About: ${catalogItem(slug).shortTitle}`
-    // An attribute value, so the title's "&" arrives escaped.
+    // The textarea's own text, so the title's "&" arrives escaped.
     assert(
-      known.includes(`value="${about.replaceAll("&", "&amp;")}`),
+      known.includes(`>${about.replaceAll("&", "&amp;")}`),
       `/book?service=${slug}: the brief is not prefilled with "${about}"`,
     )
     assert(known.includes(slug), "the slug is not passed to the form")
@@ -278,6 +278,30 @@ Deno.test("?service= with a catalog slug prefills the brief, and any other value
       "an unknown ?service= value is echoed",
     )
     assertFalse(visibleText(unknown).includes("About: "))
+  } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("the served brief ties each control to its label before any script runs", async () => {
+  const site = await startSite()
+  try {
+    // A control without a spread loses its id here (islands/LeadForm.tsx);
+    // hydration adds it back, so no browser test can see that.
+    const html = await site.html("/book")
+    const controls = [
+      ...html.matchAll(/<(?:input|textarea|select)\b[^>]*\bpc-[^>]*>/g),
+    ].map(([tag]) => [
+      tag.match(/\sid="([^"]*)"/)?.[1],
+      /\srequired\b/.test(tag),
+    ])
+    assertEquals(controls, [
+      ["lead-name", true],
+      ["lead-email", true],
+      ["lead-stack", true],
+      ["lead-source", false],
+    ])
+    for (const [id] of controls) assert(html.includes(`for="${id}"`), `${id}`)
   } finally {
     await site.stop()
   }

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import {
   IconArrowRight as ArrowRightIcon,
   IconCheck as CheckIcon,
-  IconChevronDown,
 } from "@spy4x/preact-icons"
+import { Field } from "@spy4x/preact-ui/field"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import Button from "../components/Button.tsx"
 import { NewTabHint } from "../components/NewTabHint.tsx"
@@ -12,6 +12,7 @@ import { useHydrated } from "../components/use-hydrated.ts"
 import { proof } from "../lib/proof.ts"
 import { embedUrl, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
 import { briefPrefill, isEmptyBrief } from "../lib/brief-prefill.ts"
+import { emailError } from "../lib/email-error.ts"
 import { type BriefErrorReason, eventAttrs, track } from "../lib/analytics.ts"
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
 import { decapitalize } from "../lib/promises.ts"
@@ -58,44 +59,40 @@ interface FormState {
   techStack: string
 }
 
-/** The classes every text field of the form shares. */
-const FIELD_CLASS =
-  "w-full px-4 py-3 bg-lamp border border-rule-strong rounded-lg text-parchment placeholder-graphite focus:outline-none focus:ring-2 focus:ring-parchment focus:border-transparent disabled:opacity-50"
-
 type SubmitStatus =
   | { type: "idle" }
   | { type: "submitting" }
   | { type: "success" }
-  | { type: "error"; message: string; field?: string }
+  | { type: "error"; message: string }
+
+/** What is wrong with each invalid field, by the field's id. */
+type FieldErrors = Partial<
+  Record<"lead-name" | "lead-email" | "lead-stack", string>
+>
 
 /** Shown when the brief did not reach the server, or the server failed it. */
 const SEND_FAILED =
   "Your brief didn't send. Try again in a minute, or email me directly."
 
-/** The id of the field a validation error is about, so it can carry aria-invalid/aria-describedby. */
-function validate(
-  form: FormState,
-  serviceTitle?: string,
-): { field: string; message: string } | null {
-  if (!form.name.trim()) {
-    return { field: "lead-name", message: "Enter your name" }
-  }
-  if (!form.email.trim()) {
-    return { field: "lead-email", message: "Enter your email" }
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-    return {
-      field: "lead-email",
-      message: "Enter an email like name@example.com",
-    }
-  }
+/** Every invalid field's error, in the order the form shows the fields. */
+function validate(form: FormState, serviceTitle?: string): FieldErrors {
+  const errors: FieldErrors = {}
+  if (!form.name.trim()) errors["lead-name"] = "Enter your name"
+  const email = emailError(form.email)
+  if (email) errors["lead-email"] = email
   if (isEmptyBrief(form.techStack, serviceTitle)) {
-    return {
-      field: "lead-stack",
-      message: "Describe your idea or your current app",
-    }
+    errors["lead-stack"] = "Tell me what you need help with"
   }
-  return null
+  return errors
+}
+
+/** The label of a field a visitor may skip. */
+function optionalLabel(text: string) {
+  return (
+    <span>
+      {text} <span class="text-graphite font-normal">(optional)</span>
+    </span>
+  )
 }
 
 export default function LeadForm(
@@ -115,6 +112,13 @@ export default function LeadForm(
   const source = useSignal("")
   const sourceOther = useSignal("")
   const status = useSignal<SubmitStatus>({ type: "idle" })
+  const errors = useSignal<FieldErrors>({})
+
+  const clearError = (field: keyof FieldErrors) => {
+    if (errors.value[field]) {
+      errors.value = { ...errors.value, [field]: undefined }
+    }
+  }
 
   // Set page-load timestamp on mount
   const pageLoad = useSignal(Date.now())
@@ -126,22 +130,21 @@ export default function LeadForm(
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault()
+    // Two submits in one frame both come before the button is disabled.
+    if (status.value.type === "submitting") return
     // Read before the first `await`: `currentTarget` is gone afterwards.
-    const trap = (e.currentTarget as HTMLFormElement).elements.namedItem(
-      HONEYPOT_FIELD,
-    ) as HTMLInputElement | null
+    const controls = (e.currentTarget as HTMLFormElement).elements
+    const trap = controls.namedItem(HONEYPOT_FIELD) as HTMLInputElement | null
     const form: FormState = {
       name: name.value,
       email: email.value,
       techStack: techStack.value,
     }
-    const error = validate(form, service?.shortTitle)
-    if (error) {
-      status.value = {
-        type: "error",
-        message: error.message,
-        field: error.field,
-      }
+    errors.value = validate(form, service?.shortTitle)
+    const [firstInvalid] = Object.keys(errors.value)
+    if (firstInvalid) {
+      status.value = { type: "idle" }
+      ;(controls.namedItem(firstInvalid) as HTMLElement).focus()
       track("brief-error", { reason: "invalid" })
       return
     }
@@ -185,9 +188,11 @@ export default function LeadForm(
   }
 
   const isSuccess = status.value.type === "success"
-  const errorField = status.value.type === "error"
-    ? status.value.field
-    : undefined
+
+  // Every control spreads this, and must spread something: the server's JSX
+  // transform turns an element without a spread into an HTML string, which
+  // `Field` cannot give its id, `required` and `aria-describedby`.
+  const control = { disabled: status.value.type === "submitting" }
 
   // The calendar's code is fetched only once a brief went out and this panel
   // is going to show it (#272).
@@ -221,16 +226,17 @@ export default function LeadForm(
       {
         /* Form section. `inert` once success shows, so its now-hidden inputs
           drop out of the tab order and out of assistive tech, matching the
-          `maxHeight: 0` collapse below it. */
+          `maxHeight: 0` collapse below it. `-mx-1 px-1` leaves room for a
+          focus ring (2px, 2px off the field) inside `overflow: hidden`. */
       }
       <div
-        class="transition-all duration-500 ease-in-out"
+        class="-mx-1 px-1 transition-all duration-500 ease-in-out"
         data-lead-form="true"
         inert={isSuccess}
         style={{
           opacity: isSuccess ? 0 : 1,
           transform: isSuccess ? "translateY(-12px)" : "translateY(0)",
-          maxHeight: isSuccess ? "0px" : "1000px",
+          maxHeight: isSuccess ? "0px" : "1600px",
           overflow: "hidden",
         }}
       >
@@ -243,117 +249,102 @@ export default function LeadForm(
           </>
         )}
 
-        <form onSubmit={handleSubmit} class="space-y-4">
+        <form onSubmit={handleSubmit} class="space-y-5" noValidate>
           {/* Off-screen field bots fill and people never see. */}
           {honeypotField(HONEYPOT_FIELD, "Website")}
 
-          <div>
-            <label for="lead-name" class="sr-only">Your name</label>
+          <Field
+            id="lead-name"
+            label="Your name"
+            error={errors.value["lead-name"]}
+            required
+          >
             <input
-              id="lead-name"
+              {...control}
               type="text"
-              placeholder="Your name"
               value={name}
-              onInput={(e) => name.value = (e.target as HTMLInputElement).value}
-              disabled={status.value.type === "submitting"}
-              aria-invalid={errorField === "lead-name" ? "true" : undefined}
-              aria-describedby={errorField === "lead-name"
-                ? "lead-form-error"
-                : undefined}
-              class={FIELD_CLASS}
-              required
+              onInput={(e) => {
+                name.value = (e.target as HTMLInputElement).value
+                clearError("lead-name")
+              }}
+              class="pc-input disabled:opacity-50"
             />
-          </div>
+          </Field>
 
-          <div>
-            <label for="lead-email" class="sr-only">Your email</label>
+          <Field
+            id="lead-email"
+            label="Your email"
+            error={errors.value["lead-email"]}
+            required
+          >
             <input
-              id="lead-email"
+              {...control}
               type="email"
-              placeholder="Your email"
               value={email}
-              onInput={(e) =>
-                email.value = (e.target as HTMLInputElement).value}
-              disabled={status.value.type === "submitting"}
-              aria-invalid={errorField === "lead-email" ? "true" : undefined}
-              aria-describedby={errorField === "lead-email"
-                ? "lead-form-error"
-                : undefined}
-              class={FIELD_CLASS}
-              required
+              onInput={(e) => {
+                email.value = (e.target as HTMLInputElement).value
+                clearError("lead-email")
+              }}
+              class="pc-input disabled:opacity-50"
             />
-          </div>
+          </Field>
 
-          <div>
-            <label for="lead-stack" class="sr-only">
-              Describe your idea or your current app
-            </label>
+          <Field
+            id="lead-stack"
+            label="What do you need help with?"
+            hint="Your idea, your current app, or a problem you're stuck on."
+            error={errors.value["lead-stack"]}
+            required
+          >
             <textarea
-              id="lead-stack"
-              placeholder="Describe your idea, your current app, or what you need help with..."
+              {...control}
               value={techStack}
-              onInput={(e) =>
-                techStack.value = (e.target as HTMLTextAreaElement).value}
-              disabled={status.value.type === "submitting"}
-              aria-invalid={errorField === "lead-stack" ? "true" : undefined}
-              aria-describedby={errorField === "lead-stack"
-                ? "lead-form-error"
-                : undefined}
+              onInput={(e) => {
+                techStack.value = (e.target as HTMLTextAreaElement).value
+                clearError("lead-stack")
+              }}
               rows={4}
-              class={`${FIELD_CLASS} resize-y`}
-              required
+              class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
             />
-          </div>
+          </Field>
 
           {
-            /* Optional (#729). The empty choice is the placeholder, muted like
-              the others until something is picked. A revealed "Other" box is
-              the next Tab stop; focus never moves on its own, because arrow
-              keys on a closed select fire `change` on every step. */
+            /* Optional (#729). A revealed "Other" box is the next Tab stop;
+              focus never moves on its own, because arrow keys on a closed
+              select fire `change` on every step. */
           }
-          <div class="relative">
-            <label for="lead-source" class="sr-only">
-              {SOURCE_LABEL} (optional)
-            </label>
+          <Field id="lead-source" label={optionalLabel(SOURCE_LABEL)}>
             <select
-              id="lead-source"
+              {...control}
               value={source}
               onChange={(e) =>
                 source.value = (e.target as HTMLSelectElement).value}
-              disabled={status.value.type === "submitting"}
-              class={`${FIELD_CLASS} appearance-none pr-10 scheme-dark [&_option]:bg-lamp [&_option]:text-parchment ${
-                source.value ? "" : "text-graphite!"
-              }`}
+              class="pc-select disabled:opacity-50"
               data-lead-source
             >
-              <option value="">{SOURCE_LABEL} (optional)</option>
+              <option value="">Choose one</option>
               {LEAD_SOURCES.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
               ))}
             </select>
-            <IconChevronDown
-              aria-hidden="true"
-              class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-graphite"
-            />
-          </div>
+          </Field>
 
           {source.value === OTHER_SOURCE && (
-            <div>
-              <label for="lead-source-other" class="sr-only">
-                Where else did you find me? (optional)
-              </label>
+            <Field
+              id="lead-source-other"
+              label={optionalLabel("Where else did you find me?")}
+            >
               <input
-                id="lead-source-other"
+                {...control}
                 type="text"
-                placeholder="Where? A podcast, a newsletter, a blog…"
+                placeholder="A podcast, a newsletter, a blog…"
                 maxLength={SOURCE_OTHER_MAX}
                 value={sourceOther}
                 onInput={(e) =>
                   sourceOther.value = (e.target as HTMLInputElement).value}
-                disabled={status.value.type === "submitting"}
-                class={FIELD_CLASS}
+                class="pc-input disabled:opacity-50"
               />
-            </div>
+            </Field>
           )}
 
           {status.value.type === "error" && (
@@ -370,9 +361,9 @@ export default function LeadForm(
             type="submit"
             size="lg"
             disabled={status.value.type === "submitting"}
-            class="w-full"
+            class="w-full min-h-12!"
           >
-            {status.value.type === "submitting" ? "Sending..." : (
+            {status.value.type === "submitting" ? "Sending…" : (
               <>
                 Send my brief
                 <ArrowRightIcon class="w-5 h-5" />
@@ -451,7 +442,7 @@ export default function LeadForm(
           Raising MAX_EMBED_HEIGHT_PX means raising this maxHeight too, or a
           taller-than-expected frame gets clipped by this panel's
           `overflow: hidden` before the iframe's own height ever comes into
-          play. Taller than the form section's maxHeight (1000px) for the
+          play. Taller than the form section's maxHeight (1600px) for the
           same reason. `inert` until success, so the new-tab link can't be
           Tab'd to while this panel is collapsed to `maxHeight: 0` and
           `opacity: 0`. The calendar itself mounts only on success.

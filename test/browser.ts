@@ -7,7 +7,12 @@
 // for why these tests need Chromium and their own `-A` task instead of the
 // plain `deno task test` glob.
 import { chromium } from "playwright"
-import type { Browser, BrowserContextOptions, Page } from "playwright"
+import type {
+  Browser,
+  BrowserContextOptions,
+  Page,
+  PageScreenshotOptions,
+} from "playwright"
 import { encodeBase64 } from "jsr:@std/encoding@^1.0.0/base64"
 
 /** The site's Parchment, the focus ring's colour (`--color-ring`). */
@@ -41,6 +46,51 @@ export async function colourShare(
     }
     return near / (data.length / 4)
   }, [url, rgb] as const)
+}
+
+/** What {@link ringSides} returns for a ring nothing cuts off. */
+export const WHOLE_RING = { left: true, right: true, top: true, bottom: true }
+
+/**
+ * Which sides of the focused element's ring are drawn in Parchment: 2px wide
+ * and 2px off the element, the site's ring. A side an `overflow: hidden`
+ * ancestor cuts off, or one in another colour, is `false`.
+ */
+export async function ringSides(page: Page): Promise<typeof WHOLE_RING> {
+  const { x, y, right, bottom } = await page.evaluate(async () => {
+    const focused = document.activeElement!
+    // Scrolling draws `content-visibility: auto` sections, which moves the
+    // element for a few frames: measure once it has held still for five.
+    let box = focused.getBoundingClientRect()
+    for (let frame = 0, still = 0; frame < 120 && still < 5; frame++) {
+      focused.scrollIntoView({ block: "center" })
+      await new Promise((done) => requestAnimationFrame(done))
+      const now = focused.getBoundingClientRect()
+      still = now.y === box.y && now.x === box.x ? still + 1 : 0
+      box = now
+    }
+    return { x: box.x, y: box.y, right: box.right, bottom: box.bottom }
+  })
+  const midX = Math.round((x + right) / 2) - 4
+  const midY = Math.round((y + bottom) / 2) - 4
+  const drawn = async (clip: PageScreenshotOptions["clip"]) =>
+    await colourShare(page, await page.screenshot({ clip }), PARCHMENT) >= 0.5
+  return {
+    left: await drawn({ x: Math.round(x) - 4, y: midY, width: 2, height: 8 }),
+    right: await drawn({
+      x: Math.round(right) + 2,
+      y: midY,
+      width: 2,
+      height: 8,
+    }),
+    top: await drawn({ x: midX, y: Math.round(y) - 4, width: 8, height: 2 }),
+    bottom: await drawn({
+      x: midX,
+      y: Math.round(bottom) + 2,
+      width: 8,
+      height: 2,
+    }),
+  }
 }
 
 /**

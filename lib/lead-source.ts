@@ -1,7 +1,7 @@
 // "Where did you find me?" on the brief form (#729). Shared by the form
 // island and `lib/lead.ts`, so it imports nothing.
 
-/** The question, as the form's label and the empty choice show it. */
+/** The question, as the form's label shows it. */
 export const SOURCE_LABEL = "Where did you find me?"
 
 /** The value of the choice that reveals a text box. */
