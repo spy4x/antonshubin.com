@@ -55,36 +55,41 @@ it does not block a merge. The top of each file explains the conditions;
   and the browser shards, since a busy CPU lowers the performance score; split
   into shards side by side, pages fell below 95. It installs nginx.
   `scripts/lighthouse/runner.ts` runs Lighthouse under Deno in the image's
-  Chromium, launched once, and stops a page after two runs when they settle
-  every category's median of three (`scripts/lighthouse/verdict.ts`). A page
-  below budget is measured once more, fresh, after the full pass, and fails the
-  step only if it fails again: under a loaded CI host a page nobody touched can
-  drop just under 95. The site and nginx run on free ports, so two runs on one
-  machine do not collide. A much busier host can fail both passes. When every
-  failed page missed only performance, with a score in every run and at most one
-  failing run on a quiet CPU (`benchmarkIndex` 2000 or more), `run.sh` builds
-  the merge base with the target branch and compares the two servers' answers
-  for every path those pages loaded (`scripts/lighthouse/compare.ts`). It then
-  times five full responses per server and path (a path whose status differs is
-  not timed), one at a time, alternating which server goes first. A page passes
-  when the status, headers and bytes are the same (CSP nonce aside) and no
-  path's median is more than 100 ms above the base's: nothing measured here
-  points at the change. The log says which pages were relaxed. A page whose
-  bytes differ is measured with Lighthouse on both builds in turn, in one
-  Chrome, both behind gzip (`scripts/lighthouse/turns.ts`): five runs per build,
-  alternating which goes first. It passes when its median performance is at most
-  3 points below the base's, and the log shows both lists of scores. Everything
-  else stays red: a path over 100 ms slower, its bytes the same or not, a failed
-  request, a lower median, a run with no performance score (a page new in the
-  change is a 404 on the base), runs that fail or take over 20 minutes in all,
-  and any change under `scripts/lighthouse/` or `.github/workflows/`, which can
-  lower a score with the same bytes. Not seen: a slowdown of 3 points or less
-  per change on a page whose bytes differ, and on a page with the same bytes a
-  slowdown under 100 ms per response or one that shows only under parallel
-  requests. The nightly run on `main` covers those: it has no base to compare
-  with and so stays strict. Lighthouse's simulated throttling barely counts one
-  slow server response, which is why the responses are timed apart.
-  `lighthouse:live` never relaxes anything.
+  Chromium, launched once. Its npm packages come from the committed
+  `scripts/lighthouse/deno.lock`, frozen, so a package that differs from the
+  lock is refused when Deno downloads it (one already in the Deno cache is not
+  checked again); the command that regenerates the lock is beside the pins in
+  [chrome.ts](../scripts/lighthouse/chrome.ts). The runner stops a page after
+  two runs when they settle every category's median of three
+  (`scripts/lighthouse/verdict.ts`). A page below budget is measured once more,
+  fresh, after the full pass, and fails the step only if it fails again: under a
+  loaded CI host a page nobody touched can drop just under 95. The site and
+  nginx run on free ports, so two runs on one machine do not collide. A much
+  busier host can fail both passes. When every failed page missed only
+  performance, with a score in every run and at most one failing run on a quiet
+  CPU (`benchmarkIndex` 2000 or more), `run.sh` builds the merge base with the
+  target branch and compares the two servers' answers for every path those pages
+  loaded (`scripts/lighthouse/compare.ts`). It then times five full responses
+  per server and path (a path whose status differs is not timed), one at a time,
+  alternating which server goes first. A page passes when the status, headers
+  and bytes are the same (CSP nonce aside) and no path's median is more than 100
+  ms above the base's: nothing measured here points at the change. The log says
+  which pages were relaxed. A page whose bytes differ is measured with
+  Lighthouse on both builds in turn, in one Chrome, both behind gzip
+  (`scripts/lighthouse/turns.ts`): five runs per build, alternating which goes
+  first. It passes when its median performance is at most 3 points below the
+  base's, and the log shows both lists of scores. Everything else stays red: a
+  path over 100 ms slower, its bytes the same or not, a failed request, a lower
+  median, a run with no performance score (a page new in the change is a 404 on
+  the base), runs that fail or take over 20 minutes in all, and any change under
+  `scripts/lighthouse/` or `.github/workflows/`, which can lower a score with
+  the same bytes. Not seen: a slowdown of 3 points or less per change on a page
+  whose bytes differ, and on a page with the same bytes a slowdown under 100 ms
+  per response or one that shows only under parallel requests. The nightly run
+  on `main` covers those: it has no base to compare with and so stays strict.
+  Lighthouse's simulated throttling barely counts one slow server response,
+  which is why the responses are timed apart. `lighthouse:live` never relaxes
+  anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of

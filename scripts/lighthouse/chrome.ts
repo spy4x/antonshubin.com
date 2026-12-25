@@ -5,6 +5,11 @@ import { type Plan, readProfile } from "./verdict.ts"
 
 // Imported through variables, so the project's `deno check` checks this file but never resolves
 // these packages: under deno.json they would need node_modules entries and deno.lock lines.
+// They are locked in deno.lock beside this file, which every run uses frozen. After changing a
+// pin, regenerate it from the repository root (with the same versions as below):
+//   deno cache --no-config --node-modules-dir=none --minimum-dependency-age=1440 \
+//     --lock=scripts/lighthouse/deno.lock npm:lighthouse@12.6.1 \
+//     npm:lighthouse@12.6.1/core/config/desktop-config.js npm:chrome-launcher@1.2.0
 const LIGHTHOUSE = `npm:lighthouse@12.6.1`
 const DESKTOP_CONFIG = `npm:lighthouse@12.6.1/core/config/desktop-config.js`
 const CHROME_LAUNCHER = `npm:chrome-launcher@1.2.0`
