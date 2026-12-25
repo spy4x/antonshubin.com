@@ -5,7 +5,8 @@ import { IconWrench as WrenchIcon } from "@spy4x/preact-icons"
 
 /**
  * The "server error" page (#781), rendered by routes/_middleware.ts when a
- * route throws, and by routes/_500.tsx for an error thrown before it runs.
+ * route throws, and by routes/_500.tsx for an error thrown before it runs or a
+ * 4xx (not 404) it passes on.
  * `requestId` is the id on the error's log line (lib/error-log.ts).
  */
 export function ServerError({ requestId }: { requestId?: string }) {

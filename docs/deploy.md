@@ -279,9 +279,10 @@ the `[request]` line with the visitor's address and the answer, and the
 so it outlives the container a deploy replaces. `docker logs antonshubincom-web`
 shows only the running container; older lines need
 `journalctl CONTAINER_NAME=antonshubincom-web` on cloudlab (add
-`--since "2 days ago"`, or `| grep <id>`). The journal is shared with everything
-else on the server and drops its oldest lines at 500 MB, about three weeks on
-2026-12-25. `/privacy` states this, so change them together.
+`--since "2 days ago"`, or `| grep <id>`). The journal is shared with the
+server's system services (other containers keep their own logs) and drops its
+oldest lines at 500 MB, about three weeks on 2026-12-25. `/privacy` states this,
+so change them together.
 
 A failed page logs `[error] <method> <path> requestId=<id>` and the error
 (`lib/error-log.ts`), and the error page shows the same id. To trace a code a

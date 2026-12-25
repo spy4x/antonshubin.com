@@ -116,7 +116,7 @@ export default define.page(function Privacy(ctx) {
           </p>
           <p>
             The server's log has no fixed time limit. The site shares it with
-            everything else on the server, and the oldest lines go once it
+            the server's own system services, and the oldest lines go once it
             reaches about 500 MB. At the moment that is about three weeks.
           </p>
           <p>
@@ -200,8 +200,8 @@ export default define.page(function Privacy(ctx) {
             address (without anything after a "?"), the time, a request number
             and the error. That line does not hold your network address. If the
             request was one of those above, their line with your network address
-            carries the same number. The error page shows the same number, so
-            you can quote it.
+            carries the same number. The error page shows it as a code, so you
+            can quote it.
           </p>
         </Section>
 
