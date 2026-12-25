@@ -655,6 +655,22 @@ Deno.test("a brief refused for too many tries says how long to wait", async () =
         `Retry-After: ${retryAfter}`,
       )
     }
+    // A brief neither stored nor mailed is a 503, and the typed text stays.
+    const page = await newPage(browser)
+    try {
+      await page.route("**/api/lead", (route) => route.fulfill({ status: 503 }))
+      await openLeadForm(page, `${site.origin}/`)
+      await page.fill("#lead-name", fields.name)
+      await page.fill("#lead-email", fields.email)
+      await page.fill("#lead-stack", fields.stack)
+      await clickSubmitButtonWithoutScrolling(page)
+      const error = page.locator("[data-lead-form] [id$='-error']")
+      await error.waitFor({ state: "visible" })
+      assertEquals(await error.innerText(), SEND_FAILED)
+      assertEquals(await page.inputValue("#lead-stack"), fields.stack)
+    } finally {
+      await page.close()
+    }
   } finally {
     await browser?.close()
     await site.stop()
