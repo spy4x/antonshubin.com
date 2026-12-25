@@ -42,6 +42,26 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
       },
     )
 
+    await t.step("does not mention GitHub", () => {
+      // The page's own text: the footer around it links to GitHub.
+      const main = html.match(/<main\b[\s\S]*<\/main>/)
+      assert(main, "no <main>")
+      assert(!/github/i.test(visibleText(main[0])), "mentions GitHub")
+    })
+
+    await t.step(
+      "names the Contact page, mig and the home page's brief form for the calendar",
+      () => {
+        for (
+          const place of [
+            "The Contact page embeds the booking calendar",
+            'my tool mig loads the same calendar when you press "Load my calendar here"',
+            "the brief form on the home page loads it once your brief is sent",
+          ]
+        ) assert(privacy.includes(place), `missing: ${place}`)
+      },
+    )
+
     await t.step("says the email address is not stored yet", () => {
       assert(!privacy.includes("stores nothing"), 'says "stores nothing"')
       assert(
@@ -70,26 +90,6 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
         "the first use does not say IP address",
       )
     })
-
-    await t.step("does not mention GitHub", () => {
-      // The page's own text: the footer around it links to GitHub.
-      const main = html.match(/<main\b[\s\S]*<\/main>/)
-      assert(main, "no <main>")
-      assert(!/github/i.test(visibleText(main[0])), "mentions GitHub")
-    })
-
-    await t.step(
-      "names the Contact page, mig and the home page's brief form for the calendar",
-      () => {
-        for (
-          const place of [
-            "The Contact page embeds the booking calendar",
-            'my tool mig loads the same calendar when you press "Load my calendar here"',
-            "the brief form on the home page loads it once your brief is sent",
-          ]
-        ) assert(privacy.includes(place), `missing: ${place}`)
-      },
-    )
   } finally {
     await site.stop()
   }
