@@ -209,3 +209,25 @@ Deno.test("refuses a brief sent under 3 s after the form mounted, and no other",
     error: "Please wait a moment before submitting",
   })
 })
+
+Deno.test("accepts a name of 200 characters and refuses 201, counted without outer spaces", () => {
+  const lead = { ...LEAD, email: "jane@example.com" }
+  for (const name of ["n".repeat(200), `  ${"n".repeat(200)}  `]) {
+    assertEquals(validateLead({ ...lead, name }).ok, true)
+  }
+  assertEquals(validateLead({ ...lead, name: "n".repeat(201) }), {
+    ok: false,
+    error: "Shorten your name to 200 characters or fewer",
+  })
+})
+
+Deno.test("accepts a description of 10,000 characters and refuses 10,001, counted without outer spaces", () => {
+  const lead = { ...LEAD, email: "jane@example.com" }
+  for (const techStack of ["d".repeat(10_000), `\n ${"d".repeat(10_000)} \n`]) {
+    assertEquals(validateLead({ ...lead, techStack }).ok, true)
+  }
+  assertEquals(validateLead({ ...lead, techStack: "d".repeat(10_001) }), {
+    ok: false,
+    error: "Shorten your description to 10,000 characters or fewer",
+  })
+})

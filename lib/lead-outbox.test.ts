@@ -400,3 +400,200 @@ Deno.test("alerts and log lines hold none of the visitor's values, even when the
     })
   }
 })
+
+const HOUR = 60 * MINUTE
+
+/** Briefs from different visitors, numbered from `from`. */
+const visitors = (count: number, from = 1): Lead[] =>
+  Array.from({ length: count }, (_, i) => ({
+    ...LEAD,
+    name: `Visitor-${from + i}`,
+    email: `visitor-${from + i}@visitor-domain.example`,
+  }))
+
+/** The visitor numbers in the order the relay received their briefs. */
+const mailedTo = (mails: { subject?: string }[]) =>
+  mails.map((m) => Number(m.subject?.split("Visitor-").at(-1)))
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i)
+
+Deno.test("briefs from many visitors are mailed at most 10 an hour, all kept and answered, with one alert", async () => {
+  await withOutbox({}, async (t) => {
+    const statuses = []
+    for (const lead of visitors(15)) {
+      statuses.push((await t.deliver(lead)).status)
+      t.state.now += 1
+    }
+    assertEquals(statuses, Array(15).fill(200))
+    assertEquals(t.relay.mails.length, 10)
+    assertEquals((await t.store.list()).length, 5)
+    assertEquals(t.alerts.map((a) => a.title), ["Brief mail limit reached"])
+    assertEquals(t.timers.length, 1)
+    for (const text of [JSON.stringify(t.alerts), t.output()]) {
+      assert(!text.includes("Visitor-"), text)
+      assert(!text.includes("visitor-domain"), text)
+    }
+  })
+})
+
+Deno.test("held briefs are mailed oldest first once the hour has passed, ahead of a newer one", async () => {
+  await withOutbox({}, async (t) => {
+    for (const lead of visitors(22)) {
+      await t.deliver(lead)
+      t.state.now += 1
+    }
+    assertEquals(mailedTo(t.relay.mails), range(1, 10))
+    t.state.now += HOUR
+    await t.deliver(visitors(1, 23)[0])
+    assertEquals(mailedTo(t.relay.mails), range(1, 20))
+    t.state.now += HOUR
+    await t.fire()
+    assertEquals(mailedTo(t.relay.mails), range(1, 23))
+    assertEquals([await t.store.list(), t.timers.length], [[], 0])
+  })
+})
+
+Deno.test("a sweep that reaches the limit reads no further stored brief", async () => {
+  let reads = 0
+  const store = (real: LeadStore): LeadStore => ({
+    ...real,
+    read: (id) => {
+      reads++
+      return real.read(id)
+    },
+  })
+  await withOutbox({ store }, async (t) => {
+    for (const lead of visitors(15)) {
+      await t.store.save(lead, new Date(t.state.now++))
+    }
+    await t.outbox.start()
+    assertEquals([t.relay.mails.length, reads], [10, 11])
+    await t.outbox.sweep()
+    assertEquals([t.relay.mails.length, reads], [10, 12])
+  })
+})
+
+Deno.test("mails at most 30 briefs a day, and a brief held by that keeps no slot of the hour", async () => {
+  await withOutbox({}, async (t) => {
+    const start = t.state.now
+    for (let hour = 0; hour < 3; hour++) {
+      t.state.now = start + hour * HOUR
+      for (const lead of visitors(10, hour * 10 + 1)) await t.deliver(lead)
+    }
+    t.state.now = start + DAY - MINUTE
+    for (const lead of visitors(12, 31)) await t.deliver(lead)
+    assertEquals(t.relay.mails.length, 30)
+    assertEquals((await t.store.list()).length, 12)
+    t.state.now = start + DAY
+    await t.outbox.sweep()
+    assertEquals(t.relay.mails.length, 40)
+  })
+})
+
+Deno.test("a send that fails or throws takes no slot of the hour or the day", async () => {
+  for (const relay of ["refuse-recipient", "drop-connection"] as const) {
+    await withOutbox({ relay }, async (t) => {
+      for (const lead of visitors(35)) await t.deliver(lead)
+      assertEquals(t.relay.mails.length, 35, "every brief was tried")
+      t.state.behaviour = "accept"
+      await t.outbox.sweep()
+      assertEquals((await t.store.list()).length, 25)
+    })
+  }
+  let throwing = true
+  let sent = 0
+  const sender: EmailSender = {
+    send: () => {
+      if (throwing) throw new Error("boom")
+      sent++
+      return Promise.resolve(ACCEPTED)
+    },
+  }
+  await withOutbox({ sender }, async (t) => {
+    for (const lead of visitors(35)) await t.deliver(lead)
+    throwing = false
+    await t.outbox.sweep()
+    assertEquals(sent, 10)
+  })
+})
+
+Deno.test("without SMTP no number of briefs reaches the mail limit", async () => {
+  await withOutbox({ sender: null }, async (t) => {
+    for (const lead of visitors(35)) await t.deliver(lead)
+    assertEquals(t.alerts.map((a) => a.title), ["Briefs are waiting"])
+    assertEquals((await t.store.list()).length, 35)
+  })
+})
+
+Deno.test("briefs delivered at the same time do not exceed the limit", async () => {
+  let sends = 0
+  let release = (_: SendResult) => {}
+  const pending = new Promise<SendResult>((r) => release = r)
+  const sender: EmailSender = {
+    send: () => {
+      sends++
+      return pending
+    },
+  }
+  await withOutbox({ sender }, async (t) => {
+    const answers = await Promise.all(
+      visitors(15).map((lead) => t.outbox.deliver(lead)),
+    )
+    await t.settle()
+    release(ACCEPTED)
+    await Promise.all(answers.map((a) => a.done))
+    assertEquals(sends, 10)
+    assertEquals((await t.store.list()).length, 5)
+  })
+})
+
+Deno.test("retrying the delete of a mailed brief takes no slot", async () => {
+  let deletable = false
+  const store = (real: LeadStore): LeadStore => ({
+    ...real,
+    remove: (id) =>
+      deletable ? real.remove(id) : Promise.reject(new Error("read-only")),
+  })
+  await withOutbox({ store }, async (t) => {
+    await t.deliver()
+    for (let i = 0; i < 20; i++) await t.outbox.sweep()
+    deletable = true
+    await t.outbox.sweep()
+    for (const lead of visitors(9)) await t.deliver(lead)
+    assertEquals(t.relay.mails.length, 10)
+    assertEquals(await t.store.list(), [])
+  })
+})
+
+Deno.test("an unsaveable brief over the limit is not mailed, answers 503 and alerts it as lost", async () => {
+  await withOutbox({ store: unsaveable }, async (t) => {
+    const statuses = []
+    for (const lead of visitors(11)) {
+      statuses.push((await t.deliver(lead)).status)
+    }
+    assertEquals(statuses, [...Array(10).fill(200), 503])
+    assertEquals(t.relay.mails.length, 10)
+    assertEquals(t.alerts.map((a) => a.title), ["A brief was lost"])
+  })
+})
+
+Deno.test("the mail limit alerts once a day, and a failed push is tried again", async () => {
+  await withOutbox({}, async (t) => {
+    const limited = () =>
+      t.alerts.filter((a) => a.title === "Brief mail limit reached").length
+    t.state.push = false
+    for (const lead of visitors(11)) await t.deliver(lead)
+    assertEquals(limited(), 1)
+    t.state.push = true
+    await t.outbox.sweep()
+    await t.settle()
+    assertEquals(limited(), 2)
+    await t.outbox.sweep()
+    await t.settle()
+    assertEquals(limited(), 2)
+    t.state.now += DAY
+    for (const lead of visitors(11, 12)) await t.deliver(lead)
+    assertEquals(limited(), 3)
+  })
+})
