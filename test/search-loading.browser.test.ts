@@ -714,9 +714,11 @@ async function opensWithStylesheet(page: Page, release: () => void) {
     timeout: WAIT_MS,
   })
   await page.keyboard.press("Control+k")
+  await page.waitForTimeout(200)
+  assertEquals(await page.locator("dialog[open]").count(), 0, "Ctrl+K")
   await page.locator(RAIL).click()
   await page.waitForTimeout(200)
-  assertEquals(await page.locator("dialog[open]").count(), 0)
+  assertEquals(await page.locator("dialog[open]").count(), 0, "a click")
   release()
   await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
   assertEquals(await page.locator("dialog[open]").count(), 1)
