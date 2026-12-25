@@ -282,7 +282,7 @@ Five entities in a `@graph` array (six on `/about`):
   the committed cover SVGs — using the Chromium already pinned for the
   browser-driven tests (`test/browser.ts`'s `launchChromium()`, no new rendering
   dependency)
-- Dev-machine only: the production Docker build (`denoland/deno:2.9.0`, no
+- Dev-machine only: the production Docker build (`denoland/deno:2.9.7`, no
   Chromium) only serves the committed PNGs, it never runs this script
 - `test/og-images.test.ts` fails the build when a post or project is missing its
   PNG, or a PNG isn't exactly 1200×630 — a deterministic, offline check (it
