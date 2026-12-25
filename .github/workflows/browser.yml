@@ -86,17 +86,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - run: echo "probe before"; id; ls -ld .; git rev-parse HEAD || echo "probe refused"
       # The job's user does not own the checkout, so git refuses it to run.sh.
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - run: |
-          echo "probe after"
-          git rev-parse --is-shallow-repository
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          echo "head $(git rev-parse HEAD) base $(git merge-base HEAD origin/main)"
-          git diff --stat "$(git merge-base HEAD origin/main)" HEAD -- scripts/lighthouse .github/workflows
-          mkdir -p .lighthouseci && git worktree add --detach .lighthouseci/probe "$(git merge-base HEAD origin/main)"
-          git worktree remove -f .lighthouseci/probe
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.9.0
