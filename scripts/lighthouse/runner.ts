@@ -20,28 +20,9 @@ import {
   type PageRuns,
   pagesToRetry,
   readPlan,
-  readProfile,
   selectUrls,
 } from "./verdict.ts"
-
-// Imported through variables, so the project's `deno check` checks this file but never resolves
-// these packages: under deno.json they would need node_modules entries and deno.lock lines.
-const LIGHTHOUSE = `npm:lighthouse@12.6.1`
-const DESKTOP_CONFIG = `npm:lighthouse@12.6.1/core/config/desktop-config.js`
-const CHROME_LAUNCHER = `npm:chrome-launcher@1.2.0`
-const { default: lighthouse } = await import(LIGHTHOUSE)
-const { launch } = await import(CHROME_LAUNCHER)
-
-let profile: `mobile` | `desktop`
-try {
-  profile = readProfile(Deno.env.get(`LIGHTHOUSE_PROFILE`))
-} catch (error) {
-  console.error((error as Error).message)
-  Deno.exit(2)
-}
-const lighthouseConfig = profile === `desktop`
-  ? (await import(DESKTOP_CONFIG)).default
-  : undefined
+import { startChrome } from "./chrome.ts"
 
 const [configPath, reportDir, base, userDataDir, ...paths] = Deno.args
 if (!configPath || !reportDir || !base || !userDataDir) {
@@ -62,22 +43,9 @@ try {
 }
 await Deno.remove(reportDir, { recursive: true }).catch(() => {})
 await Deno.mkdir(reportDir, { recursive: true })
-await Deno.mkdir(userDataDir, { recursive: true })
 
 const started = Date.now()
-// chrome-launcher starts Chrome in its own process group, so a signal to this process does not
-// reach it: stop Chrome before exiting on one (run.sh sends TERM on its own exit).
-const chrome = await launch({
-  chromePath,
-  chromeFlags: plan.chromeFlags,
-  userDataDir,
-})
-for (const [signal, code] of [[`SIGTERM`, 143], [`SIGINT`, 130]] as const) {
-  Deno.addSignalListener(signal, async () => {
-    await chrome.kill()
-    Deno.exit(code)
-  })
-}
+const chrome = await startChrome(chromePath, plan, userDataDir)
 
 /** Every path of the site each page's runs requested, the document included. */
 const requested = new Map<string, Set<string>>()
@@ -90,16 +58,7 @@ async function measure(url: string, label: string): Promise<PageRuns> {
   requested.set(url, paths)
   const slug = new URL(url).pathname.replaceAll(`/`, `_`)
   do {
-    const result = await lighthouse(url, {
-      port: chrome.port,
-      output: [`json`, `html`],
-      logLevel: `error`,
-      disableFullPageScreenshot: plan.disableFullPageScreenshot,
-      blockedUrlPatterns: plan.blockedUrlPatterns,
-    }, lighthouseConfig)
-    if (!result) throw new Error(`Lighthouse returned no result for ${url}`)
-    const { lhr, report } = result
-    if (lhr.runtimeError) console.error(`${url}: ${lhr.runtimeError.message}`)
+    const { lhr, report } = await chrome.run(url)
     const name = `${reportDir}/${slug}-${label}${runs.length + 1}.report`
     const [json, html] = report as string[]
     await Deno.writeTextFile(`${name}.json`, json)

@@ -2,6 +2,7 @@ import { assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
   doubtfulPages,
   failedPages,
+  keepsUpWithBase,
   median,
   needsAnotherRun,
   pagesToRetry,
@@ -229,4 +230,23 @@ Deno.test("a missing or NaN benchmark index counts as quiet", () => {
 Deno.test("a failing page with no retry is not doubtful", () => {
   const busy = pass([0.7, 800], [0.6, 130])
   assertEquals(doubtfulPages([busy], [], budgets, 3), [])
+})
+
+const five = (score: number | null) => Array<number | null>(5).fill(score)
+
+Deno.test("in turn, a median 3 points under the base's passes and 4 points under does not", () => {
+  assertEquals(keepsUpWithBase(five(0.92), five(0.95)), true)
+  assertEquals(keepsUpWithBase(five(0.91), five(0.95)), false)
+  assertEquals(keepsUpWithBase(five(0.99), five(0.95)), true)
+})
+
+Deno.test("in turn, two low runs of five do not decide the median", () => {
+  const here = [0.5, 0.95, 0.5, 0.95, 0.95]
+  assertEquals(keepsUpWithBase(here, five(0.95)), true)
+})
+
+Deno.test("in turn, one run without a score on either side fails", () => {
+  const holed = [0.99, 0.99, null, 0.99, 0.99]
+  assertEquals(keepsUpWithBase(holed, five(0.5)), false)
+  assertEquals(keepsUpWithBase(five(0.99), holed), false)
 })
