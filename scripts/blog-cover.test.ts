@@ -93,6 +93,7 @@ const SIBLINGS = [
   "cover-full.webp",
   "cover-full-480.webp",
   "cover-zoom.webp",
+  "cover-mail.jpg",
 ]
 
 Deno.test("a rerun on the post's own cover changes nothing and draws nothing", async () => {

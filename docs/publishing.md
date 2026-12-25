@@ -147,16 +147,17 @@ the brief before the pull request opens.
    card** (Anton, 1 November 2026: covers "make each blog post feel individual
    and live"). `/blog` shows the 1000×420 banner beside the post, the post page
    shows the whole picture at its own shape under its header (opening in the
-   lightbox on a tap), and `publish:blog` sends it to Dev.to as `main_image` and
-   in the newsletter mail. Pick a well-known meme template whose joke is the
-   post's point, or draw an SVG illustration (the `design` skill, "Pictures are
-   code"), and caption it only with what the post itself says (AGENTS.md
-   "Content rule": no new number or claim).
+   lightbox on a tap), `publish:blog` sends it to Dev.to as `main_image`, and
+   the newsletter mail shows its JPEG copy. Pick a well-known meme template
+   whose joke is the post's point, or draw an SVG illustration (the `design`
+   skill, "Pictures are code"), and caption it only with what the post itself
+   says (AGENTS.md "Content rule": no new number or claim).
    `scripts/blog-cover.sh <slug> <image> "x y w h CAPTION"...` draws the
-   captions and writes `cover.png` (1000×420), `cover.webp`, `cover-720.webp`
-   and `cover-480.webp` for the banner, plus `cover-full.webp` (the whole
-   picture, at most 720px wide at WebP quality 60, so the post page's largest
-   paint stays inside the Lighthouse budget) and, when that is wider than 480px,
+   captions and writes `cover.png` (1000×420), `cover-mail.jpg` for the mail
+   (some mail programs show no WebP), `cover.webp`, `cover-720.webp` and
+   `cover-480.webp` for the banner, plus `cover-full.webp` (the whole picture,
+   at most 720px wide at WebP quality 60, so the post page's largest paint stays
+   inside the Lighthouse budget) and, when that is wider than 480px,
    `cover-full-480.webp` and `cover-zoom.webp` (the lightbox copy, at most
    1000px, never loaded by the page; the loader fails without it) into
    `static/img/blog/<slug>/`, and prints the `coverSize` line; open both and
@@ -164,11 +165,12 @@ the brief before the pull request opens.
    picture, since the post's own `cover.png` passed as the picture is never
    rewritten. Set `coverImage` to the PNG's site path, `coverSize` to the
    printed size, and `coverAlt` to one sentence naming the meme and quoting its
-   captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size or
-   WebP sibling, a path outside `/img/` or a non-PNG, and
-   `lib/blog-posts.test.ts` on a cover that is not 1000×420. The body gets the
-   same kind of picture, about one per `##` section (Anton, 1 November 2026:
-   posts should be fun, with memes "into articles, bodies themselves"):
+   captions. `lib/blog-posts.ts` fails on a missing cover, alt text, size, mail
+   JPEG or WebP sibling, a path outside `/img/` or a non-PNG, and
+   `lib/blog-posts.test.ts` on a cover that is not 1000×420 or a mail JPEG of
+   100 KB or more. The body gets the same kind of picture, about one per `##`
+   section (Anton, 1 November 2026: posts should be fun, with memes "into
+   articles, bodies themselves"):
    `scripts/blog-meme.sh <slug> <name> <image> "x y w h
    CAPTION"...` writes
    `static/img/blog/<slug>/<name>.webp`, and the post links it as
@@ -393,19 +395,19 @@ demo (`live`) and repository (`repo`) from `lib/tools.ts`, never hand-written
 links; `test/blog.test.ts` checks both on every post. A post about something
 visual opens with a real screenshot right under its TL;DR (lazy like every post
 image: eager, it made the post's phone LCP slower), and its `coverImage` (a
-1000×420 PNG under `static/img/`) becomes the Dev.to cover and the newsletter's
-picture; `publish:blog` updates the Dev.to article that already has the same
-`canonical_url` instead of adding a second. Since #364 a post published on or
-after 2026-10-02 (`LETTER_FIELDS_FROM` in `lib/blog-posts.ts`) must also carry
-`intro` (the post's finding in one or two sentences, in Anton's voice, written
-by the agent last, from the finished post; it opens the newsletter and the
-Dev.to article and can open a LinkedIn post) and `coverAlt`, and the build fails
-without any of the three; older posts fall back to their `description`, their OG
-preview PNG and their title. The newsletter is that letter with the cover, the
-intro, "In short", one button and the reply line; its subject is the post's
-title alone. `publish:blog <slug> --preview <file>` writes its HTML and text
-locally and `--test-newsletter` sends one copy to `CONTACT_EMAIL` with no log.
-Three hard rules:
+1000×420 PNG under `static/img/`) becomes the Dev.to cover, and its JPEG copy
+the newsletter's picture; `publish:blog` updates the Dev.to article that already
+has the same `canonical_url` instead of adding a second. Since #364 a post
+published on or after 2026-10-02 (`LETTER_FIELDS_FROM` in `lib/blog-posts.ts`)
+must also carry `intro` (the post's finding in one or two sentences, in Anton's
+voice, written by the agent last, from the finished post; it opens the
+newsletter and the Dev.to article and can open a LinkedIn post) and `coverAlt`,
+and the build fails without any of the three; older posts fall back to their
+`description`, their OG preview PNG and their title. The newsletter is that
+letter with the cover, the intro, "In short", one button and the reply line; its
+subject is the post's title alone. `publish:blog <slug> --preview <file>` writes
+its HTML and text locally and `--test-newsletter` sends one copy to
+`CONTACT_EMAIL` with no log. Three hard rules:
 
 - **Agents never post to X, LinkedIn, Reddit, Hacker News or Telegram.** They
   write one text per channel with its tagged link and show it in chat; Anton
