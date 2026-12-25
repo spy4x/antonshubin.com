@@ -25,6 +25,7 @@ import {
   WHOLE_RING,
 } from "./browser.ts"
 import { catalogItem } from "../lib/catalog.ts"
+import { briefPrefill } from "../lib/brief-prefill.ts"
 
 const FOCUS_TIMEOUT_MS = WAIT_MS
 // Longer than the panels' 500ms CSS transition, so the scroll sampler below
@@ -875,4 +876,212 @@ Deno.test("a brief posts what a bot typed into the off-screen website field, and
     await browser?.close()
     await site.stop()
   }
+})
+
+/**
+ * Runs `test` on `path` while every script is held, so the form is the server's
+ * HTML only; `start` lets the scripts run and waits for the form's handler.
+ */
+async function withLeadFormBeforeCode(
+  path: string,
+  test: (page: Page, start: () => Promise<void>) => Promise<void>,
+): Promise<void> {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  const gate = Promise.withResolvers<void>()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const problems = watchProblems(page, site.origin)
+    await page.route("**/*.js*", async (route: Route) => {
+      await gate.promise
+      await route.continue()
+    })
+    await page.goto(`${site.origin}${path}`, { waitUntil: "commit" })
+    await test(page, async () => {
+      gate.resolve()
+      await waitUntilHydrated(page, "[data-lead-form] form", problems)
+    })
+  } finally {
+    gate.resolve()
+    await browser?.close()
+    await site.stop()
+  }
+}
+
+const SERVICE_SLUG = "codebase-health-audit"
+const SERVICE_PATH = `/book?service=${SERVICE_SLUG}`
+const PREFILL = briefPrefill(catalogItem(SERVICE_SLUG).shortTitle)
+
+/** Stubs `/api/lead` with a success and returns the bodies it receives. */
+async function acceptBriefs(page: Page): Promise<Record<string, unknown>[]> {
+  const posted: Record<string, unknown>[] = []
+  await page.route("**/api/lead", (route: Route) => {
+    posted.push(route.request().postDataJSON())
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    })
+  })
+  return posted
+}
+
+async function sendAndWaitForSuccess(page: Page): Promise<void> {
+  await clickSubmitButtonWithoutScrolling(page)
+  await page.waitForFunction(() =>
+    document.activeElement?.id === "lead-success-heading"
+  )
+}
+
+Deno.test("what is typed into the brief before its code starts stays, is what gets sent, and counts its age from page open", async () => {
+  await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+    const posted = await acceptBriefs(page)
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.locator("#lead-stack").press("Control+End")
+    await page.locator("#lead-stack").pressSequentially("Deno review")
+    await page.selectOption("#lead-source", "other")
+    // The page's own clock, the one `_t` is read from.
+    const releasedAt = await page.evaluate(() =>
+      performance.timeOrigin + performance.now()
+    )
+    await start()
+
+    assertEquals(
+      {
+        name: await page.inputValue("#lead-name"),
+        email: await page.inputValue("#lead-email"),
+        stack: await page.inputValue("#lead-stack"),
+        source: await page.inputValue("#lead-source"),
+        otherBoxes: await page.locator("#lead-source-other").count(),
+      },
+      {
+        name: "Ada Lovelace",
+        email: "ada@example.com",
+        stack: `${PREFILL}Deno review`,
+        source: "other",
+        otherBoxes: 1,
+      },
+    )
+
+    await sendAndWaitForSuccess(page)
+    assertEquals(posted.length, 1)
+    const { _t, ...body } = posted[0]
+    assertEquals(body, {
+      name: "Ada Lovelace",
+      email: "ada@example.com",
+      techStack: `${PREFILL}Deno review`,
+      service: SERVICE_SLUG,
+      source: "other",
+      _website: "",
+    })
+    // `lib/lead.ts` only times a `_t` above 1e12.
+    assert(
+      Number(_t) > 1e12 && Number(_t) < releasedAt,
+      `_t ${_t} is not from before the scripts ran (${releasedAt})`,
+    )
+  })
+})
+
+Deno.test("an untouched prefill is there once the code starts, and is sent with a source chosen before it", async () => {
+  await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+    const posted = await acceptBriefs(page)
+    await page.selectOption("#lead-source", "upwork")
+    await start()
+    assertEquals(await page.inputValue("#lead-stack"), PREFILL)
+
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.locator("#lead-stack").press("Control+End")
+    await page.locator("#lead-stack").pressSequentially("Deno review")
+    await sendAndWaitForSuccess(page)
+    assertEquals(
+      posted.map((body) => [body.techStack, body.source]),
+      [[`${PREFILL}Deno review`, "upwork"]],
+    )
+  })
+})
+
+Deno.test("a prefill cleared before the code starts stays cleared and is refused as empty", async () => {
+  await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+    const posted = await acceptBriefs(page)
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.fill("#lead-stack", "")
+    await start()
+    assertEquals(await page.inputValue("#lead-stack"), "")
+
+    await submitAndSettle(page)
+    assertEquals(await invalidFields(page), { "lead-stack": STACK_ERROR })
+    assertEquals(await page.inputValue("#lead-stack"), "")
+    assertEquals(posted, [])
+  })
+})
+
+Deno.test("before the brief form's code starts, neither Enter nor Send submits it", async () => {
+  await withLeadFormBeforeCode("/book", async (page, start) => {
+    // A submit now would be the browser's own, which reloads the page. It is
+    // counted and stopped here, so a failure names it instead of timing out.
+    await page.evaluate(() => {
+      const form = document.querySelector("[data-lead-form] form")!
+      form.addEventListener("submit", (e) => {
+        e.preventDefault()
+        form.setAttribute("data-native-submits", "yes")
+      })
+    })
+    const form = page.locator("[data-lead-form] form")
+    const url = page.url()
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.locator("#lead-name").press("Enter")
+    assertEquals(
+      await form.getAttribute("data-native-submits"),
+      null,
+      "Enter in a field submitted the form",
+    )
+    await page.locator(SUBMIT_SELECTOR).click({ force: true })
+    assertEquals(
+      await form.getAttribute("data-native-submits"),
+      null,
+      "Send submitted the form",
+    )
+    await start()
+    assertEquals(page.url(), url)
+    assertEquals(await page.inputValue("#lead-name"), "Ada Lovelace")
+    assertEquals(await page.isEnabled(SUBMIT_SELECTOR), true)
+  })
+})
+
+Deno.test("a brief's text stays in its fields after a failed send and after a refused one", async () => {
+  await withLeadForm("/", async (page) => {
+    let status = 500
+    await page.route("**/api/lead", (route: Route) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Invalid email" }),
+      }))
+    const typed = ["Ada Lovelace", "ada@example.com", "Deno + Fresh"]
+    const ids = ["#lead-name", "#lead-email", "#lead-stack"]
+    for (const [i, id] of ids.entries()) await page.fill(id, typed[i])
+
+    for (
+      const [answer, message] of [[500, SEND_FAILED], [400, "Invalid email"]]
+    ) {
+      status = answer as number
+      await clickSubmitButtonWithoutScrolling(page)
+      await page.waitForFunction(
+        (text) =>
+          document.querySelector("#lead-form-error")?.textContent === text,
+        message as string,
+      )
+      assertEquals(
+        await Promise.all(ids.map((id) => page.inputValue(id))),
+        typed,
+        `after a ${answer}`,
+      )
+    }
+  })
 })

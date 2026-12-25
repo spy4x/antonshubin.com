@@ -219,6 +219,11 @@ Deno.test("only a refused address marks the newsletter field invalid, not a serv
       await form.locator("[id$='-error']").waitFor({ timeout: WAIT_MS })
       const { error, invalid, brick } = await fieldState(form)
       assertEquals([error, invalid, brick], [message, refused, refused])
+      assertEquals(
+        await form.getByLabel("Email address").inputValue(),
+        "reader@example.com",
+        `the address is gone after "${message}"`,
+      )
     }
   })
 })
@@ -272,4 +277,95 @@ Deno.test("the newsletter form sends one request for two submits in a row", asyn
     await browser?.close()
     await site.stop()
   }
+})
+
+/**
+ * Runs `test` on /blog while every script is held, so the newsletter form is
+ * the server's HTML only; `start` lets the scripts run and waits for its handler.
+ */
+async function withNewsletterFormBeforeCode(
+  test: (
+    page: Page,
+    form: Locator,
+    start: () => Promise<void>,
+  ) => Promise<void>,
+): Promise<void> {
+  const site = await startSite()
+  const gate = Promise.withResolvers<void>()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const problems = watchProblems(page, site.origin)
+    await page.route("**/*.js*", async (route: Route) => {
+      await gate.promise
+      await route.continue()
+    })
+    await page.goto(`${site.origin}/blog`, { waitUntil: "commit" })
+    await test(page, page.locator("[data-newsletter-ask] form"), async () => {
+      gate.resolve()
+      await waitUntilHydrated(page, "[data-newsletter-ask] form", problems)
+    })
+  } finally {
+    gate.resolve()
+    await browser?.close()
+    await site.stop()
+  }
+}
+
+Deno.test("an address typed before the newsletter form's code starts stays and is what gets posted", async () => {
+  await withNewsletterFormBeforeCode(async (page, form, start) => {
+    const posted: unknown[] = []
+    await page.route("**/api/subscribe", (route: Route) => {
+      posted.push(route.request().postDataJSON())
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      })
+    })
+    await form.getByLabel("Email address").fill("reader@example.com")
+    await start()
+    assertEquals(
+      await form.getByLabel("Email address").inputValue(),
+      "reader@example.com",
+    )
+    await form.getByRole("button", { name: "Subscribe" }).click()
+    await form.getByText("Check your inbox to confirm your address.")
+      .waitFor({ timeout: WAIT_MS })
+    assertEquals(posted, [{ email: "reader@example.com", "hp-field": "" }])
+  })
+})
+
+Deno.test("before the newsletter form's code starts, neither Enter nor Subscribe submits it", async () => {
+  await withNewsletterFormBeforeCode(async (page, form, start) => {
+    // A submit now would be the browser's own, which reloads the page. It is
+    // counted and stopped here, so a failure names it instead of timing out.
+    await form.evaluate((el) =>
+      el.addEventListener("submit", (e) => {
+        e.preventDefault()
+        el.setAttribute("data-native-submits", "yes")
+      })
+    )
+    const field = form.getByLabel("Email address")
+    const button = form.getByRole("button", { name: "Subscribe" })
+    const url = page.url()
+    await field.fill("reader@example.com")
+    await field.press("Enter")
+    assertEquals(
+      await form.getAttribute("data-native-submits"),
+      null,
+      "Enter in the field submitted the form",
+    )
+    await button.click({ force: true })
+    assertEquals(
+      await form.getAttribute("data-native-submits"),
+      null,
+      "Subscribe submitted the form",
+    )
+    await start()
+    assertEquals(page.url(), url)
+    assertEquals(await field.inputValue(), "reader@example.com")
+    assertEquals(await button.isEnabled(), true)
+  })
 })

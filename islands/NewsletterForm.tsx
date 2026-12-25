@@ -16,7 +16,6 @@ const NETWORK_ERROR = "Couldn't connect. Check your connection and try again."
 /** The newsletter signup; a success counts as `newsletter-signup` (#274, #318). */
 export default function NewsletterForm() {
   const hydrated = useHydrated()
-  const [email, setEmail] = useState("")
   const [status, setStatus] = useState<"idle" | "loading" | "done">("idle")
   // `invalid` when the address itself is wrong, not the server or the network.
   const [error, setError] = useState<
@@ -29,6 +28,7 @@ export default function NewsletterForm() {
   const submit = async (e: Event) => {
     e.preventDefault()
     if (busy.current) return
+    const email = input.current!.value
     const refusal = emailError(email)
     if (refusal) {
       setError({ message: refusal, invalid: true })
@@ -98,18 +98,15 @@ export default function NewsletterForm() {
             >
               {(wiring) => (
                 <div class="flex flex-wrap gap-2">
+                  {/* Uncontrolled: a `value` prop would write over an address typed before this code starts (#1101). */}
                   <input
                     id={wiring.id}
                     ref={input}
                     type="email"
                     required
                     placeholder="you@example.com"
-                    value={email}
-                    onInput={(e) => {
-                      setEmail((e.target as HTMLInputElement).value)
-                      // The error stays until the visitor edits or resubmits (#782).
-                      setError(null)
-                    }}
+                    // The error stays until the visitor edits or resubmits (#782).
+                    onInput={() => setError(null)}
                     aria-invalid={error?.invalid ? "true" : undefined}
                     aria-describedby={wiring["aria-describedby"]}
                     class="pc-input flex-1 min-w-[200px] text-base"
@@ -117,7 +114,8 @@ export default function NewsletterForm() {
                   <Button
                     type="submit"
                     size="md"
-                    disabled={status === "loading"}
+                    // Before the code starts a submit would reload the page.
+                    disabled={!hydrated || status === "loading"}
                     class="min-h-12!"
                   >
                     {status === "loading" ? "Sending…" : "Subscribe"}
