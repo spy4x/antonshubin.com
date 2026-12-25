@@ -45,9 +45,10 @@
  *     still running. Fails open: the deploy neither waits for it nor fails.
  *
  * `data/` on the server holds the newsletter subscriber list, bind-mounted into
- * the container by compose.yml. Step 1 never deletes or overwrites it, and step
- * 3 creates it on a fresh target so it belongs to the deploy user, not to root
- * (Docker creates a missing bind-mount source as root). See docs/deploy.md.
+ * the container by compose.yml. Step 1 never deletes or overwrites it. Step 3
+ * creates it on a fresh target and, after the build and before the new
+ * container starts, gives it to the image's `deno` user, which the server runs
+ * as. See docs/deploy.md.
  */
 
 import { checkLiveBuildId } from "./build-id-check.ts"

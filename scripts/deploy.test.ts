@@ -259,3 +259,58 @@ Deno.test("the deploy checks the posts before it contacts the server", () => {
   assert(check >= 0, "scripts/deploy.ts must call checkPosts()")
   assert(check < firstRun && check < liveRead, "checkPosts() must run first")
 })
+
+// The live container gets no more than the site needs (#1111, No. 4).
+Deno.test("the image runs as the deno user, set after the build", () => {
+  const file = lines("Dockerfile")
+  const user = file.findLastIndex((line) => line.startsWith("USER "))
+  assertEquals(file[user], "USER deno")
+  assert(
+    user > file.findIndex((line) => line.includes("deno task build")),
+    "USER must follow the build, which writes as root",
+  )
+  assert(
+    user < file.findIndex((line) => line.startsWith("CMD ")),
+    "USER must precede CMD",
+  )
+})
+
+// Uploaded files keep the deploying machine's owner-only modes.
+Deno.test("the image's source is readable by a user who does not own it", () => {
+  assertEquals(
+    lines("Dockerfile").filter((line) => /^COPY .*\. \.$/.test(line)),
+    ["COPY --chmod=755 . ."],
+  )
+})
+
+Deno.test("the web container cannot gain privileges", () => {
+  assert(
+    read("compose.yml").includes(
+      '\n    security_opt: ["no-new-privileges:true"]\n',
+    ),
+    "compose.yml must set no-new-privileges on web",
+  )
+})
+
+Deno.test("the web container holds no Linux capability", () => {
+  assert(
+    read("compose.yml").includes('\n    cap_drop: ["ALL"]\n'),
+    "compose.yml must drop ALL capabilities on web",
+  )
+})
+
+Deno.test("the start task grants only what the server needs", () => {
+  assertEquals(
+    JSON.parse(read("deno.json")).tasks.start.split(" "),
+    [
+      "deno",
+      "serve",
+      "--no-prompt",
+      "-N",
+      "-E",
+      "-R=.",
+      "-W=data",
+      "_fresh/server.js",
+    ],
+  )
+})

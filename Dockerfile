@@ -18,8 +18,9 @@ RUN deno install --frozen
 # below is invalidated by `COPY . .` on every commit anyway.
 ARG BUILD_ID=dev
 
-# Copy application code
-COPY . .
+# Copy application code. The mode: uploaded files can be owner-only (0600),
+# and the server runs as `deno`, not as their owner.
+COPY --chmod=755 . .
 
 # Build for production with Vite
 RUN DENO_DEPLOYMENT_ID=${BUILD_ID} deno task build
@@ -29,6 +30,9 @@ ENV BUILD_ID=${BUILD_ID}
 
 # Expose port
 EXPOSE 8000
+
+# The server runs without root; the code above stays root's.
+USER deno
 
 # Run the production server
 CMD ["task", "start"]
