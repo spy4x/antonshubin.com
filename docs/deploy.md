@@ -26,9 +26,9 @@ The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
 leave its `ssh` child working on the server; that is accepted. A dead ssh
-connection ends with an error, after 10 seconds while connecting or about 75
-seconds of silence later (`scripts/ssh-options.ts`). The deploy then fails and
-exits, which frees the lock.
+connection does not hang the deploy: the call gives up after 10 seconds while
+connecting, or after about 75 seconds of silence (`scripts/ssh-options.ts`), and
+the deploy ends, which frees the lock.
 
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
