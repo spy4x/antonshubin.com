@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { LANGUAGES, SITE_LANGUAGES, sitePath } from "@domain/identity"
+import { isSiteLanguage, LANGUAGES, SITE_LANGUAGES, sitePath } from "@domain/identity"
 import { catalogItemUrls, itemPageChanged } from "./catalog-indexnow-job.ts"
 import { DEFAULT_ITEM_PATH } from "./tracking.ts"
 
@@ -17,7 +17,7 @@ describe(`catalogItemUrls`, () => {
     const pages = { itemPath: DEFAULT_ITEM_PATH, languages: [`vi`, `de`, `en`] }
     expect(catalogItemUrls(ITEM, pages, SITE)).toEqual([
       `${SITE}/jackets/zip-jacket`,
-      `${SITE}/de/jackets/zip-jacket`,
+      ...(isSiteLanguage(`de`) ? [`${SITE}/de/jackets/zip-jacket`] : []),
     ])
   })
 
