@@ -99,11 +99,12 @@ function events(html: string): string[] {
   })
 }
 
-/** The questions and answers the page shows, as `<details>` disclosures. */
+/** The questions and answers the page shows, as `<details>` disclosures, with each answer's `id`. */
 function shownFaqs(html: string): { id: string; q: string; a: string }[] {
   const section = slice(html, `data-faq-section`, `</section>`)
-  return [...section.matchAll(/<details[^>]*id="([^"]+)"[\s\S]*?<\/details>/g)].map((m) => ({
-    id: m[1],
+  return [...section.matchAll(/<details[\s\S]*?<\/details>/g)].map((m) => ({
+    // Inside the answer: a browser opens a closed `<details>` for a link to an element inside it.
+    id: m[0].match(/<\/summary>[\s\S]*?\bid="([^"]+)"/)?.[1] ?? ``,
     q: textOf(m[0], `h3`),
     a: plain(m[0].slice(m[0].indexOf(`</summary>`) + `</summary>`.length)),
   }))
