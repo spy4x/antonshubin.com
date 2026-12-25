@@ -4,7 +4,8 @@
 #
 # A pull request whose title starts with `[WIP]` does not run it. Woodpecker
 # sets `CI_COMMIT_MESSAGE` to the pull request's title on `pull_request` and
-# `pull_request_metadata`. Removing `[WIP]` from the title is a `pull_request_metadata` event with the reason `edited`, so it starts this
+# `pull_request_metadata`. Removing `[WIP]` from the title is a
+# `pull_request_metadata` event with the reason `edited`, so it starts this
 # workflow without a push; every step that runs on `pull_request` therefore
 # runs on `pull_request_metadata` too, or a title edit would report this
 # workflow green after a short run. A body edit is `edited` too and re-runs this
@@ -15,9 +16,11 @@
 # scripts/ci-workflows.test.ts checks these conditions.
 #
 # A pull request runs `build` only here: its other checks run on GitHub Actions
-# (.github/workflows/browser.yml). A push to main runs `build` and `unit`. The
-# `nightly` cron on main runs every step here but weekly-numbers, and pushes to
-# NTFY when one fails (docs/testing.md, "Continuous integration").
+# (.github/workflows/browser.yml). `build` stays because branch protection
+# requires this workflow's status, and a workflow with no step reports none. A
+# push to main runs `build` and `unit`. The `nightly` cron on main runs every
+# step here but weekly-numbers, and pushes to NTFY when one fails
+# (docs/testing.md, "Continuous integration").
 when:
   - event: push
     branch: main
