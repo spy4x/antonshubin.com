@@ -100,7 +100,8 @@ When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
 
 A push to main runs `build` and `unit` only: the merged commit's pull request
-already ran the rest, and a run after the merge cannot stop it (#720).
+already ran the rest, unless it changed only `seed-site/`, which the rest cannot
+see, and a run after the merge cannot stop it (#720).
 
 The nightly run is a Woodpecker cron named `nightly` on branch `main`, schedule
 `0 2 * * *` (02:00 UTC), created once in the repository's settings, **Crons**,
