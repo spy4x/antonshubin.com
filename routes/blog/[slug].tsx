@@ -3,13 +3,8 @@ import { define } from "../../lib/utils.ts"
 import { Layout } from "../../components/Layout.tsx"
 import { NotFound } from "../../components/NotFound.tsx"
 import { type BlogArticle, blogArticles } from "../../lib/data.ts"
-import {
-  postBody,
-  type PostHeading,
-  type PostSegment,
-  renderBlogPost,
-} from "../../lib/markdown.ts"
-import { postImageSizes } from "../../lib/post-image-sizes.ts"
+import type { PostHeading, PostSegment } from "../../lib/markdown.ts"
+import { renderedPost } from "../../lib/rendered-post.ts"
 import { PostBody } from "../../components/PostBody.tsx"
 import { coverWebp } from "../../lib/blog-posts.ts"
 import BlogImageEnhancer from "../../islands/BlogImageEnhancer.tsx"
@@ -45,14 +40,6 @@ function getArticleBySlug(slug: string): BlogArticle | undefined {
   return blogArticles.find((a) => a.slug === slug)
 }
 
-async function getArticleContent(slug: string): Promise<string | null> {
-  try {
-    return await Deno.readTextFile(`content/blog/${slug}.md`)
-  } catch {
-    return null
-  }
-}
-
 interface PageData {
   article: BlogArticle | null
   /** The body around its components (#537), or null without a file. */
@@ -81,14 +68,7 @@ export const handler = define.handlers({
       })
     }
 
-    const markdown = await getArticleContent(slug)
-    const body = markdown ? postBody(markdown) : null
-    const rendered = body
-      ? await renderBlogPost(body, {
-        slug,
-        imageSizes: await postImageSizes(body),
-      })
-      : null
+    const rendered = await renderedPost(slug)
 
     return page<PageData>({
       article,

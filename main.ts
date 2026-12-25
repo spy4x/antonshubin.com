@@ -9,6 +9,7 @@ import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
 import { leadOutbox } from "./lib/site-outbox.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
+import { getSearchIndexJson } from "./lib/search-index.ts"
 
 export const app = new App<State>()
 
@@ -95,6 +96,10 @@ app.use(siteCsrf())
 app.use(serveVideo)
 
 app.use(staticFiles())
+
+// Built before the server answers: otherwise the first search or missing
+// address after a start waits for it.
+getSearchIndexJson()
 
 // Include file-system based routes here
 app.fsRoutes()
