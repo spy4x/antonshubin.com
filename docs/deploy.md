@@ -46,10 +46,10 @@ unless every `__frsh_c` and the script both carry `BUILD_ID`
 three tries a few seconds apart, an unreachable page fails the deploy too, and
 it rolls back (see "Roll back").
 
-After the source check, the deploy loads every blog post as the server does
-(`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
-file is missing under `static/`, stops the deploy before it reaches the server,
-instead of swapping in a container that crashes at start.
+After the source and env checks, the deploy loads every blog post as the server
+does (`scripts/posts-check.ts`, #928). A post that fails, such as one whose
+cover file is missing under `static/`, stops the deploy before it reaches the
+server, instead of swapping in a container that crashes at start.
 
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
@@ -58,7 +58,14 @@ Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
 it warns and the deploy goes on with a sitemap that dates only the posts and
 `/blog`.
 
-Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
+Right after the source check, the deploy compares `.env.prod` with the committed
+`.env.prod.age` (`scripts/deploy-env-check.ts`, #1132). It refuses a `.env.prod`
+that is missing or differs, and names the keys that differ, never a value. It
+also stops when `.env.prod.age` is missing, holds an unencrypted value or does
+not decrypt. It never changes `.env.prod`, which may hold a newer edit: encrypt
+that edit with `deno task env:encrypt` and merge it first. Otherwise take the
+committed settings, also after checking out an older commit to deploy (this
+overwrites `.env.prod` and `.env.deploy`):
 
 ```bash
 deno task env:decrypt

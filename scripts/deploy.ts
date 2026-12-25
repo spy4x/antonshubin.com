@@ -15,6 +15,8 @@
  *     (scripts/deploy-lock.ts, #942)
  *  -  Fetch main and refuse an uncommitted change, or a HEAD that is not
  *     origin/main (scripts/deploy-source-check.ts, #1089)
+ *  -  Refuse a .env.prod that is missing or differs from .env.prod.age
+ *     (scripts/deploy-env-check.ts, #1132)
  *  0. Load every blog post as the server does and stop the deploy if one
  *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
@@ -52,6 +54,7 @@ import {
   purgeAfterDeploy,
   waitForBuild,
 } from "./cloudflare-purge.ts"
+import { checkDeployEnv } from "./deploy-env-check.ts"
 import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
 import {
   cleanupCommand,
@@ -148,6 +151,10 @@ try {
   // Only clean, merged code goes live: checked before the server hears of this
   // deploy (scripts/deploy-source-check.ts, #1089).
   await checkDeploySource(git, Deno.args.includes("--older-commit"))
+
+  // Step 2 uploads the git-ignored env file, so it must match the committed
+  // settings (scripts/deploy-env-check.ts, #1132).
+  await checkDeployEnv(".", TARGET.envFile)
 
   // Step 0: refuse a build whose posts fail to load, before anything reaches
   // the server (scripts/posts-check.ts).

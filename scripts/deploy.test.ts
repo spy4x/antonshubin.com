@@ -99,6 +99,32 @@ Deno.test("the deploy checks its source after the lock, before the server", () =
   }
 })
 
+// The env rsync uploads whatever .env.prod lies in the checkout (#1132).
+Deno.test("the deploy checks its env file after the source, before the server", () => {
+  const source = read("scripts/deploy.ts")
+  const check = source.indexOf(
+    '\n  await checkDeployEnv(".", TARGET.envFile)\n',
+  )
+  assert(
+    check > source.indexOf("await checkDeploySource("),
+    "checkDeployEnv must follow checkDeploySource",
+  )
+  for (
+    const later of [
+      "\n  checkPosts()",
+      "await run(",
+      "await liveBuildId(TARGET.domain",
+      "rsync -avz --delete",
+      "${TARGET.envFile} ${REMOTE}",
+    ]
+  ) {
+    assert(
+      check < source.indexOf(later),
+      `checkDeployEnv must run before ${later.trim()}`,
+    )
+  }
+})
+
 /** True when a .dockerignore entry keeps a .gitignore entry out of the upload. */
 function dockerignored(entry: string): boolean {
   return lines(".dockerignore").some((rule) =>
