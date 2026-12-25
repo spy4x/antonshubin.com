@@ -1,8 +1,7 @@
 import type { ComponentChildren } from "preact"
+import { Card } from "@spy4x/preact-ui/card"
 
-/** Link style shared by the fact cards' rows. */
-export const FACT_LINK =
-  "text-parchment underline decoration-rule-strong underline-offset-4 hover:decoration-parchment"
+export { FACT_LINK } from "./fact-link.ts"
 
 /** One `<dt>`/`<dd>` pair of a fact card, wrapped in a `<div>` as `<dl>` allows. */
 export function Fact(
@@ -28,11 +27,11 @@ export function Fact(
 }
 
 /**
- * The shell of a fact card (#246, #269): the `<aside>` box on Paper that
- * holds a `<dl>` of `Fact` rows and the actions under it. The project page's
- * card (`components/ProjectFactCard.tsx`) and the home page's card
- * (`routes/index.tsx`) both render inside it, so the box is styled in one
- * place. Extra attributes (a `data-*` marker) go on the `<aside>`.
+ * The shell of a fact card (#246, #269): a named `<aside>` around the
+ * library's `Card`, which holds a `<dl>` of `Fact` rows and the actions under
+ * it. Every page's facts, price and contact card renders inside it, so the box
+ * is styled in one place. Extra attributes (a `data-*` marker) go on the
+ * `<aside>`.
  */
 export function FactCard(
   {
@@ -51,11 +50,10 @@ export function FactCard(
   return (
     <aside
       aria-label={label}
-      class="bg-paper border border-rule rounded-xl p-5"
       data-project-facts={projectFacts}
       data-home-facts={homeFacts}
     >
-      {children}
+      <Card class="p-5">{children}</Card>
     </aside>
   )
 }

@@ -45,7 +45,7 @@ Deno.test("no blog post or its Read next rows run past the screen at 390px, and 
     const xml = await site.html("/sitemap.xml")
     const posts = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
       .map((m) => new URL(m[1]).pathname)
-      .filter((p) => p.startsWith("/blog/"))
+      .filter((p) => p.startsWith("/blog/") && !p.startsWith("/blog/topic/"))
     assert(posts.length > 1, "sitemap.xml lists no blog posts")
     let rowsSeen = 0
 
@@ -123,6 +123,7 @@ Deno.test("/blog and six sample posts have no horizontal scroll and no axe viola
   // A long post with code and a contents list, a short one, one with images.
   const paths = [
     "/blog",
+    "/blog/topic/founders",
     "/blog/building-mcp-servers-with-deno",
     "/blog/zond-sso-probe-bridge",
     "/blog/ship-it-today",
@@ -884,9 +885,10 @@ Deno.test("the first /blog cover loads the 480px copy on a 1x phone and a 2x 144
         deviceScaleFactor: dpr,
       })
       await page.goto(`${site.origin}/blog`, { waitUntil: "load" })
-      const src = await page.locator("[data-post-row] img").first().evaluate(
-        (img: HTMLImageElement) => new URL(img.currentSrc).pathname,
-      )
+      const src = await page.locator('[data-e2e="post-list"] img').first()
+        .evaluate(
+          (img: HTMLImageElement) => new URL(img.currentSrc).pathname,
+        )
       assert(
         src.endsWith(`/${file}`),
         `at ${width}px and ${dpr}x the first cover loaded ${src}, not ${file}`,
@@ -1065,7 +1067,7 @@ Deno.test("no line of a post's code block hides behind a sideways scroll at 390 
     const xml = await site.html("/sitemap.xml")
     const posts = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
       .map((m) => new URL(m[1]).pathname)
-      .filter((p) => p.startsWith("/blog/"))
+      .filter((p) => p.startsWith("/blog/") && !p.startsWith("/blog/topic/"))
     const known = "/blog/passkey-autofill-bitwarden-tab-focus"
     assert(posts.includes(known), `sitemap.xml no longer lists ${known}`)
     browser = await launchChromium()
@@ -1264,6 +1266,89 @@ Deno.test("at 1440px the post column is 40.8em wide", async () => {
       Math.abs(box.width - parseFloat(maxWidth)) < 0.1,
       `the column is ${box.width}px wide, short of its max-width ${maxWidth}`,
     )
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("/blog keeps chips on one line at 390px, sticks newsletter at 1440px, and post aside links #newsletter (#728)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+
+    // 390px phone: single-line chip row + full-width uncropped newest cover.
+    const phone = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await phone.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+    const chipsBox = await phone.locator("ul[data-link-chips]").boundingBox()
+    assert(chipsBox, "no chip row on /blog")
+    assert(
+      chipsBox.height <= 60,
+      `chip row wrapped on 390px: height ${chipsBox.height}px`,
+    )
+    const firstCover = phone.locator('[data-e2e="post-list"] img').first()
+    const coverBox = await firstCover.boundingBox()
+    assert(coverBox, "no cover image in first PostList row")
+    const ratio = coverBox.width / coverBox.height
+    assert(
+      Math.abs(ratio - 1000 / 420) < 0.08,
+      `first cover ratio ${ratio.toFixed(2)} cropped from 1000/420`,
+    )
+    assert(coverBox.width >= 340, `first cover narrow: ${coverBox.width}px`)
+    await phone.close()
+
+    // The cover's `sizes` matches the width it is drawn at, so no cover is an
+    // upscaled small file: a `w` srcset's naturalWidth is the `sizes` width.
+    for (const width of [390, 620, 1024, 1100, 1280]) {
+      const page = await newPage(browser, { viewport: { width, height: 900 } })
+      await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+      const cover = await page.locator('[data-e2e="post-list"] img').first()
+        .evaluate((el) => {
+          const img = el as HTMLImageElement
+          return { drawn: img.clientWidth, declared: img.naturalWidth }
+        })
+      assert(
+        Math.abs(cover.drawn - cover.declared) <= 8,
+        `at ${width}px sizes says ${cover.declared}px, drawn ${cover.drawn}px`,
+      )
+      await page.close()
+    }
+
+    // 1440px desktop: sticky newsletter column stays in view while scrolling.
+    const desktop = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    await desktop.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
+    await desktop.evaluate(() => globalThis.scrollTo(0, 1200))
+    await desktop.waitForTimeout(100)
+    const newsletterBox = await desktop.locator(
+      'section[aria-labelledby="newsletter-heading"]',
+    ).boundingBox()
+    assert(newsletterBox, "no newsletter section on /blog")
+    assert(
+      newsletterBox.y >= 0 && newsletterBox.y < 200,
+      `newsletter did not stick on scroll: y=${newsletterBox.y}`,
+    )
+
+    // Long post aside links #newsletter and contains no form.
+    await desktop.goto(`${site.origin}/blog/building-mcp-servers-with-deno`, {
+      waitUntil: "networkidle",
+    })
+    const asideLink = desktop.locator('aside.post-aside a[href="#newsletter"]')
+    assertEquals(
+      await asideLink.count(),
+      1,
+      "post aside lacks #newsletter link",
+    )
+    assertEquals(
+      await desktop.locator("aside.post-aside form").count(),
+      0,
+      "post aside must not contain a form",
+    )
+    await desktop.close()
   } finally {
     await browser?.close()
     await site.stop()

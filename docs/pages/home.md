@@ -32,8 +32,10 @@ the hero is `HomeSection`: the H2 left and its one link on the same baseline on
 the right from 1024px, under the content at 390px. Book appears twice, in the
 hero and in the band. Reuse these rather than making a copy:
 
-- `components/FactCard.tsx`: the fact card's box plus `Fact` rows, used by the
-  project page's card and the price and answer cards.
+- `components/FactCard.tsx`: the fact card (a named `<aside>` around the
+  library's `Card`) plus `Fact` rows, used by the project page's card and the
+  price and answer cards. An island imports its link style from
+  `components/fact-link.ts`, which keeps `Card` out of the browser.
 - `components/PromiseTimeline.tsx`: the five promises as a timeline (`variant`
   `compact` or `full`, `headingLevel` 2 or 3), no icons, no accent. In `compact`
   only each title links to `/how-i-work#<id>`.

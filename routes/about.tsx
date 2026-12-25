@@ -1,4 +1,5 @@
 import { BOOK_LABEL } from "../lib/nav.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { define } from "../lib/utils.ts"
 import { Layout } from "../components/Layout.tsx"
 import { SEOHead } from "../components/SEOHead.tsx"
@@ -14,7 +15,6 @@ import {
   ABOUT_NAME,
   ABOUT_PATH,
   ABOUT_TRAVEL,
-  aboutDescription,
   aboutSteps,
   paymentSentence,
 } from "../lib/about.ts"
@@ -60,7 +60,7 @@ export default define.page(function About(ctx) {
     ...head.value,
     title: `${ABOUT_NAME} — ${ROLE}`,
     pageName: "About",
-    description: aboutDescription(LOCATION),
+    description: PAGE_DESCRIPTIONS["/about"],
     canonical: `https://antonshubin.com${ABOUT_PATH}`,
     ogType: "profile",
     ogImage: "https://antonshubin.com/img/og/about.png",

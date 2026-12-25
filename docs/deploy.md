@@ -6,6 +6,17 @@ Review the pull request, merge it, then deploy from the default branch:
 deno task deploy
 ```
 
+Deploys started by one user on one machine run one at a time: a second one waits
+up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
+posts, git HEAD, the live build id and the uploaded files after the wait. The
+deploy script and its static imports load before it, so a merge that changes
+them while a deploy waits takes effect from the next deploy. The sitemap and
+live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
+The lock file is
+`~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
+from another machine or user is not covered. A deploy killed with `SIGKILL` can
+leave its `ssh` child working on the server; that is accepted.
+
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
 the deploy reads it back (see "Cloudflare purge"). Nothing is written back to a
@@ -30,8 +41,10 @@ instead of swapping in a container that crashes at start.
 
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
-#495) and removes it after; if that step fails, it warns and the deploy goes on
-with a sitemap that dates only the posts and `/blog`.
+#495) and removes it after, also when the rsync throws or the deploy gets
+Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
+it warns and the deploy goes on with a sitemap that dates only the posts and
+`/blog`.
 
 Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
 
@@ -274,7 +287,7 @@ Encryption is per value: `@spy4x/server/env-age64`
 
 ```bash
 deno task env:status   # keygen if none exists yet:
-deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.156.0/env-age64/cli keygen
+deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.157.0/env-age64/cli keygen
 ```
 
 The key lives only in the main checkout's `.age/key.txt` (gitignored). Syncthing

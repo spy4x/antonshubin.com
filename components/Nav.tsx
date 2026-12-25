@@ -8,6 +8,7 @@ import {
   IconMail,
   IconPen,
   type IconProps,
+  IconSearch,
   IconServer,
   IconWrench,
 } from "@spy4x/preact-icons"
@@ -25,6 +26,9 @@ import {
   type NavItem,
   portraitCurrent,
   railItems,
+  SEARCH_HREF,
+  SEARCH_LABEL,
+  searchHotkeys,
   sheetBottomItems,
   sheetTopItems,
 } from "../lib/nav.ts"
@@ -34,6 +38,7 @@ import { eventAttrs } from "../lib/analytics.ts"
 const NAV_ICONS: Record<NavIcon, ComponentType<IconProps>> = {
   work: IconFolder,
   services: IconGrid,
+  search: IconSearch,
   how: IconBriefcase,
   tools: IconWrench,
   writing: IconPen,
@@ -72,7 +77,25 @@ function contactItem(scheduleUrl: string): RailItem {
   }
 }
 
+/**
+ * Search (#485): the entry under the portrait, which names the page's search
+ * keys (`hotkeys`), or with `tabOnly` the phone tab bar's.
+ */
+function searchItem(tabOnly: boolean, hotkeys: string[] = []): RailItem {
+  return {
+    key: tabOnly ? "search-tab" : SEARCH_HREF,
+    label: SEARCH_LABEL,
+    href: SEARCH_HREF,
+    Icon: IconSearch,
+    keyshortcuts: hotkeys.length > 0 ? hotkeys : undefined,
+    attributes: tabOnly
+      ? { "data-nav-search": "", "data-nav-search-tab": "" }
+      : { "data-nav-search": "" },
+  }
+}
+
 function railItem(item: NavItem): RailItem {
+  if (item.href === SEARCH_HREF) return searchItem(true)
   return {
     key: item.href,
     label: item.label,
@@ -108,14 +131,15 @@ function sheetItem(item: NavItem): RailItem {
  * The site navigation (#185, #433, #529): `@spy4x/preact-system`'s `Rail` in
  * its labels variant: an 88px column of 80px cells with a short label under
  * each icon, and the same current fill as the apps. From 768px: the portrait
- * and "Anton" on top (a `RailEntry` in the `top` slot), linking home, then
+ * and "Anton" on top (a `RailEntry` in the `top` slot), linking home, and
+ * Search under it (#485), then
  * `lib/nav.ts`'s `railItems` (the only part that scrolls on a short screen),
  * then Contact in the `bottom` slot. The portrait is the current page on
  * Home and the current section on About and Infrastructure
  * (`portraitCurrent()`, #561), which the column does not list. Below 768px: a
- * tab bar of Work, Services, Tools, Writing and More, whose sheet holds Home
- * and About, How I work, then Infrastructure and Contact: all but How I work
- * are `sheetOnly` items, so More is the one current mark on their pages (the
+ * tab bar of Work, Services, Search, Writing and More, whose sheet holds Home
+ * and About, Tools and How I work, then Infrastructure and Contact: all but Tools
+ * and How I work are `sheetOnly` items, so More is the one current mark on their pages (the
  * phone header marks nothing). The site footer goes in
  * the `footer` slot, after `<main>`. The profiles and feeds are in the footer
  * (#293). No entry is a call to action: Book buttons live in the page body.
@@ -130,14 +154,25 @@ export function Nav({ currentPath, scheduleUrl, children, footer }: NavProps) {
   // Contact's href carries `#brief` without a calendar, so it never equals
   // the path: on /book it is current by its key.
   const onBook = currentPath === BOOK_HREF
+  const onSearch = currentPath === SEARCH_HREF
   const top = (place: RailPlace) =>
     place === "rail" && (
-      <RailEntry
-        item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
-        place="rail"
-        variant="labels"
-        current={portraitCurrent(currentPath)}
-      />
+      <>
+        <RailEntry
+          item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
+          place="rail"
+          variant="labels"
+          current={portraitCurrent(currentPath)}
+        />
+        <div class="mt-2">
+          <RailEntry
+            item={searchItem(false, searchHotkeys(currentPath))}
+            place="rail"
+            variant="labels"
+            current={onSearch ? "page" : undefined}
+          />
+        </div>
+      </>
     )
   // The column's Contact. The sheet's Contact is a `sheetOnly` item instead,
   // so the More tab is marked current on /book like on Home or About.

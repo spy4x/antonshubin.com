@@ -18,12 +18,19 @@ import { FeatureCard } from "@spy4x/preact-ui/feature-card"
 import { DemoVideo } from "@spy4x/preact-ui/demo-video"
 import { ComparisonTable } from "@spy4x/preact-ui/comparison-table"
 import { RadioChips } from "@spy4x/preact-ui/radio-chips"
+import { LinkChips } from "@spy4x/preact-ui/link-chips"
+import { PostList } from "@spy4x/preact-ui/post-list"
+import { FormatContext } from "@spy4x/preact-ui/format"
+import { BLOG_FORMAT } from "../components/BlogIndex.tsx"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
 import { ScreenTour } from "@spy4x/preact-ui/screen-tour"
 import Button, { buttonClass } from "../components/Button.tsx"
 import { BookCallLink } from "../components/BookCallLink.tsx"
 import { CiPill } from "../components/CiPill.tsx"
+import { FactCard } from "../components/FactCard.tsx"
+import { Questions } from "../components/Questions.tsx"
 import { Nav } from "../components/Nav.tsx"
+import { Footer } from "../components/Footer.tsx"
 import { PaletteSlice } from "../components/tools/preact-components/PaletteSlice.tsx"
 import { CommandPalette } from "@spy4x/preact-ui/command-palette"
 import { CopyButton } from "@spy4x/preact-ui/copy-button"
@@ -31,6 +38,7 @@ import { Toastr } from "@spy4x/preact-ui/toastr"
 import { findTool } from "../lib/tools.ts"
 import type { CiSnapshot } from "../lib/github-snapshot.ts"
 import CachedShareSlider from "../islands/CachedShareSlider.tsx"
+import SiteCopyButton from "../islands/CopyButton.tsx"
 import FrameworkChecklist from "../islands/FrameworkChecklist.tsx"
 import ProposalChecklist from "../islands/ProposalChecklist.tsx"
 import RunsCalculator from "../islands/RunsCalculator.tsx"
@@ -150,6 +158,7 @@ function renderedLibraryMarkup(): string {
   return [
     ...STATUSES.map((s) => render(<StatusMark status={s} />)),
     render(honeypotField("_website", "Website")),
+    render(<Footer canBook />),
     render(<Button href="/a">Link</Button>),
     render(<Button href="/a" variant="primary">Book</Button>),
     render(<Button size="sm">Small</Button>),
@@ -192,6 +201,18 @@ function renderedLibraryMarkup(): string {
       />,
     ),
     render(<Card class="p-6">Card</Card>),
+    // The fact card's box and the pages' questions, one with its link.
+    render(<FactCard label="Facts">Rows</FactCard>),
+    render(
+      <Questions
+        faqs={[{
+          id: "a",
+          q: "Why?",
+          a: "Because.",
+          link: { href: "/a", label: "More" },
+        }]}
+      />,
+    ),
     // A case page's hero (#523): the plain frame and the phone frame, with
     // the caption, as components/case-frame/CaseHero.tsx renders them.
     ...(["plain", "phone"] as const).map((variant) =>
@@ -239,6 +260,48 @@ function renderedLibraryMarkup(): string {
         name="pick2"
         options={[{ value: "a", label: "A" }]}
       />,
+    ),
+    // /blog and /blog/topic/<id> (#728): server-rendered LinkChips filter row
+    // and month-grouped PostList with and without a cover image.
+    render(
+      <LinkChips
+        ariaLabel="Topics"
+        countUnit={(n) => n === 1 ? " post" : " posts"}
+        options={[
+          { href: "/blog", label: "All", count: 10, current: true },
+          { href: "/blog/topic/founders", label: "For founders", count: 5 },
+        ]}
+      />,
+    ),
+    render(
+      <FormatContext.Provider value={BLOG_FORMAT}>
+        <PostList
+          headingLevel={3}
+          eagerFirst
+          posts={[
+            {
+              href: "/blog/a",
+              title: "With cover",
+              description: "Summary.",
+              publishedAt: "2026-11-16",
+              readMinutes: 5,
+              meta: ["For founders", "With video"],
+              image: {
+                src: "/img/a.webp",
+                width: 1000,
+                height: 420,
+              },
+            },
+            {
+              href: "/blog/b",
+              title: "Text only",
+              description: "Summary.",
+              publishedAt: "2026-11-15",
+              readMinutes: 4,
+            },
+          ]}
+        />
+      </FormatContext.Provider>,
     ),
     // The posts' interactive components (#537): Explorable, Slider with and
     // without marks, stacked and plain Bars with a reference line, DotPlot
@@ -320,6 +383,15 @@ function renderedPaletteMarkup(): string {
   ].join("\n")
 }
 
+/**
+ * The copy button of /pay and the tool pages. Apart from
+ * `renderedLibraryMarkup()`: it is the library's `outline` button, which the
+ * site's `Button` never is.
+ */
+function renderedCopyButtonMarkup(): string {
+  return render(<SiteCopyButton elementId="a" title="Copy it" />)
+}
+
 /** A class name as Tailwind writes it in a selector: `hover:x` → `hover\:x`. */
 function selectorFor(className: string): string {
   return "." + className.replace(/[:.!\[\]\/(),+=&<>*%@#]/g, (c) => `\\${c}`)
@@ -373,7 +445,11 @@ function cssFor(
 /** The classes the palette demo renders and no other library markup does. */
 function paletteOnly(): Set<string> {
   const others = classesIn(
-    [renderedLibraryMarkup(), renderedGalleryMarkup()].join("\n"),
+    [
+      renderedLibraryMarkup(),
+      renderedGalleryMarkup(),
+      renderedCopyButtonMarkup(),
+    ].join("\n"),
   )
   return new Set(
     [...classesIn(renderedPaletteMarkup())].filter((c) => !others.has(c)),
@@ -404,6 +480,7 @@ function renderedClasses(): { light: Set<string>; dark: Set<string> } {
     const [, list] of [
       renderedLibraryMarkup(),
       renderedGalleryMarkup(),
+      renderedCopyButtonMarkup(),
       renderedPaletteMarkup(),
     ].join("\n")
       .matchAll(/class="([^"]*)"/g)
@@ -514,7 +591,11 @@ Deno.test("a site button carries a library size, no library outline fill, and th
   const html = renderedLibraryMarkup()
   const buttons = [...html.matchAll(/<(?:a|button)\b[^>]*class="([^"]*)"/g)]
     .map(([, list]) => list.split(" "))
-    .filter((list) => list.includes("transition-colors"))
+    // LinkChips anchors share `transition-colors` with Button; exclude them
+    // via `whitespace-nowrap`, which site buttons never carry.
+    .filter((list) =>
+      list.includes("transition-colors") && !list.includes("whitespace-nowrap")
+    )
   assertEquals(buttons.length, 12, html)
   for (const list of buttons) {
     assertEquals(list.filter((c) => forbidden.includes(c)), [], list.join(" "))

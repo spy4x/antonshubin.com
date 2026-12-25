@@ -1,4 +1,5 @@
 import { define } from "../lib/utils.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { getBreadcrumb, head } from "../lib/head.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Breadcrumb } from "../components/Breadcrumb.tsx"
@@ -32,7 +33,6 @@ import {
   HOW_I_WORK_NAME,
   HOW_I_WORK_SUBTITLE,
   HOW_I_WORK_TITLE,
-  howIWorkDescription,
   NOT_A_FIT,
   PRICING_RULE,
 } from "../lib/how-i-work.ts"
@@ -67,7 +67,7 @@ const promiseLinks: Record<string, PromiseLink> = {
  * `/how-i-work` (#275): the project page's frame. An H1 and one line, then a
  * sticky card (the pricing rule, the four prices, Book, the written brief)
  * beside who I suit, one proof line, the five promises as one timeline in
- * the order a client meets them, how I use AI and the questions, open.
+ * the order a client meets them, how I use AI and the questions, folded.
  * The closing band ends the page. The questions come from `lib/faqs.ts`, the
  * `FAQPage` JSON-LD from the same list.
  */
@@ -76,7 +76,7 @@ export default define.page(function HowIWork() {
     ...head.value,
     title: HOW_I_WORK_TITLE,
     pageName: HOW_I_WORK_NAME,
-    description: howIWorkDescription(),
+    description: PAGE_DESCRIPTIONS["/how-i-work"],
     canonical: "https://antonshubin.com/how-i-work",
     ogType: "website",
     ogImage: "https://antonshubin.com/img/og/how-i-work.png",

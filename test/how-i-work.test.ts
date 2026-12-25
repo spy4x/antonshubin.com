@@ -236,13 +236,26 @@ siteTest(
 )
 
 siteTest(
-  "how-i-work answers every question in the open, with an anchor, fit question last",
+  "how-i-work folds each question under its heading, with the anchor inside the fold, fit question last",
   async (site) => {
     const html = await site.html("/how-i-work")
     assert(faqs.length <= MAX_FAQS, `${faqs.length} questions`)
-    assertEquals(count(html, /<details/g), 0, "answers are behind a click")
-    for (const f of faqs) {
-      assert(html.includes(`id="faq-${f.id}"`), `no anchor for ${f.id}`)
+    const folds = html.match(/<details[\s\S]*?<\/details>/g) ?? []
+    assertEquals(folds.length, faqs.length, "one fold per question")
+    for (const [i, f] of faqs.entries()) {
+      const [tag] = folds[i].match(/^<details[^>]*>/)!
+      assert(!/\sopen\b/.test(tag), `${f.id} starts open`)
+      // An id on the <details> itself would scroll there and leave it closed.
+      assert(!/\sid=/.test(tag), `${f.id}: the fold has an id`)
+      const [summary, answer] = folds[i].split("</summary>")
+      assert(
+        /<h3[^>]*>/.test(summary) && visibleText(summary).includes(f.q),
+        `${f.id}: no H3 question`,
+      )
+      assert(
+        answer.includes(`id="faq-${f.id}"`),
+        `no anchor for ${f.id} inside its fold`,
+      )
     }
     const positions = faqs.map((f) => html.indexOf(`id="faq-${f.id}"`))
     assertEquals([...positions].sort((a, b) => a - b), positions)

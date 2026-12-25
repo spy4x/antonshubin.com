@@ -83,6 +83,10 @@ export interface CatalogItem {
   priceNote?: string
   /** The item a buyer usually looks at after this one (a `slug`). */
   next?: string
+  /** Extra names for site search (`lib/search-index.ts`), weighed like the label. */
+  searchAliases?: string[]
+  /** Extra words a buyer may search for (`lib/search-index.ts`). */
+  searchKeywords?: string[]
 }
 
 /** Under a single "from" price: nothing is charged before the buyer has a number. */
@@ -109,6 +113,8 @@ export const catalogItems: CatalogItem[] = [
     category: "Technical consulting",
     next: "codebase-health-audit",
     shortTitle: "Should I build this?",
+    searchAliases: ["strategy session", "strategy call"],
+    searchKeywords: ["price", "cost", "quote", "advice", "consulting", "call"],
     prices: [{ usd: 150, from: false }],
     priceNote:
       `To book it, send a written brief with the topic. ${SESSION_INVOICE}`,
@@ -148,6 +154,16 @@ export const catalogItems: CatalogItem[] = [
     category: "Code and security audit",
     next: "zero-to-production-saas-mvp",
     shortTitle: "Code & security audit",
+    searchAliases: ["audit", "code audit", "review", "аудит кода", "аудит"],
+    searchKeywords: [
+      "price",
+      "cost",
+      "quote",
+      "hire",
+      "security",
+      "lovable",
+      "cursor",
+    ],
     prices: [{ usd: 1500, from: true }],
     priceNote: QUOTE_NOTE,
     delivery: "3 days",
@@ -193,6 +209,8 @@ export const catalogItems: CatalogItem[] = [
     next: "cto-advisory-retainer",
     priceNote: QUOTE_NOTE,
     shortTitle: "SaaS MVP",
+    searchAliases: ["mvp cost", "build mvp"],
+    searchKeywords: ["price", "cost", "quote", "hire", "mvp", "saas", "launch"],
     prices: [{ usd: 8000, from: true }],
     delivery: "From 3 weeks",
     summary:
@@ -265,6 +283,16 @@ export const catalogItems: CatalogItem[] = [
     category: "Fractional CTO",
     priceNote: "The retainer works out cheaper from about 20 hours a month.",
     shortTitle: "Fractional CTO",
+    searchAliases: ["CTO", "retainer"],
+    searchKeywords: [
+      "price",
+      "cost",
+      "quote",
+      "hire",
+      "advisor",
+      "tech lead",
+      "hiring",
+    ],
     prices: [
       { usd: 150, from: false, period: "hour" },
       { usd: 3000, from: true, period: "month" },

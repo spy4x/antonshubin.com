@@ -104,11 +104,18 @@ export default define.page(function App({ Component, req }) {
               data-website-id={UMAMI_ID}
               data-domains="antonshubin.com"
               data-performance="true"
+              // What was typed on `/search` is in its address (#485).
+              data-exclude-search={/^\/search\/*$/.test(
+                  new URL(req.url).pathname,
+                )
+                ? "true"
+                : undefined}
             />
           </>
         )}
       </head>
-      <body class="h-full">
+      {/* min-h, never h: while a dialog locks scrolling, a body of fixed height clips the page to one screen and loses the scroll position. */}
+      <body class="min-h-full">
         <Component />
       </body>
     </html>

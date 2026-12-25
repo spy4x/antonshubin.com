@@ -12,8 +12,9 @@ import type { ToolPageData } from "./tool-page.ts"
 
 /**
  * A tool's quick-start command with its copy button (`tool-install-copy`).
- * The command wraps only between arguments, never inside one. `id` must be
- * unique on the page: the copy button reads the command through it.
+ * The command wraps between arguments, and inside one only when that argument
+ * is wider than the box. `id` must be unique on the page: the copy button
+ * reads the command through it.
  */
 export function QuickStart({ tool, id }: { tool: Tool; id: string }) {
   if (!tool.quickStart) return null
@@ -31,7 +32,7 @@ export function QuickStart({ tool, id }: { tool: Tool; id: string }) {
           {tool.quickStart.command.split(" ").map((arg, i) => (
             <Fragment key={i}>
               {i > 0 && " "}
-              <span class="inline-block whitespace-nowrap">{arg}</span>
+              <span class="inline-block [overflow-wrap:anywhere]">{arg}</span>
             </Fragment>
           ))}
         </code>

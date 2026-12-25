@@ -57,6 +57,12 @@ when one of the library's `dark:` classes gets a rule (Tailwind's `dark:`
 follows the system theme and the site maps no accent step 600 or 700), or when
 tailwind-merge reaches a client chunk.
 
+The copy buttons on `/pay` and the tool pages are the library's `CopyButton`
+(`islands/CopyButton.tsx`), in its `outline` look with the site's radius: the
+one site button filled with Paper. Its width follows its label, so in a wrapping
+row give it `COPY_LABEL_WIDTH` (`components/InstallLine.tsx`), or put it on its
+own line, or it jumps when it reads "Copied" (`test/copy.browser.test.ts`).
+
 ## Library tokens and classes
 
 The library's components are coloured by the `:root` block under `@theme` in

@@ -7,7 +7,10 @@
 # copy of itself as cover.png (Dev.to, newsletter), cover.webp, cover-720.webp
 # and cover-480.webp (the /blog list), all in static/img/blog/<slug>/. A
 # 1000x420 picture with no captions is kept as cover.png itself, so a rerun
-# adds no loss. Prints the post's coverSize line. Arguments and captions as in blog-meme.sh:
+# adds no loss. The post's own cover.png as <image> is never written: with a
+# cover-full.webp beside it nothing changes, without one only the others are
+# made. Prints the post's coverSize line. Arguments and captions as in
+# blog-meme.sh:
 #
 #   scripts/blog-cover.sh <slug> <image> ["x y w h CAPTION [dark]"]...
 set -euo pipefail
@@ -16,11 +19,18 @@ slug=$1
 src=$2
 shift
 dir="static/img/blog/$slug"
+# Redrawing from the banner would shrink the whole picture to 1000x420.
+if [ "$src" -ef "$dir/cover.png" ] && [ -f "$dir/cover-full.webp" ]; then
+  echo "$src is the post's own cover, nothing changed: pass the original picture to redraw."
+  exit 0
+fi
 "$(dirname "$0")/blog-meme.sh" "$slug" cover-full "$@" >/dev/null
 full="$dir/cover-full.webp"
 
 size=$(magick identify -format '%wx%h' "$src[0]")
-if [ $# -eq 1 ] && [ "$size" = 1000x420 ]; then
+if [ "$src" -ef "$dir/cover.png" ]; then
+  : # a ready cover without its siblings yet: keep it as it is
+elif [ $# -eq 1 ] && [ "$size" = 1000x420 ]; then
   magick "$src[0]" -strip "$dir/cover.png"
 else
   magick \( "$full" -resize 1000x420^ -gravity center -extent 1000x420 \

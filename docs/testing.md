@@ -2,19 +2,27 @@
 
 ## Continuous integration
 
-`.woodpecker/woodpecker.yml` runs on every pull request not marked `[WIP]` what
-`deno task check` runs, split into steps that run side by side; a failing test
-fails the build. A push to main and the nightly run use it too (below). There is
-no deploy step in CI — deploying stays a manual, post-merge action (see "Deploy"
-in [AGENTS.md](../AGENTS.md)).
+A pull request's checks run in two places. `.woodpecker/woodpecker.yml` runs
+`build`, `unit` and `lighthouse` on every pull request not marked `[WIP]`.
+`.github/workflows/browser.yml` runs the browser tests and `video-cut` on GitHub
+Actions, on every push to a pull request into main, `[WIP]` or not; a title or
+body edit starts no run. A push to main and the nightly run use Woodpecker only
+(below). There is no deploy step in CI — deploying stays a manual, post-merge
+action (see "Deploy" in [AGENTS.md](../AGENTS.md)).
+
+On GitHub, four `browser-1` to `browser-4` jobs each install and build, then run
+one shard; `video-cut` runs on its own image. The `browser` job fails unless all
+of them succeeded, a cancelled or skipped one included: it is the one name to
+require in branch protection. The workflow uses no secret, can only read the
+repository, and keeps no dependency cache.
 
 A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml`
-instead: one step with install, fmt, lint, type check, build and the unit tests,
-no browser, video-cut or Lighthouse step. It reports `ci/woodpecker/pr/wip`,
-which branch protection does not require, so a `[WIP]` commit cannot merge.
-Removing `[WIP]` from the title starts the full workflow without a push. The top
-of each file explains the conditions; `scripts/ci-workflows.test.ts` checks
-them.
+instead of `woodpecker.yml`: one step with install, fmt, lint, type check, build
+and the unit tests, no browser, video-cut or Lighthouse step. It reports
+`ci/woodpecker/pr/wip`, which branch protection does not require, so a `[WIP]`
+commit cannot merge. Removing `[WIP]` from the title starts the full workflow
+without a push. The top of each file explains the conditions;
+`scripts/ci-workflows.test.ts` checks them.
 
 - `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
@@ -23,42 +31,43 @@ them.
   nothing after it installs or builds again.
 - `unit` (same image): fmt, lint, type check and `deno task test:unit`, minus
   `scripts/video-cut.test.ts`, two test files at a time (`--parallel`,
-  `DENO_JOBS=2`). Woodpecker starts `lighthouse` only after `unit` has ended
-  too, so a slow `unit` delays it.
-- `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`):
-  `scripts/browser-shard.ts` splits every `**/*.browser.test.ts` into four
-  shards of about equal CI time, by the seconds in its `SECONDS` table, and
-  `scripts/browser-shard.test.ts` fails unless the shards cover every file
-  exactly once. The image holds the Chromium build that Playwright version
-  launches, with its libraries and fonts, so no step downloads a browser. Its
-  tag must match `deno.json`'s `"playwright"` pin exactly.
-- `video-cut` (`jrottenberg/ffmpeg:7.1-ubuntu2404`): the one test that needs
-  ffmpeg, ffprobe, libass and a font.
+  `DENO_JOBS=2`). `lighthouse` starts only after `unit` has ended, so a slow
+  `unit` delays it.
+- `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`, on
+  GitHub and in the nightly run): `scripts/browser-shard.ts` splits every
+  `**/*.browser.test.ts` into four shards of about equal CI time, by the seconds
+  in its `SECONDS` table, and `scripts/browser-shard.test.ts` fails unless the
+  shards cover every file exactly once. The image holds the Chromium build that
+  Playwright version launches, with its libraries and fonts, so no step
+  downloads a browser. Its tag must match `deno.json`'s `"playwright"` pin
+  exactly.
+- `video-cut` (`jrottenberg/ffmpeg:7.1-ubuntu2404`, on GitHub and in the nightly
+  run): the one test that needs ffmpeg, ffprobe, libass and a font.
 - `lighthouse` (the Playwright image): the Lighthouse budget on the shared
-  build, alone after the browser shards, since a busy CPU lowers the performance
-  score; split into shards side by side, pages fell below 95. It installs nginx,
-  the one package the pipeline installs. `scripts/lighthouse/runner.ts` runs
-  Lighthouse under Deno in the image's Chromium, launched once, and stops a page
-  after two runs when they settle every category's median of three
-  (`scripts/lighthouse/verdict.ts`). A page below budget is measured once more,
-  fresh, after the full pass, and fails the step only if it fails again: under a
-  loaded CI host a page nobody touched can drop just under 95. The site and
-  nginx run on free ports, so two runs on one machine do not collide. A much
-  busier host can fail both passes. When every failed page missed only
-  performance, with a score in every run and at most one failing run on a quiet
-  CPU (`benchmarkIndex` 2000 or more), `run.sh` builds the merge base with the
-  target branch and compares the two servers' answers for every path those pages
-  loaded (`scripts/lighthouse/compare.ts`). It then times five full responses
-  per server and path, one at a time, alternating which server goes first. The
-  step passes when the status, headers and bytes are the same (CSP nonce aside)
-  and no path's median is more than 100 ms above the base's: nothing measured
-  here points at the change. The log says which pages were relaxed. Everything
-  else stays red. A page whose bytes the change touches gets no relief, and
-  neither does a change under `scripts/lighthouse/` or `.woodpecker/`, which can
-  lower a score with the same bytes. Not seen: a slowdown under 100 ms per
-  response, or one that shows only under parallel requests. The nightly run on
-  `main` covers those: it has no base to compare with and so stays strict.
-  `lighthouse:live` never relaxes anything.
+  build, after `unit` and, in the nightly run, after the browser shards, since a
+  busy CPU lowers the performance score; split into shards side by side, pages
+  fell below 95. It installs nginx, the one package the pipeline installs.
+  `scripts/lighthouse/runner.ts` runs Lighthouse under Deno in the image's
+  Chromium, launched once, and stops a page after two runs when they settle
+  every category's median of three (`scripts/lighthouse/verdict.ts`). A page
+  below budget is measured once more, fresh, after the full pass, and fails the
+  step only if it fails again: under a loaded CI host a page nobody touched can
+  drop just under 95. The site and nginx run on free ports, so two runs on one
+  machine do not collide. A much busier host can fail both passes. When every
+  failed page missed only performance, with a score in every run and at most one
+  failing run on a quiet CPU (`benchmarkIndex` 2000 or more), `run.sh` builds
+  the merge base with the target branch and compares the two servers' answers
+  for every path those pages loaded (`scripts/lighthouse/compare.ts`). It then
+  times five full responses per server and path, one at a time, alternating
+  which server goes first. The step passes when the status, headers and bytes
+  are the same (CSP nonce aside) and no path's median is more than 100 ms above
+  the base's: nothing measured here points at the change. The log says which
+  pages were relaxed. Everything else stays red. A page whose bytes the change
+  touches gets no relief, and neither does a change under `scripts/lighthouse/`
+  or `.woodpecker/`, which can lower a score with the same bytes. Not seen: a
+  slowdown under 100 ms per response, or one that shows only under parallel
+  requests. The nightly run on `main` covers those: it has no base to compare
+  with and so stays strict. `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
@@ -74,16 +83,14 @@ When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
 
 A push to main runs `build` and `unit` only: the merged commit's pull request
-already ran the rest, and a run after the merge cannot stop it (#720). The
-browser shards, `video-cut` and `lighthouse` run on pull requests and in the
-nightly run instead.
+already ran the rest, and a run after the merge cannot stop it (#720).
 
 The nightly run is a Woodpecker cron named `nightly` on branch `main`, schedule
 `0 2 * * *` (02:00 UTC), created once in the repository's settings, **Crons**,
-as in Seed. It runs every step above; when one fails, `notify-nightly` pushes
-the pipeline's link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token`
-secrets, which must be allowed on the `cron` event. A red nightly run blocks
-nothing.
+as in Seed. It runs every Woodpecker step above, the browser shards and
+`video-cut` included; when one fails, `notify-nightly` pushes the pipeline's
+link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token` secrets, which
+must be allowed on the `cron` event. A red nightly run blocks nothing.
 
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`; every other step names the `nightly`
@@ -167,21 +174,27 @@ process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
-**How to add a guard.** Call `startSite()`, fetch with `site.html()`/
-`site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`, then
-`await site.stop()` in a `finally`. Consume or cancel every response body
+**How to add a rendered-page guard.** Call `startSite()`, fetch with
+`site.html()` or `site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`,
+then `await site.stop()` in a `finally`. Consume or cancel every response body
 (`res.body?.cancel()`) so tests keep passing Deno's resource sanitizers.
+
+**The `guards` task.** `deno task guards` runs the fast checks that read the
+whole site, with no build or browser. Whole-site tests that need a build
+(`startSite()`) stay in `test:unit` only. Add a new whole-site test that needs
+no build to the `guards` list in `deno.json`.
 
 ## Browser-driven tests
 
 Some behaviour only exists after client JS runs — hydration, focus, a
 `<dialog>`. `test/browser.ts`'s `launchChromium()` launches Chromium for every
 file below and fails loudly, naming the install command, if none is found.
-Playwright's version must match exactly across `deno.json`'s import map,
-`.woodpecker/woodpecker.yml`'s Playwright image tag and `test/browser.ts`'s
-`PLAYWRIGHT_VERSION` — on a mismatch the image holds a different Chromium build
-than the one launched. Every one calls `startSite()` and run under
-`deno task test:browser` with `-A`, not the narrow `deno task test`.
+Playwright's version must match exactly across `deno.json`'s import map, the
+Playwright image tag in `.woodpecker/woodpecker.yml` and
+`.github/workflows/browser.yml`, and `test/browser.ts`'s `PLAYWRIGHT_VERSION` —
+on a mismatch the image holds a different Chromium build than the one launched.
+Every one calls `startSite()` and run under `deno task test:browser` with `-A`,
+not the narrow `deno task test`.
 
 Two rules keep them stable on a busy machine (#219). Open a page with
 `test/browser.ts`'s `newPage(browser, options)`, never `browser.newPage()`: it
@@ -214,7 +227,7 @@ last compound of the selector (`section .c:visible`) or use
   nothing when already closed), the desktop rail's top-to-bottom Tab order with
   no rotated ancestor, horizontal labels and an icon on every stop, the absence
   of any Links control in the rail and the More sheet, More filled on Home,
-  About and Infrastructure, and the 390px tab bar (Work, Services, Tools,
+  About and Infrastructure, and the 390px tab bar (Work, Services, Search,
   Writing and More, no Book, the current page and section filled, More filled on
   a page listed under it, its sheet marking that page, and a backdrop tap
   closing the sheet and returning focus to More), and the site footer as the
@@ -226,7 +239,8 @@ last compound of the selector (`section .c:visible`) or use
   horizontal-scroll check on six sample project pages, and on `/tools` and every
   tool page, at 390 and 1440px. At 390px those tool pages also get axe's
   `target-size` rule (#452), walked half a screen at a time with the sticky tab
-  bar hidden, and every visible copy button must be at least 44px tall.
+  bar hidden, and every visible copy button must be at least 44px tall. `/pay`
+  gets the same axe, scroll and copy-button height checks.
 - `test/contrast.browser.test.ts` (#160): axe-core's `color-contrast` rule
   (version pinned exactly in `deno.json`, like `playwright`) against six
   representative pages, served with a placeholder `SCHEDULE_URL` because the

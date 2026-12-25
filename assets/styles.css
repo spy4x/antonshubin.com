@@ -201,6 +201,9 @@ div:has(> [data-gallery-counter]) > button {
    components/ToolShowcase.tsx). Their `dark:` classes stay out, as the
    button's do. */
 @source inline("pc-card lg:col-span-2 text-pretty");
+/* @spy4x/preact-ui/faq-list (components/Questions.tsx): the classes no other
+   line here carries. */
+@source inline("divide-subtle group-open/faq:rotate-180 motion-safe:duration-200 target:bg-selected-soft");
 /* @spy4x/preact-ui/comparison-table: the legend, the scrolling box, the
    table with its sticky capability column and the highlighted first product,
    and the method and fit list (/why-not-just-ai, #486). */
@@ -224,8 +227,23 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("shadow-raised max-sm:min-w-24 sm:min-w-32 noscript:hidden pe-3 border-s-2 text-end bg-[var(--color-border-strong,oklch(0.64_0.025_264.364))] motion-safe:transition-[color,background-color,border-color] [[data-theme=ink]_&]:dark:bg-(--color-track) -mt-1 [[data-theme=ink]_&]:hover:bg-canvas max-w-2/5 first:nth-last-2:max-w-1/2 last:nth-2:max-w-1/2 only:max-w-none backdrop:bg-[oklch(0_0_0)] ring-(--color-scrim-foreground)/40 transition-shadow hover:ring-(--color-scrim-foreground) max-w-prose");
 /* @spy4x/preact-charts/bars (stacked, with a reference line) and /dot-plot. */
 @source inline("[--chart-1:#2a78d6] [--chart-2:#d95926] [--chart-3:#15935f] [--chart-4:#4a3aa7] [--chart-5:#c93f75] [--chart-6:#9a5b00] [--chart-7:#0b8aa0] [--chart-8:#6b7a00] flex-1 overflow-hidden rounded-sm h-full justify-end items-center self-stretch absolute -inset-y-1 border-l-2 border-dashed min-w-[4.5rem] text-right tabular-nums size-3 h-4 flex-wrap gap-x-4 gap-y-1 py-1 pr-3 font-normal sr-only w-4 grid-cols-[minmax(0,7rem)_minmax(0,1fr)_minmax(3.5rem,auto)] gap-x-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_minmax(4rem,auto)] py-2 mt-1 border-t pt-3 italic h-5 inset-x-0 top-1/2 h-px bg-[var(--color-border-subtle,oklch(0.928_0.006_264.531))] -translate-y-1/2 inset-y-0 bg-[var(--color-border-strong,oklch(0.707_0.022_261.325))] rounded-full border-2 size-4");
+/* @spy4x/preact-ui/link-chips and /post-list: /blog and /blog/topic/<id> (#728). */
+@source inline("flex-nowrap -my-1 -ms-1 ps-1 pe-12 scroll-ps-1 scroll-pe-12 max-sm:ltr:[mask-image:linear-gradient(to_left,transparent,#000_2rem)] max-sm:rtl:[mask-image:linear-gradient(to_right,transparent,#000_2rem)] sm:overflow-visible sm:pe-0 bg-selected text-selected-foreground max-sm:min-w-11 py-6 after:inset-y-0 after:-inset-x-2 after:rounded-primary focus-visible:after:ring-2 focus-visible:after:ring-focus [text-align:match-parent] order-first @container @xl:flex-row @xl:items-start @xl:gap-6 @xl:order-none @xl:w-56 @xl:shrink-0");
 /* Classes the 19.4.0 components render that no line above carries. */
 @source inline("grid-cols-1 [--toastr-max:calc(100%-2rem)] aria-pressed:bg-selected-soft aria-pressed:border-selected");
+/* @spy4x/preact-ui/site-search, /command-palette, /kbd and /palette-trigger (#485). */
+@source inline("contents flex flex-col flex-row items-center justify-between gap-1 gap-1.5 gap-2 gap-3 gap-4 border border-b border-t border-subtle border-control bg-surface bg-canvas bg-hover bg-track bg-selected text-foreground text-muted text-selected-foreground rounded rounded-sm rounded-md rounded-lg rounded-xl rounded-card px-1 px-1.5 px-2 px-3 px-4 py-0.5 py-1 py-1.5 py-2 py-2.5 py-3 ps-3 pe-2 pe-16 p-0 p-1 p-2 p-3 p-4 m-0 -mx-1 mt-1 mt-2 mb-auto mx-auto max-w-lg max-w-xl max-w-2xl max-h-[60dvh] max-h-[70dvh] max-h-[80dvh] max-h-[85dvh] min-h-9 min-h-11 sm:min-h-9 w-full w-fit min-w-0 min-w-6 shrink-0 flex-1 overflow-y-auto overflow-hidden truncate text-xs text-sm text-base text-start text-center text-pretty text-balance font-medium font-semibold leading-none leading-tight leading-snug tracking-tight cursor-pointer select-none outline-hidden focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus backdrop:bg-scrim backdrop:opacity-80 fixed inset-x-4 top-[10dvh] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 shadow-raised shadow-2xl size-3.5 size-4 size-5 hidden sm:inline-flex [@media(pointer:fine)]:inline-flex pointer-fine:flex [&_kbd]:text-current max-sm:absolute max-sm:end-16 max-sm:bottom-0 max-sm:translate-y-1/2 max-sm:bg-surface max-sm:px-1");
+
+/* Search sits under the portrait on desktop and replaces Tools in the phone
+   tab bar; Tools moves into the phone More sheet (#485). */
+@media (min-width: 768px) {
+  [data-e2e="rail-shell-rail"] li:has([data-nav-search-tab]) {
+    display: none;
+  }
+}
+/* @spy4x/preact-system/site-footer (components/Footer.tsx): the classes no line
+   above carries. */
+@source inline("pc-focus-offset-surface print:hidden mx-auto max-w-7xl gap-8 py-12 sm:px-6 lg:px-8 lg:grid-cols-3 lg:col-span-3 grid-cols-2 lg:flex lg:flex-wrap lg:gap-x-12 wrap-anywhere focus-visible:outline-[color:var(--color-ring,var(--color-accent-900,oklch(0.381_0.176_304.987)))] lg:py-1 pt-8");
 
 /*
  * Self-hosted type (#184). Latin + Cyrillic subsets only (the site has no
@@ -470,14 +488,22 @@ body {
   }
 }
 
-/* The footer's links (#293). One rule instead of a class string on each of
-   its ~25 links: the footer is on every page, and its bytes compete with the
-   home page's LCP element on a slow connection. */
+/* The footer (#293), drawn by the library's `SiteFooter`. */
 .site-footer {
+  /* The cap of the library's `max-w-7xl` box, its 4rem of padding included, so
+     the footer lines up with the pages' `max-w-6xl` (72rem) column. */
+  --container-7xl: 76rem;
   /* Below the fold on almost every page: skip its layout and paint until it
      scrolls near, so it costs the first paint nothing. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 32rem;
+  /* Not shorter than the footer (see #615 below): 1038px stacked at 390 and
+     768px, 594px from 1024px up. */
+  contain-intrinsic-size: auto 38rem;
+}
+@media (max-width: 1023px) {
+  .site-footer {
+    contain-intrinsic-size: auto 65rem;
+  }
 }
 /* The home page's sections under the hero (#368): on a phone every one is
    below the first screen, and their layout and style work, redone when the
@@ -515,18 +541,6 @@ body {
 [data-home-section]:not([data-home-section="hero"], [data-home-section="cta"]) {
   margin-inline: -0.5rem;
   padding-inline: 0.5rem;
-}
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  /* A one-letter label ("X") is 9px wide; 24px is the smallest tap target. */
-  min-width: 1.5rem;
-  color: var(--color-parchment);
-  text-underline-offset: 4px;
-}
-.site-footer a:hover {
-  text-decoration: underline;
 }
 
 h1,
@@ -1244,7 +1258,7 @@ dialog::backdrop {
   @apply block font-semibold text-parchment break-words;
 }
 [data-dare-node] > small {
-  @apply block text-xs text-graphite;
+  @apply block text-xs text-graphite break-words;
 }
 [data-dare-lit] {
   @apply absolute right-2 top-2 size-4 bg-parchment;
@@ -1260,12 +1274,47 @@ dialog::backdrop {
   content: "";
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
-[data-dare-map] [data-dare-sentence],
+@media (width < 64rem) {
+  [data-dare-tier] > ul > :nth-child(3):last-child,
+  [data-dare-tier="services"] > ul > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (width < 40rem) {
+  [data-dare-tier] {
+    @apply p-2.5;
+  }
+  [data-dare-tier] > ul {
+    @apply mt-2 gap-1.5;
+  }
+  [data-dare-node] {
+    @apply py-1.5 pl-2.5 pr-7;
+  }
+  [data-dare-node]:not([data-flows]) {
+    @apply pr-2.5;
+  }
+  [data-dare-node] > b {
+    @apply text-sm leading-snug;
+  }
+  [data-dare-lit] {
+    @apply right-1.5 top-2 size-3.5;
+  }
+  [data-dare-edge] {
+    @apply mt-2 px-2.5 py-1;
+  }
+}
+[data-dare-map] [data-dare-sentence] {
+  display: none;
+  visibility: hidden;
+}
 [data-dare-map] [data-dare-lit] {
   visibility: hidden;
 }
 [data-dare-map]:has(#dare-flow-requests:checked) [data-dare-sentence=requests],
-[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat],
+[data-dare-map]:has(#dare-flow-chat:checked) [data-dare-sentence=chat] {
+  display: block;
+  visibility: visible;
+}
 [data-dare-map]:has(#dare-flow-requests:checked) [data-flows~=requests] [data-dare-lit],
 [data-dare-map]:has(#dare-flow-chat:checked) [data-flows~=chat] [data-dare-lit] {
   visibility: visible;

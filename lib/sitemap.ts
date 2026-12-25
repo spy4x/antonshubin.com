@@ -12,7 +12,7 @@ import { tools } from "./tools.ts"
 import { proof } from "./proof.ts"
 import { ROLE } from "./head.ts"
 import { pagesFor } from "./pages.ts"
-import { latestPostDate } from "./blog.ts"
+import { indexedTopics, latestPostDate, topicHref, topicPosts } from "./blog.ts"
 
 /** Sitemap path → the day its sources last changed, `YYYY-MM-DD`. */
 export type ChangedOn = Record<string, string>
@@ -55,6 +55,14 @@ export function sitemapEntries(changedOn: ChangedOn = {}): SitemapEntry[] {
       lastmod: p.path === "/blog" ? latestPostDate() : changedOn[p.path],
     }))
 
+  // Topic filter pages with at least TOPIC_INDEX_MIN current posts (#728).
+  const topicUrls = indexedTopics().map((t) => ({
+    loc: topicHref(t.id),
+    priority: "0.7",
+    changefreq: "weekly",
+    lastmod: latestPostDate(topicPosts(t.id)),
+  }))
+
   // Archived posts stay indexed, one step down (#274, SEO 7).
   const blogUrls = blogArticles.map((a) => ({
     loc: `/blog/${a.slug}`,
@@ -65,6 +73,7 @@ export function sitemapEntries(changedOn: ChangedOn = {}): SitemapEntry[] {
 
   return [
     ...staticPages,
+    ...topicUrls,
     ...blogUrls,
     ...workProjects().map((p) => page(workHref(p.slug!), "0.6")),
     ...catalogItems.map((i) => page(`/catalog/${i.slug}`, "0.7")),

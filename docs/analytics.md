@@ -11,6 +11,10 @@ that was booked, and a post that was read to the end. Issue #318 set this up.
   the Umami script out on these pages, as it does for crawlers. An unsubscribe
   link's token is a working credential, a confirmation link's token holds the
   address, and Umami stores the full query string of every page view.
+- **What was typed on `/search`.** `/search?q=` carries it in the address, so
+  that page's script tag has `data-exclude-search="true"` and the page sends a
+  `strict-origin` referrer policy, which keeps it out of the next page view too.
+  Campaign tags on `/search` are dropped with it.
 - **Crawlers.** `lib/bots.ts`'s `isBot()` decides at render time.
 - **Any host but `antonshubin.com`.** The script tag carries
   `data-domains="antonshubin.com"`, so a copy of the build on staging, a preview
@@ -51,6 +55,8 @@ with every event, so no event has a `page` property.
 | `post-read`                          | the end of a post's body has been on screen, and the visitor has been on the page 15 s or more; once per view | `item` (post slug)                                                                                                                                                                                                                                     |
 | `post-try`                           | a reader first uses one of a post's interactive components; once per component per view                       | `item` (post slug), `part` (the component's tag name, `RunsCalculator` …); never a value the reader entered                                                                                                                                            |
 | `case-try`                           | a visitor picks a step of a case page's interaction; once per step per view                                   | `item` (project slug), `part` (the interaction: `tour`, `map`, `device`), `step` (the step's id, `sogroya-consent` …)                                                                                                                                  |
+| `search`                             | a site search session ends (a result/command is chosen, or the palette closes) with a query or pick           | `results` (row count as a string), optional `position` (1-based chosen row) and `kind` (`result` or `command`)                                                                                                                                         |
+| `search-no-results`                  | a typed search query matches zero entries and commands                                                        | `query` (trimmed, capped at 64 characters)                                                                                                                                                                                                             |
 | `not-found`                          | the not-found page renders                                                                                    | none                                                                                                                                                                                                                                                   |
 
 `place: nav` on `book` (or on `brief` when `SCHEDULE_URL` is unset) is the
@@ -87,6 +93,7 @@ one question:
 | Funnel: /book → call-booked             | Of the visitors who open the booking page, how many book?                                                                 |
 | Funnel: case page → /book → call-booked | Of the visitors who open a client case page (`/work/<slug>`), how many open the booking page, and how many of those book? |
 | Funnel: any page → brief-sent           | How many visitors send a written brief?                                                                                   |
+| Funnel: /blog → post-read               | Of visitors who open `/blog`, how many go on to read a post?                                                              |
 
 Every funnel gives a visitor 60 minutes from its first step. A step may match
 the same page view or event as the step before it (Umami's `getFunnel.ts`

@@ -127,13 +127,13 @@ function entryLabels(html: string): string[] {
     .map((m) => visibleText(m[2]))
 }
 
-Deno.test("the phone tab bar is Work, Services, Tools, Writing, More", async () => {
+Deno.test("the phone tab bar is Work, Services, Search, Writing, More", async () => {
   const site = await startSite({ env: { SCHEDULE_URL } })
   try {
     assertEquals(entryLabels(tabBar(await site.html("/"))), [
       "Work",
       "Services",
-      "Tools",
+      "Search",
       "Writing",
       "More",
     ])
@@ -142,7 +142,7 @@ Deno.test("the phone tab bar is Work, Services, Tools, Writing, More", async () 
   }
 })
 
-Deno.test("the More sheet lists Home, About, How I work, Infrastructure, Contact", async () => {
+Deno.test("the More sheet lists Home, About, Tools, How I work, Infrastructure, Contact", async () => {
   const site = await startSite({ env: { SCHEDULE_URL } })
   try {
     const sheet = moreSheet(await site.html("/"))
@@ -152,6 +152,7 @@ Deno.test("the More sheet lists Home, About, How I work, Infrastructure, Contact
     assertEquals(links, [
       "/",
       "/about",
+      "/tools",
       "/how-i-work",
       "/infrastructure",
       "/book",
@@ -178,7 +179,11 @@ Deno.test("the rail's portrait is a library entry linking home with no tooltip",
       top.includes("photo-64.webp"),
       "the portrait is not in the top zone",
     )
-    assertEquals(visibleText(top), "Anton")
+    assert(top.includes("Anton"), top)
+    assert(
+      /<a\b(?=[^>]*href="\/search")(?=[^>]*data-nav-search)[^>]*>/.test(top),
+      "Search is not in the top zone",
+    )
     assert(!top.includes("data-rail-tip"), "the portrait draws a tooltip")
   } finally {
     await site.stop()
@@ -236,7 +241,16 @@ Deno.test("every page has exactly one current mark on desktop and one on a phone
  * `aria-current` of its own, so these must set "false" (#692).
  */
 function currentOutsideNav(path: string, html: string): string[] {
-  return currentEntries(mainContent(html)).map((tag) => `${path}: ${tag}`)
+  let content = mainContent(html)
+  // On /blog and /blog/topic/<id>, the Topics LinkChips filter row marks the
+  // active chip with aria-current="page" (docs/pages/navigation.md).
+  if (path === "/blog" || path.startsWith("/blog/topic/")) {
+    content = content.replace(
+      /<nav[^>]*aria-label="Topics"[\s\S]*?<\/nav>/,
+      "",
+    )
+  }
+  return currentEntries(content).map((tag) => `${path}: ${tag}`)
 }
 
 Deno.test("no link in the page or the footer is marked current, on any page", async () => {

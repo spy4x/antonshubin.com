@@ -1,4 +1,5 @@
 import { define } from "../lib/utils.ts"
+import { PAGE_DESCRIPTIONS } from "../lib/page-descriptions.ts"
 import { head } from "../lib/head.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Layout } from "../components/Layout.tsx"
@@ -113,7 +114,7 @@ export default define.page(function WhyNotJustAi() {
     ...head.value,
     title: WHY_NOT_JUST_AI_TITLE,
     pageName: WHY_NOT_JUST_AI_NAME,
-    description: WHY_NOT_JUST_AI_DESCRIPTION,
+    description: PAGE_DESCRIPTIONS["/why-not-just-ai"],
     canonical: CANONICAL,
     ogType: "website",
     ogImage: "https://antonshubin.com/img/og/why-not-just-ai.png",

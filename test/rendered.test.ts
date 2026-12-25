@@ -25,7 +25,7 @@ async function sitemapPaths(site: Site): Promise<string[]> {
 async function blogSlugsFromSitemap(site: Site): Promise<string[]> {
   const paths = await sitemapPaths(site)
   return paths
-    .filter((p) => p.startsWith("/blog/"))
+    .filter((p) => p.startsWith("/blog/") && !p.startsWith("/blog/topic/"))
     .map((p) => p.slice("/blog/".length))
 }
 
@@ -132,21 +132,31 @@ Deno.test("every sitemap page announces /rss.xml exactly once in <head>", async 
 
 /**
  * An `<img>` passes only with a non-empty `alt="..."`, unless it is marked
- * decorative (`aria-hidden="true"` or `role="presentation"`) — none of the
- * site's current images are, but the exception is here so a legitimately
- * decorative image doesn't force a fake alt text later. Fresh's precompiled
- * JSX renders an empty `alt=""` as a bare, valueless `alt` attribute rather
- * than `alt=""` (see PR #132's evidence), so "missing" and "present but
- * empty" both simply fail to match `alt="<at least one char>"` — no need to
- * special-case them.
+ * decorative (`aria-hidden="true"` or `role="presentation"`) or is a
+ * decorative `PostList` row cover (`data-e2e="post-list"`, where
+ * `@spy4x/preact-ui` renders `alt=""` because the title link names the row).
+ * Fresh's precompiled JSX renders an empty `alt=""` as a bare, valueless `alt`
+ * attribute (PR #132), so outside `PostList` both missing and empty fail to
+ * match `alt="<at least one char>"`, while inside `PostList` an explicit `alt`
+ * attribute is still required.
  */
 function imagesWithBadAlt(html: string): string[] {
-  const tags = html.match(/<img\b[^>]*>/gi) ?? []
-  return tags.filter((tag) => {
+  const bad: string[] = []
+  const rest = html.replace(
+    /<ul\b[^>]*data-e2e="post-list"[^>]*>[\s\S]*?<\/ul>/gi,
+    (list) => {
+      for (const tag of list.match(/<img\b[^>]*>/gi) ?? []) {
+        if (!/\balt(?:\s*=\s*"[^"]*")?(?=[\s/>])/i.test(tag)) bad.push(tag)
+      }
+      return ""
+    },
+  )
+  for (const tag of rest.match(/<img\b[^>]*>/gi) ?? []) {
     const decorative = /aria-hidden\s*=\s*"true"/i.test(tag) ||
       /role\s*=\s*"presentation"/i.test(tag)
-    return !decorative && !/\balt\s*=\s*"[^"]+"/i.test(tag)
-  })
+    if (!decorative && !/\balt\s*=\s*"[^"]+"/i.test(tag)) bad.push(tag)
+  }
+  return bad
 }
 
 Deno.test("no rendered image has an empty or missing alt", async (t) => {
