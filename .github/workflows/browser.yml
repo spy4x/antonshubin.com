@@ -3,6 +3,9 @@
 # integration"). The nightly Woodpecker run runs them too.
 # scripts/ci-workflows.test.ts keeps the two in step.
 #
+# A pull request that changes only seed-site/ runs unit here and skips the
+# shards, video-cut and Lighthouse: the old site's build leaves that folder out.
+#
 # Default pull_request types only: the merge tools take a newer run on the same
 # head as replacing the older one, so a title or body edit must start none. A
 # `[WIP]` pull request runs too, so the result is there when `[WIP]` comes off.
@@ -21,8 +24,28 @@ concurrency:
 
 # No dependency cache: nothing on main would fill it for other pull requests.
 jobs:
+  # Is every changed file under seed-site/? The checkout is the pull request's
+  # merge commit, so HEAD^1 is its base. git's exit 1 (another path changed) and
+  # 128 (it failed) both write no answer, so every job below runs.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      only-seed-site: ${{ steps.diff.outputs.only-seed-site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)seed-site'; then
+            echo "only-seed-site=true" >> "$GITHUB_OUTPUT"
+          fi
+
   shard:
     name: browser-${{ matrix.shard }}
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +66,8 @@ jobs:
       - run: deno run -A scripts/browser-shard.ts ${{ matrix.shard }}/4
 
   video-cut:
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: jrottenberg/ffmpeg:7.1-ubuntu2404@sha256:292a972c60356abd651d9a4f9c808c13e7473f65ad400b7eb99215f4e571931d
@@ -76,6 +101,8 @@ jobs:
   # The Lighthouse budget, as the nightly's `lighthouse` step runs it
   # (.woodpecker/woodpecker.yml).
   lighthouse:
+    needs: [changes]
+    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
@@ -98,15 +125,28 @@ jobs:
       - run: deno task lighthouse
 
   # The one check name branch protection requires. It runs whatever happened
-  # before it: a skipped job would count as passed there.
+  # before it: a skipped job would count as passed there. It accepts skips only
+  # when `changes` succeeded and answered "true"; otherwise unit, the shards,
+  # video-cut and Lighthouse must all have succeeded.
   browser:
-    needs: [shard, video-cut, unit, lighthouse]
+    needs: [changes, unit, shard, video-cut, lighthouse]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The answer of `changes`, then each result, in the order of `needs` above.
       - env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RESULTS: >-
+            ${{ needs.changes.outputs.only-seed-site }}
+            ${{ needs.changes.result }}
+            ${{ needs.unit.result }}
+            ${{ needs.shard.result }}
+            ${{ needs.video-cut.result }}
+            ${{ needs.lighthouse.result }}
         run: |
           echo "$RESULTS"
-          test "$RESULTS" = "success success success success"
+          case "$RESULTS" in
+            "true success success skipped skipped skipped") ;;
+            *" success success success success") ;;
+            *) exit 1 ;;
+          esac
