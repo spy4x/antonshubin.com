@@ -4,7 +4,7 @@
 // those pages. Each build gets TURNS runs, and which goes first alternates, so what else loads the
 // host falls on both alike. Every page is measured and logged with both score lists. Exits 3 when
 // some page's median here is over TURN_MARGIN below the base's, or a run has no performance score
-// (verdict.ts); any other failure exits 1.
+// (verdict.ts); any other failure exits with another code.
 import { startChrome } from "./chrome.ts"
 import { keepsUpWithBase, median, readPlan, TURNS } from "./verdict.ts"
 

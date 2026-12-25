@@ -3,7 +3,7 @@
 // get their one retry and still fail, and which of those a busy host alone may have failed (run.sh
 // then compares their bytes and response times with the base, compare.ts, and measures in turn
 // those whose bytes differ, turns.ts). No imports, so the project's `deno check`
-// and `deno test` cover it while runner.ts, which imports Lighthouse from npm, runs outside the
+// and `deno test` cover it while chrome.ts, which imports Lighthouse from npm, runs outside the
 // project config.
 
 /** One `categories:<id>` assertion of lighthouserc.json: the median score must reach `minScore`. */

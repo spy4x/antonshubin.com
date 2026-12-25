@@ -207,7 +207,7 @@ wait_for site "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$SITE_PORT/"
 start_nginx nginx "$SCRATCH" "$NGINX_PORT" "$SITE_PORT"
 
 # Run from the scratch folder, outside deno.json, deno.lock and node_modules: a tool for this check
-# only, pinned in runner.ts, with the repository's minimum dependency age. The packages stay in
+# only, pinned in chrome.ts, with the repository's minimum dependency age. The packages stay in
 # the Deno cache: no node_modules folder. In the background, so a signal to this script runs the
 # traps at once instead of after Lighthouse finishes.
 cd "$SCRATCH"
