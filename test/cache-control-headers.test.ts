@@ -11,7 +11,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 
-Deno.test("a hashed font, an /img file and a JS chunk get their real cache tier, not Fresh's no-store default", async () => {
+Deno.test("a hashed font, an /img file and a JS chunk get their real cache tier, not Fresh's no-store default, and an old build's redirect is not stored", async () => {
   const site = await startSite()
   try {
     const html = await site.html("/")
@@ -45,6 +45,24 @@ Deno.test("a hashed font, an /img file and a JS chunk get their real cache tier,
       `${jsChunk} must be cached as an immutable asset`,
     )
     jsRes.body?.cancel()
+
+    // A page from an older build asks with that build's id, and Fresh answers
+    // with a redirect to the live one, which must not be stored.
+    const buildId = html.match(/__frsh_c=([\w-]+)/)?.[1]
+    assert(buildId, "could not find the build id in / 's HTML")
+    const currentRes = await site.get(`${jsChunk}?__frsh_c=${buildId}`)
+    assertEquals(currentRes.status, 200)
+    assertEquals(
+      currentRes.headers.get("cache-control"),
+      "public, max-age=31536000, immutable",
+    )
+    currentRes.body?.cancel()
+    for (const path of [jsChunk, "/img/photo-mobile.webp"]) {
+      const oldRes = await site.get(`${path}?__frsh_c=old-build`)
+      assertEquals(oldRes.status, 307, path)
+      assertEquals(oldRes.headers.get("cache-control"), "no-store", path)
+      oldRes.body?.cancel()
+    }
 
     const imgRes = await site.get("/img/photo-mobile.webp")
     assertEquals(imgRes.status, 200)

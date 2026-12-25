@@ -164,11 +164,17 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
     })
     await page.keyboard.press("Control+k")
     await input.fill("z".repeat(300))
-    for (const name of [BOOK_LABEL, "Email me"]) {
-      await options.filter({ hasText: name }).waitFor({
-        state: "visible",
-        timeout: WAIT_MS,
-      })
+    // Both are also listed before anything is typed, so wait for the other rows
+    // to go: an Escape before the search has answered reports nothing.
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll('dialog[open] [role="option"]').length === 2,
+      undefined,
+      { timeout: WAIT_MS },
+    )
+    const fallback = await options.allInnerTexts()
+    for (const [i, name] of [BOOK_LABEL, "Email me"].entries()) {
+      assert(fallback[i].includes(name), `no "${name}" row: ${fallback}`)
     }
     await page.keyboard.press("Escape")
     await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
