@@ -103,8 +103,8 @@ Deno.test("a push to main runs only build and unit", () => {
 })
 
 Deno.test("a pull request runs only build on Woodpecker", () => {
-  // Branch protection requires this workflow's status, and a workflow with no
-  // step reports none.
+  // Branch protection requires this workflow's status: with no step left it
+  // would only clone, and still report green.
   const prSteps = Object.keys(full.steps).filter((name) =>
     runsOn(full.steps[name], "pull_request")
   )

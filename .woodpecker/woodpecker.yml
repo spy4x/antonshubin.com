@@ -17,10 +17,10 @@
 #
 # A pull request runs `build` only here: its other checks run on GitHub Actions
 # (.github/workflows/browser.yml). `build` stays because branch protection
-# requires this workflow's status, and a workflow with no step reports none. A
-# push to main runs `build` and `unit`. The `nightly` cron on main runs every
-# step here but weekly-numbers, and pushes to NTFY when one fails
-# (docs/testing.md, "Continuous integration").
+# requires this workflow's status: with no step left it would only clone, and
+# still report green. A push to main runs `build` and `unit`. The `nightly` cron
+# on main runs every step here but weekly-numbers, and pushes to NTFY when one
+# fails (docs/testing.md, "Continuous integration").
 when:
   - event: push
     branch: main

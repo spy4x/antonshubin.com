@@ -17,10 +17,11 @@ cancelled or skipped one included: it is the one name to require in branch
 protection. The workflow uses no secret, can only read the repository, and keeps
 no dependency cache.
 
-A pull request whose title starts with `[WIP]` runs no Woodpecker workflow for
-the site, so it never gets `ci/woodpecker/pr/woodpecker`, which branch
-protection requires, and cannot merge. Removing `[WIP]` from the title starts it
-without a push. The top of each file explains the conditions;
+A commit pushed while the title starts with `[WIP]` runs no Woodpecker workflow
+for the site, so it lacks `ci/woodpecker/pr/woodpecker`, which branch protection
+requires, and cannot merge. Removing `[WIP]` from the title starts the workflow
+without a push. Putting `[WIP]` back without a push keeps the earlier status, so
+it does not block a merge. The top of each file explains the conditions;
 `scripts/ci-workflows.test.ts` checks them.
 
 - `build` (`denoland/deno:2.9.0`, Woodpecker): `deno install --frozen` (retried
