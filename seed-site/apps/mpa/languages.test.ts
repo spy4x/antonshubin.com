@@ -5,14 +5,9 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
-import {
-  listSeparator,
-  localePath,
-  pathLanguage,
-  segmentLanguage,
-  SITE_LANGUAGES,
-} from "./languages.ts"
-import { LANGUAGES } from "@domain/identity"
+import { listSeparator, localePath, pathLanguage, segmentLanguage } from "./languages.ts"
+import { isSiteLanguage, LANGUAGES, SITE_LANGUAGES, siteLanguage, sitePath } from "@domain/identity"
+import { handler as confirmPage } from "./routes/[[lang]]/subscribe/confirm.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 import { catalogPrice } from "./components/catalog.tsx"
@@ -72,6 +67,22 @@ describe("the language segment of an address (#276)", () => {
       const { status } = await get(routed, localePath(language, `/terms`))
       expect([language, status]).toEqual([language, SITE_LANGUAGES.includes(language) ? 200 : 404])
     }
+  })
+
+  it("serves the confirm page a subscriber's mail links, whatever language they asked in (#1119)", async () => {
+    const api = () => Promise.resolve(Response.json({ state: `confirm`, email: `a@example.com` }))
+    const app = new App<State>()
+      .use(pageMiddleware(config, api, () => true))
+      .get("{/:lang}?/subscribe/confirm", languageMiddleware, confirmPage.GET!)
+      .handler()
+    const status = async (path: string) => (await get(app, `${path}?list=news&token=t`)).status
+
+    for (const language of LANGUAGES) {
+      // The address `libs/server/jobs/subscriber-mail.ts` puts in the mail.
+      const linked = `${sitePath(siteLanguage(language), ``)}/subscribe/confirm`
+      expect([language, await status(linked)]).toEqual([language, 200])
+    }
+    expect(await status(`/de/subscribe/confirm`)).toBe(isSiteLanguage(`de`) ? 200 : 404)
   })
 
   it("redirects the default language's own prefix", () => {
