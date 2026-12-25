@@ -43,9 +43,10 @@ export interface CacheInput {
  * content-hashed with `Cache-Control: no-store` by default, and checking
  * `current` first meant that default silently beat every static-file tier
  * below it, on `/fonts/*`, `/img/*`, favicons and unstamped JS chunks alike).
- * A error is never cached, then assets/images/static files, then a route's
- * own deliberate `no-store` (routes/unsubscribe.tsx shows one subscriber's
- * address), then the tools pages and the core pages.
+ * A error is never cached, nor is a static file's redirect, then
+ * assets/images/static files, then a route's own deliberate `no-store`
+ * (routes/unsubscribe.tsx shows one subscriber's address), then the tools
+ * pages and the core pages.
  */
 export function cacheControlFor(
   { pathname, status, current }: CacheInput,
@@ -54,6 +55,14 @@ export function cacheControlFor(
   // while its list is empty) would otherwise stay in browsers and at the edge
   // after the page comes back.
   if (status >= 400) return "no-store"
+
+  // Never store a static file's redirect: Fresh's `?__frsh_c=` one points at
+  // whichever build is live now. A 304 only revalidates, so it keeps its tier.
+  if (
+    status >= 300 && status < 400 && status !== 304 &&
+    (isAsset(pathname) || isImage(pathname) || isVideo(pathname) ||
+      isStaticRootFile(pathname))
+  ) return "no-store"
 
   // Content-hashed assets — cache forever (fingerprint = immutable)
   if (isAsset(pathname)) return "public, max-age=31536000, immutable"

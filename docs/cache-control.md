@@ -22,6 +22,11 @@ path would otherwise fall into — a 404 must not survive in a browser or at the
 edge once the page comes back. A route that sets `no-store` itself (for example
 `routes/unsubscribe.tsx`, which shows one subscriber's address) keeps it.
 
+A redirect (3xx except 304) of a static file, meaning any path in the Immutable
+or Images and static tier, is never stored either. Fresh answers a `?__frsh_c=`
+from an older build with a redirect to whichever build is live now. A 304 keeps
+the file's tier, and a page's redirect keeps the page's.
+
 **A static-file tier always wins over Fresh's own default, even when `current`
 already says `no-store`** (#183 follow-up, fixed alongside #184): Fresh's
 `staticFiles()` middleware stamps a plain `Cache-Control: no-store` on any
