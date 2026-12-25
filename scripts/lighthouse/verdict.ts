@@ -1,8 +1,9 @@
 // The budget logic of the Lighthouse check (scripts/lighthouse/runner.ts): what lighthouserc.json
 // asks for, which of its pages to measure, when a page's median verdict is settled, which pages
 // get their one retry and still fail, and which of those a busy host alone may have failed (run.sh
-// then compares their bytes and response times with the base, compare.ts). No imports, so the project's `deno check`
-// and `deno test` cover it while runner.ts, which imports Lighthouse from npm, runs outside the
+// then compares their bytes and response times with the base, compare.ts, and measures in turn
+// those whose bytes differ, turns.ts). No imports, so the project's `deno check`
+// and `deno test` cover it while chrome.ts, which imports Lighthouse from npm, runs outside the
 // project config.
 
 /** One `categories:<id>` assertion of lighthouserc.json: the median score must reach `minScore`. */
@@ -230,6 +231,28 @@ export function median(scores: (number | null)[]): number {
   return Number.isInteger(mid)
     ? (sorted[mid - 1] + sorted[mid]) / 2
     : sorted[Math.floor(mid)]
+}
+
+/** Runs per build when a page whose bytes differ from the base's is measured on both in turn. */
+export const TURNS = 5
+
+/**
+ * How far this build's median may trail the base's then. From the scores in issue 1074, five runs
+ * each fail an equal page about 3% of the time and catch an 8-point slowdown about 99% of it.
+ */
+export const TURN_MARGIN = 0.03
+
+/**
+ * Whether this build's median performance is at most `TURN_MARGIN` below the base's, compared in
+ * whole points (0.95 - 0.92 in floats is over 0.03). A run without a score fails.
+ */
+export function keepsUpWithBase(
+  here: (number | null)[],
+  base: (number | null)[],
+): boolean {
+  if ([...here, ...base].includes(null)) return false
+  const points = (score: number) => Math.round(score * 100)
+  return points(median(here)) >= points(median(base)) - points(TURN_MARGIN)
 }
 
 /** The Lighthouse profile of `LIGHTHOUSE_PROFILE`: unset means mobile; anything else is refused. */

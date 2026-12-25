@@ -17,8 +17,14 @@ const MODULE = "**/assets/search-mount.js*"
 const RAIL = '[data-e2e="rail-shell-top"] a[data-nav-search]'
 const SITE_INPUT = 'dialog[open] input[placeholder="Search the site…"]'
 
-/** A desktop page that records CSP violations, with the module held back. */
-async function heldPage(browser: Browser) {
+/**
+ * A desktop page that records CSP violations, with the module held back; `end`
+ * is what releasing it does.
+ */
+async function heldPage(
+  browser: Browser,
+  end: "continue" | "abort" = "continue",
+) {
   const page = await newPage(browser, { viewport: DESKTOP })
   await page.addInitScript(() => {
     const seen: string[] = []
@@ -31,7 +37,7 @@ async function heldPage(browser: Browser) {
   const gate = Promise.withResolvers<void>()
   await page.route(MODULE, async (route) => {
     await gate.promise
-    await route.continue()
+    await route[end]()
   })
   return { page, release: () => gate.resolve() }
 }
@@ -204,7 +210,7 @@ Deno.test("when search cannot load, a press goes where the link goes", async () 
       {
         from: "/about",
         press: (page: Page) => page.locator(RAIL).click(),
-        to: /\/search(\?q=)?$/,
+        to: /\/search$/,
       },
       {
         from: "/blog/smartlite-iot",
@@ -254,3 +260,290 @@ Deno.test("pages with islands still hydrate them beside search", async () => {
     await site.stop()
   }
 })
+
+/** Runs `run` on a fresh site and browser, and closes both. */
+async function withSite(
+  run: (origin: string, browser: Browser) => Promise<void>,
+): Promise<void> {
+  const site = await startSite()
+  const browser = await launchChromium()
+  try {
+    await run(site.origin, browser)
+  } finally {
+    await browser.close()
+    await site.stop()
+  }
+}
+
+/** The paths of the pages this one asks to navigate to, from now on. */
+function navigations(page: Page): string[] {
+  const paths: string[] = []
+  page.on("request", (request) => {
+    if (!request.isNavigationRequest()) return
+    const { pathname, search } = new URL(request.url())
+    paths.push(pathname + search)
+  })
+  return paths
+}
+
+/** Lets the held import fail, and returns once the page has seen it. */
+async function fail(page: Page, release: () => void): Promise<void> {
+  release()
+  await page.evaluate(async () => {
+    const root = document.querySelector<HTMLElement>("[data-site-search]")!
+    await import(root.dataset.module!).catch(() => {})
+    await new Promise((done) => setTimeout(done, 100))
+  })
+}
+
+const busy = (page: Page) => page.locator('[aria-busy="true"]').count()
+
+/** Focuses the first link of the page's content that is on screen. */
+async function focusLink(page: Page): Promise<void> {
+  const link = page.locator('main a[href^="/"]:visible').first()
+  await link.focus()
+  assert(await link.evaluate((a) => a === document.activeElement))
+}
+
+Deno.test("Enter before search has loaded keeps the typed words", () =>
+  withSite(async (origin, browser) => {
+    // After a click, the trigger has focus: Enter must not click it again.
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    await page.locator(RAIL).click()
+    await page.keyboard.type("react")
+    await page.keyboard.press("Enter")
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    assertEquals(new URL(page.url()).pathname, "/about")
+    await page.close() // After Ctrl+K, a focused link must not be followed.
+    ;({ page, release } = await heldPage(browser))
+    await page.goto(`${origin}/about`)
+    await focusLink(page)
+    const asked = navigations(page)
+    await page.keyboard.press("Control+k")
+    await page.keyboard.type("react")
+    await page.keyboard.press("Shift+Enter")
+    await page.keyboard.press("Enter")
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    assertEquals(asked, [])
+    await page.close()
+  }))
+
+Deno.test("Escape before search has loaded cancels the press", () =>
+  withSite(async (origin, browser) => {
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    await page.keyboard.press("Control+k")
+    await page.keyboard.type("react")
+    await page.keyboard.press("Escape")
+    release()
+    await mounted(page)
+    assertEquals(await page.locator("dialog[open]").count(), 0)
+    await page.keyboard.press("Control+k")
+    await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "")
+    await page.close() // And a cancelled press goes nowhere on failure.
+    ;({ page, release } = await heldPage(browser, "abort"))
+    await page.goto(`${origin}/about`)
+    const asked = navigations(page)
+    await page.locator(RAIL).click()
+    await page.keyboard.press("Escape")
+    await fail(page, release)
+    assertEquals(asked, [])
+    await page.close()
+  }))
+
+Deno.test("Backspace before search has loaded edits the words", () =>
+  withSite(async (origin, browser) => {
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    await page.keyboard.press("Control+k")
+    await page.keyboard.press("Backspace")
+    await page.keyboard.type("reactt")
+    await page.keyboard.press("Backspace")
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    await page.close() // A trigger's own query: whole characters, and the
+     // fallback takes the edited words, not the link.
+    ;({ page, release } = await heldPage(browser, "abort"))
+    await page.goto(`${origin}/blog`)
+    const trigger = page.locator("a[data-search-trigger]").first()
+    await trigger.evaluate((link) => link.dataset.searchQuery = "ab😀")
+    await trigger.click()
+    await page.keyboard.press("Backspace")
+    release()
+    await page.waitForURL(`${origin}/search?q=ab`, { timeout: WAIT_MS })
+    await page.close()
+  }))
+
+Deno.test("with no press waiting, Enter and Backspace stay the browser's", () =>
+  withSite(async (origin, browser) => {
+    const { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/blog`)
+    const email = page.locator('main input[type="email"]').first()
+    await email.fill("ab")
+    await email.press("Backspace")
+    assertEquals(await email.inputValue(), "a")
+    // /about's links are ordinary ones; /blog's first is the search field.
+    await page.goto(`${origin}/about`)
+    await focusLink(page)
+    await page.keyboard.press("Enter")
+    await page.waitForURL((url) => url.pathname !== "/about", {
+      timeout: WAIT_MS,
+    })
+    release()
+    await page.close()
+  }))
+
+Deno.test("a waiting press shows on its trigger until the dialog opens", () =>
+  withSite(async (origin, browser) => {
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    // In one task with the click, so no clock is involved.
+    const pressed = await page.evaluate((rail) => {
+      const link = document.querySelector<HTMLElement>(rail)!
+      const size = () => JSON.stringify(link.getBoundingClientRect())
+      const before = size()
+      link.click()
+      return {
+        busy: link.getAttribute("aria-busy"),
+        icon: getComputedStyle(link.querySelector("svg")!).animationName,
+        cursor: getComputedStyle(link).cursor,
+        moved: size() !== before,
+      }
+    }, RAIL)
+    assertEquals(pressed.busy, "true")
+    assert(pressed.icon !== "none", "the icon does not turn")
+    assertEquals(pressed.cursor, "progress")
+    assertEquals(pressed.moved, false)
+    assertEquals(await busy(page), 1)
+    await page.keyboard.press("Escape")
+    assertEquals(await busy(page), 0)
+    await page.locator(RAIL).click()
+    await opensOnce(page, release)
+    await page.waitForFunction(
+      () => !document.querySelector("[aria-busy]"),
+      undefined,
+      { timeout: WAIT_MS },
+    )
+    await page.close()
+    // A hotkey marks the search entry a visitor can see.
+    for (const width of [1440, 390]) {
+      ;({ page } = await heldPage(browser))
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(`${origin}/about`)
+      await page.keyboard.press("Control+k")
+      assertEquals(
+        await page.locator('[data-nav-search][aria-busy="true"]:visible')
+          .count(),
+        1,
+        `${width}px`,
+      )
+      await page.keyboard.press("Escape")
+      assertEquals(await busy(page), 0, `${width}px`)
+      await page.close()
+    } // A failed import leaves no trigger busy: a 204 keeps this page, as the
+    // back-forward cache would bring it back.
+
+    ;({ page, release } = await heldPage(browser, "abort"))
+    await page.route(
+      (url) => url.pathname === "/search",
+      (route) => route.fulfill({ status: 204 }),
+    )
+    await page.goto(`${origin}/about`)
+    const asked = navigations(page)
+    await page.locator(RAIL).click()
+    await fail(page, release)
+    assertEquals(asked, ["/search"])
+    assertEquals(await busy(page), 0)
+    await page.close()
+  }))
+
+Deno.test("the dialog waits for its stylesheet, but not for ever", () =>
+  withSite(async (origin, browser) => {
+    const STYLESHEET = "**/assets/palette-demo-*.css"
+    for (const stylesheet of ["late", "failed", "never"]) {
+      const { page, release } = await heldPage(browser)
+      // Whether the stylesheet applied when the dialog first showed.
+      await page.addInitScript(() => {
+        new MutationObserver((_, observer) => {
+          if (!document.querySelector("dialog[open]")) return
+          observer.disconnect()
+          Object.assign(globalThis, {
+            __styled: [...document.styleSheets].some((sheet) =>
+              sheet.href?.includes("/assets/palette-demo-")
+            ),
+          })
+        }).observe(document, { subtree: true, attributes: true })
+      })
+      const asked = Promise.withResolvers<void>()
+      const gate = Promise.withResolvers<void>()
+      await page.route(STYLESHEET, async (route) => {
+        asked.resolve()
+        if (stylesheet === "failed") return await route.abort()
+        await gate.promise
+        await route.continue()
+      })
+      await page.goto(`${origin}/about`)
+      await page.locator(RAIL).click()
+      release()
+      await asked.promise
+      if (stylesheet === "late") {
+        await page.waitForTimeout(300)
+        assertEquals(await page.locator("dialog[open]").count(), 0)
+        gate.resolve()
+      }
+      await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
+      if (stylesheet === "late") {
+        assert(
+          await page.evaluate(() =>
+            (globalThis as { __styled?: boolean }).__styled
+          ),
+          "the dialog showed before its stylesheet applied",
+        )
+      }
+      gate.resolve()
+      await page.close()
+    }
+  }))
+
+Deno.test("a second press keeps the typed words", () =>
+  withSite(async (origin, browser) => {
+    let { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    await page.locator(RAIL).click()
+    await page.keyboard.type("react")
+    await page.locator(RAIL).click()
+    await opensOnce(page, release)
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "react")
+    await page.close() // And they reach /search when search cannot load.
+    ;({ page, release } = await heldPage(browser, "abort"))
+    await page.goto(`${origin}/about`)
+    await page.locator(RAIL).click()
+    await page.keyboard.type("react")
+    await page.locator(RAIL).click()
+    release()
+    await page.waitForURL(`${origin}/search?q=react`, { timeout: WAIT_MS })
+    await page.close()
+  }))
+
+Deno.test("once the early press has opened the dialog, keys are its own", () =>
+  withSite(async (origin, browser) => {
+    const { page, release } = await heldPage(browser)
+    await page.goto(`${origin}/about`)
+    await page.keyboard.press("Control+k")
+    await opensOnce(page, release)
+    await page.keyboard.type("workx")
+    await page.keyboard.press("Backspace")
+    assertEquals(await page.locator(SITE_INPUT).inputValue(), "work")
+    await page.locator('dialog[open] [role="option"]').first().waitFor({
+      timeout: WAIT_MS,
+    })
+    await page.keyboard.press("Enter")
+    await page.waitForURL((url) => url.pathname !== "/about", {
+      timeout: WAIT_MS,
+    })
+    await page.close()
+  }))

@@ -51,7 +51,10 @@ export function NewsletterBlock(
       aria-labelledby="newsletter-heading"
       class={className}
     >
-      <h2 id="newsletter-heading" class="text-xl text-parchment mb-2">
+      <h2
+        id="newsletter-heading"
+        class="text-xl text-parchment mb-2 scroll-mt-4"
+      >
         {NEWSLETTER_HEADING}
       </h2>
       <NewsletterAsk showYoutube={showYoutube} />

@@ -7,7 +7,13 @@ import {
   type SiteSearchEvent,
 } from "@spy4x/preact-ui/site-search"
 import { track } from "../lib/analytics.ts"
-import { BOOK_LABEL, BRIEF_LABEL, contactHref } from "../lib/nav.ts"
+import {
+  BOOK_HREF,
+  BOOK_LABEL,
+  BRIEF_LABEL,
+  contactHref,
+  WRITE_FALLBACK_HREF,
+} from "../lib/nav.ts"
 
 export interface LatestPostItem {
   slug: string
@@ -82,9 +88,6 @@ export default function SiteSearchHost(
     SiteSearchHostProps,
 ) {
   useEffect(() => {
-    // The library palette's rules that the site stylesheet does not have, fetched
-    // once mounted so they cost no page its first paint.
-    import("../assets/palette-demo.css").catch(() => {})
     const onClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented || event.button !== 0 ||
@@ -143,7 +146,9 @@ export default function SiteSearchHost(
       label: BRIEF_LABEL,
       group: "Actions",
       aliases: ["brief", "quote", "hire"],
-      run: () => go("/book#brief"),
+      // With a calendar the brief has its own heading further down.
+      run: () =>
+        go(scheduleUrl ? `${BOOK_HREF}#brief-heading` : WRITE_FALLBACK_HREF),
     },
     {
       id: "action:email",

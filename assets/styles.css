@@ -124,9 +124,12 @@
    of Chromium's 1px auto outline (#765). An outline, not Button's box-shadow
    ring, so a link that wraps is ringed on each of its lines. In the base
    layer, so a component's own focus classes (Button's ring, `outline-hidden`)
-   still win. */
+   still win. A focused jump target, such as the one site search goes to, gets
+   the ring too, by `:focus`: after a click opened search, `:focus-visible`
+   does not match. */
 @layer base {
-  a:focus-visible {
+  a:focus-visible,
+  :target:focus {
     outline: 2px solid var(--color-ring);
     outline-offset: 1px;
     border-radius: 2px;
@@ -239,6 +242,29 @@ div:has(> [data-gallery-counter]) > button {
 @media (min-width: 768px) {
   [data-e2e="rail-shell-rail"] li:has([data-nav-search-tab]) {
     display: none;
+  }
+}
+
+/* A press waiting for search's code (components/SiteSearchLoader.tsx): the
+   trigger's icon box becomes a turning ring, at the same size. */
+:is([data-nav-search], [data-search-trigger])[aria-busy="true"] {
+  cursor: progress;
+
+  svg {
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: search-busy 1s linear infinite;
+
+    > * {
+      visibility: hidden;
+    }
+  }
+}
+
+@keyframes search-busy {
+  to {
+    rotate: 1turn;
   }
 }
 /* @spy4x/preact-system/site-footer (components/Footer.tsx): the classes no line

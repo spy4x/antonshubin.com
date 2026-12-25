@@ -39,8 +39,11 @@ dock's height so the footer still clears it.
   `components/SiteSearchLoader.tsx`, whose inline script imports
   `components/search-mount.tsx` once the page has loaded and is idle, or at the
   first click or hotkey, which then opens the dialog with what was typed
-  meanwhile; if the import fails, the press goes to `/search`. So search asks
-  for no JavaScript before a page's `load` event. Plain left-clicks on
+  meanwhile. Until then the pressed trigger is `aria-busy` (every search entry,
+  for a hotkey), Backspace edits those words, Enter does nothing and Escape
+  cancels the press; if the import fails, the press goes to the link or to
+  `/search`. The dialog waits up to 3 s for `assets/palette-demo.css`. Search
+  asks for no JavaScript before a page's `load` event. Plain left-clicks on
   `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
   and `/search` renders the no-JS results page over the same index that
   `/search.json` serves. Ctrl+K and `/` open it on every page but

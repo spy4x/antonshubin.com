@@ -413,6 +413,86 @@ Deno.test("site search works across desktop, mobile, hotkeys, CSP, analytics and
   }
 })
 
+/** Opens search (Ctrl+K, or a click on `opener`), types and picks a row. */
+async function choose(
+  page: Awaited<ReturnType<typeof newPage>>,
+  opener: string | null,
+  query: string,
+  row: string,
+): Promise<void> {
+  const dialog = page.locator("dialog[open]")
+  if (opener === null) await page.keyboard.press("Control+k")
+  else await page.locator(opener).first().click()
+  await dialog.locator("input").fill(query)
+  await dialog.locator('[role="option"]').filter({ hasText: row }).first()
+    .click({ timeout: WAIT_MS })
+  await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+  // Two frames: the dialog's close event, which returns focus, comes a frame late.
+  await page.evaluate(() =>
+    new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    )
+  )
+}
+
+/** `#id` wears a focused link's ring, whole, with no sideways scroll. */
+async function assertRing(
+  page: Awaited<ReturnType<typeof newPage>>,
+  id: string,
+  label: string,
+): Promise<void> {
+  const seen = await page.evaluate((id) => {
+    const probe = document.body.appendChild(document.createElement("span"))
+    probe.style.color = "var(--color-ring)"
+    const ring = getComputedStyle(probe).color
+    probe.remove()
+    const target = document.getElementById(id)!
+    const style = getComputedStyle(target)
+    const { left, right, top } = target.getBoundingClientRect()
+    return {
+      outline: [
+        style.outlineStyle,
+        style.outlineWidth,
+        style.outlineOffset,
+        style.outlineColor,
+      ],
+      ring,
+      // The ring reaches 3px (1px offset, 2px line) past the box.
+      whole: top >= 3 && left >= 3 && right <= innerWidth - 3 &&
+        document.documentElement.scrollWidth <= innerWidth,
+    }
+  }, id)
+  assertEquals(
+    seen.outline,
+    ["solid", "2px", "1px", seen.ring],
+    `${label}: #${id} does not wear the focus ring`,
+  )
+  assert(seen.whole, `${label}: the ring of #${id} is cut off or scrolls`)
+}
+
+Deno.test("without a calendar, the brief command focuses the brief with the focus ring", async () => {
+  const site = await startSite({ env: { SCHEDULE_URL: "" } })
+  const browser = await launchChromium()
+  try {
+    await Promise.all([DESKTOP, MOBILE].map(async (viewport) => {
+      const page = await newPage(browser, { viewport })
+      await page.goto(`${site.origin}/book`, { waitUntil: "networkidle" })
+      await choose(page, null, "brief", "Send a written brief")
+      const label = `/book without a calendar at ${viewport.width}px`
+      assertEquals(
+        await page.evaluate(() => document.activeElement?.id),
+        "brief",
+        `${label}: focus is not on the brief`,
+      )
+      await assertRing(page, "brief", label)
+      await page.close()
+    }))
+  } finally {
+    await browser.close()
+    await site.stop()
+  }
+})
+
 Deno.test("choosing a result further down the open page scrolls to it, and closing search keeps the place", async () => {
   const site = await startSite({
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
@@ -420,9 +500,10 @@ Deno.test("choosing a result further down the open page scrolls to it, and closi
   const browser = await launchChromium()
   try {
     const post = "/blog/self-hosted-ci-with-woodpecker"
-    // Page, what opens the dialog, what is typed, the row chosen, the id it leads to.
+    // Page (null: stay, and jump again), what opens the dialog, what is typed,
+    // the row chosen, the id it leads to.
     const jumps = [
-      ["/book", null, "brief", "Send a written brief", "brief"],
+      ["/book", null, "brief", "Send a written brief", "brief-heading"],
       ["/blog", null, "newsletter", "Subscribe to", "newsletter-heading"],
       [
         "/blog",
@@ -431,27 +512,30 @@ Deno.test("choosing a result further down the open page scrolls to it, and closi
         "Subscribe to",
         "newsletter-heading",
       ],
+      [null, null, "newsletter", "Subscribe to", "newsletter-heading"],
       [post, null, "what you get", "What you get", "what-you-get"],
+      // A tap or click on the search button: no `:focus-visible` on the target.
+      [
+        post,
+        "[data-nav-search]:visible",
+        "what you get",
+        "What you get",
+        "what-you-get",
+      ],
     ] as const
     await Promise.all([DESKTOP, MOBILE].map(async (viewport) => {
       const page = await newPage(browser, { viewport })
       const dialog = page.locator("dialog[open]")
       const scrollY = () => page.evaluate(() => Math.round(globalThis.scrollY))
       for (const [path, opener, query, row, id] of jumps) {
-        const label = `${path} at ${viewport.width}px, ${opener ?? "Ctrl+K"}`
-        await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
-        if (opener === null) await page.keyboard.press("Control+k")
-        else await page.locator(opener).first().click()
-        await dialog.locator("input").fill(query)
-        await dialog.locator('[role="option"]').filter({ hasText: row }).first()
-          .click({ timeout: WAIT_MS })
-        await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
-        // Two frames: the dialog's close event, which returns focus, comes a frame late.
-        await page.evaluate(() =>
-          new Promise((done) =>
-            requestAnimationFrame(() => requestAnimationFrame(done))
-          )
-        )
+        const label = `${path ?? "again"} at ${viewport.width}px, ${
+          opener ?? "Ctrl+K"
+        }`
+        if (path === null) await page.evaluate(() => globalThis.scrollTo(0, 0))
+        else {
+          await page.goto(`${site.origin}${path}`, { waitUntil: "networkidle" })
+        }
+        await choose(page, opener, query, row)
         const seen = await page.evaluate((id) => {
           const { top } = document.getElementById(id)!.getBoundingClientRect()
           return {
@@ -466,6 +550,11 @@ Deno.test("choosing a result further down the open page scrolls to it, and closi
         )
         assert(await scrollY() > 0, `${label}: the page did not scroll`)
         assertEquals(seen.focused, id, `${label}: focus is not on the target`)
+        await assertRing(page, id, label)
+        assert(
+          Math.round(seen.top) >= 16,
+          `${label}: #${id} has no space above it, its top is at ${seen.top}`,
+        )
       }
 
       await page.evaluate(() => globalThis.scrollTo(0, 3000))
