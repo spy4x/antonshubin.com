@@ -101,10 +101,11 @@ test.describe(`without JavaScript`, () => {
     await expect(page).toHaveURL(/\/privacy$/)
   })
 
-  test(`/search offers the docs and the demo when nothing matches`, async ({ page }) => {
+  test(`/search offers the work and how I work when nothing matches`, async ({ page }) => {
     await page.goto(`/search?q=zzqqxx`)
     const none = page.locator(`[data-e2e=search-page-none]`)
-    await expect(none.getByRole(`link`)).toHaveCount(2)
-    await expect(none.getByRole(`link`).last()).toHaveAttribute(`href`, /\/try$/)
+    await expect(none.getByRole(`link`)).toHaveText([`Work`, `How I work`])
+    await none.getByRole(`link`).last().click()
+    await expect(page).toHaveURL(/\/how-i-work$/)
   })
 })

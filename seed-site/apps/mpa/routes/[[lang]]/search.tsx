@@ -1,10 +1,10 @@
 import { Button } from "@spy4x/preact-ui/button"
 import { Input } from "@spy4x/preact-ui/input"
-import { DOCS_PATH } from "../../docs-site.ts"
+import { NAV_SECTIONS } from "../../content/nav-sections.ts"
 import { localePath, siteTranslator } from "../../languages.ts"
 import { MAX_QUERY_LENGTH, searchQuery, siteSearchIndex } from "../../search.ts"
 import { SEARCH_PAGE_PATH } from "../../search-paths.ts"
-import { SITE_NAME, SiteFrame, spaLinks, TRY_REL } from "../../site.tsx"
+import { SITE_NAME, SiteFrame } from "../../site.tsx"
 import { define } from "../../utils.ts"
 
 /** How many results the page lists. */
@@ -13,9 +13,15 @@ export const SEARCH_PAGE_RESULTS = 20
 /** A link alone on its line: 44 px tall on a phone, as every touch target. */
 const LINK = `inline-flex min-h-11 items-center font-medium text-primary underline sm:min-h-9`
 
+/** Where a search that found nothing sends the visitor. */
+const FALLBACK_SECTIONS = NAV_SECTIONS.filter(({ href }) =>
+  href === `/work` || href === `/how-i-work`
+)
+
 /**
  * `/search?q=`: the header's search for a visitor without JavaScript, whose trigger links here. A
- * GET form with the query, and the results as links; with nothing found, the docs and the demo.
+ * GET form with the query, and the results as links; with nothing found,
+ * {@link FALLBACK_SECTIONS}.
  * The query is cut to `MAX_QUERY_LENGTH` characters. Never indexed by search engines.
  */
 export const handler = define.handlers({
@@ -27,7 +33,6 @@ export const handler = define.handlers({
     const hits = query === ``
       ? []
       : siteSearchIndex(ctx.state).index.search(query, { limit: SEARCH_PAGE_RESULTS }).hits
-    const spa = spaLinks(ctx.state)
     return ctx.render(
       <SiteFrame
         state={ctx.state}
@@ -81,8 +86,9 @@ export const handler = define.handlers({
           {query !== `` && hits.length === 0 && (
             <section class="flex flex-col items-start gap-2" data-e2e="search-page-none">
               <p class="text-pretty">{t.t(`SearchPage.none`, { query })}</p>
-              <a href={href(DOCS_PATH)} class={LINK}>{t.t(`SiteSearchCommand.docs`)}</a>
-              <a href={spa.try} rel={TRY_REL} class={LINK}>{t.t(`SiteFrame.tryDemo`)}</a>
+              {FALLBACK_SECTIONS.map((section) => (
+                <a key={section.href} href={href(section.href)} class={LINK}>{section.label}</a>
+              ))}
             </section>
           )}
         </div>
