@@ -10,6 +10,10 @@ const PAGES = [
   "/work",
   "/work/connectful",
   "/work/foodrazor",
+  "/work/corecircle",
+  "/work/sogroya",
+  "/work/roley",
+  "/work/smartlite",
   "/tools",
   "/tools/mig",
   "/blog/ai-coding-agent-setup",
@@ -38,6 +42,26 @@ Deno.test("every picture address on a page carries a content version and no buil
         )
       }
     }
+  } finally {
+    await site.stop()
+  }
+})
+
+Deno.test("every picture address an island is handed carries a content version", async () => {
+  const site = await startSite()
+  try {
+    let checked = 0
+    for (const path of PAGES) {
+      // The island props are serialised into the boot script's `boot(…)` call.
+      const boot = (await site.html(path)).match(
+        /<script[^>]*>[^<]*\bboot\([^<]*<\/script>/,
+      )?.[0]
+      for (const [address] of boot?.matchAll(/\/img\/[^"\\\s,]+/g) ?? []) {
+        assertMatch(address, /\?v=[0-9a-f]{12}$/, `${path}: ${address}`)
+        checked++
+      }
+    }
+    assert(checked > 0, "found no picture among any page's island props")
   } finally {
     await site.stop()
   }
