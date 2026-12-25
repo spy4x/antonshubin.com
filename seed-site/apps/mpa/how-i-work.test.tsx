@@ -160,7 +160,8 @@ describe(`the How I work page`, () => {
 
   it(`answers every question in a disclosure with a #faq-<id> anchor, the fit question last`, async () => {
     const html = await howIWork()
-    const at = FAQS.map((faq) => html.indexOf(`<div id="faq-${faq.id}"`))
+    // The margin leaves room above the answer for the question and the sticky header.
+    const at = FAQS.map((faq) => html.indexOf(`<div id="faq-${faq.id}" class="scroll-mt-32"`))
 
     expect(at.every((index) => index >= 0)).toBe(true)
     expect(at).toEqual([...at].sort((a, b) => a - b))
