@@ -12,6 +12,7 @@ import {
   publishBlog,
   type PublishDeps,
   readPost,
+  sshArgs,
 } from "./publish-blog.ts"
 import { publishOnDevTo } from "./devto.ts"
 import {
@@ -130,6 +131,19 @@ const DEFAULT_RUN = { slug: "a-test-post" }
 const TEST_RUN = { slug: "a-test-post", testNewsletter: true }
 const SEND_COMMAND =
   "docker exec -i antonshubincom-web deno run -A scripts/send-newsletter.ts --stdin-json"
+
+Deno.test("the send's ssh ends a dead connection, with its options before the server", () => {
+  assertEquals(sshArgs("docker exec -i web send"), [
+    "-o",
+    "ConnectTimeout=10",
+    "-o",
+    "ServerAliveInterval=15",
+    "-o",
+    "ServerAliveCountMax=4",
+    "cloudlab",
+    "docker exec -i web send",
+  ])
+})
 
 Deno.test("a post that answers anything but 200 exits 1 with no Dev.to publish and no send", async () => {
   for (const status of [301, 404, 503]) {
