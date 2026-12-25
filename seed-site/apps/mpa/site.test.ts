@@ -1025,6 +1025,17 @@ describe("the payment page", () => {
     )
   })
 
+  it("offers only the networks its address has", async () => {
+    const text = linkText(element((await page("/pay")).html, "main") ?? "")
+
+    expect(text).not.toMatch(/\btron\b/i)
+    expect(text).not.toMatch(/any network/i)
+    expect(text).toContain("ETH / Linea / Base / BNB / Polygon / OP / Arbitrum")
+    expect(text).toContain(
+      "Use only the networks listed above. Confirm with me after sending.",
+    )
+  })
+
   it("adds no Book call to action and no accent fill", async () => {
     const { html } = await page("/pay", withSchedule)
 
