@@ -431,6 +431,7 @@ Deno.test("a question on /how-i-work opens and closes with Enter", async () => {
     const page = await newPage(browser, { viewport: DESKTOP_VIEWPORT })
     await page.goto(`${site.origin}/how-i-work`, { waitUntil: "networkidle" })
     const fold = page.locator("[data-faq-section] details").first()
+    assertEquals(await fold.count(), 1, "no folded question")
     const isOpen = () => fold.evaluate((el) => (el as HTMLDetailsElement).open)
     await fold.locator("summary").focus({ timeout: 5_000 })
     await page.keyboard.press("Enter")
