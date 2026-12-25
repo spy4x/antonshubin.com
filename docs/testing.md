@@ -5,15 +5,22 @@
 A pull request's checks run in two places. `.github/workflows/browser.yml` runs
 `unit`, `lighthouse`, the browser tests and `video-cut` on GitHub Actions, on
 every push to a pull request into main, `[WIP]` or not; a title or body edit
-starts no run. `.woodpecker/woodpecker.yml` runs `build` on every pull request
-not marked `[WIP]`. A push to main and the nightly run use Woodpecker only
-(below). There is no deploy step in CI — deploying stays a manual, post-merge
-action (see "Deploy" in [AGENTS.md](../AGENTS.md)).
+starts no run. A pull request that changes only files under `seed-site/` runs
+`unit` alone of those, since the old site's build leaves that folder out: its
+first job, `changes`, compares the merge commit with the base. When anything
+else changed, or the comparison fails, every job runs.
+`.woodpecker/woodpecker.yml` runs `build` on every pull request not marked
+`[WIP]`. A push to main and the nightly run use Woodpecker only (below). There
+is no deploy step in CI — deploying stays a manual, post-merge action (see
+"Deploy" in [AGENTS.md](../AGENTS.md)).
 
-On GitHub each job runs on its own machine and installs and builds the site
-itself, except `video-cut`, which needs no build. `browser-1` to `browser-4` run
-one shard each. The `browser` job fails unless every other job succeeded, a
-cancelled or skipped one included: it is the one name to require in branch
+On GitHub each job runs on its own machine. `unit`, `lighthouse` and the shards
+install and build the site themselves; `video-cut` installs but needs no build.
+`browser-1` to `browser-4` run one shard each. The `browser` job passes in two
+cases: `unit`, every shard, `video-cut` and `lighthouse` succeeded, however
+`changes` ended; or `changes` succeeded and found only `seed-site/` changes,
+`unit` succeeded and the shards, `video-cut` and `lighthouse` were skipped. It
+fails in every other case, so it is the one name to require in branch
 protection. The workflow uses no secret, can only read the repository, and keeps
 no dependency cache.
 
@@ -114,7 +121,9 @@ steps, with Postgres and Valkey, inside that folder ("Seed site" in
 `markdown_only` list names (its docs and READMEs, not its blog posts) skips
 `integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
 branch protection does not require, since a pull request that changes only the
-old site never gets it.
+old site never gets it. When nothing outside `seed-site/` changed, GitHub skips
+the old site's shards, `video-cut` and Lighthouse (above) and still runs `unit`,
+whose tests read `seed-site/.woodpecker/ci.yml`.
 
 ## Rendered-page tests
 
