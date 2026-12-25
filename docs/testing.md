@@ -2,37 +2,37 @@
 
 ## Continuous integration
 
-A pull request's checks run in two places. `.woodpecker/woodpecker.yml` runs
-`build`, `unit` and `lighthouse` on every pull request not marked `[WIP]`.
-`.github/workflows/browser.yml` runs the browser tests and `video-cut` on GitHub
-Actions, on every push to a pull request into main, `[WIP]` or not; a title or
-body edit starts no run. A push to main and the nightly run use Woodpecker only
+A pull request's checks run in two places. `.github/workflows/browser.yml` runs
+`unit`, `lighthouse`, the browser tests and `video-cut` on GitHub Actions, on
+every push to a pull request into main, `[WIP]` or not; a title or body edit
+starts no run. `.woodpecker/woodpecker.yml` runs `build` on every pull request
+not marked `[WIP]`. A push to main and the nightly run use Woodpecker only
 (below). There is no deploy step in CI — deploying stays a manual, post-merge
 action (see "Deploy" in [AGENTS.md](../AGENTS.md)).
 
-On GitHub, four `browser-1` to `browser-4` jobs each install and build, then run
-one shard; `video-cut` runs on its own image. The `browser` job fails unless all
-of them succeeded, a cancelled or skipped one included: it is the one name to
-require in branch protection. The workflow uses no secret, can only read the
-repository, and keeps no dependency cache.
+On GitHub each job runs on its own machine and installs and builds the site
+itself, except `video-cut`, which needs no build. `browser-1` to `browser-4` run
+one shard each. The `browser` job fails unless every other job succeeded, a
+cancelled or skipped one included: it is the one name to require in branch
+protection. The workflow uses no secret, can only read the repository, and keeps
+no dependency cache.
 
-A pull request whose title starts with `[WIP]` runs `.woodpecker/wip.yml`
-instead of `woodpecker.yml`: one step with install, fmt, lint, type check, build
-and the unit tests, no browser, video-cut or Lighthouse step. It reports
-`ci/woodpecker/pr/wip`, which branch protection does not require, so a `[WIP]`
-commit cannot merge. Removing `[WIP]` from the title starts the full workflow
-without a push. The top of each file explains the conditions;
+A commit pushed while the title starts with `[WIP]` runs no Woodpecker workflow
+for the site, so it lacks `ci/woodpecker/pr/woodpecker`, which branch protection
+requires, and cannot merge. Removing `[WIP]` from the title starts the workflow
+without a push. Putting `[WIP]` back without a push keeps the earlier status, so
+it does not block a merge. The top of each file explains the conditions;
 `scripts/ci-workflows.test.ts` checks them.
 
-- `build` (`denoland/deno:2.9.7`): `deno install --frozen` (retried twice,
-  because a dropped npm download fails it) and `deno task build`, with
+- `build` (`denoland/deno:2.9.7`, Woodpecker): `deno install --frozen` (retried
+  twice, because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
-  workspace carries both, `node_modules` and `_fresh/` to every later step, so
-  nothing after it installs or builds again.
-- `unit` (same image): fmt, lint, type check and `deno task test:unit`, minus
-  `scripts/video-cut.test.ts`, two test files at a time (`--parallel`,
-  `DENO_JOBS=2`). `lighthouse` starts only after `unit` has ended, so a slow
-  `unit` delays it.
+  workspace carries both, `node_modules` and `_fresh/` to every later Woodpecker
+  step, so nothing after it installs or builds again.
+- `unit` (same image, on GitHub, on a push to main and in the nightly run): fmt,
+  lint, type check and `deno task test:unit`, minus `scripts/video-cut.test.ts`,
+  test files side by side (`--parallel`): as many as the CPUs on GitHub, two on
+  Woodpecker's shared host (`DENO_JOBS=2`).
 - `browser-1` to `browser-4` (`mcr.microsoft.com/playwright:v1.63.0-noble`, on
   GitHub and in the nightly run): `scripts/browser-shard.ts` splits every
   `**/*.browser.test.ts` into four shards of about equal CI time, by the seconds
@@ -43,10 +43,10 @@ without a push. The top of each file explains the conditions;
   exactly.
 - `video-cut` (`jrottenberg/ffmpeg:7.1-ubuntu2404`, on GitHub and in the nightly
   run): the one test that needs ffmpeg, ffprobe, libass and a font.
-- `lighthouse` (the Playwright image): the Lighthouse budget on the shared
-  build, after `unit` and, in the nightly run, after the browser shards, since a
-  busy CPU lowers the performance score; split into shards side by side, pages
-  fell below 95. It installs nginx, the one package the pipeline installs.
+- `lighthouse` (the Playwright image, on GitHub and in the nightly run): the
+  Lighthouse budget on the built site. In the nightly run it starts after `unit`
+  and the browser shards, since a busy CPU lowers the performance score; split
+  into shards side by side, pages fell below 95. It installs nginx.
   `scripts/lighthouse/runner.ts` runs Lighthouse under Deno in the image's
   Chromium, launched once, and stops a page after two runs when they settle
   every category's median of three (`scripts/lighthouse/verdict.ts`). A page
@@ -64,10 +64,10 @@ without a push. The top of each file explains the conditions;
   the base's: nothing measured here points at the change. The log says which
   pages were relaxed. Everything else stays red. A page whose bytes the change
   touches gets no relief, and neither does a change under `scripts/lighthouse/`
-  or `.woodpecker/`, which can lower a score with the same bytes. Not seen: a
-  slowdown under 100 ms per response, or one that shows only under parallel
-  requests. The nightly run on `main` covers those: it has no base to compare
-  with and so stays strict. `lighthouse:live` never relaxes anything.
+  or `.github/workflows/`, which can lower a score with the same bytes. Not
+  seen: a slowdown under 100 ms per response, or one that shows only under
+  parallel requests. The nightly run on `main` covers those: it has no base to
+  compare with and so stays strict. `lighthouse:live` never relaxes anything.
 
 To measure a few pages, build, then name their paths:
 `deno task lighthouse /tools/seed /about`. Each path must be one of
