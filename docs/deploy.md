@@ -235,8 +235,9 @@ monthly snapshots.
 The job's config is `servers/cloud/configs/backup/antonshubin.backup.ts` in the
 rostok checkout (untracked, per-server state), which rostok's deploy copies to
 `~/apps/rostok/configs/backup/` on cloudlab. It does not stop the container: the
-file is small and written only on a subscribe or unsubscribe, so a torn snapshot
-is unlikely and the previous night's one would still be good.
+files are small and written only on a subscribe, an unsubscribe, a brief or a
+newsletter send, so a torn snapshot is unlikely and the previous night's one
+would still be good.
 
 The job reports to NTFY and healthchecks. To see this repository's last run:
 
