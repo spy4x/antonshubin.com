@@ -82,9 +82,6 @@ export default function SiteSearchHost(
     SiteSearchHostProps,
 ) {
   useEffect(() => {
-    // The library palette's rules that the site stylesheet does not have, fetched
-    // once mounted so they cost no page its first paint.
-    import("../assets/palette-demo.css").catch(() => {})
     const onClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented || event.button !== 0 ||

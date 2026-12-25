@@ -7,9 +7,11 @@ const MODULE = "/assets/search-mount.js"
 /**
  * Imports `search-mount.tsx` once the page has loaded and the browser is idle,
  * or at the first need: a click on a search trigger or a hotkey. That first
- * need opens the dialog when the module is in, with what was typed meanwhile.
- * The keys and clicks it takes are the ones the mounted dialog takes. A failed
- * import sends a waiting visitor to the link, or to `/search`.
+ * need opens the dialog when the module is in, with what was typed meanwhile;
+ * until then the pressed trigger is `aria-busy` (every search entry, for a
+ * hotkey), Backspace edits those words, Enter does nothing and Escape cancels
+ * the press. A failed import sends a waiting visitor to the link, or to
+ * `/search` with the words.
  *
  * Inline, because a script file would itself be a request before `load`.
  */
@@ -18,16 +20,28 @@ const SCRIPT = `(() => {
   const { hotkeys } = JSON.parse(root.dataset.siteSearch)
   const apple = /mac|iphone|ipad|ipod/i.test(
     navigator.userAgentData?.platform || navigator.platform)
-  let loading, pending
+  let loading, pending, busy = []
+
+  // Only the latest press's triggers show that they are waiting.
+  const wait = (triggers) => {
+    for (const trigger of busy) trigger.removeAttribute("aria-busy")
+    busy = [...triggers]
+    for (const trigger of busy) trigger.setAttribute("aria-busy", "true")
+  }
 
   const load = () => loading ||= import(root.dataset.module)
     .then((module) => module.mount(root))
     .then((open) => {
       document.removeEventListener("click", onClick)
       document.removeEventListener("keydown", onKey)
-      if (pending) open(pending.query)
+      if (pending) {
+        // The library may still be fetching its palette: busy until focused.
+        root.addEventListener("focusin", () => wait([]), { once: true })
+        open(pending.query)
+      }
     }, () => {
       loading = undefined
+      wait([])
       if (pending) {
         location.assign(
           pending.href || "/search?q=" + encodeURIComponent(pending.query))
@@ -42,7 +56,11 @@ const SCRIPT = `(() => {
       "[data-nav-search], [data-search-trigger]")
     if (!link) return
     event.preventDefault()
-    pending = { query: link.dataset.searchQuery || "", href: link.href }
+    const own = link.dataset.searchQuery || ""
+    const query = own || pending?.query || ""
+    // The link's address holds its own words only, not ones kept from before.
+    pending = { query, href: query === own && link.href }
+    wait([link])
     load()
   }
 
@@ -71,12 +89,24 @@ const SCRIPT = `(() => {
     if (isHotkey(event)) {
       event.preventDefault()
       pending ||= { query: "" }
+      wait(document.querySelectorAll("[data-nav-search]"))
       load()
-    } else if (pending && event.key.length === 1 && !event.ctrlKey &&
-      !event.metaKey && !event.altKey) {
-      // Typed after asking for search, before it is here.
+    } else if (!pending) {
+      return
+    } else if (event.key === "Escape") {
       event.preventDefault()
-      pending = { query: pending.query + event.key }
+      pending = undefined
+      wait([])
+    } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      // Typed after asking for search, before it is here. Enter changes
+      // nothing, and must not press the focused link again.
+      const { key } = event
+      if (key === "Backspace") {
+        pending = { query: [...pending.query].slice(0, -1).join("") }
+      } else if (key.length === 1) {
+        pending = { query: pending.query + key }
+      } else if (key !== "Enter") return
+      event.preventDefault()
     }
   }
 
