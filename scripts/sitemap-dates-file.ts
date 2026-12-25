@@ -25,8 +25,11 @@ export async function withSitemapDates<T>(
   const remove = () => {
     try {
       Deno.removeSync(file)
-    } catch {
-      // Never written.
+    } catch (error) {
+      // Not found: never written.
+      if (!(error instanceof Deno.errors.NotFound)) {
+        console.warn(`  ${file} not removed: ${error}`)
+      }
     }
   }
   const done = new AbortController()
