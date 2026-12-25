@@ -2,7 +2,7 @@
 import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser } from "playwright"
 import { startSite } from "../harness.ts"
-import { launchChromium } from "../browser.ts"
+import { launchChromium, settleTransitions } from "../browser.ts"
 import { HERO_WIDTH_REM } from "../../lib/case-page.ts"
 
 // @axe-core/playwright types its page with its own playwright-core, a minor
@@ -36,6 +36,7 @@ export async function casePageProblems(path: string): Promise<string[]> {
           document.documentElement.scrollWidth
         )
         if (scroll > width) found.push(`${where} is ${scroll}px wide`)
+        await settleTransitions(page)
         const results = await new AxeBuilder({
           page: page as unknown as AxePage,
         }).withTags(["wcag2a", "wcag2aa"]).analyze()

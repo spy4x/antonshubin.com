@@ -3,7 +3,12 @@
 // Playwright, which a unit test must never do (`test/process-state.test.ts`).
 import axeCore from "axe-core"
 import type { Page } from "playwright"
-import { COPY_BUTTONS_READY, waitUntilReady, watchProblems } from "./browser.ts"
+import {
+  COPY_BUTTONS_READY,
+  settleTransitions,
+  waitUntilReady,
+  watchProblems,
+} from "./browser.ts"
 
 /**
  * Slack, in px, between the width `sizes` resolves to and the drawn width. The
@@ -84,6 +89,7 @@ export async function axeViolations(
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
+  await settleTransitions(page)
   const runOnly = rules
     ? { type: "rule", values: rules }
     : { type: "tag", values: ["wcag2a", "wcag2aa"] }

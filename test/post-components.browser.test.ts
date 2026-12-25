@@ -18,6 +18,7 @@ import {
   newPage,
   notReady,
   recordUmami,
+  settleTransitions,
   trackedCalls,
   WAIT_MS,
   waitUntilHydrated,
@@ -711,6 +712,7 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
           await openPost(page, site.origin, slug, id)
           const boxes = await page.locator("[data-post-component]").count()
           assert(boxes > 0, `${slug} has no component box`)
+          await settleTransitions(page)
           const results = await new AxeBuilder({
             page: page as unknown as AxePage,
           })

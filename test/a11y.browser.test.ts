@@ -23,6 +23,7 @@ import {
   launchChromium,
   newPage,
   recordUmami,
+  settleTransitions,
   trackedCalls,
   WAIT_MS,
   waitUntilHydrated,
@@ -51,6 +52,7 @@ async function axeViolations(
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
+  await settleTransitions(page)
   const results = await page.evaluate(async (values) => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe

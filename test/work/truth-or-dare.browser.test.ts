@@ -8,7 +8,7 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import type { Browser, Page } from "playwright"
 import { startSite } from "../harness.ts"
-import { launchChromium } from "../browser.ts"
+import { launchChromium, settleTransitions } from "../browser.ts"
 import { dareEdges, dareFlows, flowNodes } from "../../lib/darechat-map.ts"
 
 // @axe-core/playwright types its page with its own playwright-core.
@@ -59,6 +59,7 @@ Deno.test("/work/truth-or-dare has no axe violations and no sideways scroll at 3
           document.documentElement.scrollWidth - innerWidth
         )
         if (wide > 0) found.push(`${width}px: ${wide}px of sideways scroll`)
+        await settleTransitions(page)
         const { violations } = await new AxeBuilder({
           page: page as unknown as AxePage,
         }).withTags(["wcag2a", "wcag2aa"]).analyze()
