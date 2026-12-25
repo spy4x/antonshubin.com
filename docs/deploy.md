@@ -234,7 +234,10 @@ ssh cloudlab 'grep antonshubin ~/backup.log | tail -5'
 ```
 
 Restore on cloudlab, as root: the job runs as root and owns the repository. Open
-a root shell with `ssh -t cloudlab sudo -i`, then:
+a root shell with `ssh -t cloudlab sudo -i`. The site's container must be
+running, because the script that merges the list runs in it: on a new host,
+deploy first. Never copy a backup over the list itself: that puts back everyone
+who unsubscribed since, and the next newsletter mails them (#1099).
 
 ```bash
 # .env.root is not valid shell, so read the one value instead of sourcing it
@@ -246,11 +249,22 @@ restic -r "$REPO" restore latest --target /tmp/antonshubin-restore
 # SRC=/tmp/antonshubin-restore/home/spy4x/cloudlab/apps/antonshubin.com/data
 SRC=/tmp/antonshubin-restore/home/spy4x/apps/antonshubin.com/data
 DST=~spy4x/apps/antonshubin.com/data
-# Copy next to the list first, then swap it in under the site's own write lock,
-# so no sign-up can write an older list over the restored one.
-cp "$SRC/subscribers.json" "$DST/subscribers.json.restore"
-flock "$DST/subscribers.json.lock" \
-  mv "$DST/subscribers.json.restore" "$DST/subscribers.json"
+LIST="$DST/subscribers.json"
+cp "$SRC/subscribers.json" "$LIST.restore"
+# Only if the current list does not parse, move it aside under the site's lock:
+# flock "$LIST.lock" mv "$LIST" "$LIST.damaged"
+# The record of who unsubscribed, only if the host lost it: its own is newer.
+if [ -f "$SRC/subscribers.json.unsubscribed" ] &&
+  [ ! -f "$LIST.unsubscribed" ]; then
+  flock "$LIST.lock" \
+    cp -n "$SRC/subscribers.json.unsubscribed" "$LIST.unsubscribed"
+fi
+# Snapshot older than about three days: do "An older snapshot" below first.
+# This adds the backup's rows to the list and leaves out whoever unsubscribed.
+# On an error, stop here and fix what it names, then run it again.
+docker exec -i antonshubincom-web \
+  deno run -A scripts/restore-subscribers.ts data/subscribers.json.restore &&
+  rm -f "$LIST.restore" "$LIST.restore.invalid"
 # The sent log only if it was lost too: last night's copy would forget a post
 # announced since then, and a later publish:blog run would mail it again.
 # From @spy4x/server 1.84.0 the newest recipients sit in the log's journal,
@@ -266,7 +280,43 @@ fi
 rm -rf /tmp/antonshubin-restore
 ```
 
-The app reads the file on every request, so no restart is needed.
+The app reads the file on every request, so no restart is needed. The script
+prints counts only, keeps every row that is on the current list, and changes
+nothing when run again. If you moved a damaged list aside, look in it for
+sign-ups newer than the snapshot before you delete it.
+
+**What no file records.** While the list is missing or does not parse, the site
+cannot unsubscribe anyone, so restore soon. If the host lost both the list and
+`subscribers.json.unsubscribed`, an unsubscribe made after the last snapshot is
+recorded nowhere, and that person is back on the list.
+
+**An older snapshot.** Each unsubscribe drops the records that are more than
+three days old, so the current record may miss people who left after an older
+snapshot. Restore every newer snapshot to its own folder too, and before running
+the script:
+
+- Merge each one's `subscribers.json.unsubscribed` into the current record with
+  the command below.
+- Compare the addresses in `subscribers.json.restore` with each newer snapshot
+  whose list still reads. An address missing from a newer list has unsubscribed:
+  delete its row from `subscribers.json.restore`, unless a still newer list has
+  it again.
+
+```bash
+# NEWER: the data folder of one newer snapshot. Needs jq; keeps the latest
+# entry of each mark, because the site looks only at the first one it finds.
+flock "$LIST.lock" sh -c 'jq -s "add | group_by(.mark) | map(max_by(.at))" \
+  "$1" "$2" > "$1.new" && mv "$1.new" "$1"' \
+  sh "$LIST.unsubscribed" "$NEWER/subscribers.json.unsubscribed"
+```
+
+**A damaged unsubscribe record.** The script refuses to run, and so does every
+new sign-up. Do not delete the record. Repair a copy by hand (a JSON array of
+`{ "mark": "...", "at": "<ISO date>" }`, keeping every entry you can read), move
+it into place under `flock "$LIST.lock"`, and merge the backup's record into it
+with the command above. The next unsubscribe on a damaged record keeps its text
+in `subscribers.json.unsubscribed.invalid.<time>` and starts a new one, so if
+such a file exists, merge its entries back the same way before a restore.
 
 ## Trusted proxy
 

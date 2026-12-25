@@ -55,7 +55,8 @@ and prints counts only, such as
 `data/subscribers.json: 12 of 12 rows got a key; 0 already had one.` A second
 run changes nothing. Links mailed before the backfill (version 1) keep working
 either way. Stored keys stay valid if `UNSUBSCRIBE_SECRET` ever changes, so the
-backfill never needs to run again for that.
+backfill never needs to run again for that. Links already mailed keep working
+only if the old secret is kept: see "Changing the secret" below.
 
 ## Endpoints
 
@@ -214,6 +215,40 @@ The older bare-signature token is no longer accepted (#237); a link carrying one
 answers "link not recognised". A confirm link minted before #405 is refused as
 invalid; it expired within three days anyway.
 
+## Changing the secret
+
+`UNSUBSCRIBE_SECRETS_PREVIOUS` holds the values `UNSUBSCRIBE_SECRET` had before,
+comma-separated, newest first (#1099). Without it, the unsubscribe link in every
+mail already sent stops working.
+
+1. `deno task env:decrypt`, then generate a secret with
+   `openssl rand -base64 48`.
+2. In `.env.prod`, move the current value to the front of
+   `UNSUBSCRIBE_SECRETS_PREVIOUS` and put the new one in `UNSUBSCRIBE_SECRET`.
+3. `deno task env:encrypt`, open a pull request with `.env.prod.age`, merge it
+   and deploy.
+4. Open the unsubscribe link of a mail sent before the change, without pressing
+   the button: it must show your address. An unusable value in either variable
+   makes every link answer "not recognised".
+
+Mailed unsubscribe links, stored keys and the sent log keep working. A
+confirmation link that is still waiting for its click stops working: that person
+subscribes again.
+
+Keep an earlier secret for as long as someone may act on a mail sent under it.
+It costs little: each one adds a signature check to a link that fails, and per
+listed address for a version 1 link.
+
+After a leak, whoever has the old secret can still sign unsubscribe links while
+it is in the list. With a subscriber's address they can see that it is on the
+list and remove it. They cannot subscribe anyone, because a confirmation link is
+checked against the current secret only, and they cannot read the list. Dropping
+the leaked secret ends that, but then the link in every mail sent under it is
+dead, a newsletter that was interrupted before the change mails nobody when
+resumed, and a restore no longer sees the unsubscribes recorded under it
+([deploy.md "Backup"](deploy.md#backup)). Prefer keeping it, unless someone is
+removing subscribers.
+
 ## Backup
 
 Backed up nightly by cloudlab's restic job. Where it runs, what it keeps and how
@@ -228,16 +263,19 @@ all live in the package, and the site keeps only its wording, pages and wiring.
 `createFileSubscriberStore` on `SUBSCRIBERS_FILE`, default
 `data/subscribers.json`), `newsletterLog()` (`createFileSendLog` on
 `NEWSLETTER_LOG_FILE`, default `data/newsletter-log.json`),
-`subscriptionCrypto()` (`createSubscriptionCrypto` under `UNSUBSCRIBE_SECRET`),
+`subscriptionCrypto()` (`createSubscriptionCrypto` under `UNSUBSCRIBE_SECRET`,
+with `UNSUBSCRIBE_SECRETS_PREVIOUS` for links mailed before a change of it),
 `unsubscribeUrl()`/`confirmUrl()` (`${BASE_URL}/unsubscribe?token=...` and
 `/subscribe/confirm?token=...`) and `flowDeps()`, which the three routes and
-`scripts/send-newsletter.ts` pass to the package. Nothing reads or writes the
-files directly. The store writes under an in-process queue and the lock file
-`subscribers.json.lock`, through a temp file and `rename`; a file that does not
-parse is copied to `subscribers.json.invalid` and every read and write fails
-until a person repairs it. The file formats did not change: a row is
-`{ email, subscribedAt, key? }`, and `lib/mailing-list.test.ts` loads fixtures
-the pre-#405 code wrote (`test/fixtures/mailing-list/`).
+`scripts/send-newsletter.ts` pass to the package. Nothing writes the files
+directly, and only `scripts/restore-subscribers.ts` reads one itself (the
+unsubscribe record, for marks made under an earlier secret). The store writes
+under an in-process queue and the lock file `subscribers.json.lock`, through a
+temp file and `rename`; a file that does not parse is copied to
+`subscribers.json.invalid` and every read and write fails until a person repairs
+it. The file formats did not change: a row is `{ email, subscribedAt, key? }`,
+and `lib/mailing-list.test.ts` loads fixtures the pre-#405 code wrote
+(`test/fixtures/mailing-list/`).
 
 `UNSUBSCRIBE_SECRET` (`lib/config.ts`'s `getUnsubscribeSecret()` throws if it's
 unset, under 32 characters or not printable ASCII — generate one with
