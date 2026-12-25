@@ -219,7 +219,9 @@ steps.
 Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
 `X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
 cloudlab to find the `[request]` line with the visitor's address and the answer,
-and the `[email:smtp]` line of each mail that request sent.
+and the `[email:smtp]` line of each mail that request sent. That log is deleted
+when a deploy replaces the container, and between deploys Docker keeps at most
+three files of 10 MB. `/privacy` states this, so change them together.
 
 ### Backup
 

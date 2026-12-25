@@ -212,12 +212,14 @@ It writes no file, and needs no one's go-ahead. It:
 3. Publishes the post on Dev.to (`published: true`, a clean `canonical_url`, the
    post's campaign, the `coverImage` as `main_image`), opening with the `intro`,
    then the TL;DR and, for a post with `relatedTool`, the project's live and
-   repository links. When one of Anton's Dev.to articles already has that
+   repository links. The post's own links and images become full addresses on
+   antonshubin.com. When one of Anton's Dev.to articles already has that
    `canonical_url`, published or not, it updates and publishes that one instead
    of creating a second, and a failed lookup creates nothing. It needs
    `DEVTO_API_KEY`, from the environment or the local `.env.deploy` (restored by
-   `deno task env:decrypt`, never uploaded); without it, or when Dev.to refuses,
-   it says so and goes on to the newsletter.
+   `deno task env:decrypt`, never uploaded); without it, or when Dev.to refuses
+   or does not answer within 30 seconds, it says so and goes on to the
+   newsletter.
 4. Pings IndexNow with the post and `/blog` (`lib/indexnow.ts`), which asks Bing
    to recrawl them; Bing's index also feeds ChatGPT search and Copilot. It fails
    open and prints the answer. Google does not use IndexNow: it finds the post

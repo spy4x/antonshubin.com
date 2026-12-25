@@ -1,24 +1,66 @@
 // /privacy says only what the code proves (#301): its line on embedded
-// videos matches how the pages load them (#562).
+// videos matches how the pages load them (#562), and it says what the server
+// logs, where the calendar loads and nothing about GitHub (#1093).
 import { assert } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
 
-Deno.test("/privacy says a blog post's video loads when you scroll to it, as the lazy iframe does", async () => {
+Deno.test("/privacy matches what the site does with videos, its log and the calendar", async (t) => {
   const site = await startSite()
   try {
-    const privacy = visibleText(await site.html("/privacy"))
-    assert(
-      privacy.includes("loads it from YouTube when you scroll to it"),
-      "the blog video line is gone",
+    const html = await site.html("/privacy")
+    const privacy = visibleText(html)
+
+    await t.step(
+      "says a blog post's video loads when you scroll to it, as the lazy iframe does",
+      async () => {
+        assert(
+          privacy.includes("loads it from YouTube when you scroll to it"),
+          "the blog video line is gone",
+        )
+        assert(!privacy.includes("as the page opens"), "says it loads on open")
+        const post = await site.html(
+          "/blog/the-importance-of-code-formatting-with-prettier",
+        )
+        const iframe = post.match(/<iframe\b[^>]*youtube\.com[^>]*>/)
+        assert(iframe, "the post has no YouTube iframe")
+        assert(iframe[0].includes('loading="lazy"'), iframe[0])
+      },
     )
-    assert(!privacy.includes("as the page opens"), "says it loads on open")
-    const post = await site.html(
-      "/blog/the-importance-of-code-formatting-with-prettier",
+
+    await t.step(
+      "says the log holds your network address and how long it is kept",
+      () => {
+        for (
+          const fact of [
+            "The line holds your network address",
+            "That log has no fixed time limit",
+            "deleted each time I put a new version of the site online",
+            "once it reaches about 30 MB",
+          ]
+        ) assert(privacy.includes(fact), `missing: ${fact}`)
+      },
     )
-    const iframe = post.match(/<iframe\b[^>]*youtube\.com[^>]*>/)
-    assert(iframe, "the post has no YouTube iframe")
-    assert(iframe[0].includes('loading="lazy"'), iframe[0])
+
+    await t.step("does not mention GitHub", () => {
+      // The page's own text: the footer around it links to GitHub.
+      const main = html.match(/<main\b[\s\S]*<\/main>/)
+      assert(main, "no <main>")
+      assert(!/github/i.test(visibleText(main[0])), "mentions GitHub")
+    })
+
+    await t.step(
+      "names the Contact page, mig and the home page's brief form for the calendar",
+      () => {
+        for (
+          const place of [
+            "The Contact page embeds the booking calendar",
+            'my tool mig loads the same calendar when you press "Load my calendar here"',
+            "the brief form on the home page loads it once your brief is sent",
+          ]
+        ) assert(privacy.includes(place), `missing: ${place}`)
+      },
+    )
   } finally {
     await site.stop()
   }
