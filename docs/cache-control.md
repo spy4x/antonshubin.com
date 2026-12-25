@@ -12,7 +12,7 @@ Cache tiers:
 | Tier              | Duration                        | Targets                                                              | Use case                                                            |
 | ----------------- | ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Immutable         | 1 year (`max-age=31536000`)     | `/assets/*`, `/_fresh/*`, `/img/*?v=<current>`                       | Content-hashed files and versioned pictures                         |
-| Images and static | 7 days + stale-while-revalidate | `/img/*`, `/video/*`, favicons, `/manifest.json`                     | Photos, illustrations, demo clips, small root files (rarely change) |
+| Images and static | 7 days + stale-while-revalidate | other `/img/*`, `/video/*`, favicons, `/manifest.json`               | Photos, illustrations, demo clips, small root files (rarely change) |
 | Core pages        | 5 minutes + 1 minute stale      | `CORE_PAGES` set, `/search.json`, `/blog/*`, `/work/*`, `/catalog/*` | SSR pages; `/` and `/blog` list new posts as soon as they go live   |
 | Tools pages       | 1 hour + stale-while-revalidate | `/tools`, `/tools/*`                                                 | Versions, stars and CI status the server refreshes hourly           |
 | No cache          | `no-cache, must-revalidate`     | `/sw.js`                                                             | Set by `routes/sw.js.ts` (byte-for-byte PWA update detection)       |
