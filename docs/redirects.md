@@ -14,11 +14,16 @@ any query and the browser keeps `#brief`) and blog slugs retired by a rename
 Every old path is listed with and without a trailing slash, so both land in one
 hop, and no entry points at another redirect. A `/projects/<x>` with no new home
 is not in the table and answers 404. Besides the table, a trailing slash on any
-`/blog/<slug>`, `/blog/topic/<id>`, `/work/<slug>` or `/tools/<slug>` URL
-redirects to the slash-free form, and `/blog/topic` (with or without a trailing
-slash) redirects to `/blog`. An old `/blog?tab=<x>` link (the retired tab
-filter) answers one 301 to `/blog/topic/<x>` when `<x>` is a valid topic id or
-`/blog` otherwise, keeping any other parameters: `lib/redirects.ts`'s
+`/blog/<slug>`, `/blog/topic/<id>`, `/work/<slug>`, `/tools/<slug>`,
+`/catalog/<slug>` or `/hackathons/<slug>` URL redirects to the slash-free form
+(a retired service slug then takes its own second 301, from `lib/catalog.ts`'s
+`catalogRedirects`), and `/blog/topic` (with or without a trailing slash)
+redirects to `/blog`. An address whose path does not decode, such as a link cut
+off at a `%`, is not redirected: `lib/decodable-request.ts` writes each `%` in
+the path as `%25` before the app sees it, so it answers the not-found page. An
+old `/blog?tab=<x>` or `/blog/?tab=<x>` link (the retired tab filter) answers
+one 301 to `/blog/topic/<x>` when `<x>` is a valid topic id or `/blog`
+otherwise, keeping any other parameters: `lib/redirects.ts`'s
 `blogTabRedirect()`, called from `routes/blog/index.tsx`'s handler, since it
 depends on the query rather than the path. `redirectTarget()` is a pure
 function, unit-tested in `lib/redirects.test.ts` without a server — the same

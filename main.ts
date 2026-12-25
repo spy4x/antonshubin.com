@@ -15,9 +15,18 @@ import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
 import { leadOutbox } from "./lib/site-outbox.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
+import { decodableRequest } from "./lib/decodable-request.ts"
 import { getSearchIndexJson } from "./lib/search-index.ts"
 
-export const app = new App<State>()
+// The built server calls `app.handler()`; see lib/decodable-request.ts.
+class SiteApp extends App<State> {
+  override handler(): ReturnType<App<State>["handler"]> {
+    const handle = super.handler()
+    return (req, info) => handle(decodableRequest(req), info)
+  }
+}
+
+export const app = new SiteApp()
 
 // Every picture the server draws carries its content version
 // (lib/image-versions.ts). vite.config.ts defines the map at build; without a

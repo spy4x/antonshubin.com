@@ -1,11 +1,13 @@
 import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
-import { useEffect } from "preact/hooks"
+import { useEffect, useMemo } from "preact/hooks"
 import {
   openSiteSearch,
   SiteSearch,
   type SiteSearchCommand,
   type SiteSearchEvent,
 } from "@spy4x/preact-ui/site-search"
+import { Toastr } from "@spy4x/preact-ui/toastr"
+import { createToastStore } from "@spy4x/preact-signals/toast"
 import { track } from "../lib/analytics.ts"
 import {
   BOOK_HREF,
@@ -110,6 +112,15 @@ export default function SiteSearchHost(
     return () => document.removeEventListener("click", onClick)
   }, [])
 
+  const toasts = useMemo(() => createToastStore(), [])
+  // The palette has closed by the time a command runs, so a toast says how
+  // the copy went. A failure stays until dismissed: the visitor acts on it.
+  const copy = async (text: string, done: string, failed: string) => {
+    if (await copyToClipboard(text)) {
+      toasts.success({ title: "", body: done })
+    } else toasts.error({ title: "", body: failed, duration: 0 })
+  }
+
   const commands: SiteSearchCommand[] = [
     {
       id: "suggest:work",
@@ -164,7 +175,12 @@ export default function SiteSearchHost(
       detail: emailAddress,
       group: "Actions",
       aliases: ["copy email"],
-      run: () => void copyToClipboard(emailAddress),
+      run: () =>
+        void copy(
+          emailAddress,
+          "Copied my email address.",
+          `Couldn't copy. My email address is ${emailAddress}.`,
+        ),
     },
     {
       id: "action:newsletter",
@@ -203,7 +219,12 @@ export default function SiteSearchHost(
       label: "Copy link to this page",
       group: "Actions",
       aliases: ["copy link", "copy url", "share"],
-      run: () => void copyToClipboard(globalThis.location.href),
+      run: () =>
+        void copy(
+          globalThis.location.href,
+          "Copied the link to this page.",
+          "Couldn't copy. Copy the link from the address bar.",
+        ),
     },
   ]
 
@@ -223,26 +244,34 @@ export default function SiteSearchHost(
   ]
 
   return (
-    <SiteSearch
-      src="/search.json"
-      fetch={(url) => fetch(url)}
-      hotkeys={hotkeys}
-      groupOrder={GROUP_ORDER}
-      searchPage="/search?q="
-      commands={commands}
-      fallback={fallback}
-      onSearched={reportSearch}
-      class="hidden"
-      labels={{
-        search: "Site search",
-        placeholder: "Search the site…",
-        empty: (query) =>
-          query.trim()
-            ? `No results for “${query.trim()}”. Try “SaaS”, “self-hosting” or “tools”, or pick an action below.`
-            : "Type a word to search pages, posts, work and tools.",
-        error:
-          "Couldn't load search results. Check your connection and try again, or reload the page.",
-      }}
-    />
+    <>
+      <SiteSearch
+        src="/search.json"
+        fetch={(url) => fetch(url)}
+        hotkeys={hotkeys}
+        groupOrder={GROUP_ORDER}
+        searchPage="/search?q="
+        commands={commands}
+        fallback={fallback}
+        onSearched={reportSearch}
+        class="hidden"
+        labels={{
+          search: "Site search",
+          placeholder: "Search the site…",
+          empty: (query) =>
+            query.trim()
+              ? `No results for “${query.trim()}”. Try “SaaS”, “self-hosting” or “tools”, or pick an action below.`
+              : "Type a word to search pages, posts, work and tools.",
+          error:
+            "Couldn't load search results. Check your connection and try again, or reload the page.",
+        }}
+      />
+      {/* At the top, clear of the phone tab bar. */}
+      <Toastr
+        toasts={toasts.list.value}
+        onDismiss={toasts.remove}
+        corner="top-right"
+      />
+    </>
   )
 }

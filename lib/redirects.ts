@@ -1,6 +1,6 @@
 // The one 301 table for URLs that no longer exist as written (#188): the old
 // `/projects` section, retired blog and project slugs, the old booking page
-// `/contact-me` (#190), and a trailing slash on a post or project URL. Every
+// `/contact-me` (#190), and a trailing slash on a `[slug]` page's URL. Every
 // entry points at a page that answers 200, never at another redirect. Pure and
 // unit-tested without a server, the same pattern lib/csp.ts uses — main.ts's
 // middleware is the only caller, and it keeps the query string (launch links
@@ -103,9 +103,9 @@ export const redirectTable: ReadonlyMap<string, string> = buildRedirectTable({
  *
  * Besides the table, a `[slug]` route 404s on a trailing slash (lib/head.ts's
  * breadcrumb comment explains why: canonical URLs never carry one), so any
- * `/blog/<slug>/`, `/work/<slug>/` or `/tools/<slug>/` redirects to the slash-free form
- * regardless of whether `<slug>` itself is valid — an unknown slug then 404s
- * the normal way.
+ * `/blog/<slug>/`, `/work/<slug>/`, `/tools/<slug>/`, `/catalog/<slug>/` or
+ * `/hackathons/<slug>/` redirects to the slash-free form regardless of whether
+ * `<slug>` itself is valid — an unknown slug then 404s the normal way.
  */
 export function redirectTarget(
   pathname: string,
@@ -115,7 +115,8 @@ export function redirectTarget(
   if (pathname === "/") return undefined
   const target = table.get(pathname)
   if (target) return target
-  return pathname.match(/^(\/(?:blog|work|tools)\/[^/]+)\/$/)?.[1] ??
+  const slashed = /^(\/(?:blog|work|tools|catalog|hackathons)\/[^/]+)\/$/
+  return pathname.match(slashed)?.[1] ??
     pathname.match(/^(\/blog\/topic\/[^/]+)\/$/)?.[1]
 }
 
@@ -124,10 +125,11 @@ export function redirectTarget(
  * ids now have their own `/blog/topic/<id>` page (#728), so a valid `tab`
  * answers a 301 to `/blog/topic/<tab>`, and any other `tab` answers a 301 to
  * `/blog`, keeping every other query parameter (launch links carry UTM tags).
- * Returns undefined for any other URL. `routes/blog/index.tsx` calls it.
+ * `/blog/?tab=` is treated the same. Returns undefined for any other URL.
+ * `routes/blog/index.tsx` calls it.
  */
 export function blogTabRedirect(url: URL): string | undefined {
-  if (url.pathname !== "/blog" || !url.searchParams.has("tab")) {
+  if (!/^\/blog\/?$/.test(url.pathname) || !url.searchParams.has("tab")) {
     return undefined
   }
   const tab = url.searchParams.get("tab") ?? ""
