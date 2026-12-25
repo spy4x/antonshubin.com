@@ -148,7 +148,6 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Design brief](design/brief.md): what every screen of Seed is for and how it should feel.
 - [Laying out a screen](design/ui-layout.md): how the SPA's screens place preact-components'
   primitives.
-- [Pursekin extraction inventory](pursekin-extraction-inventory.md)
 - [Screenshots](screenshots/): `record.ts` re-records the README's pictures.
 - [Website screenshots and social images](../apps/mpa/screenshots/README.md): how the website's
   product pictures and link cards are made.

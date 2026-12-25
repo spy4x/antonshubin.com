@@ -201,40 +201,31 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
+  async function headerOf(app: Awaited<ReturnType<typeof securedApp>>, path: string, name: string) {
+    const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
+    await response.body?.cancel()
+    return response.headers.get(name) ?? undefined
+  }
+
   it("lets the home page and the FoodRazor page, and no other page, frame the video player", async () => {
     const app = await securedApp()
-    const frameSrc = async (path: string) => {
-      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
-      await response.body?.cancel()
-      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
-    }
+    const frameSrc = async (path: string) =>
+      (await headerOf(app, path, "content-security-policy"))?.match(/frame-src [^;]*/)?.[0]
 
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
     expect(await frameSrc("/work/foodrazor")).toBe(
       "frame-src 'self' https://www.youtube-nocookie.com",
     )
-    for (
-      const path of [
-        "/page",
-        "/blog",
-        "/blog/a-post",
-        "/privacy",
-        "/how-i-work",
-        "/work",
-        "/work/truth-or-dare",
-      ]
-    ) {
+    const others = "/page /blog /blog/a-post /privacy /how-i-work /work /work/truth-or-dare"
+    for (const path of others.split(" ")) {
       expect(await frameSrc(path), path).toBeUndefined()
     }
   })
 
   it("lets /book, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
     const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
-    const frameSrc = async (path: string) => {
-      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
-      await response.body?.cancel()
-      return response.headers.get("content-security-policy")?.match(/frame-src [^;]*/)?.[0]
-    }
+    const frameSrc = async (path: string) =>
+      (await headerOf(app, path, "content-security-policy"))?.match(/frame-src [^;]*/)?.[0]
 
     expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
@@ -252,11 +243,7 @@ describe("securityHeadersMiddleware", () => {
 
   it("sends the origin as referrer from the video pages only, since YouTube refuses an embed without one", async () => {
     const app = await securedApp()
-    const referrer = async (path: string) => {
-      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
-      await response.body?.cancel()
-      return response.headers.get("referrer-policy")
-    }
+    const referrer = (path: string) => headerOf(app, path, "referrer-policy")
 
     expect(await referrer("/")).toBe("strict-origin-when-cross-origin")
     expect(await referrer("/work/foodrazor")).toBe("strict-origin-when-cross-origin")

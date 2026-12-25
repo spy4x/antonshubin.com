@@ -1,14 +1,11 @@
 import { type APIRequestContext, type Page } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "./fixtures/stack.ts"
-import { gotoApp, signIn } from "./fixtures/app.ts"
+import { gotoApp } from "./fixtures/app.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
+import { apiBase, cleanup, headers, signInOnline, signUp } from "./fixtures/notes-user.ts"
 import { openNotes } from "./fixtures/groups.ts"
-import { payForGroup, signUpWithCode } from "./fixtures/sign-up.ts"
-
-const apiBase = "http://app.localhost"
-const headers = { origin: apiBase, "sec-fetch-site": "same-origin" }
-const password = "Passw0rd!"
+import { payForGroup } from "./fixtures/sign-up.ts"
 
 const VIEWER = 1
 
@@ -18,26 +15,6 @@ test.describe.configure({ timeout: 120_000 })
 
 /** The WCAG A and AA rules axe-core checks a page against. */
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
-
-async function cleanup(request: APIRequestContext, email: string): Promise<void> {
-  const response = await request.post(`${apiBase}/api/test/cleanup-user`, {
-    data: { login: email },
-  })
-  expect.soft(response.status(), await response.text()).toBe(200)
-}
-
-async function signUp(request: APIRequestContext, email: string): Promise<void> {
-  const response = await signUpWithCode(request, `${apiBase}/api/auth/password/sign-up`, {
-    headers,
-    data: { email, password },
-  })
-  expect(response.ok(), await response.text()).toBe(true)
-}
-
-async function signInOnline(page: Page, email: string): Promise<void> {
-  await signIn(page, email, password)
-  await expect(page.locator("[data-e2e=shell-ws-status]")).toHaveText("Online")
-}
 
 /** Creates a shared group as the page's user and makes `member` a viewer of it. */
 async function sharedGroup(

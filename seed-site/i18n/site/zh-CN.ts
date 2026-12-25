@@ -116,41 +116,6 @@ export default {
   "HomeHero.lead":
     "Seed 是免费的 SaaS 启动模板，已经有真实的产品在用。注册、支付、群组和管理后台都已经能用，你只需开发你的产品独有的那部分。",
   "HomeHero.github": "在 GitHub 上查看",
-  "BuiltOnSeed.issuemill":
-    "它让我的 AI 编程智能体处理 GitHub 上的 issue，每次改动合入前都会先经过审查。我每天都在用，目前暂不接受新用户。",
-  "BuiltOnSeed.issuemillLink": "关于 Issuemill",
-  "BuiltWith.title": "基于 Seed 开发的产品：已经在运行的真实项目",
-  "BuiltWith.description":
-    "Pursekin 和 Issuemill 是我自己的两款产品，都基于免费的 SaaS 启动模板 Seed 开发。看看 Seed 为它们提供了什么，它们又各自加了什么。",
-  "BuiltWith.crumb": "基于 Seed 开发",
-  "BuiltWith.heading": "基于 Seed 开发的产品",
-  "BuiltWith.lead":
-    "这里的两款产品都是我自己的。我在 Seed 上开发它们，所以遇到的每个短板都会先在 Seed 里补上。下面是它们各自从 Seed 得到了什么，又加了什么。",
-  "BuiltWith.gave": "Seed 提供的",
-  "BuiltWith.added": "自己加的",
-  "BuiltWith.visit": "访问 <name>{site}</name>",
-  "BuiltWith.demo": "打开演示",
-  "BuiltWith.code": "在 GitHub 上查看源码",
-  "BuiltWith.end": "想做你自己的产品？<link>用 Seed 开始一个产品</link>",
-  "BuiltWith.pursekin": "面向个人或家庭的记账应用，可以随意混用多种货币。",
-  "BuiltWith.pursekinStatus": "无需账号即可打开演示。在付费云版本上线前，注册需要邀请。",
-  "BuiltWith.pursekinGave":
-    "登录、以群组和角色管理的家庭、所有设备实时同步、离线应用、九种语言、管理后台，以及部署到一台服务器。",
-  "BuiltWith.pursekinAdded":
-    "支持任意货币并能汇总的账户、预算、转账、定期付款、导出表格，以及一个 Telegram 机器人。",
-  "BuiltWith.pursekinAlt":
-    "Pursekin 的概览页，显示一个示例家庭最近 30 天的情况：收入 €3,800.00，支出 €1,534.20，结余 €2,265.80。",
-  "BuiltWith.issuemill":
-    "它让我的 AI 编程智能体处理 GitHub 上的 issue，每次改动合入前都会先经过审查。",
-  "BuiltWith.issuemillStatus": "我每天都在用。目前暂不接受新用户，代码也不公开。",
-  "BuiltWith.issuemillGave": "登录、管理后台、九种语言的网站，以及部署到一台服务器。",
-  "BuiltWith.issuemillAdded":
-    "领取 issue、运行智能体、每次合并前的审查，以及记录每次运行的仪表盘。",
-  "FeatureSignIn.mcp":
-    "MCP 端点 <code>/api/v1/mcp</code>：用户可以批准 Claude 或 Gemini 访问一个群组，并随时撤销。<guide>查看设置方法</guide>",
-  "FeaturePush.fact5":
-    "每周一封邮件摘要，汇总你的群组里有什么变化，本人开启之前保持关闭：星期几、几点和时区都在个人资料里选择",
-  "FeatureAdmin.fact4": "应用内反馈：用户按 F 发送，消息在管理后台等你处理",
   "Blog.title": "博客",
   "Blog.intro": "我们在做什么，以及一路上学到了什么。",
   "Blog.rssLabel": "订阅博客的 RSS",
@@ -252,77 +217,6 @@ export default {
   "SearchPage.title": "搜索",
   "SearchPage.description": "搜索 {site} 网站：页面、功能、价格和对比。",
   "SearchPage.label": "搜索本站",
-  "GetApp.title": "在手机或电脑上安装{site}",
-  "GetApp.description":
-    "点几下就能把{site}装到手机或电脑上。附 iPhone、iPad、Android 和电脑的步骤。无需应用商店，离线也能用。",
-  "GetApp.lead":
-    "{site}通过浏览器安装，不用去应用商店。它有自己的图标，打开方式和其他应用一样。只需点几下。",
-  "GetApp.open": "打开{site}",
-  "GetApp.benefits": "独立图标 · 全屏打开 · 离线可用 · 无需应用商店",
-  "GetApp.devices": "设备",
-  "GetApp.yourDevice": "你的设备",
-  "GetApp.notYours": "不是你的设备？在下面选择你的设备。",
-  "GetApp.unknown": "选择你的设备，查看安装步骤。",
-  "GetApp.navLink": "获取应用",
-  "GetApp.iosHeading": "iPhone 和 iPad",
-  "GetApp.iosSafari": "Safari",
-  "GetApp.iosStep1": "用上方的按钮在 Safari 中打开{site}。",
-  "GetApp.iosStep2":
-    "轻点“共享”。在 iPhone 上，它位于屏幕底部，或在 ••• 按钮里。在 iPad 上，它位于右上角。",
-  "GetApp.iosStep3":
-    "向下滚动，轻点“添加到主屏幕”。如果看到“作为网页 App 打开”，保持开启。然后轻点“添加”。",
-  "GetApp.iosDone": "{site}已添加到主屏幕。从那里打开即可。",
-  "GetApp.iosOther": "Chrome、Firefox 或 Edge",
-  "GetApp.iosOtherText": "轻点地址栏旁的“共享”，然后轻点“添加到主屏幕”，再轻点“添加”。",
-  "GetApp.inAppTitle": "请先在 Safari 中打开此页面",
-  "GetApp.inAppText":
-    "你是在其他应用（如 Instagram 或 Gmail）里打开此页面的。这些应用无法把{site}添加到主屏幕。轻点它们的 ••• 或“共享”按钮，选择“在 Safari 中打开”或“在浏览器中打开”，再按下面的步骤操作。",
-  "GetApp.iosAlt": "iPhone 上的 Safari，“共享”按钮已标出。",
-  "GetApp.androidHeading": "Android",
-  "GetApp.androidChrome": "Chrome",
-  "GetApp.androidStep1":
-    "用上方的按钮在 Chrome 中打开{site}。如果 Chrome 提示安装，轻点“安装”即可完成。",
-  "GetApp.androidStep2": "没有提示？轻点右上角的 ⋮ 菜单。",
-  "GetApp.androidStep3": "轻点“安装应用”或“添加到主屏幕”，然后轻点“安装”。",
-  "GetApp.androidDone": "{site}已和你的其他应用放在一起。从那里打开即可。",
-  "GetApp.samsung": "Samsung Internet",
-  "GetApp.samsungText":
-    "轻点地址栏中的安装图标。如果没有，打开 ≡ 菜单，轻点“添加页面至”，再轻点“主屏幕”。在其他浏览器中，在菜单里找“安装”或“添加到主屏幕”。",
-  "GetApp.androidAlt": "Android 手机上的 Chrome，⋮ 菜单已标出。",
-  "GetApp.desktopHeading": "电脑",
-  "GetApp.desktopChrome": "Chrome 或 Edge",
-  "GetApp.desktopStep1": "用上方的按钮打开{site}。",
-  "GetApp.desktopStep2":
-    "点击地址栏末端的安装图标。没有图标？在 Chrome 中，打开 ⋮ 菜单，选择“投放、保存和分享”，再选择“将网页作为应用安装”。在 Edge 中，打开 ••• 菜单，选择“应用”，再选择“将此站点作为应用安装”。",
-  "GetApp.desktopStep3": "点击“安装”。{site}会在独立窗口中打开，并和其他应用一起出现图标。",
-  "GetApp.macSafari": "Mac 上的 Safari",
-  "GetApp.macText":
-    "在菜单栏中选择“文件”，再选择“添加到程序坞”，然后点击“添加”。需要 macOS Sonoma 或更高版本。",
-  "GetApp.ipadText": "用的是 iPad？请按<link>iPhone 和 iPad 的步骤</link>操作。",
-  "GetApp.firefox": "Firefox",
-  "GetApp.firefoxText":
-    "电脑版 Firefox 暂时无法安装应用。请在 Chrome、Edge 或 Safari 中打开{site}，或继续在 Firefox 中使用。",
-  "GetApp.desktopAlt": "电脑上的 Chrome，地址栏中的安装图标已标出。",
-  "GetApp.faqHeading": "常见问题",
-  "GetApp.faqRealQ": "这是真正的应用吗？",
-  "GetApp.faqRealA":
-    "是的。它有自己的图标，在没有地址栏的独立窗口中打开，没有网络也能用。它从浏览器安装而不是从应用商店，所以不需要先下载任何东西。",
-  "GetApp.faqSafeQ": "安全吗？",
-  "GetApp.faqSafeA":
-    "安全。它和任何网站一样，运行在浏览器的保护之下。它看不到你的其他应用、文件或联系人，发送通知前会先征得你的同意。它收发的所有内容都经过加密。",
-  "GetApp.faqSpaceQ": "会占用空间吗？",
-  "GetApp.faqSpaceA":
-    "很少。它会保存自己的文件和你打开过的数据，以便离线使用。通常比应用商店里的应用小得多。",
-  "GetApp.faqRemoveQ": "怎么删除？",
-  "GetApp.faqRemoveA":
-    "在手机上，按住它的图标，然后选择移除或删除。在电脑上，打开应用的菜单并选择“卸载”，或把它拖出程序坞。你的账号会保留，随时可以重新安装。",
-  "GetApp.faqStoreQ": "App Store 或 Google Play 上有应用吗？",
-  "GetApp.faqStoreA": "还没有。你从这个页面安装的就是完整的{site}，账号和数据都一样。",
-  "GetApp.faqStoreAWithLinks":
-    "有，链接就在上方。商店里的应用和你从这个页面安装的是同一个{site}，账号也一样。",
-  "GetApp.storesHeading": "也可在应用商店获取",
-  "GetApp.appStore": "在 App Store 下载",
-  "GetApp.googlePlay": "在 Google Play 上获取",
   "SearchPage.submit": "搜索",
   "SearchPage.prompt": "输入你要找的内容，比如“价格”或“Stripe”。",
   "SearchPage.results": "“{query}”的搜索结果",

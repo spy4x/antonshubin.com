@@ -116,6 +116,7 @@ e2e/mpa/get-app.mpa.ts
 e2e/mpa/not-found.mpa.ts
 apps/mpa/feature-tiers.tsx
 apps/mpa/compare-posts.test.ts
+apps/mpa/post-links.test.ts
 apps/mpa/static/video/admin-panel-poster-960.webp
 apps/mpa/static/video/admin-panel-users-1280.webp
 docs/screenshots/admin-video-addresses.ts

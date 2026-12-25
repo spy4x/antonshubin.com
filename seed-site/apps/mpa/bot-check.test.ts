@@ -152,23 +152,23 @@ describe("the subscribe page with the bot check on", () => {
       Response.json({
         error: {
           code: "bad_request",
-          message: REFUSED,
+          message: "The API's own words.",
           fields: { [BOT_CHECK_FIELD]: { code: BOT_CHECK_FIELD_CODE } },
         },
       }, { status: 400 })
     )
 
     const response = await app(
-      formPost({ ...subscription, [BOT_CHECK_FIELD]: "token-1" }, "/de/subscribe"),
+      formPost({ ...subscription, [BOT_CHECK_FIELD]: "token-1" }),
     )
 
     expect(response.status).toBe(400)
     const page = await response.text()
     expect(page).toMatch(
-      /<p role="alert" [^>]*autofocus[^>]*>Bestätige, dass du ein Mensch bist, und versuche es noch einmal\.<\/p>/,
+      /<p role="alert" [^>]*autofocus[^>]*>Confirm you are a person, then try again\.<\/p>/,
     )
-    // The API's own message is English whatever the page's language.
-    expect(page).not.toContain(REFUSED)
+    // The page words the refusal itself, never with the API's message.
+    expect(page).not.toContain("own words")
     expect(page).not.toContain(`id="subscribe-email-error"`)
   })
 
@@ -192,10 +192,10 @@ describe("the subscribe page with the bot check on", () => {
   it("words the widget's own load error in the page's language", async () => {
     const { app } = subscribePage()
 
-    const page = await (await app(new Request(`${config.webAppOrigin}/de/subscribe`))).text()
+    const page = await (await app(new Request(`${config.webAppOrigin}/subscribe`))).text()
 
     expect(page).toMatch(/<p role="alert" [^>]*>[^<]+<\/p><script src="https:\/\/challenges/)
-    expect(page).not.toContain(`The bot check did not load`)
+    expect(page).toContain(`The bot check did not load`)
   })
 
   it("says only that the bot check needs JavaScript, focused, when the form comes from a browser without it", async () => {

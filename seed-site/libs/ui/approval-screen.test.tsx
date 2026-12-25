@@ -39,7 +39,7 @@ const PROPS: ApprovalScreenProps = {
 }
 
 /** What the page shows as it is: the brand, the names people and the app chose, an address. */
-const DATA = ["Seed", "claude.ai", "Claude", "ada@example.com", "Home", "Work"]
+const DATA = ["Anton Shubin", "claude.ai", "Claude", "ada@example.com", "Home", "Work"]
 
 /** The page `node` renders to, read as a browser without scripts reads it. */
 function page(node: VNode) {

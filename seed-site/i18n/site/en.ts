@@ -122,45 +122,6 @@ export default {
   "HomeHero.lead":
     "Seed is the free SaaS starter that real products run on. Sign-up, payments, groups and an admin panel already work, so you build only the part that makes your product yours.",
   "HomeHero.github": "View on GitHub",
-  "BuiltOnSeed.issuemill":
-    "It runs my AI coding agents on GitHub issues, with a review before every change goes in. I use it every day, and it takes no new users yet.",
-  "BuiltOnSeed.issuemillLink": "About Issuemill",
-  "BuiltWith.title": "Built with Seed: products running on it",
-  "BuiltWith.description":
-    "Pursekin and Issuemill, two of my own products, are built on Seed, the free SaaS starter. See what Seed gave each one and what each added.",
-  "BuiltWith.crumb": "Built with Seed",
-  "BuiltWith.heading": "Products built with Seed",
-  "BuiltWith.lead":
-    "Both products here are mine. I build them on Seed, so every gap I hit gets fixed in Seed first. Here is what each one took from it and what it added.",
-  "BuiltWith.gave": "What Seed gave it",
-  "BuiltWith.added": "What it added",
-  "BuiltWith.visit": "Visit <name>{site}</name>",
-  "BuiltWith.demo": "Open the demo",
-  "BuiltWith.code": "Source on GitHub",
-  "BuiltWith.end": "Want to build yours? <link>Start a product from Seed</link>",
-  "BuiltWith.pursekin": "A finance tracker for a person or a family, in any mix of currencies.",
-  "BuiltWith.pursekinStatus":
-    "The demo opens without an account. Sign-up is by invitation until its paid cloud opens.",
-  "BuiltWith.pursekinGave":
-    "Sign-in, households as groups with roles, live sync on every device, the offline app, nine languages, the admin panel and deploy to one server.",
-  "BuiltWith.pursekinAdded":
-    "Accounts in any currency with one total, budgets, transfers, repeating payments, spreadsheet export and a Telegram bot.",
-  "BuiltWith.pursekinAlt":
-    "Pursekin's overview of a sample household for the last 30 days: €3,800.00 of income, €1,534.20 of spending, and €2,265.80 kept.",
-  "BuiltWith.issuemill":
-    "It runs my AI coding agents on GitHub issues, with a review before every change goes in.",
-  "BuiltWith.issuemillStatus":
-    "I use it every day. It takes no new users yet, and its code is private.",
-  "BuiltWith.issuemillGave":
-    "Sign-in, the admin panel, its website in nine languages and deploy to one server.",
-  "BuiltWith.issuemillAdded":
-    "Picking up issues, running the agents, the review before each merge, and a dashboard of every run.",
-  "FeatureSignIn.mcp":
-    "An MCP endpoint, <code>/api/v1/mcp</code>: a person approves Claude or Gemini for one group and can revoke it at any time. <guide>Set it up</guide>",
-  "FeaturePush.fact5":
-    "A weekly e-mail digest of what changed in your groups, off until a person turns it on: they pick the weekday, the hour and the time zone in their profile",
-  "FeatureAdmin.fact4":
-    "In-app feedback: people press F in the app, and their messages wait in the admin app",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",
@@ -266,80 +227,6 @@ export default {
   "SearchPage.description":
     "Search the {site} website: its pages, features, pricing and comparison.",
   "SearchPage.label": "Search the site",
-  "GetApp.title": "Install {site} on your phone or computer",
-  "GetApp.description":
-    "Put {site} on your phone or computer in a few taps. Steps for iPhone, iPad, Android and computers. No app store, and it works offline.",
-  "GetApp.lead":
-    "{site} installs from your browser, not from an app store. It gets its own icon and opens like any other app. It takes a few taps.",
-  "GetApp.open": "Open {site}",
-  "GetApp.benefits": "Its own icon · Opens full screen · Works offline · No app store needed",
-  "GetApp.devices": "Devices",
-  "GetApp.yourDevice": "Your device",
-  "GetApp.notYours": "Not your device? Pick yours below.",
-  "GetApp.unknown": "Pick your device to see the steps.",
-  "GetApp.navLink": "Get the app",
-  "GetApp.iosHeading": "iPhone and iPad",
-  "GetApp.iosSafari": "Safari",
-  "GetApp.iosStep1": "Open {site} in Safari with the button above.",
-  "GetApp.iosStep2":
-    'Tap "Share". On iPhone it is at the bottom of the screen, or behind the ••• button. On iPad it is at the top right.',
-  "GetApp.iosStep3":
-    'Scroll down and tap "Add to Home Screen". If you see "Open as Web App", leave it on. Then tap "Add".',
-  "GetApp.iosDone": "{site} is now on your Home Screen. Open it from there.",
-  "GetApp.iosOther": "Chrome, Firefox or Edge",
-  "GetApp.iosOtherText":
-    'Tap "Share" next to the address bar, then "Add to Home Screen", then "Add".',
-  "GetApp.inAppTitle": "Open this page in Safari first",
-  "GetApp.inAppText":
-    'You opened this page inside another app, such as Instagram or Gmail. Those apps can\'t add {site} to your Home Screen. Tap their ••• or Share button, choose "Open in Safari" or "Open in browser", then follow the steps below.',
-  "GetApp.iosAlt": "Safari on an iPhone, with the Share button marked.",
-  "GetApp.androidHeading": "Android",
-  "GetApp.androidChrome": "Chrome",
-  "GetApp.androidStep1":
-    'Open {site} in Chrome with the button above. If Chrome offers to install it, tap "Install". You\'re done.',
-  "GetApp.androidStep2": "No offer? Tap the ⋮ menu at the top right.",
-  "GetApp.androidStep3": 'Tap "Install app" or "Add to Home screen", then "Install".',
-  "GetApp.androidDone": "{site} is now with your other apps. Open it from there.",
-  "GetApp.samsung": "Samsung Internet",
-  "GetApp.samsungText":
-    'Tap the install icon in the address bar. If there isn\'t one, open the ≡ menu and tap "Add page to", then "Home screen". In another browser, look for "Install" or "Add to Home screen" in its menu.',
-  "GetApp.androidAlt": "Chrome on an Android phone, with the ⋮ menu marked.",
-  "GetApp.desktopHeading": "Computer",
-  "GetApp.desktopChrome": "Chrome or Edge",
-  "GetApp.desktopStep1": "Open {site} with the button above.",
-  "GetApp.desktopStep2":
-    'Click the install icon at the end of the address bar. No icon? In Chrome, open the ⋮ menu, then "Cast, save, and share", then "Install page as app". In Edge, open the ••• menu, then "Apps", then "Install this site as an app".',
-  "GetApp.desktopStep3":
-    'Click "Install". {site} opens in its own window and gets an icon with your other apps.',
-  "GetApp.macSafari": "Safari on a Mac",
-  "GetApp.macText":
-    'In the menu bar, choose File, then "Add to Dock", then click "Add". This needs macOS Sonoma or later.',
-  "GetApp.ipadText": "On an iPad? Use the <link>iPhone and iPad steps</link>.",
-  "GetApp.firefox": "Firefox",
-  "GetApp.firefoxText":
-    "Firefox on a computer can't install apps yet. Open {site} in Chrome, Edge or Safari, or keep using it in Firefox.",
-  "GetApp.desktopAlt": "Chrome on a computer, with the install icon in the address bar marked.",
-  "GetApp.faqHeading": "Questions",
-  "GetApp.faqRealQ": "Is it a real app?",
-  "GetApp.faqRealA":
-    "Yes. It has its own icon, opens in its own window without the address bar and works without internet. It installs from your browser instead of a store, so there is nothing to download first.",
-  "GetApp.faqSafeQ": "Is it safe?",
-  "GetApp.faqSafeA":
-    "Yes. It runs inside your browser's protections, like any website. It can't see your other apps, files or contacts, and it asks before it sends notifications. Everything it sends and receives is encrypted.",
-  "GetApp.faqSpaceQ": "Does it take up space?",
-  "GetApp.faqSpaceA":
-    "Very little. It keeps its own files and the data you've opened, so it works without internet. That is usually much less than an app from a store.",
-  "GetApp.faqRemoveQ": "How do I remove it?",
-  "GetApp.faqRemoveA":
-    'On a phone, touch and hold its icon, then choose to remove or delete it. On a computer, open the app\'s menu and choose "Uninstall", or drag it out of the Dock. Your account stays, and you can install it again at any time.',
-  "GetApp.faqStoreQ": "Is there an app in the App Store or Google Play?",
-  "GetApp.faqStoreA":
-    "Not yet. The app you install from this page is the full {site}, with the same account and data.",
-  "GetApp.faqStoreAWithLinks":
-    "Yes, the links are above. The store app and the one you install from this page are the same {site}, with the same account.",
-  "GetApp.storesHeading": "Also in app stores",
-  "GetApp.appStore": "Download on the App Store",
-  "GetApp.googlePlay": "Get it on Google Play",
   "SearchPage.submit": "Search",
   "SearchPage.prompt": "Type what you are looking for, such as “pricing” or “Stripe”.",
   "SearchPage.results": "Results for “{query}”",

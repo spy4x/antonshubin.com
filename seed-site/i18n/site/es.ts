@@ -126,46 +126,6 @@ export default {
   "HomeHero.lead":
     "Seed es el starter SaaS gratuito en el que se apoyan productos reales. El registro, los pagos, los grupos y el panel de administración ya funcionan, así que solo construyes lo que hace único a tu producto.",
   "HomeHero.github": "Ver en GitHub",
-  "BuiltOnSeed.issuemill":
-    "Pone a trabajar a mis agentes de IA de programación en issues de GitHub, con una revisión antes de que entre cada cambio. Lo uso todos los días, y aún no acepta usuarios nuevos.",
-  "BuiltOnSeed.issuemillLink": "Sobre Issuemill",
-  "BuiltWith.title": "Hecho con Seed: productos que funcionan con él",
-  "BuiltWith.description":
-    "Pursekin e Issuemill, dos productos míos, están hechos con Seed, el starter SaaS gratuito. Mira qué le dio Seed a cada uno y qué añadió cada uno.",
-  "BuiltWith.crumb": "Hecho con Seed",
-  "BuiltWith.heading": "Productos hechos con Seed",
-  "BuiltWith.lead":
-    "Los dos productos de esta página son míos. Los construyo con Seed, así que cada carencia que encuentro la arreglo primero en Seed. Esto es lo que cada uno tomó de él y lo que añadió.",
-  "BuiltWith.gave": "Lo que le dio Seed",
-  "BuiltWith.added": "Lo que añadió",
-  "BuiltWith.visit": "Visitar <name>{site}</name>",
-  "BuiltWith.demo": "Abrir la demo",
-  "BuiltWith.code": "Código en GitHub",
-  "BuiltWith.end": "¿Quieres crear el tuyo? <link>Empieza un producto con Seed</link>",
-  "BuiltWith.pursekin":
-    "Una app de finanzas para una persona o una familia, con cualquier combinación de monedas.",
-  "BuiltWith.pursekinStatus":
-    "La demo se abre sin cuenta. El registro es solo por invitación hasta que abra su versión de pago en la nube.",
-  "BuiltWith.pursekinGave":
-    "Inicio de sesión, hogares como grupos con roles, sincronización en vivo en todos los dispositivos, la app sin conexión, nueve idiomas, el panel de administración y el despliegue en un solo servidor.",
-  "BuiltWith.pursekinAdded":
-    "Cuentas en cualquier moneda con un total único, presupuestos, transferencias, pagos recurrentes, exportación a hoja de cálculo y un bot de Telegram.",
-  "BuiltWith.pursekinAlt":
-    "Resumen de Pursekin de un hogar de ejemplo en los últimos 30 días: 3800,00 € de ingresos, 1534,20 € de gastos y 2265,80 € ahorrados.",
-  "BuiltWith.issuemill":
-    "Pone a trabajar a mis agentes de IA de programación en issues de GitHub, con una revisión antes de que entre cada cambio.",
-  "BuiltWith.issuemillStatus":
-    "Lo uso todos los días. Aún no acepta usuarios nuevos, y su código es privado.",
-  "BuiltWith.issuemillGave":
-    "Inicio de sesión, el panel de administración, su sitio web en nueve idiomas y el despliegue en un solo servidor.",
-  "BuiltWith.issuemillAdded":
-    "Tomar issues, ejecutar los agentes, la revisión antes de cada merge y un panel con cada ejecución.",
-  "FeatureSignIn.mcp":
-    "Un endpoint MCP, <code>/api/v1/mcp</code>: cada persona aprueba Claude o Gemini para un grupo y puede revocarlo cuando quiera. <guide>Cómo configurarlo</guide>",
-  "FeaturePush.fact5":
-    "Un resumen semanal por correo de lo que cambió en tus grupos, desactivado hasta que alguien lo activa: elige el día, la hora y la zona horaria en su perfil",
-  "FeatureAdmin.fact4":
-    "Comentarios desde la app: la gente pulsa F y su mensaje espera en la app de administración",
   "Blog.title": "Blog",
   "Blog.intro": "Lo que estamos construyendo y lo que aprendemos por el camino.",
   "Blog.rssLabel": "Suscríbete al feed RSS del blog",
@@ -274,83 +234,6 @@ export default {
   "SearchPage.description":
     "Busca en el sitio de {site}: páginas, funciones, precios y comparativa.",
   "SearchPage.label": "Buscar en el sitio",
-  "GetApp.title": "Instala {site} en tu móvil o tu ordenador",
-  "GetApp.description":
-    "Ten {site} en tu móvil o tu ordenador con unos toques. Pasos para iPhone, iPad, Android y ordenadores. Sin tienda de apps, y funciona sin conexión.",
-  "GetApp.lead":
-    "{site} se instala desde tu navegador, no desde una tienda de apps. Tiene su propio icono y se abre como cualquier otra app. Solo te lleva unos toques.",
-  "GetApp.open": "Abrir {site}",
-  "GetApp.benefits":
-    "Su propio icono · Se abre a pantalla completa · Funciona sin conexión · Sin tienda de apps",
-  "GetApp.devices": "Dispositivos",
-  "GetApp.yourDevice": "Tu dispositivo",
-  "GetApp.notYours": "¿No es tu dispositivo? Elige el tuyo abajo.",
-  "GetApp.unknown": "Elige tu dispositivo para ver los pasos.",
-  "GetApp.navLink": "Obtener la app",
-  "GetApp.iosHeading": "iPhone y iPad",
-  "GetApp.iosSafari": "Safari",
-  "GetApp.iosStep1": "Abre {site} en Safari con el botón de arriba.",
-  "GetApp.iosStep2":
-    "Toca «Compartir». En el iPhone está en la parte inferior de la pantalla o detrás del botón •••. En el iPad está arriba a la derecha.",
-  "GetApp.iosStep3":
-    "Desplázate hacia abajo y toca «Añadir a pantalla de inicio». Si ves «Abrir como app web», déjalo activado. Después toca «Añadir».",
-  "GetApp.iosDone": "{site} ya está en tu pantalla de inicio. Ábrelo desde ahí.",
-  "GetApp.iosOther": "Chrome, Firefox o Edge",
-  "GetApp.iosOtherText":
-    "Toca «Compartir» junto a la barra de direcciones, luego «Añadir a pantalla de inicio» y después «Añadir».",
-  "GetApp.inAppTitle": "Abre primero esta página en Safari",
-  "GetApp.inAppText":
-    "Abriste esta página dentro de otra app, como Instagram o Gmail. Esas apps no pueden añadir {site} a tu pantalla de inicio. Toca su botón ••• o «Compartir», elige «Abrir en Safari» o «Abrir en el navegador» y sigue los pasos de abajo.",
-  "GetApp.iosAlt": "Safari en un iPhone, con el botón Compartir marcado.",
-  "GetApp.androidHeading": "Android",
-  "GetApp.androidChrome": "Chrome",
-  "GetApp.androidStep1":
-    "Abre {site} en Chrome con el botón de arriba. Si Chrome te ofrece instalarlo, toca «Instalar». Listo.",
-  "GetApp.androidStep2": "¿No aparece? Toca el menú ⋮ arriba a la derecha.",
-  "GetApp.androidStep3":
-    "Toca «Instalar aplicación» o «Añadir a pantalla de inicio» y después «Instalar».",
-  "GetApp.androidDone": "{site} ya está con tus otras apps. Ábrelo desde ahí.",
-  "GetApp.samsung": "Samsung Internet",
-  "GetApp.samsungText":
-    "Toca el icono de instalar en la barra de direcciones. Si no está, abre el menú ≡ y toca «Añadir página a» y después «Pantalla de inicio». En otro navegador, busca «Instalar» o «Añadir a pantalla de inicio» en su menú.",
-  "GetApp.androidAlt": "Chrome en un móvil Android, con el menú ⋮ marcado.",
-  "GetApp.desktopHeading": "Ordenador",
-  "GetApp.desktopChrome": "Chrome o Edge",
-  "GetApp.desktopStep1": "Abre {site} con el botón de arriba.",
-  "GetApp.desktopStep2":
-    "Haz clic en el icono de instalar al final de la barra de direcciones. ¿No hay icono? En Chrome, abre el menú ⋮, luego «Enviar, guardar y compartir» y después «Instalar página como aplicación». En Edge, abre el menú •••, luego «Aplicaciones» y después «Instalar este sitio como una aplicación».",
-  "GetApp.desktopStep3":
-    "Haz clic en «Instalar». {site} se abre en su propia ventana y aparece con un icono junto a tus otras apps.",
-  "GetApp.macSafari": "Safari en un Mac",
-  "GetApp.macText":
-    "En la barra de menús, elige «Archivo», luego «Añadir al Dock» y haz clic en «Añadir». Necesitas macOS Sonoma o posterior.",
-  "GetApp.ipadText": "¿Tienes un iPad? Sigue los <link>pasos para iPhone y iPad</link>.",
-  "GetApp.firefox": "Firefox",
-  "GetApp.firefoxText":
-    "Firefox en el ordenador aún no puede instalar apps. Abre {site} en Chrome, Edge o Safari, o sigue usándolo en Firefox.",
-  "GetApp.desktopAlt":
-    "Chrome en un ordenador, con el icono de instalar de la barra de direcciones marcado.",
-  "GetApp.faqHeading": "Preguntas",
-  "GetApp.faqRealQ": "¿Es una app de verdad?",
-  "GetApp.faqRealA":
-    "Sí. Tiene su propio icono, se abre en su propia ventana sin barra de direcciones y funciona sin internet. Se instala desde tu navegador en lugar de una tienda, así que no hay nada que descargar antes.",
-  "GetApp.faqSafeQ": "¿Es segura?",
-  "GetApp.faqSafeA":
-    "Sí. Funciona dentro de las protecciones de tu navegador, como cualquier web. No puede ver tus otras apps, archivos ni contactos, y te pregunta antes de enviarte notificaciones. Todo lo que envía y recibe va cifrado.",
-  "GetApp.faqSpaceQ": "¿Ocupa espacio?",
-  "GetApp.faqSpaceA":
-    "Muy poco. Guarda sus propios archivos y los datos que has abierto, para funcionar sin internet. Suele ser mucho menos que una app de tienda.",
-  "GetApp.faqRemoveQ": "¿Cómo la quito?",
-  "GetApp.faqRemoveA":
-    "En el móvil, mantén pulsado su icono y elige quitarla o eliminarla. En el ordenador, abre el menú de la app y elige «Desinstalar», o sácala del Dock arrastrándola. Tu cuenta se mantiene y puedes volver a instalarla cuando quieras.",
-  "GetApp.faqStoreQ": "¿Hay una app en el App Store o en Google Play?",
-  "GetApp.faqStoreA":
-    "Todavía no. La app que instalas desde esta página es {site} completo, con la misma cuenta y los mismos datos.",
-  "GetApp.faqStoreAWithLinks":
-    "Sí, los enlaces están arriba. La app de la tienda y la que instalas desde esta página son el mismo {site}, con la misma cuenta.",
-  "GetApp.storesHeading": "También en las tiendas de apps",
-  "GetApp.appStore": "Descárgalo en el App Store",
-  "GetApp.googlePlay": "Disponible en Google Play",
   "SearchPage.submit": "Buscar",
   "SearchPage.prompt": "Escribe lo que buscas, por ejemplo «precios» o «Stripe».",
   "SearchPage.results": "Resultados para «{query}»",
