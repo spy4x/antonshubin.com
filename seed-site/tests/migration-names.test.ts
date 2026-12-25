@@ -16,7 +16,8 @@
  */
 
 import { expect } from "@std/expect"
-import { fromFileUrl, join } from "@std/path"
+import { existsSync } from "@std/fs"
+import { dirname, fromFileUrl, join, relative } from "@std/path"
 import { gitAt } from "../apps/mpa/changelog-write.ts"
 
 const ROOT = fromFileUrl(new URL("..", import.meta.url))
@@ -69,11 +70,15 @@ export function nameProblems(
 
 /** `nameProblems` for the repository in `root`, its files on disk against its git history. */
 export async function migrationProblems(root: string): Promise<string[]> {
-  const git = gitAt(root)
+  // The repository may hold this folder below its own root (antonshubin.com's seed-site/).
+  let top = root
+  while (!existsSync(join(top, `.git`)) && dirname(top) !== top) top = dirname(top)
+  const git = gitAt(top)
+  const folder = join(relative(top, root), FOLDER)
   // The runner skips anything that is not a file, so a directory or a link never counts as a
   // migration. Git gives a file a mode that starts with 100, and the name follows a tab.
   const namesAt = async (commit: string) =>
-    (await git(["ls-tree", "-z", `${commit}:${FOLDER}`])).split("\0")
+    (await git(["ls-tree", "-z", `${commit}:${folder}`])).split("\0")
       .filter((entry) => entry.startsWith("100")).map((entry) => entry.split("\t")[1])
   const entries = [...Deno.readDirSync(join(root, FOLDER))]
   const inTree = entries.filter((entry) => entry.isFile).map((entry) => entry.name)
