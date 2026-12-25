@@ -86,10 +86,11 @@ deno task env:decrypt
 
 A deploy that fails anywhere from the first upload to the build id check puts
 the running version back by itself and still exits with an error: a failed
-upload or build, a container that does not become healthy within 90 s
-(`compose.yml`'s health check), a `/sw.js` that does not serve the new build, or
-a failed build id check. It prints which version is live, or that the site is
-not confirmed up. The very first deploy of a server has nothing to restore.
+upload or build, a failed change of `data/`'s owner ("Subscriber data"), a
+container that does not become healthy within 90 s (`compose.yml`'s health
+check), a `/sw.js` that does not serve the new build, or a failed build id
+check. It prints which version is live, or that the site is not confirmed up.
+The very first deploy of a server has nothing to restore.
 
 To roll back by hand:
 
@@ -216,19 +217,30 @@ leave it) and, only after it found the list unparseable,
 `subscribers.json.invalid`: a copy of the text it refused. While the list does
 not parse, subscribing and unsubscribing answer 500 and the log says why; repair
 `subscribers.json` (or restore it, below), then delete the `.invalid` copy.
+After editing it as root, give it back to the site's user (below).
 
 Three things keep it there:
 
 - `scripts/deploy.ts` excludes `/data/` from its `rsync --delete`, and rsync
   never deletes or overwrites an excluded path. `.dockerignore` lists `/data/`
   too, so a local copy never ends up in the image.
-- The deploy runs `mkdir -p data` before `docker compose up`, so the directory
-  belongs to the deploy user. Docker would create a missing one as root.
+- The site runs as the image's `deno` user (uid 1993), not as root. On every
+  deploy, after the build and before the new container starts, a one-off root
+  container gives `data/` and everything in it to that user
+  (`scripts/deploy-rollback.ts`, `upCommand`). `mkdir -p data` runs first, so a
+  new host gets the directory too.
 - The mount carries `:z`. SELinux is enforcing on cloudlab; `:z` relabels the
   directory `container_file_t` so the container may write to it.
 
-The app runs as root inside the container, so the file on the host is owned by
-root. Read it with `sudo cat`.
+So the files on the host belong to uid 1993: read them with `sudo cat`. A file
+you create or replace there as root must be given back, or the site may be
+unable to write it. `data/` itself has the right owner after a deploy, so copy
+it from there:
+
+```bash
+DATA=~spy4x/apps/antonshubin.com/data
+chown -R --reference="$DATA" "$DATA" # in a root shell
+```
 
 ### Stored briefs
 
@@ -349,6 +361,8 @@ fi
 # Snapshot older than about three days: do "An older snapshot" below first.
 # This adds the backup's rows to the list and leaves out whoever unsubscribed.
 # On an error, stop here and fix what it names, then run it again.
+# The script runs as the site's user, so first give it what root created above.
+chown -R --reference="$DST" "$DST"
 docker exec -i antonshubincom-web \
   deno run -A scripts/restore-subscribers.ts data/subscribers.json.restore &&
   rm -f "$LIST.restore" "$LIST.restore.invalid"
@@ -364,6 +378,8 @@ if [ -f "$SRC/newsletter-log.json" ] &&
     [ ! -f "$DST/newsletter-log.json.journal" ] &&
     cp "$SRC/newsletter-log.json.journal" "$DST/newsletter-log.json.journal"
 fi
+# The site writes the sent log too.
+chown -R --reference="$DST" "$DST"
 rm -rf /tmp/antonshubin-restore
 ```
 
@@ -395,15 +411,17 @@ the script:
 flock "$LIST.lock" sh -c 'jq -s "add | group_by(.mark) | map(max_by(.at))" \
   "$1" "$2" > "$1.new" && mv "$1.new" "$1"' \
   sh "$LIST.unsubscribed" "$NEWER/subscribers.json.unsubscribed"
+chown -R --reference="$DST" "$DST"
 ```
 
 **A damaged unsubscribe record.** The script refuses to run, and so does every
 new sign-up. Do not delete the record. Repair a copy by hand (a JSON array of
 `{ "mark": "...", "at": "<ISO date>" }`, keeping every entry you can read), move
 it into place under `flock "$LIST.lock"`, and merge the backup's record into it
-with the command above. The next unsubscribe on a damaged record keeps its text
-in `subscribers.json.unsubscribed.invalid.<time>` and starts a new one, so if
-such a file exists, merge its entries back the same way before a restore.
+with the command above, which also gives the files back to the site's user. The
+next unsubscribe on a damaged record keeps its text in
+`subscribers.json.unsubscribed.invalid.<time>` and starts a new one, so if such
+a file exists, merge its entries back the same way before a restore.
 
 ## Trusted proxy
 

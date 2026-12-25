@@ -185,7 +185,8 @@ ssh cloudlab 'sudo cat ~/apps/antonshubin.com/data/newsletter-log.json.journal'
 
 ## Viewing subscribers
 
-The file is on cloudlab and owned by root:
+The file is on cloudlab and owned by the site's user in the container (uid
+1993):
 
 ```bash
 ssh cloudlab 'sudo cat ~/apps/antonshubin.com/data/subscribers.json'

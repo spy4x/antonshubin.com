@@ -201,6 +201,10 @@ process), which doesn't build either — it relies on running after
 `deno task test` inside `check`, and fails loudly (not silently) on its own
 before a build.
 
+`startSite()` starts the server with the permissions of the `start` task in
+`deno.json`, which the live site runs, plus read and write on the OS temp
+directory. So a feature that needs a new permission fails in CI.
+
 **How to add a rendered-page guard.** Call `startSite()`, fetch with
 `site.html()` or `site.get()`, assert with `count()`/`visibleText()`/`jsonLd()`,
 then `await site.stop()` in a `finally`. Consume or cancel every response body
