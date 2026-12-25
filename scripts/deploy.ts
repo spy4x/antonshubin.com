@@ -1,6 +1,6 @@
 #!/usr/bin/env -S deno run -A
 /**
- * Deploy to the cloud server: rsync source + env files, docker compose up --build
+ * Deploy to the cloud server: rsync source + env file, docker compose up --build
  *
  * Never edits a tracked file — the build id that routes/sw.js.ts prints
  * comes from BUILD_ID, set below to the local commit hash and passed to the
@@ -8,15 +8,18 @@
  *
  * Usage:
  *   deno task deploy           # production → antonshubin.com
+ *   deno task deploy --older-commit   # an older commit of origin/main
  *
  * Steps:
  *  -  Wait for a deploy already running on this machine, up to 30 minutes
  *     (scripts/deploy-lock.ts, #942)
+ *  -  Fetch main and refuse an uncommitted change, or a HEAD that is not
+ *     origin/main (scripts/deploy-source-check.ts, #1089)
  *  0. Load every blog post as the server does and stop the deploy if one
  *     fails, such as a missing cover file (scripts/posts-check.ts, #928)
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
- *  2. Rsync env files separately (blocked by .dockerignore from step 1)
+ *  2. Rsync .env.prod separately (blocked by .dockerignore from step 1)
  *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash>
  *     docker compose up -d --build --wait, which fails unless the container
  *     becomes healthy
@@ -61,6 +64,7 @@ import {
   sshCommand,
   upCommand,
 } from "./deploy-rollback.ts"
+import { checkDeploySource } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
 
@@ -116,14 +120,20 @@ function cloudflareToken(): string | undefined {
   }
 }
 
-/** Runs git in this checkout for the purge's static/ diff. */
-async function git(args: string[]): Promise<{ code: number; stdout: string }> {
+/** Runs git in this checkout: the source check and the purge's static/ diff. */
+async function git(
+  args: string[],
+): Promise<{ code: number; stdout: string; stderr: string }> {
   const o = await new Deno.Command("git", {
     args,
     stdout: "piped",
-    stderr: "null",
+    stderr: "piped",
   }).output()
-  return { code: o.code, stdout: new TextDecoder().decode(o.stdout) }
+  return {
+    code: o.code,
+    stdout: new TextDecoder().decode(o.stdout),
+    stderr: new TextDecoder().decode(o.stderr),
+  }
 }
 
 try {
@@ -134,6 +144,10 @@ try {
   const home = Deno.env.get("HOME")
   if (!home) throw new Error("HOME is not set: the deploy lock needs it")
   await acquireDeployLock(deployLockPath(home, SERVER, REMOTE_PATH))
+
+  // Only clean, merged code goes live: checked before the server hears of this
+  // deploy (scripts/deploy-source-check.ts, #1089).
+  await checkDeploySource(git, Deno.args.includes("--older-commit"))
 
   // Step 0: refuse a build whose posts fail to load, before anything reaches
   // the server (scripts/posts-check.ts).
@@ -190,9 +204,9 @@ try {
     }
     console.log(r1.stdout)
 
-    // Step 2: env files (bypass dockerignore)
-    console.log("  rsync env files...")
-    const r2 = await run(`rsync -avz .env ${TARGET.envFile} ${REMOTE}`)
+    // Step 2: env file (bypasses dockerignore)
+    console.log("  rsync env file...")
+    const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)
     if (r2.code !== 0) {
       throw new Error(r2.stderr)
     }

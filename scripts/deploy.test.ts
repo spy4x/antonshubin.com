@@ -2,7 +2,8 @@
 // (data/subscribers.json) alive across deploys. Losing any one of them lets a
 // deploy empty or overwrite the list, and nothing else would notice until a
 // newsletter reached nobody. See docs/deploy.md "Subscriber data".
-import { assert } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { globToRegExp } from "@std/path"
 
 function read(path: string): string {
   return Deno.readTextFileSync(new URL(`../${path}`, import.meta.url))
@@ -59,14 +60,73 @@ Deno.test("the Cloudflare token file is never committed or uploaded", () => {
     lines(".dockerignore").includes(".env.*"),
     ".dockerignore must list .env.*, which keeps .env.deploy out of the source rsync",
   )
-  const envRsync = read("scripts/deploy.ts").split("\n").find((line) =>
-    line.includes("rsync -avz .env")
-  )
-  assert(envRsync, "scripts/deploy.ts no longer has the env-file rsync step")
+})
+
+// compose.yml reads .env.prod alone, and a fresh worktree has no .env (#1089).
+// The exact line also keeps .env.deploy off the server.
+Deno.test("the env rsync uploads only the target's env file", () => {
   assert(
-    !envRsync.includes(".env.deploy"),
-    "the env-file rsync must not upload .env.deploy",
+    lines("scripts/deploy.ts").includes('envFile: ".env.prod",'),
+    "TARGET.envFile must be .env.prod",
   )
+  assertEquals(
+    lines("scripts/deploy.ts").filter((line) =>
+      line.includes("rsync -avz") && !line.includes("--delete")
+    ),
+    ["const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)"],
+  )
+})
+
+Deno.test("the deploy checks its source after the lock, before the server", () => {
+  const source = read("scripts/deploy.ts")
+  const lock = source.indexOf("await acquireDeployLock(")
+  const check = source.indexOf(
+    'await checkDeploySource(git, Deno.args.includes("--older-commit"))',
+  )
+  assert(lock >= 0 && check > lock, "checkDeploySource must follow the lock")
+  for (
+    const later of [
+      "\n  checkPosts()",
+      "await run(",
+      "await liveBuildId(TARGET.domain",
+      "rsync -avz --delete",
+    ]
+  ) {
+    assert(
+      check < source.indexOf(later),
+      `checkDeploySource must run before ${later.trim()}`,
+    )
+  }
+})
+
+/** True when a .dockerignore entry keeps a .gitignore entry out of the upload. */
+function dockerignored(entry: string): boolean {
+  return lines(".dockerignore").some((rule) =>
+    rule === entry ||
+    (rule.endsWith("/") && entry.startsWith(rule.replace(/^\//, ""))) ||
+    (rule.includes("*") && globToRegExp(rule).test(entry))
+  )
+}
+
+// The source rsync and the image both read .dockerignore, so a file git ignores
+// but .dockerignore does not is uploaded (#1089).
+Deno.test("every .gitignore entry is also in .dockerignore", () => {
+  // Written by the deploy itself and uploaded on purpose (#495).
+  const uploaded = "lib/sitemap-lastmod.json"
+  const ignored = lines(".gitignore").filter((line) =>
+    line && !line.startsWith("#")
+  )
+  assert(ignored.includes(uploaded), `.gitignore no longer lists ${uploaded}`)
+  assert(
+    !dockerignored(uploaded),
+    `.dockerignore must not cover ${uploaded}: the image needs it`,
+  )
+  for (const entry of ignored.filter((line) => line !== uploaded)) {
+    assert(
+      dockerignored(entry),
+      `what git ignores must stay off the server: add "${entry}" to .dockerignore`,
+    )
+  }
 })
 
 // Fresh needs one build id for the server HTML and the client bundle, or every
