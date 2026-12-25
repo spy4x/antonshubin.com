@@ -123,6 +123,24 @@ Deno.test("a page's redirect keeps the page's cache tier", () => {
   )
 })
 
+Deno.test("post, project and service pages get the core tier, and their errors and own no-store do not", () => {
+  const core = "public, max-age=300, stale-while-revalidate=60"
+  for (
+    const pathname of [
+      "/blog/fixed-price-or-hourly",
+      "/work/smartlite",
+      "/catalog/strategy-call",
+    ]
+  ) {
+    const at = (input: Partial<CacheInput>) =>
+      cacheControlFor({ ...PAGE, pathname, ...input })
+    assertEquals(at({}), core, pathname)
+    assertEquals(at({ status: 301 }), core, pathname)
+    assertEquals(at({ status: 404 }), "no-store", pathname)
+    assertEquals(at({ current: "no-store" }), undefined, pathname)
+  }
+})
+
 Deno.test("production caches /about as a core page", () => {
   assertEquals(
     cacheControlFor({ ...PAGE, pathname: "/about" }),

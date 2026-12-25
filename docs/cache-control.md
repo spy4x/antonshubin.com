@@ -9,13 +9,13 @@ to `lib/pages.ts` (see [pages/site-frame.md](pages/site-frame.md)): its
 
 Cache tiers:
 
-| Tier              | Duration                        | Targets                                          | Use case                                                            |
-| ----------------- | ------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
-| Immutable         | 1 year (`max-age=31536000`)     | `/assets/*`, `/_fresh/*`                         | Content-hashed files (fingerprint = immutable)                      |
-| Images and static | 7 days + stale-while-revalidate | `/img/*`, `/video/*`, favicons, `/manifest.json` | Photos, illustrations, demo clips, small root files (rarely change) |
-| Core pages        | 5 minutes + 1 minute stale      | `CORE_PAGES` set                                 | SSR pages; `/` and `/blog` list new posts as soon as they go live   |
-| Tools pages       | 1 hour + stale-while-revalidate | `/tools`, `/tools/*`                             | Versions, stars and CI status the server refreshes hourly           |
-| No cache          | `no-cache, must-revalidate`     | `/sw.js`                                         | Set by `routes/sw.js.ts` (byte-for-byte PWA update detection)       |
+| Tier              | Duration                        | Targets                                                              | Use case                                                            |
+| ----------------- | ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Immutable         | 1 year (`max-age=31536000`)     | `/assets/*`, `/_fresh/*`                                             | Content-hashed files (fingerprint = immutable)                      |
+| Images and static | 7 days + stale-while-revalidate | `/img/*`, `/video/*`, favicons, `/manifest.json`                     | Photos, illustrations, demo clips, small root files (rarely change) |
+| Core pages        | 5 minutes + 1 minute stale      | `CORE_PAGES` set, `/search.json`, `/blog/*`, `/work/*`, `/catalog/*` | SSR pages; `/` and `/blog` list new posts as soon as they go live   |
+| Tools pages       | 1 hour + stale-while-revalidate | `/tools`, `/tools/*`                                                 | Versions, stars and CI status the server refreshes hourly           |
+| No cache          | `no-cache, must-revalidate`     | `/sw.js`                                                             | Set by `routes/sw.js.ts` (byte-for-byte PWA update detection)       |
 
 Error responses (status ≥ 400) are never cached, regardless of which tier the
 path would otherwise fall into — a 404 must not survive in a browser or at the
@@ -26,6 +26,10 @@ A redirect (3xx except 304) of a static file, meaning any path in the Immutable
 or Images and static tier, is never stored either. Fresh answers a `?__frsh_c=`
 from an older build with a redirect to whichever build is live now. A 304 keeps
 the file's tier, and a page's redirect keeps the page's.
+
+`/search.json` sends a weak `ETag` (`routes/search.json.ts`) and answers a
+matching `If-None-Match` with a 304, so a browser whose five minutes are over
+does not download the index again until a deploy changes it.
 
 **A static-file tier always wins over Fresh's own default, even when `current`
 already says `no-store`** (#183 follow-up, fixed alongside #184): Fresh's

@@ -619,6 +619,97 @@ Deno.test("a brief that fails to send says so and offers email, whatever the ser
   }
 })
 
+Deno.test("a brief refused for too many tries says how long to wait", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const fields = {
+      name: "Ada Lovelace",
+      email: "ada@example.com",
+      stack: "Deno + Fresh",
+    }
+    const wait = (time: string) =>
+      `Your brief didn't send. Try again in ${time}, or email me directly.`
+    const cases: [string | undefined, string][] = [
+      ["42", wait("1 minute")],
+      ["2461", wait("42 minutes")],
+      ["3540", wait("59 minutes")],
+      ["3600", wait("1 hour")],
+      ["3601", wait("2 hours")],
+      [undefined, SEND_FAILED],
+      ["soon", SEND_FAILED],
+      ["0", SEND_FAILED],
+    ]
+    for (const [retryAfter, message] of cases) {
+      const answer = (route: Route) =>
+        route.fulfill({
+          status: 429,
+          headers: retryAfter === undefined
+            ? {}
+            : { "Retry-After": retryAfter },
+        })
+      assertEquals(
+        await briefErrorFor(browser, site.origin, fields, answer),
+        message,
+        `Retry-After: ${retryAfter}`,
+      )
+    }
+    // A brief neither stored nor mailed is a 503, and the typed text stays.
+    const page = await newPage(browser)
+    try {
+      await page.route("**/api/lead", (route) => route.fulfill({ status: 503 }))
+      await openLeadForm(page, `${site.origin}/`)
+      await page.fill("#lead-name", fields.name)
+      await page.fill("#lead-email", fields.email)
+      await page.fill("#lead-stack", fields.stack)
+      await clickSubmitButtonWithoutScrolling(page)
+      const error = page.locator("[data-lead-form] [id$='-error']")
+      await error.waitFor({ state: "visible" })
+      assertEquals(await error.innerText(), SEND_FAILED)
+      assertEquals(await page.inputValue("#lead-stack"), fields.stack)
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a brief posts how long the form was open, whatever the wall clock says", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      // A visitor whose clock runs five minutes fast.
+      await page.addInitScript(() => {
+        const real = Date.now
+        Date.now = () => real() + 5 * 60_000
+      })
+      const posted: Record<string, unknown>[] = []
+      await page.route("**/api/lead", (route: Route) => {
+        posted.push(route.request().postDataJSON())
+        return route.fulfill({ status: 200, body: "{}" })
+      })
+      await openLeadForm(page, `${site.origin}/book`)
+      await page.waitForTimeout(500)
+      await submitBrief(page)
+      const elapsed = posted[0]._elapsed as number
+      // Under the 60 s a slow machine could take, far under the clock's skew.
+      assert(elapsed >= 500 && elapsed < 60_000, `_elapsed: ${elapsed}`)
+      assert(!("_t" in posted[0]), "_t is no longer sent")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 /** Runs `test` on the hydrated lead form of `path`, in a page `width` px wide. */
 async function withLeadForm(
   path: string,

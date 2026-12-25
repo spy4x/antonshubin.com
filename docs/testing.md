@@ -244,7 +244,11 @@ last compound of the selector (`section .c:visible`) or use
   that a refused brief shows every field's error and focuses the first, that
   each control's focus ring is whole at 360 px (`ringSides()` in
   `test/browser.ts`), and that the panel fits its `max-height` on phones with
-  every error shown.
+  every error shown. It checks the wait shown for a 429 and that a brief posts
+  how long the form was open (`_elapsed`), not a wall-clock time.
+- `test/lead-stored.test.ts`: on the built site, against a relay that never
+  answers, a brief is on disk after the answer and mailed again by a restarted
+  site with no request.
 - `test/a11y.browser.test.ts` (#165): the project and blog lightboxes' dialog
   naming, button names and focus-return to the trigger; the nav (#185): the
   phone More sheet's Escape handling (closes it, returns focus to More, and does
