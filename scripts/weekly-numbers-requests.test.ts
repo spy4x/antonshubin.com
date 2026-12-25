@@ -99,8 +99,8 @@ Deno.test("sendNtfy returns true where NTFY is not configured", async () => {
 })
 
 /**
- * Runs `fn` with a fetch that rejects the way Deno's network errors read,
- * naming the address it was asked for.
+ * Runs `fn` with a fetch that rejects with a message naming the address it
+ * was asked for.
  */
 async function againstBrokenNetwork<T>(fn: () => Promise<T>): Promise<T> {
   const before = globalThis.fetch
@@ -130,6 +130,10 @@ Deno.test("errorMessage removes every address and keeps the rest", () => {
   assertEquals(
     errorMessage(new Error("Invalid URL: 'ntfy.example.com/topic'")),
     "Invalid URL: ''",
+  )
+  assertEquals(
+    errorMessage(new TypeError('Invalid header value: "a\nb"')),
+    'Invalid header value: ""',
   )
   assertEquals(errorMessage("403 Forbidden"), "403 Forbidden")
 })

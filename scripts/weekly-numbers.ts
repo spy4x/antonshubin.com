@@ -288,15 +288,16 @@ function shown(n: number): string {
 }
 
 /**
- * A thrown error's message without request addresses: Deno's network errors
- * name the whole address, and an address with no scheme is quoted after
- * "Invalid URL:".
+ * A thrown error's message without the request values it may quote: http(s)
+ * addresses, a malformed address and a malformed header value. Never print the
+ * error itself: Deno's network errors name the address in their `cause`.
  */
 export function errorMessage(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err)
   return message
     .replace(/https?:\/\/[^\s"<>]*[^\s"<>'):,.;]/gi, "")
     .replace(/(Invalid URL: ')[^']*/, "$1")
+    .replace(/(Invalid header value: ").*(?=")/s, "$1")
 }
 
 async function umamiSection(

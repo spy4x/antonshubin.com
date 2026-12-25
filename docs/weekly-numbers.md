@@ -11,8 +11,8 @@ a Woodpecker cron, defined as the `weekly-numbers` step in
 Where the report goes depends on the `CI` environment variable:
 
 - **`CI` set** (Woodpecker sets it): the log gets one line naming the period's
-  end date and the number of pushes. NTFY gets the short summary followed by the
-  whole report, warnings included.
+  end date and the number of pushes, then one line per push with its outcome.
+  NTFY gets the short summary followed by the whole report, warnings included.
 - **`CI` unset or empty** (a local run): the report and its warnings are
   printed, and NTFY gets the short summary only.
 
@@ -79,8 +79,8 @@ numbers. Those messages leave request addresses out.
 ## When a run fails
 
 A push that is configured but not taken (refused, unreachable or timed out) ends
-the run with exit 1, so the `weekly-numbers` step goes red. The other parts of a
-split message are still sent. So does any other crash of the step. The
+the run with exit 1, so the `weekly-numbers` step goes red. So does any other
+crash of the step. The other parts of a split message are still sent. The
 `notify-weekly-numbers` step then pushes the pipeline's link to NTFY, titled
 `antonshubin.com: weekly numbers failed`. It is a second attempt to the same
 topic, so an NTFY outage that outlasts the run shows only as the red pipeline.
