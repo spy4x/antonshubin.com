@@ -27,13 +27,18 @@ async function withSubscribers(
   subs: Subscriber[],
   fn: (site: Site, file: string) => Promise<void>,
   secret = TEST_SECRET,
+  previousSecrets = "",
 ): Promise<void> {
   const dir = await Deno.makeTempDir()
   const file = `${dir}/subscribers.json`
   try {
     await Deno.writeTextFile(file, JSON.stringify(subs, null, 2))
     const site = await startSite({
-      env: { SUBSCRIBERS_FILE: file, UNSUBSCRIBE_SECRET: secret },
+      env: {
+        SUBSCRIBERS_FILE: file,
+        UNSUBSCRIBE_SECRET: secret,
+        UNSUBSCRIBE_SECRETS_PREVIOUS: previousSecrets,
+      },
     })
     try {
       await fn(site, file)
@@ -81,6 +86,54 @@ Deno.test("a version 2 link finds its row by key and unsubscribes it", async () 
     await res.body?.cancel()
     const stored: Subscriber[] = JSON.parse(await Deno.readTextFile(file))
     assertEquals(stored.map((s) => s.email), ["keep@example.com"])
+  })
+})
+
+/** Two rows stored under `FOREIGN_SECRET`, and a link of each version that was
+ * mailed to them then. */
+async function mailedUnderForeignSecret() {
+  const crypto = createSubscriptionCrypto({ secret: FOREIGN_SECRET })
+  const emails = ["v1@example.com", "v2@example.com"]
+  const subs = await Promise.all(emails.map(async (email) => ({
+    email,
+    subscribedAt: "2026-01-01T00:00:00.000Z",
+    key: await crypto.subscriberKey(email),
+  })))
+  return {
+    subs,
+    links: [
+      await createUnsubscribeToken(emails[0], FOREIGN_SECRET),
+      await crypto.unsubscribeToken(emails[1], subs[1].key),
+    ].map((token) => `/unsubscribe?token=${encodeURIComponent(token)}`),
+  }
+}
+
+Deno.test("after the secret changed, links of both versions signed with an earlier one still unsubscribe", async () => {
+  const { subs, links } = await mailedUnderForeignSecret()
+  await withSubscribers(
+    subs,
+    async (site, file) => {
+      for (const [i, link] of links.entries()) {
+        const res = await site.get(link, { method: "POST" })
+        await res.body?.cancel()
+        assertEquals(res.status, 200, `version ${i + 1}`)
+      }
+      assertEquals(JSON.parse(await Deno.readTextFile(file)), [])
+    },
+    TEST_SECRET,
+    `${"x".repeat(32)}, ${FOREIGN_SECRET}`,
+  )
+})
+
+Deno.test("after the secret changed without keeping the earlier one, its links answer 'not recognised'", async () => {
+  const { subs, links } = await mailedUnderForeignSecret()
+  await withSubscribers(subs, async (site, file) => {
+    for (const [i, link] of links.entries()) {
+      const res = await site.get(link, { method: "POST" })
+      assertEquals(res.status, 400, `version ${i + 1}`)
+      assert(visibleText(await res.text()).includes("not recognised"))
+    }
+    assertEquals(JSON.parse(await Deno.readTextFile(file)), subs)
   })
 })
 
