@@ -15,7 +15,7 @@ export interface LatestPostItem {
   dateLabel: string
 }
 
-interface SiteSearchHostProps {
+export interface SiteSearchHostProps {
   scheduleUrl: string
   emailAddress: string
   githubUrl: string
@@ -83,7 +83,7 @@ export default function SiteSearchHost(
 ) {
   useEffect(() => {
     // The library palette's rules that the site stylesheet does not have, fetched
-    // after hydration so they cost no page its first paint.
+    // once mounted so they cost no page its first paint.
     import("../assets/palette-demo.css").catch(() => {})
     const onClick = (event: MouseEvent) => {
       if (

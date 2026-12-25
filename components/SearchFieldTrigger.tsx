@@ -7,8 +7,8 @@ interface SearchFieldTriggerProps {
 
 /**
  * Field-shaped link above list pages (`/blog`, `/work`) that opens the
- * site-wide `SiteSearch` dialog once hydrated, and falls back to `/search?q=`
- * with JavaScript off.
+ * site-wide `SiteSearch` dialog (`SiteSearchLoader.tsx`), and falls back to
+ * `/search?q=` with JavaScript off.
  */
 export function SearchFieldTrigger(
   { query = "", class: className = "" }: SearchFieldTriggerProps,

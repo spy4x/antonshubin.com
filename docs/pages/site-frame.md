@@ -32,8 +32,13 @@ it, and pads the shell by the dock's height so the footer still clears it.
   from the search index (`notFoundMatches()`), a search trigger link for the
   missing path's words, buttons to Work, Tools and Writing with the requested
   section's button first, and an email line.
-- `islands/SiteSearchHost.tsx` mounts the single site-wide `SiteSearch` dialog
-  inside `Layout.tsx` (with its own trigger hidden). Plain left-clicks on
+- `components/SiteSearchHost.tsx` is the single site-wide `SiteSearch` dialog
+  (with its own trigger hidden). It is not an island: `Layout.tsx` renders
+  `components/SiteSearchLoader.tsx`, whose inline script imports
+  `components/search-mount.tsx` once the page has loaded and is idle, or at the
+  first click or hotkey, which then opens the dialog with what was typed
+  meanwhile; if the import fails, the press goes to `/search`. So search asks
+  for no JavaScript before a page's `load` event. Plain left-clicks on
   `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
   and `/search` renders the no-JS results page over the same index that
   `/search.json` serves. Ctrl+K and `/` open it on every page but

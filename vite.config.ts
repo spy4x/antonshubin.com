@@ -77,4 +77,22 @@ function preactPreset(): Plugin {
 
 export default defineConfig({
   plugins: [fresh(), preactPreset(), tailwindcss()],
+  environments: {
+    client: {
+      build: {
+        rollupOptions: {
+          // Site search (#485) is an entry beside Fresh's islands, so they
+          // share one Preact, under a fixed name the server can write:
+          // `asset()` adds the build id that versions it.
+          input: { "search-mount": "./components/search-mount.tsx" },
+          output: {
+            entryFileNames: (chunk) =>
+              chunk.name === "search-mount"
+                ? "assets/search-mount.js"
+                : "assets/[name]-[hash].js",
+          },
+        },
+      },
+    },
+  },
 })

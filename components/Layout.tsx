@@ -8,7 +8,7 @@ import { EMAIL_ADDRESS, profile } from "../lib/profiles.ts"
 import { blogArticles } from "../lib/data.ts"
 import { byNewest } from "../lib/blog-posts.ts"
 import { postDate } from "../lib/blog.ts"
-import SiteSearchHost from "../islands/SiteSearchHost.tsx"
+import { SiteSearchLoader } from "./SiteSearchLoader.tsx"
 
 interface LayoutProps {
   children: ComponentChildren
@@ -81,7 +81,7 @@ export function Layout({ children, currentPath }: LayoutProps) {
       >
         {children}
       </div>
-      <SiteSearchHost
+      <SiteSearchLoader
         scheduleUrl={SCHEDULE_URL}
         emailAddress={EMAIL_ADDRESS}
         githubUrl={profile("github").href}

@@ -1016,11 +1016,11 @@ siteTest(
     // plausible words rather than obviously broken markup.
     // The brief form's "Where did you find me?" options say "search
     // engine" on purpose (#729), so they are left out; so are the navigation
-    // and the hidden trigger of the search palette, which say "Search" (#485).
+    // and the search palette's container and loader, which say "Search" (#485).
     const iconNames = catalogItems.map((i) => i.icon)
     for (const path of ["/", "/catalog"]) {
       const html = mainContent(await site.html(path)).replace(
-        /<select\b[\s\S]*?<\/select>|<!--frsh:island:SiteSearchHost[\s\S]*?<!--\/frsh:island-->/g,
+        /<select\b[\s\S]*?<\/select>|<div data-site-search=[\s\S]*?<\/script>/g,
         "",
       )
       const text = visibleText(html).toLowerCase()
