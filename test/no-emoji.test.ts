@@ -16,7 +16,7 @@
 // A code sample (`<pre>`) is exempt: it quotes a file as it is, and oko's
 // config.json carries its card icon as an emoji (#757). Its JSON escape
 // instead showed as escape text on /tools/oko.
-import { assert } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 import { visibleText } from "./html.ts"
 
@@ -32,9 +32,12 @@ function findEmoji(text: string): string[] {
   return matches.filter((ch) => !ALLOWED.has(ch) && !/[0-9#*]/.test(ch))
 }
 
-/** The page without its `<pre>` code samples (see the note at the top). */
+/**
+ * The page without its `<pre>` code samples (see the note at the top). Scripts
+ * and styles go in the same pass, so a `<pre` inside one opens no sample.
+ */
 function withoutCodeSamples(html: string): string {
-  return html.replace(/<pre[\s>][\s\S]*?<\/pre>/gi, " ")
+  return html.replace(/<(pre|script|style)[\s>][\s\S]*?<\/\1>/gi, " ")
 }
 
 async function sitemapPaths(site: { html(path: string): Promise<string> }) {
@@ -45,6 +48,20 @@ async function sitemapPaths(site: { html(path: string): Promise<string> }) {
 }
 
 const NON_SITEMAP_PAGES = ["/pay", "/llms.txt", "/llms-full.txt"]
+
+Deno.test("a `<pre` inside a script or style hides no prose from the emoji guard", () => {
+  const found = (html: string) =>
+    findEmoji(visibleText(withoutCodeSamples(html)))
+  for (const tag of ["script", "style"]) {
+    assertEquals(
+      found(
+        `<${tag}>"<pre>"</${tag}><p>\u{1F600}</p><pre class="x">code</pre>`,
+      ),
+      ["\u{1F600}"],
+    )
+  }
+  assertEquals(found(`<p>Text.</p><pre>\u{1F600}</pre>`), [])
+})
 
 Deno.test("no emoji renders on any page in the sitemap (#184)", async (t) => {
   const site = await startSite()

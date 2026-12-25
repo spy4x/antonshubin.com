@@ -5,6 +5,7 @@
 import {
   assert,
   assertEquals,
+  assertRejects,
   assertStringIncludes,
   assertThrows,
 } from "jsr:@std/assert@^1.0.0"
@@ -383,6 +384,55 @@ Deno.test("toDevToMarkdown fails on a component tag inside a raw HTML block", ()
     Error,
     "content/blog/x.md: <Gauge>: a component must sit at the top level",
   )
+})
+
+Deno.test("a commented-out or code-block tag is no component and no error", async () => {
+  for (
+    const md of [
+      "<!--\n<Gauge level={1} />\n-->\n",
+      "<div>\n<!--\n<Gauge level={1} />\n    <Gauge level={2} />\n-->\n</div>\n",
+      "Text.\n\n    <Gauge level={1} />\n",
+    ]
+  ) {
+    const { segments } = await renderBlogPost(md, { components: FIXTURES })
+    assertEquals(segments.map((s) => s.kind), ["html"], md)
+    assertEquals(
+      toDevToMarkdown(md, "https://antonshubin.com/blog/x", FIXTURES),
+      md,
+    )
+  }
+})
+
+Deno.test("a tag a raw HTML block would send to the page raw fails, naming its element", async () => {
+  const cases: [string, string][] = [
+    ["<div>\n    <Gauge level={1} />\n</div>\n", "div"],
+    ["<div>\n        <Gauge level={1} />\n</div>\n", "div"],
+    ["<div>\n\t<Gauge level={1} />\n</div>\n", "div"],
+    // The comment's own tag and element do not count.
+    [
+      "<div>\n<!--\n<Gauge level={1} />\n<span>\n-->\n<section>\n<Gauge level={2} />\n</section>\n</div>\n",
+      "section",
+    ],
+    ["<!--\n--> <Gauge level={1} />\n", "html"],
+    // Unclosed, the comment swallows the rest of the post.
+    ["<!--\n<Gauge level={1} />\n", "html"],
+  ]
+  for (const [md, element] of cases) {
+    const reason = `content/blog/x.md: <Gauge>: a component must sit at the ` +
+      `top level of the post, not inside the raw HTML element <${element}>`
+    await assertRejects(
+      async () => await renderBlogPost(md, { slug: "x", components: FIXTURES }),
+      Error,
+      reason,
+      md,
+    )
+    assertThrows(
+      () => toDevToMarkdown(md, "https://antonshubin.com/blog/x", FIXTURES),
+      Error,
+      reason,
+      md,
+    )
+  }
 })
 
 Deno.test("toDevToMarkdown names the post from its URL when a tag is bad", () => {

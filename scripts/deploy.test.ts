@@ -105,16 +105,17 @@ Deno.test("the deploy checks the live build id after the purge", () => {
   assert(check > purge, "checkLiveBuildId must run after purgeAfterDeploy")
 })
 
-// The sitemap dates file is gitignored and carried only by the source rsync,
-// so it must exist when the rsync runs and be removed only after it (#495).
-Deno.test("the deploy writes the sitemap dates before the rsync and removes them after", () => {
+// The sitemap dates file is gitignored and carried only by the source rsync
+// (#495); scripts/sitemap-dates-file.ts writes and removes it around it.
+Deno.test("the deploy runs the source rsync inside withSitemapDates", () => {
   const source = read("scripts/deploy.ts")
-  const write = source.indexOf("await writeSitemapLastmods()")
-  const upload = source.indexOf("rsync -avz --delete")
-  const remove = source.indexOf("await Deno.remove(LASTMOD_FILE)")
-  assert(write >= 0 && upload >= 0 && remove >= 0, "deploy steps not found")
-  assert(write < upload, "writeSitemapLastmods must run before the rsync")
-  assert(remove > upload, "the dates file must be removed after the rsync")
+  const start = source.indexOf("await withSitemapDates(")
+  assert(start >= 0, "scripts/deploy.ts must call withSitemapDates")
+  const call = source.slice(start, source.indexOf("\n  )\n", start))
+  assert(
+    call.includes("rsync -avz --delete"),
+    "the source rsync must be the upload step of withSitemapDates",
+  )
 })
 
 // The purge needs the build that was live before anything is uploaded, and it
