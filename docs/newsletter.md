@@ -114,8 +114,12 @@ EOF
 # CONTACT_EMAIL
 ssh cloudlab 'docker exec -i antonshubincom-web sh -c "cat > /tmp/newsletter.html"' < /tmp/newsletter.html &&
   ssh cloudlab 'docker exec antonshubincom-web deno run -A scripts/send-newsletter.ts --issue 2026-12-note --test "Newsletter Title" /tmp/newsletter.html'
+```
 
-# The same without --test sends to all subscribers
+Once the test copy looks right, the same without `--test` sends to all
+subscribers:
+
+```bash
 ssh cloudlab 'docker exec -i antonshubincom-web sh -c "cat > /tmp/newsletter.html"' < /tmp/newsletter.html &&
   ssh cloudlab 'docker exec antonshubincom-web deno run -A scripts/send-newsletter.ts --issue 2026-12-note "Newsletter Title" /tmp/newsletter.html'
 ```
