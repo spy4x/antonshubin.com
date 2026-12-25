@@ -9,8 +9,8 @@
 # static/img/blog/<slug>/. A 1000x420 picture with no captions is kept as
 # cover.png itself, so a rerun adds no loss. The post's own cover.png as
 # <image> is never written: with a cover-full.webp beside it nothing changes,
-# without one only the others are made. Prints the post's coverSize line. Arguments and captions as in
-# blog-meme.sh:
+# without one only the others are made. Prints the post's coverSize line.
+# Arguments and captions as in blog-meme.sh:
 #
 #   scripts/blog-cover.sh <slug> <image> ["x y w h CAPTION [dark]"]...
 set -euo pipefail
