@@ -5,8 +5,14 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
-import { listSeparator, localePath, pathLanguage, segmentLanguage } from "./languages.ts"
-import { LANGUAGES, SITE_LANGUAGES } from "@domain/identity"
+import {
+  listSeparator,
+  localePath,
+  pathLanguage,
+  segmentLanguage,
+  SITE_LANGUAGES,
+} from "./languages.ts"
+import { LANGUAGES } from "@domain/identity"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 import { catalogPrice } from "./components/catalog.tsx"
@@ -63,7 +69,7 @@ describe("the language segment of an address (#276)", () => {
 
   it("answers 200 for each language the website serves and 404 for every other one (#2757)", async () => {
     for (const language of LANGUAGES) {
-      const { status } = await get(routed, localePath(language, `/pricing`))
+      const { status } = await get(routed, localePath(language, `/terms`))
       expect([language, status]).toEqual([language, SITE_LANGUAGES.includes(language) ? 200 : 404])
     }
   })

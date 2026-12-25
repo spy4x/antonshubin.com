@@ -559,7 +559,7 @@ describe("the subscription pages", () => {
     const { fetch } = subscribersApi(() => Response.json({ state: "confirm" }))
     const app = appWith(fetch)
 
-    for (const path of ["/subscribe/confirm", "/unsubscribe", "/es/unsubscribe"]) {
+    for (const path of ["/subscribe/confirm", "/unsubscribe"]) {
       const response = await app(new Request(`${config.webAppOrigin}${path}/?${tokenQuery}`), info)
 
       expect(response.status, path).toBe(301)

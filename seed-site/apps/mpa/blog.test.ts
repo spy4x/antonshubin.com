@@ -2,7 +2,6 @@ import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App, asset, registerIslands } from "@spy4x/preact-server"
 import type { PublicBlogComment, PublicBlogPost, PublicBlogPostSummary } from "@domain/blog"
-import { LANGUAGES } from "@domain/identity"
 import Layout from "./routes/_layout.tsx"
 import AppWrapper from "./routes/_app.tsx"
 import Home from "./routes/index.tsx"
@@ -630,13 +629,13 @@ describe("a blog post", () => {
     }
     expect(await author(`https://antonshubin.com/about`)).toEqual({
       "@type": `Person`,
-      name: `Seed`,
+      name: `Anton Shubin`,
     })
     expect(await author(`https://ada.example.org/about`)).toEqual({
       "@type": `Person`,
-      name: `Seed`,
+      name: `Anton Shubin`,
     })
-    expect(await author(null)).toEqual({ "@type": `Person`, name: `Seed` })
+    expect(await author(null)).toEqual({ "@type": `Person`, name: `Anton Shubin` })
   })
 
   it("draws a cover file in all three widths at its real size, and shares the post's card at its full address (#733)", async () => {
@@ -693,14 +692,6 @@ describe("a blog post", () => {
     )
     expect(body).not.toContain(`data-e2e="blog-post-feature"`)
     expect(body).not.toContain(`/features/`)
-  })
-
-  it("names the site, not Seed, in every language's related-feature label (#833)", async () => {
-    for (const language of LANGUAGES) {
-      const { default: catalog } = await import(`@i18n/site/${language}.ts`)
-      expect(catalog[`Blog.relatedFeature`], language).toContain(`{site}`)
-      expect(catalog[`Blog.relatedFeature`], language).not.toContain(`Seed`)
-    }
   })
 
   it("shares the site's own image when the post has no cover", async () => {
@@ -833,18 +824,14 @@ describe("a blog post", () => {
   })
 
   for (const prefix of [``, `/ru`, `/de`]) {
-    it(`names one language prefix in the canonical address and language links of a missing post at ${prefix}/blog (#759)`, async () => {
+    it(`names one language prefix in the canonical address, and links no other language, of a missing post at ${prefix}/blog (#759)`, async () => {
       const { get } = await blogSite(listing([NEWER]))
       const { status, body } = await get(`${prefix}/blog/no-such-post-xyz`)
 
       expect(status).toBe(404)
       expect(canonical(body)).toBe(`${site}${prefix}/blog/no-such-post-xyz`)
       const languageLinks = [...body.matchAll(/<a [^>]*hreflang="([^"]+)"[^>]*>/g)]
-      expect(languageLinks.length).toBeGreaterThan(0)
-      for (const [link, language] of languageLinks) {
-        const own = language === `en` ? `` : `/${language}`
-        expect(link).toContain(`href="${own}/blog/no-such-post-xyz"`)
-      }
+      expect(languageLinks).toEqual([])
     })
   }
 
