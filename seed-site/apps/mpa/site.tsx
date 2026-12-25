@@ -86,7 +86,7 @@ export function ogImageAlt(key: OgImageKey): string {
   const { headline, line } = OG_IMAGES[key]
   // A headline without a full stop of its own gets one, so the two lines are heard apart.
   const stop = /[.!?]$/.test(headline) ? `` : `.`
-  return `Seed card: ${headline}${stop} ${line}.`
+  return `${headline}${stop} ${line}.`
 }
 
 /** The size of every Open Graph image, in pixels. */

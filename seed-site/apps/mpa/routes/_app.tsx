@@ -32,20 +32,6 @@ export default define.page(function App({ Component, state, url }) {
         <meta name="theme-color" content="#080b10" media={DARK_MEDIA} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <script src="/theme.js"></script>
-        <link
-          rel="preload"
-          href="/fonts/geist-sans-latin-cyrillic.var.woff2"
-          as="font"
-          type="font/woff2"
-          crossorigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/geist-mono-latin-cyrillic.var.woff2"
-          as="font"
-          type="font/woff2"
-          crossorigin="anonymous"
-        />
         <AnalyticsScripts state={state} url={url} />
       </head>
       <body class="theme-base min-h-full bg-canvas font-sans antialiased">

@@ -10,6 +10,7 @@ import { ReviewSource } from "../../components/review-source.tsx"
 import { AUTHOR_URL } from "../../brand.ts"
 import { eventAttrs } from "../../content/analytics.ts"
 import { ROLE } from "../../content/home.ts"
+import { SITE_JSON_LD } from "../../content/home-json-ld.ts"
 import { formatPeriod, type Project } from "../../content/projects.ts"
 import { projectTestimonials, reviewHref } from "../../content/testimonials.ts"
 import {
@@ -282,6 +283,7 @@ export default define.page(function Work({ state }) {
     ogType: `website` as const,
     image: { url: `${origin}/img/og/work.png`, alt: title, width: 1200, height: 630 },
     jsonLd: [
+      ...SITE_JSON_LD,
       ...workJsonLd(all, `${origin}${WORK_PATH}`, title, description),
       siteBreadcrumbsJsonLd(origin, WORK_PATH, WORK_WORDS.crumb),
     ],
