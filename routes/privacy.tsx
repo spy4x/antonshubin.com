@@ -63,13 +63,14 @@ export default define.page(function Privacy(ctx) {
         <Section title="The newsletter">
           <p>
             Entering your address sends one email to it with a confirmation
-            link, and stores nothing yet. The link works for three days. Your
-            address and the time you subscribed go into a list file on the
-            server only when you open the link and press the button on the page
-            it shows, together with a scrambled fingerprint of the address. Your
-            unsubscribe link carries that fingerprint, never the address, so the
-            site can find your entry. Then the site emails you a welcome message
-            and emails me a notice. The list is backed up nightly.
+            link. The site does not store your email address yet. The link works
+            for three days. Your address and the time you subscribed go into a
+            list file on the server only when you open the link and press the
+            button on the page it shows, together with a scrambled fingerprint
+            of the address. Your unsubscribe link carries that fingerprint,
+            never the address, so the site can find your entry. Then the site
+            emails you a welcome message and emails me a notice. The list is
+            backed up nightly.
           </p>
           <p>
             Every newsletter carries an unsubscribe link. Opening it shows a
@@ -112,6 +113,11 @@ export default define.page(function Privacy(ctx) {
             a file on the server. The nightly backups keep older copies for up
             to three months, so a deleted address or brief leaves them within
             that time.
+          </p>
+          <p>
+            The server's log has no fixed time limit. It is deleted each time I
+            put a new version of the site online, and between versions the
+            oldest lines go once it reaches about 30 MB.
           </p>
           <p>
             The site sends its mail through my own mail server, Stalwart, on a
@@ -164,29 +170,30 @@ export default define.page(function Privacy(ctx) {
             host. The page about my tool mig loads the same calendar when you
             press "{LOAD_CALENDAR_LABEL}", and the brief form on the home page
             loads it once your brief is sent. The booking host has its own
-            handling of your data. That is out of scope here.
+            handling of your data. This page does not cover it.
           </p>
         </Section>
 
         <Section title="Abuse limits">
           <p>
             To slow down bots, the brief form and the newsletter form each count
-            sends per network address in the server's memory, and accept three
-            an hour.
+            sends per network address (IP address) in the server's memory, and
+            accept three an hour.
+          </p>
+        </Section>
+
+        <Section title="The server's log">
+          <p>
+            The site writes a line to its log on the server when you send the
+            brief form or the newsletter form, open the newsletter's
+            confirmation link or press the button on the page it shows. The line
+            holds your network address, the time, a request number and whether
+            the request worked.
           </p>
           <p>
-            The site also writes a line to its log on the server when you send
-            either form, open the newsletter's confirmation link or press the
-            button on the page it shows. The line holds your network address,
-            the time, a request number and whether the request worked. Any mail
-            that request sends carries the same number, and the log notes your
-            network address and that number again for each of those mails, so I
-            can get from a mail back to the request that caused it.
-          </p>
-          <p>
-            That log has no fixed time limit. It is deleted each time I put a
-            new version of the site online, and between versions the oldest
-            lines go once it reaches about 30 MB.
+            Any mail that request sends carries the same number. For each of
+            those mails, the log repeats your network address and that number.
+            This lets me trace a mail back to the request that caused it.
           </p>
         </Section>
 
