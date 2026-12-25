@@ -5,8 +5,9 @@ import {
 } from "jsr:@std/assert@^1.0.0"
 import {
   liveOutcome,
+  type Profile,
   type ProfileResult,
-  stoppedBody,
+  pushStopped,
   systemdRunArgs,
 } from "./live.ts"
 
@@ -98,17 +99,30 @@ Deno.test(`liveOutcome says could not measure when Chromium is not found`, () =>
 
 const STOPPED = `stopped by SIGTERM (a new deploy or the 45-minute deadline)`
 
-Deno.test(`a check stopped before mobile ends pushes only the reason`, () => {
-  assertEquals(stoppedBody({}), STOPPED)
+/** What a stopped check pushes; stopping the runner stores `killed`, as measure() does. */
+async function stoppedPush(
+  results: Partial<Record<Profile, ProfileResult>>,
+  killed: Profile,
+): Promise<string> {
+  let pushed = ``
+  await pushStopped(results, () => {
+    results[killed] = { code: 143, output: `killed` }
+    return Promise.resolve()
+  }, (body) => Promise.resolve(pushed = body))
+  return pushed
+}
+
+Deno.test(`a check stopped in mobile pushes only the reason`, async () => {
+  assertEquals(await stoppedPush({}, `mobile`), STOPPED)
 })
 
-Deno.test(`a check stopped after mobile passed pushes only the reason`, () => {
-  assertEquals(stoppedBody({ mobile: OK }), STOPPED)
+Deno.test(`a check stopped in desktop after mobile passed pushes only the reason`, async () => {
+  assertEquals(await stoppedPush({ mobile: OK }, `desktop`), STOPPED)
 })
 
-Deno.test(`a stopped check includes the error of a mobile run that could not measure`, () => {
+Deno.test(`a stopped check includes a finished mobile error, not the killed desktop`, async () => {
   assertEquals(
-    stoppedBody({ mobile: BROKEN }),
+    await stoppedPush({ mobile: BROKEN }, `desktop`),
     `${STOPPED}\n\nmobile (exit 2):\na\nb\nChrome crashed`,
   )
 })

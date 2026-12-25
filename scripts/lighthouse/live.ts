@@ -48,13 +48,21 @@ export function liveOutcome(
   return { title: `antonshubin.com: live Lighthouse ${what}`, body }
 }
 
-/** The push body of a check stopped by SIGTERM: the reason, then any finished profile's failure. */
-export function stoppedBody(
+/**
+ * Ends a check stopped by SIGTERM: stops the runner, then pushes the reason and the failure of any
+ * profile that had finished when this was called.
+ */
+export async function pushStopped(
   results: Partial<Record<Profile, ProfileResult>>,
-): string {
-  const reason = `stopped by SIGTERM (a new deploy or the 45-minute deadline)`
+  stopRunner: () => Promise<void>,
+  push: (body: string) => Promise<unknown>,
+): Promise<void> {
+  // Read before the first await: the runner stopped below resolves measure(), which stores the
+  // unfinished profile as a failure.
   const finished = liveOutcome(results)
-  return finished ? `${reason}\n\n${finished.body}` : reason
+  await stopRunner()
+  const reason = `stopped by SIGTERM (a new deploy or the 45-minute deadline)`
+  await push(finished ? `${reason}\n\n${finished.body}` : reason)
 }
 
 /**
@@ -204,20 +212,21 @@ if (import.meta.main) {
   const results: Partial<Record<Profile, ProfileResult>> = {}
   let stopping: Promise<never> | undefined
   const stop = async (): Promise<never> => {
-    // Before the first await: the runner killed below resolves measure(), which would otherwise
-    // report the unfinished profile as a failure.
-    const body = stoppedBody(results)
     const now = running
-    try {
-      now?.child.kill(`SIGTERM`)
-    } catch { /* the runner already exited */ }
-    await now?.child.status
-    if (now) await Deno.remove(now.scratch, { recursive: true }).catch(() => {})
-    await sendNtfy(
-      body,
-      await ntfyEnv(root),
-      `antonshubin.com: live Lighthouse could not measure, stopped`,
-    )
+    await pushStopped(results, async () => {
+      try {
+        now?.child.kill(`SIGTERM`)
+      } catch { /* the runner already exited */ }
+      await now?.child.status
+      if (now) {
+        await Deno.remove(now.scratch, { recursive: true }).catch(() => {})
+      }
+    }, async (body) =>
+      await sendNtfy(
+        body,
+        await ntfyEnv(root),
+        `antonshubin.com: live Lighthouse could not measure, stopped`,
+      ))
     Deno.exit(143)
   }
   Deno.addSignalListener(`SIGTERM`, () => {
