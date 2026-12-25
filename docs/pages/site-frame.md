@@ -40,15 +40,16 @@ dock's height so the footer still clears it.
   `components/search-mount.tsx` once the page has loaded and is idle, or at the
   first click or hotkey, which then opens the dialog with what was typed
   meanwhile. Until then the pressed trigger is `aria-busy` (every search entry,
-  for a hotkey), Backspace edits those words, Enter does nothing and Escape
-  cancels the press; if the import fails, the press goes to the link or to
-  `/search`. The dialog waits up to 3 s for `assets/palette-demo.css`. Search
-  asks for no JavaScript before a page's `load` event. Plain left-clicks on
-  `[data-nav-search]` or `[data-search-trigger]` open it via `openSiteSearch()`,
-  and `/search` renders the no-JS results page over the same index that
-  `/search.json` serves. Ctrl+K and `/` open it on every page but
-  `/tools/preact-components`, whose own palette demo has those keys
-  (`searchHotkeys()` in `lib/nav.ts`).
+  for a hotkey), "/" is text, Backspace edits those words, Enter does nothing,
+  and Escape or focus on another link or control cancels the press; if the
+  import fails, the press goes to the link or to `/search`. The dialog waits up
+  to 3 s for `assets/palette-demo.css`, and a waiting press fetches the dialog's
+  own code beside it. Search asks for no JavaScript before a page's `load`
+  event. Plain left-clicks on `[data-nav-search]` or `[data-search-trigger]`
+  open it via `openSiteSearch()`, and `/search` renders the no-JS results page
+  over the same index that `/search.json` serves. Ctrl+K and `/` open it on
+  every page but `/tools/preact-components`, whose own palette demo has those
+  keys (`searchHotkeys()` in `lib/nav.ts`).
 - `lib/search-index.ts` builds that index, which stays under 100 KB gzipped. A
   post's section carries only its first 60 characters, so a phrase deeper in a
   section is not findable. `test/search.test.ts` fails when a sitemap URL is
