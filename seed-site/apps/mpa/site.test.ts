@@ -394,7 +394,8 @@ describe("the public website", () => {
   it("describes Seed as one product, with one id that the pages about it point at", async () => {
     const projectIds = new Set<string>()
     for (const { path } of SITE_PAGES.filter(({ path }) => path.startsWith("/work/"))) {
-      graphIds(jsonLdGraph((await page(path)).html)).defined.forEach((id) => projectIds.add(id))
+      const { defined } = graphIds(jsonLdGraph((await page(path)).html))
+      for (const id of defined) if (id.endsWith("#project")) projectIds.add(id)
     }
     for (const { path } of SITE_PAGES) {
       const graph = jsonLdGraph((await page(path)).html)
