@@ -62,9 +62,11 @@ const strip = (html: string) =>
   html.replace(/<[^>]+>/g, ``).replace(/&amp;/g, `&`).replace(/&#39;/g, `'`)
     .replace(/&quot;/g, `"`).replace(/\s+/g, ` `).trim()
 
-/** The strip's slide width and each picture's width from 1024px, in rem, from the row's classes. */
-function stripWidths(html: string): { slide: number | undefined; pictures: unknown[] } {
+/** The width of each slide of the strip from 1024px, in rem, from the row's classes. */
+function stripWidths(html: string): (number | undefined)[] {
   const row = html.match(/<ul class="([^"]*)" data-gallery-strip/)![1].replaceAll(`&amp;`, `&`)
+  // The library's arrows step to each slide's centre, so the row must not snap to a slide's start.
+  expect(row).not.toContain(`lg:[&>li]:snap-start`)
   const rem = (selector: string): number | undefined => {
     const size = row.split(` `).find((c) => c.startsWith(`lg:[&>${selector}]:w-`))?.split(`:w-`)[1]
     return size === undefined
@@ -73,12 +75,7 @@ function stripWidths(html: string): { slide: number | undefined; pictures: unkno
       ? Number(size.slice(1, -4))
       : Number(size) / 4
   }
-  const slide = rem(`li`)
-  const slides = html.match(/<li\b/g)!
-  return {
-    slide,
-    pictures: slides.map((_, i) => rem(`li:nth-child(${i + 1})_button`) ?? slide),
-  }
+  return html.match(/<li\b/g)!.map((_, i) => rem(`li:nth-child(${i + 1})`) ?? rem(`li`))
 }
 
 /** Every JSON-LD node on the page. */
@@ -169,7 +166,7 @@ describe(`a client case page`, () => {
     for (const slug of SLUGS) expect(await page(slug)).not.toMatch(/\sstyle=/)
   })
 
-  it(`draws every project's strip pictures at the old site's widths, in slides of one width`, () => {
+  it(`draws every project's strip slides at the old site's picture widths`, () => {
     const widths: Record<string, number[]> = {
       smartlite: Array(11).fill(33),
       "truth-or-dare": [32.21, 9.39, 9.39, 9.39],
@@ -188,8 +185,7 @@ describe(`a client case page`, () => {
       const drawn = stripWidths(renderToString(<CaseGallery project={project} />))
 
       const hint = `${project.slug}: add the missing width class to case-parts.tsx`
-      expect(drawn.pictures, hint).toEqual(widths[project.slug])
-      expect(drawn.slide, hint).toBe(Math.max(...widths[project.slug]))
+      expect(drawn, hint).toEqual(widths[project.slug])
     }
   })
 

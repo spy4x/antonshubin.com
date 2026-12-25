@@ -30,22 +30,14 @@ function splitParagraphs(text: string): string[] {
 }
 
 /**
- * From 1024px every slide of a strip is as wide as its widest picture, since the library steps
- * Previous and Next by the first slide's width. A narrower picture gets a width of its own, and it
- * and its caption sit centred in the slide. Slides snap to the row's start: several fit in the row,
- * and centring one would make Next land past the next slide. Every width is definite, so a picture
- * holds its place before it loads. The widths come from `stripSlideWidth()`; the CSP forbids a
- * `style` attribute, so each is a literal class, keyed by its rem value (a width missing here
- * leaves the library's own, and a test catches it).
+ * From 1024px each slide of a strip is as wide as its picture, and the pictures sit on one top
+ * line. Every width is definite, so a picture holds its place before it loads. The widths come from
+ * `stripSlideWidth()`; the CSP forbids a `style` attribute, so each is a literal class, keyed by its
+ * rem value (a width missing here leaves the slide the strip's widest, and a test catches it).
  */
-const TILE_CLASS = [
-  `lg:items-start`,
-  `lg:[&>li]:snap-start`,
-  `lg:[&_figure]:items-center`,
-  `lg:[&_figcaption]:text-center`,
-].join(` `)
+const TILE_CLASS = `lg:items-start lg:[&_figcaption]:text-center`
 
-/** The width of every slide of a strip, by its widest picture's `stripSlideWidth()`, in rem. */
+/** Every slide's width, by the strip's widest picture's `stripSlideWidth()`, in rem. */
 const SLIDE_WIDTH: Record<number, string> = {
   16: `lg:[&>li]:w-64`,
   32.21: `lg:[&>li]:w-[32.21rem]`,
@@ -54,16 +46,16 @@ const SLIDE_WIDTH: Record<number, string> = {
   33: `lg:[&>li]:w-132`,
 }
 
-/** The width of a picture narrower than its slide, by its position in the strip and its rem width. */
-const PICTURE_WIDTH: Record<string, string> = {
-  "2 9.39": `lg:[&>li:nth-child(2)_button]:w-[9.39rem]`,
-  "2 11.74": `lg:[&>li:nth-child(2)_button]:w-[11.74rem]`,
-  "3 9.39": `lg:[&>li:nth-child(3)_button]:w-[9.39rem]`,
-  "3 11.75": `lg:[&>li:nth-child(3)_button]:w-[11.75rem]`,
-  "3 24.58": `lg:[&>li:nth-child(3)_button]:w-[24.58rem]`,
-  "4 9.39": `lg:[&>li:nth-child(4)_button]:w-[9.39rem]`,
-  "4 25.87": `lg:[&>li:nth-child(4)_button]:w-[25.87rem]`,
-  "4 27.42": `lg:[&>li:nth-child(4)_button]:w-[27.42rem]`,
+/** A narrower picture's slide, over the width above, by its position in the strip and rem width. */
+const NARROW_WIDTH: Record<string, string> = {
+  "2 9.39": `lg:[&>li:nth-child(2)]:w-[9.39rem]`,
+  "2 11.74": `lg:[&>li:nth-child(2)]:w-[11.74rem]`,
+  "3 9.39": `lg:[&>li:nth-child(3)]:w-[9.39rem]`,
+  "3 11.75": `lg:[&>li:nth-child(3)]:w-[11.75rem]`,
+  "3 24.58": `lg:[&>li:nth-child(3)]:w-[24.58rem]`,
+  "4 9.39": `lg:[&>li:nth-child(4)]:w-[9.39rem]`,
+  "4 25.87": `lg:[&>li:nth-child(4)]:w-[25.87rem]`,
+  "4 27.42": `lg:[&>li:nth-child(4)]:w-[27.42rem]`,
 }
 
 /** The strip's width classes for `shots`, none of which outgrows `tile`. */
@@ -73,8 +65,8 @@ function stripClass(
 ): string {
   const widths = shots.map((shot) => stripSlideWidth(shot, tile))
   const slide = Math.max(...widths)
-  const pictures = widths.map((width, i) => width < slide && PICTURE_WIDTH[`${i + 1} ${width}`])
-  return [TILE_CLASS, SLIDE_WIDTH[slide], ...pictures].filter(Boolean).join(` `)
+  const narrow = widths.map((width, i) => width < slide && NARROW_WIDTH[`${i + 1} ${width}`])
+  return [TILE_CLASS, SLIDE_WIDTH[slide], ...narrow].filter(Boolean).join(` `)
 }
 
 /**
