@@ -23,6 +23,7 @@ import {
 import type { SendLog } from "@spy4x/server/subscribers"
 import {
   createMemoryRateLimiter,
+  type RateLimitDecision,
   type RateLimiter,
 } from "@spy4x/platform/rate-limit/memory"
 import {
@@ -30,6 +31,7 @@ import {
   getPreviousUnsubscribeSecrets,
   getUnsubscribeSecret,
 } from "./config.ts"
+import { createOwnerAlerts, ntfyPush, type OwnerPush } from "./owner-alert.ts"
 
 /** The subscriber list unless `SUBSCRIBERS_FILE` says otherwise. Its
  * unsubscribe record is `<file>.unsubscribed`, its lock `<file>.lock`. */
@@ -101,54 +103,94 @@ export function confirmUrl(token: string): string {
   return `${BASE_URL}/subscribe/confirm?token=${encodeURIComponent(token)}`
 }
 
-/** Confirmation mails one address may be sent per {@link CONFIRM_MAIL_WINDOW_MS}. */
+/** Confirmation mails one address may be sent per hour and per day. */
 export const CONFIRM_MAILS_PER_RECIPIENT = 3
-export const CONFIRM_MAIL_WINDOW_MS = 3600_000
-
-// One limiter for the whole process, because `flowDeps` runs on every request.
-// It lives in memory like the per-client one (lib/rate-limit.ts): the site is
-// one process, and a restart only starts the hour again. The package keys it
-// on the mailbox's keyed hash, so no address is held here, and the limiter
-// sweeps idle keys, so rotating addresses cannot grow memory without bound.
-const RECIPIENT_LIMITER = createMemoryRateLimiter({
-  limit: CONFIRM_MAILS_PER_RECIPIENT,
-  windowMs: CONFIRM_MAIL_WINDOW_MS,
-})
-
-/** Confirmation mails the whole site may send per {@link CONFIRM_MAIL_WINDOW_MS},
- * to all addresses together (#733). */
+export const CONFIRM_MAILS_PER_RECIPIENT_DAY = 5
+/** Confirmation mails the whole site may send per hour and per day, to all
+ * addresses together (#733). */
 export const CONFIRM_MAILS_PER_SITE = 30
-
-const SITE_LIMITER = createMemoryRateLimiter({
-  limit: CONFIRM_MAILS_PER_SITE,
-  windowMs: CONFIRM_MAIL_WINDOW_MS,
-})
+export const CONFIRM_MAILS_PER_SITE_DAY = 100
+export const CONFIRM_MAIL_WINDOW_MS = 3600_000
+export const CONFIRM_MAIL_DAY_MS = 24 * CONFIRM_MAIL_WINDOW_MS
 
 /**
- * The package's recipient limit, with the site-wide cap behind it: a bot that
- * posts a new address from a new IP each time passes both per-key limits, so
- * the site as a whole sends at most {@link CONFIRM_MAILS_PER_SITE} confirm mails
- * an hour. A mail the cap holds back gives its recipient's slot back.
+ * The package's recipient limit, per mailbox and site-wide, by hour and by day:
+ * a bot that posts a new address from a new IP each time passes every per-key
+ * limit, so the site as a whole has its own. A mail a later limit holds back
+ * gives back the slots the earlier ones took. A reached site limit alerts the
+ * owner, at most once a day. The counts live in memory, so a restart clears
+ * them. The package keys the check on the mailbox's keyed hash, so no address
+ * is held here, and each limiter sweeps idle keys, so rotating addresses cannot
+ * grow memory without bound.
  */
-const CONFIRM_LIMITER: RateLimiter = {
-  async check(key) {
-    const recipient = await RECIPIENT_LIMITER.check(key)
-    if (!recipient.allowed) return recipient
-    const site = await SITE_LIMITER.check(`site`)
-    if (site.allowed) return recipient
-    await RECIPIENT_LIMITER.refund?.(key, recipient.at)
-    console.warn(`[SUBSCRIBE] site-wide confirm mail cap reached`)
-    return site
-  },
-  reset: (key) => RECIPIENT_LIMITER.reset(key),
+export function createConfirmLimiter(
+  { clock = Date.now, alert }: { clock?: () => number; alert: OwnerPush },
+): RateLimiter {
+  const limiter = (limit: number, windowMs: number) =>
+    createMemoryRateLimiter({ limit, windowMs, clock })
+  const hour = limiter(CONFIRM_MAILS_PER_RECIPIENT, CONFIRM_MAIL_WINDOW_MS)
+  const day = limiter(CONFIRM_MAILS_PER_RECIPIENT_DAY, CONFIRM_MAIL_DAY_MS)
+  const siteHour = limiter(CONFIRM_MAILS_PER_SITE, CONFIRM_MAIL_WINDOW_MS)
+  const siteDay = limiter(CONFIRM_MAILS_PER_SITE_DAY, CONFIRM_MAIL_DAY_MS)
+  const alerts = createOwnerAlerts<"limited">({
+    push: alert,
+    tag: "SUBSCRIBE",
+    now: clock,
+    log: console,
+  })
+
+  return {
+    // No `await` between the checks, so requests in flight cannot pass a limit.
+    check(key) {
+      const taken: (() => void)[] = []
+      let first: RateLimitDecision | undefined
+      for (
+        const [limit, bucket, site] of [
+          [hour, key, false],
+          [day, key, false],
+          [siteHour, "site", true],
+          [siteDay, "site", true],
+        ] as const
+      ) {
+        const decision = limit.check(bucket)
+        if (!decision.allowed) {
+          for (const refund of taken) refund()
+          if (site) {
+            console.warn(`[SUBSCRIBE] site-wide confirm mail cap reached`)
+            // Not awaited: the visitor's answer never waits for the push.
+            alerts.send(
+              "limited",
+              "Confirmation mail limit reached",
+              () =>
+                `The site sends at most ${CONFIRM_MAILS_PER_SITE} confirmation mails an hour and ${CONFIRM_MAILS_PER_SITE_DAY} a day. Signups over that get no mail.`,
+            )
+          }
+          return decision
+        }
+        first ??= decision
+        taken.push(() => limit.refund(bucket, decision.at))
+      }
+      return first!
+    },
+    reset(key) {
+      hour.reset(key)
+      day.reset(key)
+    },
+  }
 }
+
+/** One limiter for the whole process, because `flowDeps` runs on every
+ * request. Built on first use, so an import reads no ntfy settings. */
+let confirmLimiter: RateLimiter | undefined
 
 /**
  * Everything the package's flows need, with the confirm mail limits: whoever
  * asks and from wherever, one address is sent at most
- * {@link CONFIRM_MAILS_PER_RECIPIENT} confirmation mails an hour (#428), and the
- * site at most {@link CONFIRM_MAILS_PER_SITE} (#733). A request over either gets
- * the same answer and no mail. Throws when `UNSUBSCRIBE_SECRET` is unusable;
+ * {@link CONFIRM_MAILS_PER_RECIPIENT} confirmation mails an hour (#428) and
+ * {@link CONFIRM_MAILS_PER_RECIPIENT_DAY} a day, and the site at most
+ * {@link CONFIRM_MAILS_PER_SITE} an hour (#733) and
+ * {@link CONFIRM_MAILS_PER_SITE_DAY} a day. A request over any gets the same
+ * answer and no mail. Throws when `UNSUBSCRIBE_SECRET` is unusable;
  * each route turns that into the answer it gave before. `config` replaces the
  * list file and the secret the env names, for a test. A `secret` passed here is
  * used as is, without the validation `UNSUBSCRIBE_SECRET` gets, so only tests
@@ -163,6 +205,10 @@ export function flowDeps(
     store: subscriberStore(config.path),
     links: { confirm: confirmUrl, unsubscribe: unsubscribeUrl },
     sendMail,
-    limits: { recipient: CONFIRM_LIMITER },
+    limits: {
+      recipient: confirmLimiter ??= createConfirmLimiter({
+        alert: ntfyPush("SUBSCRIBE"),
+      }),
+    },
   }
 }

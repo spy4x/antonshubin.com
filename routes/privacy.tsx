@@ -180,6 +180,13 @@ export default define.page(function Privacy(ctx) {
             sends per network address (IP address) in the server's memory, and
             accept three an hour.
           </p>
+          <p>
+            The newsletter form also counts confirmation emails per mailbox, so
+            one mailbox gets at most three an hour and five a day. The server
+            keeps that count in memory under a keyed hash of the address, not
+            the address itself. The count looks back one day, and a restart
+            clears it.
+          </p>
         </Section>
 
         <Section title="The server's log">
