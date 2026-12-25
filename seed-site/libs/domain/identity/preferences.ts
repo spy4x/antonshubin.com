@@ -51,11 +51,11 @@ export function intlLanguageTag(language: string): string {
 export const DEFAULT_LANGUAGE: Language = `en`
 
 /**
- * The languages the public website serves, the main one first. A product whose website serves
- * fewer cuts the list here, always keeping {@link DEFAULT_LANGUAGE}; the apps and the mails keep
- * all of {@link LANGUAGES}.
+ * The languages the public website serves, the main one first. This site is English only: every
+ * other language's address answers 404 and no page links one. The apps and the mails keep all of
+ * {@link LANGUAGES}.
  */
-export const SITE_LANGUAGES: readonly Language[] = LANGUAGES
+export const SITE_LANGUAGES: readonly Language[] = [DEFAULT_LANGUAGE]
 
 /** True for a language the website serves, compared exactly: `PT-br` is not `pt-BR`. */
 export function isSiteLanguage(value: unknown): value is Language {
