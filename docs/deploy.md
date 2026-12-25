@@ -242,9 +242,16 @@ the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
 overrides). At the cap, or when the write fails, the site mails the brief while
 the visitor waits, and tells them it did not send if that fails too.
 
+The site mails at most 10 briefs an hour and 30 a day, all visitors together. A
+brief over that is stored as usual, the visitor is told it was received, and it
+is mailed at the first retry after the limit has room, oldest first. A brief
+over the limit that cannot be stored is answered as lost. The counts live in
+memory, so a restart clears them.
+
 With `NTFY_URL` and `NTFY_TOPIC` set (`NTFY_TOKEN` if the server asks), the site
-pushes an alert when briefs are waiting and when one is lost, each at most once
-a day. The alert never holds anything the visitor typed.
+pushes an alert when briefs are waiting, when one is lost and when the mail
+limit is reached, each at most once a day. The alert never holds anything the
+visitor typed.
 
 ### Shared mail password
 

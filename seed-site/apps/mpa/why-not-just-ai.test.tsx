@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import WhyNotJustAi, {
@@ -229,7 +229,7 @@ describe(`the why-not-just-ai page`, () => {
     )
     for (const type of [`Review`, `AggregateRating`]) expect(html).not.toContain(`"${type}"`)
     expect(html).toContain(`rel="canonical" href="https://www.example.com/why-not-just-ai"`)
-    expect(html).toContain(`content="https://www.example.com/og/why-not-just-ai.png"`)
+    expect(html).toContain(`content="https://www.example.com${asset(`/og/why-not-just-ai.png`)}"`)
   })
 
   it(`links the post that asks whether you need a developer and the post that walks one change through the table`, async () => {

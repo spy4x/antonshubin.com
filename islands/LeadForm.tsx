@@ -11,7 +11,14 @@ import { NewTabHint } from "../components/NewTabHint.tsx"
 import { useHydrated } from "../components/use-hydrated.ts"
 import { proof } from "../lib/proof.ts"
 import { embedUrl, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
-import { briefPrefill, isEmptyBrief } from "../lib/brief-prefill.ts"
+import {
+  BRIEF_MAX,
+  BRIEF_TOO_LONG,
+  briefPrefill,
+  isEmptyBrief,
+  NAME_MAX,
+  NAME_TOO_LONG,
+} from "../lib/brief-prefill.ts"
 import { emailError } from "../lib/email-error.ts"
 import { type BriefErrorReason, eventAttrs, track } from "../lib/analytics.ts"
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
@@ -91,10 +98,15 @@ function tooManyMessage(retryAfter: string | null): string {
 function validate(form: FormState, serviceTitle?: string): FieldErrors {
   const errors: FieldErrors = {}
   if (!form.name.trim()) errors["lead-name"] = "Enter your name"
+  else if (form.name.trim().length > NAME_MAX) {
+    errors["lead-name"] = NAME_TOO_LONG
+  }
   const email = emailError(form.email)
   if (email) errors["lead-email"] = email
   if (isEmptyBrief(form.techStack, serviceTitle)) {
     errors["lead-stack"] = "Tell me what you need help with"
+  } else if (form.techStack.trim().length > BRIEF_MAX) {
+    errors["lead-stack"] = BRIEF_TOO_LONG
   }
   return errors
 }

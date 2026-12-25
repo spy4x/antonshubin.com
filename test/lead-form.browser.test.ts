@@ -821,6 +821,40 @@ Deno.test("a refused brief shows every field's error under it, focuses the first
   })
 })
 
+Deno.test("an overlong name or description is refused on its field, focused, and nothing is sent", async () => {
+  await withLeadForm("/", async (page) => {
+    let sent = 0
+    await page.route("**/api/lead", (route: Route) => {
+      sent++
+      return route.fulfill({ status: 500 })
+    })
+    await page.fill("#lead-name", "n".repeat(201))
+    await page.fill("#lead-email", "ada@example.com")
+    await page.fill("#lead-stack", "d".repeat(10_001))
+    await submitAndSettle(page)
+    const errors = await invalidFields(page)
+    assertEquals(Object.keys(errors), ["lead-name", "lead-stack"])
+    assertEquals(
+      errors["lead-name"],
+      "Shorten your name to 200 characters or fewer",
+    )
+    assert(
+      errors["lead-stack"].startsWith(
+        "Shorten your description to 10,000 characters or fewer | ",
+      ),
+      errors["lead-stack"],
+    )
+    assertEquals(await focusedId(page), "lead-name")
+
+    await page.fill("#lead-name", "Ada Lovelace")
+    await submitAndSettle(page)
+    assertEquals(await focusedId(page), "lead-stack")
+    // Nothing was cut from what was typed.
+    assertEquals((await page.inputValue("#lead-stack")).length, 10_001)
+    assertEquals(sent, 0)
+  })
+})
+
 Deno.test("the server's refusal of a brief and the form's own replace each other", async () => {
   await withLeadForm("/", async (page) => {
     await page.route("**/api/lead", (route: Route) =>
