@@ -67,7 +67,8 @@ export async function pushStopped(
 
 /**
  * The `deno` arguments that run runner.ts for one profile: its packages come from the committed
- * deno.lock beside it, frozen, and it may write only its report and scratch folders.
+ * deno.lock beside it, frozen, and Deno lets it write only its report and scratch folders. The
+ * programs it starts are not limited.
  */
 export function runnerArgs(
   root: string,

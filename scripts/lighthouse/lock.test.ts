@@ -43,6 +43,13 @@ Deno.test(`run.sh runs Lighthouse from the frozen lock with only the listed perm
   }
 })
 
+Deno.test(`the live runner writes only its report and scratch folders`, () => {
+  const args = runnerArgs(`/repo`, `mobile`, `https://example.com`, `/scratch`)
+  assertEquals(args.filter((arg) => /^(-A|--allow-(all|write).*)$/.test(arg)), [
+    `--allow-write=/repo/.lighthouseci/live/mobile,/scratch`,
+  ])
+})
+
 /** A .tgz of an npm package whose code only throws `SERVED PACKAGE RAN`. */
 async function otherTarball(
   name: string,
