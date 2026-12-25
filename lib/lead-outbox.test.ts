@@ -305,6 +305,9 @@ Deno.test("an unparseable or misshapen stored file is left in place, named once,
     }
     assertNoVisitorValues(t.output())
     assertEquals(t.timers.length, 0)
+    t.state.behaviour = "drop-connection"
+    await t.deliver()
+    assertStringIncludes(t.alerts[0].message, "1 brief is stored")
   })
 })
 

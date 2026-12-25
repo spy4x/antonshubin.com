@@ -84,8 +84,9 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
           "A brief could be neither stored nor mailed. The visitor was told it failed. See the container log.",
         )
       } else {
-        const count = (await store.list()).filter((id) => !inFlight.has(id))
-          .length
+        const count = (await store.list()).filter((id) =>
+          !inFlight.has(id) && !unreadable.has(id) && !mailed.has(id)
+        ).length
         pushed = await deps.alert(
           "Briefs are waiting",
           `${count} brief${
