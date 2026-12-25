@@ -1,6 +1,7 @@
 import {
   assertEquals,
   assertRejects,
+  assertStringIncludes,
   assertThrows,
 } from "jsr:@std/assert@^1.0.0"
 import { BASE_URL } from "@/lib/config.ts"
@@ -280,6 +281,149 @@ Deno.test("runVideoKit honors an explicit campaign override", async () => {
     })
     const description = await Deno.readTextFile(`${outDir}/description.md`)
     assertEquals(description.includes("utm_campaign=custom-campaign"), true)
+  } finally {
+    await Deno.remove(tempDir, { recursive: true })
+  }
+})
+
+/** Every file in `dir` with its text, so a test sees a new or changed file. */
+async function snapshot(dir: string): Promise<Record<string, string>> {
+  const files: Record<string, string> = {}
+  for await (const entry of Deno.readDir(dir)) {
+    files[entry.name] = await Deno.readTextFile(`${dir}/${entry.name}`)
+  }
+  return files
+}
+
+/** A temp dir with a first run from `SRT_SAMPLE` and a rerun from `PLAIN_SAMPLE`. */
+async function withTwoTranscripts(
+  body: (kit: {
+    outDir: string
+    first: () => ReturnType<typeof runVideoKit>
+    second: () => ReturnType<typeof runVideoKit>
+  }) => Promise<void>,
+) {
+  const tempDir = await Deno.makeTempDir()
+  try {
+    await Deno.writeTextFile(`${tempDir}/a.srt`, SRT_SAMPLE)
+    await Deno.writeTextFile(`${tempDir}/b.txt`, PLAIN_SAMPLE)
+    const outDir = `${tempDir}/out`
+    const run = (name: string) =>
+      runVideoKit({
+        transcriptPath: `${tempDir}/${name}`,
+        slug: "some-post",
+        outDir,
+      })
+    await body({
+      outDir,
+      first: () => run("a.srt"),
+      second: () => run("b.txt"),
+    })
+  } finally {
+    await Deno.remove(tempDir, { recursive: true })
+  }
+}
+
+Deno.test("a second run keeps an edited blog-draft.md and chapters.md and writes the new text beside them", async () => {
+  await withTwoTranscripts(async ({ outDir, first, second }) => {
+    await first()
+    await Deno.writeTextFile(`${outDir}/blog-draft.md`, "my finished post\n")
+    await Deno.writeTextFile(`${outDir}/chapters.md`, "0:00 My chapter\n")
+
+    const result = await second()
+
+    const files = await snapshot(outDir)
+    assertEquals(files["blog-draft.md"], "my finished post\n")
+    assertEquals(files["chapters.md"], "0:00 My chapter\n")
+    assertEquals(files["chapters-2.md"], "0:00 Intro\n")
+    assertStringIncludes(files["blog-draft-2.md"], "title:")
+    const keptDrafts = result.kept.filter((k) =>
+      /(blog-draft|chapters)\.md$/.test(k.path)
+    )
+    assertEquals(keptDrafts, [
+      { path: `${outDir}/chapters.md`, newPath: `${outDir}/chapters-2.md` },
+      { path: `${outDir}/blog-draft.md`, newPath: `${outDir}/blog-draft-2.md` },
+    ])
+    assertEquals(result.files.includes(`${outDir}/blog-draft-2.md`), true)
+    assertEquals(result.files.includes(`${outDir}/blog-draft.md`), false)
+  })
+})
+
+Deno.test("an edited -2 draft is never overwritten: the next run writes -3, then reuses it", async () => {
+  await withTwoTranscripts(async ({ outDir, first, second }) => {
+    await first()
+    await Deno.writeTextFile(`${outDir}/blog-draft.md`, "my finished post\n")
+    await second()
+    await Deno.writeTextFile(`${outDir}/blog-draft-2.md`, "my second edit\n")
+
+    await second()
+    const afterThird = await snapshot(outDir)
+    assertEquals(afterThird["blog-draft.md"], "my finished post\n")
+    assertEquals(afterThird["blog-draft-2.md"], "my second edit\n")
+    assertStringIncludes(afterThird["blog-draft-3.md"], "title:")
+
+    const again = await second()
+    assertEquals(await snapshot(outDir), afterThird)
+    assertEquals(
+      again.files.includes(`${outDir}/blog-draft-3.md`),
+      true,
+    )
+  })
+})
+
+Deno.test("an identical rerun creates no new files and reports nothing kept", async () => {
+  await withTwoTranscripts(async ({ outDir, first }) => {
+    await first()
+    const before = await snapshot(outDir)
+
+    const result = await first()
+
+    assertEquals(await snapshot(outDir), before)
+    assertEquals(result.kept, [])
+    assertEquals(result.files.length, 4)
+  })
+})
+
+Deno.test("a draft path that is a directory fails the run", async () => {
+  await withTwoTranscripts(async ({ outDir, first }) => {
+    await Deno.mkdir(`${outDir}/blog-draft.md`, { recursive: true })
+
+    await assertRejects(first)
+  })
+})
+
+Deno.test("the video-kit command says which edited draft it kept", async () => {
+  const tempDir = await Deno.makeTempDir()
+  try {
+    const transcript = `${tempDir}/a.txt`
+    await Deno.writeTextFile(transcript, PLAIN_SAMPLE)
+    const command = () =>
+      new Deno.Command(Deno.execPath(), {
+        args: [
+          "run",
+          "-A",
+          "--config",
+          new URL("../deno.json", import.meta.url).pathname,
+          "--frozen",
+          new URL("./video-kit.ts", import.meta.url).pathname,
+          transcript,
+          "some-post",
+        ],
+        cwd: tempDir,
+      }).output()
+    assertEquals((await command()).code, 0)
+    await Deno.writeTextFile(
+      `${tempDir}/videos/some-post/blog-draft.md`,
+      "my finished post\n",
+    )
+
+    const second = await command()
+
+    assertEquals(second.code, 0)
+    assertStringIncludes(
+      new TextDecoder().decode(second.stdout),
+      "! kept videos/some-post/blog-draft.md, which differs from this run; the new draft is videos/some-post/blog-draft-2.md\n",
+    )
   } finally {
     await Deno.remove(tempDir, { recursive: true })
   }
