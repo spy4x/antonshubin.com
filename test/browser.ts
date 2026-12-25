@@ -204,6 +204,25 @@ export function notReady(selector: string, problems: string[], cause: unknown) {
 }
 
 /**
+ * Ends every CSS transition on `page`, so an axe run reads final colours. Call
+ * it right before a run with the colour-contrast rule: in a section
+ * `content-visibility: auto` skips, a transition can stay at its start for as
+ * long as the page is open, for example on a Book button styled after its
+ * first paint (#1083). The sheet that ends them is removed again.
+ */
+export function settleTransitions(page: Page): Promise<void> {
+  return page.evaluate(() => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync("*,*::before,*::after{transition:none!important}")
+    document.adoptedStyleSheets.push(sheet)
+    // The transitions end only once the style is read.
+    for (const el of document.querySelectorAll("*")) getComputedStyle(el).color
+    document.adoptedStyleSheets = document.adoptedStyleSheets
+      .filter((other) => other !== sheet)
+  })
+}
+
+/**
  * Matches `<body>` once no copy button on the page is disabled: `CopyButton`
  * renders disabled and enables itself after it hydrates, and marks its button
  * with `data-copy-button`. Wait for it with {@link waitUntilReady} before an

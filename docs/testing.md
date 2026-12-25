@@ -249,6 +249,10 @@ last compound of the selector (`section .c:visible`) or use
   symbol character, a gradient background. Colour tokens live in
   `assets/styles.css`'s `@theme` block. See the test file's own header for which
   of the fix's colour changes each page or probe covers, and the two it doesn't.
+  Every axe run that checks contrast calls `settleTransitions()`
+  (`test/browser.ts`) first: in a section `content-visibility: auto` skips, a
+  colour transition can stay at its start, and axe would read that colour
+  (#1083).
 - `test/csp.browser.test.ts` (#177): the Content-Security-Policy (see
   [csp.md](csp.md)) actually holds in a real browser — `securitypolicyviolation`
   events, not just the header's text — across every static page and one
@@ -361,7 +365,8 @@ last compound of the selector (`section .c:visible`) or use
 - `test/frame.browser.test.ts` (#293): the skip link is hidden until focused and
   then visible; `/`, a project page, `/privacy` and a not-found blog URL have no
   axe violations and no sideways scroll at 390 and 1440px, each with one footer;
-  and at 390px the footer's last line clears the tab bar.
+  and at 390px the footer's last line clears the tab bar. A Book button held at
+  a transition's start must pass axe, and a wrong colour on it must still fail.
 - `test/card-links.browser.test.ts` (#336): a click on an empty corner of a
   `/work` archive row, a `/tools` card or a `/catalog` card opens its page (the
   card's one link is stretched over it with `after:absolute after:inset-0`, as

@@ -83,6 +83,7 @@ import {
   COPY_BUTTONS_READY,
   launchChromium,
   newPage,
+  settleTransitions,
   waitUntilReady,
   watchProblems,
 } from "./browser.ts"
@@ -123,6 +124,7 @@ async function colorContrastResult(
   context: string,
 ): Promise<{ violations: AxeNode[]; gradientIncomplete: AxeNode[] }> {
   await page.evaluate(axeCore.source)
+  await settleTransitions(page)
   const results = await page.evaluate(async (sel) => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe

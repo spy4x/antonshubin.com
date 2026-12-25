@@ -3,7 +3,7 @@
 // violations and no sideways scroll at 390 and 1440px, and no link under the
 // phone tab bar is too small a tap target (#531). Needs a built
 // site and Chromium; see docs/testing.md "Browser-driven tests".
-import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals, assertMatch } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import axeCore from "axe-core"
 import type { Browser, Page } from "playwright"
@@ -12,6 +12,7 @@ import {
   COPY_BUTTONS_READY,
   launchChromium,
   newPage,
+  settleTransitions,
   waitUntilHydrated,
   waitUntilReady,
   watchProblems,
@@ -26,6 +27,7 @@ async function axeViolations(page: Page): Promise<string[]> {
   // Injected through page.evaluate, not a <script> tag, so the site's CSP
   // does not block it (see test/contrast.browser.test.ts).
   await page.evaluate(axeCore.source)
+  await settleTransitions(page)
   const results = await page.evaluate(async () => {
     // deno-lint-ignore no-explicit-any
     const axe = (globalThis as any).axe
@@ -66,6 +68,48 @@ Deno.test("the skip link is hidden until it is focused, then shows on screen", a
     } finally {
       await page.close()
     }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+// #1083: in a section `content-visibility: auto` skips, a colour transition
+// can sit at its start for as long as the page is open, and axe read that.
+Deno.test("axe reads a Book button held at a transition's start as its final colour, and still fails a wrong one", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: "https://meet.example.com/book" },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page: Page = await newPage(browser, { viewport: MOBILE_VIEWPORT })
+    await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
+    const book = page.locator("[data-closing-band] [data-primary-book]")
+    // Restyling it from blue starts a transition the skipped section holds.
+    const [final, held] = await book.evaluate((el: HTMLElement) => {
+      const colour = () => getComputedStyle(el).color
+      const final = colour()
+      el.style.transition = "none"
+      el.style.color = "blue"
+      colour()
+      el.removeAttribute("style")
+      return [final, colour()]
+    })
+    assert(held !== final, `the button is not held at a start colour: ${held}`)
+    assertEquals(await axeViolations(page), [])
+
+    // Text a shade off its own fill; the same colour would be only
+    // "incomplete" to axe.
+    await book.evaluate((el: HTMLElement) => {
+      const fill = getComputedStyle(el).backgroundColor.match(/\d+/g)!
+      el.style.color = `rgb(${
+        fill.map((c) => Math.max(0, Number(c) - 20)).join()
+      })`
+    })
+    const wrong = await axeViolations(page)
+    assertEquals(wrong.length, 1, `violations: ${wrong.join("; ")}`)
+    assertMatch(wrong[0], /^color-contrast: .*data-primary-book/)
   } finally {
     await browser?.close()
     await site.stop()

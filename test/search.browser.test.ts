@@ -5,7 +5,12 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { AxeBuilder } from "@axe-core/playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage, WAIT_MS } from "./browser.ts"
+import {
+  launchChromium,
+  newPage,
+  settleTransitions,
+  WAIT_MS,
+} from "./browser.ts"
 import { BOOK_LABEL } from "../lib/nav.ts"
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -19,6 +24,7 @@ async function checkAxeAndOverflow(
     () => document.documentElement.scrollWidth > globalThis.innerWidth,
   )
   assert(!overflow, `${label}: horizontal overflow`)
+  await settleTransitions(page)
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze()
