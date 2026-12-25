@@ -385,6 +385,106 @@ Deno.test("absolutizeSiteUrls does not treat two backticks as a fence delimiter"
   assertEquals(absolutizeSiteUrls(body), expected)
 })
 
+Deno.test("absolutizeSiteUrls leaves a fence indented under a numbered step untouched and rewrites the link after it", () => {
+  const body = [
+    "1. step",
+    "",
+    "    ```md",
+    "    [a](/in)",
+    "    ```",
+    "",
+    "[b](/after)",
+  ].join("\n")
+  assertEquals(
+    absolutizeSiteUrls(body),
+    body.replace("/after", "https://antonshubin.com/after"),
+  )
+})
+
+Deno.test("absolutizeSiteUrls leaves a fence in a quote untouched and rewrites the link after it", () => {
+  const body = [
+    "> ```md",
+    "> [a](/in)",
+    "> ```",
+    ">",
+    "> [b](/after)",
+  ].join("\n")
+  assertEquals(
+    absolutizeSiteUrls(body),
+    body.replace("/after", "https://antonshubin.com/after"),
+  )
+})
+
+Deno.test("absolutizeSiteUrls leaves a fence opened on a bullet's own line untouched and rewrites the link after it", () => {
+  const body = [
+    "- ```md",
+    "  [a](/in)",
+    "  ```",
+    "",
+    "[b](/after)",
+  ].join("\n")
+  assertEquals(
+    absolutizeSiteUrls(body),
+    body.replace("/after", "https://antonshubin.com/after"),
+  )
+})
+
+Deno.test("absolutizeSiteUrls leaves a link and a definition in a fence of a quoted list untouched", () => {
+  const body = [
+    "> - item",
+    ">",
+    ">   ```md",
+    ">   [a](/in)",
+    ">   [r]: /in",
+    ">   ```",
+    ">",
+    "> [b](/after)",
+  ].join("\n")
+  assertEquals(
+    absolutizeSiteUrls(body),
+    body.replace("/after", "https://antonshubin.com/after"),
+  )
+})
+
+Deno.test("absolutizeSiteUrls ends an unclosed fence where its quote or list item ends", () => {
+  const body = [
+    "> ```",
+    "> [a](/in)",
+    "",
+    "[b](/after)",
+    "",
+    "- ```",
+    "  [c](/in)",
+    "",
+    "[d](/after)",
+  ].join("\n")
+  assertEquals(
+    absolutizeSiteUrls(body),
+    body.replaceAll("/after", "https://antonshubin.com/after"),
+  )
+})
+
+Deno.test("absolutizeSiteUrls rewrites a reference definition in a quote or a list item", () => {
+  assertEquals(
+    absolutizeSiteUrls("> [r]: /x\n\n- [s]: /y\n\n1. > [t]: </z>"),
+    "> [r]: https://antonshubin.com/x\n\n" +
+      "- [s]: https://antonshubin.com/y\n\n" +
+      "1. > [t]: <https://antonshubin.com/z>",
+  )
+})
+
+Deno.test("absolutizeSiteUrls leaves a link in an indented code block untouched", () => {
+  const body = "text\n\n    [a](/x)"
+  assertEquals(absolutizeSiteUrls(body), body)
+})
+
+Deno.test("absolutizeSiteUrls rewrites a link in list text but not the same line in a later code block", () => {
+  assertEquals(
+    absolutizeSiteUrls("- [a](/x)\n\n      [a](/x)"),
+    "- [a](https://antonshubin.com/x)\n\n      [a](/x)",
+  )
+})
+
 Deno.test("absolutizeSiteUrls never rewrites an image written in the opening fence line's info string", () => {
   const body = [
     "```md ![alt](/img/blog/x.png)",

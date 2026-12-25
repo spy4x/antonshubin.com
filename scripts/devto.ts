@@ -8,6 +8,7 @@
  * it never throws, so the newsletter send that runs next is never blocked.
  */
 
+import { marked } from "marked"
 import { channelUrl } from "./utm.ts"
 import { envValue } from "./cloudflare-purge.ts"
 import type { BlogArticle } from "@/lib/data.ts"
@@ -83,90 +84,45 @@ const DEVTO_API = "https://dev.to/api"
  */
 export const DEVTO_TIMEOUT_MS = 30_000
 
-/** A fence delimiter line (``` or ~~~), parsed but not yet compared to any open fence. */
-interface FenceDelimiter {
-  /** The fence character, `` ` `` or `~`. */
-  char: string
-  /** How many fence characters the line opens or closes with. */
-  length: number
-  /** Whatever follows the fence run on the line — an info string, or trailing whitespace. */
-  rest: string
-}
-
-/** An open fence: the character and length a closing line must match or exceed. */
-interface FenceState {
-  char: string
-  length: number
-}
-
-/**
- * Parses `line` as a fence delimiter — up to three leading spaces, then a
- * run of three or more `` ` `` or `~` — or returns null when it isn't one.
- * Does not decide whether the line opens or closes a fence; that depends on
- * the fence already open, if any, so it's the caller's job.
- */
-function matchFenceLine(line: string): FenceDelimiter | null {
-  const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
-  if (!match) return null
-  return { char: match[1][0], length: match[1].length, rest: match[2] }
-}
-
-/**
- * Advances fence state by one line. A fence opens on any delimiter line seen
- * while not already inside one. Once open, only a delimiter of the same
- * character, at least as long, with nothing but whitespace after it, closes
- * it — a shorter or different-character delimiter line is just fenced
- * content. An unclosed fence stays open for the rest of the document.
- */
-function nextFenceState(
-  line: string,
-  state: FenceState | null,
-): FenceState | null {
-  const fence = matchFenceLine(line)
-  if (!fence) return state
-  if (state === null) return { char: fence.char, length: fence.length }
-  const closes = fence.char === state.char && fence.length >= state.length &&
-    fence.rest.trim() === ""
-  return closes ? null : state
-}
-
 /**
  * Matches what stands before a destination that is a path on this site (one
  * `/`, never `//`): the `](` of a link or image, or the `[name]:` of a
- * reference definition, each with an optional `<`.
+ * reference definition, which may sit in quotes and list items, each with an
+ * optional `<`.
  */
-const BEFORE_SITE_PATH = /(\]\(<?|^ {0,3}\[[^\]]+\]:[ \t]*<?)(?=\/(?!\/))/g
+const BEFORE_SITE_PATH =
+  /(?:\]\(<?|^(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])[ \t]))*[ \t]*\[[^\]\n]+\]:[ \t]*<?)(?=\/(?!\/))/gm
 
 /**
  * Turns the site-relative destinations of markdown links, images and reference
  * definitions into absolute production URLs: Dev.to resolves a relative path
- * against dev.to, not antonshubin.com. Walks the document line by line
- * tracking fence state (``` or ~~~, including a longer fence around a shorter
- * one, and one left unclosed to the end of the document) and leaves every line
- * inside a fence untouched, so a code sample is not silently edited. Inline
- * (single-backtick) code spans are not protected — a link or image path
- * written inside one would still be rewritten.
+ * against dev.to, not antonshubin.com. Code blocks, fenced or indented, at any
+ * depth of lists and quotes, stay as written. Inline code spans are not
+ * protected: a link written inside one is still rewritten.
  *
- * The opening and closing fence lines themselves are never rewritten either.
- * For the closing line this rule has no observable effect and so needs, and
- * can have, no test: to close a fence a line's `rest` (whatever follows the
- * fence run) must trim to the empty string, so a closing line can only ever
- * consist of indentation and fence characters.
+ * `marked` decides what is a code block: it parses a copy of the document in
+ * which every destination carries a number, and the numbers found in its code
+ * tokens are the destinations to skip. The number follows the destination's
+ * `/`, where it cannot change the block structure.
  */
 export function absolutizeSiteUrls(markdown: string): string {
-  const lines = markdown.split("\n")
-  const out: string[] = []
-  let state: FenceState | null = null
-  for (const line of lines) {
-    const before = state
-    state = nextFenceState(line, before)
-    out.push(
-      before === null && state === null
-        ? line.replace(BEFORE_SITE_PATH, `$1${DEVTO_BASE_URL}`)
-        : line,
-    )
-  }
-  return out.join("\n")
+  let index = 0
+  const numbered = markdown.replace(
+    BEFORE_SITE_PATH,
+    (before) => `${before}/\uE000${index++}\uE000`,
+  )
+  const inCode = new Set<number>()
+  marked.walkTokens(marked.lexer(numbered), (token) => {
+    if (token.type !== "code") return
+    for (const [, number] of token.raw.matchAll(/\uE000(\d+)\uE000/g)) {
+      inCode.add(Number(number))
+    }
+  })
+  index = 0
+  return markdown.replace(
+    BEFORE_SITE_PATH,
+    (before) => inCode.has(index++) ? before : before + DEVTO_BASE_URL,
+  )
 }
 
 /**
