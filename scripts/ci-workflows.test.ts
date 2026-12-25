@@ -5,6 +5,8 @@ interface Condition {
   event?: string | string[]
   branch?: string
   evaluate?: string
+  cron?: string
+  status?: string[]
   path?: { include?: string[]; exclude?: string[]; on_empty?: boolean }
 }
 interface Workflow {
@@ -16,6 +18,7 @@ interface Workflow {
       when?: Condition | Condition[]
       image: string
       commands: string[]
+      environment?: Record<string, string | { from_secret: string }>
       depends_on?: (string | { name: string; optional?: boolean })[]
     }
   >
@@ -143,6 +146,93 @@ Deno.test("Lighthouse waits for unit, and for every browser shard that runs", ()
     "unit",
     ...SHARDS.map((n) => `browser-${n}`),
   ])
+})
+
+Deno.test("a failed weekly run starts notify-weekly-numbers and nothing else notifies", () => {
+  const weekly = Object.entries(full.steps).filter(([, s]) =>
+    [s.when ?? []].flat().some((c) => c.cron === "weekly-numbers")
+  )
+  assertEquals(weekly.map(([name]) => name), [
+    "weekly-numbers",
+    "notify-weekly-numbers",
+  ])
+  const notify = full.steps["notify-weekly-numbers"]
+  assertEquals(notify.when, {
+    event: "cron",
+    cron: "weekly-numbers",
+    status: ["failure"],
+  })
+  assertEquals(notify.depends_on, ["weekly-numbers"])
+})
+
+Deno.test("notify-nightly runs only when the nightly failed", () => {
+  const notify = full.steps["notify-nightly"]
+  assertEquals(notify.when, {
+    event: "cron",
+    cron: "nightly",
+    status: ["failure"],
+  })
+  assertEquals(notify.depends_on, ["unit", "video-cut", "lighthouse"])
+})
+
+/** Runs a notifier's command as Woodpecker would, and returns what it pushed. */
+async function pushedBy(name: string) {
+  const step = full.steps[name]
+  const code = step.commands.join("\n").replaceAll("$$", "$")
+    .match(/^deno eval '([^']*)'$/)?.[1]
+  assert(code, `${name} runs no single deno eval`)
+  let pushed: unknown
+  const server = Deno.serve(
+    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
+    async (request) => {
+      pushed = {
+        path: new URL(request.url).pathname,
+        title: request.headers.get("Title"),
+        authorization: request.headers.get("Authorization"),
+        body: await request.text(),
+      }
+      return new Response("{}")
+    },
+  )
+  try {
+    const { success } = await new Deno.Command(Deno.execPath(), {
+      args: ["eval", code],
+      env: {
+        ...step.environment,
+        NTFY_URL: `http://127.0.0.1:${server.addr.port}/`,
+        NTFY_TOPIC: "topic",
+        NTFY_TOKEN: "placeholder",
+        CI_PIPELINE_URL: "https://ci.example.com/1",
+      } as Record<string, string>,
+      signal: AbortSignal.timeout(60_000),
+    }).output()
+    assert(success, `${name} failed`)
+    return pushed
+  } finally {
+    await server.shutdown()
+  }
+}
+
+Deno.test("each notifier pushes its own title and the pipeline's link", async () => {
+  for (
+    const [name, title] of [
+      ["notify-nightly", "antonshubin.com: nightly CI failed"],
+      ["notify-weekly-numbers", "antonshubin.com: weekly numbers failed"],
+    ]
+  ) {
+    const step = full.steps[name]
+    for (const key of ["NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN"]) {
+      assertEquals(step.environment?.[key], {
+        from_secret: key.toLowerCase(),
+      })
+    }
+    assertEquals(await pushedBy(name), {
+      path: "/topic",
+      title,
+      authorization: "Bearer placeholder",
+      body: "https://ci.example.com/1",
+    })
+  }
 })
 
 Deno.test("GitHub runs on a pushed pull request only, never on a title or body edit", () => {

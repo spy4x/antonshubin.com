@@ -7,8 +7,10 @@ import { redirectTarget } from "./lib/redirects.ts"
 import { siteCsrf } from "./lib/csrf.ts"
 import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
+import { leadOutbox } from "./lib/site-outbox.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
 import { decodableRequest } from "./lib/decodable-request.ts"
+import { getSearchIndexJson } from "./lib/search-index.ts"
 
 // The built server calls `app.handler()`; see lib/decodable-request.ts.
 class SiteApp extends App<State> {
@@ -19,6 +21,10 @@ class SiteApp extends App<State> {
 }
 
 export const app = new SiteApp()
+
+// Briefs a restart left unmailed are retried at once (#1087). Not awaited, so
+// it never delays serving; it never throws.
+leadOutbox.start()
 
 // www → non-www redirect (301 permanent)
 app.use(async (ctx) => {
@@ -99,6 +105,10 @@ app.use(siteCsrf())
 app.use(serveVideo)
 
 app.use(staticFiles())
+
+// Built before the server answers: otherwise the first search or missing
+// address after a start waits for it.
+getSearchIndexJson()
 
 // Include file-system based routes here
 app.fsRoutes()

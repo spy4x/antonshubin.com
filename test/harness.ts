@@ -114,6 +114,10 @@ export async function startSite(
     return await res.text()
   }
 
+  // A valid brief is written to disk, so each site gets its own directory,
+  // never the checkout's `data/`. No NTFY_URL: a test never pushes an alert.
+  const scratch = await Deno.makeTempDir()
+
   const command = new Deno.Command(Deno.execPath(), {
     args: [
       "serve",
@@ -123,7 +127,7 @@ export async function startSite(
       urlToPath(SERVER_ENTRY_URL),
     ],
     cwd: urlToPath(ROOT_URL),
-    env: options.env,
+    env: { LEADS_DIR: scratch, NTFY_URL: "", ...options.env },
     stdin: "null",
     stdout: "piped",
     stderr: "piped",
@@ -160,6 +164,7 @@ export async function startSite(
       // Already exited — nothing to kill.
     }
     await Promise.all([child.status, stderrDrain, stdoutDrain])
+    await Deno.remove(scratch, { recursive: true })
   }
 
   let hasExited = false

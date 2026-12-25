@@ -46,7 +46,7 @@ export interface CacheInput {
  * A error is never cached, nor is a static file's redirect, then
  * assets/images/static files, then a route's own deliberate `no-store`
  * (routes/unsubscribe.tsx shows one subscriber's address), then the tools
- * pages and the core pages.
+ * pages, and the core pages with the post, project and service pages.
  */
 export function cacheControlFor(
   { pathname, status, current }: CacheInput,
@@ -109,10 +109,12 @@ export function cacheControlFor(
   // visitors for days. Cloudflare treats HTML as DYNAMIC (above), so the
   // browser is the only cache and the server load does not change. The short
   // stale-while-revalidate keeps a stale list from showing for long: a day
-  // of it would still serve the old /blog on the first visit back.
+  // of it would still serve the old /blog on the first visit back. A post,
+  // project or service page shares the tier, so an edit shows as soon.
   if (
     CORE_PAGES.has(pathname) || pathname === "/search.json" ||
-    pathname.startsWith("/blog/topic/")
+    pathname.startsWith("/blog/") || pathname.startsWith("/work/") ||
+    pathname.startsWith("/catalog/")
   ) {
     return "public, max-age=300, stale-while-revalidate=60"
   }

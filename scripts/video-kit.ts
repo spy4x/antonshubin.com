@@ -9,9 +9,10 @@
  * `<slug>` is the companion blog post's slug on antonshubin.com
  * (`content/blog/<slug>.md`) and also names the output directory. Drafts are
  * written to `videos/<slug>/`: `titles.md`, `description.md`, `chapters.md`,
- * `blog-draft.md`. Nothing is uploaded or posted — this is offline text
- * processing over a transcript file, on purpose (issue #136): no API calls
- * means no network dependency and no way for a test to flake.
+ * `blog-draft.md`. A rerun never overwrites a draft that differs: the new text
+ * goes to `<name>-2.md` (or `-3`, ...). Nothing is uploaded or posted — this is
+ * offline text processing over a transcript file, on purpose (issue #136): no
+ * API calls means no network dependency and no way for a test to flake.
  *
  * Whisper itself runs outside this repository; point this script at
  * whatever `.txt` or `.srt` file it produced.
@@ -275,11 +276,43 @@ export interface RunVideoKitOptions {
   campaign?: string
   /** Overrides `videos/<slug>` — the tests use this to avoid writing into the repo. */
   outDir?: string
+  /** Replaces the chapters built from the transcript (`video-cut`'s edit list). */
+  chapters?: ChapterLine[]
+}
+
+/** A draft at `path` that differs from this run's text, which went to `newPath`. */
+export interface KeptDraft {
+  path: string
+  newPath: string
 }
 
 export interface RunVideoKitResult {
   outDir: string
+  /** The files holding this run's text. */
   files: string[]
+  kept: KeptDraft[]
+}
+
+export function keptLine({ path, newPath }: KeptDraft): string {
+  return `! kept ${path}, which differs from this run; the new draft is ${newPath}`
+}
+
+/**
+ * Writes `content` without ever overwriting a file: the first of `<name>.md`,
+ * `<name>-2.md`, `<name>-3.md`, ... that is free or already holds exactly
+ * `content`. Returns that path.
+ */
+async function writeDraft(path: string, content: string): Promise<string> {
+  for (let n = 1;; n++) {
+    const candidate = n === 1 ? path : path.replace(/\.md$/, `-${n}.md`)
+    try {
+      await Deno.writeTextFile(candidate, content, { createNew: true })
+      return candidate
+    } catch (err) {
+      if (!(err instanceof Deno.errors.AlreadyExists)) throw err
+    }
+    if (await Deno.readTextFile(candidate) === content) return candidate
+  }
 }
 
 /**
@@ -316,18 +349,23 @@ export async function runVideoKit(
   const drafts: [string, string][] = [
     ["titles.md", titlesDraft(ctx)],
     ["description.md", descriptionDraft(ctx)],
-    ["chapters.md", chaptersDraft(ctx)],
+    [
+      "chapters.md",
+      chaptersDraft({ ...ctx, chapters: options.chapters ?? ctx.chapters }),
+    ],
     ["blog-draft.md", blogDraft(ctx)],
   ]
 
   const files: string[] = []
+  const kept: KeptDraft[] = []
   for (const [name, content] of drafts) {
     const path = `${outDir}/${name}`
-    await Deno.writeTextFile(path, content)
-    files.push(path)
+    const written = await writeDraft(path, content)
+    files.push(written)
+    if (written !== path) kept.push({ path, newPath: written })
   }
 
-  return { outDir, files }
+  return { outDir, files, kept }
 }
 
 async function main() {
@@ -351,6 +389,7 @@ async function main() {
   for (const path of result.files) {
     console.log(`  ✓ ${path}`)
   }
+  for (const draft of result.kept) console.log(keptLine(draft))
   console.log(
     `\n  ✅ Video kit ready in ${result.outDir}/ — drafts only, nothing was uploaded.\n`,
   )
