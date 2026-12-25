@@ -80,9 +80,9 @@ steps:
   # build that version launches, its libraries and fonts, so no step downloads
   # a browser.
   # Here the shards, video-cut and lighthouse run on the nightly cron only; a
-  # pull request runs them on GitHub Actions. None runs on a push to main: the
-  # merged commit's pull request already ran them, and a run after the merge
-  # cannot stop it (#720).
+  # pull request runs them on GitHub Actions, unless it changes only seed-site/,
+  # which they cannot see. None runs on a push to main: the pull request already
+  # did what it needed, and a run after the merge cannot stop it (#720).
   browser-1:
     image: &playwright mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     commands:
