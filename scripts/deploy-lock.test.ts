@@ -3,31 +3,31 @@
 import {
   assert,
   assertEquals,
-  assertRejects,
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
-import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
+import { deployLockPath } from "./deploy-lock.ts"
 
 const WAITING = "Another deploy is running, waiting for it to finish"
 
-/** A stand-in deploy: takes the lock, then works until its stdin closes. */
+/**
+ * A stand-in deploy: takes the lock, then works until its stdin closes. Like
+ * deploy.ts, it reports an error and calls Deno.exit(1).
+ */
 const CHILD = `import { acquireDeployLock } from "${new URL(
   "./deploy-lock.ts",
   import.meta.url,
 )}"
-await acquireDeployLock(Deno.args[0], { waitMs: 60_000, intervalMs: 20 })
-console.log("WORKING")
-await Deno.stdin.read(new Uint8Array(1))
+try {
+  await acquireDeployLock(Deno.args[0], Number(Deno.args[1]))
+  console.log("WORKING")
+  await Deno.stdin.read(new Uint8Array(1))
+} catch (error) {
+  console.error(error.message)
+  Deno.exit(1)
+}
 `
 
-async function inTempDir(body: (dir: string) => Promise<void>) {
-  const dir = await Deno.makeTempDir()
-  try {
-    await body(dir)
-  } finally {
-    await Deno.remove(dir, { recursive: true })
-  }
-}
+type Deploy = ReturnType<typeof startDeploy>
 
 /** Waits until `ready` says so, and fails with `what` after 60 s. */
 async function waitFor(what: string, ready: () => boolean) {
@@ -38,31 +38,40 @@ async function waitFor(what: string, ready: () => boolean) {
   }
 }
 
-/** Runs `body` with a starter of stand-in deploys, and kills what is left. */
+/**
+ * Runs `body` in a temp dir with a starter of stand-in deploys, and kills what
+ * is left of them.
+ */
 async function withDeploys(
-  body: (start: () => ReturnType<typeof startDeploy>) => Promise<void>,
+  body: (
+    start: (options?: { waitMs?: number; path?: string }) => Deploy,
+    dir: string,
+  ) => Promise<void>,
 ) {
-  await inTempDir(async (dir) => {
+  const dir = await Deno.makeTempDir()
+  const started: Deploy[] = []
+  try {
     const script = `${dir}/child.ts`
     await Deno.writeTextFile(script, CHILD)
-    const started: ReturnType<typeof startDeploy>[] = []
-    try {
-      await body(() => {
-        const deploy = startDeploy(script, `${dir}/state/deploy.lock`)
+    await body(
+      ({ waitMs = 60_000, path = `${dir}/state/deploy.lock` } = {}) => {
+        const deploy = startDeploy(script, path, waitMs)
         started.push(deploy)
         return deploy
-      })
-    } finally {
-      for (const deploy of started) {
-        if (!deploy.exited()) deploy.child.kill("SIGKILL")
-        await deploy.done
-        await deploy.child.stdin.close().catch(() => {})
-      }
+      },
+      dir,
+    )
+  } finally {
+    for (const deploy of started) {
+      if (!deploy.exited()) deploy.child.kill("SIGKILL")
+      await deploy.done
+      await deploy.child.stdin.close().catch(() => {})
     }
-  })
+    await Deno.remove(dir, { recursive: true })
+  }
 }
 
-function startDeploy(script: string, lockPath: string) {
+function startDeploy(script: string, lockPath: string, waitMs: number) {
   const config = new URL("../deno.json", import.meta.url).pathname
   const child = new Deno.Command(Deno.execPath(), {
     args: [
@@ -72,6 +81,7 @@ function startDeploy(script: string, lockPath: string) {
       "--allow-write",
       script,
       lockPath,
+      String(waitMs),
     ],
     stdin: "piped",
     stdout: "piped",
@@ -97,12 +107,20 @@ function startDeploy(script: string, lockPath: string) {
 }
 
 /** Waits until `deploy` works, waits for the lock, or ends. */
-async function settled(deploy: ReturnType<typeof startDeploy>) {
+async function settled(deploy: Deploy) {
   await waitFor(
     "a deploy to start",
     () =>
       deploy.exited() || deploy.output().includes("WORKING") ||
       deploy.output().includes(WAITING),
+  )
+}
+
+/** Waits until `deploy` works or ends. */
+async function worksOrEnds(deploy: Deploy) {
+  await waitFor(
+    "a deploy to work",
+    () => deploy.exited() || deploy.output().includes("WORKING"),
   )
 }
 
@@ -125,10 +143,7 @@ Deno.test("a second deploy waits for the running one, then succeeds", async () =
 
     await first.child.stdin.close()
     assertEquals(await first.done, 0, first.output())
-    await waitFor(
-      "the second deploy to work",
-      () => second.exited() || second.output().includes("WORKING"),
-    )
+    await worksOrEnds(second)
     await second.child.stdin.close()
     assertEquals(await second.done, 0, second.output())
     assertStringIncludes(second.output(), "WORKING")
@@ -150,60 +165,45 @@ Deno.test("a deploy killed while it holds the lock does not block the next one",
   })
 })
 
-Deno.test("a wait that runs out names the lock file and the hung process", async () => {
-  await inTempDir(async (dir) => {
-    const path = `${dir}/deploy.lock`
-    const holder = await acquireDeployLock(path)
-    // Ends a wait that never gives up, so that failure cannot hang the test.
-    const rescue = setTimeout(() => holder.release(), 10_000)
-    try {
-      const error = await assertRejects(
-        () => acquireDeployLock(path, { waitMs: 50, intervalMs: 10 }),
-        Error,
-      )
-      assertStringIncludes(error.message, path)
-      assertStringIncludes(error.message, "hung `deno task deploy` process")
-    } finally {
-      clearTimeout(rescue)
-      await holder.release()
-    }
+Deno.test("a deploy already waiting runs when the running one is killed", async () => {
+  await withDeploys(async (start) => {
+    const first = start()
+    await settled(first)
+    assertStringIncludes(first.output(), "WORKING")
+    const second = start()
+    await settled(second)
+    assertStringIncludes(second.output(), WAITING)
+    assert(!second.output().includes("WORKING"), second.output())
+
+    first.child.kill("SIGKILL")
+    await first.done
+    await worksOrEnds(second)
+    assertStringIncludes(second.output(), "WORKING")
   })
 })
 
-Deno.test("a lock that frees only after the wait ran out is given back", async () => {
-  await inTempDir(async (dir) => {
-    const path = `${dir}/deploy.lock`
-    const holder = await acquireDeployLock(path)
-    // The holder ends as the waiting line prints, and a wait of 0 ms is over
-    // before the next attempt, which therefore succeeds too late.
-    const log = console.log
-    console.log = () => holder.release()
-    try {
-      await assertRejects(
-        () => acquireDeployLock(path, { waitMs: 0, intervalMs: 10 }),
-        Error,
-        path,
-      )
-    } finally {
-      console.log = log
-      await holder.release()
-    }
-    const next = await acquireDeployLock(path, { waitMs: 0, intervalMs: 10 })
-    await next.release()
+Deno.test("a wait that runs out names the lock file and the hung process", async () => {
+  await withDeploys(async (start, dir) => {
+    const holder = start()
+    await settled(holder)
+    assertStringIncludes(holder.output(), "WORKING")
+
+    const late = start({ waitMs: 50 })
+    await waitFor("the expired deploy to exit", () => late.exited())
+    assertEquals(await late.done, 1, late.output())
+    assertStringIncludes(late.output(), `${dir}/state/deploy.lock`)
+    assertStringIncludes(late.output(), "hung `deno task deploy` process")
+    assert(!holder.exited(), holder.output())
   })
 })
 
 Deno.test("a lock folder that cannot be created fails at once with its own error", async () => {
-  await inTempDir(async (dir) => {
+  await withDeploys(async (start, dir) => {
     await Deno.writeTextFile(`${dir}/file`, "")
-    const error = await assertRejects(
-      () =>
-        acquireDeployLock(`${dir}/file/state/deploy.lock`, {
-          waitMs: 50,
-          intervalMs: 10,
-        }),
-      Error,
-    )
-    assert(!error.message.includes("Another deploy"), error.message)
+    const deploy = start({ path: `${dir}/file/state/deploy.lock` })
+    await settled(deploy)
+    assertEquals(await deploy.done, 1, deploy.output())
+    assertStringIncludes(deploy.output(), "mkdir")
+    assert(!deploy.output().includes("Another deploy"), deploy.output())
   })
 })

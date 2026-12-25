@@ -7,9 +7,7 @@
  * working on the server; that is accepted.
  */
 
-import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
-import { FileLock } from "@spy4x/platform/server/file-lock"
-import { join } from "@std/path"
+import { dirname, join } from "@std/path"
 
 /**
  * The lock file of the deploy to `remotePath` on `server`. It lives in the
@@ -28,37 +26,39 @@ export function deployLockPath(
 
 /**
  * Takes the lock file at `path`, waiting first when another deploy holds it.
- * The caller holds the lock until it releases it or its process ends.
+ * The caller holds the lock until its process ends; there is no release. After
+ * a throw the caller must exit: the pending lock call could still succeed.
  *
  * @throws {Error} Naming the lock file when it stayed held for `waitMs`; an
  *   error of the lock itself, such as an uncreatable folder, passes through.
  */
 export async function acquireDeployLock(
   path: string,
-  { waitMs, intervalMs } = { waitMs: 30 * 60_000, intervalMs: 2_000 },
-): Promise<FileLock> {
-  const lock = new FileLock({ fs: denoFileSystem, path })
+  waitMs = 30 * 60_000,
+): Promise<void> {
+  await Deno.mkdir(dirname(path), { recursive: true })
+  const file = await Deno.open(path, { create: true, write: true })
+  if (file.tryLockSync(true)) return
+
   const minutes = waitMs / 60_000
-  // Set at the first refusal, and by the clock: a loaded machine makes the
-  // attempts late.
-  let deadline = Infinity
-  while (true) {
-    const taken = await lock.tryAcquire()
-    if (performance.now() > deadline) {
-      await lock.release()
-      throw new Error(
-        `Another deploy has held ${path} for ${minutes} minutes. ` +
-          "Check for a hung `deno task deploy` process.",
+  console.log(
+    "Another deploy is running, waiting for it to finish " +
+      `(up to ${minutes} minutes).`,
+  )
+  let timer: number | undefined
+  const expiry = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new Error(
+          `Another deploy has held ${path} for ${minutes} minutes. ` +
+            "Check for a hung `deno task deploy` process.",
+        ),
       )
-    }
-    if (taken) return lock
-    if (deadline === Infinity) {
-      console.log(
-        "Another deploy is running, waiting for it to finish " +
-          `(up to ${minutes} minutes).`,
-      )
-      deadline = performance.now() + waitMs
-    }
-    await new Promise((resolve) => setTimeout(resolve, intervalMs))
+    }, waitMs)
+  })
+  try {
+    await Promise.race([file.lock(true), expiry])
+  } finally {
+    clearTimeout(timer)
   }
 }
