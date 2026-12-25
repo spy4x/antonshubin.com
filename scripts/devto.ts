@@ -76,6 +76,13 @@ export interface DevToArticlePayload {
 /** The Dev.to API, hardcoded like {@linkcode DEVTO_BASE_URL}. */
 const DEVTO_API = "https://dev.to/api"
 
+/**
+ * How long each Dev.to request waits before it counts as failed, so a silent
+ * Dev.to cannot hold up the newsletter. A create that times out may still have
+ * succeeded: a rerun finds the article by its `canonical_url` and updates it.
+ */
+export const DEVTO_TIMEOUT_MS = 30_000
+
 /** A fence delimiter line (``` or ~~~), parsed but not yet compared to any open fence. */
 interface FenceDelimiter {
   /** The fence character, `` ` `` or `~`. */
@@ -124,84 +131,29 @@ function nextFenceState(
 }
 
 /**
- * Finds the `]` that balances the `[` at `openIndex`, counting nested
- * bracket pairs so an alt text like `![a [b] c](...)` doesn't end at the
- * first `]`. Returns null when the text never closes.
+ * Matches what stands before a destination that is a path on this site (one
+ * `/`, never `//`): the `](` of a link or image, or the `[name]:` of a
+ * reference definition, each with an optional `<`.
  */
-function findMatchingBracketEnd(
-  text: string,
-  openIndex: number,
-): number | null {
-  let depth = 0
-  for (let i = openIndex; i < text.length; i++) {
-    if (text[i] === "[") depth++
-    else if (text[i] === "]") {
-      depth--
-      if (depth === 0) return i
-    }
-  }
-  return null
-}
+const BEFORE_SITE_PATH = /(\]\(<?|^ {0,3}\[[^\]]+\]:[ \t]*<?)(?=\/(?!\/))/g
 
 /**
- * Rewrites every site-relative `![alt](/path)` image on one line of markdown
- * (already known not to be inside a fence). Alt text is read by bracket
- * depth, not by stopping at the first `]`, so a bracket inside the alt text
- * doesn't end it early. The path is only rewritten when it starts with a
- * single `/` — an already-absolute URL, a protocol-relative `//` URL, a data
- * URI or an ordinary (non-image) link is left exactly as written.
+ * Turns the site-relative destinations of markdown links, images and reference
+ * definitions into absolute production URLs: Dev.to resolves a relative path
+ * against dev.to, not antonshubin.com. Walks the document line by line
+ * tracking fence state (``` or ~~~, including a longer fence around a shorter
+ * one, and one left unclosed to the end of the document) and leaves every line
+ * inside a fence untouched, so a code sample is not silently edited. Inline
+ * (single-backtick) code spans are not protected — a link or image path
+ * written inside one would still be rewritten.
  *
- * An alt text with an unmatched opening bracket, e.g. `![a [b](/img/x.png)`,
- * is left alone: `findMatchingBracketEnd` never finds a closing `]` for it,
- * so that one `![` is skipped without being rewritten. This matches
- * CommonMark, which reads that text as a plain link, not an image — do not
- * "fix" this to rewrite it. The skip is local to that `![` — a later,
- * well-formed image on the same line (`![a [b](/img/x.png) and
- * ![c](/img/y.png)`) is still rewritten normally.
+ * The opening and closing fence lines themselves are never rewritten either.
+ * For the closing line this rule has no observable effect and so needs, and
+ * can have, no test: to close a fence a line's `rest` (whatever follows the
+ * fence run) must trim to the empty string, so a closing line can only ever
+ * consist of indentation and fence characters.
  */
-function rewriteImagesInLine(line: string): string {
-  let result = ""
-  let i = 0
-  while (i < line.length) {
-    if (line[i] === "!" && line[i + 1] === "[") {
-      const bracketEnd = findMatchingBracketEnd(line, i + 1)
-      if (bracketEnd !== null && line[bracketEnd + 1] === "(") {
-        const alt = line.slice(i + 2, bracketEnd)
-        const pathMatch = /^\(\/([^/)][^)]*)\)/.exec(
-          line.slice(bracketEnd + 1),
-        )
-        if (pathMatch) {
-          result += `![${alt}](${DEVTO_BASE_URL}/${pathMatch[1]})`
-          i = bracketEnd + 1 + pathMatch[0].length
-          continue
-        }
-      }
-    }
-    result += line[i]
-    i++
-  }
-  return result
-}
-
-/**
- * Rewrites site-relative markdown image paths to absolute production URLs.
- * Dev.to resolves a relative path against dev.to, not antonshubin.com, so a
- * post image written as `![alt](/img/blog/x.png)` renders broken on the
- * article. Walks the document line by line tracking fence state (``` or ~~~,
- * including a longer fence around a shorter one, and one left unclosed to
- * the end of the document) and leaves every line inside a fence untouched,
- * so a post that documents markdown image syntax in a code sample doesn't
- * have that sample silently edited. Inline (single-backtick) code spans are
- * not protected — an image path written inside one would still be rewritten.
- *
- * The opening and closing fence lines themselves are never passed through
- * the rewriter either. For the closing line this rule has no observable
- * effect and so needs, and can have, no test: to close a fence a line's
- * `rest` (whatever follows the fence run) must trim to the empty string, so
- * a closing line can only ever consist of indentation and fence characters
- * — it can never contain an image, so rewriting it is always a no-op.
- */
-export function absolutizeImageUrls(markdown: string): string {
+export function absolutizeSiteUrls(markdown: string): string {
   const lines = markdown.split("\n")
   const out: string[] = []
   let state: FenceState | null = null
@@ -209,7 +161,9 @@ export function absolutizeImageUrls(markdown: string): string {
     const before = state
     state = nextFenceState(line, before)
     out.push(
-      before === null && state === null ? rewriteImagesInLine(line) : line,
+      before === null && state === null
+        ? line.replace(BEFORE_SITE_PATH, `$1${DEVTO_BASE_URL}`)
+        : line,
     )
   }
   return out.join("\n")
@@ -238,7 +192,7 @@ export function buildDevToPayload(
     article: {
       title,
       body_markdown: `${
-        absolutizeImageUrls(toDevToMarkdown(bodyMarkdown, tagged))
+        absolutizeSiteUrls(toDevToMarkdown(bodyMarkdown, tagged))
       }\n\n---\n\n${firstPublishedLine(tagged)}\n`,
       published: true,
       canonical_url: `${DEVTO_BASE_URL}/blog/${slug}`,
@@ -266,6 +220,7 @@ async function findMyArticle(
 ): Promise<MyDevToArticle | undefined> {
   const res = await fetch(`${DEVTO_API}/articles/me/all?per_page=1000`, {
     headers: { "api-key": apiKey, accept: "application/json" },
+    signal: AbortSignal.timeout(DEVTO_TIMEOUT_MS),
   })
   if (!res.ok) {
     await res.body?.cancel()
@@ -337,6 +292,7 @@ export async function publishOnDevTo(
           "content-type": `application/json`,
         },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(DEVTO_TIMEOUT_MS),
       },
     )
     await res.body?.cancel()

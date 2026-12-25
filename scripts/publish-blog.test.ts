@@ -5,6 +5,7 @@ import {
 } from "jsr:@std/assert@^1.0.0"
 import type { BlogArticle } from "@/lib/data.ts"
 import {
+  LIVE_CHECK_TIMEOUT_MS,
   OLD_POST_DAYS,
   parsePublishArgs,
   type Post,
@@ -303,6 +304,46 @@ Deno.test("a second run updates the one Dev.to article, hands the container the 
     "PUT /articles/1",
   ])
   assertEquals([...sent], ["a-test-post"])
+})
+
+Deno.test("a Dev.to that never answers still lets the newsletter go out once, then exits 1 naming Dev.to", async () => {
+  const originalFetch = globalThis.fetch
+  const originalTimeout = AbortSignal.timeout
+  const limits: number[] = []
+  const controllers: AbortController[] = []
+  const reached = Promise.withResolvers<void>()
+  AbortSignal.timeout = (ms: number) => {
+    limits.push(ms)
+    const controller = new AbortController()
+    controllers.push(controller)
+    return controller.signal
+  }
+  globalThis.fetch = ((_: string, init?: RequestInit) => {
+    reached.resolve()
+    return new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener(
+        "abort",
+        () => reject(new Error("aborted")),
+      )
+    })
+  }) as typeof fetch
+  const r = fakes()
+  r.deps.publishDevTo = (title, slug, body, campaign, cover) =>
+    publishOnDevTo(title, slug, body, campaign, cover, "test-key")
+  try {
+    const done = publishBlog(DEFAULT_RUN, r.deps)
+    await reached.promise
+    // Asserted before awaiting: without a limit `done` would never settle.
+    // The first limit is the live check's, the second the Dev.to lookup's.
+    assertEquals(limits, [LIVE_CHECK_TIMEOUT_MS, 30_000])
+    controllers[1].abort()
+    assertEquals(await done, 1)
+  } finally {
+    globalThis.fetch = originalFetch
+    AbortSignal.timeout = originalTimeout
+  }
+  assertEquals(r.remote.map((c) => c.command), [SEND_COMMAND])
+  assertEquals(r.err, ["Failed: the post is not published on Dev.to."])
 })
 
 Deno.test("the default run prints every channel's tagged link with the post's campaign", async () => {

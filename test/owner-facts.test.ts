@@ -86,6 +86,22 @@ Deno.test("the owner's #301 facts are on their pages", async (t) => {
       },
     )
 
+    await t.step("/pay offers only the networks its address has", async () => {
+      const text = visibleText(await site.html("/pay"))
+      assertFalse(/\btron\b/i.test(text), "/pay offers Tron")
+      assertFalse(/any network/i.test(text), "/pay offers any network")
+      assert(
+        text.includes("ETH / Linea / Base / BNB / Polygon / OP / Arbitrum"),
+        "/pay: no network label",
+      )
+      assert(
+        text.includes(
+          "Use only the networks listed above. Confirm with me after sending.",
+        ),
+        "/pay: no network warning",
+      )
+    })
+
     await t.step(
       "the About bike photo is lazy, so the portrait stays the one eager image",
       async () => {
