@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import HowIWork, { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-work.tsx"
@@ -191,7 +191,7 @@ describe(`the How I work page`, () => {
         `weekly working software, and free bug fixes for 30 days.`,
     )
     expect(html).toContain(`content="${HOW_I_WORK_HEAD.description}"`)
-    expect(html).toContain(`content="https://www.example.com/og/how-i-work.png"`)
+    expect(html).toContain(`content="https://www.example.com${asset(`/og/how-i-work.png`)}"`)
     expect(HOW_I_WORK_UPDATED).toBe(`2026-12-20`)
     expect(SITE_PAGES.map((page) => page.path)).toContain(`/how-i-work`)
   })

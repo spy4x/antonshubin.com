@@ -16,6 +16,8 @@ test("a visitor without JavaScript goes from the home page to the terms page and
   const email = `mpa-site-${uuidV7().slice(-8)}@example.com`
   await page.goto("/terms")
   await page.locator("[data-e2e=footer-subscribe-email]").fill(email)
+  // The API mails only for a form opened at least two seconds before its post.
+  await page.waitForTimeout(2_000)
   await page.locator("[data-e2e=footer-subscribe-submit]").click()
   // The website answered the post with a redirect, so a reload asks for no second mail.
   await expect(page).toHaveURL("/subscribe?state=sent")

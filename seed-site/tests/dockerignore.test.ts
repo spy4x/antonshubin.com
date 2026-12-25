@@ -123,6 +123,10 @@ Deno.test("lets in the demo video the home page plays, and keeps its raw take an
 Deno.test("deploys the demo video files the build context lets in", async () => {
   // The server builds the MPA image from what rsync copied; a file missing there is a 500 on `/`.
   const include = (await Deno.readTextFile(`${ROOT}infra/deploy/include.txt`)).split("\n")
+  expect(
+    include.includes("apps/***"),
+    `The deploy copies apps/ whole, which holds apps/mpa/media/video; put the line apps/*** back in infra/deploy/include.txt.`,
+  ).toBe(true)
   for (const path of ["media/", "media/demo/", "media/demo/demo.webm", "media/demo/demo.mp4"]) {
     expect(
       { path, deployed: include.includes(path) },
@@ -162,6 +166,8 @@ Deno.test("still sends what the images need", async () => {
       "libs/ui/frame.tsx",
       "infra/scripts/db-migrate.ts",
       "deno.lock",
+      // deno install --frozen compares deno.lock with the npm overrides in package.json.
+      "package.json",
       "e2e/plan-limits.e2e.ts",
     ]
   ) {
