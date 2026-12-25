@@ -477,6 +477,9 @@ body {
 
 /* The footer (#293), drawn by the library's `SiteFooter`. */
 .site-footer {
+  /* The cap of the library's `max-w-7xl` box, its 4rem of padding included, so
+     the footer lines up with the pages' `max-w-6xl` (72rem) column. */
+  --container-7xl: 76rem;
   /* Below the fold on almost every page: skip its layout and paint until it
      scrolls near, so it costs the first paint nothing. */
   content-visibility: auto;
@@ -526,6 +529,7 @@ body {
   margin-inline: -0.5rem;
   padding-inline: 0.5rem;
 }
+
 h1,
 h2,
 h3,

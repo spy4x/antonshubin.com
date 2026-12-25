@@ -69,7 +69,7 @@ export function Footer({ canBook }: { canBook: boolean }) {
 
   return (
     <SiteFooter
-      class="site-footer bg-desk md:pr-[env(safe-area-inset-right)]"
+      class="site-footer bg-desk md:pl-6 md:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-4 lg:pr-[max(1rem,env(safe-area-inset-right))]"
       groups={groups.map(({ title, links }) => ({
         title,
         links: links.map((l) => ({
