@@ -572,7 +572,7 @@ describe("the blog editor", () => {
 
     await choose(
       "select[data-e2e=admin-blog-language]",
-      "es",
+      "en",
     )
     await choose(
       "select[data-e2e=admin-blog-translation-of]",
@@ -580,7 +580,7 @@ describe("the blog editor", () => {
     )
 
     expect(calls).toEqual([
-      ["change", { ...value, language: "es" }],
+      ["change", { ...value, language: "en" }],
       ["change", {
         ...value,
         translationOf: english.id,

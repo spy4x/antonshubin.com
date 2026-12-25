@@ -31,7 +31,13 @@ import {
 import { buildPostgresOptions } from "@spy4x/server/db/postgres"
 import { requireDbConnection } from "@spy4x/server/db/testing"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
-import { DEFAULT_LANGUAGE, isSiteLanguage, LANGUAGES } from "@domain/identity"
+import {
+  DEFAULT_LANGUAGE,
+  isSiteLanguage,
+  LANGUAGES,
+  siteLanguage,
+  sitePath,
+} from "@domain/identity"
 import { expectVersion7Ids } from "./ids.ts"
 import { createTestDatabase, dropTestDatabase } from "./test-database.ts"
 
@@ -132,7 +138,7 @@ Deno.test(`a subscriber's mails are written in the language of the page they sig
     )
 
     await t.step(
-      `one that asked on a Spanish page gets it in Spanish, linking the Spanish page`,
+      `one that asked on a Spanish page gets it in Spanish, linking a page the website serves`,
       async () => {
         await enqueueSubscriberMail(
           sql,
@@ -144,7 +150,8 @@ Deno.test(`a subscriber's mails are written in the language of the page they sig
         await processor.drainOnce()
 
         expect(sender.sent.at(-1)?.subject).toBe(`Confirma tu suscripción a app.example.com`)
-        linkIn(sender.sent.at(-1)!, `https://www.example.com/es/subscribe/confirm?`)
+        const page = sitePath(siteLanguage(`es`), `/subscribe/confirm`)
+        linkIn(sender.sent.at(-1)!, `https://www.example.com${page}?`)
       },
     )
 

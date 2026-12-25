@@ -6,6 +6,7 @@ import { requireDbConnection } from "@spy4x/server/db/testing"
 import { createLogger } from "@spy4x/platform/universal/logger"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { BlogPostFields } from "@domain/blog"
+import { isSiteLanguage } from "@domain/identity"
 import { type BlogActor, PostgresBlogRepository } from "@server/blog/postgres-blog-repository.ts"
 import { readMovedPost } from "@server/blog/public-blog.ts"
 import { type SeedPost, upsertSeedPosts } from "@server/blog/seed-posts.ts"
@@ -137,7 +138,9 @@ Deno.test(`seed posts: a post file whose post moved with Change URL updates that
 
     await t.step(`each old address redirects to the post's new one`, async () => {
       expect(await readMovedPost(sql, `hello`)).toEqual({ language: `en`, slug: `hello-moved` })
-      expect(await readMovedPost(sql, `hallo`)).toEqual({ language: `de`, slug: `hallo-moved` })
+      expect(await readMovedPost(sql, `hallo`)).toEqual(
+        isSiteLanguage(`de`) ? { language: `de`, slug: `hallo-moved` } : null,
+      )
     })
 
     await t.step(`a second load of the same files writes nothing`, async () => {
