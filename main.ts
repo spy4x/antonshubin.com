@@ -8,8 +8,17 @@ import { siteCsrf } from "./lib/csrf.ts"
 import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
+import { decodableRequest } from "./lib/decodable-request.ts"
 
-export const app = new App<State>()
+// The built server calls `app.handler()`; see lib/decodable-request.ts.
+class SiteApp extends App<State> {
+  override handler(): ReturnType<App<State>["handler"]> {
+    const handle = super.handler()
+    return (req, info) => handle(decodableRequest(req), info)
+  }
+}
+
+export const app = new SiteApp()
 
 // www → non-www redirect (301 permanent)
 app.use(async (ctx) => {
