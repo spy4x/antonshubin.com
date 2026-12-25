@@ -82,6 +82,26 @@ added 10.6 KB to the built stylesheet. Tailwind never scans the library, so
 a library component renders has no rule. `--font-weight-medium` is 600, since
 the site ships no Geist 500 file.
 
+## Form fields
+
+The brief (`islands/LeadForm.tsx`) and the newsletter signup
+(`islands/NewsletterForm.tsx`) put native controls with the library classes
+`pc-input`, `pc-textarea` and `pc-select` inside `@spy4x/preact-ui/field`'s
+`Field` (#1049). `Field` draws the label, the `*` of a required field, the hint
+and the error under the control. Never use the library's `Input`, `Textarea`,
+`Select` or `EnhancedForm`: they bring tailwind-merge into the client chunks,
+which `test/library-classes.test.tsx` forbids.
+
+- A control that is `Field`'s child needs a spread (`<input {...control} />`).
+  Without one, Deno's precompile JSX turns it into a string on the server, and
+  `Field` cannot give it its id, `required` or ARIA attributes.
+- With a function as its child, `Field` wires nothing: set `id`, `required`,
+  `aria-invalid` and `aria-describedby` by hand, as the newsletter form does.
+- Only a wrong value marks a field `aria-invalid` (Brick border). A server or
+  network failure is text without the border.
+- `--color-placeholder` is Graphite and `--color-primary-muted`, a focused
+  field's border, is Parchment.
+
 ## Status marks
 
 `@spy4x/preact-ui/status-mark`'s `StatusMark` renders a shape plus a word for a

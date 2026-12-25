@@ -17,10 +17,12 @@ import {
   launchChromium,
   newPage,
   recordUmami,
+  ringSides,
   trackedCalls,
   WAIT_MS,
   waitUntilHydrated,
   watchProblems,
+  WHOLE_RING,
 } from "./browser.ts"
 import { catalogItem } from "../lib/catalog.ts"
 
@@ -373,11 +375,11 @@ Deno.test("the booking page's brief refuses to send only the prefilled About lin
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
       await clickSubmitButtonWithoutScrolling(page)
-      const error = page.locator("#lead-form-error")
+      const error = page.locator("#lead-stack-error")
       await error.waitFor({ state: "visible" })
       assertEquals(
         await error.innerText(),
-        "Describe your idea or your current app",
+        "Tell me what you need help with",
       )
       assertEquals(
         await page.getAttribute("#lead-stack", "aria-invalid"),
@@ -480,8 +482,7 @@ Deno.test("a brief the form refuses counts as invalid and never as sent", async 
           body: JSON.stringify({ error: "Invalid email" }),
         })
       })
-      // Only the prefilled About line: the browser lets it through, and the
-      // form's own check refuses it.
+      // Only the prefilled About line: the form's own check refuses it.
       await openLeadForm(
         page,
         `${site.origin}/book?service=codebase-health-audit`,
@@ -489,7 +490,7 @@ Deno.test("a brief the form refuses counts as invalid and never as sent", async 
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")
       await clickSubmitButtonWithoutScrolling(page)
-      await page.locator("#lead-form-error").waitFor({ state: "visible" })
+      await page.locator("#lead-stack-error").waitFor({ state: "visible" })
       assertEquals(
         posts,
         0,
@@ -526,9 +527,8 @@ const SEND_FAILED =
 /**
  * Opens the home page in a fresh page, answers `/api/lead` with `answer`,
  * fills the form with `fields`, submits it and returns the error it shows.
- * The submit is a dispatched `submit` event, which skips the browser's own
- * `required`/`type="email"` checks, so the form's own `validate()` is what
- * speaks for an empty or malformed field.
+ * It clicks the button, so the browser's own `required`/`type="email"` checks
+ * would show here if the form did not turn them off.
  */
 async function briefErrorFor(
   browser: Browser,
@@ -544,12 +544,8 @@ async function briefErrorFor(
     await page.fill("#lead-name", fields.name)
     await page.fill("#lead-email", fields.email)
     await page.fill("#lead-stack", fields.stack)
-    await page.locator("[data-lead-form] form").evaluate((form) => {
-      form.dispatchEvent(
-        new Event("submit", { bubbles: true, cancelable: true }),
-      )
-    })
-    const error = page.locator("#lead-form-error")
+    await clickSubmitButtonWithoutScrolling(page)
+    const error = page.locator("[data-lead-form] [id$='-error']")
     await error.waitFor({ state: "visible" })
     return await error.innerText()
   } finally {
@@ -571,7 +567,7 @@ Deno.test("the brief form says which field to fix in plain words", async () => {
       [{ name: "  " }, "Enter your name"],
       [{ email: "" }, "Enter your email"],
       [{ email: "ada@example" }, "Enter an email like name@example.com"],
-      [{ stack: "" }, "Describe your idea or your current app"],
+      [{ stack: "" }, "Tell me what you need help with"],
     ]
     for (const [change, message] of cases) {
       const fields = { ...filled, ...change }
@@ -622,6 +618,222 @@ Deno.test("a brief that fails to send says so and offers email, whatever the ser
     await site.stop()
   }
 })
+
+/** Runs `test` on the hydrated lead form of `path`, in a page `width` px wide. */
+async function withLeadForm(
+  path: string,
+  test: (page: Page) => Promise<void>,
+  width = 1280,
+): Promise<void> {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, { viewport: { width, height: 800 } })
+    await openLeadForm(page, `${site.origin}${path}`)
+    await test(page)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+}
+
+/** Presses submit and waits until the form has drawn its own refusal, if any. */
+async function submitAndSettle(page: Page): Promise<void> {
+  await clickSubmitButtonWithoutScrolling(page)
+  await page.evaluate(() =>
+    new Promise((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    )
+  )
+}
+
+/** What a screen reader reads out as the description of each invalid field, by field id. */
+function invalidFields(page: Page): Promise<Record<string, string>> {
+  return page.$$eval(
+    "[data-lead-form] [aria-invalid='true']",
+    (fields) =>
+      Object.fromEntries(fields.map((field) => [
+        field.id,
+        (field.getAttribute("aria-describedby") ?? "").split(" ")
+          .map((id) => document.getElementById(id)?.textContent).join(" | "),
+      ])),
+  )
+}
+
+const focusedId = (page: Page) =>
+  page.evaluate(() => document.activeElement?.id)
+
+const STACK_ERROR =
+  "Tell me what you need help with | Your idea, your current app, or a problem you're stuck on."
+
+Deno.test("every brief field shows its label above it, and the required ones a star", async () => {
+  await withLeadForm("/", async (page) => {
+    await page.selectOption("#lead-source", "other")
+    const labels = await page.$$eval(
+      "[data-lead-form] label[for^='lead-']",
+      (els) =>
+        els.map((el) => {
+          const label = el as HTMLLabelElement
+          const box = label.getBoundingClientRect()
+          const control = label.control as HTMLInputElement | null
+          return [
+            label.textContent,
+            box.width > 1 &&
+            box.bottom <= (control?.getBoundingClientRect().top ?? 0),
+            control?.required,
+          ]
+        }),
+    )
+    assertEquals(labels, [
+      ["Your name*", true, true],
+      ["Your email*", true, true],
+      ["What do you need help with?*", true, true],
+      ["Where did you find me? (optional)", true, false],
+      ["Where else did you find me? (optional)", true, false],
+    ])
+  })
+})
+
+Deno.test("a refused brief shows every field's error under it, focuses the first, and an edit clears only its own", async () => {
+  await withLeadForm("/", async (page) => {
+    // Spaces alone are no name.
+    await page.fill("#lead-name", "  ")
+    await submitAndSettle(page)
+    assertEquals(await invalidFields(page), {
+      "lead-name": "Enter your name",
+      "lead-email": "Enter your email",
+      "lead-stack": STACK_ERROR,
+    })
+    assertEquals(await focusedId(page), "lead-name")
+
+    await page.fill("#lead-name", "Ada Lovelace")
+    assertEquals(await invalidFields(page), {
+      "lead-email": "Enter your email",
+      "lead-stack": STACK_ERROR,
+    })
+
+    await page.fill("#lead-email", "ada@example")
+    await submitAndSettle(page)
+    assertEquals(await invalidFields(page), {
+      "lead-email": "Enter an email like name@example.com",
+      "lead-stack": STACK_ERROR,
+    })
+    assertEquals(await focusedId(page), "lead-email")
+
+    await page.fill("#lead-stack", "Deno + Fresh")
+    assertEquals(Object.keys(await invalidFields(page)), ["lead-email"])
+    await page.fill("#lead-email", "ada@example.com")
+    assertEquals(await invalidFields(page), {})
+  })
+})
+
+Deno.test("the server's refusal of a brief and the form's own replace each other", async () => {
+  await withLeadForm("/", async (page) => {
+    await page.route("**/api/lead", (route: Route) =>
+      route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "Invalid email" }),
+      }))
+    const shown = () =>
+      page.locator("[data-lead-form] [id$='-error']").allInnerTexts()
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await submitAndSettle(page)
+    assertEquals(await shown(), ["Tell me what you need help with"])
+
+    await page.fill("#lead-stack", "Deno + Fresh")
+    await submitAndSettle(page)
+    await page.locator("#lead-form-error").waitFor()
+    assertEquals(await shown(), ["Invalid email"])
+    assertEquals(await invalidFields(page), {})
+
+    await page.fill("#lead-name", "")
+    await submitAndSettle(page)
+    assertEquals(await shown(), ["Enter your name"])
+  })
+})
+
+Deno.test("two submits in a row send one brief, without the Other text of a source changed since", async () => {
+  await withLeadForm("/", async (page) => {
+    const posted: Record<string, unknown>[] = []
+    await page.route("**/api/lead", (route: Route) => {
+      posted.push(route.request().postDataJSON())
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      })
+    })
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.fill("#lead-stack", "Deno + Fresh")
+    await page.selectOption("#lead-source", "other")
+    await page.fill("#lead-source-other", "A podcast")
+    await page.selectOption("#lead-source", "upwork")
+    assertEquals(await page.locator("#lead-source-other").count(), 0)
+    // Both in one task, before Preact re-renders the disabled button.
+    await page.locator("[data-lead-form] form").evaluate((el) => {
+      const form = el as HTMLFormElement
+      form.requestSubmit()
+      form.requestSubmit()
+    })
+    await page.waitForFunction(() =>
+      document.activeElement?.id === "lead-success-heading"
+    )
+    assertEquals(
+      posted.map((body) => [body.source, body.sourceOther]),
+      [["upwork", undefined]],
+    )
+  })
+})
+
+Deno.test("each brief control's focus ring is Parchment and whole on a 360px phone", async () => {
+  await withLeadForm("/", async (page) => {
+    await page.selectOption("#lead-source", "other")
+    await page.focus("#lead-name")
+    const ids = [
+      "lead-name",
+      "lead-email",
+      "lead-stack",
+      "lead-source",
+      "lead-source-other",
+      "", // The submit button.
+    ]
+    for (const id of ids) {
+      assertEquals(await focusedId(page), id)
+      assertEquals(await ringSides(page), WHOLE_RING, id || "submit")
+      await page.keyboard.press("Tab")
+    }
+  }, 360)
+})
+
+for (const width of [360, 390]) {
+  for (const path of ["/", "/book?service=codebase-health-audit"]) {
+    Deno.test(`the form panel of ${path} is not cut off at ${width}px with every error and the Other box`, async () => {
+      await withLeadForm(path, async (page) => {
+        await page.selectOption("#lead-source", "other")
+        await submitAndSettle(page)
+        assertEquals(Object.keys(await invalidFields(page)), [
+          "lead-name",
+          "lead-email",
+          "lead-stack",
+        ])
+        const [content, shown] = await page.$eval(
+          "[data-lead-form]",
+          (el) => [el.scrollHeight, el.clientHeight],
+        )
+        assert(
+          content <= shown,
+          `the panel's content is ${content}px tall and ${shown}px of it shows: raise its maxHeight in islands/LeadForm.tsx`,
+        )
+      }, width)
+    })
+  }
+}
 
 Deno.test("a brief posts what a bot typed into the off-screen website field, and an empty one for a person", async () => {
   const site = await startSite()

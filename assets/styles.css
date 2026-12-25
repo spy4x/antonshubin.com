@@ -61,6 +61,9 @@
   --color-track: var(--color-lamp);
   --color-foreground: var(--color-parchment);
   --color-muted-foreground: var(--color-graphite);
+  --color-placeholder: var(--color-graphite);
+  /* A focused field's border, under its Parchment ring. */
+  --color-primary-muted: var(--color-parchment);
 
   /* StatusMark's tones. The site has no amber, so warning (WIP) is Mist. */
   --color-success: var(--color-sage);
@@ -211,6 +214,10 @@ div:has(> [data-gallery-counter]) > button {
 /* @spy4x/preact-ui/radio-chips: the hidden legend, the row, the chip in every state
    and its check (/tools/caldav-tasks-web, #465; /tools/zond; /tools/caldav-mcp, #463; /tools/oko). */
 @source inline("sr-only flex flex-wrap gap-2 group/chip relative inline-flex items-center gap-1 min-h-11 sm:min-h-8 px-3 py-1 border rounded-md text-xs font-medium normal-case whitespace-nowrap cursor-pointer transition-colors bg-surface text-foreground border-subtle hover:bg-hover has-[:checked]:border-transparent has-[:checked]:bg-selected has-[:checked]:text-selected-foreground has-[:checked]:hover:bg-selected has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-focus has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50 hidden size-3.5 group-has-[:checked]/chip:block");
+/* @spy4x/preact-ui/field: the label with its star, the error and the hint of
+   the brief and newsletter forms (#1049). Their `pc-input`, `pc-textarea` and
+   `pc-select` are written in the islands themselves. */
+@source inline("pc-label ms-1 text-danger mt-2 text-sm text-muted");
 /* @spy4x/preact-ui/theme-preview: the frame on /tools/preact-components
    (#458); its Dark / Light chips are the RadioChips line above. */
 @source inline("rounded-card");

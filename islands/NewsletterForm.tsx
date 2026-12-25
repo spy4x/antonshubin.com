@@ -1,40 +1,47 @@
 import { useRef, useState } from "preact/hooks"
+import { Field } from "@spy4x/preact-ui/field"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import Button from "../components/Button.tsx"
 import { useHydrated } from "../components/use-hydrated.ts"
 import { track } from "../lib/analytics.ts"
-
-/**
- * The site's focus ring, matching `Button`'s library ring (#645): Chromium's
- * default ring differs between an input and a button.
- */
-const FOCUS_RING =
-  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus"
+import { emailError } from "../lib/email-error.ts"
 
 /** Shown when the server refuses without saying why in JSON. */
 const SERVER_ERROR = "Could not subscribe right now. Please try again later."
+
+/** Shown when the address never reached the server. */
+const NETWORK_ERROR = "Couldn't connect. Check your connection and try again."
 
 /** The newsletter signup; a success counts as `newsletter-signup` (#274, #318). */
 export default function NewsletterForm() {
   const hydrated = useHydrated()
   const [email, setEmail] = useState("")
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">(
-    "idle",
-  )
-  const [msg, setMsg] = useState("")
+  const [status, setStatus] = useState<"idle" | "loading" | "done">("idle")
+  // `invalid` when the address itself is wrong, not the server or the network.
+  const [error, setError] = useState<
+    { message: string; invalid: boolean } | null
+  >(null)
   // A ref, not `status`: two submits in one frame both read the old state.
   const busy = useRef(false)
+  const input = useRef<HTMLInputElement>(null)
 
   const submit = async (e: Event) => {
     e.preventDefault()
-    if (!email || busy.current) return
+    if (busy.current) return
+    const refusal = emailError(email)
+    if (refusal) {
+      setError({ message: refusal, invalid: true })
+      input.current?.focus()
+      return
+    }
     // Read before the first `await`: `currentTarget` is gone afterwards.
     const trap = (e.currentTarget as HTMLFormElement).elements.namedItem(
       HONEYPOT_FIELD_NAME,
     ) as HTMLInputElement | null
     busy.current = true
     setStatus("loading")
+    setError(null)
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
@@ -47,22 +54,22 @@ export default function NewsletterForm() {
       })
       if (res.ok) {
         setStatus("done")
-        setMsg("Check your inbox to confirm.")
         track("newsletter-signup")
       } else {
         // A proxy or CSRF refusal answers in HTML, not JSON: that is still
         // the server answering, never a network error (#782).
         const err = await res.json().catch(() => ({}))
-        setStatus("error")
-        setMsg(
-          typeof err?.error === "string" && err.error
+        setStatus("idle")
+        setError({
+          message: typeof err?.error === "string" && err.error
             ? err.error
             : SERVER_ERROR,
-        )
+          invalid: res.status === 400,
+        })
       }
     } catch {
-      setStatus("error")
-      setMsg("Network error")
+      setStatus("idle")
+      setError({ message: NETWORK_ERROR, invalid: false })
     } finally {
       busy.current = false
     }
@@ -70,52 +77,54 @@ export default function NewsletterForm() {
 
   return (
     <form
-      class="flex flex-wrap items-stretch gap-2 w-full sm:w-auto"
+      class="w-full max-w-md"
       onSubmit={submit}
       data-hydrated={hydrated}
+      noValidate
     >
       {status === "done"
         ? (
-          <span class="px-3 py-2 bg-sage/15 text-sage text-sm font-medium rounded-lg">
+          <span class="inline-block px-3 py-2 bg-sage/15 text-sage text-sm font-medium rounded-lg">
             Check your inbox to confirm your address.
           </span>
         )
         : (
           <>
             {honeypotField()}
-            <input
-              type="email"
-              required
-              placeholder="you@example.com"
-              aria-label="Email address"
-              value={email}
-              onInput={(e) => {
-                setEmail((e.target as HTMLInputElement).value)
-                // The error stays until the visitor edits or resubmits (#782).
-                if (status === "error") setStatus("idle")
-              }}
-              aria-invalid={status === "error" ? "true" : undefined}
-              aria-describedby={status === "error"
-                ? "newsletter-form-error"
-                : undefined}
-              class={`flex-1 min-w-[200px] px-3 py-2 bg-ink border border-rule-strong rounded-lg text-parchment text-sm placeholder-graphite focus:border-parchment ${FOCUS_RING}`}
-            />
-            <Button
-              type="submit"
-              size="md"
-              disabled={status === "loading"}
+            <Field
+              id="newsletter-email"
+              label="Email address"
+              error={error?.message}
             >
-              {status === "loading" ? "..." : "Subscribe"}
-            </Button>
-            {status === "error" && (
-              <p
-                id="newsletter-form-error"
-                role="alert"
-                class="w-full text-brick text-xs mt-1"
-              >
-                {msg}
-              </p>
-            )}
+              {(wiring) => (
+                <div class="flex flex-wrap gap-2">
+                  <input
+                    id={wiring.id}
+                    ref={input}
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    value={email}
+                    onInput={(e) => {
+                      setEmail((e.target as HTMLInputElement).value)
+                      // The error stays until the visitor edits or resubmits (#782).
+                      setError(null)
+                    }}
+                    aria-invalid={error?.invalid ? "true" : undefined}
+                    aria-describedby={wiring["aria-describedby"]}
+                    class="pc-input flex-1 min-w-[200px]"
+                  />
+                  <Button
+                    type="submit"
+                    size="md"
+                    disabled={status === "loading"}
+                    class="min-h-12!"
+                  >
+                    {status === "loading" ? "Subscribing…" : "Subscribe"}
+                  </Button>
+                </div>
+              )}
+            </Field>
           </>
         )}
     </form>
