@@ -193,6 +193,8 @@ export function siteBreadcrumbsJsonLd(
 /** The title and description of one page, for its `<head>` and its social previews. */
 export interface SitePageHead {
   title: string
+  /** The title is complete as given: the site's name is not added after it. */
+  fullTitle?: boolean
   description: string
   /** Keeps the page out of search results, as for a page reached only through a mailed link. */
   noindex?: boolean
@@ -330,7 +332,7 @@ export function SiteFrame(
     <>
       <Head>
         <SEOHead
-          title={pageTitle(head.title)}
+          title={head.fullTitle ? head.title : pageTitle(head.title)}
           description={head.description}
           canonical={`${origin}${localePath(head.oneLanguage ? DEFAULT_LANGUAGE : language, path)}`}
           ogType={head.ogType}

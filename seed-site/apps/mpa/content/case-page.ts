@@ -20,7 +20,7 @@ export const TITLE_MAX = 60
 export const CASE_DESCRIPTION_MAX = 155
 
 /** What follows a page's own title when it fits within `TITLE_MAX`. */
-export const SITE_SUFFIX = ` — ${SITE_NAME}`
+const SITE_SUFFIX = ` · ${SITE_NAME}`
 
 /** The small words a case page prints around its data. */
 export const CASE_WORDS = {
@@ -89,12 +89,12 @@ function kindRepeatsFigure(p: Project, text: string): boolean {
 
 /**
  * The page's `<title>`: the headline and the site name when both fit in `TITLE_MAX`, else the
- * product's name and the site name. Seed names the site in every title, so the old site's
- * headline alone is not an option.
+ * headline alone, so a search result always says what the product is.
  */
 export function caseTitle(p: Project): string {
-  const full = `${projectHeadline(p)}${SITE_SUFFIX}`
-  return full.length <= TITLE_MAX ? full : `${p.title}${SITE_SUFFIX}`
+  const headline = projectHeadline(p)
+  const full = `${headline}${SITE_SUFFIX}`
+  return full.length <= TITLE_MAX ? full : headline
 }
 
 /** "For Yumetronics · 2024–now", or "Client work · 2017" for a project with no named client. */
@@ -182,23 +182,40 @@ export function heroShot(p: Project): HeroShot | undefined {
  */
 export const HERO_WIDTH_REM = { landscape: 33, portrait: 16 } as const
 
-/** A strip slide's largest size from 1024px: the hero picture's, in rem. */
+/** A strip picture's largest size from 1024px, in rem. */
 export interface StripTile {
   width: number
   height: number
 }
 
 /**
- * The strip's largest slide from 1024px: the hero picture's width and height, so no slide
- * outgrows it. Undefined when the hero has no known size, and the strip keeps the library's own
- * widths.
+ * The largest picture of the strip from 1024px: as tall as the hero picture, so a phone screen
+ * never towers over it, and as wide as the hero's column, so a landscape screenshot stays readable
+ * after a portrait hero. Undefined when the hero has no known size, and the strip keeps the
+ * library's own widths.
  */
 export function stripTile(shot: HeroShot | undefined): StripTile | undefined {
   if (!shot?.width || !shot.height) return undefined
-  const width = shot.portrait ? HERO_WIDTH_REM.portrait : HERO_WIDTH_REM.landscape
+  const heroWidth = shot.portrait ? HERO_WIDTH_REM.portrait : HERO_WIDTH_REM.landscape
   // The hero's frame takes 1px a side, so its picture is 2px narrower.
-  const inner = width - 0.125
-  return { width, height: Math.round(inner * shot.height / shot.width * 100) / 100 }
+  const inner = heroWidth - 0.125
+  return {
+    width: HERO_WIDTH_REM.landscape,
+    height: Math.round(inner * shot.height / shot.width * 100) / 100,
+  }
+}
+
+/**
+ * One strip picture's width from 1024px, in rem, its button's 1px borders included: as large as
+ * fits the tile in its own shape. A picture with no known size gets the whole tile's width.
+ */
+export function stripSlideWidth(
+  shot: { width?: number; height?: number },
+  tile: StripTile,
+): number {
+  if (!shot.width || !shot.height) return tile.width
+  const width = Math.min(tile.width, tile.height * shot.width / shot.height + 0.125)
+  return Math.round(width * 100) / 100
 }
 
 /**

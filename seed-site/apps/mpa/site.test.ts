@@ -231,7 +231,7 @@ describe("the public website", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
-  it("keeps every title within 60 characters and naming the site once, and every description within 155", async () => {
+  it("keeps every title within 60 characters and naming the site once, a case page at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
@@ -241,7 +241,11 @@ describe("the public website", () => {
       const description = metaContent(html, "description")!
 
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
-      expect(title.split(SITE_NAME).length - 1, `${path}: ${title}`).toBe(1)
+      const names = title.split(SITE_NAME).length - 1
+      // A case page whose headline leaves no room for the site's name does without it.
+      const least = path.startsWith("/work/") ? 0 : 1
+      expect(names, `${path}: ${title}`).toBeGreaterThanOrEqual(least)
+      expect(names, `${path}: ${title}`).toBeLessThanOrEqual(1)
       expect(description.length, `${path}: ${description}`).toBeLessThanOrEqual(155)
     }
   })

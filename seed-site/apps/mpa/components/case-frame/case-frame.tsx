@@ -103,6 +103,7 @@ export function CaseFrame(
   const path = workHref(project.slug)
   const head = {
     title: caseTitle(project),
+    fullTitle: true,
     description: caseDescription(project),
     oneLanguage: true,
     ogType: `article` as const,

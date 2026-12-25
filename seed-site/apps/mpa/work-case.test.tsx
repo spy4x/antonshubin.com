@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
+import { renderToString } from "preact-render-to-string"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Connectful from "./routes/work/connectful.tsx"
@@ -9,9 +10,10 @@ import { pageMiddleware } from "./middleware.ts"
 import type { MpaConfig } from "./config.ts"
 import { define, type State } from "./utils.ts"
 import { CaseFrame } from "./components/case-frame/case-frame.tsx"
+import { CaseGallery } from "./components/case-frame/case-parts.tsx"
 import { BRIEF_LABEL, promise } from "./content/home.ts"
 import { projectTestimonials } from "./content/testimonials.ts"
-import { projectShortName, requireProject } from "./content/projects.ts"
+import { PROJECTS, projectShortName, requireProject } from "./content/projects.ts"
 import { projectStatus } from "./content/work.ts"
 
 const config: MpaConfig = {
@@ -59,6 +61,25 @@ async function page(slug: string, scheduleUrl?: string): Promise<string> {
 const strip = (html: string) =>
   html.replace(/<[^>]+>/g, ``).replace(/&amp;/g, `&`).replace(/&#39;/g, `'`)
     .replace(/&quot;/g, `"`).replace(/\s+/g, ` `).trim()
+
+/** The strip's slide width and each picture's width from 1024px, in rem, from the row's classes. */
+function stripWidths(html: string): { slide: number | undefined; pictures: unknown[] } {
+  const row = html.match(/<ul class="([^"]*)" data-gallery-strip/)![1].replaceAll(`&amp;`, `&`)
+  const rem = (selector: string): number | undefined => {
+    const size = row.split(` `).find((c) => c.startsWith(`lg:[&>${selector}]:w-`))?.split(`:w-`)[1]
+    return size === undefined
+      ? undefined
+      : size.startsWith(`[`)
+      ? Number(size.slice(1, -4))
+      : Number(size) / 4
+  }
+  const slide = rem(`li`)
+  const slides = html.match(/<li\b/g)!
+  return {
+    slide,
+    pictures: slides.map((_, i) => rem(`li:nth-child(${i + 1})_button`) ?? slide),
+  }
+}
 
 /** Every JSON-LD node on the page. */
 function jsonLd(html: string): Record<string, unknown>[] {
@@ -144,24 +165,32 @@ describe(`a client case page`, () => {
     }
   })
 
-  it(`sets no inline style, which the CSP blocks, and bounds the strip slides by class`, async () => {
-    for (const slug of SLUGS) {
-      const html = await page(slug)
-
-      expect(html).not.toMatch(/\sstyle=/)
-      const gallery = html.match(/<ul class="[^"]*" data-gallery-strip/)
-      if (requireProject(slug).screenshotURLs!.length > 1) {
-        expect(gallery?.[0]).toMatch(/lg:\[&amp;>li\]:max-w-(132|64)\b/)
-        expect(gallery?.[0]).toMatch(/lg:\[&amp;_img\]:max-h-\[[\d.]+rem\]/)
-      }
-    }
+  it(`sets no inline style, which the CSP blocks`, async () => {
+    for (const slug of SLUGS) expect(await page(slug)).not.toMatch(/\sstyle=/)
   })
 
-  it(`caps the strip slide at the hero's width: 33rem landscape, 16rem for a phone screen`, async () => {
-    expect((await page(`code-review`)).match(/lg:\[&amp;>li\]:max-w-\d+/)![0]).toContain(
-      `max-w-132`,
-    )
-    expect((await page(`connectful`)).match(/lg:\[&amp;>li\]:max-w-\d+/)![0]).toContain(`max-w-64`)
+  it(`draws every project's strip pictures at the old site's widths, in slides of one width`, () => {
+    const widths: Record<string, number[]> = {
+      smartlite: Array(11).fill(33),
+      "truth-or-dare": [32.21, 9.39, 9.39, 9.39],
+      corecircle: [16, 16, 16],
+      roley: Array(8).fill(16),
+      sogroya: [16, 16, 16],
+      connectful: [16, 16],
+      gopingu: [33, 11.74, 11.75, 25.87],
+      microwork: Array(6).fill(33),
+      calltrack: [33, 33, 24.58, 27.42, 33, 33],
+      sajari: [32.94, 32.94, 32.94, 32.94],
+      "code-review": [32.8, 32.8],
+    }
+    // FoodRazor's page shows its pictures in a tour, never in a strip.
+    for (const project of PROJECTS.filter((p) => p.slug !== `foodrazor`)) {
+      const drawn = stripWidths(renderToString(<CaseGallery project={project} />))
+
+      const hint = `${project.slug}: add the missing width class to case-parts.tsx`
+      expect(drawn.pictures, hint).toEqual(widths[project.slug])
+      expect(drawn.slide, hint).toBe(Math.max(...widths[project.slug]))
+    }
   })
 
   it(`draws a logo made for a dark background on a dark plate in the light theme`, async () => {
