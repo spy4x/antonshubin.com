@@ -436,7 +436,7 @@ async function assertRing(
     probe.remove()
     const target = document.getElementById(id)!
     const style = getComputedStyle(target)
-    const { left, right } = target.getBoundingClientRect()
+    const { left, right, top } = target.getBoundingClientRect()
     return {
       outline: [
         style.outlineStyle,
@@ -446,7 +446,7 @@ async function assertRing(
       ],
       ring,
       // The ring reaches 3px (1px offset, 2px line) past the box.
-      whole: left >= 3 && right <= innerWidth - 3 &&
+      whole: top >= 3 && left >= 3 && right <= innerWidth - 3 &&
         document.documentElement.scrollWidth <= innerWidth,
     }
   }, id)

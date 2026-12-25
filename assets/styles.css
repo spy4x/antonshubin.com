@@ -124,8 +124,9 @@
    of Chromium's 1px auto outline (#765). An outline, not Button's box-shadow
    ring, so a link that wraps is ringed on each of its lines. In the base
    layer, so a component's own focus classes (Button's ring, `outline-hidden`)
-   still win. A jump target that site search focuses gets the ring too, by
-   `:focus`: after a click opened search, `:focus-visible` does not match. */
+   still win. A focused jump target, such as the one site search goes to, gets
+   the ring too, by `:focus`: after a click opened search, `:focus-visible`
+   does not match. */
 @layer base {
   a:focus-visible,
   :target:focus {
