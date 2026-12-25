@@ -115,7 +115,7 @@ Deno.test("the deploy checks its env file after the source, before the server", 
       "await run(",
       "await liveBuildId(TARGET.domain",
       "rsync -avz --delete",
-      "rsync -avz ${TARGET.envFile}",
+      "${TARGET.envFile} ${REMOTE}",
     ]
   ) {
     assert(
