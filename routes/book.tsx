@@ -149,7 +149,11 @@ export default define.page(function Book(ctx) {
             : (
               <>
                 <p class="mt-3 text-lg text-graphite">{BRIEF_PROMISE}</p>
-                <section id="brief" aria-label="Written brief" class="mt-6">
+                <section
+                  id="brief"
+                  aria-label="Written brief"
+                  class="mt-6 scroll-mt-4"
+                >
                   <LeadForm
                     scheduleUrl=""
                     service={service}
@@ -262,7 +266,9 @@ export default define.page(function Book(ctx) {
               aria-labelledby="brief-heading"
               class="scroll-mt-4"
             >
-              <h2 id="brief-heading" class="h2 mb-3">Prefer writing?</h2>
+              <h2 id="brief-heading" class="h2 mb-3 scroll-mt-4">
+                Prefer writing?
+              </h2>
               <p class="mb-6 text-graphite">{BRIEF_PROMISE}</p>
               <LeadForm
                 scheduleUrl={SCHEDULE_URL}
