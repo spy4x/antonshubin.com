@@ -1,7 +1,7 @@
 ---
 title: "How to Keep Sane When Developing a SaaS Startup Solo? Part 1: Mindset and Mental Health"
 seoTitle: "How to Keep Sane Developing a SaaS Solo: Mental Health"
-description: "Take care of yourself first and work hard then"
+description: "How to look after your mental health while you build a SaaS alone: self-care, small goals, people to lean on and a growth plan."
 tldr:
   - "Building a SaaS alone is stressful, so look after your mental health first and make time for what restores you."
   - "Set small, realistic goals, break them into steps and celebrate each one you reach."

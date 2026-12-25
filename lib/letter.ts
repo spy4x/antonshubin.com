@@ -29,7 +29,7 @@ import {
   UNSUBSCRIBE_PLACEHOLDER,
 } from "@spy4x/email/letter"
 import { channelUrl } from "@/scripts/utm.ts"
-import { type BlogArticle, postIntro } from "./blog-posts.ts"
+import { type BlogArticle, coverMail, postIntro } from "./blog-posts.ts"
 import { ACCENT, INK } from "./brand-colors.ts"
 import { ROLE } from "./head.ts"
 import { BOOK_LABEL } from "./nav.ts"
@@ -174,7 +174,7 @@ export function postLetter(
     preheader: article.tldr[0],
     blocks: [
       linkedImage({
-        src: `${baseUrl}${article.coverImage}`,
+        src: `${baseUrl}${coverMail(article.coverImage)}`,
         alt: article.coverAlt,
         href: url,
       }),

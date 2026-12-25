@@ -406,7 +406,7 @@ Deno.test("the newsletter is a letter: portrait, cover, intro, In short with the
   assertStringIncludes(html, ">Anton Shubin<")
   assertStringIncludes(
     html,
-    'src="https://antonshubin.com/img/blog/a-test-post/cover.png" alt="A dashboard"',
+    'src="https://antonshubin.com/img/blog/a-test-post/cover-mail.jpg" alt="A dashboard"',
   )
   assertStringIncludes(html, "Why I wrote &lt;this&gt;.")
   assertStringIncludes(html, ">In short<")

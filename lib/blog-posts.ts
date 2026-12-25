@@ -128,8 +128,8 @@ export interface BlogArticle {
    * `/blog` shows it on the post's row through the two WebP copies beside it,
    * and the post page shows the picture alone at its own shape, through the
    * two `cover-full` copies ({@linkcode coverWebp}, {@linkcode coverSize});
-   * `scripts/devto.ts` sends the PNG as the Dev.to `main_image` and the
-   * newsletter mail shows it.
+   * `scripts/devto.ts` sends the PNG as the Dev.to `main_image`, and the
+   * newsletter mail shows its JPEG copy ({@linkcode coverMail}).
    */
   coverImage: string
   /**
@@ -186,6 +186,14 @@ export function coverWebp(coverImage: string): {
     wholeSmall: `${base}-full-480.webp`,
     zoom: `${base}-zoom.webp`,
   }
+}
+
+/**
+ * The mail's copy of a cover PNG, beside it: a JPEG, far lighter on a phone,
+ * since some mail programs show no WebP.
+ */
+export function coverMail(coverImage: string): string {
+  return coverImage.replace(/\.png$/, "-mail.jpg")
 }
 
 const TOPIC_IDS = new Set<string>(topics.map((t) => t.id))
@@ -351,7 +359,11 @@ export function parseBlogArticle(
   const { wholeSmall, ...webp } = coverWebp(coverImage)
   // A cover 480px wide or less is its own small copy: the post page and
   // scripts/blog-cover.sh skip `wholeSmall` then (#604).
-  const coverFiles = [coverImage, ...Object.values(webp)]
+  const coverFiles = [
+    coverImage,
+    coverMail(coverImage),
+    ...Object.values(webp),
+  ]
   if (coverSize.width > 480) coverFiles.push(wholeSmall)
   for (const path of coverFiles) {
     if (!isFile(`${staticDir}${path}`)) {
