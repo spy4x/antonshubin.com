@@ -61,8 +61,18 @@ Until 2026-10-14 the report opens with a line saying the event names changed on
 (`EVENT_RENAME_DATE` in the script).
 
 The NTFY push holds only visitors, conversions and the conversion rate, each as
-"previous week → this week". Every Umami call has a 10-second timeout, and a
-section whose call fails shows a warning instead of its table.
+"previous week → this week". Every request (Umami, GitHub, YouTube, NTFY) has a
+10-second timeout, and a section whose call fails shows a warning (for GitHub,
+an error in the repo's row) instead of its numbers.
+
+## When a run fails
+
+A push that is configured but not taken (refused, unreachable or timed out) ends
+the run with exit 1, so the `weekly-numbers` step goes red. So does any other
+crash of the step. The `notify-weekly-numbers` step then pushes the pipeline's
+link to NTFY, titled `antonshubin.com: weekly numbers failed`. It is a second
+attempt to the same topic, so an NTFY outage that outlasts the run shows only as
+the red pipeline.
 
 ## Campaigns
 

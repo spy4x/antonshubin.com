@@ -167,7 +167,8 @@ most) and does not wait for it. It measures every page of
 then in the desktop profile, about 15 to 20 minutes in all, with the budget and
 the retry of docs/testing.md. A new deploy stops a check still running, and so
 does the 45-minute deadline: the stopped check removes its scratch folder and
-pushes "could not measure, stopped" through NTFY before it exits. Follow it with
+pushes "could not measure, stopped" through NTFY before it exits, with the miss
+or error of a profile that had already finished. Follow it with
 `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are in
 `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
 
