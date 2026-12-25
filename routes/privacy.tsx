@@ -4,12 +4,15 @@ import { Layout } from "../components/Layout.tsx"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { head } from "../lib/head.ts"
 import AnalyticsOptOut from "../islands/AnalyticsOptOut.tsx"
+import { LOAD_CALENDAR_LABEL } from "../islands/MigTryCalendar.tsx"
 import { EMAIL_ADDRESS, emailContact } from "../lib/profiles.ts"
 
 /**
  * What the site collects (#192). Every sentence is something the code in this
  * repository shows, except the "How long things are kept" and mail-server
- * lines, which are Anton's own rule and his setup (#301, 30 Sep 2026).
+ * lines, which are Anton's own rule and his setup (#301, 30 Sep 2026), and the
+ * log's size limit, which is the server's Docker setting (json-file, max-size
+ * 10m, max-file 3).
  * Change a sentence only together with the code or the rule it describes.
  */
 function Section(
@@ -41,7 +44,7 @@ export default define.page(function Privacy(ctx) {
         <h1 class="text-3xl sm:text-4xl text-parchment">Privacy</h1>
         <p class="mt-4">
           This page lists what this site collects and where it goes. It was
-          checked against the site's code on 24 December 2026. How long things
+          checked against the site's code on 25 December 2026. How long things
           are kept is my own rule, stated below.
         </p>
 
@@ -145,12 +148,6 @@ export default define.page(function Privacy(ctx) {
 
         <Section title="What your browser does">
           <p>
-            Project pages that show a GitHub star count ask GitHub's API from
-            your browser, so GitHub sees your network address. The browser
-            reuses the count for an hour and keeps it in local storage until a
-            newer one overwrites it.
-          </p>
-          <p>
             A blog post with an embedded video loads it from YouTube when you
             scroll to it. The home page and a project page load their video from
             YouTube only when you press play.
@@ -164,8 +161,10 @@ export default define.page(function Privacy(ctx) {
           </p>
           <p>
             The Contact page embeds the booking calendar from a separate booking
-            host, which has its own handling of your data. That is out of scope
-            here.
+            host. The page about my tool mig loads the same calendar when you
+            press "{LOAD_CALENDAR_LABEL}", and the brief form on the home page
+            loads it once your brief is sent. The booking host has its own
+            handling of your data. That is out of scope here.
           </p>
         </Section>
 
@@ -174,6 +173,20 @@ export default define.page(function Privacy(ctx) {
             To slow down bots, the brief form and the newsletter form each count
             sends per network address in the server's memory, and accept three
             an hour.
+          </p>
+          <p>
+            The site also writes a line to its log on the server when you send
+            either form, open the newsletter's confirmation link or press the
+            button on the page it shows. The line holds your network address,
+            the time, a request number and whether the request worked. Any mail
+            that request sends carries the same number, and the log notes your
+            network address and that number again for each of those mails, so I
+            can get from a mail back to the request that caused it.
+          </p>
+          <p>
+            That log has no fixed time limit. It is deleted each time I put a
+            new version of the site online, and between versions the oldest
+            lines go once it reaches about 30 MB.
           </p>
         </Section>
 
