@@ -1212,13 +1212,17 @@ Deno.test("a post's email field and Subscribe show the same 2px Parchment focus 
     const buttonRing = await button.evaluate(boxShadowRing)
     await page.keyboard.press("Shift+Tab")
     assert(await field.evaluate((el) => el.matches(":focus-visible")))
-    const fieldRing = await field.evaluate(boxShadowRing)
-    // Both use Button's library ring: no browser outline, 2px Ink offset, 2px
-    // Parchment ring outside it (4px spread).
+    const fieldRing = await field.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.outlineColor]
+    })
+    // The library draws Button's ring as a shadow: 2px Ink offset, 2px
+    // Parchment ring outside it (4px spread). A field's is an outline of the
+    // same size, offset and colour.
     assertEquals(buttonRing[0], "none")
     assertStringIncludes(buttonRing[1], "rgb(21, 18, 15) 0px 0px 0px 2px")
     assertStringIncludes(buttonRing[1], "rgb(239, 235, 226) 0px 0px 0px 4px")
-    assertEquals(fieldRing, buttonRing)
+    assertEquals(fieldRing, ["solid", "2px", "2px", "rgb(239, 235, 226)"])
   } finally {
     await browser?.close()
     await site.stop()
