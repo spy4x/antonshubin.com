@@ -5,8 +5,8 @@ import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { launchChromium } from "./browser.ts"
 import { startSite } from "./harness.ts"
 
-/** Home (the hero video), a case page with a gallery, the tools hub (clips). */
-const PAGES = ["/", "/work/connectful", "/tools"]
+/** Home (the hero video), two galleries (one of PNGs), the tools hub (clips). */
+const PAGES = ["/", "/work/connectful", "/work/truth-or-dare", "/tools"]
 
 Deno.test("after hydration each picture keeps the one address the server wrote", async () => {
   const site = await startSite()

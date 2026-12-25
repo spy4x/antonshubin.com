@@ -4,11 +4,12 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
 
-/** Home, lists, a case page with a gallery and one with a tour, tools, a post. */
+/** Home, lists, case pages with a gallery (one of PNGs) or a tour, tools, a post. */
 const PAGES = [
   "/",
   "/work",
   "/work/connectful",
+  "/work/truth-or-dare",
   "/work/foodrazor",
   "/work/corecircle",
   "/work/sogroya",
