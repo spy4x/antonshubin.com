@@ -1,12 +1,20 @@
 # Weekly numbers
 
-`scripts/weekly-numbers.ts` (`deno task weekly-numbers`) prints a markdown
+`scripts/weekly-numbers.ts` (`deno task weekly-numbers`) builds a markdown
 report — from Umami: visitors, visits, pageviews, conversions and the conversion
 rate, the goals, every event, Book clicks by place, posts read to the end, top
 pages, referrers and campaigns, answer-engine visitors; stars per repo from
-GitHub; subscribers and views from YouTube — and sends a short summary to NTFY.
-It is meant to run every Sunday from a Woodpecker cron, defined as the
-`weekly-numbers` step in `.woodpecker/woodpecker.yml`.
+GitHub; subscribers and views from YouTube. It is meant to run every Sunday from
+a Woodpecker cron, defined as the `weekly-numbers` step in
+`.woodpecker/woodpecker.yml`.
+
+Where the report goes depends on the `CI` environment variable:
+
+- **`CI` set** (Woodpecker sets it): the log gets one line naming the period's
+  end date and the number of pushes, then one line per push with its outcome.
+  NTFY gets the short summary followed by the whole report, warnings included.
+- **`CI` unset or empty** (a local run): the report and its warnings are
+  printed, and NTFY gets the short summary only.
 
 Each data source is independent and optional: if its env vars are missing, that
 source is skipped with a warning in the report instead of failing the whole run.
@@ -60,19 +68,22 @@ Until 2026-10-14 the report opens with a line saying the event names changed on
 2026-09-30, so week-over-week event and goal comparisons are not meaningful yet
 (`EVENT_RENAME_DATE` in the script).
 
-The NTFY push holds only visitors, conversions and the conversion rate, each as
-"previous week → this week". Every request (Umami, GitHub, YouTube, NTFY) has a
-10-second timeout, and a section whose call fails shows a warning (for GitHub,
-an error in the repo's row) instead of its numbers.
+The summary holds only visitors, conversions and the conversion rate, each as
+"previous week → this week". A message over 4096 bytes (ntfy's default limit) is
+sent as several pushes in order, titled `Weekly numbers (1/2)` and so on, split
+before a section heading where one fits, else at a line end. Every request
+(Umami, GitHub, YouTube, NTFY) has a 10-second timeout, and a section whose call
+fails shows a warning (for GitHub, an error in the repo's row) instead of its
+numbers. Those messages leave request addresses out.
 
 ## When a run fails
 
 A push that is configured but not taken (refused, unreachable or timed out) ends
 the run with exit 1, so the `weekly-numbers` step goes red. So does any other
-crash of the step. The `notify-weekly-numbers` step then pushes the pipeline's
-link to NTFY, titled `antonshubin.com: weekly numbers failed`. It is a second
-attempt to the same topic, so an NTFY outage that outlasts the run shows only as
-the red pipeline.
+crash of the step. The other parts of a split message are still sent. The
+`notify-weekly-numbers` step then pushes the pipeline's link to NTFY, titled
+`antonshubin.com: weekly numbers failed`. It is a second attempt to the same
+topic, so an NTFY outage that outlasts the run shows only as the red pipeline.
 
 ## Campaigns
 
@@ -95,7 +106,7 @@ campaign numbers are reviewed, is in `docs/utm.md`.
 | `YOUTUBE_API_KEY`    | Google Cloud Console → a YouTube Data API v3 key                        |
 | `YOUTUBE_CHANNEL_ID` | The channel's id, from YouTube Studio → Settings → Channel → Advanced   |
 | `NTFY_URL`           | The NTFY server's base URL (e.g. `https://ntfy.sh` or self-hosted)      |
-| `NTFY_TOPIC`         | The topic to push the summary to                                        |
+| `NTFY_TOPIC`         | The topic to push to                                                    |
 | `NTFY_TOKEN`         | Access token that may publish to the topic                              |
 
 All of these are in `.env.example` as empty placeholders.

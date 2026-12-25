@@ -176,7 +176,7 @@ steps:
       status: [failure]
 
   # Sunday numbers report: visitors/pages/referrers/CTA events (Umami), stars
-  # (GitHub), subscribers/views (YouTube) — printed as markdown and pushed to
+  # (GitHub), subscribers/views (YouTube), pushed as a markdown report to
   # NTFY. Fires only on the "weekly-numbers" cron trigger, never on push or
   # pull_request, and no build or test step runs on this trigger. See
   # docs/weekly-numbers.md for the one-time cron setup and the env vars this
