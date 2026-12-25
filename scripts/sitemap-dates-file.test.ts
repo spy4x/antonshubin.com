@@ -98,7 +98,8 @@ await wait()
   const child = new Deno.Command(Deno.execPath(), {
     args: [
       "run",
-      "--no-lock",
+      // The lockfile: without it Deno refuses a library version under a day old.
+      "--frozen",
       `--config=${new URL("../deno.json", import.meta.url).pathname}`,
       "-A",
       `${dir}/child.ts`,
