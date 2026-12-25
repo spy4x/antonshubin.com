@@ -25,7 +25,11 @@ import {
   createMemoryRateLimiter,
   type RateLimiter,
 } from "@spy4x/platform/rate-limit/memory"
-import { BASE_URL, getUnsubscribeSecret } from "./config.ts"
+import {
+  BASE_URL,
+  getPreviousUnsubscribeSecrets,
+  getUnsubscribeSecret,
+} from "./config.ts"
 
 /** The subscriber list unless `SUBSCRIBERS_FILE` says otherwise. Its
  * unsubscribe record is `<file>.unsubscribed`, its lock `<file>.lock`. */
@@ -57,7 +61,7 @@ export function newsletterLog(): SendLog {
   return createFileSendLog({ path: newsletterLogFile() })
 }
 
-let cached: { secret: string; crypto: SubscriptionCrypto } | undefined
+let cached: { secrets: string; crypto: SubscriptionCrypto } | undefined
 
 /**
  * Tokens and keyed hashes under `UNSUBSCRIBE_SECRET`. Throws when the secret
@@ -65,15 +69,22 @@ let cached: { secret: string; crypto: SubscriptionCrypto } | undefined
  * links and marks the site minted before #405 still verify and match:
  * `legacyTokens: true` keeps the version 1 unsubscribe links in mail sent
  * before #405 working, since `@spy4x/server` refuses them by default (#624).
- * Keep it while any such mail can still be acted on.
+ * Keep it while any such mail can still be acted on. `previousSecrets` does
+ * the same for links signed before a change of the secret (#1099).
  */
 export function subscriptionCrypto(
   secret: string = getUnsubscribeSecret(),
+  previousSecrets: string[] = getPreviousUnsubscribeSecrets(),
 ): SubscriptionCrypto {
-  if (cached?.secret !== secret) {
+  const secrets = JSON.stringify([secret, ...previousSecrets])
+  if (cached?.secrets !== secrets) {
     cached = {
-      secret,
-      crypto: createSubscriptionCrypto({ secret, legacyTokens: true }),
+      secrets,
+      crypto: createSubscriptionCrypto({
+        secret,
+        previousSecrets,
+        legacyTokens: true,
+      }),
     }
   }
   return cached.crypto

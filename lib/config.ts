@@ -64,8 +64,7 @@ export const UMAMI_PRECONNECT_ORIGIN = crossOriginPreconnect(
  */
 export function getUnsubscribeSecret(): string {
   const secret = Deno.env.get("UNSUBSCRIBE_SECRET") || ""
-  const trimmed = secret.trim()
-  if (trimmed.length < 32 || !/^[\x20-\x7e]+$/.test(trimmed)) {
+  if (!isUsableSecret(secret.trim())) {
     throw new Error(
       "UNSUBSCRIBE_SECRET is not set, shorter than 32 characters, or not " +
         "printable ASCII. Generate one with `openssl rand -base64 48` " +
@@ -73,6 +72,31 @@ export function getUnsubscribeSecret(): string {
     )
   }
   return secret
+}
+
+/** The rule of {@link getUnsubscribeSecret}, for a trimmed secret. */
+function isUsableSecret(trimmed: string): boolean {
+  return trimmed.length >= 32 && /^[\x20-\x7e]+$/.test(trimmed)
+}
+
+/**
+ * The secrets `UNSUBSCRIBE_SECRET` held before (#1099), newest first, from the
+ * optional comma-separated env `UNSUBSCRIBE_SECRETS_PREVIOUS`, so links in mail
+ * already sent keep working after a change (docs/newsletter.md "Changing the
+ * secret"). Read at call time. Throws on an item that breaks the current
+ * secret's rule, without showing it.
+ */
+export function getPreviousUnsubscribeSecrets(
+  raw: string = Deno.env.get("UNSUBSCRIBE_SECRETS_PREVIOUS") ?? "",
+): string[] {
+  const secrets = raw.split(",").map((s) => s.trim()).filter(Boolean)
+  if (!secrets.every(isUsableSecret)) {
+    throw new Error(
+      "UNSUBSCRIBE_SECRETS_PREVIOUS holds a secret that is shorter than 32 " +
+        "characters or not printable ASCII (see .env.example).",
+    )
+  }
+  return secrets
 }
 
 export const CONTACT_EMAIL = Deno.env.get("CONTACT_EMAIL") || ""

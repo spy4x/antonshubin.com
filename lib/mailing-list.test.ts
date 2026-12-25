@@ -20,7 +20,7 @@ import {
 } from "@spy4x/server/subscribers/file"
 import { fakeRelay, fakeSender } from "../test/fake-mail.ts"
 import { BASE_URL } from "./config.ts"
-import { flowDeps } from "./mailing-list.ts"
+import { flowDeps, subscriptionCrypto } from "./mailing-list.ts"
 
 const SECRET = "f".repeat(32)
 const CRYPTO = createSubscriptionCrypto({ secret: SECRET })
@@ -179,4 +179,16 @@ Deno.test("the site's links: the confirmation mail points at /subscribe/confirm 
   } finally {
     await Deno.remove(dir, { recursive: true })
   }
+})
+
+Deno.test("a change of only the earlier secrets takes effect at once", async () => {
+  const [one, two] = ["1".repeat(32), "2".repeat(32)]
+  const marks = async (previousSecrets: string[]) =>
+    await subscriptionCrypto(SECRET, previousSecrets)
+      .sentMarks("reader@example.com", "a-post")
+  const [current] = await marks([])
+  const [, underOne] = await marks([one])
+  const [, underTwo] = await marks([two])
+  assertEquals(new Set([current, underOne, underTwo, undefined]).size, 4)
+  assertEquals(await marks([one, two]), [current, underOne, underTwo])
 })
