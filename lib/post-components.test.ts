@@ -491,4 +491,10 @@ Deno.test("the step-vs-rate explorer renders Carbon's result and a table of all 
     .map((m) => m[1])
   assertEquals(rows, AGENT_ARMS.map((a) => a.label))
   assertStringIncludes(table, ">$5.21</td>")
+  // Nothing is changed yet, so Reset holds its place but cannot be reached.
+  const reset = html.match(
+    /<button[^>]*class="([^"]*)"[^>]*>Reset to measured values<\/button>/,
+  )
+  assert(reset, "no reset button")
+  assert(reset[1].split(" ").includes("invisible"), reset[1])
 })
