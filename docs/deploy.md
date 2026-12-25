@@ -6,6 +6,16 @@ Review the pull request, merge it, then deploy from the default branch:
 deno task deploy
 ```
 
+The deploy uploads the working tree and labels it with `HEAD`, so before it
+contacts the server it fetches `main` from `origin` and checks both
+(`scripts/deploy-source-check.ts`, #1089). It stops on any change `git status`
+shows, untracked files included, and on a `HEAD` that is not `origin/main`; a
+git command that fails, the fetch included, stops it too. To deploy an older
+commit of `origin/main` on purpose, check it out clean and run
+`deno task deploy --older-commit`. That commit must itself contain this check,
+or its older deploy script runs without one. The flag never allows uncommitted
+changes or a commit that is not on `origin/main`.
+
 Deploys started by one user on one machine run one at a time: a second one waits
 up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
 posts, git HEAD, the live build id and the uploaded files after the wait. The
@@ -34,7 +44,7 @@ string) and its `/assets/client-entry-*.js`, and fails unless every `__frsh_c`
 and the script both carry `BUILD_ID` (`scripts/build-id-check.ts`). Unlike the
 purge, this step fails closed: an unreachable page fails the deploy too.
 
-Before anything else, the deploy loads every blog post as the server does
+After that check, the deploy loads every blog post as the server does
 (`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
 file is missing under `static/`, stops the deploy before it reaches the server,
 instead of swapping in a container that crashes at start.
@@ -83,7 +93,7 @@ So after `docker compose up` succeeds, `scripts/deploy.ts`:
    step runs `git diff --name-only --no-renames <that id> <this id> -- static/`.
    When that id is unknown (a `dev` build, a 404, or a commit this clone lacks)
    it says so and purges `/sw.js` only. The diff uses the committed `HEAD`,
-   while rsync uploads the working tree, so deploy from a clean `main`.
+   which matches the upload because the deploy refuses uncommitted changes.
 3. Purges `https://<domain>/sw.js` plus each changed file's URL (`static/x` is
    served at `/x`) through Cloudflare's purge-by-URL API, 30 URLs per call. The
    zone id is looked up by name (`antonshubin.com`). Only the apex is purged:
@@ -104,10 +114,10 @@ script takes it from the environment, else from `.env.deploy` in the checkout.
 `.env.deploy` is gitignored; its encrypted copy `.env.deploy.age` is committed
 and `deno task env:decrypt` restores it. It stays on the deploying machine:
 `.dockerignore`'s `.env.*` keeps it out of the source rsync, and the env-file
-rsync names only `.env` and the target's env file. `scripts/deploy.test.ts`
-guards both. `.env.deploy.example` lists the key. The same file holds
-`DEVTO_API_KEY`, which `deno task publish:blog` reads locally for the Dev.to
-article (`scripts/devto.ts`).
+rsync names only the target's env file. `scripts/deploy.test.ts` guards both.
+`.env.deploy.example` lists the key. The same file holds `DEVTO_API_KEY`, which
+`deno task publish:blog` reads locally for the Dev.to article
+(`scripts/devto.ts`).
 
 To purge by hand, in the Cloudflare dashboard: antonshubin.com → Caching →
 Configuration → Custom Purge → URL.

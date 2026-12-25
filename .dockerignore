@@ -10,3 +10,11 @@ node_modules/
 todos.md
 vendor/
 seed-site/
+.lighthouseci/
+launches/
+videos/
+.ci/
+key.txt
+anton-tasks.md
+static/video/**/*.part
+vite.config.ts.timestamp-*.mjs
