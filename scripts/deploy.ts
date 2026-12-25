@@ -40,6 +40,7 @@ import { checkLiveBuildId } from "./build-id-check.ts"
 import { envValue, liveBuildId, purgeAfterDeploy } from "./cloudflare-purge.ts"
 import { acquireDeployLock, deployLockPath } from "./deploy-lock.ts"
 import { checkPosts } from "./posts-check.ts"
+import { withSitemapDates } from "./sitemap-dates-file.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
 const LASTMOD_FILE = "lib/sitemap-lastmod.json"
@@ -129,26 +130,28 @@ try {
   // which static/ files changed. Unknown is fine: step 4 then purges /sw.js only.
   const previousBuildId = await liveBuildId(TARGET.domain)
 
-  // The sitemap's lastmod dates, from git history the image lacks (#495).
-  // Gitignored, carried by the rsync below, removed after it. Fails open: with
-  // no file the sitemap dates only the posts and /blog. Imported here, not at
-  // the top, so a module that fails to load is caught too.
-  try {
-    const { writeSitemapLastmods } = await import("./sitemap-lastmod.ts")
-    console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
-  } catch (error) {
-    console.warn(`  sitemap lastmod skipped: ${error}`)
-  }
-
   // Step 1: source code (exclude env files via dockerignore filter).
   // `/data/` is excluded explicitly, not only through .dockerignore: rsync
   // never deletes an excluded path, even with --delete, and the subscriber
   // list there must survive a later edit of .dockerignore.
-  console.log("  rsync source...")
-  const r1 = await run(
-    `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+  // It carries the sitemap's lastmod dates, from git history the image lacks
+  // (#495), in a gitignored file removed afterwards, also on a failure or a
+  // signal. Writing it fails open: with no file the sitemap dates only the
+  // posts and /blog. Imported inside the write step, not at the top, so a
+  // module that fails to load is caught too.
+  const r1 = await withSitemapDates(
+    LASTMOD_FILE,
+    async () => {
+      const { writeSitemapLastmods } = await import("./sitemap-lastmod.ts")
+      console.log(`  sitemap lastmod: ${await writeSitemapLastmods()} pages`)
+    },
+    () => {
+      console.log("  rsync source...")
+      return run(
+        `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+      )
+    },
   )
-  await Deno.remove(LASTMOD_FILE).catch(() => {})
   if (r1.code !== 0) {
     throw new Error(r1.stderr)
   }
