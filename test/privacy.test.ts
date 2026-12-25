@@ -36,8 +36,9 @@ Deno.test("/privacy matches what the site does with videos, its log and the cale
           const fact of [
             "The line holds your network address",
             "The server's log has no fixed time limit",
-            "deleted each time I put a new version of the site online",
-            "once it reaches about 30 MB",
+            "once it reaches about 500 MB. At the moment that is about three weeks",
+            "When a page fails, the site also writes a line",
+            "That line does not hold your network address",
           ]
         ) assert(privacy.includes(fact), `missing: ${fact}`)
       },

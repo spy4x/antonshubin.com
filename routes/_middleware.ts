@@ -1,6 +1,8 @@
 import { h, type VNode } from "preact"
 import { HttpError } from "fresh"
+import { logPageError } from "../lib/error-log.ts"
 import { referrerPolicyFor } from "../lib/referrer.ts"
+import type { State } from "../lib/utils.ts"
 import { ServerError } from "../components/ServerError.tsx"
 
 // Renders the error page when a route throws, and sets Referrer-Policy and
@@ -11,6 +13,7 @@ export async function handler(
   ctx: {
     req: Request
     url: URL
+    state: State
     error: unknown
     next: () => Promise<Response>
     render: (vnode: VNode, init?: ResponseInit) => Promise<Response>
@@ -29,10 +32,11 @@ export async function handler(
     if (err instanceof HttpError && err.status < 500) throw err
     // Fresh's own _500 page runs outside main.ts's CSP and cache middlewares
     // and logs nothing (#781), so render it here and let them see it.
-    console.error(err)
+    const requestId = logPageError(ctx, err)
     ctx.error = err
     const status = err instanceof HttpError ? err.status : 500
-    res = await ctx.render(h(ServerError, {}), { status })
+    const errorPage = h(ServerError, { requestId }) as VNode
+    res = await ctx.render(errorPage, { status })
   }
 
   // A page whose URL carries a token sends only its origin as Referer, so the token (which

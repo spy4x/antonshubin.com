@@ -36,6 +36,9 @@
  *     that was live before this deploy or since the last purged one (#268),
  *     then remove this project's untagged images. Both fail open. The token
  *     comes from .env.deploy, which is never uploaded.
+ *  5c. Ask for every page in the live sitemap and print each that does not
+ *     answer 200 (scripts/sitemap-check.ts, #1121). Fails open: it warns, and
+ *     never rolls back or fails the deploy.
  *  6. Start the live Lighthouse check (scripts/lighthouse/live.ts) detached, as
  *     the transient user unit antonshubin-lighthouse-live: mobile and desktop
  *     scores of every page, a push through NTFY on a miss. Replaces a check
@@ -69,6 +72,7 @@ import {
 } from "./deploy-rollback.ts"
 import { checkDeploySource } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
+import { failingSitemapPages } from "./sitemap-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
 import { SSH_OPTIONS } from "./ssh-options.ts"
 
@@ -259,6 +263,21 @@ try {
       console.log(await remote(cleanupCommand(PRODUCTION)))
     },
   })
+
+  // Step 5c: every page in the sitemap. Only warns: the new version is up.
+  try {
+    const { total, failing } = await failingSitemapPages(TARGET.domain)
+    if (failing.length === 0) {
+      console.log(`  sitemap check: all ${total} pages answered 200`)
+    } else {
+      console.warn(
+        `  ⚠️ sitemap check: ${total - failing.length} of ${total} pages ` +
+          `answered 200. Failing:\n    ${failing.join("\n    ")}`,
+      )
+    }
+  } catch (error) {
+    console.warn(`  ⚠️ sitemap check did not run (${error})`)
+  }
 
   // Step 6: the live Lighthouse check, detached (about 15-20 min) in a user unit
   // that replaces one still running. Never fails or delays the deploy.
