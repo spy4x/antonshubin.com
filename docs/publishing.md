@@ -242,7 +242,8 @@ which; a skipped send is no failure. Running it again is safe: Dev.to gets the
 same article updated, and the container refuses a newsletter it already sent
 with exit code 3 (`ALREADY_SENT_EXIT_CODE`). `publish:blog` prints that the
 newsletter was already sent and nothing was sent, and the rerun exits 0 when
-Dev.to succeeded.
+Dev.to succeeded. A dead ssh connection fails the send with exit code 255
+instead of hanging (`scripts/ssh-options.ts`).
 
 ## 4. Channel texts
 

@@ -73,7 +73,28 @@ Deno.test("the env rsync uploads only the target's env file", () => {
     lines("scripts/deploy.ts").filter((line) =>
       line.includes("rsync -avz") && !line.includes("--delete")
     ),
-    ["const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)"],
+    [
+      "const r2 = await run(`rsync -avz ${RSH} ${TARGET.envFile} ${REMOTE}`)",
+    ],
+  )
+})
+
+Deno.test("every rsync of the deploy ends a dead ssh connection", () => {
+  const rsyncs = lines("scripts/deploy.ts").filter((line) =>
+    line.includes("rsync -avz")
+  )
+  assertEquals(rsyncs.length, 2, "expected the source and the env rsync")
+  for (const line of rsyncs) {
+    assert(
+      line.includes("${RSH}"),
+      `An rsync must end a dead connection, so add \${RSH} to: ${line}`,
+    )
+  }
+  assert(
+    lines("scripts/deploy.ts").includes(
+      'const RSH = `-e "ssh ${SSH_OPTIONS.join(" ")}"`',
+    ),
+    'RSH must pass the shared options to rsync, so set it to -e "ssh <SSH_OPTIONS>"',
   )
 })
 

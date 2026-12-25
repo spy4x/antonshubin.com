@@ -25,7 +25,10 @@ live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
 The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
-leave its `ssh` child working on the server; that is accepted.
+leave its `ssh` child working on the server; that is accepted. A dead ssh
+connection ends with an error, after 10 seconds while connecting or about 75
+seconds of silence later (`scripts/ssh-options.ts`). The deploy then fails and
+exits, which frees the lock.
 
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
@@ -76,7 +79,7 @@ not confirmed up. The very first deploy of a server has nothing to restore.
 To roll back by hand:
 
 ```bash
-ssh cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
+ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
 ```
 
 It restores the version that ran before the last deploy: its image, its

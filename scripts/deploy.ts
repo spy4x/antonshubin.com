@@ -67,6 +67,7 @@ import {
 import { checkDeploySource } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
+import { SSH_OPTIONS } from "./ssh-options.ts"
 
 /** Written by scripts/sitemap-lastmod.ts before the rsync, removed after it. */
 const LASTMOD_FILE = "lib/sitemap-lastmod.json"
@@ -85,6 +86,8 @@ const TARGET = {
 
 const REMOTE_PATH = `${PRODUCTION.appDir}/`
 const REMOTE = `${SERVER}:${REMOTE_PATH}`
+/** rsync's remote shell: ssh that ends a dead connection. */
+const RSH = `-e "ssh ${SSH_OPTIONS.join(" ")}"`
 
 console.log(`\n  🎯 Deploying to ${TARGET.name} (${TARGET.domain})\n`)
 
@@ -195,7 +198,7 @@ try {
       () => {
         console.log("  rsync source...")
         return run(
-          `rsync -avz --delete --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+          `rsync -avz --delete ${RSH} --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
         )
       },
     )
@@ -206,7 +209,7 @@ try {
 
     // Step 2: env file (bypasses dockerignore)
     console.log("  rsync env file...")
-    const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)
+    const r2 = await run(`rsync -avz ${RSH} ${TARGET.envFile} ${REMOTE}`)
     if (r2.code !== 0) {
       throw new Error(r2.stderr)
     }
