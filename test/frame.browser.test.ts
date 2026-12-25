@@ -132,6 +132,33 @@ Deno.test("the home page, a nested page, /privacy and the 404 have no axe violat
   }
 })
 
+Deno.test("the footer's text starts at the page's left edge at every width", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 768, 1024, 1440, 1920]) {
+      const page: Page = await newPage(browser, {
+        viewport: { width, height: 900 },
+      })
+      try {
+        await page.goto(`${site.origin}/about`, { waitUntil: "networkidle" })
+        const off = await page.evaluate(() => {
+          const left = (selector: string) =>
+            document.querySelector(selector)!.getBoundingClientRect().left
+          return left("footer p") - left("#main-content h1")
+        })
+        assert(Math.abs(off) <= 1, `at ${width}px the footer is ${off}px off`)
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("at 390px the footer and its last line clear the tab bar", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -158,7 +185,8 @@ Deno.test("at 390px the footer and its last line clear the tab bar", async () =>
         height = now
       }
       const { gap, under } = await page.evaluate(() => {
-        const last = document.querySelector("footer > p:last-child")!
+        const last = [...document.querySelectorAll("footer p")]
+          .find((p) => p.textContent!.startsWith("©"))!
           .getBoundingClientRect()
         const bar = document.querySelector('[data-e2e="rail-shell-tabbar"]')!
           .getBoundingClientRect()
