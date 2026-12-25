@@ -24,7 +24,7 @@ commit cannot merge. Removing `[WIP]` from the title starts the full workflow
 without a push. The top of each file explains the conditions;
 `scripts/ci-workflows.test.ts` checks them.
 
-- `build` (`denoland/deno:2.9.0`): `deno install --frozen` (retried twice,
+- `build` (`denoland/deno:2.9.7`): `deno install --frozen` (retried twice,
   because a dropped npm download fails it) and `deno task build`, with
   `DENO_DIR` in `.ci/deno-dir`, and a copy of the deno binary in `.ci/bin/`. The
   workspace carries both, `node_modules` and `_fresh/` to every later step, so
