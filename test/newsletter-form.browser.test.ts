@@ -52,6 +52,38 @@ Deno.test("the newsletter form posts its empty honeypot field with the address a
   }
 })
 
+Deno.test("the newsletter names the posted address and lets the reader correct it by keyboard", async () => {
+  await withNewsletterForm(async (page, form) => {
+    const posted: unknown[] = []
+    await page.route("**/api/subscribe", (route) => {
+      posted.push(route.request().postDataJSON())
+      return route.fulfill({ json: { ok: true } })
+    })
+    const address = `${"w".repeat(60)}@example.com`
+    const field = form.getByLabel("Email address")
+    await field.fill(address)
+    await field.press("Enter")
+    await form.getByText("Check your inbox to confirm your address.")
+      .waitFor({ timeout: WAIT_MS })
+    const status = form.getByRole("status")
+    assert(await status.getByText(address, { exact: true }).isVisible())
+    assert(await form.evaluate((el) => el.scrollWidth <= el.clientWidth))
+
+    await form.getByRole("button", { name: "Use a different email" })
+      .press("Enter")
+    assertEquals(await field.inputValue(), address)
+    assert((await fieldState(form)).focused)
+    await page.keyboard.type("corrected@example.com")
+    await page.keyboard.press("Enter")
+    await status.getByText("corrected@example.com", { exact: true })
+      .waitFor({ timeout: WAIT_MS })
+    assertEquals(posted, [
+      { email: address, "hp-field": "" },
+      { email: "corrected@example.com", "hp-field": "" },
+    ])
+  })
+})
+
 // #782: the old form auto-cleared its error after 3 s, and that timer also
 // wiped a later success; past that window both must still show.
 const PAST_OLD_TIMER_MS = 3_500
@@ -94,6 +126,8 @@ Deno.test("the newsletter form keeps a non-JSON server error until an edit, and 
       )
       await page.waitForTimeout(PAST_OLD_TIMER_MS)
       assert(await alert.isVisible(), "the error vanished on its own")
+      assertEquals(await field.inputValue(), "reader@example.com")
+      assert(await field.isEditable())
 
       await field.fill("reader@example.org")
       assertEquals(await alert.count(), 0, "an edit leaves the error up")
@@ -103,6 +137,10 @@ Deno.test("the newsletter form keeps a non-JSON server error until an edit, and 
       await done.waitFor({ timeout: WAIT_MS })
       await page.waitForTimeout(PAST_OLD_TIMER_MS)
       assert(await done.isVisible(), "the success note was wiped")
+      assert(
+        await form.getByRole("status").getByText("reader@example.org")
+          .isVisible(),
+      )
       assertEquals(posts, 2)
     } finally {
       await page.close()
@@ -230,7 +268,7 @@ Deno.test("the newsletter field's focus ring is Parchment and whole on a 360px p
   })
 })
 
-Deno.test("the newsletter form sends one request for two submits in a row", async () => {
+Deno.test("the newsletter form locks the address and sends one request for two submits in a row", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -261,10 +299,15 @@ Deno.test("the newsletter form sends one request for two submits in a row", asyn
       await form.getByRole("button", { name: "Sending…" }).waitFor({
         timeout: WAIT_MS,
       })
+      const editable = await form.getByLabel("Email address").isEditable()
+      const rss = page.locator("[data-newsletter-ask] a").first()
+      await rss.focus()
       held.resolve()
+      assert(!editable, "the address was editable while sending")
       await form.getByText("Check your inbox to confirm your address.")
         .waitFor({ timeout: WAIT_MS })
       assertEquals(posts, 1)
+      assert(await rss.evaluate((el) => el === document.activeElement))
     } finally {
       await page.close()
     }

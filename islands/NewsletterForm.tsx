@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks"
+import { useLayoutEffect, useRef, useState } from "preact/hooks"
 import { Field } from "@spy4x/preact-ui/field"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
@@ -25,6 +25,17 @@ export default function NewsletterForm() {
   // A ref, not `status`: two submits in one frame both read the old state.
   const busy = useRef(false)
   const input = useRef<HTMLInputElement>(null)
+  const sent = useRef("")
+
+  // Only the correction button returns a successful signup to the form.
+  useLayoutEffect(() => {
+    if (status === "idle" && sent.current && input.current) {
+      input.current.value = sent.current
+      sent.current = ""
+      input.current.focus()
+      input.current.select()
+    }
+  }, [status])
 
   const submit = async (e: Event) => {
     e.preventDefault()
@@ -53,6 +64,7 @@ export default function NewsletterForm() {
         }),
       })
       if (res.ok) {
+        sent.current = email
         setStatus("done")
         track("newsletter-signup")
       } else {
@@ -82,11 +94,21 @@ export default function NewsletterForm() {
       data-hydrated={hydrated}
       noValidate
     >
+      <div role="status">
+        {status === "done" && (
+          <div class="px-3 py-2 bg-sage/15 text-sage text-sm rounded-lg">
+            Check your inbox to confirm your address.
+            <span class="block mt-1 font-semibold wrap-anywhere">
+              {sent.current}
+            </span>
+          </div>
+        )}
+      </div>
       {status === "done"
         ? (
-          <span class="inline-block px-3 py-2 bg-sage/15 text-sage text-sm font-medium rounded-lg">
-            Check your inbox to confirm your address.
-          </span>
+          <Button class="mt-2 min-h-12!" onClick={() => setStatus("idle")}>
+            Use a different email
+          </Button>
         )
         : (
           <>
@@ -102,6 +124,7 @@ export default function NewsletterForm() {
                     id={wiring.id}
                     ref={input}
                     type="email"
+                    readOnly={status === "loading"}
                     required
                     placeholder="you@example.com"
                     value={email}
