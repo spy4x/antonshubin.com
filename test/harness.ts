@@ -100,8 +100,8 @@ export interface StartSiteOptions {
 
 /**
  * Boots the already-built production server (`deno serve _fresh/server.js`,
- * with the `start` task's permissions plus the OS temp directory) on a free port and waits until it answers, for a guard test to fetch pages
- * from.
+ * with the `start` task's permissions plus the OS temp directory) on a free
+ * port and waits until it answers, for a guard test to fetch pages from.
  *
  * Design choice (A — see docs/testing.md "Rendered-page tests" for the full
  * reasoning): the build step lives in the `test` task
