@@ -394,7 +394,7 @@ export function PaletteDemoLive(
       </div>
       <div
         data-palette-stage={shown ? "filled" : "empty"}
-        class="min-w-0 scroll-my-4 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
+        class="min-w-0 scroll-mt-4 md:scroll-mb-4 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
       >
         {shown
           ? (

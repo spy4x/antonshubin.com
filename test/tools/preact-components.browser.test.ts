@@ -515,11 +515,12 @@ Deno.test("a component picked by hotkey brings the whole stage card into view, c
         await searchFor(page, "toastr", "Toastr")
         await page.keyboard.press("Escape")
         await page.waitForFunction(
-          () =>
+          (field) =>
+            document.activeElement!.matches(field) &&
             document.activeElement!.getBoundingClientRect().bottom <=
               document.querySelector("[data-e2e=rail-shell-tabbar]")!
-                  .getBoundingClientRect().top + 1,
-          undefined,
+                .getBoundingClientRect().top,
+          field,
           { timeout: WAIT_MS },
         ).catch(() => {
           throw new Error("Escape left the focused search behind the tab bar")
