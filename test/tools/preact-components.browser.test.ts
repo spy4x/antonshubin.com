@@ -411,6 +411,206 @@ Deno.test("a component picked by hotkey from the top of the page brings the sear
   }
 })
 
+/** Presses Ctrl K and types `query` until `first` leads the results. */
+async function searchFor(page: Page, query: string, first: string) {
+  await page.keyboard.press("Control+k")
+  await page.locator("dialog[open] input").fill(query)
+  await firstResult(page, first)
+}
+
+/**
+ * Waits for the whole stage card to be on screen, above the phone tab bar
+ * where there is one, with focus on an element matching `focus`.
+ */
+async function cardInView(page: Page, focus: string, message: string) {
+  await page.waitForFunction(
+    (focus) => {
+      const card = document.querySelector("[data-palette-stage=filled]")
+        ?.getBoundingClientRect()
+      const bar = document.querySelector("[data-e2e=rail-shell-tabbar]")
+        ?.getBoundingClientRect()
+      return !!card && card.top >= 0 &&
+        card.bottom <= (bar?.height ? bar.top : innerHeight) &&
+        !!document.activeElement?.matches(focus)
+    },
+    focus,
+    { timeout: WAIT_MS },
+  ).catch(() => {
+    throw new Error(message)
+  })
+}
+
+/**
+ * Presses `key` in the open palette and asserts that the page has not
+ * scrolled once the dialog's close event has been handled.
+ */
+async function closesWithoutScrolling(
+  page: Page,
+  key: string,
+  message: string,
+) {
+  const before = await page.evaluate(() => {
+    delete document.documentElement.dataset.closed
+    // The task after the close event, so the demo's own handler has run.
+    document.addEventListener(
+      "close",
+      () => setTimeout(() => document.documentElement.dataset.closed = ""),
+      { capture: true, once: true },
+    )
+    return scrollY
+  })
+  await page.keyboard.press(key)
+  await page.waitForFunction(
+    () => "closed" in document.documentElement.dataset,
+    undefined,
+    { timeout: WAIT_MS },
+  )
+  assertEquals(await page.evaluate(() => scrollY), before, message)
+}
+
+Deno.test("a component picked by hotkey brings the whole stage card into view, clear of the phone tab bar and with focus on a link above the demo", async (t) => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    await t.step("the search behind the tab bar, 390px", async () => {
+      const page = await newPage(browser!, {
+        viewport: { width: 390, height: 844 },
+      })
+      try {
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        const trigger = await liveTrigger(page)
+        const putTriggerBehindBar = () =>
+          trigger.evaluate((el) => {
+            const bar = document.querySelector("[data-e2e=rail-shell-tabbar]")!
+              .getBoundingClientRect()
+            scrollBy(0, el.getBoundingClientRect().top - bar.top - 8)
+            const { top, bottom } = el.getBoundingClientRect()
+            return top >= bar.top && bottom <= innerHeight
+          })
+        const field = "[data-palette-demo] [aria-haspopup=dialog]"
+        assert(await putTriggerBehindBar(), "the search is not behind the bar")
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Enter")
+        await cardInView(
+          page,
+          field,
+          "the card is off screen or behind the tab bar",
+        )
+
+        // The card inside the window, but its foot behind the bar.
+        await page.locator("[data-palette-stage]").evaluate((el) =>
+          scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 10)
+        )
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Enter")
+        await cardInView(
+          page,
+          field,
+          "the card's foot stays behind the tab bar",
+        )
+
+        // No pick: the focused search alone clears the bar.
+        assert(await putTriggerBehindBar(), "the search is not behind the bar")
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Escape")
+        await page.waitForFunction(
+          (field) =>
+            document.activeElement!.matches(field) &&
+            document.activeElement!.getBoundingClientRect().bottom <=
+              document.querySelector("[data-e2e=rail-shell-tabbar]")!
+                .getBoundingClientRect().top,
+          field,
+          { timeout: WAIT_MS },
+        ).catch(() => {
+          throw new Error("Escape left the focused search behind the tab bar")
+        })
+      } finally {
+        await page.close()
+      }
+    })
+    await t.step("Escape from the page top, 1440px", async () => {
+      const page = await newPage(browser!, {
+        viewport: { width: 1440, height: 900 },
+      })
+      try {
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        await liveTrigger(page)
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Escape")
+        await page.waitForFunction(
+          () => {
+            const el = document.activeElement!
+            // The focus ring is drawn 4px outside the search.
+            return el.matches("[data-palette-demo] [aria-haspopup=dialog]") &&
+              el.getBoundingClientRect().bottom + 4 <= innerHeight
+          },
+          undefined,
+          { timeout: WAIT_MS },
+        ).catch(() => {
+          throw new Error("the window's edge cuts the search's focus ring")
+        })
+      } finally {
+        await page.close()
+      }
+    })
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await t.step(`a link above the demo focused, ${width}px`, async () => {
+        const page = await newPage(browser!, { viewport: { width, height } })
+        try {
+          await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+          await liveTrigger(page)
+          // The breadcrumb's way back to /tools.
+          const link = page.locator("main a[href='/tools']:visible").first()
+          await link.focus({ timeout: WAIT_MS })
+          assert(
+            await link.evaluate((el) =>
+              el === document.activeElement &&
+              el.compareDocumentPosition(
+                  document.querySelector("[data-palette-demo]")!,
+                ) === Node.DOCUMENT_POSITION_FOLLOWING &&
+              document.querySelector("[data-palette-stage]")!
+                  .getBoundingClientRect().top >= innerHeight
+            ),
+            "no focused link above a stage that starts off screen",
+          )
+          await link.evaluate((el) => el.setAttribute("data-test-link", ""))
+
+          await searchFor(page, "toastr", "Toastr")
+          await closesWithoutScrolling(page, "Escape", "Escape scrolled")
+          await searchFor(page, "show a toast", "Show a toast")
+          await closesWithoutScrolling(page, "Enter", "a command scrolled")
+
+          await searchFor(page, "toastr", "Toastr")
+          await page.keyboard.press("Enter")
+          await cardInView(page, "[data-test-link]", "first pick: off screen")
+
+          // Away again, focus still on the link.
+          await page.evaluate(() => scrollTo(0, 0))
+          await searchFor(page, "toastr", "Toastr")
+          await closesWithoutScrolling(
+            page,
+            "Escape",
+            "Escape after a pick scrolled",
+          )
+          await searchFor(page, "toastr", "Toastr")
+          await page.locator("dialog[open] [role=option]").first().click()
+          await cardInView(
+            page,
+            "[data-test-link]",
+            "same pick again, by click",
+          )
+        } finally {
+          await page.close()
+        }
+      })
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("from the keyboard, Show a toast shows Toastr with a working Undo and typing light then Enter switches the preview to Light, repainting only the frame, with nothing for axe to find open or closed at 390 and 1440px in both themes", async () => {
   const site = await startSite()
   let browser: Browser | undefined
