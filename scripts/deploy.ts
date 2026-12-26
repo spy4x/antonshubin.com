@@ -22,9 +22,9 @@
  *  0b. Write the gitignored lib/sitemap-lastmod.json from git history (#495)
  *  1. Rsync source (excluding .git, .age, node_modules, _fresh, data, and .dockerignore patterns)
  *  2. Rsync .env.prod separately (blocked by .dockerignore from step 1)
- *  3. SSH to the server: mkdir -p data, then BUILD_ID=<commit hash>
- *     docker compose up -d --build --wait, which fails unless the container
- *     becomes healthy
+ *  3. SSH to the server: mkdir -p data, build with BUILD_ID=<commit hash>,
+ *     give data/ to the image's `deno` user, then docker compose up -d
+ *     --no-build --wait, which fails unless the container becomes healthy
  *  4. Wait (about 60 s at most) until /sw.js serves the new BUILD_ID
  *  5. Check that /tools and its client-entry script both carry BUILD_ID, the
  *     id Fresh versions assets with (#593), up to three times: different ids
@@ -45,9 +45,10 @@
  *     still running. Fails open: the deploy neither waits for it nor fails.
  *
  * `data/` on the server holds the newsletter subscriber list, bind-mounted into
- * the container by compose.yml. Step 1 never deletes or overwrites it, and step
- * 3 creates it on a fresh target so it belongs to the deploy user, not to root
- * (Docker creates a missing bind-mount source as root). See docs/deploy.md.
+ * the container by compose.yml. Step 1 never deletes or overwrites it. Step 3
+ * creates it on a fresh target and, after the build and before the new
+ * container starts, gives it to the image's `deno` user, which the server runs
+ * as. See docs/deploy.md.
  */
 
 import { checkLiveBuildId } from "./build-id-check.ts"

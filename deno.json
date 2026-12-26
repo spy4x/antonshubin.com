@@ -10,7 +10,7 @@
     "test:browser": "deno run -A scripts/browser-shard.ts 1/1",
     "dev": "vite",
     "build": "vite build",
-    "start": "deno serve -A _fresh/server.js",
+    "start": "deno serve --no-prompt -N -E -R=. -W=data _fresh/server.js",
     "update": "deno run -A -r jsr:@fresh/update .",
     "deploy": "deno run -A scripts/deploy.ts",
     "env:encrypt": "deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.157.0/env-age64/cli encrypt",

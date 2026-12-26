@@ -12,6 +12,8 @@ services:
         BUILD_ID: ${BUILD_ID:-dev}
     container_name: antonshubincom-web
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
     # The host's journal keeps the log after a deploy replaces the container
     # (#1121); Docker's default log is deleted with it. See docs/deploy.md.
     logging:

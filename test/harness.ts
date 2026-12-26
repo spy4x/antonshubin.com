@@ -32,6 +32,25 @@ function urlToPath(url: URL): string {
 }
 
 /**
+ * The permission flags of a `deno serve` task, by default the `start` task in
+ * deno.json, which the live container runs. Tests start the server with them,
+ * so a feature that needs a new permission fails in CI, not on the live site.
+ */
+export function startPermissions(
+  task: string = JSON.parse(
+    Deno.readTextFileSync(new URL("deno.json", ROOT_URL)),
+  ).tasks.start,
+): string[] {
+  const flags = task.split(" ").filter((arg) =>
+    /^(-[AENRSW](=|$)|--allow-|--deny-|--no-prompt$)/.test(arg)
+  )
+  if (flags.length === 0) {
+    throw new Error(`no permission flags in the start task: ${task}`)
+  }
+  return flags
+}
+
+/**
  * `startSite()` never builds the site itself — see the design note below —
  * so it fails loudly here rather than booting a server against a stale or
  * absent build.
@@ -80,9 +99,9 @@ export interface StartSiteOptions {
 }
 
 /**
- * Boots the already-built production server (`deno serve -A _fresh/server.js`)
- * on a free port and waits until it answers, for a guard test to fetch pages
- * from.
+ * Boots the already-built production server (`deno serve _fresh/server.js`,
+ * with the `start` task's permissions plus the OS temp directory) on a free
+ * port and waits until it answers, for a guard test to fetch pages from.
  *
  * Design choice (A — see docs/testing.md "Rendered-page tests" for the full
  * reasoning): the build step lives in the `test` task
@@ -117,11 +136,15 @@ export async function startSite(
   // A valid brief is written to disk, so each site gets its own directory,
   // never the checkout's `data/`. No NTFY_URL: a test never pushes an alert.
   const scratch = await Deno.makeTempDir()
+  // Tests keep the list and the briefs in temp directories of their own.
+  const temp = scratch.slice(0, scratch.lastIndexOf("/"))
 
   const command = new Deno.Command(Deno.execPath(), {
     args: [
       "serve",
-      "-A",
+      ...startPermissions(),
+      `--allow-read=${temp}`,
+      `--allow-write=${temp}`,
       "--port",
       String(options.port ?? 0),
       urlToPath(SERVER_ENTRY_URL),

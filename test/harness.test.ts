@@ -1,5 +1,9 @@
-import { assertEquals, assertNotEquals } from "jsr:@std/assert@^1.0.0"
-import { listeningPort, startSite } from "./harness.ts"
+import {
+  assertEquals,
+  assertNotEquals,
+  assertThrows,
+} from "jsr:@std/assert@^1.0.0"
+import { listeningPort, startPermissions, startSite } from "./harness.ts"
 
 // Issue #943: startSite() picked a "free" port and only then started the
 // server, so two test files running in parallel could pick the same one. The
@@ -31,4 +35,19 @@ Deno.test("two sites started at once each answer on their own port", async () =>
   } finally {
     await Promise.all(sites.map((site) => site.stop()))
   }
+})
+
+Deno.test("startPermissions takes the permission flags of the given task", () => {
+  assertEquals(
+    startPermissions("deno serve --no-prompt -N -R=. --port 1 server.js"),
+    ["--no-prompt", "-N", "-R=."],
+  )
+})
+
+Deno.test("startPermissions throws for a task with no permission flags", () => {
+  assertThrows(
+    () => startPermissions("deno serve _fresh/server.js"),
+    Error,
+    "no permission flags",
+  )
 })

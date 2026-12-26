@@ -2,7 +2,7 @@
 // answered, so stopping the site then loses nothing, and the next start mails
 // it with no request asking for it.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { startSite } from "./harness.ts"
+import { startPermissions, startSite } from "./harness.ts"
 
 /** A relay that accepts each connection and never says anything. */
 function silentRelay() {
@@ -77,7 +77,15 @@ Deno.test("a brief outlives a stop while the relay is silent, and the next start
     // Spawned directly: `startSite` itself fetches a page to see it is ready.
     const before = relay.connections()
     const server = new Deno.Command(Deno.execPath(), {
-      args: ["serve", "-A", "--port", "0", "_fresh/server.js"],
+      args: [
+        "serve",
+        ...startPermissions(),
+        `--allow-read=${dir}`,
+        `--allow-write=${dir}`,
+        "--port",
+        "0",
+        "_fresh/server.js",
+      ],
       cwd: new URL("../", import.meta.url),
       env,
       stdin: "null",

@@ -40,7 +40,7 @@ export function sshCommand(server: string, command: string): string {
 }
 
 function compose(t: RemoteDeploy): string {
-  return `docker compose -p ${t.project} --env-file ${t.envFile} up -d`
+  return `docker compose -p ${t.project} --env-file ${t.envFile}`
 }
 
 /**
@@ -80,11 +80,23 @@ export function parseSnapshot(output: string): Snapshot {
   return { previous: id("previous"), purged: id("purged") }
 }
 
-/** Builds and starts the uploaded code; fails unless it becomes healthy. */
+/**
+ * Builds and starts the uploaded code; fails unless it becomes healthy.
+ *
+ * Between the two, a one-off root container gives the server's data/ to the
+ * image's `deno` user, so the new container can write there. It is a plain
+ * `docker run`: `docker compose run` would copy the service's Traefik labels
+ * and could receive visitors. Safe to run on every deploy.
+ */
 export function upCommand(t: RemoteDeploy, buildId: string): string {
-  return `cd ${t.appDir} && mkdir -p data && BUILD_ID=${buildId} ${
-    compose(t)
-  } --build --wait --wait-timeout ${WAIT_SECONDS}`
+  const build = `BUILD_ID=${buildId} ${compose(t)}`
+  return [
+    `cd ${t.appDir}`,
+    "mkdir -p data",
+    `${build} build`,
+    `docker run --rm --network none --user root --entrypoint chown -v "$PWD/data:/data:z" ${t.project}-web:latest -R deno:deno /data`,
+    `${build} up -d --no-build --wait --wait-timeout ${WAIT_SECONDS}`,
+  ].join(" && ")
 }
 
 /** Restores the saved files and image and starts them without a build. */
@@ -94,7 +106,7 @@ export function rollbackCommand(t: RemoteDeploy): string {
   return `cd ${t.appDir} && docker image inspect --format "{{.Id}}" ${web}:previous && ` +
     `cp -p ${s}/compose.yml ${s}/${t.envFile} . && ` +
     `docker tag ${web}:previous ${web}:latest && ` +
-    `${compose(t)} --no-build --wait --wait-timeout ${WAIT_SECONDS}`
+    `${compose(t)} up -d --no-build --wait --wait-timeout ${WAIT_SECONDS}`
 }
 
 export function recordPurgedCommand(t: RemoteDeploy, buildId: string): string {

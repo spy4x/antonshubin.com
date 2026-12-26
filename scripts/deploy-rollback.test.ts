@@ -271,3 +271,17 @@ Deno.test("the snapshot saves nothing unless the running container is healthy or
     assert(saving.includes(step), `${step}is missing`)
   }
 })
+
+// The files a root container left in data/ must change hands after the build
+// and before the new container starts; a failed step must fail the deploy.
+Deno.test("upCommand gives data/ to the image's user before starting it", () => {
+  const compose =
+    `BUILD_ID=${NEW} docker compose -p antonshubincom --env-file .env.prod`
+  assertEquals(upCommand(PRODUCTION, NEW).split(" && "), [
+    "cd ~/apps/antonshubin.com",
+    "mkdir -p data",
+    `${compose} build`,
+    `docker run --rm --network none --user root --entrypoint chown -v "$PWD/data:/data:z" antonshubincom-web:latest -R deno:deno /data`,
+    `${compose} up -d --no-build --wait --wait-timeout 90`,
+  ])
+})
