@@ -859,7 +859,7 @@ Deno.test("the Dev.to opening for a project post adds its live and repository li
       tool.live!.href
     }) · Code: [${repoUrl(tool)!.replace("https://", "")}](${repoUrl(tool)})`,
   )
-  assertEquals(opening.includes("antonshubin.com"), false)
+  assertEquals(opening.includes("//antonshubin.com"), false)
 })
 
 Deno.test("the Dev.to opening turns a live link on this site into a full address", () => {

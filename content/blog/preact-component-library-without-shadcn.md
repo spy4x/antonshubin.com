@@ -165,9 +165,8 @@ Helpers with no UI, like dates and validation, come from my other library,
 
 ## Try it in a minute
 
-Open the [live guide](https://spy4x.github.io/preact-components). Every
-component runs there with its code one click away, so you can try one before you
-install anything.
+Open the [live guide](https://ui.antonshubin.com). Every component runs there
+with its code one click away, so you can try one before you install anything.
 
 When one looks right, add the package:
 
@@ -218,8 +217,7 @@ But:
 
 ## What next?
 
-Open the [live guide](https://spy4x.github.io/preact-components), press Tab
-through a dialog, and see if it behaves the way you expect. If something is
-missing or broken, open an issue on
-[GitHub](https://github.com/spy4x/preact-components). And if the library looks
-useful, a star helps other Preact developers find it.
+Open the [live guide](https://ui.antonshubin.com), press Tab through a dialog,
+and see if it behaves the way you expect. If something is missing or broken,
+open an issue on [GitHub](https://github.com/spy4x/preact-components). And if
+the library looks useful, a star helps other Preact developers find it.
