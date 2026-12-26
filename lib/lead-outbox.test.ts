@@ -411,28 +411,54 @@ Deno.test("without ntfy each due alert logs one line, and the brief is answered 
   })
 })
 
-Deno.test("alerts and log lines hold none of the visitor's values, even when the relay quotes them", async () => {
-  const quoting: EmailSender = {
-    send: () =>
-      Promise.resolve({
-        ok: false,
-        accepted: [],
-        rejected: [],
-        duplicates: [],
-        error: `550 rejected ${Object.values(LEAD).join(" ")}`,
-      }),
-  }
+for (const failure of ["throws", "rejects", "returns an error"]) {
   for (const store of [undefined, unsaveable]) {
-    await withOutbox({ sender: quoting, store }, async (t) => {
-      await t.deliver()
-      assertEquals(t.alerts.length, 1)
-      assertStringIncludes(t.output(), "550 rejected")
-      assertNoVisitorValues(t.output())
-      assertNoVisitorValues(JSON.stringify(t.alerts))
-      assert(!JSON.stringify(t.alerts).includes("rejected"), "no SMTP text")
+    const outcome = store ? "reports a lost brief" : "retries a saved brief"
+    Deno.test(`outbox ${outcome} privately when the sender ${failure} (#1163)`, async () => {
+      const error = `550 rejected ${Object.values(LEAD).join(" ")}`
+      let attempts = 0
+      const sender: EmailSender = {
+        send: () => {
+          if (++attempts > 1) return Promise.resolve(ACCEPTED)
+          if (failure === "throws") throw new Error(error)
+          if (failure === "rejects") return Promise.reject(new Error(error))
+          return Promise.resolve({
+            ok: false,
+            accepted: [],
+            rejected: [],
+            duplicates: [],
+            error,
+          })
+        },
+      }
+      await withOutbox({ sender, store }, async (t) => {
+        const answer = await t.deliver()
+        assertNoVisitorValues(t.output())
+        assertNoVisitorValues(JSON.stringify(t.alerts))
+        assertEquals(t.alerts.length, 1)
+        assert(!JSON.stringify(t.alerts).includes("rejected"), "no SMTP text")
+        assertStringIncludes(t.output(), "[LEAD] failed:")
+        if (failure === "returns an error") {
+          assertStringIncludes(t.output(), "550 rejected")
+        } else {
+          assert(!t.output().includes("550 rejected"), "no exception text")
+        }
+        if (store) {
+          assertEquals(answer.status, 503)
+          assertStringIncludes(t.alerts[0].title, "lost")
+          assertEquals(t.timers.length, 0)
+        } else {
+          assertEquals(answer.status, 200)
+          assertStringIncludes(t.alerts[0].title, "waiting")
+          assertEquals((await t.store.list()).length, 1)
+          assertEquals(await t.fire(), MINUTE)
+          assertEquals(attempts, 2)
+          assertEquals(await t.store.list(), [])
+        }
+      })
     })
   }
-})
+}
 
 const HOUR = 60 * MINUTE
 

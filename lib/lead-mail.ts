@@ -45,19 +45,28 @@ export async function notifyOwner(
   }
 
   log.log("[LEAD] sending via " + deps.relay)
-  const result = await deps.sender.send({
-    to: deps.contactEmail,
-    subject: `[Lead] Architecture audit request from ${subjectSafe(lead.name)}`,
-    // Replying to the notification reaches the visitor.
-    replyTo: lead.email,
-    trace: deps.trace,
-    text: `New audit request from ${lead.name} (${lead.email}):\n\n` +
-      (lead.service
-        ? `Service: ${lead.service.shortTitle} (${lead.service.slug})\n\n`
-        : "") +
-      (lead.source ? `Found me via: ${lead.source}\n\n` : "") +
-      lead.techStack,
-  })
+  let result
+  try {
+    result = await deps.sender.send({
+      to: deps.contactEmail,
+      subject: `[Lead] Architecture audit request from ${
+        subjectSafe(lead.name)
+      }`,
+      // Replying to the notification reaches the visitor.
+      replyTo: lead.email,
+      trace: deps.trace,
+      text: `New audit request from ${lead.name} (${lead.email}):\n\n` +
+        (lead.service
+          ? `Service: ${lead.service.shortTitle} (${lead.service.slug})\n\n`
+          : "") +
+        (lead.source ? `Found me via: ${lead.source}\n\n` : "") +
+        lead.techStack,
+    })
+  } catch {
+    // Exceptions can quote the brief, even fragments that evade redaction.
+    log.error("[LEAD] failed: mail sender threw")
+    return false
+  }
   if (!result.ok) {
     log.error("[LEAD] failed:", result.error)
     return false
