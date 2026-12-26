@@ -108,7 +108,7 @@ export function TaskCostChart(
           label: `Run-to-run noise, ±${summary.noise}%`,
           strength: 1,
         }]}
-        format={formatChange}
+        valueFormat={formatChange}
       />
       <style>
         {positionCss(
