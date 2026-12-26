@@ -228,13 +228,18 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
     if (sweeping) return sweeping
     cancelTimer()
     sweeping = (async () => {
+      let listed = false
       try {
-        for (const id of await store.list()) {
+        const ids = await store.list()
+        listed = true
+        for (const id of ids) {
           if (await attempt(id)) break
         }
       } finally {
         sweeping = undefined
-        await settle()
+        // If listing failed, retry later instead of reading and logging twice.
+        if (listed) await settle()
+        else schedule()
       }
     })()
     return sweeping
@@ -267,11 +272,17 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
     },
     /** Removes leftover temp files, then retries what is stored. Never throws. */
     async start(): Promise<void> {
-      const removing = store.removeTemp()
-      cleaned = removing.catch(() => {})
+      let cleanupError: string | undefined
+      cleaned = store.removeTemp().catch((err) => {
+        cleanupError = reason(err)
+      })
+      await cleaned
       try {
-        await removing
         await sweep()
+        // An unreadable directory fails both operations. Report it only once.
+        if (cleanupError !== undefined) {
+          log.error("[LEAD] cannot remove temporary files:", cleanupError)
+        }
       } catch (err) {
         log.error("[LEAD] cannot read the stored leads:", reason(err))
       }
