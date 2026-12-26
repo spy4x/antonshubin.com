@@ -269,6 +269,38 @@ Deno.test("a start retries every stored brief, oldest first, and removes leftove
   })
 })
 
+const failedCleanup = (real: LeadStore): LeadStore => ({
+  ...real,
+  removeTemp: () => Promise.reject(new Error("cannot delete leftover.tmp")),
+})
+
+Deno.test("a failed temp cleanup still mails a stored brief once at startup (#1157)", async () => {
+  await withOutbox({ store: failedCleanup }, async (t) => {
+    await t.store.save(LEAD, new Date(t.state.now))
+    await t.outbox.start()
+    assertEquals(t.relay.mails.length, 1)
+    assertEquals([await t.store.list(), t.timers], [[], []])
+    assertEquals(t.log.errors.length, 1)
+    assertStringIncludes(t.log.errors[0], "cannot delete leftover.tmp")
+  })
+})
+
+Deno.test("after failed temp cleanup a refused brief stays stored until the timed retry", async () => {
+  await withOutbox(
+    { store: failedCleanup, relay: "refuse-recipient" },
+    async (t) => {
+      const id = await t.store.save(LEAD, new Date(t.state.now))
+      await t.outbox.start()
+      assertEquals(await t.store.list(), [id])
+      assertEquals(t.relay.mails.length, 1)
+      t.state.behaviour = "accept"
+      assertEquals(await t.fire(), MINUTE)
+      assertEquals(t.relay.mails.length, 2)
+      assertEquals([await t.store.list(), t.timers], [[], []])
+    },
+  )
+})
+
 Deno.test("a start with no directory does nothing", async () => {
   await withOutbox({}, async (t) => {
     await t.outbox.start()
@@ -284,6 +316,7 @@ Deno.test("a start with an unreadable directory logs one line and does not throw
     await t.outbox.start()
     assertEquals(t.log.errors.length, 1)
     assertStringIncludes(t.log.errors[0], "cannot read the stored leads")
+    assertEquals(t.timers.map((timer) => timer.ms), [MINUTE])
   })
 })
 
