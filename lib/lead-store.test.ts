@@ -1,4 +1,5 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@^1.0.0"
+import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
 import { UUID_V7_PATTERN } from "@spy4x/platform/universal/uuid"
 import {
   createLeadStore,
@@ -51,7 +52,53 @@ Deno.test("a missing directory is an empty list", async () => {
   })
 })
 
-Deno.test("at the size cap over the whole directory a save fails and writes nothing", async () => {
+const briefBytes = new TextEncoder().encode(
+  JSON.stringify({ receivedAt: AT.toISOString(), lead: lead(1) }, null, 2),
+).length
+
+Deno.test("simultaneous saves share the last brief's space across stores (#1158)", async () => {
+  await withDir(async (dir) => {
+    const options = { dir, maxBytes: briefBytes }
+    const store = createLeadStore(options)
+    const results = await Promise.allSettled([
+      store.save(lead(1), AT),
+      createLeadStore(options).save(lead(2), AT),
+    ])
+    const rejected = results.filter((r) => r.status === "rejected")
+    assertEquals(rejected.length, 1)
+    assert(rejected[0].reason.message.includes("cap"))
+    assertEquals((await store.list()).length, 1)
+  })
+})
+
+Deno.test("simultaneous saves both succeed when both briefs fit", async () => {
+  await withDir(async (dir) => {
+    const store = createLeadStore({ dir, maxBytes: briefBytes * 2 })
+    const ids = await Promise.all([
+      store.save(lead(1), AT),
+      store.save(lead(2), AT),
+    ])
+    assertEquals(await store.list(), ids.sort())
+  })
+})
+
+Deno.test("a failed rename leaves room for the next brief", async () => {
+  await withDir(async (dir) => {
+    const store = createLeadStore({ dir, maxBytes: briefBytes })
+    const { rename } = runtimeFileSystem
+    try {
+      runtimeFileSystem.rename = () =>
+        Promise.reject(new Error("rename failed"))
+      await assertRejects(() => store.save(lead(1), AT), Error, "rename failed")
+    } finally {
+      runtimeFileSystem.rename = rename
+    }
+    const id = await store.save(lead(2), AT)
+    assertEquals(await store.list(), [id])
+  })
+})
+
+Deno.test("a reopened store counts existing briefs and notices manual deletion", async () => {
   await withDir(async (dir) => {
     const one = createLeadStore({ dir })
     const id = await one.save(lead(1), AT)
@@ -60,6 +107,9 @@ Deno.test("at the size cap over the whole directory a save fails and writes noth
     const store = createLeadStore({ dir, maxBytes: size * 2 })
     await store.save(lead(2), AT)
     await assertRejects(() => store.save(lead(3), AT), Error, "cap")
+    assertEquals((await store.list()).length, 2)
+    await Deno.remove(`${dir}/${id}.json`)
+    await store.save(lead(3), AT)
     assertEquals((await store.list()).length, 2)
   })
 })

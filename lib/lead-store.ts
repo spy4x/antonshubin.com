@@ -17,6 +17,7 @@ import {
   type ReadJsonResult,
 } from "@spy4x/platform/server/atomic-json"
 import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
+import { AsyncMutex } from "@spy4x/platform/universal/concurrency"
 import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { Lead } from "./lead-mail.ts"
 
@@ -69,6 +70,9 @@ export interface LeadStore {
   removeTemp(): Promise<void>
 }
 
+// All stores in the site process share the check and write for one directory.
+const saves = new AsyncMutex()
+
 export function createLeadStore(
   { dir, maxBytes = leadsMaxBytes() }: { dir: string; maxBytes?: number },
 ): LeadStore {
@@ -80,27 +84,29 @@ export function createLeadStore(
 
   return {
     dir,
-    async save(lead, now) {
-      await fs.mkdirp(dir, { mode: 0o700 })
-      const value: StoredLead = { receivedAt: now.toISOString(), lead }
-      // As `atomicWriteJson` writes it: two-space indent.
-      let size = new TextEncoder().encode(JSON.stringify(value, null, 2)).length
-      for (const name of await names()) {
-        size += (await fs.stat!(join(dir, name)))?.size ?? 0
-      }
-      if (size > maxBytes) {
-        throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
-      }
-      const id = uuidV7()
-      await atomicWriteJson(fs, {
-        path: path(id),
-        value,
-        pid: 0,
-        sequence: sequence++,
-        write: { mode: 0o600 },
-      })
-      return id
-    },
+    save: (lead, now) =>
+      saves.runExclusive(async () => {
+        await fs.mkdirp(dir, { mode: 0o700 })
+        const value: StoredLead = { receivedAt: now.toISOString(), lead }
+        // As `atomicWriteJson` writes it: two-space indent.
+        let size =
+          new TextEncoder().encode(JSON.stringify(value, null, 2)).length
+        for (const name of await names()) {
+          size += (await fs.stat!(join(dir, name)))?.size ?? 0
+        }
+        if (size > maxBytes) {
+          throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
+        }
+        const id = uuidV7()
+        await atomicWriteJson(fs, {
+          path: path(id),
+          value,
+          pid: 0,
+          sequence: sequence++,
+          write: { mode: 0o600 },
+        })
+        return id
+      }),
     async list() {
       return (await names()).filter((n) => n.endsWith(".json"))
         .map((n) => n.slice(0, -".json".length)).sort()
