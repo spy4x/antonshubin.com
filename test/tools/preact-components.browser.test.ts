@@ -367,6 +367,50 @@ Deno.test("Ctrl K and / open the palette, Escape closes it back on the field, an
   }
 })
 
+Deno.test("a component picked by hotkey from the top of the page brings the search and the stage into view, at 390 and 1440px", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const page = await newPage(browser, { viewport: { width, height } })
+      try {
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        const trigger = await liveTrigger(page)
+        const below = await trigger.evaluate((el) =>
+          el.getBoundingClientRect().top >= innerHeight
+        )
+        assert(below, `${width}px: the search starts on the first screen`)
+        await page.keyboard.press("Control+k")
+        await page.locator("dialog[open] input").fill("toastr")
+        await firstResult(page, "Toastr")
+        await page.keyboard.press("Enter")
+        await page.waitForFunction(
+          () => {
+            const inView = (el: Element | null) => {
+              const box = el?.getBoundingClientRect()
+              return !!box && box.top >= 0 && box.bottom <= innerHeight
+            }
+            return document.activeElement?.matches(
+              "[data-palette-demo] [aria-haspopup=dialog]",
+            ) && inView(document.activeElement) &&
+              inView(document.querySelector("[data-palette-stage=filled] h3"))
+          },
+          undefined,
+          { timeout: WAIT_MS },
+        ).catch(() => {
+          throw new Error(`${width}px: the search or the stage is off screen`)
+        })
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("from the keyboard, Show a toast shows Toastr with a working Undo and typing light then Enter switches the preview to Light, repainting only the frame, with nothing for axe to find open or closed at 390 and 1440px in both themes", async () => {
   const site = await startSite()
   let browser: Browser | undefined
