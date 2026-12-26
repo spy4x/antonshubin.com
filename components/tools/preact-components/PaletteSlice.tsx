@@ -55,7 +55,8 @@ export const PALETTE_SNIPPET = `<CommandPalette<Row>
   debounce={0}
   defaultQuery={chipQuery.value ?? ""}
   onSelect={pick}
-  onOpenChange={(open) => !open && showFocused(root.current)}
+  onOpenChange={(open) =>
+    !open && keepInView(root.current, pickedNow)}
   labels={{
     ...PALETTE_LABELS,
     placeholder: PALETTE_LABELS.placeholder(count),

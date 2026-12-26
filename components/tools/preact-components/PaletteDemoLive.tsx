@@ -104,17 +104,20 @@ function themeRadio(theme: "dark" | "light"): HTMLInputElement | null {
 }
 
 /**
- * Scrolls the focused control of `demo` to the middle of the screen if it is
- * out of view. The library gives focus back without scrolling, so a hotkey
- * pressed at the top of the page would leave the picked component below it.
+ * Scrolls into view, after the palette closes, the focused control of `demo`
+ * and then, after a component pick, the stage, wherever focus is. The library
+ * gives focus back without scrolling. `nearest` leaves what is in view alone
+ * and honours the root's scroll padding, which keeps clear of the phone tab
+ * bar. The stage goes last, so it wins when both cannot fit.
  */
-function showFocused(demo: HTMLElement | null) {
+function keepInView(demo: HTMLElement | null, picked: { current: boolean }) {
   const focused = document.activeElement
-  if (!focused || !demo?.contains(focused)) return
-  const { top, bottom } = focused.getBoundingClientRect()
-  if (top < 0 || bottom > innerHeight) {
-    focused.scrollIntoView({ block: "center" })
+  if (demo?.contains(focused)) focused!.scrollIntoView({ block: "nearest" })
+  if (picked.current) {
+    demo?.querySelector("[data-palette-stage]")
+      ?.scrollIntoView({ block: "nearest" })
   }
+  picked.current = false
 }
 
 /** Props of {@link PaletteDemoLive}. */
@@ -153,6 +156,8 @@ export function PaletteDemoLive(
   // The query the palette last filtered by: what the reader had typed at the pick.
   const lastQuery = useRef("")
   const openedOnce = useRef(false)
+  // Set by a component pick, for the close that follows it.
+  const pickedNow = useRef(false)
   const toasts = useMemo(() => createToastStore(), [])
   const apple = useApplePlatform()
 
@@ -291,6 +296,7 @@ export function PaletteDemoLive(
     })
     const reason = matchReason(query, component.name)
     picked.value = { component, reason }
+    pickedNow.current = true
     announcement.value = [
       `${component.name}, from ${packageName(component.from)}.`,
       reason,
@@ -347,7 +353,8 @@ export function PaletteDemoLive(
             debounce={0}
             defaultQuery={chipQuery.value ?? ""}
             onSelect={pick}
-            onOpenChange={(open) => !open && showFocused(root.current)}
+            onOpenChange={(open) =>
+              !open && keepInView(root.current, pickedNow)}
             labels={{
               ...PALETTE_LABELS,
               placeholder: PALETTE_LABELS.placeholder(count),
