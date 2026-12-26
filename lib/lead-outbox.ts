@@ -74,25 +74,6 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
   const reason = (err: unknown) =>
     err instanceof Error ? err.message : String(err)
 
-  /** Mails one brief. A relay's refusal can quote what the visitor typed, so
-   * those values are cut from every line. */
-  function send(lead: Lead, trace?: EmailTrace): Promise<boolean> {
-    const values = [lead.email, lead.name, lead.techStack, lead.source]
-    const redact = (arg: unknown) =>
-      values.reduce<string>(
-        (text, value) => value ? text.replaceAll(value, "<redacted>") : text,
-        String(arg),
-      )
-    return notifyOwner(lead, {
-      ...deps,
-      trace,
-      log: {
-        log: (...args) => log.log(...args.map(redact)),
-        error: (...args) => log.error(...args.map(redact)),
-      },
-    })
-  }
-
   /** Takes a slot of the hour and of the day, or neither. Returns how to give
    * them back, or nothing when either window is full. */
   function takeSlot(): (() => void) | undefined {
@@ -109,7 +90,7 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
     }
   }
 
-  /** `send` within the mail limit. A mail that did not go out keeps no slot. */
+  /** A mail that did not go out keeps no slot. */
   async function mail(
     lead: Lead,
     trace?: EmailTrace,
@@ -122,7 +103,7 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
     }
     let sent = false
     try {
-      sent = await send(lead, trace)
+      sent = await notifyOwner(lead, { ...deps, trace })
     } finally {
       if (!sent) refund()
     }
