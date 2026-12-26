@@ -103,6 +103,20 @@ function themeRadio(theme: "dark" | "light"): HTMLInputElement | null {
   )
 }
 
+/**
+ * Scrolls the focused control of `demo` to the middle of the screen if it is
+ * out of view. The library gives focus back without scrolling, so a hotkey
+ * pressed at the top of the page would leave the picked component below it.
+ */
+function showFocused(demo: HTMLElement | null) {
+  const focused = document.activeElement
+  if (!focused || !demo?.contains(focused)) return
+  const { top, bottom } = focused.getBoundingClientRect()
+  if (top < 0 || bottom > innerHeight) {
+    focused.scrollIntoView({ block: "center" })
+  }
+}
+
 /** Props of {@link PaletteDemoLive}. */
 export interface PaletteDemoProps {
   /** How many components the search holds, for its placeholder. */
@@ -333,6 +347,7 @@ export function PaletteDemoLive(
             debounce={0}
             defaultQuery={chipQuery.value ?? ""}
             onSelect={pick}
+            onOpenChange={(open) => !open && showFocused(root.current)}
             labels={{
               ...PALETTE_LABELS,
               placeholder: PALETTE_LABELS.placeholder(count),
