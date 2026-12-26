@@ -411,11 +411,18 @@ Deno.test("without ntfy each due alert logs one line, and the brief is answered 
   })
 })
 
-for (const failure of ["throws", "rejects", "returns an error"]) {
+for (const failure of ["throws", "rejects", "returns 550", "omits the code"]) {
   for (const store of [undefined, unsaveable]) {
     const outcome = store ? "reports a lost brief" : "retries a saved brief"
-    Deno.test(`outbox ${outcome} privately when the sender ${failure} (#1163)`, async () => {
-      const error = `550 rejected ${Object.values(LEAD).join(" ")}`
+    Deno.test(`outbox ${outcome} privately when the sender ${failure} (#1163, #1167)`, async () => {
+      // Replacing name and email first used to leave the rest of both fields.
+      const lead = {
+        ...LEAD,
+        techStack: `Hi, ${LEAD.name} here. ${LEAD.techStack}`,
+        source: `Other: ${LEAD.email} via Vermilion Podcast`,
+      }
+      const prefix = failure === "omits the code" ? "refused" : "550 rejected"
+      const error = `${prefix} ${Object.values(lead).join(" ")}`
       let attempts = 0
       const sender: EmailSender = {
         send: () => {
@@ -432,14 +439,16 @@ for (const failure of ["throws", "rejects", "returns an error"]) {
         },
       }
       await withOutbox({ sender, store }, async (t) => {
-        const answer = await t.deliver()
+        const answer = await t.deliver(lead)
         assertNoVisitorValues(t.output())
         assertNoVisitorValues(JSON.stringify(t.alerts))
         assertEquals(t.alerts.length, 1)
         assert(!JSON.stringify(t.alerts).includes("rejected"), "no SMTP text")
         assertStringIncludes(t.output(), "[LEAD] failed:")
-        if (failure === "returns an error") {
+        if (failure === "returns 550") {
           assertStringIncludes(t.output(), "550 rejected")
+        } else if (failure === "omits the code") {
+          assertStringIncludes(t.output(), "SMTP send failed")
         } else {
           assert(!t.output().includes("550 rejected"), "no exception text")
         }

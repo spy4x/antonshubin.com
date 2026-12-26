@@ -68,7 +68,9 @@ export async function notifyOwner(
     return false
   }
   if (!result.ok) {
-    log.error("[LEAD] failed:", result.error)
+    // A refusal can quote any part of the brief. Keep only the SMTP status.
+    const code = /^[45]\d{2}(?=[ -]|$)/.exec(result.error)?.[0]
+    log.error("[LEAD] failed:", code ? `${code} rejected` : "SMTP send failed")
     return false
   }
   log.log("[LEAD] sent OK")
