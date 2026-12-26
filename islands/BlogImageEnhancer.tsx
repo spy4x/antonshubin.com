@@ -5,7 +5,7 @@ import { copyToClipboard } from "@spy4x/platform/browser/clipboard"
 import { useHydrated } from "../components/use-hydrated.ts"
 
 /**
- * The post body's two interactive parts, wired to markup `lib/markdown.ts`
+ * The post body's interactive parts, wired to markup `lib/markdown.ts`
  * renders on the server (#274):
  *
  * - Each post image, and the cover (`[data-post-cover]`), is already a
@@ -55,6 +55,20 @@ export default function BlogImageEnhancer() {
     const { signal } = listeners
     // One feedback timer per Copy button, so a repeat click restarts it.
     const timers = new Map<HTMLButtonElement, number>()
+
+    const video = document.querySelector<HTMLVideoElement>("#recording video")
+    const play = document.querySelector<HTMLButtonElement>("#recording button")
+    if (video && play) {
+      play.hidden = !video.paused
+      play.addEventListener("click", () => {
+        video.focus({ preventScroll: true })
+        video.play().catch(() => {
+          // Leave the native controls and direct link available on failure.
+          play.hidden = true
+        })
+      }, { signal })
+      video.addEventListener("playing", () => play.hidden = true, { signal })
+    }
 
     // A post with a component has one `.blog-content` box per chunk (#537).
     document.querySelectorAll<HTMLButtonElement>(
