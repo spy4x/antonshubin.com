@@ -850,7 +850,7 @@ Deno.test("the palette lists the guide command, and drops it when the tool has n
             await route.fulfill({
               response,
               body: (await response.text()).replaceAll(
-                `\\"https://spy4x.github.io/preact-components\\"`,
+                `\\"https://ui.antonshubin.com\\"`,
                 `\\"\\"`,
               ),
             })

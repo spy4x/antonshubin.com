@@ -712,7 +712,7 @@ export const tools: Tool[] = [
     proofLinks: [
       {
         label: "Open the live UI guide",
-        href: "https://spy4x.github.io/preact-components",
+        href: "https://ui.antonshubin.com",
       },
     ],
     headline:
@@ -736,7 +736,7 @@ export const tools: Tool[] = [
     },
     live: {
       label: "Open the live UI guide",
-      href: "https://spy4x.github.io/preact-components",
+      href: "https://ui.antonshubin.com",
     },
     ci: { provider: "woodpecker", repoId: 9 },
     packages: [
