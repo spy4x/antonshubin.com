@@ -1,5 +1,5 @@
 ---
-title: "I asked AI about a motorcycle squeak. It counted wheel turns."
+title: "I asked AI about a motorcycle squeak. It counted wheel turns"
 description: "My motorcycle squeak sounded irregular. Codex tracked the tyre valve in my video and found the rear wheel in almost the same position each time."
 tldr:
   - "The gaps between five clear squeaks were about 3, 4, 4 and 7 wheel turns. Codex counted the turns in the blurry video I’d told it to skip."
