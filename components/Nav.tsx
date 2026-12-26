@@ -122,6 +122,32 @@ function Portrait() {
   )
 }
 
+/**
+ * The column's top zone: the portrait, then Search. A component, not a
+ * fragment written into the `top` slot: the build precompiles such a fragment
+ * into one with no `children`, which `Rail` takes for an empty slot and drops.
+ */
+function RailTop({ currentPath }: { currentPath: string }) {
+  return (
+    <>
+      <RailEntry
+        item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
+        place="rail"
+        variant="labels"
+        current={portraitCurrent(currentPath)}
+      />
+      <div class="mt-2">
+        <RailEntry
+          item={searchItem(false, searchHotkeys(currentPath))}
+          place="rail"
+          variant="labels"
+          current={currentPath === SEARCH_HREF ? "page" : undefined}
+        />
+      </div>
+    </>
+  )
+}
+
 /** Home, About and Infrastructure: rows of the phone sheet only. */
 function sheetItem(item: NavItem): RailItem {
   return { ...railItem(item), sheetOnly: true }
@@ -154,26 +180,8 @@ export function Nav({ currentPath, scheduleUrl, children, footer }: NavProps) {
   // Contact's href carries `#brief` without a calendar, so it never equals
   // the path: on /book it is current by its key.
   const onBook = currentPath === BOOK_HREF
-  const onSearch = currentPath === SEARCH_HREF
   const top = (place: RailPlace) =>
-    place === "rail" && (
-      <>
-        <RailEntry
-          item={{ key: "portrait", label: "Anton", href: "/", Icon: Portrait }}
-          place="rail"
-          variant="labels"
-          current={portraitCurrent(currentPath)}
-        />
-        <div class="mt-2">
-          <RailEntry
-            item={searchItem(false, searchHotkeys(currentPath))}
-            place="rail"
-            variant="labels"
-            current={onSearch ? "page" : undefined}
-          />
-        </div>
-      </>
-    )
+    place === "rail" && <RailTop currentPath={currentPath} />
   // The column's Contact. The sheet's Contact is a `sheetOnly` item instead,
   // so the More tab is marked current on /book like on Home or About.
   const bottom = (place: RailPlace) =>
