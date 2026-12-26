@@ -481,21 +481,50 @@ Deno.test("a component picked by hotkey brings the whole stage card into view, c
       try {
         await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
         const trigger = await liveTrigger(page)
-        const behind = await trigger.evaluate((el) => {
-          const bar = document.querySelector("[data-e2e=rail-shell-tabbar]")!
-            .getBoundingClientRect()
-          scrollBy(0, el.getBoundingClientRect().top - bar.top - 8)
-          const { top, bottom } = el.getBoundingClientRect()
-          return top >= bar.top && bottom <= innerHeight
-        })
-        assert(behind, "the search is not behind the tab bar")
+        const putTriggerBehindBar = () =>
+          trigger.evaluate((el) => {
+            const bar = document.querySelector("[data-e2e=rail-shell-tabbar]")!
+              .getBoundingClientRect()
+            scrollBy(0, el.getBoundingClientRect().top - bar.top - 8)
+            const { top, bottom } = el.getBoundingClientRect()
+            return top >= bar.top && bottom <= innerHeight
+          })
+        const field = "[data-palette-demo] [aria-haspopup=dialog]"
+        assert(await putTriggerBehindBar(), "the search is not behind the bar")
         await searchFor(page, "toastr", "Toastr")
         await page.keyboard.press("Enter")
         await cardInView(
           page,
-          "[data-palette-demo] [aria-haspopup=dialog]",
+          field,
           "the card is off screen or behind the tab bar",
         )
+
+        // The card inside the window, but its foot behind the bar.
+        await page.locator("[data-palette-stage]").evaluate((el) =>
+          scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 10)
+        )
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Enter")
+        await cardInView(
+          page,
+          field,
+          "the card's foot stays behind the tab bar",
+        )
+
+        // No pick: the focused search alone clears the bar.
+        assert(await putTriggerBehindBar(), "the search is not behind the bar")
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Escape")
+        await page.waitForFunction(
+          () =>
+            document.activeElement!.getBoundingClientRect().bottom <=
+              document.querySelector("[data-e2e=rail-shell-tabbar]")!
+                  .getBoundingClientRect().top + 1,
+          undefined,
+          { timeout: WAIT_MS },
+        ).catch(() => {
+          throw new Error("Escape left the focused search behind the tab bar")
+        })
       } finally {
         await page.close()
       }
