@@ -359,7 +359,7 @@ export function PaletteDemoLive(
               ...PALETTE_LABELS,
               placeholder: PALETTE_LABELS.placeholder(count),
             }}
-            class="h-12! text-base!"
+            class="h-12! scroll-my-4 text-base!"
           />
           {/* palette:end */}
           <div>
@@ -394,7 +394,7 @@ export function PaletteDemoLive(
       </div>
       <div
         data-palette-stage={shown ? "filled" : "empty"}
-        class="min-w-0 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
+        class="min-w-0 scroll-my-4 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
       >
         {shown
           ? (

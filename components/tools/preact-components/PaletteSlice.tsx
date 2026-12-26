@@ -61,7 +61,7 @@ export const PALETTE_SNIPPET = `<CommandPalette<Row>
     ...PALETTE_LABELS,
     placeholder: PALETTE_LABELS.placeholder(count),
   }}
-  class="h-12! text-base!"
+  class="h-12! scroll-my-4 text-base!"
 />`
 
 /** The keys line, in the library's `Kbd`: Ctrl K, or ⌘K once the demo knows it runs on Apple. */

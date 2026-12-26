@@ -429,9 +429,8 @@ async function cardInView(page: Page, focus: string, message: string) {
         ?.getBoundingClientRect()
       const bar = document.querySelector("[data-e2e=rail-shell-tabbar]")
         ?.getBoundingClientRect()
-      // Under 1px over: Chromium scrolls to whole pixels, the card is not.
-      return !!card && card.top > -1 &&
-        card.bottom < (bar?.height ? bar.top : innerHeight) + 1 &&
+      return !!card && card.top >= 0 &&
+        card.bottom <= (bar?.height ? bar.top : innerHeight) &&
         !!document.activeElement?.matches(focus)
     },
     focus,
@@ -524,6 +523,31 @@ Deno.test("a component picked by hotkey brings the whole stage card into view, c
           { timeout: WAIT_MS },
         ).catch(() => {
           throw new Error("Escape left the focused search behind the tab bar")
+        })
+      } finally {
+        await page.close()
+      }
+    })
+    await t.step("Escape from the page top, 1440px", async () => {
+      const page = await newPage(browser!, {
+        viewport: { width: 1440, height: 900 },
+      })
+      try {
+        await page.goto(`${site.origin}${PATH}`, { waitUntil: "networkidle" })
+        await liveTrigger(page)
+        await searchFor(page, "toastr", "Toastr")
+        await page.keyboard.press("Escape")
+        await page.waitForFunction(
+          () => {
+            const el = document.activeElement!
+            // The focus ring is drawn 4px outside the search.
+            return el.matches("[data-palette-demo] [aria-haspopup=dialog]") &&
+              el.getBoundingClientRect().bottom + 4 <= innerHeight
+          },
+          undefined,
+          { timeout: WAIT_MS },
+        ).catch(() => {
+          throw new Error("the window's edge cuts the search's focus ring")
         })
       } finally {
         await page.close()
