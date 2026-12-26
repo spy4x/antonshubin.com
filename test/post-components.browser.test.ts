@@ -985,6 +985,66 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
   }
 })
 
+Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 link on rejection (#1177)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const reject of [false, true]) {
+      const page = await newPage(browser)
+      const recording = page.locator("#recording")
+      const play = recording.getByRole("button", { name: "Play recording" })
+      const video = recording.locator("video")
+      await page.goto(`${site.origin}/blog/motorcycle-squeak-ai#recording`, {
+        waitUntil: "domcontentloaded",
+        timeout: WAIT_MS,
+      })
+      if (reject) {
+        await video.evaluate((el: HTMLVideoElement) => {
+          el.play = () => Promise.reject(new DOMException("Playback blocked"))
+        })
+      }
+      await play.click()
+      if (reject) {
+        assert(await video.isVisible())
+        assert(
+          await video.evaluate((el: HTMLVideoElement) =>
+            el.paused && el.controls
+          ),
+          "the paused recording lost its native controls",
+        )
+        const link = recording.getByRole("link", { name: /Open MP4/ })
+        assert(await link.isVisible())
+        assertEquals(
+          await link.getAttribute("href"),
+          "/video/blog/rear-wheel-squeak.mp4",
+        )
+      } else {
+        assert(
+          await video.evaluate((el: HTMLVideoElement) => !el.paused),
+          "Play left the recording paused",
+        )
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLVideoElement>("#recording video")!
+              .currentTime > 0,
+          null,
+          { timeout: WAIT_MS },
+        )
+        assert(
+          await video.evaluate((el) => el === document.activeElement),
+          "Play did not move focus to the recording",
+        )
+      }
+      assert(await play.isHidden(), "Play still covers the recording")
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("the week calculator opens on the post's week, survives bad input and sends no value", async () => {
   const site = await startSite()
   let browser: Browser | undefined
