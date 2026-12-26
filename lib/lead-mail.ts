@@ -63,13 +63,16 @@ export async function notifyOwner(
         lead.techStack,
     })
   } catch {
-    // Exceptions can quote the brief, even fragments that evade redaction.
     log.error("[LEAD] failed: mail sender threw")
     return false
   }
   if (!result.ok) {
     // A refusal can quote any part of the brief. Keep only the SMTP status.
-    const code = /^[45]\d{2}(?=[ -]|$)/.exec(result.error)?.[0]
+    const reply = result.error.replace(
+      /^SMTP send failed \([^,\s]{1,255}, 1 recipient\(s\)\): (?:Message failed|Invalid login): /,
+      "",
+    )
+    const code = /^([45]\d{2})(?:[ -]|$)/.exec(reply)?.[1]
     log.error("[LEAD] failed:", code ? `${code} rejected` : "SMTP send failed")
     return false
   }

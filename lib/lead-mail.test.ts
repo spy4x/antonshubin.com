@@ -4,7 +4,13 @@ import {
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
 import { type Lead, notifyOwner } from "./lead-mail.ts"
-import { fakeRelay, fakeSender, recordingLog } from "../test/fake-mail.ts"
+import { createSiteSender } from "./mail.ts"
+import {
+  fakeRelay,
+  fakeSender,
+  recordingLog,
+  TEST_SMTP,
+} from "../test/fake-mail.ts"
 
 const LEAD: Lead = {
   name: "Jane Doe",
@@ -94,6 +100,36 @@ for (const behaviour of ["refuse-recipient", "drop-connection"] as const) {
     assertEquals(log.lines, [`[LEAD] sending via ${RELAY}`])
     assertEquals(log.errors.length, 1)
     assertStringIncludes(log.errors[0], "[LEAD] failed: SMTP send failed")
+  })
+}
+
+for (
+  const [reply, expected] of [
+    ["Message failed: 550 ", "550 rejected"],
+    ["Invalid login: 535-", "535 rejected"],
+    ["Message failed: quoted 550 ", "SMTP send failed"],
+  ]
+) {
+  Deno.test(`logs only the status at the start of the wrapped reply "${reply}"`, async () => {
+    const log = recordingLog()
+    const lead = {
+      ...LEAD,
+      name: "Ann",
+      techStack: "Ann Marmalade Observatory",
+    }
+    const sender = createSiteSender(TEST_SMTP, () => ({
+      sendMail() {
+        throw new Error(reply + lead.techStack)
+      },
+    }))
+    const sent = await notifyOwner(lead, {
+      sender,
+      contactEmail: "owner@example.com",
+      relay: RELAY,
+      log,
+    })
+    assertEquals(sent, false)
+    assertEquals(log.errors, [`[LEAD] failed: ${expected}`])
   })
 }
 
