@@ -27,14 +27,16 @@ can barely hear it over the engine, skip to **0:15**. The last five seconds
 replay four chirps with most of the engine noise filtered out. I skipped the one
 where I was talking.
 
-[Hear the original recording and filtered squeaks (20 seconds)](/video/blog/rear-wheel-squeak.mp4)
+[Open MP4 (20 seconds)](/video/blog/rear-wheel-squeak.mp4)
 
 ## A bug I couldn't reproduce at the shop
 
-I ride a Suzuki V-Strom 250 SX. Sometimes, on my way back into the garage, I’d
-hear a little squeak behind me. It sounded like rubber rubbing against metal. I
-could pull the clutch all the way in and still hear it. Once I even heard it
-while pushing the bike with the engine off.
+![My orange and black Suzuki V-Strom 250 SX at the dealership, with the seat still wrapped in plastic.](/img/blog/motorcycle-squeak-ai/v-strom-250-sx.webp "My Suzuki V-Strom 250 SX, still in the showroom")
+
+Sometimes, on my way back into the garage, I’d hear a little squeak behind me.
+It sounded like rubber rubbing against metal. I could pull the clutch all the
+way in and still hear it. Once I even heard it while pushing the bike with the
+engine off.
 
 The next morning I’d ride through the same garage, listening for it. Nothing.
 

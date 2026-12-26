@@ -511,15 +511,27 @@ Deno.test("only the standalone wheel clip gets a captioned player on the site", 
   const src = "/video/blog/rear-wheel-squeak.mp4"
   const link = `[Original & filtered](${src})`
   const html = await renderBlogMarkdown(link)
+  assert(html.includes('<figure id="recording">'))
+  assertMatch(html, /<button [^>]*aria-label="Play recording"[^>]*hidden>/)
   assertMatch(html, /<video [^>]*controls[^>]*>/)
   assert(html.includes(`src="${src}"`))
-  assert(html.includes('aria-label="Original &amp; filtered"'))
+  assert(html.includes('aria-label="Rear wheel squeak, original and filtered"'))
   assert(html.includes('preload="none"'))
   assert(!html.includes("autoplay"))
   assertMatch(html, /<track [^>]*kind="captions"[^>]*>/)
   assert(html.includes('src="/video/blog/rear-wheel-squeak.vtt"'))
-  assertEquals(toDevToMarkdown(link, "https://example.org/blog/test"), link)
   for (const md of [`Hear ${link}.`, `[Listen](https://example.org${src})`]) {
     assert(!(await renderBlogMarkdown(md)).includes("<video"))
   }
+})
+
+Deno.test("Dev.to links only the standalone recording poster and watch text to the tagged player", () => {
+  const url = "https://example.org/blog/test?utm_source=devto"
+  const link = "[Listen](/video/blog/rear-wheel-squeak.mp4)"
+  const other =
+    `Hear ${link}.\n\n[Listen](/video/other.mp4)\n\n~~~\n${link}\n~~~`
+  assertEquals(
+    toDevToMarkdown(`${link}\n\n${other}`, url),
+    `[![Play recording](/video/blog/rear-wheel-squeak.webp)](${url}#recording)\n\n[Watch with captions](${url}#recording) · ${link}\n\n${other}`,
+  )
 })
