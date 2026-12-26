@@ -1,11 +1,11 @@
 ---
 title: "I asked AI about a motorcycle squeak. It counted wheel turns"
-description: "My motorcycle squeak sounded irregular. Codex tracked the tyre valve in my video and found the rear wheel in almost the same position each time."
+description: "I told Codex it could skip the blurry wheel in my motorcycle video. That wheel turned out to be the best clue we had about the squeak."
 tldr:
-  - "The gaps between five clear squeaks were about 3, 4, 4 and 7 wheel turns. Codex counted the turns in the blurry video I’d told it to skip."
-  - "One stiff chain link would come back to the same spot every 2.85 turns. That made it a poor fit for the two gaps of four."
-  - "My mechanic added a small spring at the rear caliper and lubricated a few joints. Five quiet days so far. I can’t say which change helped."
-intro: "I told Codex it could skip the video and just listen to my motorcycle. The blurry wheel turned out to be the most useful part."
+  - "I asked Codex to listen to a squeak and said it could skip most of the video. The best clue was in the part I told it to skip."
+  - "Five clear squeaks came about 3, 4, 4 and 7 wheel turns apart, with the wheel in almost the same position each time. One stiff chain link would come round every 2.85 turns."
+  - "My mechanic added a small spring at the rear caliper and lubricated a few joints. I've had five quiet days, and I can't prove which change did it."
+intro: "I gave Codex a video of my squeaking motorcycle and told it the sound was the part that mattered. Then it started counting wheel turns."
 coverImage: "/img/blog/motorcycle-squeak-ai/cover.png"
 coverAlt: "An orange line connects the valve on a motorcycle’s rear wheel to two bursts of sound."
 coverSize: "720x302"
@@ -14,82 +14,84 @@ readTime: 5
 topic: "ai-mcp"
 ---
 
-I asked Codex to listen to a motorcycle squeak. I told it to watch the first
-five seconds of the video if it wanted to see where I'd put the phone. It could
-skip the rest of the footage. Mostly a blurry wheel going around in an
-underground parking garage.
+I asked Codex to listen to my motorcycle squeak. I'd recorded a video, but I
+told it the first five seconds were enough to see where I'd put the phone. After
+that it was mostly a blurry wheel going around in an underground parking garage,
+and it could skip all of it.
 
-For five clear squeaks, that blurry wheel was in almost the same position every
-time.
+The blurry wheel was the best evidence I had. During five clear squeaks, it was
+in almost the same position every time.
 
-**Turn the sound on.** You'll hear what I heard for the first 15 seconds. If you
-can barely hear it over the engine, skip to **0:15**. The last five seconds
-replay four chirps with most of the engine noise filtered out. I skipped the one
-where I was talking.
+**Turn the sound on.** The first 15 seconds are what I heard in the garage. If
+the engine drowns out the squeak, skip to **0:15**. The last five seconds replay
+four of the chirps with most of the engine noise filtered out. I left out the
+one I was talking over.
 
 [Open MP4 (20 seconds)](/video/blog/rear-wheel-squeak.mp4)
 
-## A bug I couldn't reproduce at the shop
+## It behaved perfectly at the shop
 
 ![My orange and black Suzuki V-Strom 250 SX at the dealership, with the seat still wrapped in plastic.](/img/blog/motorcycle-squeak-ai/v-strom-250-sx.webp "My Suzuki V-Strom 250 SX, still in the showroom")
 
-Sometimes, on my way back into the garage, I’d hear a little squeak behind me.
-It sounded like rubber rubbing against metal. I could pull the clutch all the
-way in and still hear it. Once I even heard it while pushing the bike with the
-engine off.
+Some days, when I rode back into the garage, something behind me squeaked like
+rubber rubbing against metal. Pulling the clutch all the way in didn't stop it.
+Once I heard it while pushing the bike with the engine off.
 
-The next morning I’d ride through the same garage, listening for it. Nothing.
+The next morning I'd ride out through the same garage, listening hard. Nothing.
 
-At Suzuki we lifted the rear wheel and spun it by hand. Naturally, the bike
-behaved perfectly. I usually get
-[this kind of bug in software](/blog/what-a-developer-adds-to-ai#why-does-a-demo-never-show-it).
+At Suzuki we lifted the rear wheel and spun it by hand. Silence, of course. I
+write software for a living, so I've met
+[this kind of bug](/blog/what-a-developer-adds-to-ai#why-does-a-demo-never-show-it)
+before. It just never needed a lift.
 
-The mechanic took the wheel off, checked the bearings, greased the seals,
-cleaned the brakes and adjusted the chain. I took it for a spin. The squeak was
-gone.
+The mechanic was thorough. He took the wheel off, checked the bearings, greased
+the seals, cleaned the brakes and adjusted the chain. I took the bike for a spin
+and the squeak was gone.
 
-The next day it was back.
+It came back the next day. We'd changed five things at once, so all I'd learned
+was that I still had a squeak.
 
-If you’ve ever changed five things at once to fix a bug, you know exactly how
-much I learned from that test ride.
+## The chain theory had beautiful math
 
-## I liked the chain theory. It had math.
+So I went to collect some evidence. I put my Pixel about 35 cm from the rear
+wheel, on the right side, and rode around the garage narrating myself. Turning
+left. Going straight. Turning right. I even did a slalom between parked bikes.
 
-I put my Pixel about 35 cm from the rear wheel, on the right, and rode around
-the garage. I narrated the whole thing. Turning left, going straight, turning
-right. I even did a slalom between parked bikes.
+Codex got the recording, the service notes, the workshop photos and a few
+timestamps where I could hear the squeak, around 18, 20, 23, 26 and 30 seconds.
 
-I gave Codex the service notes, the photos from the workshop and a few
-timestamps where I could hear the squeak. Around 18, 20, 23, 26 and 30 seconds.
+It also got my opinion. I'd almost ruled out the brake disc, because the disc
+goes around with the wheel and surely I'd hear it on every turn.
 
-I’d almost ruled out the brake disc. It goes around with the wheel. Surely I’d
-hear it every turn?
+Codex came back with the chain. The
+[stock one has 114 links and the rear sprocket has 40 teeth](https://mc.suzuki.com.ph/wp-content/uploads/2023/11/DS250-V-Strom-250SX.pdf#page=194).
+Divide 114 by 40 and the same link returns to the same spot every 2.85 wheel
+turns.
 
-Codex came back with a neat explanation. The
-[stock chain has 114 links and the rear sprocket has 40 teeth](https://mc.suzuki.com.ph/wp-content/uploads/2023/11/DS250-V-Strom-250SX.pdf#page=194).
-Divide 114 by 40 and you get 2.85 wheel turns before the same link comes back to
-the same spot.
+My tyre is about 1.97 m around, which makes that 5.6 m of riding. At 5 km/h it
+takes roughly four seconds, and at 10 km/h it takes two. My squeaks were a few
+seconds apart. I was ready to blame a link.
 
-With a tyre circumference of about 1.97 m, that’s 5.6 m. At 5 km/h it takes
-roughly four seconds. At 10 km/h it takes two. Just about perfect.
+There was one problem. With a range of speeds that wide, a lot of theories would
+fit, and neither of us knew how fast I was going between any two squeaks.
 
-Except I’d given it a range of speeds. Neither of us knew how fast I was going
-between any two squeaks.
-
-## Four turns took two different amounts of time
+## The blurry wheel had been keeping count
 
 I usually [split work between coding agents](/blog/ai-coding-agent-setup). On
-December 18, 2026, I put three GPT-6.3 Astra agents on motorcycle duty. One went
-through the service records and photos. One looked for the chirps in the audio.
-The third counted wheel turns in the video.
+December 18, 2026, I put three GPT-6.3 Astra agents on motorcycle duty. One read
+the service records and photos. One searched the audio for chirps. The third
+counted wheel turns in the footage I'd said to skip.
 
-My tyre pressure sensor screws onto the valve. Every time that little lump came
-past the same opening in the frame, the wheel had done another turn. My blurry
-video came with a revolution counter.
+That's three agents for a noise about a tenth of a second long.
 
-Here are five of the clearest examples. The first column is the player clock.
-The second is the source time printed on the video. I’ve rounded the turn
-counts.
+The third one had something to count because my tyre pressure sensor screws onto
+the valve. Each time that little lump passed the same opening in the frame, the
+wheel had finished another turn. I'd filmed a revolution counter and called it a
+blur.
+
+These are five of the clearest squeaks. The first column is the player clock,
+and the second is the source time printed on the video. The turn counts are
+rounded.
 
 |    Clip |  Source |    Gap | Wheel turns in that gap |
 | ------: | ------: | -----: | ----------------------: |
@@ -99,71 +101,78 @@ counts.
 |  9.49 s | 26.79 s | 2.90 s |                       4 |
 | 14.12 s | 31.42 s | 4.63 s |                       7 |
 
-Look at the two fours. The first four turns took 3.23 seconds. The next four
-took 2.90. I was speeding up.
+Look at the two fours. The first four turns took 3.23 seconds and the next four
+took 2.90, because I was speeding up. A stopwatch sees two different gaps there.
+The wheel sees the same one twice.
 
-Even better, look at where the valve was each time the bike squeaked.
+Then there's the position of the valve at each squeak.
 
 ![Five half-second audio samples. In each one the bright chirp falls just after the turquoise line marking the tyre valve passing the same point.](/img/blog/motorcycle-squeak-ai/wheel-timing.webp "Five squeaks lined up by the position of the valve")
 
-Each row shows half a second of sound. The vertical line marks the valve going
-past. The bright patch is a short chirp, about a tenth of a second long, around
-310–340 Hz. All five peaks fall within about 0.07 seconds of the valve passing
-the same spot. The frame rate and motion blur limit how precisely I can time the
-valve. My commentary may have drowned out some quieter squeaks.
+Each row is half a second of sound, and the vertical line is the valve going
+past. The bright patch is the chirp, at around 310–340 Hz. All five peaks land
+within about 0.07 seconds of the valve passing the same spot.
 
-I’d been asking, _does it squeak every time the wheel goes around?_
+The frame rate and the motion blur limit how precisely I can time the valve. My
+own commentary may also have buried a few quieter squeaks.
 
-I should have asked, _when it does squeak, where’s the wheel?_
+## I'd been asking the wrong question
 
-A single stiff link ought to come round every 2.85 turns. It’s hard to explain
-two gaps of four turns that way. Something that moves with the wheel could pass
-the same point every turn and only occasionally make a sound.
+I wanted to know whether it squeaked every time the wheel went around. It
+didn't, so I'd nearly let the disc go.
 
-That still leaves quite a few suspects. Even the pressure sensor I used to count
-the turns gets to be one.
+The better question was where the wheel was when it did squeak.
+
+A single stiff link should come round every 2.85 turns, which makes two gaps of
+four turns hard to explain. Something that moves with the wheel could pass the
+same point on every turn and only make a noise now and then.
+
+That put the disc back on the list, along with everything else that goes around
+with the wheel. The pressure sensor is on it too. My best witness is also a
+suspect.
 
 ## Back to Suzuki with a 20-second bug report
 
-On 22 December I went back to Suzuki to have the left fork leg replaced under
-warranty. I also brought a 20-second video of the squeak and a short message in
-Vietnamese for the mechanic.
+On 22 December I was due at Suzuki anyway, to have the left fork leg replaced
+under warranty. I brought the 20-second video and a short message in Vietnamese
+for the mechanic.
 
 He took the bike out for a ride. He thought the little chirp was probably coming
-from the disc brake. He'd heard noises like that come and go, and he said this
-one was too faint to pinpoint.
+from the disc brake. He'd heard noises like that come and go, and this one was
+too faint to pinpoint.
 
-I appreciated that answer. I had timestamps down to a hundredth of a second and
-I couldn't tell him either.
+I liked that answer. I had timestamps down to a hundredth of a second and I
+couldn't name the part either.
 
-He added a little spring at the rear caliper and lubricated a few joints. I have
-a nice close-up of the spring in his hand. I still can't tell you exactly which
-part it is.
+Then he added a little spring at the rear caliper and lubricated a few joints.
 
 ![The mechanic holds a small coil spring beside the rear brake caliper, just above the disc.](/img/blog/motorcycle-squeak-ai/spring.webp "The spring at Suzuki on 22 December")
 
-I rode home. No squeak.
+That's the spring in his hand. I have a lovely close-up of it and still can't
+tell you exactly which part it is.
 
-Last time, it was back the next day. This time it's 26 December and I've had
-five quiet days, counting the day of the visit.
+I rode home without a squeak. Last time the quiet lasted until the next day.
+Today is 26 December, and I've had five quiet days, counting the day of the
+visit.
 
-I’m giving the spring the credit. The trouble is, once again we changed more
-than one thing at a time. I can’t tell how much the lubrication helped.
+I'm giving the spring the credit. It's tiny, and it arrived right before the
+silence. So did the lubrication, though, and I can't tell how much that helped.
+Once again we'd changed more than one thing at a time.
 
-## What happened just before the squeak?
+## The part I forgot to mention
 
-I'd picked the underground garage because it's quiet. Then I remembered how I
-get into it.
+I'd picked the underground garage for the recording because it's quiet. Only
+later did I think about how I get into it.
 
-There's a ramp down one floor, with speed bumps. I use both brakes to slow down
-for them. Then I'm in the spot where I usually heard the squeak.
+There's a ramp down one floor, with speed bumps, and I use both brakes to slow
+down for them. At the bottom is the spot where I usually heard the squeak.
 
-When I leave in the morning, I pass that same spot _before_ I get to the ramp.
-That's the ride where I'd listen for it and hear nothing.
+In the morning I pass that same spot _before_ I reach the ramp. That's the ride
+where I'd listen for the squeak and hear nothing.
 
-Maybe braking on the way down warmed up the rear disc just enough for a pad to
-squeak. I didn’t measure the temperature, and by the time I get to that ramp
-I’ve already been riding for a while.
+Maybe braking on the way down warmed the rear disc just enough for a pad to
+squeak. I never measured the temperature, and by the time I reach the ramp I've
+already been riding for a while, so it's still a guess.
 
-By then I knew how many teeth were on my rear sprocket. I’d forgotten to mention
-the speed bumps.
+I'd narrated every left turn, every right turn and a slalom between parked
+bikes. I never said a word about the speed bumps.
