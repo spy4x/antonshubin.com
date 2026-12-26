@@ -460,7 +460,16 @@ blogMarked.use({
       const only = tokens.filter((t) =>
         !(t.type === "text" && t.raw.trim() === "")
       )
-      if (only.length !== 1 || only[0].type !== "image") return false
+      if (only.length !== 1) return false
+      // The recording stays a plain link in feeds that use the Markdown.
+      const clip = "/video/blog/rear-wheel-squeak"
+      if (only[0].type === "link" && only[0].href === `${clip}.mp4`) {
+        const label = escapeNoEncode(only[0].text)
+        return `<figure><video controls playsinline preload="none" width="960" height="800" aria-label="${label}" poster="${clip}.webp" src="${clip}.mp4"><track kind="captions" srclang="en" label="English" src="${clip}.vtt"></video><figcaption>${
+          this.parser.parseInline(only)
+        }</figcaption></figure>\n`
+      }
+      if (only[0].type !== "image") return false
       const image = only[0] as Tokens.Image
       if (cleanUrl(image.href) === null) return false
       const img = this.parser.parseInline([image]).replace(

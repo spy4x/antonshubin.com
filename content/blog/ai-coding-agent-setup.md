@@ -359,5 +359,8 @@ you watching each session,
 [how I run a background lead](/blog/background-lead-ai-agents) shows what a
 queue adds on top.
 
+I even tried this on [a squeak on my motorcycle](/blog/motorcycle-squeak-ai).
+One agent listened for the squeaks while another counted wheel turns.
+
 Do you run coding agents in parallel? Tell me what broke for you at
 [hi@antonshubin.com](mailto:hi@antonshubin.com). It comes straight to me.
