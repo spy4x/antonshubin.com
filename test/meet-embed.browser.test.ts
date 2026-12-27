@@ -38,7 +38,7 @@
 // covered by code review rather than a test that would need new
 // infrastructure to write honestly.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import type { Browser } from "playwright"
+import { type Browser, errors, type Route } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -173,6 +173,43 @@ function startStubMig(): { origin: string; stop: () => void } {
     stop: () => controller.abort(),
   }
 }
+
+Deno.test("the calendar shows before analytics answers and counts once when it does (#1117)", async () => {
+  const stub = startStubMig()
+  const script = "https://stats.example.com/script.js"
+  const site = await startSite({
+    env: { SCHEDULE_URL: stub.origin, UMAMI_URL: script, UMAMI_ID: "test" },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const held: Route[] = []
+    await page.route(script, (route) => {
+      held.push(route)
+    })
+    await page.goto(`${site.origin}/book`, { waitUntil: "commit" })
+    const calendar = page.locator("[data-meet-embed] iframe")
+    try {
+      await calendar.waitFor({ state: "visible", timeout: WAIT_MS })
+    } catch (error) {
+      if (!(error instanceof errors.TimeoutError)) throw error
+    }
+    assertEquals(held.length, 1)
+    assert(await calendar.isVisible(), "The calendar waited for analytics")
+    await held[0].fulfill({
+      contentType: "application/javascript",
+      body: `window.__umamiCalls = [];
+        window.umami = { track: (...args) => window.__umamiCalls.push(args) }`,
+    })
+    await page.waitForLoadState("load")
+    assertEquals(await trackedCalls(page), [["calendar-shown"]])
+  } finally {
+    await browser?.close()
+    await site.stop()
+    stub.stop()
+  }
+})
 
 Deno.test("the booking iframe resizes to the height mig's stub reports", async () => {
   const stub = startStubMig()

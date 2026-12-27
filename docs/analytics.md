@@ -199,6 +199,10 @@ is picked and the helper sends `case-try` once per step per page view (#523);
 `islands/TrackPageEvent.tsx`. Links to other sites inside a post get `outbound`
 from `lib/markdown.ts`.
 
+The tracker loads asynchronously so a slow response cannot delay the booking
+calendar (#1117). Until it loads, `track()` keeps the first 64 events in memory
+and drops any further events. A script error discards the waiting events.
+
 `routes/_app.tsx` loads no tracker for crawlers or on `UNTRACKED_PATHS`
 (`/unsubscribe` and `/subscribe/confirm`, whose URLs carry a token, and `/pay`).
 `/privacy` also holds a button (`islands/AnalyticsOptOut.tsx`) that sets
