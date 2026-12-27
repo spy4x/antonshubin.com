@@ -249,6 +249,11 @@ chown -R --reference="$DATA" "$DATA" # in a root shell
 deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
 directory is in the same bind-mounted, backed-up directory as the list.
 
+Clients can send a UUID in the optional `Idempotency-Key` header on
+`POST /api/lead`. Reuse it when retrying the same brief. The route lowercases
+the UUID and rejects empty, repeated or malformed keys with 400 before counting
+the request toward the client limit. Valid retries count toward that limit.
+
 When given a submission ID, the outbox joins simultaneous retries and recognizes
 the last 4096 successful submissions for up to 24 hours in this process. It
 keeps a digest of the ID and validated brief so edits still go through. An
