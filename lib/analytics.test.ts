@@ -75,6 +75,10 @@ Deno.test("early events retain properties and count once when the tracker loads"
   const script = new EventTarget()
   const calls: unknown[][] = []
   try {
+    g.document = { readyState: "interactive", querySelector: () => null }
+    track("calendar-failed")
+    g.document = { readyState: "complete", querySelector: () => script }
+    track("call-booked")
     g.document = { readyState: "interactive", querySelector: () => script }
     track("brief-sent", { service: "codebase-health-audit" })
     track("calendar-shown")
