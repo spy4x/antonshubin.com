@@ -250,6 +250,30 @@ Deno.test("a thrown delivery releases the submission for retry", async () => {
   })
 })
 
+Deno.test("the 4097th success evicts only the oldest receipt", async () => {
+  let saves = 0
+  await withOutbox({
+    store: (real) => ({
+      ...real,
+      save: () => Promise.resolve(String(++saves)),
+      read: () => Promise.resolve({ kind: "missing" }),
+      list: () => Promise.resolve([]),
+    }),
+  }, async (t) => {
+    const submit = async (n: number) => {
+      const lead = { ...LEAD, techStack: `Project ${n}` }
+      const answer = await t.outbox.deliver(lead, undefined, SUBMISSION)
+      await answer.done
+    }
+    for (let n = 1; n <= 4097; n++) await submit(n)
+    await submit(2)
+    await submit(4097)
+    assertEquals(saves, 4097)
+    await submit(1)
+    assertEquals(saves, 4098)
+  })
+})
+
 Deno.test("a retry does not extend the day after acceptance", async () => {
   await withOutbox({}, async (t) => {
     await t.deliver(LEAD, SUBMISSION)
