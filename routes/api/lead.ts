@@ -6,6 +6,7 @@ import {
 import { validateLead } from "../../lib/lead.ts"
 import { leadOutbox } from "../../lib/site-outbox.ts"
 import { LEAD_MAX_BYTES, readJsonBody } from "../../lib/request-body.ts"
+import { isUuid } from "@spy4x/platform/universal/uuid"
 
 // Three submissions per client per hour; see lib/rate-limit.ts for how the
 // client is identified.
@@ -29,11 +30,20 @@ export const handler = define.handlers({
     if (!result.ok) {
       return Response.json({ error: result.error }, { status: 400 })
     }
+    const key = ctx.req.headers.get("Idempotency-Key")
+    const submissionId = key?.length === 36 ? key.toLowerCase() : undefined
+    if (key !== null && !isUuid(submissionId)) {
+      return Response.json({ error: "Invalid submission ID" }, { status: 400 })
+    }
     // After validation, so a refused brief never spends one of the three tries.
     const limited = limitSubmission(LIMITER, ctx.req, ctx.info)
     if (limited) return limited
 
-    const answer = await leadOutbox.deliver(result.data, ctx.state.trace)
+    const answer = await leadOutbox.deliver(
+      result.data,
+      ctx.state.trace,
+      submissionId,
+    )
     return Response.json(answer.body, { status: answer.status })
   },
 })
