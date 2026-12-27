@@ -985,7 +985,7 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
   }
 })
 
-Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 link on rejection (#1177)", async () => {
+Deno.test("Play starts and focuses the recording, explains failures once and clears on recovery (#1177, #1200)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -1004,8 +1004,38 @@ Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 
           el.play = () => Promise.reject(new DOMException("Playback blocked"))
         })
       }
-      await play.click()
+      const status = recording.getByRole("status")
+      const message = "The recording couldn’t play here. Try opening the MP4."
+      await play.waitFor()
+      assertEquals(await status.allTextContents(), [""])
+      if (reject) await play.press("Enter")
+      else await play.click()
+      assert(
+        await video.evaluate((el) => el === document.activeElement),
+        "Play did not move focus to the recording",
+      )
       if (reject) {
+        assert(await play.isHidden(), "Play still covers the paused recording")
+        assertEquals(await status.textContent(), message)
+        assert(await status.isVisible())
+        assertEquals(
+          await status.evaluate((el) => {
+            const observer = new MutationObserver(() => {})
+            observer.observe(el, {
+              childList: true,
+              characterData: true,
+              subtree: true,
+            })
+            el.closest("figure")!.querySelector("video")!.dispatchEvent(
+              new Event("error"),
+            )
+            const changes = observer.takeRecords()
+            observer.disconnect()
+            return changes.length
+          }),
+          0,
+          "a paired media error announced the same failure again",
+        )
         assert(await video.isVisible())
         assert(
           await video.evaluate((el: HTMLVideoElement) =>
@@ -1019,6 +1049,16 @@ Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 
           await link.getAttribute("href"),
           "/video/blog/rear-wheel-squeak.mp4",
         )
+        for (let i = 0; i < 10; i++) {
+          await page.keyboard.press("Tab")
+          if (await link.evaluate((el) => el === document.activeElement)) break
+        }
+        assert(
+          await link.evaluate((el) => el === document.activeElement),
+          "Tab skipped the MP4 link",
+        )
+        await video.dispatchEvent("playing")
+        assertEquals(await status.textContent(), "")
       } else {
         assert(
           await video.evaluate((el: HTMLVideoElement) => !el.paused),
@@ -1031,12 +1071,13 @@ Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 
           null,
           { timeout: WAIT_MS },
         )
-        assert(
-          await video.evaluate((el) => el === document.activeElement),
-          "Play did not move focus to the recording",
-        )
+        assert(await play.isHidden(), "Play still covers the recording")
+        assertEquals(await status.textContent(), "")
       }
-      assert(await play.isHidden(), "Play still covers the recording")
+      await video.dispatchEvent("error")
+      assertEquals(await status.textContent(), message)
+      await video.dispatchEvent("playing")
+      assertEquals(await status.textContent(), "")
       await page.close()
     }
   } finally {
