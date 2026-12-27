@@ -10,7 +10,8 @@ const ID = "abc1234"
 /** A page shaped like Fresh's output, with every asset id set to `id`. */
 function page(id: string, entry = "/assets/client-entry-C317UWLz.js"): string {
   return `<link rel="stylesheet" href="/assets/client-entry-Z7iSqlf_.css?__frsh_c=${id}">` +
-    `<img src="/img/photo-64.webp?__frsh_c=${id}" srcset="/img/a.webp?__frsh_c=${id} 1x, /img/b.webp?__frsh_c=${id} 2x">` +
+    `<img src="/img/photo-64.webp?v=25151d8d0d45" srcset="/img/a.webp?v=0a1b2c3d4e5f 1x">` +
+    `<img src="/video/poster.webp?__frsh_c=${id}">` +
     (entry ? `<script type="module">import "${entry}"</script>` : "")
 }
 

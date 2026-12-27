@@ -54,31 +54,44 @@ variables:
 
 steps:
   # DENO_DIR sits in the workspace (.ci/ is gitignored at the root), so the
-  # later steps reuse what this one downloads.
+  # later steps reuse what this one downloads. Seed's test runner and its
+  # migration names test read the target branch and the history back to it,
+  # which Seed's `secrets` step fetches; here this step does, before the steps
+  # that read them. The image is the one that ships git.
   install:
-    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
     commands:
+      - |
+          set -eu
+          deep=""
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git config --unset-all remote.origin.partialclonefilter || true
+            deep="--unshallow --refetch"
+          fi
+          git fetch --no-tags $${deep} origin "+refs/heads/main:refs/remotes/origin/main"
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
       - cd seed-site
       # Two retries: an npm download that drops mid-body fails the whole run.
-      - "deno install --frozen || { sleep 15; deno install --frozen; } || { sleep 30; deno install --frozen; }"
+      - "timeout 300 deno install --frozen || { sleep 15; timeout 300 deno install --frozen; } || { sleep 30; timeout 300 deno install --frozen; }"
 
   # On a pull request, Seed's test runner runs only the tests whose imports
   # reach a file `git diff` lists. diff.relative makes git list the changes
   # under seed-site/ with paths relative to it, as Seed expects; without it,
   # the paths start with seed-site/ and name no file there.
   check:
-    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
-      - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
       - git config --global diff.relative true
       - cd seed-site
+      # The Deno cache may miss modules `deno task check` needs: download them
+      # first, retried twice, so one dropped download does not fail the run.
+      - timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration || { sleep 10; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; } || { sleep 30; timeout 300 deno cache --frozen apps e2e infra/scripts libs tests/*.test.ts tests/integration; }
       - deno task check
     depends_on: [install]
 
   integration:
-    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    image: antonshubin/template-ci:1@sha256:6d174ea92c9434daf036f0d9b25cffa7b60c0b56c8563e9f6e8bae200215000d
     when: *stack_when
     environment:
       DB_HOST: postgres
@@ -91,7 +104,6 @@ steps:
       KV_PASSWORD: ci-throwaway
     commands:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir"
-      - apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
       - git config --global diff.relative true
       - cd seed-site
       # The services start beside the steps; wait up to 60 s for both.
@@ -112,21 +124,39 @@ steps:
             }
           }
           '
+      - timeout 300 deno cache --frozen tests/integration || { sleep 10; timeout 300 deno cache --frozen tests/integration; } || { sleep 30; timeout 300 deno cache --frozen tests/integration; }
       - DENO_JOBS=4 deno task test:integration --parallel
     depends_on: [install]
 
 services:
   postgres:
     when: *stack_when
-    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: tester
       POSTGRES_PASSWORD: ci-throwaway
       POSTGRES_DB: template_test
-    commands:
-      - docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    # Durability off: the data is thrown away with the run, and the agent host's one disk, shared
+    # with every repository's pipelines, was saturated by this service's flushes. No step relies
+    # on crash safety or the WAL. The entrypoint
+    # still creates the user and database from the variables above, and drops to the postgres
+    # user itself. Each service sets an `entrypoint` list, never `commands`: a `commands` list runs
+    # under a shell that ignores the stop signal, so the run killed the service after 20 s and
+    # showed it failed. The shell below ends in `exec`, so Postgres gets the signal itself.
+    # The data goes to memory when /dev/shm has 1 GiB free (262144 pages of 4 KiB), else to the
+    # disk: Docker gives 64 MB unless the agent sets WOODPECKER_BACKEND_DOCKER_LIMIT_SHM_SIZE
+    # (seed-site/docs/woodpecker-ci-setup.md). `tmpfs:` would need a trusted repository. The WAL limit keeps
+    # the log from filling that memory.
+    entrypoint:
+      - sh
+      - -c
+      - |
+          if [ "$(stat -f -c %a /dev/shm)" -ge 262144 ]; then export PGDATA=/dev/shm/postgres; fi
+          exec docker-entrypoint.sh postgres -c fsync=off -c synchronous_commit=off \
+            -c full_page_writes=off -c max_wal_size=256MB
+  # Snapshots off: the data is thrown away with the run, and a snapshot that fails makes Valkey
+  # refuse every write until the next one succeeds. It saved into the workspace, too.
   valkey:
     when: *stack_when
     image: valkey/valkey:8.1@sha256:d7fbb828d41b0d6859be1f33d53f65b5f7c3f07a4052e6b83b3b3664d2f147cd
-    commands:
-      - valkey-server --requirepass ci-throwaway --save ""
+    entrypoint: [valkey-server, --requirepass, ci-throwaway, --save, ""]

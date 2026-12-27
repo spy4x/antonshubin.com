@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Source on GitHub",
   "SiteFooter.issue": "Report an issue",
   "SiteFooter.quickStart": "Quick start",
-  "SiteFooter.apiDocs": "API docs",
   "SiteFooter.docs": "Docs",
   "SiteFooter.changelog": "Changelog",
   "SiteFooter.company": "Company",
@@ -50,6 +49,11 @@ export default {
   "SubscribeForm.email": "Email",
   "SubscribeForm.sending": "Sending…",
   "SubscribeForm.submit": "Subscribe",
+  "SubscribeForm.botCheckHandoff":
+    "One more step: once the bot check below passes, this page sends your sign-up by itself. If nothing happens, press Subscribe.",
+  "SubscribeForm.botCheckRefused": "Confirm you are a person, then try again.",
+  "SubscribeForm.botCheckNoScript":
+    "The bot check needs JavaScript. Turn it on in your browser to subscribe.",
   "SubscriptionConfirm.askAgain": "Ask for a new link",
   "SubscriptionConfirm.doneTitle": "You're subscribed",
   "SubscriptionConfirm.doneText":
@@ -144,6 +148,9 @@ export default {
     "A short email when a new post is out or something ships. Confirm once by email, unsubscribe in one click.",
   "Blog.readNext": "Read next",
   "Blog.morePosts": "More posts",
+  "Blog.comments": "Comments",
+  "Blog.commentByNobody": "A reader",
+  "Blog.writeComment": "Write a comment",
   "Blog.breadcrumb": "Breadcrumb",
   "PostFigure.noScript": "Shown with the post's numbers. Turn on JavaScript to try your own.",
   "PostFigure.rssLink": "Try it on the website: {link}",
@@ -165,6 +172,8 @@ export default {
     "A model of Seed's outbox. The real queue lives in IndexedDB and sends each write with its idempotency key.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Offline, a new note is saved on the device and marked “Waiting to sync”. When the network is back, the queue goes to the server in the order it was written.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Shown offline, with one note waiting to sync. Turn on JavaScript to try it yourself.",
   "PostFigure.CostCalculator.title": "What the demo's Pro plan costs your team",
   "PostFigure.CostCalculator.lead": "Pro is billed per member. Set your team's size.",
   "PostFigure.CostCalculator.members": "Team members",

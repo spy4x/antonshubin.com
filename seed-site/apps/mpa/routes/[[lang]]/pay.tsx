@@ -114,11 +114,11 @@ export default define.page(function Pay({ state }) {
             icon={<IconWallet class="size-9" />}
             title="Crypto"
             lead="Instant. No fees. Send from any wallet."
-            footer="No minimum. Send any network. Confirm with me after sending."
+            footer="No minimum. Use only the networks listed above. Confirm with me after sending."
           >
             <div class="flex w-full flex-col gap-4 text-start">
               <Address
-                network="ETH / Linea / Base / BNB / Polygon / OP / Arbitrum / Tron"
+                network="ETH / Linea / Base / BNB / Polygon / OP / Arbitrum"
                 value="0xDC68c304B29a85360E364Faf8b828b77a1B8439C"
                 copyLabel="Copy EVM address"
               />

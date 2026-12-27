@@ -12,7 +12,7 @@ import {
   relatedProjects,
   reviewsFirst,
   sameFounder,
-  SITE_SUFFIX,
+  stripSlideWidth,
   stripTile,
   TITLE_MAX,
 } from "./case-page.ts"
@@ -32,10 +32,11 @@ describe(`a case page's words`, () => {
     expect(projectHeadline(base)).toBe(`Lamp`)
   })
 
-  it(`names the site in every title, and drops the kind line when the headline does not fit`, () => {
-    expect(caseTitle({ ...base, kind: `app for lamps` })).toBe(`Lamp: app for lamps${SITE_SUFFIX}`)
-    const long = { ...base, kind: `x`.repeat(TITLE_MAX) }
-    expect(caseTitle(long)).toBe(`Lamp${SITE_SUFFIX}`)
+  it(`names the site after the headline when both fit, and keeps the kind line alone when not`, () => {
+    expect(caseTitle({ ...base, kind: `app for lamps` })).toBe(`Lamp: app for lamps — Anton Shubin`)
+    const kind = `x`.repeat(TITLE_MAX - `Lamp:  — Anton Shubin`.length)
+    expect(caseTitle({ ...base, kind })).toBe(`Lamp: ${kind} — Anton Shubin`)
+    expect(caseTitle({ ...base, kind: `${kind}x` })).toBe(`Lamp: ${kind}x`)
   })
 
   it(`leads the description with the outcome and leaves out a sentence about screenshots or one that does not fit, never cutting one`, () => {
@@ -130,18 +131,26 @@ describe(`a case page's hero`, () => {
     expect(heroShot({ ...lamp, heroSrcset: srcset })?.srcset).toBe(srcset)
   })
 
-  it(`sizes a strip slide as wide and as tall as the hero, narrow for a portrait hero`, () => {
+  it(`lets a strip picture be as wide as a landscape hero and as tall as the page's own`, () => {
     const shot = { src: `/a.webp`, alt: `A`, phone: false }
     expect(stripTile({ ...shot, width: 1600, height: 1000, portrait: false })).toEqual({
       width: 33,
       height: 20.55,
     })
     expect(stripTile({ ...shot, width: 1600, height: 2021, portrait: true })).toEqual({
-      width: 16,
+      width: 33,
       height: 20.05,
     })
     expect(stripTile({ ...shot, portrait: false })).toBeUndefined()
     expect(stripTile(undefined)).toBeUndefined()
+  })
+
+  it(`draws a strip picture as large as fits the tile in its own shape`, () => {
+    const tile = { width: 33, height: 20.55 }
+    expect(stripSlideWidth({ width: 1600, height: 767 }, tile)).toBe(33)
+    expect(stripSlideWidth({ width: 1600, height: 1277 }, tile)).toBe(25.87)
+    expect(stripSlideWidth({ width: 730, height: 1292 }, tile)).toBe(11.74)
+    expect(stripSlideWidth({}, tile)).toBe(33)
   })
 })
 

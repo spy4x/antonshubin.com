@@ -1210,3 +1210,81 @@ Deno.test(
     }
   },
 )
+
+siteTest(
+  "an address with a broken percent sign answers the not-found page, not a server error",
+  async (site) => {
+    const usual = await site.get("/blog/no-such-post")
+    await usual.body?.cancel()
+    for (
+      const path of [
+        "/%",
+        "/blog/100%",
+        "/blog/100%/x",
+        "/blog/%E4%A4",
+        "/blog/%zz",
+        "/blog/topic/%",
+        "/work/%",
+        "/tools/%",
+        "/catalog/%",
+        "/hackathons/%",
+        "/images/%",
+        "/video/%",
+        "/blog/100%?utm_source=x",
+      ]
+    ) {
+      // The raw, undecodable address is what reaches the server.
+      assertEquals(
+        new URL(path, site.origin).href,
+        `${site.origin}${path}`,
+        path,
+      )
+      const res = await site.get(path)
+      const html = await res.text()
+      assertEquals(res.status, 404, path)
+      assert(/<h1[^>]*>\s*Page not found\s*<\/h1>/.test(html), path)
+      assert(res.headers.get("Content-Security-Policy"), `${path}: no CSP`)
+      assertEquals(res.headers.get("X-Robots-Tag"), "noindex", path)
+      assertEquals(
+        res.headers.get("Cache-Control"),
+        usual.headers.get("Cache-Control"),
+        path,
+      )
+    }
+    const slashed = await site.get("/blog/100%/")
+    await slashed.body?.cancel()
+    assertEquals(slashed.status, 301)
+    assertEquals(slashed.headers.get("Location"), "/blog/100%25")
+    const posted = await site.get("/blog/100%", { method: "POST", body: "a=1" })
+    await posted.body?.cancel()
+    assert(posted.status < 500, `POST answered ${posted.status}`)
+  },
+)
+
+siteTest(
+  "a service or hackathon URL with a trailing slash, and /blog/?tab=, answer 301",
+  async (site) => {
+    const cases = [
+      ...catalogItems.map((i) => [`/catalog/${i.slug}/`, 200] as const),
+      ["/catalog/no-such-service/", 404] as const,
+      ["/hackathons/no-such-hackathon/", 404] as const,
+    ]
+    for (const [from, landing] of cases) {
+      const res = await site.get(`${from}?utm_source=x`)
+      await res.body?.cancel()
+      assertEquals(res.status, 301, from)
+      const to = `${from.slice(0, -1)}?utm_source=x`
+      assertEquals(res.headers.get("Location"), to, from)
+      const landed = await site.get(to)
+      await landed.body?.cancel()
+      assertEquals(landed.status, landing, to)
+    }
+    const tab = await site.get("/blog/?tab=founders&utm_source=x")
+    await tab.body?.cancel()
+    assertEquals(tab.status, 301)
+    assertEquals(
+      tab.headers.get("Location"),
+      "/blog/topic/founders?utm_source=x",
+    )
+  },
+)

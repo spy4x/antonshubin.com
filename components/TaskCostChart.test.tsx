@@ -10,7 +10,7 @@ Deno.test("the pull chart shows the excluded task as a muted row with its reason
   const html = render(<TaskCostChart round="pull" />)
   const rows = html.match(/data-dot-row="row"/g) ?? []
   assertEquals(rows.length, 10)
-  assertEquals(html.match(/data-muted="true"/g)?.length, 1)
+  assertEquals(html.match(/ data-muted(?=[\s=>])/g)?.length, 1)
   assertStringIncludes(
     html,
     "Not compared: different judgment; the run without the map stopped",
@@ -29,8 +29,31 @@ Deno.test("each chart prints its summary sentence, its total row and the ±13% n
   assertStringIncludes(pull, "Run-to-run noise, ±13%")
   const push = render(<TaskCostChart round="push" />)
   assertStringIncludes(push, "10.5% cheaper in total on 10 comparable tasks")
-  assertEquals(push.match(/data-muted="true"/g), null)
+  assertEquals(push.match(/ data-muted(?=[\s=>])/g), null)
   assert(!push.includes("sits at the edge"), "no push task is off the scale")
+})
+
+// The library positions dots with typed CSS `attr()`, which older browsers
+// lack, and the chart ships no JavaScript: its own rules must place them.
+Deno.test("each chart styles every dot and band position without typed attr()", () => {
+  const properties = { at: "inset-inline-start", fill: "width" }
+  for (const round of ["pull", "push"] as const) {
+    const html = render(<TaskCostChart round={round} />)
+    const css = html.match(/<style>([^<]*)<\/style>/)?.[1] ?? ""
+    for (const [name, property] of Object.entries(properties)) {
+      const values = [
+        ...html.matchAll(new RegExp(` data-${name}="([^"]*)"`, "g")),
+      ]
+        .map((match) => match[1])
+      assert(values.length > 0, `${round}: no data-${name} rendered`)
+      for (const value of values) {
+        assertStringIncludes(
+          css,
+          `#cost-${round}-figure [data-${name}='${value}']{${property}:${value}}`,
+        )
+      }
+    }
+  }
 })
 
 Deno.test("the chart renders as a static figure with its Interactive line hidden", () => {

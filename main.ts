@@ -1,4 +1,10 @@
 import { App, staticFiles } from "fresh"
+import { options } from "preact"
+import {
+  isCurrentImageVersion,
+  setImageVersions,
+  versionPicture,
+} from "./lib/image-versions.ts"
 import type { State } from "./lib/utils.ts"
 import { buildCsp, originOf, readFreshNonce } from "./lib/csp.ts"
 import { SCHEDULE_URL, UMAMI_PRECONNECT_ORIGIN } from "./lib/config.ts"
@@ -7,9 +13,38 @@ import { redirectTarget } from "./lib/redirects.ts"
 import { siteCsrf } from "./lib/csrf.ts"
 import { traceRequests } from "./lib/request-trace.ts"
 import { serveVideo } from "./lib/video-files.ts"
+import { leadOutbox } from "./lib/site-outbox.ts"
 import { dropModulePreload, hasLateScripts } from "./lib/late-scripts.ts"
+import { decodableRequest } from "./lib/decodable-request.ts"
+import { getSearchIndexJson } from "./lib/search-index.ts"
 
-export const app = new App<State>()
+// The built server calls `app.handler()`; see lib/decodable-request.ts.
+class SiteApp extends App<State> {
+  override handler(): ReturnType<App<State>["handler"]> {
+    const handle = super.handler()
+    return (req, info) => handle(decodableRequest(req), info)
+  }
+}
+
+export const app = new SiteApp()
+
+// Every picture the server draws carries its content version
+// (lib/image-versions.ts). vite.config.ts defines the map at build; without a
+// build (a test importing this module) there is none.
+declare const __IMAGE_VERSIONS__: Record<string, string> | undefined
+if (typeof __IMAGE_VERSIONS__ !== "undefined") {
+  setImageVersions(__IMAGE_VERSIONS__)
+}
+// Runs before Fresh's hook, installed when "fresh" was imported above.
+const freshVNodeHook = options.vnode
+options.vnode = (vnode) => {
+  versionPicture(vnode)
+  freshVNodeHook?.(vnode)
+}
+
+// Briefs a restart left unmailed are retried at once (#1087). Not awaited, so
+// it never delays serving; it never throws.
+leadOutbox.start()
 
 // www → non-www redirect (301 permanent)
 app.use(async (ctx) => {
@@ -57,6 +92,7 @@ app.use(async (ctx) => {
     pathname: ctx.url.pathname,
     status: resp.status,
     current: resp.headers.get("Cache-Control"),
+    versioned: isCurrentImageVersion(ctx.url),
   })
   if (cacheControl) resp.headers.set("Cache-Control", cacheControl)
   return resp
@@ -90,6 +126,10 @@ app.use(siteCsrf())
 app.use(serveVideo)
 
 app.use(staticFiles())
+
+// Built before the server answers: otherwise the first search or missing
+// address after a start waits for it.
+getSearchIndexJson()
 
 // Include file-system based routes here
 app.fsRoutes()

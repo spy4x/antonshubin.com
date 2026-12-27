@@ -12,6 +12,7 @@ import {
   API,
   createNote,
   errorCode,
+  GRANT,
   groupId,
   headers,
   memoryKv,
@@ -20,6 +21,7 @@ import {
   OWNER,
   PING_RESOURCE,
   READER,
+  RESOURCE_METADATA_URL,
   tokenApiAppOn,
   TOKENS,
   VIEWER_WRITER,
@@ -121,7 +123,9 @@ describe("token API", () => {
   })
 
   it("accepts tag ids on a created note and ignores the ones the group does not have", async () => {
-    const { app, notes } = buildApp()
+    const { app, notes, tags } = buildApp()
+    const tagId = uuidV7()
+    await tags.create({ groupId, id: tagId, name: "Work", color: "#4b5563" }, OWNER)
     const response = await app.request(`${API}/groups/${groupId}/notes`, {
       method: "POST",
       headers: headers(WRITER),
@@ -129,12 +133,14 @@ describe("token API", () => {
         id: uuidV7(),
         title: "Tagged",
         body: "",
-        tagIds: [uuidV7()],
+        tagIds: [tagId, uuidV7()],
       }),
     })
 
     expect(response.status).toBe(201)
-    expect(((await response.json()) as { note: { tagIds: string[] } }).note.tagIds).toEqual([])
+    expect(((await response.json()) as { note: { tagIds: string[] } }).note.tagIds).toEqual([
+      tagId,
+    ])
     expect([...notes.notes.values()].map((note) => note.title)).toEqual(["Tagged"])
   })
 
@@ -413,8 +419,30 @@ describe("token API MCP endpoint", () => {
     const { app } = buildApp()
     const response = await mcp(app, undefined, LIST_TOOLS)
     expect(response.status).toBe(401)
-    expect(response.headers.get("www-authenticate")).toBe(`Bearer realm="api"`)
+    expect(response.headers.get("www-authenticate")).toBe(
+      `Bearer resource_metadata="${RESOURCE_METADATA_URL}"`,
+    )
     expect(await errorCode(response)).toBe("TOKEN_INVALID")
+  })
+
+  it("acts as the approval of an OAuth token, and spends the approval's own budget", async () => {
+    const { app } = buildApp(2, false, NOTES_OFF, [TOOL_RESOURCE])
+    const { value } = await toolResult(await mcp(app, GRANT, call("whoami")))
+    expect(value.actor.token).toEqual({ tokenId: "approval", groupId, canWrite: true })
+    expect((await mcp(app, GRANT, LIST_TOOLS)).status).toBe(200)
+    expect((await mcp(app, GRANT, LIST_TOOLS)).status).toBe(429)
+    expect((await mcp(app, READER, LIST_TOOLS)).status).toBe(200)
+  })
+
+  it("counts an OAuth token on any other route as an unknown one, spending the address's budget", async () => {
+    const { app } = buildApp(2)
+    for (const path of [`groups/${groupId}/notes`, "mcp/notes"]) {
+      const refused = await app.request(`${API}/${path}`, { headers: headers(GRANT) })
+      expect(refused.status).toBe(401)
+      expect(await errorCode(refused)).toBe("TOKEN_INVALID")
+    }
+    expect((await createNote(app, GRANT)).status).toBe(429)
+    expect((await mcp(app, "unknown-oauth-token", LIST_TOOLS)).status).toBe(429)
   })
 
   it("refuses a JSON-RPC batch with 400 before any of it runs", async () => {

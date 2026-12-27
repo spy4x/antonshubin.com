@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "GitHubのソースコード",
   "SiteFooter.issue": "問題を報告",
   "SiteFooter.quickStart": "クイックスタート",
-  "SiteFooter.apiDocs": "APIドキュメント",
   "SiteFooter.docs": "ドキュメント",
   "SiteFooter.changelog": "変更履歴",
   "SiteFooter.company": "運営",
@@ -52,6 +51,11 @@ export default {
   "SubscribeForm.email": "メールアドレス",
   "SubscribeForm.sending": "送信中…",
   "SubscribeForm.submit": "購読する",
+  "SubscribeForm.botCheckHandoff":
+    "あと一歩です。下の確認が完了すると、このページが自動的に登録を送信します。何も起こらない場合は「購読する」を押してください。",
+  "SubscribeForm.botCheckRefused": "人間であることを確認してから、もう一度お試しください。",
+  "SubscribeForm.botCheckNoScript":
+    "ボット対策の確認にはJavaScriptが必要です。購読するには、ブラウザでJavaScriptを有効にしてください。",
   "SubscriptionConfirm.askAgain": "新しいリンクをリクエスト",
   "SubscriptionConfirm.doneTitle": "購読が完了しました",
   "SubscriptionConfirm.doneText":
@@ -150,6 +154,9 @@ export default {
     "新しい記事が出たときや何かをリリースしたときに、短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
   "Blog.readNext": "次に読む",
   "Blog.morePosts": "ほかの記事",
+  "Blog.comments": "コメント",
+  "Blog.commentByNobody": "読者",
+  "Blog.writeComment": "コメントを書く",
   "Blog.breadcrumb": "パンくずリスト",
   "PostFigure.noScript":
     "記事の数値で表示しています。自分の数値で試すにはJavaScriptを有効にしてください。",
@@ -173,6 +180,8 @@ export default {
     "Seedの送信キューを再現したモデルです。実際のキューはIndexedDBにあり、書き込みごとに冪等キーを付けて送信します。",
   "PostFigure.OfflineSyncDemo.fallback":
     "オフラインでは、新しいメモは端末に保存され「同期待ち」と表示されます。ネットワークが戻ると、キューは書いた順にサーバーへ送られます。",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "オフラインで、同期待ちのメモが1件ある状態を表示しています。自分で試すにはJavaScriptを有効にしてください。",
   "PostFigure.CostCalculator.title": "デモのProプランでチームにかかる費用",
   "PostFigure.CostCalculator.lead": "Proはメンバーごとの課金です。チームの人数を設定してください。",
   "PostFigure.CostCalculator.members": "チームのメンバー",

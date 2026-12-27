@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About, { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
@@ -162,7 +162,7 @@ describe(`the About page`, () => {
     )
     expect(html).toContain(`content="${ABOUT_HEAD.description}"`)
     expect(html).toContain(`<meta property="og:type" content="profile"`)
-    expect(html).toContain(`content="https://www.example.com/og/about.png"`)
+    expect(html).toContain(`content="https://www.example.com${asset(`/og/about.png`)}"`)
     expect(ABOUT_UPDATED).toBe(`2026-12-20`)
   })
 

@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Código no GitHub",
   "SiteFooter.issue": "Relatar um problema",
   "SiteFooter.quickStart": "Primeiros passos",
-  "SiteFooter.apiDocs": "Documentação da API",
   "SiteFooter.docs": "Documentação",
   "SiteFooter.changelog": "Registro de mudanças",
   "SiteFooter.company": "Sobre",
@@ -52,6 +51,11 @@ export default {
   "SubscribeForm.email": "E-mail",
   "SubscribeForm.sending": "Enviando…",
   "SubscribeForm.submit": "Inscrever-se",
+  "SubscribeForm.botCheckHandoff":
+    "Só mais um passo: quando a verificação abaixo for concluída, esta página enviará sua inscrição automaticamente. Se nada acontecer, pressione “Inscrever-se”.",
+  "SubscribeForm.botCheckRefused": "Confirme que você é uma pessoa e tente de novo.",
+  "SubscribeForm.botCheckNoScript":
+    "A verificação anti-robô precisa de JavaScript. Ative-o no navegador para se inscrever.",
   "SubscriptionConfirm.askAgain": "Pedir um link novo",
   "SubscriptionConfirm.doneTitle": "Inscrição confirmada",
   "SubscriptionConfirm.doneText":
@@ -149,6 +153,9 @@ export default {
     "Um e-mail curto quando sai um post novo ou alguma coisa é lançada. Você confirma uma vez por e-mail e sai com um clique.",
   "Blog.readNext": "Leia também",
   "Blog.morePosts": "Mais posts",
+  "Blog.comments": "Comentários",
+  "Blog.commentByNobody": "Um leitor",
+  "Blog.writeComment": "Escrever um comentário",
   "Blog.breadcrumb": "Trilha de navegação",
   "PostFigure.noScript": "Mostrado com os números do post. Ative o JavaScript para testar os seus.",
   "PostFigure.rssLink": "Teste no site: {link}",
@@ -170,6 +177,8 @@ export default {
     "Um modelo da fila de alterações do Seed. A fila de verdade fica no IndexedDB e envia cada gravação com sua chave de idempotência.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Offline, uma nota nova é salva no aparelho e marcada como “Aguardando sincronização”. Quando a rede volta, a fila vai para o servidor na ordem em que foi escrita.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Mostrado offline, com uma nota aguardando sincronização. Ative o JavaScript para testar você mesmo.",
   "PostFigure.CostCalculator.title": "Quanto o plano Pro da demo custa para sua equipe",
   "PostFigure.CostCalculator.lead": "O Pro é cobrado por membro. Defina o tamanho da sua equipe.",
   "PostFigure.CostCalculator.members": "Membros da equipe",

@@ -3,10 +3,12 @@ import { Explorable } from "@spy4x/preact-ui/explorable"
 import { RadioChips } from "@spy4x/preact-ui/radio-chips"
 import { Slider } from "@spy4x/preact-ui/slider"
 import { Bars } from "@spy4x/preact-charts/bars"
+import Button from "../components/Button.tsx"
 import { trackPostTry } from "../lib/analytics.ts"
 import {
   AGENT_ARMS,
   AGENT_TASKS,
+  type AgentArm,
   ARM_COLUMNS,
   armInputs,
   armRow,
@@ -38,7 +40,11 @@ export default function StepVsRateExplorer({ post }: { post: string }) {
   const callsPerRound = useSignal(start.callsPerRound)
   const fixShare = useSignal(start.fixShare)
   const arm = AGENT_ARMS.find((a) => a.id === armId.value) ?? AGENT_ARMS[0]
-  const { pricePerCall } = armInputs(arm)
+  const measured = armInputs(arm)
+  const { pricePerCall } = measured
+  const changed = multiplier.value !== 1 ||
+    callsPerRound.value !== measured.callsPerRound ||
+    fixShare.value !== measured.fixShare
   const cost = stepCost(
     pricePerCall,
     multiplier.value,
@@ -46,6 +52,15 @@ export default function StepVsRateExplorer({ post }: { post: string }) {
     fixShare.value,
   )
   const tried = () => trackPostTry(post, "StepVsRateExplorer")
+  /** Sets the three inputs to what `picked` measured. */
+  const load = (picked: AgentArm) => {
+    const i = armInputs(picked)
+    armId.value = picked.id
+    multiplier.value = 1
+    callsPerRound.value = i.callsPerRound
+    fixShare.value = i.fixShare
+    tried()
+  }
   return (
     <Explorable
       id="step-vs-rate-figure"
@@ -62,13 +77,7 @@ export default function StepVsRateExplorer({ post }: { post: string }) {
             optionsClass="mt-3"
             onChange={(value) => {
               const picked = AGENT_ARMS.find((a) => a.id === value)
-              if (!picked) return
-              const i = armInputs(picked)
-              armId.value = picked.id
-              multiplier.value = 1
-              callsPerRound.value = i.callsPerRound
-              fixShare.value = i.fixShare
-              tried()
+              if (picked) load(picked)
             }}
             options={AGENT_ARMS.map((a) => ({ value: a.id, label: a.label }))}
           />
@@ -108,6 +117,19 @@ export default function StepVsRateExplorer({ post }: { post: string }) {
               }}
             />
           </div>
+          {/* Always in place, so nothing jumps while a slider is dragged. */}
+          <Button
+            class={changed ? "self-start" : "self-start invisible"}
+            onClick={() => {
+              load(arm)
+              // The button hides from under the focus.
+              document.querySelector<HTMLInputElement>(
+                `input[name="step-vs-rate-model"]:checked`,
+              )?.focus()
+            }}
+          >
+            Reset to measured values
+          </Button>
         </div>
       }
       caption={

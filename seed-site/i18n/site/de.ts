@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Quellcode auf GitHub",
   "SiteFooter.issue": "Problem melden",
   "SiteFooter.quickStart": "Schnellstart",
-  "SiteFooter.apiDocs": "API-Doku",
   "SiteFooter.docs": "Doku",
   "SiteFooter.changelog": "Änderungen",
   "SiteFooter.company": "Unternehmen",
@@ -52,6 +51,12 @@ export default {
   "SubscribeForm.email": "E-Mail-Adresse",
   "SubscribeForm.sending": "Wird gesendet …",
   "SubscribeForm.submit": "Abonnieren",
+  "SubscribeForm.botCheckHandoff":
+    "Noch ein Schritt: Sobald die Prüfung unten bestanden ist, schickt diese Seite deine Anmeldung von selbst ab. Wenn nichts passiert, klicke auf „Abonnieren“.",
+  "SubscribeForm.botCheckRefused":
+    "Bestätige, dass du ein Mensch bist, und versuche es noch einmal.",
+  "SubscribeForm.botCheckNoScript":
+    "Die Bot-Prüfung braucht JavaScript. Schalte es in deinem Browser ein, um zu abonnieren.",
   "SubscriptionConfirm.askAgain": "Neuen Link anfordern",
   "SubscriptionConfirm.doneTitle": "Du bist dabei",
   "SubscriptionConfirm.doneText":
@@ -151,6 +156,9 @@ export default {
     "Eine kurze E-Mail, wenn ein neuer Beitrag erscheint oder etwas Neues fertig ist. Einmal per E-Mail bestätigen, mit einem Klick abbestellen.",
   "Blog.readNext": "Weiterlesen",
   "Blog.morePosts": "Weitere Beiträge",
+  "Blog.comments": "Kommentare",
+  "Blog.commentByNobody": "Ein Leser",
+  "Blog.writeComment": "Kommentar schreiben",
   "Blog.breadcrumb": "Brotkrümelnavigation",
   "PostFigure.noScript":
     "Gezeigt mit den Zahlen des Beitrags. Schalte JavaScript ein, um deine eigenen auszuprobieren.",
@@ -174,6 +182,8 @@ export default {
     "Ein Modell der Warteschlange von Seed. Die echte liegt in IndexedDB und schickt jede Änderung mit ihrem Idempotenzschlüssel.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Offline wird eine neue Notiz auf dem Gerät gespeichert und als „Wartet auf Sync“ markiert. Sobald das Netz zurück ist, geht die Warteschlange in der Reihenfolge an den Server, in der sie geschrieben wurde.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Gezeigt offline, mit einer Notiz, die auf Sync wartet. Schalte JavaScript ein, um es selbst auszuprobieren.",
   "PostFigure.CostCalculator.title": "Was der Pro-Tarif der Demo dein Team kostet",
   "PostFigure.CostCalculator.lead":
     "Pro wird pro Mitglied abgerechnet. Stell die Größe deines Teams ein.",

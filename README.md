@@ -21,6 +21,7 @@ newsletter signup.
 ```bash
 git clone https://github.com/spy4x/antonshubin.com.git
 cd antonshubin.com
+deno install --frozen
 deno task dev
 ```
 
@@ -28,7 +29,8 @@ The dev server starts at `http://localhost:5173` with hot module replacement.
 
 ## Tasks
 
-All tasks are defined in `deno.json`; this list mirrors it.
+The table below holds the common tasks. All are defined in `deno.json`, and the
+full list is in [AGENTS.md](AGENTS.md#tasks-from-denojson).
 
 | Command                          | Description                                                                |
 | -------------------------------- | -------------------------------------------------------------------------- |

@@ -23,11 +23,6 @@ export interface LeadMailDeps {
   contactEmail: string
   /** Shown in the "sending via" log line, as before. */
   relay: string
-  /** Called with the lead when the relay refused or dropped the mail, so the
-   * lead can be kept (#266). Not called when SMTP is not configured: the lead
-   * is logged in that case. Resolves `false` when it declined the lead (and
-   * logged why). May throw; the failure is logged without the lead. */
-  keep?(lead: Lead): Promise<void | boolean>
   /** The request that sent the lead; the mail carries it. */
   trace?: EmailTrace
   log?: MailLog
@@ -35,8 +30,8 @@ export interface LeadMailDeps {
 
 /**
  * Mails the lead to the owner. Never throws: without SMTP or a contact address
- * the lead is logged instead, and a failed send is logged as `[LEAD] failed:`
- * and handed to `deps.keep`.
+ * one line says so, and a failed send is logged as `[LEAD] failed:`. No line
+ * holds the lead.
  * Resolves `true` only when the relay accepted the mail.
  */
 export async function notifyOwner(
@@ -45,40 +40,40 @@ export async function notifyOwner(
 ): Promise<boolean> {
   const log = deps.log ?? console
   if (!deps.sender || !deps.contactEmail) {
-    log.log("[LEAD] SMTP not configured, logging lead:", JSON.stringify(lead))
+    log.log("[LEAD] SMTP not configured, lead not mailed")
     return false
   }
 
   log.log("[LEAD] sending via " + deps.relay)
-  const result = await deps.sender.send({
-    to: deps.contactEmail,
-    subject: `[Lead] Architecture audit request from ${subjectSafe(lead.name)}`,
-    // Replying to the notification reaches the visitor.
-    replyTo: lead.email,
-    trace: deps.trace,
-    text: `New audit request from ${lead.name} (${lead.email}):\n\n` +
-      (lead.service
-        ? `Service: ${lead.service.shortTitle} (${lead.service.slug})\n\n`
-        : "") +
-      (lead.source ? `Found me via: ${lead.source}\n\n` : "") +
-      lead.techStack,
-  })
+  let result
+  try {
+    result = await deps.sender.send({
+      to: deps.contactEmail,
+      subject: `[Lead] Architecture audit request from ${
+        subjectSafe(lead.name)
+      }`,
+      // Replying to the notification reaches the visitor.
+      replyTo: lead.email,
+      trace: deps.trace,
+      text: `New audit request from ${lead.name} (${lead.email}):\n\n` +
+        (lead.service
+          ? `Service: ${lead.service.shortTitle} (${lead.service.slug})\n\n`
+          : "") +
+        (lead.source ? `Found me via: ${lead.source}\n\n` : "") +
+        lead.techStack,
+    })
+  } catch {
+    log.error("[LEAD] failed: mail sender threw")
+    return false
+  }
   if (!result.ok) {
-    log.error("[LEAD] failed:", result.error)
-    if (deps.keep) {
-      try {
-        // `false` means the store declined the lead and logged why.
-        if (await deps.keep(lead) !== false) {
-          log.error("[LEAD] kept the lead for a retry")
-        }
-      } catch (err) {
-        // Never the lead itself: only the reason the file could not be written.
-        log.error(
-          "[LEAD] could not keep the lead:",
-          err instanceof Error ? err.message : String(err),
-        )
-      }
-    }
+    // A refusal can quote any part of the brief. Keep only the SMTP status.
+    const reply = result.error.replace(
+      /^SMTP send failed \([^,\s]{1,255}, 1 recipient\(s\)\): (?:Message failed|Invalid login): /,
+      "",
+    )
+    const code = /^([45]\d{2})(?:[ -]|$)/.exec(reply)?.[1]
+    log.error("[LEAD] failed:", code ? `${code} rejected` : "SMTP send failed")
     return false
   }
   log.log("[LEAD] sent OK")

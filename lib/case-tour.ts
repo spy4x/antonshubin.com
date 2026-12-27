@@ -4,6 +4,7 @@
 // `projectScreenshots()` makes from the file names, so nothing here is new
 // copy.
 import { type Project, projectScreenshots } from "./data.ts"
+import { versionedImage, versionedSrcset } from "./image-versions.ts"
 import type { CaseTourStep } from "../islands/CaseScreenTour.tsx"
 
 /** One pick: the screenshot's caption, its line, and the group it sits under. */
@@ -53,13 +54,14 @@ export function tourSteps(
       text: pick.text,
       group: pick.group,
       image: {
-        src: shot.src,
+        src: versionedImage(shot.src),
         alt: frame === "phone"
           ? shot.alt.replace(/ \(mobile\)$/, "")
           : shot.alt,
         width: shot.width ?? 1440,
         height: shot.height ?? 1000,
-        ...(srcset && { srcset, sizes: TOUR_SIZES }),
+        ...(srcset &&
+          { srcset: versionedSrcset(srcset), sizes: TOUR_SIZES }),
       },
     }
   })

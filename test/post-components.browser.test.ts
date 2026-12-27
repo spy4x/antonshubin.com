@@ -985,6 +985,66 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
   }
 })
 
+Deno.test("Play starts and focuses the recording, or leaves controls and an MP4 link on rejection (#1177)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const reject of [false, true]) {
+      const page = await newPage(browser)
+      const recording = page.locator("#recording")
+      const play = recording.getByRole("button", { name: "Play recording" })
+      const video = recording.locator("video")
+      await page.goto(`${site.origin}/blog/motorcycle-squeak-ai#recording`, {
+        waitUntil: "domcontentloaded",
+        timeout: WAIT_MS,
+      })
+      if (reject) {
+        await video.evaluate((el: HTMLVideoElement) => {
+          el.play = () => Promise.reject(new DOMException("Playback blocked"))
+        })
+      }
+      await play.click()
+      if (reject) {
+        assert(await video.isVisible())
+        assert(
+          await video.evaluate((el: HTMLVideoElement) =>
+            el.paused && el.controls
+          ),
+          "the paused recording lost its native controls",
+        )
+        const link = recording.getByRole("link", { name: /Open MP4/ })
+        assert(await link.isVisible())
+        assertEquals(
+          await link.getAttribute("href"),
+          "/video/blog/rear-wheel-squeak.mp4",
+        )
+      } else {
+        assert(
+          await video.evaluate((el: HTMLVideoElement) => !el.paused),
+          "Play left the recording paused",
+        )
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLVideoElement>("#recording video")!
+              .currentTime > 0,
+          null,
+          { timeout: WAIT_MS },
+        )
+        assert(
+          await video.evaluate((el) => el === document.activeElement),
+          "Play did not move focus to the recording",
+        )
+      }
+      assert(await play.isHidden(), "Play still covers the recording")
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("the week calculator opens on the post's week, survives bad input and sends no value", async () => {
   const site = await startSite()
   let browser: Browser | undefined
@@ -1151,6 +1211,80 @@ Deno.test("the week calculator keeps the shares in view while a phone types, and
 
       await page.setViewportSize({ width: 1440, height: 900 })
       assert(await bar.isHidden(), "the compact answer shows on a wide screen")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("the step-vs-rate explorer's Reset shows only after a change and returns the chosen model's measured values", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await openPost(page, site.origin, STEP, "step-vs-rate-figure")
+      const figure = page.locator("#step-vs-rate-figure")
+      const result = figure.locator("[data-result]")
+      const button = figure.locator("button", {
+        hasText: "Reset to measured values",
+      })
+      const reachable = figure.getByRole("button", {
+        name: "Reset to measured values",
+      })
+      // To the accessibility tree an invisible button is not there.
+      const settles = async (state: "attached" | "detached", says: string) =>
+        assert(
+          await reachable.waitFor({ state, timeout: 5000 })
+            .then(() => true, () => false),
+          says,
+        )
+      const hidden = () => settles("detached", "Reset is still offered")
+      const offered = () => settles("attached", "no Reset after a change")
+      const fable = page.getByRole("radio", { name: "Fable 5.2" })
+      await fable.focus()
+      await page.keyboard.press("Space")
+      const measured = await result.textContent()
+      const sliders = figure.getByRole("slider")
+      const values = () =>
+        sliders.evaluateAll((all) =>
+          all.map((s) => (s as HTMLInputElement).value)
+        )
+      const start = await values()
+      const height = () => figure.evaluate((el) => el.clientHeight)
+      const still = await height()
+      await hidden()
+      assertEquals(await button.isVisible(), false)
+
+      // Each slider alone shows the button, and pressing it undoes the move.
+      for (let i = 0; i < 3; i++) {
+        await sliders.nth(i).focus()
+        await page.keyboard.press("ArrowRight")
+        await offered()
+        assertEquals(await height(), still, "the figure jumped")
+        await reachable.focus()
+        await page.keyboard.press("Enter")
+        await hidden()
+        assertEquals(await result.textContent(), measured, `slider ${i}`)
+        assertEquals(await values(), start, `slider ${i}`)
+        assert(
+          await fable.evaluate((el) => el === document.activeElement),
+          "focus did not move to the chosen model",
+        )
+      }
+
+      // The token price moved back by hand hides it again.
+      await sliders.nth(0).focus()
+      await page.keyboard.press("ArrowRight")
+      await offered()
+      await page.keyboard.press("ArrowLeft")
+      await hidden()
     } finally {
       await page.close()
     }

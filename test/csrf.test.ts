@@ -31,7 +31,6 @@ async function withSite(
         SUBSCRIBERS_FILE: file,
         UNSUBSCRIBE_SECRET: SECRET,
         SMTP_HOST: "",
-        LEADS_FAILED_FILE: `${dir}/leads-failed.jsonl`,
       },
     })
     try {

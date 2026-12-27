@@ -3,41 +3,17 @@ import {
   createSubmissionLimiter,
   limitSubmission,
 } from "../../lib/rate-limit.ts"
-import {
-  BASE_URL,
-  CONTACT_EMAIL,
-  SMTP_FROM,
-  SMTP_HOST,
-  SMTP_PASSWORD,
-  SMTP_PORT,
-  SMTP_USERNAME,
-} from "../../lib/config.ts"
-import { createSiteSender, smtpSettings } from "../../lib/mail.ts"
-import { acceptLead } from "../../lib/lead.ts"
-import { appendFailedLead, failedLeadsPath } from "../../lib/failed-leads.ts"
+import { validateLead } from "../../lib/lead.ts"
+import { leadOutbox } from "../../lib/site-outbox.ts"
 import { LEAD_MAX_BYTES, readJsonBody } from "../../lib/request-body.ts"
 
 // Three submissions per client per hour; see lib/rate-limit.ts for how the
 // client is identified.
 const LIMITER = createSubmissionLimiter()
 
-// ── Mail ─────────────────────────────────────────────────────────────
-const SMTP = smtpSettings({
-  host: SMTP_HOST,
-  port: SMTP_PORT,
-  user: SMTP_USERNAME,
-  pass: SMTP_PASSWORD,
-  from: SMTP_FROM,
-  ehloName: new URL(BASE_URL).hostname,
-})
-const SENDER = SMTP ? createSiteSender(SMTP) : null
-
 // ── Handler ──────────────────────────────────────────────────────────
 export const handler = define.handlers({
   async POST(ctx) {
-    const limited = limitSubmission(LIMITER, ctx.req, ctx.info)
-    if (limited) return limited
-
     const read = await readJsonBody(
       ctx.req,
       LEAD_MAX_BYTES,
@@ -49,16 +25,15 @@ export const handler = define.handlers({
         headers: read.headers,
       })
     }
-    const payload = read.value
+    const result = validateLead(read.value)
+    if (!result.ok) {
+      return Response.json({ error: result.error }, { status: 400 })
+    }
+    // After validation, so a refused brief never spends one of the three tries.
+    const limited = limitSubmission(LIMITER, ctx.req, ctx.info)
+    if (limited) return limited
 
-    // The mail goes out after the answer; acceptLead logs its failure.
-    const outcome = acceptLead(payload, {
-      sender: SENDER,
-      contactEmail: CONTACT_EMAIL,
-      relay: SMTP_HOST + ":" + SMTP_PORT,
-      trace: ctx.state.trace,
-      keep: (lead) => appendFailedLead(lead, failedLeadsPath()),
-    })
-    return Response.json(outcome.body, { status: outcome.status })
+    const answer = await leadOutbox.deliver(result.data, ctx.state.trace)
+    return Response.json(answer.body, { status: answer.status })
   },
 })

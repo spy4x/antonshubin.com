@@ -59,8 +59,9 @@ verb and sentence is a phrase of the description (`lib/darechat-map.ts`, checked
 by its test). `/work/foodrazor`'s hero is the library's `YouTubeVideo`
 (`islands/CaseYouTube.tsx`) behind a self-hosted poster, which loads the
 `youtube-nocookie.com` player only on press, then a Phone/Desktop switch over
-the walkthrough (`islands/CaseDeviceTour.tsx`, `lib/foodrazor-tour.ts`). The
-`<title>`, meta description, OG card and llms lines come from `lib/case-page.ts`
+the walkthrough (`islands/CaseDeviceTour.tsx`, `lib/foodrazor-tour.ts`). A tour
+that is not the hero loads its screenshots lazily. The `<title>`, meta
+description, OG card and llms lines come from `lib/case-page.ts`
 (docs/seo-ai-crawlers.md §7). The strip's and the tour's classes are in
 `assets/styles.css`'s `@source inline` lines, and
 `test/library-classes.test.tsx` renders them. A margin note inside the narrow

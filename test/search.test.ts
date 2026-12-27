@@ -171,6 +171,37 @@ Deno.test("search describes each core page with the page's own description", asy
   }
 })
 
+Deno.test("/search.json answers 304 to a browser that already has the index", async () => {
+  const site = await startSite()
+  try {
+    const first = await site.get("/search.json")
+    assertEquals(first.status, 200)
+    const tag = first.headers.get("etag")
+    assert(tag && tag.startsWith('W/"'), `not a weak ETag: ${tag}`)
+    const body = await first.text()
+    const ask = (ifNoneMatch: string) =>
+      site.get("/search.json", { headers: { "if-none-match": ifNoneMatch } })
+
+    for (const same of [tag, tag.slice(2), `"other", ${tag}`, "*"]) {
+      const res = await ask(same)
+      assertEquals(res.status, 304, same)
+      assertEquals(await res.text(), "", same)
+      assertEquals(res.headers.get("etag"), tag, same)
+      assertEquals(
+        res.headers.get("cache-control"),
+        "public, max-age=300, stale-while-revalidate=60",
+        same,
+      )
+    }
+
+    const other = await ask('W/"other"')
+    assertEquals(other.status, 200)
+    assertEquals(await other.text(), body)
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("/search.json, /search and 404 closest matches work with JS off", async () => {
   const site = await startSite()
   try {

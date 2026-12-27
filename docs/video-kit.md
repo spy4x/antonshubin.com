@@ -20,6 +20,10 @@ fully testable without a network connection.
   a `title` and a `description`. It is not a finished post as written — see
   below.
 
+A second run never overwrites a draft that differs from what it would write, for
+example one you edited. It keeps the file, writes the new text to `<name>-2.md`
+(or `-3` and so on) and prints a `! kept` line naming both.
+
 `videos/` is gitignored and excluded from `deno fmt`/`deno lint` in `deno.json`,
 the same way `launches/` is for `launch-kit.ts` — generated drafts aren't source
 and shouldn't reach the public history.
@@ -76,12 +80,13 @@ two commands.
 
 1. Transcribe with whisper.cpp and its `--output-json-full` flag, which writes
    word timestamps (a `.json` next to the audio).
-2. `deno task video-cut prepare <whisper.json> <media> <slug> [--min-silence 0.8]`
-   writes `videos/<slug>/cut/edit-brief.md` and `silences.json`. The script has
-   already decided the silences: any gap between two words longer than the
-   threshold (default 0.8 s, at least 0.3) is cut, keeping 0.2 s of quiet on
-   each side. The brief is a short instruction plus the transcript as numbered
-   segments with their times.
+2. `deno task video-cut prepare <whisper.json> <media> <slug> [--min-silence 0.8] [--out <dir>]`
+   writes `videos/<slug>/cut/edit-brief.md` and `silences.json` (in `<dir>` with
+   `--out`), and prints the `render` command to run next. The script has already
+   decided the silences: any gap between two words longer than the threshold
+   (default 0.8 s, at least 0.3) is cut, keeping 0.2 s of quiet on each side.
+   The brief is a short instruction plus the transcript as numbered segments
+   with their times.
 3. In a Claude Code session, give Claude `edit-brief.md` and save its JSON reply
    as a file (say `edit.json`). The list holds ranges in source seconds: `cuts`
    (each with a `reason` of `filler`, `retake` or `off-topic`; `silence` is also
@@ -108,8 +113,8 @@ two commands.
    timeline.
 
 `--out <dir>` changes the cut directory (the packaging drafts go to its parent),
-and `--json` prints the measured durations. The encoder preset is `veryfast`;
-`VIDEO_CUT_PRESET` overrides it.
+and `--json` prints the measured durations and lists the kept drafts under
+`kept`. The encoder preset is `veryfast`; `VIDEO_CUT_PRESET` overrides it.
 
 The Kdenlive file is written in the MLT format Kdenlive reads (document version
 1.1), but this repository's tests check its structure, not that Kdenlive opens

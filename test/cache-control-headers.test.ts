@@ -10,6 +10,35 @@
 // built page's HTML rather than a guessed one.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "./harness.ts"
+import { blogArticles } from "../lib/data.ts"
+import { postHref } from "../lib/blog.ts"
+import { workHref, workProjects } from "../lib/work.ts"
+import { catalogItems } from "../lib/catalog.ts"
+
+Deno.test("a post, a project and a service page stay in the browser for 5 minutes", async () => {
+  const site = await startSite()
+  try {
+    const project = workProjects().find((p) => p.slug)
+    for (
+      const path of [
+        postHref(blogArticles[0].slug),
+        workHref(project!.slug!),
+        `/catalog/${catalogItems[0].slug}`,
+      ]
+    ) {
+      const res = await site.get(path)
+      assertEquals(res.status, 200, path)
+      assertEquals(
+        res.headers.get("cache-control"),
+        "public, max-age=300, stale-while-revalidate=60",
+        path,
+      )
+      await res.body?.cancel()
+    }
+  } finally {
+    await site.stop()
+  }
+})
 
 Deno.test("a hashed font, an /img file and a JS chunk get their real cache tier, not Fresh's no-store default, and an old build's redirect is not stored", async () => {
   const site = await startSite()

@@ -739,7 +739,7 @@ function imgTags(html: string): string[] {
 }
 
 /**
- * An attribute's decoded value in one tag, without Fresh's `?__frsh_c=`
+ * An attribute's decoded value in one tag, without the `?v=` or `?__frsh_c=`
  * cache-busting query; "" for a bare attribute (Preact prints `alt=""` as
  * `alt`); undefined without it.
  */
@@ -748,12 +748,12 @@ function attr(tag: string, name: string): string | undefined {
   if (value === undefined) {
     return new RegExp(`\\s${name}(?=[\\s/>])`).test(tag) ? "" : undefined
   }
-  return visibleText(value.replace(/\?__frsh_c=[^\s"]*/g, ""))
+  return visibleText(value.replace(/\?(__frsh_c|v)=[^\s"]*/g, ""))
 }
 
-/** `html` without Fresh's `?__frsh_c=` cache-busting queries. */
+/** `html` without `?v=` and `?__frsh_c=` cache-busting queries. */
 function unbusted(html: string): string {
-  return html.replace(/\?__frsh_c=[^\s"]*/g, "")
+  return html.replace(/\?(__frsh_c|v)=[^\s"]*/g, "")
 }
 
 /** Every `<li>` row inside a `PostList` (`data-e2e="post-list"`). */

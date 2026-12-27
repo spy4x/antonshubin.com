@@ -15,7 +15,6 @@ Deno.test("each mail a form route sends logs the request id whose request line n
     const site = await startSite({
       env: {
         SUBSCRIBERS_FILE: `${dir}/subscribers.json`,
-        LEADS_FAILED_FILE: `${dir}/leads-failed.jsonl`,
         UNSUBSCRIBE_SECRET: SECRET,
         CONTACT_EMAIL: "owner@example.com",
         SMTP_HOST: "127.0.0.1",

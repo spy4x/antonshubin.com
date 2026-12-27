@@ -12,6 +12,7 @@ import {
   stepsOn,
   youTubeId,
 } from "../../lib/foodrazor-tour.ts"
+import { versionedImage, versionedSrcset } from "../../lib/image-versions.ts"
 import CaseDeviceTour from "../../islands/CaseDeviceTour.tsx"
 import CaseYouTube from "../../islands/CaseYouTube.tsx"
 
@@ -47,7 +48,7 @@ export default define.page(function FoodRazorPage(ctx) {
         id: `foodrazor-${device}-${step.id}`,
         label: step.label,
         image: {
-          src: s.src,
+          src: versionedImage(s.src),
           alt: screenshotCaption(file, i, steps.length),
           width,
           height,
@@ -65,9 +66,10 @@ export default define.page(function FoodRazorPage(ctx) {
             videoId={youTubeId(project.videoURL)}
             title={`${project.title} video overview`}
             poster={{
-              src: FOODRAZOR_POSTER,
-              srcset:
+              src: versionedImage(FOODRAZOR_POSTER),
+              srcset: versionedSrcset(
                 "/img/projects/foodrazor/video-poster-640.webp 640w, /img/projects/foodrazor/video-poster.webp 1280w",
+              ),
               sizes: "(min-width: 1024px) 56rem, calc(100vw - 2rem)",
               width: 1280,
               height: 720,

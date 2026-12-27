@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Code source sur GitHub",
   "SiteFooter.issue": "Signaler un problème",
   "SiteFooter.quickStart": "Démarrage rapide",
-  "SiteFooter.apiDocs": "Documentation de l’API",
   "SiteFooter.docs": "Documentation",
   "SiteFooter.changelog": "Journal des modifications",
   "SiteFooter.company": "Entreprise",
@@ -51,6 +50,11 @@ export default {
   "SubscribeForm.email": "Adresse e-mail",
   "SubscribeForm.sending": "Envoi…",
   "SubscribeForm.submit": "S’abonner",
+  "SubscribeForm.botCheckHandoff":
+    "Encore une étape. Une fois la vérification ci-dessous réussie, cette page envoie votre inscription automatiquement. Si rien ne se passe, appuyez sur le bouton S’abonner.",
+  "SubscribeForm.botCheckRefused": "Confirmez que vous êtes une personne, puis réessayez.",
+  "SubscribeForm.botCheckNoScript":
+    "La vérification anti-robot a besoin de JavaScript. Activez-le dans votre navigateur pour vous abonner.",
   "SubscriptionConfirm.askAgain": "Demander un nouveau lien",
   "SubscriptionConfirm.doneTitle": "Vous êtes abonné",
   "SubscriptionConfirm.doneText":
@@ -152,6 +156,9 @@ export default {
     "Un e-mail court quand un nouvel article sort ou qu’une nouveauté est livrée. Une confirmation par e-mail, un désabonnement en un clic.",
   "Blog.readNext": "À lire ensuite",
   "Blog.morePosts": "Plus d’articles",
+  "Blog.comments": "Commentaires",
+  "Blog.commentByNobody": "Un lecteur",
+  "Blog.writeComment": "Écrire un commentaire",
   "Blog.breadcrumb": "Fil d’Ariane",
   "PostFigure.noScript":
     "Affiché avec les chiffres de l’article. Activez JavaScript pour essayer les vôtres.",
@@ -174,6 +181,8 @@ export default {
     "Un modèle de la file d’attente de Seed. La vraie file vit dans IndexedDB et envoie chaque écriture avec sa clé d’idempotence.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Hors ligne, une nouvelle note est enregistrée sur l’appareil et marquée « En attente de synchro ». Quand le réseau revient, la file part vers le serveur dans l’ordre où elle a été écrite.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Affiché hors ligne, avec une note en attente de synchro. Activez JavaScript pour l’essayer vous-même.",
   "PostFigure.CostCalculator.title": "Ce que coûte à votre équipe l’offre Pro de la démo",
   "PostFigure.CostCalculator.lead":
     "Pro est facturé par membre. Indiquez la taille de votre équipe.",

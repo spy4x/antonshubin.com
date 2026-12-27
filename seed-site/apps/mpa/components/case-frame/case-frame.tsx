@@ -8,6 +8,7 @@ import {
   relatedProjects,
   reviewsFirst,
 } from "../../content/case-page.ts"
+import { SITE_JSON_LD } from "../../content/home-json-ld.ts"
 import { type Period, type Project, projectScreenshots } from "../../content/projects.ts"
 import { projectTestimonials } from "../../content/testimonials.ts"
 import { projectLead, WORK_PATH, WORK_WORDS, workHref } from "../../content/work.ts"
@@ -103,6 +104,7 @@ export function CaseFrame(
   const path = workHref(project.slug)
   const head = {
     title: caseTitle(project),
+    fullTitle: true,
     description: caseDescription(project),
     oneLanguage: true,
     ogType: `article` as const,
@@ -113,6 +115,7 @@ export function CaseFrame(
       height: 630,
     },
     jsonLd: [
+      ...SITE_JSON_LD,
       projectJsonLd(project, origin),
       breadcrumbListJsonLd(`${origin}${path}`, [
         { name: SITE_NAME, href: `${origin}/` },

@@ -73,7 +73,28 @@ Deno.test("the env rsync uploads only the target's env file", () => {
     lines("scripts/deploy.ts").filter((line) =>
       line.includes("rsync -avz") && !line.includes("--delete")
     ),
-    ["const r2 = await run(`rsync -avz ${TARGET.envFile} ${REMOTE}`)"],
+    [
+      "const r2 = await run(`rsync -avz ${RSH} ${TARGET.envFile} ${REMOTE}`)",
+    ],
+  )
+})
+
+Deno.test("every rsync of the deploy ends a dead ssh connection", () => {
+  const rsyncs = lines("scripts/deploy.ts").filter((line) =>
+    line.includes("rsync -avz")
+  )
+  assertEquals(rsyncs.length, 2, "expected the source and the env rsync")
+  for (const line of rsyncs) {
+    assert(
+      line.includes("${RSH}"),
+      `An rsync must end a dead connection, so add \${RSH} to: ${line}`,
+    )
+  }
+  assert(
+    lines("scripts/deploy.ts").includes(
+      'const RSH = `-e "ssh ${SSH_OPTIONS.join(" ")}"`',
+    ),
+    'RSH must pass the shared options to rsync, so set it to -e "ssh <SSH_OPTIONS>"',
   )
 })
 
@@ -95,6 +116,32 @@ Deno.test("the deploy checks its source after the lock, before the server", () =
     assert(
       check < source.indexOf(later),
       `checkDeploySource must run before ${later.trim()}`,
+    )
+  }
+})
+
+// The env rsync uploads whatever .env.prod lies in the checkout (#1132).
+Deno.test("the deploy checks its env file after the source, before the server", () => {
+  const source = read("scripts/deploy.ts")
+  const check = source.indexOf(
+    '\n  await checkDeployEnv(".", TARGET.envFile)\n',
+  )
+  assert(
+    check > source.indexOf("await checkDeploySource("),
+    "checkDeployEnv must follow checkDeploySource",
+  )
+  for (
+    const later of [
+      "\n  checkPosts()",
+      "await run(",
+      "await liveBuildId(TARGET.domain",
+      "rsync -avz --delete",
+      "${TARGET.envFile} ${REMOTE}",
+    ]
+  ) {
+    assert(
+      check < source.indexOf(later),
+      `checkDeployEnv must run before ${later.trim()}`,
     )
   }
 })
@@ -153,18 +200,6 @@ Deno.test("the Dockerfile build sets DENO_DEPLOYMENT_ID from BUILD_ID", () => {
   )
 })
 
-// The build id check reads the live site, so it runs once compose has started
-// the new build and the purge has waited for it.
-Deno.test("the deploy checks the live build id after the purge", () => {
-  const source = read("scripts/deploy.ts")
-  const purge = source.indexOf("await purgeAfterDeploy(")
-  const check = source.indexOf(
-    "await checkLiveBuildId(TARGET.domain, BUILD_ID)",
-  )
-  assert(check >= 0, "scripts/deploy.ts must call checkLiveBuildId")
-  assert(check > purge, "checkLiveBuildId must run after purgeAfterDeploy")
-})
-
 // The sitemap dates file is gitignored and carried only by the source rsync
 // (#495); scripts/sitemap-dates-file.ts writes and removes it around it.
 Deno.test("the deploy runs the source rsync inside withSitemapDates", () => {
@@ -178,26 +213,42 @@ Deno.test("the deploy runs the source rsync inside withSitemapDates", () => {
   )
 })
 
-// The purge needs the build that was live before anything is uploaded, and it
-// may only run once compose has started the new build (#268).
-Deno.test("the deploy reads the live build before the upload and purges after compose", () => {
+// The purge needs the build that was live before anything is uploaded (#268),
+// and only deployWithRollback may start the upload, so a failure rolls back.
+Deno.test("the deploy reads the live build first and uploads only inside the rollback", () => {
   const source = read("scripts/deploy.ts")
   const liveRead = source.indexOf("await liveBuildId(TARGET.domain")
-  const upload = source.indexOf("rsync -avz --delete")
-  const compose = source.indexOf("docker compose -p")
-  const composeRun = source.indexOf("`ssh ${SERVER} '${composeCmd}'`")
-  const purge = source.indexOf("await purgeAfterDeploy(")
+  const release = source.indexOf("const release = async () => {")
+  const end = source.indexOf("\n  }\n", release)
+  const guarded = source.indexOf("await deployWithRollback(")
+  assert(liveRead >= 0 && release > liveRead, "liveBuildId must run first")
+  assert(guarded > end, "deploy.ts must call deployWithRollback")
+  const body = source.slice(release, end)
+  for (const step of ["rsync -avz --delete", "upCommand(PRODUCTION"]) {
+    assert(body.includes(step), `${step} must be part of release`)
+  }
   assert(
-    liveRead >= 0,
-    "scripts/deploy.ts must read the live build with liveBuildId",
+    source.slice(guarded).includes("\n    release,\n"),
+    "release is not passed",
   )
-  assert(purge >= 0, "scripts/deploy.ts must call purgeAfterDeploy")
+})
+
+// Docker's default log dies with the container every deploy replaces (#1121).
+Deno.test("the web container logs to the journal, which outlives a deploy", () => {
   assert(
-    upload >= 0 && compose >= 0 && composeRun >= 0,
-    "deploy steps not found",
+    read("compose.yml").includes("\n    logging:\n      driver: journald\n"),
+    "compose.yml must set logging.driver: journald on web, or a deploy deletes its log",
   )
-  assert(liveRead < upload, "liveBuildId must run before the first rsync")
-  assert(purge > composeRun, "purgeAfterDeploy must run after docker compose")
+})
+
+// Only the new version is worth reading, and a warning must not wait out the
+// Lighthouse step.
+Deno.test("the deploy checks the sitemap's pages after the rollback step, before Lighthouse", () => {
+  const source = read("scripts/deploy.ts")
+  const guarded = source.indexOf("await deployWithRollback(")
+  const check = source.indexOf("await failingSitemapPages(TARGET.domain)")
+  assert(guarded >= 0 && check > guarded, "check after deployWithRollback")
+  assert(check < source.indexOf("systemdRunArgs("), "check before Lighthouse")
 })
 
 Deno.test("the deploy checks the posts before it contacts the server", () => {
@@ -207,4 +258,59 @@ Deno.test("the deploy checks the posts before it contacts the server", () => {
   const liveRead = source.indexOf("await liveBuildId(TARGET.domain")
   assert(check >= 0, "scripts/deploy.ts must call checkPosts()")
   assert(check < firstRun && check < liveRead, "checkPosts() must run first")
+})
+
+// The live container gets no more than the site needs (#1111, No. 4).
+Deno.test("the image runs as the deno user, set after the build", () => {
+  const file = lines("Dockerfile")
+  const user = file.findLastIndex((line) => line.startsWith("USER "))
+  assertEquals(file[user], "USER deno")
+  assert(
+    user > file.findIndex((line) => line.includes("deno task build")),
+    "USER must follow the build, which writes as root",
+  )
+  assert(
+    user < file.findIndex((line) => line.startsWith("CMD ")),
+    "USER must precede CMD",
+  )
+})
+
+// Uploaded files keep the deploying machine's owner-only modes.
+Deno.test("the image's source is readable by a user who does not own it", () => {
+  assertEquals(
+    lines("Dockerfile").filter((line) => /^COPY .*\. \.$/.test(line)),
+    ["COPY --chmod=755 . ."],
+  )
+})
+
+Deno.test("the web container cannot gain privileges", () => {
+  assert(
+    read("compose.yml").includes(
+      '\n    security_opt: ["no-new-privileges:true"]\n',
+    ),
+    "compose.yml must set no-new-privileges on web",
+  )
+})
+
+Deno.test("the web container holds no Linux capability", () => {
+  assert(
+    read("compose.yml").includes('\n    cap_drop: ["ALL"]\n'),
+    "compose.yml must drop ALL capabilities on web",
+  )
+})
+
+Deno.test("the start task grants only what the server needs", () => {
+  assertEquals(
+    JSON.parse(read("deno.json")).tasks.start.split(" "),
+    [
+      "deno",
+      "serve",
+      "--no-prompt",
+      "-N",
+      "-E",
+      "-R=.",
+      "-W=data",
+      "_fresh/server.js",
+    ],
+  )
 })

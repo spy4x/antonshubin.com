@@ -129,6 +129,7 @@ for (const dir of SCREENSHOT_DIRS) {
 console.log(`Found ${pngs.length} PNG files in ${SCREENSHOT_DIRS.join(", ")}`)
 let totalSrc = 0
 let totalOut = 0
+let failed = 0
 
 for (const png of pngs) {
   try {
@@ -141,6 +142,7 @@ for (const png of pngs) {
     console.log(`  ${rel} → ${fmtBytes(result.bytes)}`)
   } catch (e) {
     console.error(`  FAIL ${png}: ${(e as Error).message}`)
+    failed++
   }
 }
 
@@ -164,6 +166,7 @@ for (const webp of webps) {
     }
   } catch (e) {
     console.error(`  FAIL ${webp}: ${(e as Error).message}`)
+    failed++
   }
 }
 
@@ -174,3 +177,7 @@ console.log(
       totalSrc > 0 ? Math.round((saved / totalSrc) * 100) : 0
     }%).`,
 )
+if (failed > 0) {
+  console.error(`${failed} file(s) failed.`)
+  Deno.exit(1)
+}

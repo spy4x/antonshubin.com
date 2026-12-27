@@ -12,6 +12,7 @@ import {
   renderBlogMarkdown,
   renderBlogPost,
   SHORT_CELL,
+  toDevToMarkdown,
 } from "./markdown.ts"
 
 /** Strips the `aria-label="..."` this module adds to a checkbox `<input>`, so what's left can be compared against plain marked's own output. */
@@ -504,4 +505,33 @@ Deno.test("a header cell may wrap however short it is", async () => {
   // short values fits a phone.
   const html = await renderBlogMarkdown(`| Input $/M |\n|---|\n| 2 |\n`)
   assertMatch(html, /<th>Input \$\/M<\/th>/)
+})
+
+Deno.test("only the standalone wheel clip gets a captioned player on the site", async () => {
+  const src = "/video/blog/rear-wheel-squeak.mp4"
+  const link = `[Original & filtered](${src})`
+  const html = await renderBlogMarkdown(link)
+  assert(html.includes('<figure id="recording">'))
+  assertMatch(html, /<button [^>]*aria-label="Play recording"[^>]*hidden>/)
+  assertMatch(html, /<video [^>]*controls[^>]*>/)
+  assert(html.includes(`src="${src}"`))
+  assert(html.includes('aria-label="Rear wheel squeak, original and filtered"'))
+  assert(html.includes('preload="none"'))
+  assert(!html.includes("autoplay"))
+  assertMatch(html, /<track [^>]*kind="captions"[^>]*>/)
+  assert(html.includes('src="/video/blog/rear-wheel-squeak.vtt"'))
+  for (const md of [`Hear ${link}.`, `[Listen](https://example.org${src})`]) {
+    assert(!(await renderBlogMarkdown(md)).includes("<video"))
+  }
+})
+
+Deno.test("Dev.to links only the standalone recording poster and watch text to the tagged player", () => {
+  const url = "https://example.org/blog/test?utm_source=devto"
+  const link = "[Listen](/video/blog/rear-wheel-squeak.mp4)"
+  const other =
+    `Hear ${link}.\n\n[Listen](/video/other.mp4)\n\n~~~\n${link}\n~~~`
+  assertEquals(
+    toDevToMarkdown(`${link}\n\n${other}`, url),
+    `[![Play recording](/video/blog/rear-wheel-squeak.webp)](${url}#recording)\n\n[Watch with captions](${url}#recording) · ${link}\n\n${other}`,
+  )
 })

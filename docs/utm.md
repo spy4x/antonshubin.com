@@ -124,7 +124,9 @@ https://antonshubin.com/how-i-work?utm_source=upwork&utm_medium=dm&utm_campaign=
 clean post URL, with no parameters, because it tells search engines which copy
 is the original. The article body ends with a "First published on
 antonshubin.com" line whose link carries the `devto` channel's tags and the
-article's campaign, so readers who click through are counted.
+article's campaign, so readers who click through are counted. A component's "Try
+it on antonshubin.com" link carries the same tags. The links written in the post
+itself are absolute but untagged.
 
 ## Campaign log
 

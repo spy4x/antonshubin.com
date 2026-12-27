@@ -248,3 +248,32 @@ Deno.test("blogTabRedirect sends valid topics to /blog/topic/<id> and unknown ta
     undefined,
   )
 })
+
+Deno.test("a service or hackathon URL with a trailing slash redirects to the slash-free form", () => {
+  assertEquals(
+    redirectTarget("/catalog/cto-advisory-retainer/"),
+    "/catalog/cto-advisory-retainer",
+  )
+  assertEquals(redirectTarget("/catalog/no-such/"), "/catalog/no-such")
+  assertEquals(redirectTarget("/hackathons/no-such/"), "/hackathons/no-such")
+  assertEquals(redirectTarget("/catalog/cto-advisory-retainer"), undefined)
+  assertEquals(redirectTarget("/hackathons/"), undefined)
+  assertEquals(redirectTarget("/catalog/a/b/"), undefined)
+})
+
+Deno.test("blogTabRedirect treats /blog/?tab= as /blog?tab=", () => {
+  assertEquals(
+    blogTabRedirect(
+      new URL("https://antonshubin.com/blog/?tab=founders&utm_source=x"),
+    ),
+    "/blog/topic/founders?utm_source=x",
+  )
+  assertEquals(
+    blogTabRedirect(new URL("https://antonshubin.com/blog/?tab=unknown")),
+    "/blog",
+  )
+  assertEquals(
+    blogTabRedirect(new URL("https://antonshubin.com/blog/")),
+    undefined,
+  )
+})

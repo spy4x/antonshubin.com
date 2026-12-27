@@ -4,6 +4,7 @@
  * `render`; the person runs Claude in between. See `docs/video-kit.md`.
  *
  *   deno task video-cut prepare <whisper.json> <media> <slug> [--min-silence 0.8]
+ *     [--out <dir>]
  *   deno task video-cut render <whisper.json> <media> <slug> <edit-list.json>
  *     [--burn] [--out <dir>] [--json]
  *
@@ -12,6 +13,7 @@
  */
 
 import { dirname, join, resolve } from "@std/path"
+import { shellQuote } from "@spy4x/platform/universal/shell"
 import {
   buildCues,
   buildKdenlive,
@@ -31,7 +33,7 @@ import {
   toSrt,
   validateEditList,
 } from "./video-cut-lib.ts"
-import { formatTimestamp, runVideoKit } from "./video-kit.ts"
+import { type KeptDraft, keptLine, runVideoKit } from "./video-kit.ts"
 
 const SHORT_WIDTH = 1080
 const SHORT_HEIGHT = 1920
@@ -223,6 +225,8 @@ export interface RenderOptions {
 export interface RenderResult {
   outDir: string
   files: string[]
+  /** Drafts left as they were; see `runVideoKit`. */
+  kept: KeptDraft[]
   long: { seconds: number }
   shorts: { seconds: number; width: number; height: number }[]
   chapters: Chapter[]
@@ -401,22 +405,19 @@ export async function renderCut(options: RenderOptions): Promise<RenderResult> {
   )
 
   // Hand the edited transcript to the packaging step; chapters come from the edit list.
-  const kitDir = dirname(dir)
   const kit = await runVideoKit({
     transcriptPath: join(dir, "long.srt"),
     slug: options.slug,
-    outDir: kitDir,
+    outDir: dirname(dir),
+    chapters: chapters.map((c) => ({ startSeconds: c.start, label: c.title })),
   })
-  const chapterLines = chapters.map((c) =>
-    `${formatTimestamp(c.start)} ${c.title}`
-  ).join("\n")
-  await Deno.writeTextFile(join(kitDir, "chapters.md"), `${chapterLines}\n`)
   files.push(...kit.files)
 
   const long = await probe(join(dir, "long.mp4"))
   return {
     outDir: dir,
     files,
+    kept: kit.kept,
     long: { seconds: long.seconds },
     shorts: shortFacts,
     chapters,
@@ -463,7 +464,7 @@ function parseFlags(args: string[]) {
 }
 
 const USAGE = `Usage:
-  deno task video-cut prepare <whisper.json> <media> <slug> [--min-silence ${DEFAULT_MIN_SILENCE_SECONDS}]
+  deno task video-cut prepare <whisper.json> <media> <slug> [--min-silence ${DEFAULT_MIN_SILENCE_SECONDS}] [--out <dir>]
   deno task video-cut render <whisper.json> <media> <slug> <edit-list.json> [--burn] [--out <dir>] [--json]`
 
 async function main() {
@@ -495,8 +496,12 @@ async function main() {
         outDir,
       })
       console.log(`  ✓ ${r.briefPath} (${r.silences.length} silences cut)`)
+      const values = [whisperPath, mediaPath, slug].map(shellQuote).join(" ")
+      const out = typeof flags.out === "string"
+        ? ` --out ${shellQuote(flags.out)}`
+        : ""
       console.log(
-        `\n  Next: run Claude Code on it, save the JSON reply, then\n  deno task video-cut render ${whisperPath} ${mediaPath} ${slug} <edit-list.json>\n`,
+        `\n  Next: run Claude Code on it, save the JSON reply, then\n  deno task video-cut render ${values} <edit-list.json>${out}\n`,
       )
     } else if (
       command === "render" && whisperPath && mediaPath && slug && editListPath
@@ -512,6 +517,7 @@ async function main() {
       if (flags.json) console.log(JSON.stringify(r))
       else {
         for (const f of r.files) console.log(`  ✓ ${f}`)
+        for (const draft of r.kept) console.log(keptLine(draft))
         console.log(
           `\n  ✅ Cut ready in ${r.outDir}/ — nothing was uploaded.\n`,
         )

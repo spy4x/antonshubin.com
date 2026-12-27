@@ -48,7 +48,7 @@ export default define.page(function Pay() {
                 {/* EVM */}
                 <div>
                   <p class="text-graphite text-sm uppercase tracking-wide mb-1">
-                    ETH / Linea / Base / BNB / Polygon / OP / Arbitrum / Tron
+                    ETH / Linea / Base / BNB / Polygon / OP / Arbitrum
                   </p>
                   <p
                     id="evm-addr"
@@ -102,7 +102,8 @@ export default define.page(function Pay() {
             </div>
             <div class="mt-auto px-5 sm:px-6 pb-5 sm:pb-6">
               <p class="text-graphite text-sm">
-                No minimum. Send any network. Confirm with me after sending.
+                No minimum. Use only the networks listed above. Confirm with me
+                after sending.
               </p>
             </div>
           </div>

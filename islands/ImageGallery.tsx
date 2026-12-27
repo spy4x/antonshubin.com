@@ -1,11 +1,12 @@
 import { ImageGallery as LibraryGallery } from "@spy4x/preact-ui/image-gallery"
 import { useHydrated } from "../components/use-hydrated.ts"
-import { webpForPng } from "../lib/image-path.ts"
 
 interface GalleryImageData {
   src: string
   /** The caption: shown under the slide and used as the `alt` text. */
   alt: string
+  /** The WebP copy of a PNG `src`, built by the server like `src`. */
+  webpSrc?: string
   width?: number
   height?: number
 }
@@ -21,8 +22,8 @@ interface GalleryImageData {
  * strong border, like the site's secondary Button), and a click opens the
  * lightbox, which shows the same `alt` as its caption.
  * `class` goes on the row (the case frame sizes the slides with it). This island
- * only maps the site's data (WebP sources, wording) onto the library's props:
- * function props cannot cross an island boundary, so they are set here.
+ * only puts the site's wording on the library's props: function props cannot
+ * cross an island boundary, so they are set here.
  */
 export default function ImageGallery(
   { images, class: className }: {
@@ -44,10 +45,7 @@ export default function ImageGallery(
         slideWidth="orientation"
         controls="below"
         class={className}
-        images={images.map((image) => ({
-          ...image,
-          webpSrc: webpForPng(image.src) ?? undefined,
-        }))}
+        images={images}
         label={(image) => image.alt}
         counterLabel={(position, total) => `${position + 1} / ${total + 1}`}
         stripPreviousLabel="Previous screenshot"

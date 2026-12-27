@@ -76,6 +76,19 @@ Deno.test("a static-file tier wins over Fresh's default no-store (#183 follow-up
   )
 })
 
+Deno.test("a picture asked for by its current version is kept for a year", () => {
+  const picture = { ...PAGE, pathname: "/img/a.webp", versioned: true }
+  const year = "public, max-age=31536000, immutable"
+  assertEquals(cacheControlFor(picture), year)
+  assertEquals(cacheControlFor({ ...picture, status: 304 }), year)
+  assertEquals(
+    cacheControlFor({ ...picture, versioned: false }),
+    "public, max-age=604800, stale-while-revalidate=86400",
+  )
+  assertEquals(cacheControlFor({ ...picture, status: 404 }), "no-store")
+  assertEquals(cacheControlFor({ ...picture, status: 307 }), "no-store")
+})
+
 Deno.test("a route's own no-store still wins everywhere else", () => {
   assertEquals(
     cacheControlFor({ ...PAGE, pathname: "/unsubscribe", current: "no-store" }),
@@ -121,6 +134,24 @@ Deno.test("a page's redirect keeps the page's cache tier", () => {
     cacheControlFor({ ...PAGE, pathname: "/blog/topic/x", status: 301 }),
     "public, max-age=300, stale-while-revalidate=60",
   )
+})
+
+Deno.test("post, project and service pages get the core tier, and their errors and own no-store do not", () => {
+  const core = "public, max-age=300, stale-while-revalidate=60"
+  for (
+    const pathname of [
+      "/blog/fixed-price-or-hourly",
+      "/work/smartlite",
+      "/catalog/strategy-call",
+    ]
+  ) {
+    const at = (input: Partial<CacheInput>) =>
+      cacheControlFor({ ...PAGE, pathname, ...input })
+    assertEquals(at({}), core, pathname)
+    assertEquals(at({ status: 301 }), core, pathname)
+    assertEquals(at({ status: 404 }), "no-store", pathname)
+    assertEquals(at({ current: "no-store" }), undefined, pathname)
+  }
 })
 
 Deno.test("production caches /about as a core page", () => {

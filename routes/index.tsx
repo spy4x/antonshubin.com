@@ -5,6 +5,7 @@ import { define } from "../lib/utils.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Layout } from "../components/Layout.tsx"
 import { SCHEDULE_URL, UPWORK_URL } from "../lib/config.ts"
+import { versionedImage } from "../lib/image-versions.ts"
 import { formatPeriod, highlightProjects } from "../lib/data.ts"
 import { catalogItems, priceLabel } from "../lib/catalog.ts"
 import { promise } from "../lib/promises.ts"
@@ -203,6 +204,8 @@ export default define.page(function Home(ctx) {
           <div class="lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <HomeVideo
               videoId={HOME_VIDEO_ID}
+              // The short's thumbnail cropped above YouTube's overlay text.
+              poster={versionedImage("/img/home/video-poster.webp")}
               label={HOME_VIDEO_LABEL}
               caption={HOME_VIDEO_CAPTION}
               length={HOME_VIDEO_LENGTH}

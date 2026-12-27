@@ -12,6 +12,7 @@ import {
   visibleTestimonials,
 } from "../../lib/testimonials.ts"
 import { webpForPng } from "../../lib/image-path.ts"
+import { versionedImage } from "../../lib/image-versions.ts"
 import CaseScreenTour from "../../islands/CaseScreenTour.tsx"
 
 /** The review that tells the story, word for word. */
@@ -73,7 +74,7 @@ export default define.page(function CorecirclePage(ctx) {
     id: `corecircle-${i + 1}`,
     label: shot.alt,
     image: {
-      src: webpForPng(shot.src) ?? shot.src,
+      src: versionedImage(webpForPng(shot.src) ?? shot.src),
       alt: shot.alt,
       width: shot.width ?? 460,
       height: shot.height ?? 996,

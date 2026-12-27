@@ -1,7 +1,8 @@
 // Runs the Lighthouse budget of lighthouserc.json:
 // `deno run ... runner.ts <config> <report dir> <base URL> <Chrome profile dir> [path...]`, called
-// by run.sh with `--no-config --no-lock`, so Lighthouse and chrome-launcher stay out of deno.json
-// and deno.lock. Measures the config's pages, or only the paths given, at the base URL. One
+// by run.sh and live.ts with `--no-config` and the frozen deno.lock beside this file, so Lighthouse
+// and chrome-launcher stay out of deno.json and its lock (chrome.ts). Measures the config's pages,
+// or only the paths given, at the base URL. One
 // Chrome for every run; Lighthouse mobile with its default config (desktop with its own desktop
 // config when LIGHTHOUSE_PROFILE=desktop, else exit 2) and the config's settings; a
 // page stops after two runs when they settle every category's median (verdict.ts). A page below

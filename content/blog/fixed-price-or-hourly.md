@@ -94,7 +94,7 @@ right. That holds whether the rest is a fixed price or hourly.
 
 ## What stays the same either way?
 
-Three promises hold whether a build is fixed price or ongoing work is hourly:
+Four promises hold whether a build is fixed price or ongoing work is hourly:
 
 1. **A five-day refund**, on every service, the "Should I build this?" session
    and the audit included. If in the first five days you feel it is not working,
@@ -102,8 +102,7 @@ Three promises hold whether a build is fixed price or ongoing work is hourly:
 2. **A small first milestone**, on a build and on ongoing work alike, as above.
 3. **Full ownership from day one**, on a build and on ongoing work alike. The
    code, the accounts, the servers and the keys are in your name.
-
-One promise comes with a fixed-price build only: **free bug fixes for 30 days**.
-Bugs in what I delivered are fixed on my time.
+4. **Free bug fixes for 30 days**. I fix bugs in what I delivered on my own
+   time.
 
 The full list of promises is on [How I work](/how-i-work).

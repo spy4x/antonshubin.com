@@ -25,7 +25,10 @@ live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
 The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
-leave its `ssh` child working on the server; that is accepted.
+leave its `ssh` child working on the server; that is accepted. A dead ssh
+connection does not hang the deploy: the call gives up after 10 seconds while
+connecting, or after about 75 seconds of silence (`scripts/ssh-options.ts`), and
+the deploy ends, which frees the lock.
 
 The script reads the local commit hash and passes it to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
@@ -37,17 +40,27 @@ versions assets with a build id in two places: the server HTML
 (`?__frsh_c=<id>`) and the client bundle, which rewrites `src` and `srcset` on
 hydration. It reads the id from that variable or from git, else picks a random
 one for each side; the image has no `.git`, so without the variable the two
-differ and every hydrated image downloads twice (#593).
+differ and every hydrated image downloads twice (#593). Pictures under `/img/`
+carry their own content version instead of the build id
+([cache-control.md](cache-control.md) "Picture versions"); stylesheets, scripts
+and the files under `/video/` still carry it.
 
-After the purge, the deploy reads `https://<domain>/tools` (with its own query
-string) and its `/assets/client-entry-*.js`, and fails unless every `__frsh_c`
-and the script both carry `BUILD_ID` (`scripts/build-id-check.ts`). Unlike the
-purge, this step fails closed: an unreachable page fails the deploy too.
+Once `/sw.js` serves the new build, the deploy reads `https://<domain>/tools`
+(with its own query string) and its `/assets/client-entry-*.js`, and fails
+unless every `__frsh_c` and the script both carry `BUILD_ID`
+(`scripts/build-id-check.ts`). Unlike the purge, this step fails closed: after
+three tries a few seconds apart, an unreachable page fails the deploy too, and
+it rolls back (see "Roll back").
 
-After that check, the deploy loads every blog post as the server does
-(`scripts/posts-check.ts`, #928). A post that fails, such as one whose cover
-file is missing under `static/`, stops the deploy before it reaches the server,
-instead of swapping in a container that crashes at start.
+After that step passes, the deploy asks once for every page the live
+`/sitemap.xml` lists, past Cloudflare's cache, and prints how many answered 200
+or a warning naming each that did not (`scripts/sitemap-check.ts`, #1121). It
+only warns: a failing page never rolls the deploy back or fails it.
+
+After the source and env checks, the deploy loads every blog post as the server
+does (`scripts/posts-check.ts`, #928). A post that fails, such as one whose
+cover file is missing under `static/`, stops the deploy before it reaches the
+server, instead of swapping in a container that crashes at start.
 
 Before the rsync, the deploy writes the gitignored `lib/sitemap-lastmod.json`
 (each sitemap page's newest source commit date, `scripts/sitemap-lastmod.ts`,
@@ -56,11 +69,47 @@ Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
 it warns and the deploy goes on with a sitemap that dates only the posts and
 `/blog`.
 
-Decrypt env before deploy if needed (it writes `.env.prod` and `.env.deploy`):
+Right after the source check, the deploy compares `.env.prod` with the committed
+`.env.prod.age` (`scripts/deploy-env-check.ts`, #1132). It refuses a `.env.prod`
+that is missing or differs, and names the keys that differ, never a value. It
+also stops when `.env.prod.age` is missing, holds an unencrypted value or does
+not decrypt. It never changes `.env.prod`, which may hold a newer edit: encrypt
+that edit with `deno task env:encrypt` and merge it first. Otherwise take the
+committed settings, also after checking out an older commit to deploy (this
+overwrites `.env.prod` and `.env.deploy`):
 
 ```bash
 deno task env:decrypt
 ```
+
+## Roll back
+
+A deploy that fails anywhere from the first upload to the build id check puts
+the running version back by itself and still exits with an error: a failed
+upload or build, a failed change of `data/`'s owner ("Subscriber data"), a
+container that does not become healthy within 90 s (`compose.yml`'s health
+check), a `/sw.js` that does not serve the new build, or a failed build id
+check. It prints which version is live, or that the site is not confirmed up.
+The very first deploy of a server has nothing to restore.
+
+To roll back by hand:
+
+```bash
+ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
+```
+
+It restores the version that ran before the last deploy: its image, its
+`compose.yml` and its `.env.prod`. After another deploy the older one is gone.
+`data/` is not touched. Changed pictures stay at Cloudflare's edge until you
+purge them by hand (below) or the next deploy does.
+
+The server keeps these in `~/.local/state/antonshubin-deploy/`, outside the app
+folder, which the upload overwrites and the image is built from. Before each
+upload the deploy tags the running image `antonshubincom-web:previous` and
+copies the two files there, but only while the container is healthy (or has no
+health check); otherwise the last good ones stay. After a successful deploy it
+removes this project's untagged images. The logic is
+`scripts/deploy-rollback.ts`.
 
 ## Cloudflare purge after a deploy
 
@@ -83,28 +132,33 @@ right after a deploy: `cf-cache-status` must be `DYNAMIC` or absent, never a
 `HIT` on a 404. Order it after any existing Cache Rule that matches `*.js`, or
 that rule wins. The rule is a manual step; whoever sets it up ticks it here.
 
-So after `docker compose up` succeeds, `scripts/deploy.ts`:
+So once the new build has passed its checks, `scripts/deploy.ts`:
 
-1. Waits about 60 s at most until `https://<domain>/sw.js` serves the new
-   `BUILD_ID`. The check adds its own query string, so Cloudflare's cached copy
-   does not answer it. On timeout it warns and purges anyway.
-2. Works out which `static/` files changed. Before uploading anything it read
-   the live `/sw.js`, whose cache name holds the build id that was live; the
-   step runs `git diff --name-only --no-renames <that id> <this id> -- static/`.
-   When that id is unknown (a `dev` build, a 404, or a commit this clone lacks)
-   it says so and purges `/sw.js` only. The diff uses the committed `HEAD`,
-   which matches the upload because the deploy refuses uncommitted changes.
-3. Purges `https://<domain>/sw.js` plus each changed file's URL (`static/x` is
+1. Works out which `static/` files changed, from two commits. Before uploading
+   anything it read the live `/sw.js`, whose cache name holds the build id that
+   was live, and the server's `purged-build` file, which holds the last build
+   whose purge succeeded. The step runs
+   `git diff --name-only --no-renames <id>
+   <this id> -- static/` for each and
+   takes every file either lists. An id it does not know (a `dev` build, a 404,
+   or a commit this clone lacks) is left out; with neither it says so and purges
+   `/sw.js` only. The diff uses the committed `HEAD`, which matches the upload
+   because the deploy refuses uncommitted changes.
+2. Purges `https://<domain>/sw.js` plus each changed file's URL (`static/x` is
    served at `/x`) through Cloudflare's purge-by-URL API, 30 URLs per call. The
    zone id is looked up by name (`antonshubin.com`). Only the apex is purged:
    `www.antonshubin.com` answers every path with a redirect to the apex.
+3. Writes this build id to `purged-build`. After a skipped or failed purge, or a
+   commit git could not diff, it stays, so the next deploy purges those files.
+
+After a rollback the same purge runs from the failed build to the restored one,
+once the site serves it again.
 
 Every failure in this step (no token, network, API error, timeout) prints a
-warning and the deploy still counts as successful. Each request has its own
-limit: 5 s for a read of `/sw.js`, 10 s for each Cloudflare API call, so a
-stalled server cannot hang the deploy before the upload or after it. The step
-lives in `scripts/cloudflare-purge.ts` (`purgeAfterDeploy()`), with its git
-runner, token reader, `fetch` and purge client passed in, so its tests need no
+warning and does not fail the deploy. Each request has its own limit: 5 s for a
+read of `/sw.js`, 10 s for each Cloudflare API call. The step lives in
+`scripts/cloudflare-purge.ts` (`purgeAfterDeploy()`), with its git runner, token
+reader, record writer, `fetch` and purge client passed in, so its tests need no
 network. The Cloudflare calls themselves (zone lookup, batches of 30, redacted
 errors) are `purgeUrls` from `jsr:@spy4x/integrations/cloudflare`, pinned in
 `deno.json`. Neither prints the token or the request headers.
@@ -132,7 +186,8 @@ most) and does not wait for it. It measures every page of
 then in the desktop profile, about 15 to 20 minutes in all, with the budget and
 the retry of docs/testing.md. A new deploy stops a check still running, and so
 does the 45-minute deadline: the stopped check removes its scratch folder and
-pushes "could not measure, stopped" through NTFY before it exits. Follow it with
+pushes "could not measure, stopped" through NTFY before it exits, with the miss
+or error of a profile that had already finished. Follow it with
 `journalctl --user -u antonshubin-lighthouse-live -f`; the reports are in
 `.lighthouseci/live/mobile/` and `.lighthouseci/live/desktop/`.
 
@@ -162,31 +217,58 @@ leave it) and, only after it found the list unparseable,
 `subscribers.json.invalid`: a copy of the text it refused. While the list does
 not parse, subscribing and unsubscribing answer 500 and the log says why; repair
 `subscribers.json` (or restore it, below), then delete the `.invalid` copy.
+After editing it as root, give it back to the site's user (below).
 
 Three things keep it there:
 
 - `scripts/deploy.ts` excludes `/data/` from its `rsync --delete`, and rsync
   never deletes or overwrites an excluded path. `.dockerignore` lists `/data/`
   too, so a local copy never ends up in the image.
-- The deploy runs `mkdir -p data` before `docker compose up`, so the directory
-  belongs to the deploy user. Docker would create a missing one as root.
+- The site runs as the image's `deno` user (uid 1993), not as root. On every
+  deploy, after the build and before the new container starts, a one-off root
+  container gives `data/` and everything in it to that user
+  (`scripts/deploy-rollback.ts`, `upCommand`). `mkdir -p data` runs first, so a
+  new host gets the directory too.
 - The mount carries `:z`. SELinux is enforcing on cloudlab; `:z` relabels the
   directory `container_file_t` so the container may write to it.
 
-The app runs as root inside the container, so the file on the host is owned by
-root. Read it with `sudo cat`.
+So the files on the host belong to uid 1993: read them with `sudo cat`. A file
+you create or replace there as root must be given back, or the site may be
+unable to write it. `data/` itself has the right owner after a deploy, so copy
+it from there:
 
-### Failed leads
+```bash
+DATA=~spy4x/apps/antonshubin.com/data
+chown -R --reference="$DATA" "$DATA" # in a root shell
+```
 
-When the relay cannot send a lead's mail, `/api/lead` appends the lead to
-`data/leads-failed.jsonl` (one JSON object per line: `failedAt` and `lead`;
-`LEADS_FAILED_FILE` overrides the path) and logs
-`[LEAD] kept the lead for a
-retry`, never the lead's contents. The visitor still
-sees success. The file is in the same bind-mounted, backed-up directory as the
-list. Read it with `sudo
-cat`, answer the leads by hand, then delete the lines
-you handled. Nothing retries them.
+### Stored briefs
+
+`/api/lead` writes each brief to `data/leads/<id>.json` (`receivedAt` and
+`lead`; `LEADS_DIR` overrides the directory) before it answers the visitor, and
+deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
+directory is in the same bind-mounted, backed-up directory as the list.
+
+A file that stays means the mail has not gone out. The site retries it at every
+start, then after 1, 5, 15 and 60 minutes, then hourly, and logs each failure
+without the brief. To read one, use `sudo cat`; delete it only after you have
+answered it by hand. A file the site cannot parse is logged by name and left.
+
+A brief can arrive twice if the site stops between the relay accepting it and
+the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
+overrides). At the cap, or when the write fails, the site mails the brief while
+the visitor waits, and tells them it did not send if that fails too.
+
+The site mails at most 10 briefs an hour and 30 a day, all visitors together. A
+brief over that is stored as usual, the visitor is told it was received, and it
+is mailed at the first retry after the limit has room, oldest first. A brief
+over the limit that cannot be stored is answered as lost. The counts live in
+memory, so a restart clears them.
+
+With `NTFY_URL` and `NTFY_TOPIC` set (`NTFY_TOKEN` if the server asks), the site
+pushes an alert when briefs are waiting, when one is lost and when the mail
+limit is reached, each at most once a day. The alert never holds anything the
+visitor typed.
 
 ### Shared mail password
 
@@ -208,9 +290,25 @@ three places above together, or the ones left behind stop mailing. Rostok's
 steps.
 
 Each mail from `/api/subscribe`, `/api/lead` and `/subscribe/confirm` carries an
-`X-Request-Id` header. Run `docker logs antonshubincom-web 2>&1 | grep <id>` on
-cloudlab to find the `[request]` line with the visitor's address and the answer,
-and the `[email:smtp]` line of each mail that request sent.
+`X-Request-Id` header. Run
+`journalctl CONTAINER_NAME=antonshubincom-web | grep <id>` on cloudlab to find
+the `[request]` line with the visitor's address and the answer, and the
+`[email:smtp]` line of each mail that request sent ("Server log" below).
+
+### Server log
+
+`compose.yml` sends the web container's log to cloudlab's journal (`journald`),
+so it outlives the container a deploy replaces. `docker logs antonshubincom-web`
+shows only the running container; older lines need
+`journalctl CONTAINER_NAME=antonshubincom-web` on cloudlab (add
+`--since "2 days ago"`, or `| grep <id>`). The journal is shared with the
+server's system services (other containers keep their own logs) and drops its
+oldest lines at 500 MB, about three weeks on 2026-12-25. `/privacy` states this,
+so change them together.
+
+A failed page logs `[error] <method> <path> requestId=<id>` and the error
+(`lib/error-log.ts`), and the error page shows the same id. To trace a code a
+visitor sends, `grep -A 20` it in the journal: the lines below hold the stack.
 
 ### Backup
 
@@ -224,8 +322,9 @@ monthly snapshots.
 The job's config is `servers/cloud/configs/backup/antonshubin.backup.ts` in the
 rostok checkout (untracked, per-server state), which rostok's deploy copies to
 `~/apps/rostok/configs/backup/` on cloudlab. It does not stop the container: the
-file is small and written only on a subscribe or unsubscribe, so a torn snapshot
-is unlikely and the previous night's one would still be good.
+files are small and written only on a subscribe, an unsubscribe, a brief or a
+newsletter send, so a torn snapshot is unlikely and the previous night's one
+would still be good.
 
 The job reports to NTFY and healthchecks. To see this repository's last run:
 
@@ -234,7 +333,10 @@ ssh cloudlab 'grep antonshubin ~/backup.log | tail -5'
 ```
 
 Restore on cloudlab, as root: the job runs as root and owns the repository. Open
-a root shell with `ssh -t cloudlab sudo -i`, then:
+a root shell with `ssh -t cloudlab sudo -i`. The site's container must be
+running, because the script that merges the list runs in it: on a new host,
+deploy first. Never copy a backup over the list itself: that puts back everyone
+who unsubscribed since, and the next newsletter mails them (#1099).
 
 ```bash
 # .env.root is not valid shell, so read the one value instead of sourcing it
@@ -246,11 +348,24 @@ restic -r "$REPO" restore latest --target /tmp/antonshubin-restore
 # SRC=/tmp/antonshubin-restore/home/spy4x/cloudlab/apps/antonshubin.com/data
 SRC=/tmp/antonshubin-restore/home/spy4x/apps/antonshubin.com/data
 DST=~spy4x/apps/antonshubin.com/data
-# Copy next to the list first, then swap it in under the site's own write lock,
-# so no sign-up can write an older list over the restored one.
-cp "$SRC/subscribers.json" "$DST/subscribers.json.restore"
-flock "$DST/subscribers.json.lock" \
-  mv "$DST/subscribers.json.restore" "$DST/subscribers.json"
+LIST="$DST/subscribers.json"
+cp "$SRC/subscribers.json" "$LIST.restore"
+# Only if the current list does not parse, move it aside under the site's lock:
+# flock "$LIST.lock" mv "$LIST" "$LIST.damaged"
+# The record of who unsubscribed, only if the host lost it: its own is newer.
+if [ -f "$SRC/subscribers.json.unsubscribed" ] &&
+  [ ! -f "$LIST.unsubscribed" ]; then
+  flock "$LIST.lock" \
+    cp -n "$SRC/subscribers.json.unsubscribed" "$LIST.unsubscribed"
+fi
+# Snapshot older than about three days: do "An older snapshot" below first.
+# This adds the backup's rows to the list and leaves out whoever unsubscribed.
+# On an error, stop here and fix what it names, then run it again.
+# The script runs as the site's user, so first give it what root created above.
+chown -R --reference="$DST" "$DST"
+docker exec -i antonshubincom-web \
+  deno run -A scripts/restore-subscribers.ts data/subscribers.json.restore &&
+  rm -f "$LIST.restore" "$LIST.restore.invalid"
 # The sent log only if it was lost too: last night's copy would forget a post
 # announced since then, and a later publish:blog run would mail it again.
 # From @spy4x/server 1.84.0 the newest recipients sit in the log's journal,
@@ -263,10 +378,50 @@ if [ -f "$SRC/newsletter-log.json" ] &&
     [ ! -f "$DST/newsletter-log.json.journal" ] &&
     cp "$SRC/newsletter-log.json.journal" "$DST/newsletter-log.json.journal"
 fi
+# The site writes the sent log too.
+chown -R --reference="$DST" "$DST"
 rm -rf /tmp/antonshubin-restore
 ```
 
-The app reads the file on every request, so no restart is needed.
+The app reads the file on every request, so no restart is needed. The script
+prints counts only, keeps every row that is on the current list, and changes
+nothing when run again. If you moved a damaged list aside, look in it for
+sign-ups newer than the snapshot before you delete it.
+
+**What no file records.** While the list is missing or does not parse, the site
+cannot unsubscribe anyone, so restore soon. If the host lost both the list and
+`subscribers.json.unsubscribed`, an unsubscribe made after the last snapshot is
+recorded nowhere, and that person is back on the list.
+
+**An older snapshot.** Each unsubscribe drops the records that are more than
+three days old, so the current record may miss people who left after an older
+snapshot. Restore every newer snapshot to its own folder too, and before running
+the script:
+
+- Merge each one's `subscribers.json.unsubscribed` into the current record with
+  the command below.
+- Compare the addresses in `subscribers.json.restore` with each newer snapshot
+  whose list still reads. An address missing from a newer list has unsubscribed:
+  delete its row from `subscribers.json.restore`, unless a still newer list has
+  it again.
+
+```bash
+# NEWER: the data folder of one newer snapshot. Needs jq; keeps the latest
+# entry of each mark, because the site looks only at the first one it finds.
+flock "$LIST.lock" sh -c 'jq -s "add | group_by(.mark) | map(max_by(.at))" \
+  "$1" "$2" > "$1.new" && mv "$1.new" "$1"' \
+  sh "$LIST.unsubscribed" "$NEWER/subscribers.json.unsubscribed"
+chown -R --reference="$DST" "$DST"
+```
+
+**A damaged unsubscribe record.** The script refuses to run, and so does every
+new sign-up. Do not delete the record. Repair a copy by hand (a JSON array of
+`{ "mark": "...", "at": "<ISO date>" }`, keeping every entry you can read), move
+it into place under `flock "$LIST.lock"`, and merge the backup's record into it
+with the command above, which also gives the files back to the site's user. The
+next unsubscribe on a damaged record keeps its text in
+`subscribers.json.unsubscribed.invalid.<time>` and starts a new one, so if such
+a file exists, merge its entries back the same way before a restore.
 
 ## Trusted proxy
 
@@ -297,7 +452,7 @@ Encryption is per value: `@spy4x/server/env-age64`
 
 ```bash
 deno task env:status   # keygen if none exists yet:
-deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.157.0/env-age64/cli keygen
+deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.160.1/env-age64/cli keygen
 ```
 
 The key lives only in the main checkout's `.age/key.txt` (gitignored). Syncthing

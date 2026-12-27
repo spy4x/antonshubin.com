@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "Код на GitHub",
   "SiteFooter.issue": "Сообщить о проблеме",
   "SiteFooter.quickStart": "Быстрый старт",
-  "SiteFooter.apiDocs": "Документация API",
   "SiteFooter.docs": "Документация",
   "SiteFooter.changelog": "Список изменений",
   "SiteFooter.company": "Автор",
@@ -50,6 +49,11 @@ export default {
   "SubscribeForm.email": "Почта",
   "SubscribeForm.sending": "Отправляем…",
   "SubscribeForm.submit": "Подписаться",
+  "SubscribeForm.botCheckHandoff":
+    "Ещё один шаг: когда проверка ниже будет пройдена, страница сама отправит вашу подписку. Если ничего не произойдёт, нажмите «Подписаться».",
+  "SubscribeForm.botCheckRefused": "Подтвердите, что вы человек, и попробуйте ещё раз.",
+  "SubscribeForm.botCheckNoScript":
+    "Для проверки на робота нужен JavaScript. Включите его в браузере, чтобы подписаться.",
   "SubscriptionConfirm.askAgain": "Получить новую ссылку",
   "SubscriptionConfirm.doneTitle": "Вы подписались",
   "SubscriptionConfirm.doneText":
@@ -148,6 +152,9 @@ export default {
     "Короткое письмо, когда выходит новый пост или что-то запускается. Подписка подтверждается один раз по почте, отписаться можно в один клик.",
   "Blog.readNext": "Читать дальше",
   "Blog.morePosts": "Ещё посты",
+  "Blog.comments": "Комментарии",
+  "Blog.commentByNobody": "Читатель",
+  "Blog.writeComment": "Написать комментарий",
   "Blog.breadcrumb": "Навигационная цепочка",
   "PostFigure.noScript": "Показано с цифрами из поста. Включите JavaScript, чтобы подставить свои.",
   "PostFigure.rssLink": "Попробуйте на сайте: {link}",
@@ -169,6 +176,8 @@ export default {
     "Модель очереди изменений Seed. Настоящая очередь хранится в IndexedDB и отправляет каждую запись со своим ключом идемпотентности.",
   "PostFigure.OfflineSyncDemo.fallback":
     "Без сети новая заметка сохраняется на устройстве с пометкой «Ждёт синхронизации». Когда сеть возвращается, очередь уходит на сервер в том порядке, в каком её писали.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "Показано без сети, одна заметка ждёт синхронизации. Включите JavaScript, чтобы попробовать самому.",
   "PostFigure.CostCalculator.title": "Сколько стоит тариф Pro из демо для вашей команды",
   "PostFigure.CostCalculator.lead":
     "Pro оплачивается за каждого участника. Укажите размер команды.",

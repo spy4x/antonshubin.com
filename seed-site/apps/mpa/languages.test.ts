@@ -5,7 +5,9 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Terms from "./routes/[[lang]]/terms.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
-import { localePath, pathLanguage, segmentLanguage, SITE_LANGUAGES } from "./languages.ts"
+import { listSeparator, localePath, pathLanguage, segmentLanguage } from "./languages.ts"
+import { isSiteLanguage, LANGUAGES, SITE_LANGUAGES, siteLanguage, sitePath } from "@domain/identity"
+import { handler as confirmPage } from "./routes/[[lang]]/subscribe/confirm.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 import { catalogPrice } from "./components/catalog.tsx"
@@ -58,6 +60,29 @@ async function get(app: typeof guarded, path: string) {
 describe("the language segment of an address (#276)", () => {
   it("serves the default language without a prefix", () => {
     expect(segmentLanguage(undefined)).toEqual({ kind: `serve`, language: `en` })
+  })
+
+  it("answers 200 for each language the website serves and 404 for every other one (#2757)", async () => {
+    for (const language of LANGUAGES) {
+      const { status } = await get(routed, localePath(language, `/terms`))
+      expect([language, status]).toEqual([language, SITE_LANGUAGES.includes(language) ? 200 : 404])
+    }
+  })
+
+  it("serves the confirm page a subscriber's mail links, whatever language they asked in (#1119)", async () => {
+    const api = () => Promise.resolve(Response.json({ state: `confirm`, email: `a@example.com` }))
+    const app = new App<State>()
+      .use(pageMiddleware(config, api, () => true))
+      .get("{/:lang}?/subscribe/confirm", languageMiddleware, confirmPage.GET!)
+      .handler()
+    const status = async (path: string) => (await get(app, `${path}?list=news&token=t`)).status
+
+    for (const language of LANGUAGES) {
+      // The address `libs/server/jobs/subscriber-mail.ts` puts in the mail.
+      const linked = `${sitePath(siteLanguage(language), ``)}/subscribe/confirm`
+      expect([language, await status(linked)]).toEqual([language, 200])
+    }
+    expect(await status(`/de/subscribe/confirm`)).toBe(isSiteLanguage(`de`) ? 200 : 404)
   })
 
   it("redirects the default language's own prefix", () => {
@@ -223,6 +248,14 @@ describe("the site is English only (#974)", () => {
   it("serves English at its own address and sends /en/… there", async () => {
     expect((await get(routed, `/terms`)).status).toBe(200)
     expect((await get(routed, `/en/terms`)).location).toBe(`/terms`)
+  })
+
+  it("joins two phrases with the language's own comma", () => {
+    expect(listSeparator(`ar`)).toBe(`، `)
+    expect(listSeparator(`ja`)).toBe(`、`)
+    expect(listSeparator(`zh-CN`)).toBe(`，`)
+    expect(listSeparator(`en`)).toBe(`, `)
+    expect(listSeparator(`de`)).toBe(`, `)
   })
 
   it("draws no language menu, no language links and no hreflang or og:locale:alternate", async () => {

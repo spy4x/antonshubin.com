@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { expect, type Page, test } from "@playwright/test"
 import { watchCspViolations } from "../fixtures/csp.ts"
 
@@ -66,6 +67,17 @@ test("counts the 404 page once it has loaded", async ({ page }) => {
   await expect.poll(() => events(page)).toEqual([
     { name: "not-found", data: { path: "/no-such-page" } },
   ])
+})
+
+test("does not count the 404 page again on a reload", async ({ page }) => {
+  await page.goto("/no-such-page")
+  await expect.poll(() => events(page)).toEqual([
+    { name: "not-found", data: { path: "/no-such-page" } },
+  ])
+
+  await page.reload()
+
+  expect(await events(page)).toEqual([])
 })
 
 // The island swaps the link for the player once pressed, so each way of pressing gets a fresh page.

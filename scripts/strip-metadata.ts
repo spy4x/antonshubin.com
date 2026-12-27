@@ -138,15 +138,27 @@ export async function stripFile(path: string): Promise<number> {
 }
 
 async function trackedAssets(): Promise<string[]> {
-  const { stdout } = await new Deno.Command("git", {
+  const { success, stdout, stderr } = await new Deno.Command("git", {
     args: ["ls-files", "static", "assets"],
   })
     .output()
+  if (!success) {
+    const message = new TextDecoder().decode(stderr).trim()
+    throw new Error(`git could not list the files: ${message}`)
+  }
   return new TextDecoder().decode(stdout).trim().split("\n").filter(Boolean)
 }
 
 if (import.meta.main) {
-  const files = Deno.args.length > 0 ? Deno.args : await trackedAssets()
+  let files = Deno.args
+  if (files.length === 0) {
+    try {
+      files = await trackedAssets()
+    } catch (err) {
+      console.error(`✗ ${(err as Error).message.replaceAll("\n", " ")}`)
+      Deno.exit(1)
+    }
+  }
   let total = 0
   for (const file of files) {
     const saved = await stripFile(file)

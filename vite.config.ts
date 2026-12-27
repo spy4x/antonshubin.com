@@ -1,7 +1,8 @@
-import { defineConfig, type Plugin } from "vite"
+import { defineConfig, type Plugin, type UserConfig } from "vite"
 import { fresh } from "@fresh/plugin-vite"
 import tailwindcss from "@tailwindcss/vite"
 import { PRESET_CSS } from "@spy4x/preact-theme"
+import { imageVersionMap } from "./scripts/image-version-map.ts"
 
 /** The stylesheets that take the preset: the site's, and the palette demo's (#522). */
 const STYLESHEETS = ["/assets/styles.css", "/assets/palette-demo.css"]
@@ -75,8 +76,17 @@ function preactPreset(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(async ({ command }): Promise<UserConfig> => ({
   plugins: [fresh(), preactPreset(), tailwindcss()],
+  // Read only by main.ts, so no client chunk holds it. A dev server has none:
+  // a picture replaced while it runs must not stay cached under its old `v`.
+  define: command === "build"
+    ? {
+      __IMAGE_VERSIONS__: JSON.stringify(
+        await imageVersionMap("static/img", "/img"),
+      ),
+    }
+    : {},
   environments: {
     client: {
       build: {
@@ -95,4 +105,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

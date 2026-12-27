@@ -17,7 +17,6 @@ export default {
   "SiteFooter.source": "الشيفرة على GitHub",
   "SiteFooter.issue": "أبلغ عن مشكلة",
   "SiteFooter.quickStart": "البدء السريع",
-  "SiteFooter.apiDocs": "توثيق API",
   "SiteFooter.docs": "التوثيق",
   "SiteFooter.changelog": "سجل التغييرات",
   "SiteFooter.company": "الشركة",
@@ -49,6 +48,11 @@ export default {
   "SubscribeForm.email": "البريد الإلكتروني",
   "SubscribeForm.sending": "جارٍ الإرسال…",
   "SubscribeForm.submit": "اشترك",
+  "SubscribeForm.botCheckHandoff":
+    "خطوة أخيرة: بعد اجتياز التحقق أدناه، تُرسل هذه الصفحة اشتراكك تلقائيًا. إذا لم يحدث شيء، اضغط «اشترك».",
+  "SubscribeForm.botCheckRefused": "أكّد أنك إنسان، ثم حاول مرة أخرى.",
+  "SubscribeForm.botCheckNoScript":
+    "يحتاج التحقق من الروبوتات إلى JavaScript. فعّله في متصفحك لتشترك.",
   "SubscriptionConfirm.askAgain": "اطلب رابطًا جديدًا",
   "SubscriptionConfirm.doneTitle": "تم اشتراكك",
   "SubscriptionConfirm.doneText":
@@ -146,6 +150,9 @@ export default {
     "رسالة بريد إلكتروني قصيرة حين يُنشر مقال جديد أو يُطلق شيء جديد. تؤكد اشتراكك مرة واحدة عبر البريد الإلكتروني، وتلغيه بنقرة واحدة.",
   "Blog.readNext": "اقرأ أيضًا",
   "Blog.morePosts": "مقالات أخرى",
+  "Blog.comments": "التعليقات",
+  "Blog.commentByNobody": "قارئ",
+  "Blog.writeComment": "اكتب تعليقًا",
   "Blog.breadcrumb": "مسار التنقل",
   "PostFigure.noScript": "معروض بأرقام المقال. فعّل JavaScript لتجرّب أرقامك.",
   "PostFigure.rssLink": "جرّبه على الموقع: {link}",
@@ -167,6 +174,8 @@ export default {
     "نموذج لطابور التغييرات في Seed. الطابور الحقيقي محفوظ في IndexedDB ويرسل كل كتابة مع مفتاح عدم التكرار الخاص بها.",
   "PostFigure.OfflineSyncDemo.fallback":
     "دون اتصال، تُحفظ الملاحظة الجديدة على الجهاز وتحمل علامة «بانتظار المزامنة». وعندما تعود الشبكة، يصل الطابور إلى الخادم بالترتيب الذي كُتب به.",
+  "PostFigure.OfflineSyncDemo.noScript":
+    "معروض دون اتصال، وفيه ملاحظة واحدة بانتظار المزامنة. فعّل JavaScript لتجرّبه بنفسك.",
   "PostFigure.CostCalculator.title": "كم تكلّف خطة Pro في العرض التجريبي فريقك",
   "PostFigure.CostCalculator.lead": "تُحتسب خطة Pro لكل عضو. حدّد حجم فريقك.",
   "PostFigure.CostCalculator.members": "أعضاء الفريق",

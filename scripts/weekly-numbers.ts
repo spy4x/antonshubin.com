@@ -2,18 +2,24 @@
 /**
  * Weekly numbers: visitors, conversions, goals, every event and the top
  * content from Umami, each beside the previous 7 days; stars per repo from
- * GitHub; subscribers and views from YouTube. Prints one markdown table per
- * source and sends a short summary (visitors, conversions, conversion rate)
- * to NTFY. The event names are the ones in docs/analytics.md (#318).
+ * GitHub; subscribers and views from YouTube. The event names are the ones in
+ * docs/analytics.md (#318).
+ *
+ * Run locally, it prints one markdown table per source and sends a short
+ * summary (visitors, conversions, conversion rate) to NTFY. With `CI` set, it
+ * prints one line naming the period and the number of pushes, then one per
+ * push with its outcome, and NTFY gets the summary and the whole report, in
+ * as many pushes as it takes.
  *
  * Run from a Woodpecker cron on Sunday (see `.woodpecker/woodpecker.yml`, the
  * `weekly-numbers` step).
  *
  * This is a reporting script, so per the repo's fail-open rule for
  * non-critical external calls it never throws for a data source that is
- * unconfigured or unreachable: each source is independent, prints a warning
+ * unconfigured or unreachable: each source is independent, reports a warning
  * and an empty section instead, and the run still finishes and still tries
- * to send NTFY. Nothing here needs a value that isn't in `.env.example`.
+ * to send NTFY. Nothing here needs a value that isn't in `.env.example`, apart
+ * from the `CI` variable the pipeline sets.
  */
 
 import {
@@ -115,8 +121,8 @@ export const GOAL_EVENTS = [
   "post-read",
 ]
 
-/** How long one Umami API call may take before it is abandoned. */
-export const UMAMI_TIMEOUT_MS = 10_000
+/** How long one request (Umami, GitHub, YouTube, NTFY) may take, body included. */
+export const REQUEST_TIMEOUT_MS = 10_000
 
 /** Title of the section the NTFY summary is built from. */
 export const UMAMI_STATS_TITLE = "Umami — last 7 days"
@@ -183,7 +189,7 @@ export function umamiSource(
       if (!pending) {
         pending = fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         }).then(async (res) => {
           if (!res.ok) {
             await res.body?.cancel()
@@ -282,6 +288,19 @@ function shown(n: number): string {
   return Number.isFinite(n) ? String(n) : "?"
 }
 
+/**
+ * A thrown error's message without the request values it may quote: http(s)
+ * addresses, a malformed address and a malformed header value. Never print the
+ * error itself: Deno's network errors name the address in their `cause`.
+ */
+export function errorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err)
+  return message
+    .replace(/https?:\/\/[^\s"<>]*[^\s"<>'):,.;]/gi, "")
+    .replace(/(Invalid URL: ')[^']*/, "$1")
+    .replace(/(Invalid header value: ").*(?=")/s, "$1")
+}
+
 async function umamiSection(
   source: UmamiSource | undefined,
   title: string,
@@ -296,7 +315,7 @@ async function umamiSection(
       title,
       headers,
       rows: [],
-      warning: `Umami fetch failed: ${(err as Error).message}`,
+      warning: `Umami fetch failed: ${errorMessage(err)}`,
     }
   }
 }
@@ -760,12 +779,13 @@ export async function fetchGithubStarsSection(
           Accept: "application/vnd.github+json",
           "User-Agent": "antonshubin.com-weekly-numbers",
         },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       const data = await res.json()
       rows.push([repo, String(data.stargazers_count ?? "?")])
     } catch (err) {
-      rows.push([repo, `error: ${(err as Error).message}`])
+      rows.push([repo, `error: ${errorMessage(err)}`])
     }
   }
   return { title, headers, rows }
@@ -789,8 +809,11 @@ export async function fetchYoutubeSection(
   }
   try {
     const url = `https://www.googleapis.com/youtube/v3/channels` +
-      `?part=statistics&id=${channelId}&key=${apiKey}`
-    const res = await fetch(url)
+      `?part=statistics&id=${channelId}`
+    const res = await fetch(url, {
+      headers: { "X-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    })
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
     const data = await res.json()
     const stats = data.items?.[0]?.statistics
@@ -808,23 +831,26 @@ export async function fetchYoutubeSection(
       title,
       headers,
       rows: [],
-      warning: `YouTube fetch failed: ${(err as Error).message}`,
+      warning: `YouTube fetch failed: ${errorMessage(err)}`,
     }
   }
 }
 
-/** Sends `message` to the configured NTFY topic. Fails open: never throws. */
+/**
+ * Sends `message` to the configured NTFY topic. Fails open: never throws.
+ * Returns false only when a configured push failed.
+ */
 export async function sendNtfy(
   message: string,
   env: EnvReader = Deno.env,
   title = "Weekly numbers",
-): Promise<void> {
+): Promise<boolean> {
   const url = env.get("NTFY_URL")
   const topic = env.get("NTFY_TOPIC")
   const token = env.get("NTFY_TOKEN")
   if (!url || !topic) {
     console.warn("  ⚠ NTFY_URL or NTFY_TOPIC not set — skipped the push")
-    return
+    return true
   }
   try {
     const res = await fetch(`${url.replace(/\/$/, "")}/${topic}`, {
@@ -834,12 +860,42 @@ export async function sendNtfy(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: message,
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
     console.log("  ✓ NTFY push sent")
+    return true
   } catch (err) {
-    console.warn(`  ⚠ NTFY push failed: ${(err as Error).message}`)
+    console.warn(`  ⚠ NTFY push failed: ${errorMessage(err)}`)
+    return false
   }
+}
+
+/** ntfy's default largest message, in UTF-8 bytes. */
+const NTFY_MAX_BYTES = 4096
+
+/**
+ * Cuts `message` into parts of at most `NTFY_MAX_BYTES` that join back into
+ * it. A part ends before the last `## ` heading that fits, else at the last
+ * line end; only a line too long for one push is cut, between characters.
+ */
+export function splitPush(message: string): string[] {
+  const buffer = new Uint8Array(NTFY_MAX_BYTES)
+  const parts: string[] = []
+  let rest = message
+  while (rest) {
+    // `read` counts what fits in the buffer and never splits a surrogate pair.
+    const { read } = new TextEncoder().encodeInto(rest, buffer)
+    let cut = read
+    if (read < rest.length) {
+      const heading = rest.lastIndexOf("\n## ", read - 1)
+      const end = heading === -1 ? rest.lastIndexOf("\n", read - 1) : heading
+      if (end !== -1) cut = end + 1
+    }
+    parts.push(rest.slice(0, cut))
+    rest = rest.slice(cut)
+  }
+  return parts
 }
 
 async function main() {
@@ -862,14 +918,30 @@ async function main() {
     fetchYoutubeSection(),
   ])
   const notice = eventRenameNotice(now)
+  const report = formatReport(sections, notice ? [notice] : [])
+  let pushes = [buildNtfySummary(sections)]
 
-  console.log(`\n${formatReport(sections, notice ? [notice] : [])}\n`)
-
-  for (const s of sections) {
-    if (s.warning) console.warn(`  ⚠ ${s.title}: ${s.warning}`)
+  // In CI the report goes out in the pushes, and the log leaves it out.
+  if (Deno.env.get("CI")) {
+    pushes = splitPush(`${pushes[0]}\n\n${report}`)
+    const day = new Date(now).toISOString().slice(0, 10)
+    console.log(
+      `Weekly report for the 7 days to ${day}: ${pushes.length} pushes`,
+    )
+  } else {
+    console.log(`\n${report}\n`)
+    for (const s of sections) {
+      if (s.warning) console.warn(`  ⚠ ${s.title}: ${s.warning}`)
+    }
   }
 
-  await sendNtfy(buildNtfySummary(sections))
+  for (const [i, message] of pushes.entries()) {
+    const title = pushes.length === 1
+      ? "Weekly numbers"
+      : `Weekly numbers (${i + 1}/${pushes.length})`
+    // A red step starts the CI notifier; the remaining parts are still sent.
+    if (!await sendNtfy(message, Deno.env, title)) Deno.exitCode = 1
+  }
 }
 
 if (import.meta.main) {

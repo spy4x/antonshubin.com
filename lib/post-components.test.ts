@@ -281,7 +281,7 @@ const POSTS_WITH_COMPONENTS: Record<string, string[]> = {
   "claude-codex-antigravity-200-plans": ["PlanWeekCalculator"],
 }
 
-Deno.test("toDevToMarkdown leaves a post without components byte for byte", async () => {
+Deno.test("toDevToMarkdown preserves posts without components or a recording byte for byte", async () => {
   let checked = 0
   for await (const file of Deno.readDir("content/blog")) {
     if (!file.name.endsWith(".md")) continue
@@ -289,6 +289,14 @@ Deno.test("toDevToMarkdown leaves a post without components byte for byte", asyn
     if (Object.hasOwn(POSTS_WITH_COMPONENTS, slug)) continue
     const body = postBody(await Deno.readTextFile(`content/blog/${file.name}`))
     const url = `https://antonshubin.com/blog/${slug}`
+    if (slug === "motorcycle-squeak-ai") {
+      assert(
+        toDevToMarkdown(body, url).includes(
+          `[Watch with captions](${url}#recording)`,
+        ),
+      )
+      continue
+    }
     assertEquals(toDevToMarkdown(body, url), body, file.name)
     checked++
   }
@@ -491,4 +499,10 @@ Deno.test("the step-vs-rate explorer renders Carbon's result and a table of all 
     .map((m) => m[1])
   assertEquals(rows, AGENT_ARMS.map((a) => a.label))
   assertStringIncludes(table, ">$5.21</td>")
+  // Nothing is changed yet, so Reset holds its place but cannot be reached.
+  const reset = html.match(
+    /<button[^>]*class="([^"]*)"[^>]*>Reset to measured values<\/button>/,
+  )
+  assert(reset, "no reset button")
+  assert(reset[1].split(" ").includes("invisible"), reset[1])
 })

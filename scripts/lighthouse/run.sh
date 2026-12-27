@@ -40,6 +40,12 @@ fi
 export CHROME_PATH
 
 SCRATCH=$(mktemp -d)
+# Lighthouse's runs (runner.ts, turns.ts): packages from the committed deno.lock beside them,
+# frozen, outside deno.json; each command adds the folders it may write. --allow-run stays
+# unrestricted: limited to Chrome's path, chrome.kill() fails and leaves Chrome running.
+LIGHTHOUSE_FLAGS=(--no-prompt --allow-env --allow-sys --allow-net --allow-read --allow-run
+  --no-config "--lock=$HERE/deno.lock" --frozen --node-modules-dir=none
+  --minimum-dependency-age=1440)
 # Each server runs under `timeout`, which leads its own process group: cleanup signals the whole
 # group, so the real server (and nginx's worker) stops, not only `timeout`. The runner shares this
 # script's group, so it gets its own TERM, and stops its Chrome itself; the profile folder in the
@@ -162,8 +168,8 @@ same_as_base() {
   start_nginx base-nginx "$SCRATCH/base-nginx" "$nginx_port" "$port" ||
     { red "the base's nginx did not start"; return 1; }
   code=0
-  step turns 1200 deno run -A --no-config --no-lock --node-modules-dir=none \
-    --minimum-dependency-age=1440 "$HERE/turns.ts" "$SCRATCH/changed.json" \
+  step turns 1200 deno run "${LIGHTHOUSE_FLAGS[@]}" --allow-write="$SCRATCH" \
+    "$HERE/turns.ts" "$SCRATCH/changed.json" \
     "http://127.0.0.1:$NGINX_PORT" "http://127.0.0.1:$nginx_port" "$SCRATCH/chrome" \
     "$HERE/lighthouserc.json" || code=$?
   case $code in
@@ -207,13 +213,13 @@ wait_for site "${SERVER_GROUPS[-1]}" "http://127.0.0.1:$SITE_PORT/"
 
 start_nginx nginx "$SCRATCH" "$NGINX_PORT" "$SITE_PORT"
 
-# Run from the scratch folder, outside deno.json, deno.lock and node_modules: a tool for this check
-# only, pinned in chrome.ts, with the repository's minimum dependency age. The packages stay in
-# the Deno cache: no node_modules folder. In the background, so a signal to this script runs the
-# traps at once instead of after Lighthouse finishes.
+# Run from the scratch folder, outside deno.json, its lock and node_modules: a tool for this check
+# only, pinned in chrome.ts and locked in deno.lock here, with the repository's minimum dependency
+# age. The packages stay in the Deno cache: no node_modules folder. In the background, so a signal
+# to this script runs the traps at once instead of after Lighthouse finishes.
 cd "$SCRATCH"
 LIGHTHOUSE_DOUBTFUL_FILE="$SCRATCH/doubtful.json" \
-  deno run -A --no-config --no-lock --node-modules-dir=none --minimum-dependency-age=1440 \
+  deno run "${LIGHTHOUSE_FLAGS[@]}" --allow-write="$ROOT/.lighthouseci/reports,$SCRATCH" \
   "$HERE/runner.ts" "$HERE/lighthouserc.json" "$ROOT/.lighthouseci/reports" \
   "http://127.0.0.1:$NGINX_PORT" "$SCRATCH/chrome" "$@" &
 RUNNER=$!

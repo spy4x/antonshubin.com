@@ -11,7 +11,14 @@ import { NewTabHint } from "../components/NewTabHint.tsx"
 import { useHydrated } from "../components/use-hydrated.ts"
 import { proof } from "../lib/proof.ts"
 import { embedUrl, NEW_TAB_LABEL } from "../lib/meet-embed.ts"
-import { briefPrefill, isEmptyBrief } from "../lib/brief-prefill.ts"
+import {
+  BRIEF_MAX,
+  BRIEF_TOO_LONG,
+  briefPrefill,
+  isEmptyBrief,
+  NAME_MAX,
+  NAME_TOO_LONG,
+} from "../lib/brief-prefill.ts"
 import { emailError } from "../lib/email-error.ts"
 import { type BriefErrorReason, eventAttrs, track } from "../lib/analytics.ts"
 import { BOOK_LABEL, BRIEF_LABEL } from "../lib/nav.ts"
@@ -74,14 +81,32 @@ type FieldErrors = Partial<
 const SEND_FAILED =
   "Your brief didn't send. Try again in a minute, or email me directly."
 
+/** What a 429 says, from its Retry-After seconds. */
+function tooManyMessage(retryAfter: string | null): string {
+  const seconds = Number(retryAfter)
+  if (!Number.isFinite(seconds) || seconds <= 0) return SEND_FAILED
+  const minutes = Math.ceil(seconds / 60)
+  const [count, unit] = minutes < 60
+    ? [minutes, "minute"]
+    : [Math.ceil(minutes / 60), "hour"]
+  return `Your brief didn't send. Try again in ${count} ${unit}${
+    count === 1 ? "" : "s"
+  }, or email me directly.`
+}
+
 /** Every invalid field's error, in the order the form shows the fields. */
 function validate(form: FormState, serviceTitle?: string): FieldErrors {
   const errors: FieldErrors = {}
   if (!form.name.trim()) errors["lead-name"] = "Enter your name"
+  else if (form.name.trim().length > NAME_MAX) {
+    errors["lead-name"] = NAME_TOO_LONG
+  }
   const email = emailError(form.email)
   if (email) errors["lead-email"] = email
   if (isEmptyBrief(form.techStack, serviceTitle)) {
     errors["lead-stack"] = "Tell me what you need help with"
+  } else if (form.techStack.trim().length > BRIEF_MAX) {
+    errors["lead-stack"] = BRIEF_TOO_LONG
   }
   return errors
 }
@@ -123,6 +148,9 @@ export default function LeadForm(
     }
   }
 
+  // When the form mounted, on the browser's monotonic clock.
+  const mountedAt = useSignal(performance.now())
+
   // Focus moves to the success heading once the submit succeeds, so a screen
   // reader announces it — see the note on the success wrapper below for why
   // focus rather than a live region.
@@ -163,9 +191,7 @@ export default function LeadForm(
           ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
             ? { sourceOther: sourceOther.value }
             : {}),
-          // When the page opened, not when this code started: the server's
-          // three-second bot check must count the time someone spent typing.
-          _t: performance.timeOrigin,
+          _elapsed: performance.now() - mountedAt.value,
           [HONEYPOT_FIELD]: trap?.value ?? "",
         }),
       })
@@ -178,6 +204,9 @@ export default function LeadForm(
           if (typeof body?.error === "string" && body.error) {
             message = body.error
           }
+        }
+        if (resp.status === 429) {
+          message = tooManyMessage(resp.headers.get("Retry-After"))
         }
         throw new Error(message)
       }

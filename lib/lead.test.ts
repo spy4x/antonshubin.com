@@ -1,24 +1,33 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
-import {
-  acceptLead,
-  type AcceptLeadDeps,
-  leadService,
-  validateLead,
-} from "./lead.ts"
+import { leadService, validateLead } from "./lead.ts"
+import { type LeadMailDeps, notifyOwner } from "./lead-mail.ts"
 import { catalogItem } from "./catalog.ts"
 import { fakeRelay, fakeSender, recordingLog } from "../test/fake-mail.ts"
 
 function setup() {
   const relay = fakeRelay()
   const log = recordingLog()
-  const deps: AcceptLeadDeps = {
+  const deps: LeadMailDeps = {
     sender: fakeSender(relay),
     contactEmail: "owner@example.com",
     relay: "smtp.example.test:465",
     log,
-    now: () => Date.parse("2026-09-26T00:00:00.000Z"),
   }
   return { relay, deps }
+}
+
+/** The route's two steps without the store: validate, then mail. */
+function acceptLead(payload: unknown, deps: LeadMailDeps) {
+  const result = validateLead(payload)
+  if (!result.ok) {
+    return {
+      status: 400,
+      body: { error: result.error },
+      mail: Promise.resolve(false),
+    }
+  }
+  const mail = notifyOwner(result.data, deps)
+  return { status: 200, body: { ok: true }, mail }
 }
 
 // `_website` is the honeypot the form always sends empty (#733).
@@ -128,14 +137,13 @@ Deno.test("refuses a brief that holds only the service prefill, and mails nothin
 })
 
 Deno.test("refuses a filled honeypot and accepts an empty or blank one", () => {
-  const now = Date.now()
   const lead = { ...LEAD, email: "jane@example.com" }
   assertEquals(
-    validateLead({ ...lead, _website: "https://spam.example.com" }, now).ok,
+    validateLead({ ...lead, _website: "https://spam.example.com" }).ok,
     false,
   )
-  assertEquals(validateLead({ ...lead, _website: "   " }, now).ok, true)
-  assertEquals(validateLead({ ...lead, _website: "" }, now).ok, true)
+  assertEquals(validateLead({ ...lead, _website: "   " }).ok, true)
+  assertEquals(validateLead({ ...lead, _website: "" }).ok, true)
 })
 
 Deno.test("refuses a lead posted without the honeypot field, and mails nothing", async () => {
@@ -174,4 +182,52 @@ Deno.test("mails where the visitor found me on its own line, and nothing for an 
       source,
     )
   }
+})
+
+Deno.test("refuses a brief sent under 3 s after the form mounted, and no other", () => {
+  const lead = { ...LEAD, email: "jane@example.com" }
+  const cases: [Record<string, unknown>, boolean][] = [
+    [{ _elapsed: 2999 }, false],
+    [{ _elapsed: -1 }, false],
+    [{ _elapsed: 3000 }, true],
+    [{}, true],
+    [{ _elapsed: "soon" }, true],
+    [{ _elapsed: null }, true],
+    [{ _elapsed: NaN }, true],
+    // A page open during the deploy still sends `_t`, here from a fast clock.
+    [{ _t: Date.now() + 5 * 60_000 }, true],
+  ]
+  for (const [extra, ok] of cases) {
+    assertEquals(
+      validateLead({ ...lead, ...extra }).ok,
+      ok,
+      `${Object.entries(extra)}`,
+    )
+  }
+  assertEquals(validateLead({ ...lead, _elapsed: 1 }), {
+    ok: false,
+    error: "Please wait a moment before submitting",
+  })
+})
+
+Deno.test("accepts a name of 200 characters and refuses 201, counted without outer spaces", () => {
+  const lead = { ...LEAD, email: "jane@example.com" }
+  for (const name of ["n".repeat(200), `  ${"n".repeat(200)}  `]) {
+    assertEquals(validateLead({ ...lead, name }).ok, true)
+  }
+  assertEquals(validateLead({ ...lead, name: "n".repeat(201) }), {
+    ok: false,
+    error: "Shorten your name to 200 characters or fewer",
+  })
+})
+
+Deno.test("accepts a description of 10,000 characters and refuses 10,001, counted without outer spaces", () => {
+  const lead = { ...LEAD, email: "jane@example.com" }
+  for (const techStack of ["d".repeat(10_000), `\n ${"d".repeat(10_000)} \n`]) {
+    assertEquals(validateLead({ ...lead, techStack }).ok, true)
+  }
+  assertEquals(validateLead({ ...lead, techStack: "d".repeat(10_001) }), {
+    ok: false,
+    error: "Shorten your description to 10,000 characters or fewer",
+  })
 })

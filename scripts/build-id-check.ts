@@ -5,6 +5,8 @@
  * Fresh appends `?__frsh_c=<build id>` to asset URLs in the server's HTML and
  * bakes the same id into the client bundle, where hydration rewrites `src` and
  * `srcset` with it. When the two differ, every hydrated image downloads twice.
+ * Pictures under `/img/` carry a content version instead
+ * (lib/image-versions.ts), so the id is on stylesheets, scripts and `/video/`.
  * Fresh picks a random id when the build has no git and no id in its env, so
  * the Dockerfile passes `BUILD_ID` in as `DENO_DEPLOYMENT_ID`, and this check
  * proves on the live site that it worked.
@@ -16,7 +18,7 @@
 /** How long one read of the page or the client script may take. */
 export const CHECK_TIMEOUT_MS = 10_000
 
-/** The page the check reads: it renders islands and versioned images. */
+/** The page the check reads: it renders islands, styles and `/video/` posters. */
 export const CHECK_PATH = "/tools"
 
 /** What the check reads out of a server-rendered page. */

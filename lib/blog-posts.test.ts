@@ -1,6 +1,7 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import {
   byNewest,
+  coverMail,
   coverWebp,
   fillProof,
   LETTER_FIELDS_FROM,
@@ -147,12 +148,13 @@ const ALL_COVER_FILES = [
   "cover-full.webp",
   "cover-full-480.webp",
   "cover-zoom.webp",
+  "cover-mail.jpg",
 ]
 
 const WITH_COVER = (path: string) =>
   VALID.replace("/img/blog/ship-it-today/cover.png", path)
 
-Deno.test("a cover PNG under static/img with its six WebP copies beside it is kept", () => {
+Deno.test("a cover PNG under static/img with its six WebP copies and mail JPEG beside it is kept", () => {
   const dir = coverDir({ ok: ALL_COVER_FILES })
   try {
     const post = parseBlogArticle(
@@ -169,12 +171,13 @@ Deno.test("a cover PNG under static/img with its six WebP copies beside it is ke
       wholeSmall: "/img/blog/ok/cover-full-480.webp",
       zoom: "/img/blog/ok/cover-zoom.webp",
     })
+    assertEquals(coverMail(post.coverImage), "/img/blog/ok/cover-mail.jpg")
   } finally {
     Deno.removeSync(dir, { recursive: true })
   }
 })
 
-Deno.test("a missing cover or alt, a cover outside static/img, of another type, or without its WebP copies fails naming the file", () => {
+Deno.test("a missing cover or alt, a cover outside static/img, of another type, or without its WebP copies or mail JPEG fails naming the file", () => {
   const dir = coverDir({
     ok: ALL_COVER_FILES,
     "no-webp": ALL_COVER_FILES.filter((f) => f !== "cover.webp"),
@@ -185,6 +188,7 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
       (f) => f !== "cover-full-480.webp",
     ),
     "no-zoom": ALL_COVER_FILES.filter((f) => f !== "cover-zoom.webp"),
+    "no-mail": ALL_COVER_FILES.filter((f) => f !== "cover-mail.jpg"),
   })
   Deno.writeFileSync(`${dir}/secret.png`, new Uint8Array([1]))
   try {
@@ -219,6 +223,10 @@ Deno.test("a missing cover or alt, a cover outside static/img, of another type, 
       [
         WITH_COVER("/img/blog/no-zoom/cover.png"),
         "/img/blog/no-zoom/cover-zoom.webp is not a file under",
+      ],
+      [
+        WITH_COVER("/img/blog/no-mail/cover.png"),
+        "/img/blog/no-mail/cover-mail.jpg is not a file under",
       ],
       [
         variant('coverImage: "/img/blog/ship-it-today/cover.png"\n', ""),
@@ -272,6 +280,29 @@ Deno.test("every post's cover is a 1000x420 PNG", () => {
       [view.getUint32(16), view.getUint32(20)],
       [1000, 420],
       `${slug}: ${coverImage}`,
+    )
+  }
+})
+
+/** A JPEG's [width, height], read from its start-of-frame segment. */
+function jpegSize(jpeg: Uint8Array): number[] | undefined {
+  const view = new DataView(jpeg.buffer, jpeg.byteOffset, jpeg.byteLength)
+  if (view.getUint16(0) !== 0xffd8) return undefined
+  for (let at = 2; jpeg[at] === 0xff; at += 2 + view.getUint16(at + 2)) {
+    // SOF0, SOF1 and SOF2: baseline, extended and progressive.
+    if (jpeg[at + 1] >= 0xc0 && jpeg[at + 1] <= 0xc2) {
+      return [view.getUint16(at + 7), view.getUint16(at + 5)]
+    }
+  }
+}
+
+Deno.test("every post's cover-mail.jpg is a 1000x420 JPEG under 100 KB", () => {
+  for (const { slug, coverImage } of blogArticles) {
+    const jpeg = Deno.readFileSync(`static${coverMail(coverImage)}`)
+    assertEquals(jpegSize(jpeg), [1000, 420], `${slug}: cover-mail.jpg`)
+    assert(
+      jpeg.byteLength < 100_000,
+      `${slug}: cover-mail.jpg is ${jpeg.byteLength} bytes`,
     )
   }
 })

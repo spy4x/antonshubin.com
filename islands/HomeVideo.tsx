@@ -6,8 +6,8 @@ import { NewTabHint } from "../components/NewTabHint.tsx"
 import { FACT_LINK } from "../components/fact-link.ts"
 import { useHydrated } from "../components/use-hydrated.ts"
 
-/** The self-hosted 9:16 still: the short's thumbnail cropped above YouTube's overlay text. */
-const POSTER = { src: "/img/home/video-poster.webp", width: 540, height: 960 }
+/** The size of the self-hosted 9:16 still the server passes as `poster`. */
+const POSTER = { width: 540, height: 960 }
 
 /** A 1x1 transparent GIF: the large poster's `<img>` until its 1024px `<source>` matches. */
 const BLANK_PIXEL =
@@ -45,8 +45,10 @@ const hideBroken = {
  * thumbnail, and the hidden thumbnail is never fetched on a wide screen.
  */
 export default function HomeVideo(
-  { videoId, label, caption, length }: {
+  { videoId, poster, label, caption, length }: {
     videoId: string
+    /** The still's address, versioned by the server. */
+    poster: string
     /** The play link's name, before its length. */
     label: string
     /** The visible line beside or under the poster. */
@@ -113,7 +115,7 @@ export default function HomeVideo(
           >
             <span class="relative block w-24 shrink-0 aspect-[9/16] overflow-hidden rounded-lg border border-rule bg-lamp lg:w-full lg:rounded-xl">
               <img
-                src={POSTER.src}
+                src={poster}
                 width={POSTER.width}
                 height={POSTER.height}
                 alt=""
@@ -126,7 +128,7 @@ export default function HomeVideo(
               <picture class="hidden lg:block h-full w-full">
                 <source
                   media="(min-width: 1024px)"
-                  srcset={POSTER.src}
+                  srcset={poster}
                   type="image/webp"
                 />
                 <img

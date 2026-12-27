@@ -2,6 +2,7 @@ import { Marked, Parser, Renderer, TextRenderer } from "marked"
 import type { Tokens } from "marked"
 import type { ImageSize } from "@spy4x/platform/universal/image-size"
 import { outboundTo } from "./analytics.ts"
+import { versionedImage } from "./image-versions.ts"
 import {
   POST_COMPONENTS,
   type PostComponentRegistry,
@@ -276,6 +277,12 @@ function cleanUrl(href: string): string | null {
   }
 }
 
+const clip = "/video/blog/rear-wheel-squeak"
+
+function isRecording(token: Tokens.Generic) {
+  return token.type === "link" && token.href === `${clip}.mp4`
+}
+
 /**
  * A private `Marked` instance, scoped to blog posts only. `marked.use()` on
  * the shared default export would leak this renderer into every other
@@ -459,7 +466,17 @@ blogMarked.use({
       const only = tokens.filter((t) =>
         !(t.type === "text" && t.raw.trim() === "")
       )
-      if (only.length !== 1 || only[0].type !== "image") return false
+      if (only.length !== 1) return false
+      if (isRecording(only[0])) {
+        return `<figure id="recording"><div class="relative">
+<video controls playsinline preload="none" width="960" height="800" aria-label="Rear wheel squeak, original and filtered" poster="${clip}.webp" src="${clip}.mp4"><track kind="captions" srclang="en" label="English" src="${clip}.vtt"></video>
+<button type="button" class="absolute inset-0 m-auto size-16 cursor-pointer rounded-full bg-scrim-strong text-scrim-foreground shadow-lg ring-2 ring-current focus-visible:outline-4 focus-visible:outline-offset-4" aria-label="Play recording" hidden>
+<svg aria-hidden="true" class="mx-auto size-8" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3v18l15-9z"/></svg>
+</button></div><figcaption>${
+          this.parser.parseInline(only)
+        }</figcaption></figure>\n`
+      }
+      if (only[0].type !== "image") return false
       const image = only[0] as Tokens.Image
       if (cleanUrl(image.href) === null) return false
       const img = this.parser.parseInline([image]).replace(
@@ -516,7 +533,7 @@ blogMarked.use({
       )
       const cleanHref = cleanUrl(href)
       if (cleanHref === null) return alt
-      let out = `<img src="${cleanHref}" alt="${alt}"`
+      let out = `<img src="${versionedImage(cleanHref)}" alt="${alt}"`
       if (title) out += ` title="${escapeNoEncode(title)}"`
       const size = imageSizes.get(href)
       if (size) {
@@ -717,7 +734,7 @@ export function postBody(markdown: string): string {
  * Markdown fallback, then "Try it on antonshubin.com" with a link to the
  * component on the post. `postUrl` is the post's link as Dev.to readers get
  * it, already tagged for the `devto` channel (`scripts/utm.ts`'s
- * `channelUrl()`); the component's anchor is set as its fragment. Everything
+ * `channelUrl()`). A standalone recording gets a linked poster. Everything
  * else in the body, code blocks included, stays byte for byte.
  */
 export function toDevToMarkdown(
@@ -734,6 +751,13 @@ export function toDevToMarkdown(
     blogMarked.walkTokens(tokens, checkRawHtmlTag)
     if (componentError) throw componentError
     return tokens.map((token) => {
+      if (
+        token.type === "paragraph" && token.tokens?.length === 1 &&
+        isRecording(token.tokens[0])
+      ) {
+        const watch = new URL("#recording", url)
+        return `[![Play recording](${clip}.webp)](${watch})\n\n[Watch with captions](${watch}) · ${token.raw}`
+      }
       if (token.type !== "postComponent") return token.raw
       const { entry, props, anchor } = (token as ComponentToken).use
       const link = new URL(url)

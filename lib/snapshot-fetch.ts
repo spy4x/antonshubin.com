@@ -81,6 +81,41 @@ interface GithubRepo {
   default_branch: string
 }
 
+/** What GitHub says about a repository. */
+export type GithubFacts = Omit<RepoSnapshot, "ci"> & { defaultBranch: string }
+
+/** One repository's stars, licence, last push and default branch. */
+export async function githubFacts(
+  fetcher: Fetcher,
+  repo: string,
+  githubToken?: string,
+): Promise<GithubFacts> {
+  const gh = await getJson<GithubRepo>(
+    fetcher,
+    `https://api.github.com/repos/${repo}`,
+    githubToken ? { Authorization: `Bearer ${githubToken}` } : {},
+  )
+  return {
+    stars: gh.stargazers_count,
+    licence: gh.license?.spdx_id ?? null,
+    pushedAt: gh.pushed_at,
+    defaultBranch: gh.default_branch,
+  }
+}
+
+/** The CI status of `branch` in Woodpecker repository `repoId`, or null with no push run. */
+export async function branchCi(
+  fetcher: Fetcher,
+  repoId: number,
+  branch: string,
+): Promise<CiSnapshot | null> {
+  const pipelines = await getJson<WoodpeckerPipeline[]>(
+    fetcher,
+    `${WOODPECKER}/api/repos/${repoId}/pipelines?perPage=50`,
+  )
+  return latestBranchPipeline(pipelines, branch, repoId)
+}
+
 /** One repository's stars, licence, last push and CI status (null without a pipeline id). */
 export async function snapshotRepo(
   fetcher: Fetcher,
@@ -88,21 +123,16 @@ export async function snapshotRepo(
   repoId: number | undefined,
   githubToken?: string,
 ): Promise<RepoSnapshot> {
-  const gh = await getJson<GithubRepo>(
+  const { defaultBranch, ...facts } = await githubFacts(
     fetcher,
-    `https://api.github.com/repos/${repo}`,
-    githubToken ? { Authorization: `Bearer ${githubToken}` } : {},
+    repo,
+    githubToken,
   )
-  const pipelines = repoId === undefined ? [] : await getJson<
-    WoodpeckerPipeline[]
-  >(fetcher, `${WOODPECKER}/api/repos/${repoId}/pipelines?perPage=50`)
   return {
-    stars: gh.stargazers_count,
-    licence: gh.license?.spdx_id ?? null,
-    pushedAt: gh.pushed_at,
+    ...facts,
     ci: repoId === undefined
       ? null
-      : latestBranchPipeline(pipelines, gh.default_branch, repoId),
+      : await branchCi(fetcher, repoId, defaultBranch),
   }
 }
 

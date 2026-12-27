@@ -19,8 +19,8 @@
 # (.github/workflows/browser.yml). `build` stays because branch protection
 # requires this workflow's status: with no step left it would only clone, and
 # still report green. A push to main runs `build` and `unit`. The `nightly` cron
-# on main runs every step here but weekly-numbers, and pushes to NTFY when one
-# fails (docs/testing.md, "Continuous integration").
+# on main runs every step here but weekly-numbers and its notifier, and pushes
+# to NTFY when one fails (docs/testing.md, "Continuous integration").
 when:
   - event: push
     branch: main
@@ -80,9 +80,9 @@ steps:
   # build that version launches, its libraries and fonts, so no step downloads
   # a browser.
   # Here the shards, video-cut and lighthouse run on the nightly cron only; a
-  # pull request runs them on GitHub Actions. None runs on a push to main: the
-  # merged commit's pull request already ran them, and a run after the merge
-  # cannot stop it (#720).
+  # pull request runs them on GitHub Actions, unless it changes only seed-site/,
+  # which they cannot see. None runs on a push to main: the pull request already
+  # did what it needed, and a run after the merge cannot stop it (#720).
   browser-1:
     image: &playwright mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     commands:
@@ -153,14 +153,16 @@ steps:
   # secrets as weekly-numbers. Runs only when an earlier step failed.
   notify-nightly:
     image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
-    commands:
+    # Shared with notify-weekly-numbers; only NTFY_TITLE differs.
+    commands: &notify
       - >-
           deno eval 'const e = (k) => Deno.env.get(k);
           const r = await fetch(e("NTFY_URL").replace(/[/]$$/, "") + "/" + e("NTFY_TOPIC"),
-          { method: "POST", headers: { Title: "antonshubin.com: nightly CI failed", Authorization: "Bearer " + e("NTFY_TOKEN") },
-          body: e("CI_PIPELINE_URL") });
+          { method: "POST", headers: { Title: e("NTFY_TITLE"), Authorization: "Bearer " + e("NTFY_TOKEN") },
+          body: e("CI_PIPELINE_URL"), signal: AbortSignal.timeout(10_000) });
           if (!r.ok) throw new Error(r.status + " " + r.statusText)'
     environment:
+      NTFY_TITLE: "antonshubin.com: nightly CI failed"
       NTFY_URL:
         from_secret: ntfy_url
       NTFY_TOPIC:
@@ -174,7 +176,7 @@ steps:
       status: [failure]
 
   # Sunday numbers report: visitors/pages/referrers/CTA events (Umami), stars
-  # (GitHub), subscribers/views (YouTube) — printed as markdown and pushed to
+  # (GitHub), subscribers/views (YouTube), pushed as a markdown report to
   # NTFY. Fires only on the "weekly-numbers" cron trigger, never on push or
   # pull_request, and no build or test step runs on this trigger. See
   # docs/weekly-numbers.md for the one-time cron setup and the env vars this
@@ -207,3 +209,22 @@ steps:
     when:
       event: cron
       cron: weekly-numbers
+
+  # The report's push is its only product, so a red weekly-numbers step, a
+  # refused push included, sends the pipeline's link instead.
+  notify-weekly-numbers:
+    image: denoland/deno:2.9.7@sha256:fa335acdf6b72106eda2cb6a8cb5f4187e7630e357467489db4b2e7352d5e432
+    commands: *notify
+    environment:
+      NTFY_TITLE: "antonshubin.com: weekly numbers failed"
+      NTFY_URL:
+        from_secret: ntfy_url
+      NTFY_TOPIC:
+        from_secret: ntfy_topic
+      NTFY_TOKEN:
+        from_secret: ntfy_token
+    depends_on: [weekly-numbers]
+    when:
+      event: cron
+      cron: weekly-numbers
+      status: [failure]

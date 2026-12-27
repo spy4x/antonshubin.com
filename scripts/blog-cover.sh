@@ -4,13 +4,13 @@
 # (the post page, at most 720px wide) and, when that is wider than 480px,
 # cover-full-480.webp, and as cover-zoom.webp (the lightbox, at blog-meme.sh's
 # own size, at most 1000px), then centred on a 1000x420 canvas over a blurred
-# copy of itself as cover.png (Dev.to, newsletter), cover.webp, cover-720.webp
-# and cover-480.webp (the /blog list), all in static/img/blog/<slug>/. A
-# 1000x420 picture with no captions is kept as cover.png itself, so a rerun
-# adds no loss. The post's own cover.png as <image> is never written: with a
-# cover-full.webp beside it nothing changes, without one only the others are
-# made. Prints the post's coverSize line. Arguments and captions as in
-# blog-meme.sh:
+# copy of itself as cover.png (Dev.to), cover-mail.jpg (the newsletter),
+# cover.webp, cover-720.webp and cover-480.webp (the /blog list), all in
+# static/img/blog/<slug>/. A 1000x420 picture with no captions is kept as
+# cover.png itself, so a rerun adds no loss. The post's own cover.png as
+# <image> is never written: with a cover-full.webp beside it nothing changes,
+# without one only the others are made. Prints the post's coverSize line.
+# Arguments and captions as in blog-meme.sh:
 #
 #   scripts/blog-cover.sh <slug> <image> ["x y w h CAPTION [dark]"]...
 set -euo pipefail
@@ -38,6 +38,7 @@ else
     \( "$full" -resize 1000x420 \) -gravity center -compose over \
     -composite -strip "$dir/cover.png"
 fi
+magick "$dir/cover.png" -strip -interlace Plane -sampling-factor 4:2:0 -quality 75 "$dir/cover-mail.jpg"
 magick "$dir/cover.png" -quality 80 -strip "$dir/cover.webp"
 magick "$dir/cover.png" -resize 720x -quality 80 -strip "$dir/cover-720.webp"
 magick "$dir/cover.png" -resize 480x -quality 80 -strip "$dir/cover-480.webp"
@@ -47,8 +48,8 @@ magick "$dir/cover.png" -resize 480x -quality 80 -strip "$dir/cover-480.webp"
 # sharp.
 cp "$full" "$dir/cover-zoom.webp"
 magick "$full" -resize "720x>" -quality 60 -strip "$full"
-files="cover.png, cover.webp, cover-720.webp, cover-480.webp, cover-full.webp"
-files="$files, cover-zoom.webp"
+files="cover.png, cover-mail.jpg, cover.webp, cover-720.webp, cover-480.webp"
+files="$files, cover-full.webp, cover-zoom.webp"
 # A full cover 480px wide or less is its own small copy (lib/blog-posts.ts).
 if [ "$(magick identify -format '%w' "$full")" -gt 480 ]; then
   magick "$full" -resize 480x -quality 80 -strip "$dir/cover-full-480.webp"

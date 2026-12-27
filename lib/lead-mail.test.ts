@@ -4,7 +4,13 @@ import {
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
 import { type Lead, notifyOwner } from "./lead-mail.ts"
-import { fakeRelay, fakeSender, recordingLog } from "../test/fake-mail.ts"
+import { createSiteSender } from "./mail.ts"
+import {
+  fakeRelay,
+  fakeSender,
+  recordingLog,
+  TEST_SMTP,
+} from "../test/fake-mail.ts"
 
 const LEAD: Lead = {
   name: "Jane Doe",
@@ -13,7 +19,7 @@ const LEAD: Lead = {
 }
 const RELAY = "smtp.example.test:465"
 
-Deno.test("logs the lead instead of sending when SMTP is not configured", async () => {
+Deno.test("says SMTP is not configured, without the lead, when there is no sender", async () => {
   const log = recordingLog()
   const sent = await notifyOwner(LEAD, {
     sender: null,
@@ -22,12 +28,10 @@ Deno.test("logs the lead instead of sending when SMTP is not configured", async 
     log,
   })
   assertEquals(sent, false)
-  assertEquals(log.lines, [
-    `[LEAD] SMTP not configured, logging lead: ${JSON.stringify(LEAD)}`,
-  ])
+  assertEquals(log.lines, ["[LEAD] SMTP not configured, lead not mailed"])
 })
 
-Deno.test("logs the lead instead of sending when no contact address is set", async () => {
+Deno.test("sends nothing and logs no lead when no contact address is set", async () => {
   const relay = fakeRelay()
   const log = recordingLog()
   const sent = await notifyOwner(LEAD, {
@@ -38,10 +42,7 @@ Deno.test("logs the lead instead of sending when no contact address is set", asy
   })
   assertEquals(sent, false)
   assertEquals(relay.mails.length, 0)
-  assertStringIncludes(
-    log.lines[0],
-    "[LEAD] SMTP not configured, logging lead:",
-  )
+  assertEquals(log.lines, ["[LEAD] SMTP not configured, lead not mailed"])
 })
 
 Deno.test("mails the lead to the contact address with the name, email and tech stack", async () => {
@@ -102,6 +103,36 @@ for (const behaviour of ["refuse-recipient", "drop-connection"] as const) {
   })
 }
 
+for (
+  const [reply, expected] of [
+    ["Message failed: 550 ", "550 rejected"],
+    ["Invalid login: 535-", "535 rejected"],
+    ["Message failed: quoted 550 ", "SMTP send failed"],
+  ]
+) {
+  Deno.test(`logs only the status at the start of the wrapped reply "${reply}"`, async () => {
+    const log = recordingLog()
+    const lead = {
+      ...LEAD,
+      name: "Ann",
+      techStack: "Ann Marmalade Observatory",
+    }
+    const sender = createSiteSender(TEST_SMTP, () => ({
+      sendMail() {
+        throw new Error(reply + lead.techStack)
+      },
+    }))
+    const sent = await notifyOwner(lead, {
+      sender,
+      contactEmail: "owner@example.com",
+      relay: RELAY,
+      log,
+    })
+    assertEquals(sent, false)
+    assertEquals(log.errors, [`[LEAD] failed: ${expected}`])
+  })
+}
+
 Deno.test("sets Reply-To on the owner's mail to the visitor's address", async () => {
   const relay = fakeRelay()
   await notifyOwner(LEAD, {
@@ -114,73 +145,4 @@ Deno.test("sets Reply-To on the owner's mail to the visitor's address", async ()
     JSON.stringify(relay.mails[0].replyTo),
     "jane@example.com",
   )
-})
-
-Deno.test("hands a lead the relay refused to keep, and logs that it was kept without its contents", async () => {
-  const log = recordingLog()
-  const kept: Lead[] = []
-  const sent = await notifyOwner(LEAD, {
-    sender: fakeSender(fakeRelay("drop-connection")),
-    contactEmail: "owner@example.com",
-    relay: RELAY,
-    keep: (lead) => {
-      kept.push(lead)
-      return Promise.resolve()
-    },
-    log,
-  })
-  assertEquals(sent, false)
-  assertEquals(kept, [LEAD])
-  assertStringIncludes(
-    log.errors.join("\n"),
-    "[LEAD] kept the lead for a retry",
-  )
-  for (const line of [...log.lines, ...log.errors]) {
-    assert(!line.includes("jane@example.com"), line)
-    assert(!line.includes("single dot"), line)
-  }
-})
-
-Deno.test("keeps nothing for a lead that was sent", async () => {
-  const kept: Lead[] = []
-  await notifyOwner(LEAD, {
-    sender: fakeSender(fakeRelay()),
-    contactEmail: "owner@example.com",
-    relay: RELAY,
-    keep: (lead) => {
-      kept.push(lead)
-      return Promise.resolve()
-    },
-    log: recordingLog(),
-  })
-  assertEquals(kept, [])
-})
-
-Deno.test("logs why a failed lead could not be kept, without the lead", async () => {
-  const log = recordingLog()
-  const sent = await notifyOwner(LEAD, {
-    sender: fakeSender(fakeRelay("drop-connection")),
-    contactEmail: "owner@example.com",
-    relay: RELAY,
-    keep: () => Promise.reject(new Error("read-only file system")),
-    log,
-  })
-  assertEquals(sent, false)
-  assertStringIncludes(
-    log.errors.join("\n"),
-    "[LEAD] could not keep the lead: read-only file system",
-  )
-  assert(!log.errors.join("\n").includes("jane@example.com"))
-})
-
-Deno.test("does not claim a lead was kept when the store declined it", async () => {
-  const log = recordingLog()
-  await notifyOwner(LEAD, {
-    sender: fakeSender(fakeRelay("drop-connection")),
-    contactEmail: "owner@example.com",
-    relay: RELAY,
-    keep: () => Promise.resolve(false),
-    log,
-  })
-  assert(!log.errors.join("\n").includes("kept the lead"), log.errors.join())
 })

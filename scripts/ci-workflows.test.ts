@@ -5,6 +5,8 @@ interface Condition {
   event?: string | string[]
   branch?: string
   evaluate?: string
+  cron?: string
+  status?: string[]
   path?: { include?: string[]; exclude?: string[]; on_empty?: boolean }
 }
 interface Workflow {
@@ -16,6 +18,7 @@ interface Workflow {
       when?: Condition | Condition[]
       image: string
       commands: string[]
+      environment?: Record<string, string | { from_secret: string }>
       depends_on?: (string | { name: string; optional?: boolean })[]
     }
   >
@@ -31,7 +34,9 @@ interface GitHubJob {
   permissions?: unknown
   "continue-on-error"?: unknown
   env?: Record<string, string>
+  outputs?: Record<string, string>
   steps: {
+    id?: string
     uses?: string
     with?: Record<string, string | number>
     run?: string
@@ -56,7 +61,14 @@ const github = parse(githubText) as {
   concurrency: unknown
   jobs: Record<string, GitHubJob>
 }
-const { shard, "video-cut": videoCut, unit, lighthouse, browser } = github.jobs
+const {
+  changes,
+  shard,
+  "video-cut": videoCut,
+  unit,
+  lighthouse,
+  browser,
+} = github.jobs
 const githubSteps = Object.values(github.jobs).flatMap((job) => job.steps)
 const runs = (steps: { run?: string }[]) =>
   steps.flatMap(({ run }) => run ? [run] : [])
@@ -134,6 +146,93 @@ Deno.test("Lighthouse waits for unit, and for every browser shard that runs", ()
     "unit",
     ...SHARDS.map((n) => `browser-${n}`),
   ])
+})
+
+Deno.test("a failed weekly run starts notify-weekly-numbers and nothing else notifies", () => {
+  const weekly = Object.entries(full.steps).filter(([, s]) =>
+    [s.when ?? []].flat().some((c) => c.cron === "weekly-numbers")
+  )
+  assertEquals(weekly.map(([name]) => name), [
+    "weekly-numbers",
+    "notify-weekly-numbers",
+  ])
+  const notify = full.steps["notify-weekly-numbers"]
+  assertEquals(notify.when, {
+    event: "cron",
+    cron: "weekly-numbers",
+    status: ["failure"],
+  })
+  assertEquals(notify.depends_on, ["weekly-numbers"])
+})
+
+Deno.test("notify-nightly runs only when the nightly failed", () => {
+  const notify = full.steps["notify-nightly"]
+  assertEquals(notify.when, {
+    event: "cron",
+    cron: "nightly",
+    status: ["failure"],
+  })
+  assertEquals(notify.depends_on, ["unit", "video-cut", "lighthouse"])
+})
+
+/** Runs a notifier's command as Woodpecker would, and returns what it pushed. */
+async function pushedBy(name: string) {
+  const step = full.steps[name]
+  const code = step.commands.join("\n").replaceAll("$$", "$")
+    .match(/^deno eval '([^']*)'$/)?.[1]
+  assert(code, `${name} runs no single deno eval`)
+  let pushed: unknown
+  const server = Deno.serve(
+    { hostname: "127.0.0.1", port: 0, onListen: () => {} },
+    async (request) => {
+      pushed = {
+        path: new URL(request.url).pathname,
+        title: request.headers.get("Title"),
+        authorization: request.headers.get("Authorization"),
+        body: await request.text(),
+      }
+      return new Response("{}")
+    },
+  )
+  try {
+    const { success } = await new Deno.Command(Deno.execPath(), {
+      args: ["eval", code],
+      env: {
+        ...step.environment,
+        NTFY_URL: `http://127.0.0.1:${server.addr.port}/`,
+        NTFY_TOPIC: "topic",
+        NTFY_TOKEN: "placeholder",
+        CI_PIPELINE_URL: "https://ci.example.com/1",
+      } as Record<string, string>,
+      signal: AbortSignal.timeout(60_000),
+    }).output()
+    assert(success, `${name} failed`)
+    return pushed
+  } finally {
+    await server.shutdown()
+  }
+}
+
+Deno.test("each notifier pushes its own title and the pipeline's link", async () => {
+  for (
+    const [name, title] of [
+      ["notify-nightly", "antonshubin.com: nightly CI failed"],
+      ["notify-weekly-numbers", "antonshubin.com: weekly numbers failed"],
+    ]
+  ) {
+    const step = full.steps[name]
+    for (const key of ["NTFY_URL", "NTFY_TOPIC", "NTFY_TOKEN"]) {
+      assertEquals(step.environment?.[key], {
+        from_secret: key.toLowerCase(),
+      })
+    }
+    assertEquals(await pushedBy(name), {
+      path: "/topic",
+      title,
+      authorization: "Bearer placeholder",
+      body: "https://ci.example.com/1",
+    })
+  }
 })
 
 Deno.test("GitHub runs on a pushed pull request only, never on a title or body edit", () => {
@@ -252,27 +351,80 @@ Deno.test("GitHub and Woodpecker use the same images and Deno version", () => {
   }
 })
 
-Deno.test("the browser check fails unless every other GitHub job succeeded", () => {
+/** The jobs a pull request changing only `seed-site/` skips. */
+const SKIPPABLE = ["shard", "video-cut", "lighthouse"]
+
+Deno.test("GitHub answers only-seed-site only when nothing else changed", () => {
+  // `HEAD^1` of the merge commit is the base. git's exit 1 (another path
+  // changed) and 128 (it failed) both write nothing, so every job runs.
+  assertEquals(changes, {
+    "runs-on": "ubuntu-latest",
+    "timeout-minutes": 5,
+    outputs: { "only-seed-site": "${{ steps.diff.outputs.only-seed-site }}" },
+    steps: [
+      { uses: unit.steps[0].uses, with: { "fetch-depth": 2 } },
+      {
+        id: "diff",
+        run: [
+          "if git diff --quiet HEAD^1 HEAD -- . ':(exclude)seed-site'; then",
+          '  echo "only-seed-site=true" >> "$GITHUB_OUTPUT"',
+          "fi",
+          "",
+        ].join("\n"),
+      },
+    ],
+  })
+})
+
+Deno.test("only the shards, video-cut and Lighthouse can be skipped, for seed-site alone", () => {
+  // `!cancelled()` runs them when `changes` itself failed. `unit` reads
+  // seed-site/.woodpecker/ci.yml, so it always runs.
+  for (const [name, job] of Object.entries(github.jobs)) {
+    if (name === "browser") continue
+    const skippable = SKIPPABLE.includes(name)
+    assertEquals(job.needs, skippable ? ["changes"] : undefined, name)
+    assertEquals(
+      job.if,
+      skippable
+        ? "${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}"
+        : undefined,
+      `${name} has another skip condition in .github/workflows/browser.yml`,
+    )
+  }
+})
+
+Deno.test("the browser check accepts a skipped job only for a seed-site change", () => {
   // Branch protection requires this one name. A skipped job reads as a pass
-  // there, so it always runs and compares each need's result itself.
-  const others = Object.keys(github.jobs).filter((name) => name !== "browser")
-  assertEquals(browser.needs, others)
+  // there, so it always runs and compares each need's result itself, in a
+  // fixed order: GitHub documents none for `needs.*`.
+  const order = ["changes", "unit", ...SKIPPABLE]
+  assertEquals(
+    order.toSorted(),
+    Object.keys(github.jobs).filter((name) => name !== "browser").toSorted(),
+  )
+  assertEquals(browser.needs, order)
   assertEquals(browser.if, "always()")
   assertEquals(browser.steps, [{
-    env: { RESULTS: "${{ join(needs.*.result, ' ') }}" },
-    run: `echo "$RESULTS"\ntest "$RESULTS" = "${
-      others.map(() => "success").join(" ")
-    }"\n`,
+    env: {
+      RESULTS: [
+        "${{ needs.changes.outputs.only-seed-site }}",
+        ...order.map((name) => `\${{ needs.${name}.result }}`),
+      ].join(" "),
+    },
+    // The second pattern is unit and the three skippable jobs, whatever the
+    // answer and however `changes` ended.
+    run: [
+      'echo "$RESULTS"',
+      'case "$RESULTS" in',
+      '  "true success success skipped skipped skipped") ;;',
+      '  *" success success success success") ;;',
+      "  *) exit 1 ;;",
+      "esac",
+      "",
+    ].join("\n"),
   }])
   for (const [name, job] of Object.entries(github.jobs)) {
     assertEquals(job["continue-on-error"], undefined, `${name} hides failures`)
-    if (name !== "browser") {
-      assertEquals(
-        job.if,
-        undefined,
-        `${name} can be skipped: remove its \`if\` in .github/workflows/browser.yml`,
-      )
-    }
     for (const step of job.steps) {
       assertEquals(step["continue-on-error"], undefined, `${name} hides one`)
       assertEquals(step.if, undefined, `${name} skips a step`)

@@ -103,6 +103,23 @@ function themeRadio(theme: "dark" | "light"): HTMLInputElement | null {
   )
 }
 
+/**
+ * Scrolls into view, after the palette closes, the focused control of `demo`
+ * and then, after a component pick, the stage, wherever focus is. The library
+ * gives focus back without scrolling. `nearest` leaves what is in view alone
+ * and honours the root's scroll padding, which keeps clear of the phone tab
+ * bar. The stage goes last, so it wins when both cannot fit.
+ */
+function keepInView(demo: HTMLElement | null, picked: { current: boolean }) {
+  const focused = document.activeElement
+  if (demo?.contains(focused)) focused!.scrollIntoView({ block: "nearest" })
+  if (picked.current) {
+    demo?.querySelector("[data-palette-stage]")
+      ?.scrollIntoView({ block: "nearest" })
+  }
+  picked.current = false
+}
+
 /** Props of {@link PaletteDemoLive}. */
 export interface PaletteDemoProps {
   /** How many components the search holds, for its placeholder. */
@@ -139,6 +156,8 @@ export function PaletteDemoLive(
   // The query the palette last filtered by: what the reader had typed at the pick.
   const lastQuery = useRef("")
   const openedOnce = useRef(false)
+  // Set by a component pick, for the close that follows it.
+  const pickedNow = useRef(false)
   const toasts = useMemo(() => createToastStore(), [])
   const apple = useApplePlatform()
 
@@ -277,6 +296,7 @@ export function PaletteDemoLive(
     })
     const reason = matchReason(query, component.name)
     picked.value = { component, reason }
+    pickedNow.current = true
     announcement.value = [
       `${component.name}, from ${packageName(component.from)}.`,
       reason,
@@ -333,11 +353,13 @@ export function PaletteDemoLive(
             debounce={0}
             defaultQuery={chipQuery.value ?? ""}
             onSelect={pick}
+            onOpenChange={(open) =>
+              !open && keepInView(root.current, pickedNow)}
             labels={{
               ...PALETTE_LABELS,
               placeholder: PALETTE_LABELS.placeholder(count),
             }}
-            class="h-12! text-base!"
+            class="h-12! scroll-my-4 text-base!"
           />
           {/* palette:end */}
           <div>
@@ -372,7 +394,7 @@ export function PaletteDemoLive(
       </div>
       <div
         data-palette-stage={shown ? "filled" : "empty"}
-        class="min-w-0 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
+        class="min-w-0 scroll-mt-4 md:scroll-mb-4 rounded-lg border border-subtle bg-surface p-4 sm:p-6 lg:col-span-7"
       >
         {shown
           ? (

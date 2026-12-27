@@ -130,7 +130,7 @@ Deno.test("a post's letter is 600px wide with the cover first, then the intro, t
   assertStringIncludes(letter.html, "max-width:600px")
   assertStringIncludes(
     letter.html,
-    `src="${BASE}/img/blog/a-post/cover.png" alt="A cover"`,
+    `src="${BASE}/img/blog/a-post/cover-mail.jpg" alt="A cover"`,
   )
   assertStringIncludes(letter.html, "Why I wrote it.")
   assertEquals(letter.html.includes("Search snippet"), false)

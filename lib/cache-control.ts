@@ -30,6 +30,8 @@ export interface CacheInput {
   status: number
   /** The Cache-Control header the route already set, if any. */
   current: string | null
+  /** The address carries the `?v=` of the picture's current content. */
+  versioned?: boolean
 }
 
 /**
@@ -46,10 +48,10 @@ export interface CacheInput {
  * A error is never cached, nor is a static file's redirect, then
  * assets/images/static files, then a route's own deliberate `no-store`
  * (routes/unsubscribe.tsx shows one subscriber's address), then the tools
- * pages and the core pages.
+ * pages, and the core pages with the post, project and service pages.
  */
 export function cacheControlFor(
-  { pathname, status, current }: CacheInput,
+  { pathname, status, current, versioned }: CacheInput,
 ): string | undefined {
   // Never cache an error. A 404 for a core page (for example /hackathons
   // while its list is empty) would otherwise stay in browsers and at the edge
@@ -66,6 +68,14 @@ export function cacheControlFor(
 
   // Content-hashed assets — cache forever (fingerprint = immutable)
   if (isAsset(pathname)) return "public, max-age=31536000, immutable"
+
+  // A picture asked for by its current version: a change gives it a new
+  // address, so keep it a year (docs/cache-control.md "Picture versions"). A
+  // stale or missing `v` falls through: a year under an old address would
+  // outlive a revert to that version.
+  if (isImage(pathname) && versioned) {
+    return "public, max-age=31536000, immutable"
+  }
 
   // Images, videos and small static root files (rare changes) — cache 7 days,
   // serve stale while refreshing. Checked before the `current` no-store
@@ -109,10 +119,12 @@ export function cacheControlFor(
   // visitors for days. Cloudflare treats HTML as DYNAMIC (above), so the
   // browser is the only cache and the server load does not change. The short
   // stale-while-revalidate keeps a stale list from showing for long: a day
-  // of it would still serve the old /blog on the first visit back.
+  // of it would still serve the old /blog on the first visit back. A post,
+  // project or service page shares the tier, so an edit shows as soon.
   if (
     CORE_PAGES.has(pathname) || pathname === "/search.json" ||
-    pathname.startsWith("/blog/topic/")
+    pathname.startsWith("/blog/") || pathname.startsWith("/work/") ||
+    pathname.startsWith("/catalog/")
   ) {
     return "public, max-age=300, stale-while-revalidate=60"
   }

@@ -8,7 +8,6 @@ import Layout from "./routes/_layout.tsx"
 import { handler as searchPage } from "./routes/[[lang]]/search.tsx"
 import { handler as searchJson } from "./routes/[[lang]]/search.json.ts"
 import { API_DOCS_PATH } from "./api-docs.ts"
-import { DOCS_PATH } from "./docs-site.ts"
 import { localePath, SITE_LANGUAGES } from "./languages.ts"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { SITE_PAGES } from "./pages.ts"
@@ -147,11 +146,14 @@ describe("/search", () => {
     expect(body).toContain(`Type what you are looking for`)
   })
 
-  it("offers the docs and the demo when nothing matches", async () => {
+  it("offers the work and how I work when nothing matches", async () => {
     const { body } = await get(`/search?q=zzqqxx`)
     const none = body.match(/data-e2e="search-page-none"[\s\S]*?<\/section>/)?.[0] ?? ``
-    expect(none).toContain(`href="${DOCS_PATH}"`)
-    expect(none).toContain(`href="https://app.example.com/try" rel="nofollow"`)
+    const links = [...none.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)]
+    expect(links.map(([, href, text]) => [href, text])).toEqual([
+      [`/work`, `Work`],
+      [`/how-i-work`, `How I work`],
+    ])
   })
 
   it("searches only the first MAX_QUERY_LENGTH characters of a long query", async () => {

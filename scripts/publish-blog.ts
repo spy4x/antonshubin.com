@@ -35,6 +35,7 @@ import {
   type PostAnnouncement,
 } from "./send-newsletter.ts"
 import { pingIndexNow } from "@/lib/indexnow.ts"
+import { SSH_OPTIONS } from "./ssh-options.ts"
 
 /** Production, hardcoded like `scripts/devto.ts`: the live check and every link point here. */
 export const SITE = "https://antonshubin.com"
@@ -331,10 +332,15 @@ async function remoteSend(
   }
 }
 
+/** The `ssh` arguments that run `command` on cloudlab. */
+export function sshArgs(command: string): string[] {
+  return [...SSH_OPTIONS, "cloudlab", command]
+}
+
 /** Pipes `stdin` into `ssh cloudlab <command>`, showing the remote output as it runs. */
 async function sshRun(command: string, stdin: string): Promise<number> {
   const child = new Deno.Command("ssh", {
-    args: ["cloudlab", command],
+    args: sshArgs(command),
     stdin: "piped",
     stdout: "inherit",
     stderr: "inherit",

@@ -21,7 +21,7 @@ export default function CaseScreenTour(
     frame: "plain" | "phone"
     /** The tab list's accessible name: the section's heading. */
     label: string
-    /** The tour is the page's hero: its first screenshot gets `fetchpriority="high"`. */
+    /** The tour is the page's hero: its first screenshot gets `fetchpriority="high"`, else it is lazy. */
     hero?: boolean
     /** Number the tabs: on for a sequence of steps, off for screens grouped by job. */
     numbered?: boolean
@@ -35,6 +35,7 @@ export default function CaseScreenTour(
         frame={frame}
         numbered={numbered}
         fetchPriority={hero ? "high" : undefined}
+        lazy={!hero}
         label={label}
         closeLabel="Close"
         previousLabel="Previous screenshot"

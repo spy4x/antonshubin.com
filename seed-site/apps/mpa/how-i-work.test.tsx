@@ -1,6 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
-import { App } from "@spy4x/preact-server"
+import { App, asset } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import HowIWork, { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-work.tsx"
@@ -160,7 +160,8 @@ describe(`the How I work page`, () => {
 
   it(`answers every question in a disclosure with a #faq-<id> anchor, the fit question last`, async () => {
     const html = await howIWork()
-    const at = FAQS.map((faq) => html.indexOf(`<div id="faq-${faq.id}"`))
+    // The margin leaves room above the answer for the question and the sticky header.
+    const at = FAQS.map((faq) => html.indexOf(`<div id="faq-${faq.id}" class="faq-anchor"`))
 
     expect(at.every((index) => index >= 0)).toBe(true)
     expect(at).toEqual([...at].sort((a, b) => a - b))
@@ -191,7 +192,7 @@ describe(`the How I work page`, () => {
         `weekly working software, and free bug fixes for 30 days.`,
     )
     expect(html).toContain(`content="${HOW_I_WORK_HEAD.description}"`)
-    expect(html).toContain(`content="https://www.example.com/og/how-i-work.png"`)
+    expect(html).toContain(`content="https://www.example.com${asset(`/og/how-i-work.png`)}"`)
     expect(HOW_I_WORK_UPDATED).toBe(`2026-12-20`)
     expect(SITE_PAGES.map((page) => page.path)).toContain(`/how-i-work`)
   })

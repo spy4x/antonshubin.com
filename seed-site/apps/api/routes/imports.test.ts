@@ -8,6 +8,7 @@ import {
   IMPORT_FILE_MAX_BYTES,
   IMPORT_REVIEW_ROWS_MAX,
   ImportCheckQuery,
+  ImportError,
   ImportStatus,
   type ImportSummary,
 } from "@domain/imports"
@@ -27,6 +28,7 @@ import {
   createImportOptionsHandler,
   createImportUndoHandler,
   type ImportHandlerDependencies,
+  importReadLimit,
 } from "../features/imports/handlers.ts"
 import { createImportsRoute } from "./imports.ts"
 
@@ -92,14 +94,21 @@ function readImport(): ImportSummary {
 }
 
 /** The route on the real handlers, over an in-memory store that records every write. */
-function app(userId: number | null = STARTER, kind = noteImportKind) {
+function app(
+  userId: number | null = STARTER,
+  kind = noteImportKind,
+  readLimit = importReadLimit(),
+  refuseCreate?: ImportError,
+) {
   const writes: string[] = []
   const stored = readImport()
   const dependencies: ImportHandlerDependencies = {
     roleOf: (groupId, user) => Promise.resolve(groupId === GROUP_ID ? ROLES[user] ?? null : null),
     kinds: [kind],
+    readLimit,
     imports: {
       create: (input) => {
+        if (refuseCreate) return Promise.reject(refuseCreate)
         writes.push(`create ${input.fileName} ${input.file.byteLength}`)
         return Promise.resolve({ ...stored, id: input.id, status: ImportStatus.READING })
       },
@@ -177,6 +186,23 @@ describe("uploading a file", () => {
     expect(response.status).toBe(413)
     expect((await apiError(response)).reason).toBe(`FILE_TOO_LARGE`)
     expect(writes).toEqual([])
+  })
+
+  it("answers 409 UPLOADS_PENDING with the repository's words when the group has too many waiting imports", async () => {
+    const message = `This group already has 5 imports waiting. Finish or cancel one first.`
+    const { hono } = app(
+      STARTER,
+      noteImportKind,
+      importReadLimit(),
+      new ImportError(`UPLOADS_PENDING`, message),
+    )
+    const response = await hono.request(`${base}?kind=notes&name=notes.csv`, {
+      method: `POST`,
+      headers: origin,
+      body: FILE,
+    })
+    expect(response.status).toBe(409)
+    expect(await apiError(response)).toMatchObject({ reason: `UPLOADS_PENDING`, message })
   })
 
   it("refuses a file past the kind's own cap, an ending it does not take and an unknown kind", async () => {
@@ -321,6 +347,20 @@ describe("checking and saving", () => {
     expect(writes).toEqual([])
   })
 
+  it("answers 429 IMPORT_BUSY with Retry-After while the same import is being checked", async () => {
+    const readLimit = importReadLimit()
+    const release = readLimit.tryEnter(`check:${IMPORT_ID}`)
+    const { hono } = app(STARTER, noteImportKind, readLimit)
+    const response = await hono.request(`${base}/${IMPORT_ID}/check`, {
+      method: `POST`,
+      headers: json,
+      body: JSON.stringify({ mapping: { title: 0, body: 1 } }),
+    })
+    release?.()
+    expect([response.status, response.headers.get(`retry-after`)]).toEqual([429, `1`])
+    expect(await apiError(response)).toMatchObject({ reason: `IMPORT_BUSY` })
+  })
+
   it("refuses a mapping to a column the file lacks before queueing the save", async () => {
     const { hono, writes } = app()
     const response = await hono.request(`${base}/${IMPORT_ID}/commit`, {
@@ -437,6 +477,7 @@ describe("a check of a kind with a review", () => {
     const dependencies = {
       roleOf: () => Promise.resolve(GroupRole.EDITOR),
       kinds: [kind],
+      readLimit: importReadLimit(),
       imports: {
         get: () => Promise.resolve(readImport()),
         read: (kind: Parameters<typeof readRows>[0]) => readRows(kind, FILE, READ_CONTEXT),

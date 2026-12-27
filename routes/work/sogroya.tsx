@@ -4,6 +4,7 @@ import { CaseFrame } from "../../components/case-frame/CaseFrame.tsx"
 import { findWorkProject } from "../../lib/work.ts"
 import { projectScreenshots } from "../../lib/data.ts"
 import { webpForPng } from "../../lib/image-path.ts"
+import { versionedImage } from "../../lib/image-versions.ts"
 import { WhatIBuilt } from "../../components/case-frame/CaseParts.tsx"
 import CaseScreenTour from "../../islands/CaseScreenTour.tsx"
 
@@ -35,7 +36,7 @@ export default define.page(function SogroyaPage(ctx) {
     label: shot.alt,
     text: STEP_TEXT[i],
     image: {
-      src: webpForPng(shot.src) ?? shot.src,
+      src: versionedImage(webpForPng(shot.src) ?? shot.src),
       alt: shot.alt,
       width: shot.width ?? 780,
       height: shot.height ?? 1688,
