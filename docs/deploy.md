@@ -252,7 +252,9 @@ directory is in the same bind-mounted, backed-up directory as the list.
 Clients can send a UUID in the optional `Idempotency-Key` header on
 `POST /api/lead`. Reuse it when retrying the same brief. The route lowercases
 the UUID and rejects empty, repeated or malformed keys with 400 before counting
-the request toward the client limit. Valid retries count toward that limit.
+the request toward the client limit. Valid retries count toward that limit. The
+form keeps a UUIDv7 in memory for unchanged retries, even as the time on the
+page changes. Submitting different fields or reloading starts a new brief.
 
 When given a submission ID, the outbox joins simultaneous retries and recognizes
 the last 4096 successful submissions for up to 24 hours in this process. It

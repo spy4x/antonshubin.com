@@ -11,6 +11,7 @@
 // from the plain `deno task test` glob instead of widening that task's
 // permissions for every test file.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { UUID_V7_PATTERN } from "@spy4x/platform/universal/uuid"
 import type { Browser, Page, Route } from "playwright"
 import { startSite } from "./harness.ts"
 import {
@@ -25,6 +26,11 @@ import {
   WHOLE_RING,
 } from "./browser.ts"
 import { catalogItem } from "../lib/catalog.ts"
+import { createLeadOutbox } from "../lib/lead-outbox.ts"
+import { createLeadStore } from "../lib/lead-store.ts"
+import { leadOutbox } from "../lib/site-outbox.ts"
+import { handler } from "../routes/api/lead.ts"
+import { fakeRelay, fakeSender, recordingLog } from "./fake-mail.ts"
 
 const FOCUS_TIMEOUT_MS = WAIT_MS
 // Longer than the panels' 500ms CSS transition, so the scroll sampler below
@@ -1205,6 +1211,140 @@ Deno.test("before the brief form's code starts, neither Enter nor Send submits i
     assertEquals(page.url(), url)
     assertEquals(await page.inputValue("#lead-name"), "Ada Lovelace")
     assertEquals(await page.isEnabled(SUBMIT_SELECTOR), true)
+  })
+})
+
+Deno.test("a lost brief response costs one save and mail across retries, but a new form sends again (#1193)", async () => {
+  await withLeadForm("/book", async (page) => {
+    const dir = await Deno.makeTempDir()
+    const original = leadOutbox.deliver
+    try {
+      const relay = fakeRelay()
+      const store = createLeadStore({ dir })
+      let saves = 0
+      const outbox = createLeadOutbox({
+        store: {
+          ...store,
+          save(lead, now) {
+            saves++
+            return store.save(lead, now)
+          },
+        },
+        sender: fakeSender(relay),
+        log: recordingLog(),
+        contactEmail: "owner@example.com",
+        relay: "smtp.example.com:465",
+        alert: null,
+      })
+      leadOutbox.deliver = async (...args) => {
+        const answer = await outbox.deliver(...args)
+        await answer.done
+        return answer
+      }
+      const keys: string[] = []
+      const elapsed: number[] = []
+      const statuses: number[] = []
+      await page.route("**/api/lead", async (route) => {
+        const request = route.request()
+        const headers = request.headers()
+        keys.push(headers["idempotency-key"])
+        elapsed.push(request.postDataJSON()._elapsed)
+        const req = new Request(request.url(), {
+          method: request.method(),
+          headers,
+          body: request.postData(),
+        })
+        const info = {
+          remoteAddr: { transport: "tcp", hostname: "192.0.2.6", port: 1 },
+        }
+        const response =
+          await (handler.POST as (ctx: unknown) => Promise<Response>)({
+            req,
+            info,
+            state: {},
+          })
+        statuses.push(response.status)
+        if (statuses.length === 1) return route.abort("failed")
+        await route.fulfill({
+          status: response.status,
+          json: await response.json(),
+        })
+      })
+      for (const first of [true, false]) {
+        if (!first) await openLeadForm(page, page.url())
+        // Move past the three-second bot check without sleeping.
+        await page.evaluate(() => {
+          const now = performance.now.bind(performance)
+          performance.now = () => now() + 3000
+        })
+        await page.fill("#lead-name", "Ada Lovelace")
+        await page.fill("#lead-email", "ada@example.com")
+        await page.fill("#lead-stack", "Deno + Fresh")
+        if (first) {
+          await clickSubmitButtonWithoutScrolling(page)
+          await page.locator("#lead-form-error").waitFor()
+          assertEquals(statuses, [200])
+        }
+        await sendAndWaitForSuccess(page)
+        assertEquals([saves, relay.mails.length], first ? [1, 1] : [2, 2])
+      }
+      assertEquals(statuses, [200, 200, 200])
+      assert(elapsed[1] > elapsed[0])
+      assertEquals(keys[1], keys[0])
+      assert(keys[2] !== keys[0])
+      for (const key of keys) assert(UUID_V7_PATTERN.test(key))
+    } finally {
+      leadOutbox.deliver = original
+      await Deno.remove(dir, { recursive: true })
+    }
+  })
+})
+
+Deno.test("a refused brief keeps its key until the submitted fields change (#1193)", async () => {
+  await withLeadForm("/", async (page) => {
+    const keys: string[] = []
+    await page.route("**/api/lead", (route) => {
+      keys.push(route.request().headers()["idempotency-key"])
+      return route.fulfill({
+        status: 400,
+        json: { error: `Refused ${keys.length}` },
+      })
+    })
+    await submitAndSettle(page)
+    assertEquals(keys, [])
+    await page.fill("#lead-name", "Ada Lovelace")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.fill("#lead-stack", "Deno + Fresh")
+    const submit = async () => {
+      const next = keys.length + 1
+      await page.locator("[data-lead-form] form").evaluate(
+        (form: HTMLFormElement) => {
+          form.requestSubmit()
+          form.requestSubmit()
+        },
+      )
+      await page.getByText(`Refused ${next}`, { exact: true }).waitFor()
+    }
+    await submit()
+    await submit()
+    assertEquals(keys, [keys[0], keys[0]])
+    await page.fill("#lead-name", "Ada")
+    await submit()
+    await page.fill("#lead-email", "brief@example.com")
+    await submit()
+    await page.fill("#lead-stack", "Deno")
+    await submit()
+    await page.selectOption("#lead-source", "other")
+    await submit()
+    await page.fill("#lead-source-other", "A podcast")
+    await submit()
+    await page.locator('[name="_website"]').evaluate((el: HTMLInputElement) =>
+      el.value = "trap"
+    )
+    await submit()
+    assertEquals(keys.length, 8)
+    for (const key of keys) assert(UUID_V7_PATTERN.test(key))
+    assertEquals(new Set(keys).size, 7)
   })
 })
 
