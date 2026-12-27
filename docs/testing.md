@@ -256,7 +256,9 @@ last compound of the selector (`section .c:visible`) or use
   each control's focus ring is whole at 360 px (`ringSides()` in
   `test/browser.ts`), and that the panel fits its `max-height` on phones with
   every error shown. It checks the wait shown for a 429 and that a brief posts
-  how long the page was open (`_elapsed`), including time before hydration.
+  how long the page was open (`_elapsed`), including time before hydration. The
+  lost-response test routes the browser request through the POST handler and
+  counts saves and fake relay deliveries across a retry and a fresh form.
 - The lead and newsletter form browser tests hold back scripts while a visitor
   types (#1101). Enter and a click must leave the page alone. Once scripts run,
   the fields and the posted values must match what the visitor typed.
