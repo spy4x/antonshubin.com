@@ -18,7 +18,7 @@ import {
 } from "@spy4x/platform/server/atomic-json"
 import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
 import { AsyncMutex } from "@spy4x/platform/universal/concurrency"
-import { uuidV7 } from "@spy4x/platform/universal/uuid"
+import { UUID_V7_PATTERN, uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { Lead } from "./lead-mail.ts"
 
 /** Where briefs wait: `LEADS_DIR`, or `data/leads`. */
@@ -72,6 +72,8 @@ export interface LeadStore {
 
 // All stores in the site process share the check and write for one directory.
 const saves = new AsyncMutex()
+// Expired waiters stay queued until the holder releases the mutex.
+const MAX_WAITERS = 32
 
 export function createLeadStore(
   { dir, maxBytes = leadsMaxBytes() }: { dir: string; maxBytes?: number },
@@ -81,19 +83,44 @@ export function createLeadStore(
   const names = async () =>
     (await fs.readDir(dir)).filter((e) => e.isFile).map((e) => e.name)
   let sequence = 0
+  let sizes = new Map<string, number>()
 
   return {
     dir,
-    save: (lead, now) =>
-      saves.runExclusive(async () => {
+    async save(lead, now) {
+      if (saves.queued >= MAX_WAITERS) throw new Error("brief store busy")
+      // Only a waiter can fall back to mail. Once admitted, a save must
+      // report the actual write result, even when the disk stalls.
+      const timeout = Promise.withResolvers<never>()
+      let expired = false
+      const timer = setTimeout(() => {
+        expired = true
+        timeout.reject(new Error("brief store busy"))
+      }, 1000)
+      const write = saves.runExclusive(async () => {
+        clearTimeout(timer)
+        if (expired) throw new Error("brief store busy")
         await fs.mkdirp(dir, { mode: 0o700 })
         const value: StoredLead = { receivedAt: now.toISOString(), lead }
         // As `atomicWriteJson` writes it: two-space indent.
-        let size =
+        const bytes =
           new TextEncoder().encode(JSON.stringify(value, null, 2)).length
+        let size = bytes
+        // Only our immutable briefs keep their sizes. Rebuild from the
+        // listing so manual deletions free space on the next save.
+        const present = new Map<string, number>()
         for (const name of await names()) {
-          size += (await fs.stat!(join(dir, name)))?.size ?? 0
+          const length = sizes.get(name) ??
+            (await fs.stat!(join(dir, name)))?.size
+          if (length === undefined) continue
+          size += length
+          if (
+            name.endsWith(".json") && UUID_V7_PATTERN.test(name.slice(0, -5))
+          ) {
+            present.set(name, length)
+          }
         }
+        sizes = present
         if (size > maxBytes) {
           throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
         }
@@ -105,8 +132,11 @@ export function createLeadStore(
           sequence: sequence++,
           write: { mode: 0o600 },
         })
+        sizes.set(`${id}.json`, bytes)
         return id
-      }),
+      })
+      return await Promise.race([write, timeout.promise])
+    },
     async list() {
       return (await names()).filter((n) => n.endsWith(".json"))
         .map((n) => n.slice(0, -".json".length)).sort()
