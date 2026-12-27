@@ -56,20 +56,152 @@ const briefBytes = new TextEncoder().encode(
   JSON.stringify({ receivedAt: AT.toISOString(), lead: lead(1) }, null, 2),
 ).length
 
+/** Keep the first save inside the lock until the competing call has started. */
+async function holdRename(
+  dir: string,
+  maxBytes: number,
+  compete: () => Promise<void>,
+) {
+  const { rename } = runtimeFileSystem
+  const entered = Promise.withResolvers<void>()
+  const resume = Promise.withResolvers<void>()
+  runtimeFileSystem.rename = async (from, to) => {
+    entered.resolve()
+    await resume.promise
+    await rename!(from, to)
+  }
+  const first = createLeadStore({ dir, maxBytes }).save(lead(1), AT)
+  try {
+    await Promise.race([entered.promise, first])
+    await compete()
+  } finally {
+    runtimeFileSystem.rename = rename
+    resume.resolve()
+    await first
+  }
+}
+
 Deno.test("simultaneous saves share the last brief's space across stores (#1158)", async () => {
   await withDir(async (dir) => {
-    const options = { dir, maxBytes: briefBytes }
-    const store = createLeadStore(options)
-    const results = await Promise.allSettled([
-      store.save(lead(1), AT),
-      createLeadStore(options).save(lead(2), AT),
-    ])
-    const rejected = results.filter((r) => r.status === "rejected")
-    assertEquals(rejected.length, 1)
-    assert(rejected[0].reason.message.includes("cap"))
+    const store = createLeadStore({ dir, maxBytes: briefBytes })
+    let second!: Promise<Error>
+    let started = false
+    await holdRename(dir, briefBytes, async () => {
+      const { mkdirp } = runtimeFileSystem
+      try {
+        runtimeFileSystem.mkdirp = (...args) => {
+          started = true
+          return mkdirp(...args)
+        }
+        second = assertRejects(() => store.save(lead(2), AT), Error, "cap")
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      } finally {
+        runtimeFileSystem.mkdirp = mkdirp
+      }
+    })
+    await second
+    assert(!started, "second save entered before the first rename finished")
     assertEquals((await store.list()).length, 1)
   })
 })
+
+Deno.test("an expired waiter cannot write after a stalled rename finishes (#1162)", async () => {
+  await withDir(async (dir) => {
+    const store = createLeadStore({ dir })
+    let expired = 0
+    await holdRename(dir, briefBytes, async () => {
+      const waiting = Promise.all(
+        Array.from(
+          { length: 32 },
+          () =>
+            store.save(lead(2), AT).catch((error) => {
+              if (error.message.includes("busy")) {
+                expired++
+              }
+            }),
+        ),
+      )
+      const timer = AbortSignal.timeout(3000)
+      await Promise.race([
+        waiting,
+        new Promise((resolve) => timer.onabort = resolve),
+      ])
+      assertEquals(expired, 32, "the waiting saves did not fall back")
+      // Expired entries still occupy the queue until the writer returns.
+      await Promise.race([
+        assertRejects(() => store.save(lead(2), AT), Error, "busy"),
+        new Promise((_, reject) =>
+          AbortSignal.timeout(0).onabort = () =>
+            reject(new Error("full queue accepted another waiter"))
+        ),
+      ])
+    })
+    await store.save(lead(3), AT)
+    assertEquals((await store.list()).length, 2, "expired brief written")
+  })
+})
+
+Deno.test("cold and warm saves use listed sizes without another stat (#1162)", async () => {
+  await withDir(async (dir) => {
+    await createLeadStore({ dir }).save(lead(1), AT)
+    const store = createLeadStore({ dir })
+    const { stat } = runtimeFileSystem
+    try {
+      runtimeFileSystem.stat = () => {
+        throw new Error("redundant stat")
+      }
+      await store.save(lead(2), AT)
+      await store.save(lead(3), AT)
+    } finally {
+      runtimeFileSystem.stat = stat
+    }
+  })
+})
+
+Deno.test("a stored brief that grows in place counts at its new size", async () => {
+  await withDir(async (dir) => {
+    const store = createLeadStore({ dir, maxBytes: 2 * briefBytes })
+    const id = await store.save(lead(1), AT)
+    await Deno.writeTextFile(`${dir}/${id}.json`, " ", { append: true })
+    await assertRejects(() => store.save(lead(2), AT), Error, "cap")
+  })
+})
+
+for (const vanished of [false, true]) {
+  const action = vanished ? "ignores a vanished file" : "counts the file"
+  Deno.test(`when the listing omits size, the cap ${action}`, async () => {
+    await withDir(async (dir) => {
+      const store = createLeadStore({ dir, maxBytes: briefBytes })
+      const id = await store.save(lead(1), AT)
+      const { readDir } = runtimeFileSystem
+      try {
+        runtimeFileSystem.readDir = async (path) => {
+          const entries = await readDir(path)
+          delete entries[0].size
+          if (vanished) await store.remove(id)
+          return entries
+        }
+        if (vanished) await store.save(lead(2), AT)
+        else await assertRejects(() => store.save(lead(2), AT), Error, "cap")
+      } finally {
+        runtimeFileSystem.readDir = readDir
+      }
+    })
+  })
+}
+
+for (const file of ["other.json", "partial.tmp"]) {
+  Deno.test(`a new or growing ${file} counts against the cap`, async () => {
+    await withDir(async (dir) => {
+      const store = createLeadStore({ dir, maxBytes: 3 * briefBytes + 1 })
+      await store.save(lead(1), AT)
+      await Deno.writeTextFile(`${dir}/${file}`, "x")
+      await store.save(lead(2), AT)
+      await Deno.writeTextFile(`${dir}/${file}`, "xx")
+      await assertRejects(() => store.save(lead(3), AT), Error, "cap")
+    })
+  })
+}
 
 Deno.test("simultaneous saves both succeed when both briefs fit", async () => {
   await withDir(async (dir) => {
@@ -105,12 +237,16 @@ Deno.test("a reopened store counts existing briefs and notices manual deletion",
     const size = (await Deno.stat(`${dir}/${id}.json`)).size
     // The cap fits exactly two files of this size.
     const store = createLeadStore({ dir, maxBytes: size * 2 })
-    await store.save(lead(2), AT)
+    const second = await store.save(lead(2), AT)
     await assertRejects(() => store.save(lead(3), AT), Error, "cap")
     assertEquals((await store.list()).length, 2)
     await Deno.remove(`${dir}/${id}.json`)
     await store.save(lead(3), AT)
     assertEquals((await store.list()).length, 2)
+    // If a name returns after it disappeared, measure it again.
+    await Deno.writeTextFile(`${dir}/${id}.json`, "")
+    await store.remove(second)
+    await store.save(lead(4), AT)
   })
 })
 
