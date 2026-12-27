@@ -1023,6 +1023,7 @@ export const tools: Tool[] = [
       "trail-code-claude-code-test",
       "passkey-autofill-bitwarden-tab-focus",
       "one-editor-per-entity",
+      "preserve-unsaved-edits",
     ],
     useIf: [
       "You are starting a SaaS where people share data in groups.",

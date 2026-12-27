@@ -7,7 +7,14 @@ import { type Site, startSite } from "./harness.ts"
 import { count, jsonLd, visibleText } from "./html.ts"
 import { blogArticles } from "../lib/data.ts"
 import { coverWebp } from "../lib/blog-posts.ts"
-import { NEWSLETTER_HEADING, postDate, TOC_MIN_MINUTES } from "../lib/blog.ts"
+import {
+  NEWSLETTER_HEADING,
+  postDate,
+  TOC_MIN_MINUTES,
+  TOPIC_INDEX_MIN,
+  topicPosts,
+  topics,
+} from "../lib/blog.ts"
 import { BOOK_LABEL } from "../lib/nav.ts"
 import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 import { findTool } from "../lib/tools.ts"
@@ -629,9 +636,17 @@ siteTest(
       "Developer craft",
     )
     assert(
-      devHtml.includes('content="noindex, follow"'),
-      "developers (< 5 current posts) must be noindex, follow",
+      !devHtml.includes("noindex"),
+      "developers (>= 5 current posts) must be indexed",
     )
+    for (const { id } of topics) {
+      if (topicPosts(id).length >= TOPIC_INDEX_MIN) continue
+      const html = await site.html(`/blog/topic/${id}`)
+      assert(
+        html.includes('content="noindex, follow"'),
+        `${id} (< 5 current posts) must be noindex, follow`,
+      )
+    }
 
     const scarsHtml = await site.html("/blog/topic/scars")
     assertEquals(
