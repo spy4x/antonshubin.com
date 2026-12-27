@@ -693,7 +693,10 @@ export const tools: Tool[] = [
     kind: "component-library",
     status: "beta",
     catalogSlug: "zero-to-production-saas-mvp",
-    posts: ["preact-component-library-without-shadcn"],
+    posts: [
+      "preact-component-library-without-shadcn",
+      "radio-reset-after-hydration",
+    ],
     repo: "spy4x/preact-components",
     registry: {
       name: "JSR",
