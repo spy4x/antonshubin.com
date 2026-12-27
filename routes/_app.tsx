@@ -99,7 +99,7 @@ export default define.page(function App({ Component, req }) {
                 the live numbers (#419). */
             }
             <script
-              defer
+              async
               src={UMAMI_URL}
               data-website-id={UMAMI_ID}
               data-domains="antonshubin.com"

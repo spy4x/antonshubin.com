@@ -70,6 +70,50 @@ Deno.test("the unsubscribe and payment pages are never tracked, other pages are"
   }
 })
 
+Deno.test("early events retain properties and count once when the tracker loads", () => {
+  const g = globalThis as { umami?: unknown; document?: unknown }
+  const script = new EventTarget()
+  const calls: unknown[][] = []
+  try {
+    g.document = { readyState: "interactive", querySelector: () => null }
+    track("calendar-failed")
+    g.document = { readyState: "complete", querySelector: () => script }
+    track("call-booked")
+    g.document = { readyState: "interactive", querySelector: () => script }
+    track("brief-sent", { service: "codebase-health-audit" })
+    track("calendar-shown")
+    g.umami = { track: (...args: unknown[]) => calls.push(args) }
+    script.dispatchEvent(new Event("load"))
+    script.dispatchEvent(new Event("load"))
+    assertEquals(calls, [
+      ["brief-sent", { service: "codebase-health-audit" }],
+      ["calendar-shown"],
+    ])
+  } finally {
+    delete g.document
+    delete g.umami
+  }
+})
+
+Deno.test("a blocked tracker discards events and a stalled one holds at most 64", () => {
+  const g = globalThis as { umami?: unknown; document?: unknown }
+  let script = new EventTarget()
+  const calls: unknown[][] = []
+  try {
+    g.document = { readyState: "interactive", querySelector: () => script }
+    track("calendar-failed")
+    script.dispatchEvent(new Event("error"))
+    script = new EventTarget()
+    for (let i = 0; i < 65; i++) track("calendar-shown")
+    g.umami = { track: (...args: unknown[]) => calls.push(args) }
+    script.dispatchEvent(new Event("load"))
+    assertEquals(calls, Array(64).fill(["calendar-shown"]))
+  } finally {
+    delete g.document
+    delete g.umami
+  }
+})
+
 Deno.test("track sends properties to Umami and never throws when Umami does", () => {
   const g = globalThis as { umami?: unknown }
   const calls: unknown[][] = []
@@ -90,6 +134,13 @@ Deno.test("track sends properties to Umami and never throws when Umami does", ()
     }
     track("call-booked")
     delete g.umami
+    track("call-booked")
+    Object.defineProperty(g, "umami", {
+      configurable: true,
+      get() {
+        throw new Error("blocked")
+      },
+    })
     track("call-booked")
   } finally {
     delete g.umami

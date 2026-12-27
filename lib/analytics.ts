@@ -193,41 +193,45 @@ interface UmamiGlobal {
   umami?: { track?: (name: string, data?: Record<string, string>) => void }
 }
 
+// Bound memory even if the async script never answers.
+const pending: (() => void)[] = []
+
 /**
- * Sends `name` to Umami. Does nothing when the tracker is absent (blocked, a
- * crawler, a page without it) and never throws: analytics never breaks a
- * page. Unset properties are left out, as in `eventAttrs()`.
+ * Send now or once the tracker runs. A missing or blocked tracker must
+ * never break the page. Omit unset properties as in `eventAttrs()`.
  */
 export function track(name: AnalyticsEvent, props: EventProps = {}): void {
   const data: Record<string, string> = {}
   for (const [key, value] of Object.entries(props)) {
     if (value) data[key] = String(value)
   }
-  try {
-    const umami = (globalThis as UmamiGlobal).umami
-    if (Object.keys(data).length > 0) umami?.track?.(name, data)
-    else umami?.track?.(name)
-  } catch {
-    // Analytics is fail-open.
+  function sendIfReady(): boolean {
+    try {
+      const umami = (globalThis as UmamiGlobal).umami
+      if (!umami?.track) return false
+      if (Object.keys(data).length > 0) umami.track(name, data)
+      else umami.track(name)
+    } catch {
+      // A failed event must not prevent the next one.
+    }
+    return true
   }
-}
 
-/**
- * `track()`, or, when the tracker has not run yet, the same call once the
- * page's `load` event fires. For an event sent as a page opens (`not-found`),
- * where an island can hydrate before a slow tracker script.
- */
-export function trackWhenReady(
-  name: AnalyticsEvent,
-  props: EventProps = {},
-): void {
-  if ((globalThis as UmamiGlobal).umami || document.readyState === "complete") {
-    track(name, props)
+  if (sendIfReady()) return
+  if (typeof document === "undefined" || document.readyState === "complete") {
     return
   }
-  globalThis.addEventListener("load", () => track(name, props), {
-    once: true,
-  })
+  if (!pending.length) {
+    const script = document.querySelector("script[data-website-id]")
+    if (!script) return
+    script.addEventListener("load", () => {
+      for (const deliver of pending.splice(0)) deliver()
+    }, { once: true })
+    script.addEventListener("error", () => {
+      pending.length = 0
+    }, { once: true })
+  }
+  if (pending.length < 64) pending.push(sendIfReady)
 }
 
 /** The `post-try` events this page view has sent, as `item` and `part`. */
