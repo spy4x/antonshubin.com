@@ -33,8 +33,7 @@ Deno.test("the newsletter form posts its empty honeypot field with the address a
       })
       const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
-      // Wait for the island's handler, so submit runs its fetch instead of
-      // the browser's own form post.
+      // The submit button stays disabled until hydration.
       await waitUntilHydrated(page, "[data-newsletter-ask] form", problems)
       const form = page.locator("[data-newsletter-ask] form")
       await form.getByLabel("Email address").fill("reader@example.com")

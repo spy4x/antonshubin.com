@@ -134,7 +134,7 @@ export default function LeadForm(
   // source is mirrored here only because "Other" reveals a second box.
   const source = useSignal("")
   const sourceSelect = useRef<HTMLSelectElement>(null)
-  // A choice made before this code started fired no `change` event.
+  // A visitor may have changed the selection before the handler attached.
   useEffect(() => {
     source.value = sourceSelect.current!.value
   }, [])
@@ -147,9 +147,6 @@ export default function LeadForm(
       errors.value = { ...errors.value, [field]: undefined }
     }
   }
-
-  // When the form mounted, on the browser's monotonic clock.
-  const mountedAt = useSignal(performance.now())
 
   // Focus moves to the success heading once the submit succeeds, so a screen
   // reader announces it — see the note on the success wrapper below for why
@@ -191,7 +188,8 @@ export default function LeadForm(
           ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
             ? { sourceOther: sourceOther.value }
             : {}),
-          _elapsed: performance.now() - mountedAt.value,
+          // Count time spent typing before hydration toward the bot check.
+          _elapsed: performance.now(),
           [HONEYPOT_FIELD]: trap?.value ?? "",
         }),
       })
@@ -322,11 +320,12 @@ export default function LeadForm(
           >
             <textarea
               {...control}
-              defaultValue={service ? briefPrefill(service.shortTitle) : ""}
               onInput={() => clearError("lead-stack")}
               rows={4}
               class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
-            />
+            >
+              {service ? briefPrefill(service.shortTitle) : ""}
+            </textarea>
           </Field>
 
           {

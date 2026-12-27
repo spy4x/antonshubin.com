@@ -256,7 +256,10 @@ last compound of the selector (`section .c:visible`) or use
   each control's focus ring is whole at 360 px (`ringSides()` in
   `test/browser.ts`), and that the panel fits its `max-height` on phones with
   every error shown. It checks the wait shown for a 429 and that a brief posts
-  how long the form was open (`_elapsed`), not a wall-clock time.
+  how long the page was open (`_elapsed`), including time before hydration.
+- The lead and newsletter form browser tests hold back scripts while a visitor
+  types (#1101). Enter and a click must leave the page alone. Once scripts run,
+  the fields and the posted values must match what the visitor typed.
 - `test/lead-stored.test.ts`: on the built site, against a relay that never
   answers, a brief is on disk after the answer and mailed again by a restarted
   site with no request.
