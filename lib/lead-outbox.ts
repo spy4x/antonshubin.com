@@ -9,12 +9,15 @@
  * mails it twice; that is accepted, a lost brief is not.
  */
 import { createMemoryRateLimiter } from "@spy4x/platform/rate-limit/memory"
+import { sha256Hex } from "@spy4x/platform/tokens"
 import { type Lead, type LeadMailDeps, notifyOwner } from "./lead-mail.ts"
 import type { LeadStore } from "./lead-store.ts"
 import type { EmailTrace } from "./mail.ts"
 import { createOwnerAlerts, type OwnerPush } from "./owner-alert.ts"
 
 const MINUTE = 60_000
+const DAY = 24 * 60 * MINUTE
+const MAX_RECEIPTS = 4096
 /** Waits between retries; the last one repeats while any brief remains. */
 const BACKOFF_MS = [MINUTE, 5 * MINUTE, 15 * MINUTE, 60 * MINUTE]
 /** Brief mails the site sends the owner per hour and per day. */
@@ -61,7 +64,7 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
   })
   const daily = createMemoryRateLimiter({
     limit: BRIEF_MAILS_PER_DAY,
-    windowMs: 24 * 60 * MINUTE,
+    windowMs: DAY,
     clock: now,
   })
   /** The last send was held by the limit, so older briefs may be waiting. */
@@ -226,30 +229,65 @@ export function createLeadOutbox(deps: LeadOutboxDeps) {
     return sweeping
   }
 
-  return {
-    async deliver(lead: Lead, trace?: EmailTrace): Promise<LeadAnswer> {
-      await cleaned
-      let id: string
-      try {
-        id = await store.save(lead, new Date(now()))
-      } catch (err) {
-        log.error("[LEAD] could not store the lead:", reason(err))
-        const done = Promise.resolve()
-        if (await mail(lead, trace) === "sent") {
-          return { status: 200, body: { ok: true }, done }
-        }
-        alertLost()
-        return {
-          status: 503,
-          body: { error: "Your brief could not be sent." },
-          done,
-        }
+  async function submit(lead: Lead, trace?: EmailTrace): Promise<LeadAnswer> {
+    await cleaned
+    let id: string
+    try {
+      id = await store.save(lead, new Date(now()))
+    } catch (err) {
+      log.error("[LEAD] could not store the lead:", reason(err))
+      const done = Promise.resolve()
+      if (await mail(lead, trace) === "sent") {
+        return { status: 200, body: { ok: true }, done }
       }
-      // While briefs are held, the oldest takes the next free slot, not this one.
-      const done = holding
-        ? sweep().catch((err) => log.error("[LEAD] retry failed:", reason(err)))
-        : attempt(id, trace).then(settle)
-      return { status: 200, body: { ok: true }, done }
+      alertLost()
+      return {
+        status: 503,
+        body: { error: "Your brief could not be sent." },
+        done,
+      }
+    }
+    // While briefs are held, the oldest takes the next free slot, not this one.
+    const done = holding
+      ? sweep().catch((err) => log.error("[LEAD] retry failed:", reason(err)))
+      : attempt(id, trace).then(settle)
+    return { status: 200, body: { ok: true }, done }
+  }
+
+  const pending = new Map<string, Promise<LeadAnswer>>()
+  const accepted = new Map<string, number>()
+
+  return {
+    /** Join concurrent retries and remember only successes, even after deletion.
+     * validateLead constructs the fields in a fixed order. Exclude request traces. */
+    async deliver(
+      lead: Lead,
+      trace?: EmailTrace,
+      submissionId?: string,
+    ): Promise<LeadAnswer> {
+      if (!submissionId) return submit(lead, trace)
+      const key = await sha256Hex(JSON.stringify([submissionId, lead]))
+      const current = pending.get(key)
+      if (current) return current
+      const expires = accepted.get(key)
+      if (expires !== undefined && expires > now()) {
+        return { status: 200, body: { ok: true }, done: Promise.resolve() }
+      }
+      accepted.delete(key)
+      const delivery = submit(lead, trace)
+      pending.set(key, delivery)
+      try {
+        const answer = await delivery
+        if (answer.status === 200) {
+          if (accepted.size >= MAX_RECEIPTS) {
+            accepted.delete(accepted.keys().next().value!)
+          }
+          accepted.set(key, now() + DAY)
+        }
+        return answer
+      } finally {
+        pending.delete(key)
+      }
     },
     /** Removes leftover temp files, then retries what is stored. Never throws. */
     async start(): Promise<void> {
