@@ -1,17 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
-  <rect width="680" height="300" rx="18" fill="#25211d"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680"
+  height="300">
+  <rect width="680" height="300" rx="18" fill="#25211d" />
   <g fill="none" stroke-linecap="round" stroke-width="13">
-    <path stroke="#8ec5ec" d="M66 111q96-93 192 0m-158 36q62-60 124 0m-92 35q30-29 60 0m-30 34v1"/>
-    <path stroke="#f87e77" d="M77 57l170 177"/>
-    <path stroke="#fb923c" stroke-width="7" d="M354 117l-31-20m57-8-15-35m235 64 31-20m-56-7 15-35"/>
+    <path stroke="#8ec5ec"
+      d="M66 111q96-93 192 0m-158 36q62-60 124 0m-92 35q30-29 60 0m-30 34v1" />
+    <path stroke="#f87e77" d="M77 57l170 177" />
+    <path stroke="#fb923c" stroke-width="7"
+      d="M354 117l-31-20m57-8-15-35m235 64 31-20m-56-7 15-35" />
   </g>
   <g stroke="#15120f" stroke-width="6" stroke-linejoin="round" fill="#efebe2">
-    <path fill="#83d494" d="M319 182l44-48h230l45 48-16 66H335z"/>
-    <path d="M378 178V107l98-76 98 76v71z"/>
-    <path fill="#bcb7af" d="M378 107l98 58 98-58v90H378z"/>
-    <path fill="#83d494" d="M319 182h319v86H319z"/>
+    <path fill="#83d494" d="M319 182l44-48h230l45 48-16 66H335z" />
+    <path d="M378 178V107l98-76 98 76v71z" />
+    <path fill="#bcb7af" d="M378 107l98 58 98-58v90H378z" />
+    <path fill="#83d494" d="M319 182h319v86H319z" />
   </g>
-  <g font-family="Geist, sans-serif" font-size="36" font-weight="600" fill="#15120f" text-anchor="middle">
+  <g font-family="Geist, sans-serif" font-size="36" font-weight="600"
+    fill="#15120f" text-anchor="middle">
     <text x="477" y="122">Theirs</text>
     <text x="477" y="238">Cache</text>
   </g>
