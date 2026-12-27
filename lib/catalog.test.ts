@@ -137,6 +137,7 @@ Deno.test("the one-off items show only the refund, each id one lib/promises.ts k
     "refund",
     "first-milestone",
     "ownership",
+    "free-bugfixes",
   ])
   for (const item of catalogItems) {
     for (const id of catalogPromises(item.slug)) promise(id)

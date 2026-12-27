@@ -249,6 +249,13 @@ chown -R --reference="$DATA" "$DATA" # in a root shell
 deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
 directory is in the same bind-mounted, backed-up directory as the list.
 
+Clients can send a UUID in the optional `Idempotency-Key` header on
+`POST /api/lead`. Reuse it when retrying the same brief. The route lowercases
+the UUID and rejects empty, repeated or malformed keys with 400 before counting
+the request toward the client limit. Valid retries count toward that limit. The
+form keeps a UUIDv7 in memory for unchanged retries, even as the time on the
+page changes. Submitting different fields or reloading starts a new brief.
+
 When given a submission ID, the outbox joins simultaneous retries and recognizes
 the last 4096 successful submissions for up to 24 hours in this process. It
 keeps a digest of the ID and validated brief so edits still go through. An
@@ -263,8 +270,10 @@ answered it by hand. A file the site cannot parse is logged by name and left.
 
 A brief can arrive twice if the site stops between the relay accepting it and
 the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
-overrides). At the cap, or when the write fails, the site mails the brief while
-the visitor waits, and tells them it did not send if that fails too.
+overrides). At the cap, on a failed write, or when a save waits a second behind
+another write or finds 32 saves already queued, the site tries mail while the
+visitor waits. A write that has started runs to completion before any fallback.
+The visitor gets an error if neither storage nor mail succeeds.
 
 The site mails at most 10 briefs an hour and 30 a day, all visitors together. A
 brief over that is stored as usual, the visitor is told it was received, and it

@@ -1,5 +1,6 @@
 import { useSignal } from "@preact/signals"
 import { useEffect, useRef, useState } from "preact/hooks"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import {
   IconArrowRight as ArrowRightIcon,
   IconCheck as CheckIcon,
@@ -149,6 +150,7 @@ export default function LeadForm(
     }
   }, [])
   const sourceOther = useSignal("")
+  const pending = useRef<{ draft: string; key: string } | null>(null)
   const status = useSignal<SubmitStatus>({ type: "idle" })
   const errors = useSignal<FieldErrors>({})
 
@@ -188,19 +190,30 @@ export default function LeadForm(
     let reason: BriefErrorReason = "server"
     let message = SEND_FAILED
     try {
+      const fields = {
+        ...form,
+        ...(service ? { service: service.slug } : {}),
+        ...(source.value ? { source: source.value } : {}),
+        ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
+          ? { sourceOther: sourceOther.value }
+          : {}),
+        [HONEYPOT_FIELD]: trap?.value ?? "",
+      }
+      // Only the time spent on the page changes on an unchanged retry.
+      const draft = JSON.stringify(fields)
+      if (pending.current?.draft !== draft) {
+        pending.current = { draft, key: uuidV7() }
+      }
       const resp = await fetch("/api/lead", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": pending.current.key,
+        },
         body: JSON.stringify({
-          ...form,
-          ...(service ? { service: service.slug } : {}),
-          ...(source.value ? { source: source.value } : {}),
-          ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
-            ? { sourceOther: sourceOther.value }
-            : {}),
+          ...fields,
           // Count time spent typing before hydration toward the bot check.
           _elapsed: performance.now(),
-          [HONEYPOT_FIELD]: trap?.value ?? "",
         }),
       })
       if (!resp.ok) {
@@ -218,6 +231,7 @@ export default function LeadForm(
         }
         throw new Error(message)
       }
+      pending.current = null
       status.value = { type: "success" }
       // Counted only once the server accepted the brief, never on the click.
       track("brief-sent", { service: service?.slug })

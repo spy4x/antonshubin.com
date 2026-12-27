@@ -201,12 +201,20 @@ Deno.test("the booking page says what follows the call, quotes one client and of
   try {
     const html = await site.html("/book")
     const text = visibleText(html)
-    for (const id of ["first-milestone", "ownership"]) {
-      assert(
-        text.includes(promise(id).desc),
-        `/book: "After the call" lacks the ${id} promise`,
-      )
-    }
+    const steps =
+      html.slice(html.indexOf('id="after-call"')).split("</section>")[0]
+    assert(visibleText(steps).includes(INTRO_CALL))
+    const items = Array.from(
+      steps.matchAll(/<li>(.*?)<\/li>/gs),
+      (m) => visibleText(m[1]),
+    )
+    assertEquals(items, [
+      "A standalone audit I review your code over three days and give you a written report. I quote fixes separately.",
+      "Builds and ongoing work " +
+      ["first-milestone", "ownership"].map((id) =>
+        `${promise(id).title}. ${promise(id).desc}`
+      ).join(" "),
+    ])
     assert(
       text.includes(testimonial(contactTestimonialId).excerpt),
       `/book: the ${contactTestimonialId} quote is missing`,
