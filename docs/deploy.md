@@ -249,11 +249,12 @@ chown -R --reference="$DATA" "$DATA" # in a root shell
 deletes the file once the relay accepts the mail (`lib/lead-outbox.ts`). The
 directory is in the same bind-mounted, backed-up directory as the list.
 
-When given a submission ID, the outbox joins simultaneous retries and remembers
+When given a submission ID, the outbox joins simultaneous retries and recognizes
 the last 4096 successful submissions for up to 24 hours in this process. It
-keeps a digest of the ID and validated brief so edits still go through. A
-retry after a restart, expiry or eviction can send another copy. Without an
-ID each request is independent.
+keeps a digest of the ID and validated brief so edits still go through. An
+expired digest can stay in memory until reuse, eviction or restart. A retry
+after a restart, expiry or eviction can send another copy. Without an ID each
+request is independent.
 
 A file that stays means the mail has not gone out. The site retries it at every
 start, then after 1, 5, 15 and 60 minutes, then hourly, and logs each failure
