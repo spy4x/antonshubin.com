@@ -4,6 +4,7 @@
 import {
   assert,
   assertEquals,
+  assertRejects,
   assertStringIncludes,
 } from "jsr:@std/assert@^1.0.0"
 import type { EmailSender, SendResult } from "./mail.ts"
@@ -93,8 +94,8 @@ function setup(dir: string, options: Options) {
   })
   /** Lets an alert, which nothing waits for, finish. */
   const settle = () => new Promise((r) => setTimeout(r, 20))
-  const deliver = async (lead: Lead = LEAD) => {
-    const answer = await outbox.deliver(lead)
+  const deliver = async (lead: Lead = LEAD, submissionId?: string) => {
+    const answer = await outbox.deliver(lead, undefined, submissionId)
     await answer.done
     await settle()
     return answer
@@ -133,6 +134,157 @@ const unsaveable = (real: LeadStore): LeadStore => ({
 function assertNoVisitorValues(text: string) {
   for (const value of VALUES) assert(!text.includes(value), text)
 }
+
+const SUBMISSION = "0193cad0-0b00-7132-9480-6c28c72c779e"
+
+Deno.test("a lost success retried after deletion saves and mails once (#1160)", async () => {
+  let saves = 0
+  await withOutbox({
+    store: (real) => ({
+      ...real,
+      save: (...args) => {
+        saves++
+        return real.save(...args)
+      },
+    }),
+  }, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    assertEquals(await t.store.list(), [])
+    const retry = await t.deliver({ ...LEAD }, SUBMISSION)
+    assertEquals([retry.status, retry.body], [200, { ok: true }])
+    assertEquals([saves, t.relay.mails.length], [1, 1])
+  })
+})
+
+Deno.test("overlapping submissions answer once stored while mail is pending", async () => {
+  const relay = Promise.withResolvers<SendResult>()
+  let sends = 0
+  await withOutbox({
+    sender: {
+      send: () => {
+        sends++
+        return relay.promise
+      },
+    },
+  }, async (t) => {
+    const submit = () => t.outbox.deliver(LEAD, undefined, SUBMISSION)
+    const answers = await Promise.all([submit(), submit()])
+    const files = await t.store.list()
+    relay.resolve(ACCEPTED)
+    await Promise.all(answers.map((answer) => answer.done))
+    assertEquals(answers.map((answer) => answer.status), [200, 200])
+    assertEquals([files.length, sends], [1, 1])
+  })
+})
+
+Deno.test("retrying a queued brief leaves one file for the scheduled send", async () => {
+  await withOutbox({ relay: "drop-connection" }, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    t.state.behaviour = "accept"
+    const retry = await t.deliver(LEAD, SUBMISSION)
+    assertEquals([retry.status, t.relay.mails.length], [200, 1])
+    assertEquals((await t.store.list()).length, 1)
+    await t.fire()
+    assertEquals(t.relay.mails.length, 2)
+    assertEquals(await t.store.list(), [])
+  })
+})
+
+Deno.test("without a submission ID identical briefs are both mailed", async () => {
+  await withOutbox({}, async (t) => {
+    await t.deliver()
+    await t.deliver()
+    assertEquals(t.relay.mails.length, 2)
+  })
+})
+
+Deno.test("a new submission ID sends identical content again", async () => {
+  await withOutbox({}, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    await t.deliver(LEAD, "0193cad0-0b00-7132-9480-6c28c72c779f")
+    assertEquals(t.relay.mails.length, 2)
+  })
+})
+
+Deno.test("a changed brief under the same ID reaches the owner", async () => {
+  await withOutbox({}, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    await t.deliver({ ...LEAD, techStack: "New scope" }, SUBMISSION)
+    assertStringIncludes(String(t.relay.mails[1]?.text), "New scope")
+  })
+})
+
+Deno.test("a successful fallback send is remembered without a saved file", async () => {
+  await withOutbox({ store: unsaveable }, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    const retry = await t.deliver(LEAD, SUBMISSION)
+    assertEquals([retry.status, t.relay.mails.length], [200, 1])
+  })
+})
+
+Deno.test("the same submission can succeed after a 503", async () => {
+  await withOutbox(
+    { store: unsaveable, relay: "drop-connection" },
+    async (t) => {
+      assertEquals((await t.deliver(LEAD, SUBMISSION)).status, 503)
+      t.state.behaviour = "accept"
+      assertEquals((await t.deliver(LEAD, SUBMISSION)).status, 200)
+      assertEquals(t.relay.mails.length, 2)
+    },
+  )
+})
+
+Deno.test("a thrown delivery releases the submission for retry", async () => {
+  await withOutbox({ store: unsaveable }, async (t) => {
+    const error = t.log.error
+    t.log.error = () => {
+      throw new Error("log unavailable")
+    }
+    await assertRejects(
+      () => t.deliver(LEAD, SUBMISSION),
+      Error,
+      "log unavailable",
+    )
+    t.log.error = error
+    assertEquals((await t.deliver(LEAD, SUBMISSION)).status, 200)
+  })
+})
+
+Deno.test("the 4097th success evicts only the oldest receipt", async () => {
+  let saves = 0
+  await withOutbox({
+    store: (real) => ({
+      ...real,
+      save: () => Promise.resolve(String(++saves)),
+      read: () => Promise.resolve({ kind: "missing" }),
+      list: () => Promise.resolve([]),
+    }),
+  }, async (t) => {
+    const submit = async (n: number) => {
+      const lead = { ...LEAD, techStack: `Project ${n}` }
+      const answer = await t.outbox.deliver(lead, undefined, SUBMISSION)
+      await answer.done
+    }
+    for (let n = 1; n <= 4097; n++) await submit(n)
+    await submit(2)
+    await submit(4097)
+    assertEquals(saves, 4097)
+    await submit(1)
+    assertEquals(saves, 4098)
+  })
+})
+
+Deno.test("a retry does not extend the day after acceptance", async () => {
+  await withOutbox({}, async (t) => {
+    await t.deliver(LEAD, SUBMISSION)
+    t.state.now += DAY - 1
+    await t.deliver(LEAD, SUBMISSION)
+    assertEquals(t.relay.mails.length, 1)
+    t.state.now++
+    await t.deliver(LEAD, SUBMISSION)
+    assertEquals(t.relay.mails.length, 2)
+  })
+})
 
 Deno.test("a saved brief the relay accepts answers 200, is deleted, and alerts nobody", async () => {
   await withOutbox({}, async (t) => {
