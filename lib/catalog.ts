@@ -392,11 +392,7 @@ export function catalogPath(slug: string): string {
 }
 
 /**
- * The `lib/promises.ts` ids a service shows beside its price (#271). The
- * SaaS MVP and Fractional CTO items are the engagements the project pages'
- * closing band already shows the refund and the first milestone for, so those
- * and ownership apply to both, and the SaaS MVP adds the bug-fix window its
- * `includes` already names.
+ * The same bug-fix window covers work delivered for a fixed price or by the hour.
  * The "Should I build this?" session and the code audit show the refund only
  * (Anton, #301): a one-off job has no milestone, weekly delivery or code to
  * fix.
@@ -404,9 +400,8 @@ export function catalogPath(slug: string): string {
 export function catalogPromises(slug: string): string[] {
   switch (catalogItem(slug).slug) {
     case "zero-to-production-saas-mvp":
-      return ["refund", "first-milestone", "ownership", "free-bugfixes"]
     case "cto-advisory-retainer":
-      return ["refund", "first-milestone", "ownership"]
+      return ["refund", "first-milestone", "ownership", "free-bugfixes"]
     case "strategy-call":
     case "codebase-health-audit":
       return ["refund"]
