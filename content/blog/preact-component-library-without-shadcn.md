@@ -111,7 +111,9 @@ off.
 This matters more than it sounds. A page that shows its content before the
 JavaScript arrives is faster for the visitor and easier for a search engine. And
 a component that only works after hydration usually hides a bug that shows up on
-a slow phone.
+a slow phone. One example is a
+[radio selection that resets after hydration](/blog/radio-reset-after-hydration)
+when you pick Yearly before the JavaScript arrives.
 
 Colours, radii and fonts are CSS custom properties, so an app restyles
 everything by setting variables instead of forking the CSS. Layout goes through
