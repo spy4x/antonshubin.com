@@ -671,7 +671,7 @@ Deno.test("a brief refused for too many tries says how long to wait", async () =
   }
 })
 
-Deno.test("a brief posts how long the form was open, whatever the wall clock says", async () => {
+Deno.test("a brief posts how long the page was open, whatever the wall clock says", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -1061,11 +1061,19 @@ Deno.test("what is typed into the brief before its code starts stays, is what ge
     await page.fill("#lead-email", "ada@example.com")
     await page.locator("#lead-stack").press("Control+End")
     await page.locator("#lead-stack").pressSequentially("Deno review")
+    await page.locator("#lead-stack").press("Control+Home")
+    await page.focus("#lead-source")
     await page.selectOption("#lead-source", "other")
     // Pass the server's three-second bot check before releasing the scripts.
     await page.waitForFunction(() => performance.now() >= 3000)
     const releasedAt = await page.evaluate(() => performance.now())
     await start()
+    assertEquals(
+      await page.locator("#lead-stack").evaluate((el: HTMLTextAreaElement) =>
+        el.selectionEnd
+      ),
+      0,
+    )
 
     assertEquals(
       {
@@ -1102,6 +1110,30 @@ Deno.test("what is typed into the brief before its code starts stays, is what ge
   })
 })
 
+Deno.test("an untouched prefill keeps a selection when focus moves before scripts run", async () => {
+  await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+    const stack = page.locator("#lead-stack")
+    await stack.press("Control+Home")
+    await stack.press("Shift+ArrowRight")
+    await page.focus("#lead-name")
+    await start()
+    await page.keyboard.type("Ada")
+    assertEquals(await page.inputValue("#lead-name"), "Ada")
+    await stack.press("B")
+    assertEquals(await stack.inputValue(), `B${PREFILL.slice(1)}`)
+  })
+})
+
+Deno.test("an untouched prefill keeps the caret a visitor placed at the start before scripts ran", async () => {
+  await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+    const stack = page.locator("#lead-stack")
+    await stack.press("Control+Home")
+    await start()
+    await page.keyboard.type("Before ")
+    assertEquals(await stack.inputValue(), `Before ${PREFILL}`)
+  })
+})
+
 Deno.test("an untouched prefill is there once the code starts, and is sent with a source chosen before it", async () => {
   await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
     const posted = await acceptBriefs(page)
@@ -1109,10 +1141,15 @@ Deno.test("an untouched prefill is there once the code starts, and is sent with 
     await page.selectOption("#lead-source", "upwork")
     await start()
     assertEquals(await page.inputValue("#lead-stack"), PREFILL)
+    assertEquals(
+      await page.locator("#lead-stack").evaluate((
+        el: HTMLTextAreaElement,
+      ) => [el.selectionStart, el.selectionEnd]),
+      [PREFILL.length, PREFILL.length],
+    )
 
     await page.fill("#lead-name", "Ada Lovelace")
     await page.fill("#lead-email", "ada@example.com")
-    await page.locator("#lead-stack").press("Control+End")
     await page.locator("#lead-stack").pressSequentially("Deno review")
     await sendAndWaitForSuccess(page)
     assertEquals(

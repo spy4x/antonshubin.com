@@ -134,9 +134,18 @@ export default function LeadForm(
   // source is mirrored here only because "Other" reveals a second box.
   const source = useSignal("")
   const sourceSelect = useRef<HTMLSelectElement>(null)
-  // A visitor may have changed the selection before the handler attached.
+  const brief = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     source.value = sourceSelect.current!.value
+    // Keyboard input should follow the service heading. Keep early edits,
+    // selections and the caret of anyone already working in the brief.
+    const field = brief.current!
+    if (
+      service && field.value === field.defaultValue &&
+      field !== document.activeElement && field.selectionEnd === 0
+    ) {
+      field.setSelectionRange(field.value.length, field.value.length)
+    }
   }, [])
   const sourceOther = useSignal("")
   const status = useSignal<SubmitStatus>({ type: "idle" })
@@ -320,6 +329,7 @@ export default function LeadForm(
           >
             <textarea
               {...control}
+              ref={brief}
               onInput={() => clearError("lead-stack")}
               rows={4}
               class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
