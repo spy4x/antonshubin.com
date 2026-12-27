@@ -48,6 +48,7 @@ export interface LeadService {
 }
 
 interface LeadFormProps {
+  emailAddress: string
   scheduleUrl: string
   /**
    * The id-link of a calendar already on the page (`/book` passes
@@ -71,6 +72,7 @@ type SubmitStatus =
   | { type: "idle" }
   | { type: "submitting" }
   | { type: "success" }
+  | { type: "timeout" }
   | { type: "error"; message: string }
 
 /** What is wrong with each invalid field, by the field's id. */
@@ -123,6 +125,7 @@ function optionalLabel(text: string) {
 
 export default function LeadForm(
   {
+    emailAddress,
     scheduleUrl,
     calendarAbove,
     service,
@@ -188,6 +191,7 @@ export default function LeadForm(
     status.value = { type: "submitting" }
     let reason: BriefErrorReason = "server"
     let message = SEND_FAILED
+    const signal = AbortSignal.timeout(15_000)
     try {
       const fields = {
         ...form,
@@ -204,6 +208,7 @@ export default function LeadForm(
         pending.current = { draft, key: uuidV7() }
       }
       const resp = await fetch("/api/lead", {
+        signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -235,7 +240,9 @@ export default function LeadForm(
       // Counted only once the server accepted the brief, never on the click.
       track("brief-sent", { service: service?.slug })
     } catch {
-      status.value = { type: "error", message }
+      status.value = signal.aborted
+        ? { type: "timeout" }
+        : { type: "error", message }
       track("brief-error", { reason })
     }
   }
@@ -302,7 +309,20 @@ export default function LeadForm(
           </>
         )}
 
-        <form onSubmit={handleSubmit} class="space-y-5" noValidate>
+        <p class="hidden noscript:block text-parchment">
+          Email me your brief at{" "}
+          <a
+            href={`mailto:${emailAddress}`}
+            class="underline underline-offset-4"
+          >
+            {emailAddress}
+          </a>.
+        </p>
+        <form
+          onSubmit={handleSubmit}
+          class="space-y-5 noscript:hidden"
+          noValidate
+        >
           {/* Off-screen field bots fill and people never see. */}
           {honeypotField(HONEYPOT_FIELD, "Website")}
 
@@ -391,15 +411,27 @@ export default function LeadForm(
             </Field>
           )}
 
-          {status.value.type === "error" && (
-            <p
-              id="lead-form-error"
-              role="alert"
-              class="text-brick text-sm text-center"
-            >
-              {status.value.message}
-            </p>
-          )}
+          {(status.value.type === "error" || status.value.type === "timeout") &&
+            (
+              <p
+                id="lead-form-error"
+                role="alert"
+                class="text-brick text-sm text-center"
+              >
+                {status.value.type === "error" ? status.value.message : (
+                  <>
+                    I couldn't confirm your brief arrived. Your draft is still
+                    here. Try again or{" "}
+                    <a
+                      href={`mailto:${emailAddress}`}
+                      class="underline underline-offset-4"
+                    >
+                      email me
+                    </a>.
+                  </>
+                )}
+              </p>
+            )}
 
           <Button
             type="submit"
