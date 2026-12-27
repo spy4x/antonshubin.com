@@ -673,7 +673,7 @@ Deno.test("a booking from the calendar in the home page's success panel counts t
         }))
       const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/`, { waitUntil: "networkidle" })
-      // Before hydration the submit is the browser's own form post.
+      // The submit button is disabled until hydration.
       await waitUntilHydrated(page, "[data-lead-form] form", problems)
       await page.fill("#lead-name", "Ada Lovelace")
       await page.fill("#lead-email", "ada@example.com")

@@ -129,12 +129,24 @@ export default function LeadForm(
   }: LeadFormProps,
 ) {
   const hydrated = useHydrated()
-  const name = useSignal("")
-  const email = useSignal("")
-  const techStack = useSignal(
-    service ? briefPrefill(service.shortTitle) : "",
-  )
+  // The text fields are uncontrolled: what a visitor types before this code
+  // starts is theirs, and a `value` prop would write over it (#1101). The
+  // source is mirrored here only because "Other" reveals a second box.
   const source = useSignal("")
+  const sourceSelect = useRef<HTMLSelectElement>(null)
+  const brief = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    source.value = sourceSelect.current!.value
+    // Keyboard input should follow the service heading. Keep early edits,
+    // selections and the caret of anyone already working in the brief.
+    const field = brief.current!
+    if (
+      service && field.value === field.defaultValue &&
+      field !== document.activeElement && field.selectionEnd === 0
+    ) {
+      field.setSelectionRange(field.value.length, field.value.length)
+    }
+  }, [])
   const sourceOther = useSignal("")
   const status = useSignal<SubmitStatus>({ type: "idle" })
   const errors = useSignal<FieldErrors>({})
@@ -144,9 +156,6 @@ export default function LeadForm(
       errors.value = { ...errors.value, [field]: undefined }
     }
   }
-
-  // When the form mounted, on the browser's monotonic clock.
-  const mountedAt = useSignal(performance.now())
 
   // Focus moves to the success heading once the submit succeeds, so a screen
   // reader announces it — see the note on the success wrapper below for why
@@ -161,9 +170,10 @@ export default function LeadForm(
     const controls = (e.currentTarget as HTMLFormElement).elements
     const trap = controls.namedItem(HONEYPOT_FIELD) as HTMLInputElement | null
     const form: FormState = {
-      name: name.value,
-      email: email.value,
-      techStack: techStack.value,
+      name: (controls.namedItem("lead-name") as HTMLInputElement).value,
+      email: (controls.namedItem("lead-email") as HTMLInputElement).value,
+      techStack:
+        (controls.namedItem("lead-stack") as HTMLTextAreaElement).value,
     }
     errors.value = validate(form, service?.shortTitle)
     const [firstInvalid] = Object.keys(errors.value)
@@ -187,7 +197,8 @@ export default function LeadForm(
           ...(source.value === OTHER_SOURCE && sourceOther.value.trim()
             ? { sourceOther: sourceOther.value }
             : {}),
-          _elapsed: performance.now() - mountedAt.value,
+          // Count time spent typing before hydration toward the bot check.
+          _elapsed: performance.now(),
           [HONEYPOT_FIELD]: trap?.value ?? "",
         }),
       })
@@ -290,11 +301,7 @@ export default function LeadForm(
             <input
               {...control}
               type="text"
-              value={name}
-              onInput={(e) => {
-                name.value = (e.target as HTMLInputElement).value
-                clearError("lead-name")
-              }}
+              onInput={() => clearError("lead-name")}
               class="pc-input disabled:opacity-50"
             />
           </Field>
@@ -308,11 +315,7 @@ export default function LeadForm(
             <input
               {...control}
               type="email"
-              value={email}
-              onInput={(e) => {
-                email.value = (e.target as HTMLInputElement).value
-                clearError("lead-email")
-              }}
+              onInput={() => clearError("lead-email")}
               class="pc-input disabled:opacity-50"
             />
           </Field>
@@ -326,14 +329,13 @@ export default function LeadForm(
           >
             <textarea
               {...control}
-              value={techStack}
-              onInput={(e) => {
-                techStack.value = (e.target as HTMLTextAreaElement).value
-                clearError("lead-stack")
-              }}
+              ref={brief}
+              onInput={() => clearError("lead-stack")}
               rows={4}
               class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
-            />
+            >
+              {service ? briefPrefill(service.shortTitle) : ""}
+            </textarea>
           </Field>
 
           {
@@ -344,7 +346,7 @@ export default function LeadForm(
           <Field id="lead-source" label={optionalLabel(SOURCE_LABEL)}>
             <select
               {...control}
-              value={source}
+              ref={sourceSelect}
               onChange={(e) =>
                 source.value = (e.target as HTMLSelectElement).value}
               class="pc-select disabled:opacity-50"
@@ -388,7 +390,9 @@ export default function LeadForm(
           <Button
             type="submit"
             size="lg"
-            disabled={status.value.type === "submitting"}
+            // Disabled until the code starts: before that a press, or Enter
+            // in a field, is the browser's own submit, which reloads the page.
+            disabled={!hydrated || status.value.type === "submitting"}
             class="w-full min-h-12!"
           >
             {status.value.type === "submitting" ? "Sending…" : (

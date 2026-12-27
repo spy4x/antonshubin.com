@@ -98,6 +98,9 @@ which `test/library-classes.test.tsx` forbids.
   `Field` cannot give it its id, `required` or ARIA attributes.
 - With a function as its child, `Field` wires nothing: set `id`, `required`,
   `aria-invalid` and `aria-describedby` by hand, as the newsletter form does.
+- Both forms stay editable before hydration (#1101). They read values from the
+  DOM and enable submit once the handler is ready. The brief's initial text sits
+  between the textarea tags so it appears before the scripts run.
 - Only a wrong value marks a field `aria-invalid` (Brick border). A server or
   network failure is text without the border.
 - `--color-placeholder` is Graphite and `--color-primary-muted`, a focused
