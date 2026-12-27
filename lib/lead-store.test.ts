@@ -141,22 +141,54 @@ Deno.test("an expired waiter cannot write after a stalled rename finishes (#1162
   })
 })
 
-Deno.test("warm saves reuse sizes of existing and newly written briefs (#1162)", async () => {
+Deno.test("cold and warm saves use listed sizes without another stat (#1162)", async () => {
   await withDir(async (dir) => {
     await createLeadStore({ dir }).save(lead(1), AT)
     const store = createLeadStore({ dir })
-    await store.save(lead(2), AT)
     const { stat } = runtimeFileSystem
     try {
       runtimeFileSystem.stat = () => {
-        throw new Error("repeated stat")
+        throw new Error("redundant stat")
       }
+      await store.save(lead(2), AT)
       await store.save(lead(3), AT)
     } finally {
       runtimeFileSystem.stat = stat
     }
   })
 })
+
+Deno.test("a stored brief that grows in place counts at its new size", async () => {
+  await withDir(async (dir) => {
+    const store = createLeadStore({ dir, maxBytes: 2 * briefBytes })
+    const id = await store.save(lead(1), AT)
+    await Deno.writeTextFile(`${dir}/${id}.json`, " ", { append: true })
+    await assertRejects(() => store.save(lead(2), AT), Error, "cap")
+  })
+})
+
+for (const vanished of [false, true]) {
+  const action = vanished ? "ignores a vanished file" : "counts the file"
+  Deno.test(`when the listing omits size, the cap ${action}`, async () => {
+    await withDir(async (dir) => {
+      const store = createLeadStore({ dir, maxBytes: briefBytes })
+      const id = await store.save(lead(1), AT)
+      const { readDir } = runtimeFileSystem
+      try {
+        runtimeFileSystem.readDir = async (path) => {
+          const entries = await readDir(path)
+          delete entries[0].size
+          if (vanished) await store.remove(id)
+          return entries
+        }
+        if (vanished) await store.save(lead(2), AT)
+        else await assertRejects(() => store.save(lead(2), AT), Error, "cap")
+      } finally {
+        runtimeFileSystem.readDir = readDir
+      }
+    })
+  })
+}
 
 for (const file of ["other.json", "partial.tmp"]) {
   Deno.test(`a new or growing ${file} counts against the cap`, async () => {

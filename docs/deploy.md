@@ -263,12 +263,10 @@ answered it by hand. A file the site cannot parse is logged by name and left.
 
 A brief can arrive twice if the site stops between the relay accepting it and
 the file being deleted. The directory holds at most 10 MB (`LEADS_MAX_BYTES`
-overrides). Delete handled briefs without editing or replacing files in place.
-The site remembers each brief's size by filename until deletion or restart. At
-the cap, on a failed write, or when a save waits a second behind another write
-or finds 32 saves already queued, the site tries mail while the visitor waits. A
-write that has started runs to completion before any fallback. The visitor gets
-an error if neither storage nor mail succeeds.
+overrides). At the cap, on a failed write, or when a save waits a second behind
+another write or finds 32 saves already queued, the site tries mail while the
+visitor waits. A write that has started runs to completion before any fallback.
+The visitor gets an error if neither storage nor mail succeeds.
 
 The site mails at most 10 briefs an hour and 30 a day, all visitors together. A
 brief over that is stored as usual, the visitor is told it was received, and it

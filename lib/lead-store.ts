@@ -18,7 +18,7 @@ import {
 } from "@spy4x/platform/server/atomic-json"
 import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
 import { AsyncMutex } from "@spy4x/platform/universal/concurrency"
-import { UUID_V7_PATTERN, uuidV7 } from "@spy4x/platform/universal/uuid"
+import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import type { Lead } from "./lead-mail.ts"
 
 /** Where briefs wait: `LEADS_DIR`, or `data/leads`. */
@@ -80,10 +80,8 @@ export function createLeadStore(
 ): LeadStore {
   const fs = runtimeFileSystem
   const path = (id: string) => join(dir, `${id}.json`)
-  const names = async () =>
-    (await fs.readDir(dir)).filter((e) => e.isFile).map((e) => e.name)
+  const files = async () => (await fs.readDir(dir)).filter((e) => e.isFile)
   let sequence = 0
-  let sizes = new Map<string, number>()
 
   return {
     dir,
@@ -103,24 +101,11 @@ export function createLeadStore(
         await fs.mkdirp(dir, { mode: 0o700 })
         const value: StoredLead = { receivedAt: now.toISOString(), lead }
         // As `atomicWriteJson` writes it: two-space indent.
-        const bytes =
+        let size =
           new TextEncoder().encode(JSON.stringify(value, null, 2)).length
-        let size = bytes
-        // Only our immutable briefs keep their sizes. Rebuild from the
-        // listing so manual deletions free space on the next save.
-        const present = new Map<string, number>()
-        for (const name of await names()) {
-          const length = sizes.get(name) ??
-            (await fs.stat!(join(dir, name)))?.size
-          if (length === undefined) continue
-          size += length
-          if (
-            name.endsWith(".json") && UUID_V7_PATTERN.test(name.slice(0, -5))
-          ) {
-            present.set(name, length)
-          }
+        for (const file of await files()) {
+          size += file.size ?? (await fs.stat!(join(dir, file.name)))?.size ?? 0
         }
-        sizes = present
         if (size > maxBytes) {
           throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
         }
@@ -132,20 +117,19 @@ export function createLeadStore(
           sequence: sequence++,
           write: { mode: 0o600 },
         })
-        sizes.set(`${id}.json`, bytes)
         return id
       })
       return await Promise.race([write, timeout.promise])
     },
     async list() {
-      return (await names()).filter((n) => n.endsWith(".json"))
-        .map((n) => n.slice(0, -".json".length)).sort()
+      return (await files()).filter((e) => e.name.endsWith(".json"))
+        .map((e) => e.name.slice(0, -".json".length)).sort()
     },
     read: (id) =>
       readJsonFile<StoredLead>(fs, path(id), { schema: STORED_LEAD }),
     remove: (id) => fs.remove(path(id)),
     async removeTemp() {
-      for (const name of await names()) {
+      for (const { name } of await files()) {
         if (name.endsWith(".tmp")) await fs.remove(join(dir, name))
       }
     },
