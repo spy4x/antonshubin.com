@@ -72,7 +72,11 @@ export default function BlogImageEnhancer() {
       play.hidden = !video.paused
       play.addEventListener("click", () => {
         video.focus({ preventScroll: true })
-        video.play().catch(failed)
+        play.hidden = true
+        video.play().catch((error) => {
+          // Pausing while the recording loads cancels the pending play().
+          if (error?.name !== "AbortError") failed()
+        })
       }, { signal })
       video.addEventListener("error", failed, { signal })
       video.addEventListener("playing", () => {

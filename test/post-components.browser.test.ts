@@ -985,12 +985,12 @@ Deno.test("an image after a component opens the lightbox like one before it (#54
   }
 })
 
-Deno.test("Play starts and focuses the recording, explains failures once and clears on recovery (#1177, #1200)", async () => {
+Deno.test("Play starts and focuses the recording, ignores cancellation, explains failures once and clears on recovery (#1177, #1200)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
     browser = await launchChromium()
-    for (const reject of [false, true]) {
+    for (const rejection of [null, "NotAllowedError", "AbortError"]) {
       const page = await newPage(browser)
       const recording = page.locator("#recording")
       const play = recording.getByRole("button", { name: "Play recording" })
@@ -999,22 +999,25 @@ Deno.test("Play starts and focuses the recording, explains failures once and cle
         waitUntil: "domcontentloaded",
         timeout: WAIT_MS,
       })
-      if (reject) {
-        await video.evaluate((el: HTMLVideoElement) => {
-          el.play = () => Promise.reject(new DOMException("Playback blocked"))
-        })
+      if (rejection) {
+        await video.evaluate((el: HTMLVideoElement, name) => {
+          el.play = () => Promise.reject(new DOMException("", name))
+        }, rejection)
       }
       const status = recording.getByRole("status")
       const message = "The recording couldn’t play here. Try opening the MP4."
       await play.waitFor()
       assertEquals(await status.allTextContents(), [""])
-      if (reject) await play.press("Enter")
+      if (rejection) await play.press("Enter")
       else await play.click()
       assert(
         await video.evaluate((el) => el === document.activeElement),
         "Play did not move focus to the recording",
       )
-      if (reject) {
+      if (rejection === "AbortError") {
+        assertEquals(await status.textContent(), "")
+        assert(await play.isHidden(), "Play still covers the paused recording")
+      } else if (rejection) {
         assert(await play.isHidden(), "Play still covers the paused recording")
         assertEquals(await status.textContent(), message)
         assert(await status.isVisible())
