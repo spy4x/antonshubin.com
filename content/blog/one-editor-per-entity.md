@@ -98,7 +98,8 @@ mode passes the saved group. What that buys:
    ([`groups.ts`](https://github.com/spy4x/seed/blob/51aeafe4ed92d2479a4296dfcae91bf7501623a9/apps/spa/src/state/groups.ts#L137-L160)).
 3. **One place for every state.** Loading, "this group does not exist", errors
    under their field, saving, the offline notice. Written once, so create cannot
-   forget one.
+   forget one. For an example, see
+   [how to preserve unsaved edits after a failed reload](/blog/preserve-unsaved-edits).
 4. **Small, visible differences.** Create mode says "New group" with Cancel and
    "Create group". Edit mode is titled with the saved name, and Discard and
    "Save group" show only after you change something. Leaving with unsaved

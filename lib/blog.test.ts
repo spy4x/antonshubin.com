@@ -219,5 +219,9 @@ Deno.test("indexedTopics keeps only topics with at least TOPIC_INDEX_MIN current
   for (const t of indexed) {
     assert(topicPosts(t.id).length >= TOPIC_INDEX_MIN, t.id)
   }
-  assertEquals(indexed.some((t) => t.id === "developers"), false)
+  const developers = topicPosts("developers")
+  assertEquals(indexedTopics(developers.slice(0, 4)), [])
+  assertEquals(indexedTopics(developers.slice(0, 5)).map((t) => t.id), [
+    "developers",
+  ])
 })
