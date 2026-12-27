@@ -72,27 +72,39 @@ export interface LeadStore {
 
 // All stores in the site process share the check and write for one directory.
 const saves = new AsyncMutex()
+// Expired waiters stay queued until the holder releases the mutex.
+const MAX_WAITERS = 32
 
 export function createLeadStore(
   { dir, maxBytes = leadsMaxBytes() }: { dir: string; maxBytes?: number },
 ): LeadStore {
   const fs = runtimeFileSystem
   const path = (id: string) => join(dir, `${id}.json`)
-  const names = async () =>
-    (await fs.readDir(dir)).filter((e) => e.isFile).map((e) => e.name)
+  const files = async () => (await fs.readDir(dir)).filter((e) => e.isFile)
   let sequence = 0
 
   return {
     dir,
-    save: (lead, now) =>
-      saves.runExclusive(async () => {
+    async save(lead, now) {
+      if (saves.queued >= MAX_WAITERS) throw new Error("brief store busy")
+      // Only a waiter can fall back to mail. Once admitted, a save must
+      // report the actual write result, even when the disk stalls.
+      const timeout = Promise.withResolvers<never>()
+      let expired = false
+      const timer = setTimeout(() => {
+        expired = true
+        timeout.reject(new Error("brief store busy"))
+      }, 1000)
+      const write = saves.runExclusive(async () => {
+        clearTimeout(timer)
+        if (expired) throw new Error("brief store busy")
         await fs.mkdirp(dir, { mode: 0o700 })
         const value: StoredLead = { receivedAt: now.toISOString(), lead }
         // As `atomicWriteJson` writes it: two-space indent.
         let size =
           new TextEncoder().encode(JSON.stringify(value, null, 2)).length
-        for (const name of await names()) {
-          size += (await fs.stat!(join(dir, name)))?.size ?? 0
+        for (const file of await files()) {
+          size += file.size ?? (await fs.stat!(join(dir, file.name)))?.size ?? 0
         }
         if (size > maxBytes) {
           throw new Error(`the leads directory is at its ${maxBytes}-byte cap`)
@@ -106,16 +118,18 @@ export function createLeadStore(
           write: { mode: 0o600 },
         })
         return id
-      }),
+      })
+      return await Promise.race([write, timeout.promise])
+    },
     async list() {
-      return (await names()).filter((n) => n.endsWith(".json"))
-        .map((n) => n.slice(0, -".json".length)).sort()
+      return (await files()).filter((e) => e.name.endsWith(".json"))
+        .map((e) => e.name.slice(0, -".json".length)).sort()
     },
     read: (id) =>
       readJsonFile<StoredLead>(fs, path(id), { schema: STORED_LEAD }),
     remove: (id) => fs.remove(path(id)),
     async removeTemp() {
-      for (const name of await names()) {
+      for (const { name } of await files()) {
         if (name.endsWith(".tmp")) await fs.remove(join(dir, name))
       }
     },
