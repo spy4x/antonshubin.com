@@ -26,6 +26,9 @@ import { useHydrated } from "../components/use-hydrated.ts"
  *   HTML, since it does nothing without JS; this shows it and copies the
  *   block's text. `islands/CopyButton.tsx` can't be used here: an island
  *   can't hydrate inside the post's `dangerouslySetInnerHTML` markup.
+ * - A post recording's Play button (in `#recording`) is `hidden` in the HTML
+ *   too; this shows it over the paused video, plays the video on click and
+ *   hides the button once it plays.
  */
 export default function BlogImageEnhancer() {
   const hydrated = useHydrated()

@@ -7,8 +7,9 @@
  *
  * Run locally, it prints one markdown table per source and sends a short
  * summary (visitors, conversions, conversion rate) to NTFY. With `CI` set, it
- * prints one line, and NTFY gets the summary and the whole report, in as many
- * pushes as it takes.
+ * prints one line naming the period and the number of pushes, then one per
+ * push with its outcome, and NTFY gets the summary and the whole report, in
+ * as many pushes as it takes.
  *
  * Run from a Woodpecker cron on Sunday (see `.woodpecker/woodpecker.yml`, the
  * `weekly-numbers` step).
@@ -920,7 +921,7 @@ async function main() {
   const report = formatReport(sections, notice ? [notice] : [])
   let pushes = [buildNtfySummary(sections)]
 
-  // In CI the report goes out in the pushes, and the log gets one line.
+  // In CI the report goes out in the pushes, and the log leaves it out.
   if (Deno.env.get("CI")) {
     pushes = splitPush(`${pushes[0]}\n\n${report}`)
     const day = new Date(now).toISOString().slice(0, 10)
