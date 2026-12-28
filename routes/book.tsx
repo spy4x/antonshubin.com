@@ -66,8 +66,6 @@ export default define.page(function Book(ctx) {
   }
   const quote = visibleTestimonials([testimonial(contactTestimonialId)])[0]
   const schedulerOrigin = originOf(SCHEDULE_URL)
-  // What follows the call, in the promises' own words (#272, Psych 4): a
-  // small first milestone either side can stop after, and the work is yours.
   const milestone = promise("first-milestone")
   const ownership = promise("ownership")
 
@@ -234,23 +232,30 @@ export default define.page(function Book(ctx) {
           <div class="lg:col-start-1 lg:row-start-2 min-w-0 space-y-12">
             <section aria-labelledby="after-call">
               <h2 id="after-call" class="h2 mb-4">After the call</h2>
-              <ol
+              <p class="mb-4 text-graphite">
+                On the{" "}
+                {INTRO_CALL}, we talk about what you are building and whether I
+                can help.
+              </p>
+              <ul
                 data-after-call
                 class="space-y-4 border-l-2 border-rule-strong pl-6 text-graphite"
               >
                 <li>
-                  <h3 class="text-lg text-parchment">We talk</h3>
+                  <h3 class="text-lg text-parchment">A standalone audit</h3>
                   <p class="mt-1">
-                    We talk about what you are building and whether I can help.
+                    I review your code over three days and give you a written
+                    report. I quote fixes separately.
                   </p>
                 </li>
-                {[milestone, ownership].map((p) => (
-                  <li key={p.id}>
-                    <h3 class="text-lg text-parchment">{p.title}</h3>
-                    <p class="mt-1">{p.desc}</p>
-                  </li>
-                ))}
-              </ol>
+                <li>
+                  <h3 class="text-lg text-parchment">
+                    Builds and ongoing work
+                  </h3>
+                  <p class="mt-1">{milestone.title}. {milestone.desc}</p>
+                  <p class="mt-1">{ownership.title}. {ownership.desc}</p>
+                </li>
+              </ul>
             </section>
 
             {quote && (

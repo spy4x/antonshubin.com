@@ -28,7 +28,7 @@ import { useHydrated } from "../components/use-hydrated.ts"
  *   can't hydrate inside the post's `dangerouslySetInnerHTML` markup.
  * - A post recording's Play button (in `#recording`) is `hidden` in the HTML
  *   too; this shows it over the paused video, plays the video on click and
- *   hides the button once it plays.
+ *   explains playback failures above the MP4 link.
  */
 export default function BlogImageEnhancer() {
   const hydrated = useHydrated()
@@ -61,16 +61,28 @@ export default function BlogImageEnhancer() {
 
     const video = document.querySelector<HTMLVideoElement>("#recording video")
     const play = document.querySelector<HTMLButtonElement>("#recording button")
-    if (video && play) {
+    const status = document.querySelector('#recording [role="status"]')
+    if (video && play && status) {
+      const failed = () => {
+        if (signal.aborted || status.textContent) return
+        play.hidden = true
+        status.textContent =
+          "The recording couldn’t play here. Try opening the MP4."
+      }
       play.hidden = !video.paused
       play.addEventListener("click", () => {
         video.focus({ preventScroll: true })
-        video.play().catch(() => {
-          // Leave the native controls and direct link available on failure.
-          play.hidden = true
+        play.hidden = true
+        video.play().catch((error) => {
+          // Pausing while the recording loads cancels the pending play().
+          if (error?.name !== "AbortError") failed()
         })
       }, { signal })
-      video.addEventListener("playing", () => play.hidden = true, { signal })
+      video.addEventListener("error", failed, { signal })
+      video.addEventListener("playing", () => {
+        play.hidden = true
+        status.textContent = ""
+      }, { signal })
     }
 
     // A post with a component has one `.blog-content` box per chunk (#537).

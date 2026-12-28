@@ -472,7 +472,7 @@ blogMarked.use({
 <video controls playsinline preload="none" width="960" height="800" aria-label="Rear wheel squeak, original and filtered" poster="${clip}.webp" src="${clip}.mp4"><track kind="captions" srclang="en" label="English" src="${clip}.vtt"></video>
 <button type="button" class="absolute inset-0 m-auto size-16 cursor-pointer rounded-full bg-scrim-strong text-scrim-foreground shadow-lg ring-2 ring-current focus-visible:outline-4 focus-visible:outline-offset-4" aria-label="Play recording" hidden>
 <svg aria-hidden="true" class="mx-auto size-8" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3v18l15-9z"/></svg>
-</button></div><figcaption>${
+</button></div><figcaption><div role="status"></div>${
           this.parser.parseInline(only)
         }</figcaption></figure>\n`
       }

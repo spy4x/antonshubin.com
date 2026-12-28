@@ -133,9 +133,10 @@ export default function LeadForm(
   }: LeadFormProps,
 ) {
   const hydrated = useHydrated()
-  // The text fields are uncontrolled: what a visitor types before this code
-  // starts is theirs, and a `value` prop would write over it (#1101). The
-  // source is mirrored here only because "Other" reveals a second box.
+  // The server-rendered text fields are uncontrolled: what a visitor types
+  // before this code starts is theirs, and a `value` prop would write over it
+  // (#1101). The source is mirrored here only because "Other" reveals a second
+  // box.
   const source = useSignal("")
   const sourceSelect = useRef<HTMLSelectElement>(null)
   const brief = useRef<HTMLTextAreaElement>(null)
