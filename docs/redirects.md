@@ -1,5 +1,9 @@
 # Redirect table
 
+`/works` redirects to `/work` and `/services` to `/catalog` (#1255). Both
+aliases accept a trailing slash and keep the query string. Paths below them
+still answer 404.
+
 `lib/redirects.ts` holds the one 301 table (#188) for URLs that no longer exist
 as written: the old `/projects` section (`/projects` goes to `/work`, and each
 `/projects/<slug>` goes to `/work/<slug>` for a client project), the nine own
