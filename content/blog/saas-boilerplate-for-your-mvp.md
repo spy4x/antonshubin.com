@@ -159,9 +159,9 @@ between a managed cloud and servers of my own is in
 
 My own products. [Issuemill](/tools/issuemill), which runs AI coding agents on
 GitHub issues, and [Pursekin](/tools/pursekin) (called Financy until
-2026-12-01), a finance tracker, are both being rebuilt on Seed. This site will
-be rebuilt on it too. No client project on Seed is public yet, so I won't
-pretend one is.
+2026-12-01), a finance tracker, are both built on Seed. This site will be
+rebuilt on it too. No client project on Seed is public yet, so I won't pretend
+one is.
 
 That makes me Seed's first and most demanding user. When something in it annoys
 me, I feel it before you do.

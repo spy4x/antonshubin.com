@@ -951,7 +951,7 @@ export const tools: Tool[] = [
     name: "Issuemill",
     job: "runs AI coding agents on your GitHub issues",
     summary:
-      "Runs Claude Code agents on GitHub issues, on your own Linux machine. It takes the next issue by priority, a second agent reviews every change against written rules, and a daily limit caps the spend. I use it every day on my own projects, and I set it up and run it for teams.",
+      "Runs Claude Code agents on GitHub issues, on your own Linux machine. It takes the next issue by priority, a second agent reviews every change against written rules, and a daily limit caps the spend. I use it every day on my own projects, and I can set it up and run it for your team.",
     kind: "app",
     status: "in-use",
     deployable: true,
