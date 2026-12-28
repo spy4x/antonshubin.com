@@ -3,7 +3,7 @@ import { type LinkChipOption, LinkChips } from "@spy4x/preact-ui/link-chips"
 import { PostList, type PostListItem } from "@spy4x/preact-ui/post-list"
 import { FormatContext } from "@spy4x/preact-ui/format"
 import { createFormatters } from "@spy4x/time/format"
-import { NewsletterBlock } from "./NewsletterBlock.tsx"
+import { NewsletterBlock, WritingHeader } from "./NewsletterBlock.tsx"
 import { SearchFieldTrigger } from "./SearchFieldTrigger.tsx"
 import { ROLE } from "../lib/head.ts"
 import { type BlogArticle, coverWebp } from "../lib/blog-posts.ts"
@@ -121,10 +121,16 @@ export function BlogIndex(
 
   return (
     <div class="max-w-[65rem] mx-auto py-4 sm:py-8">
-      {breadcrumb}
-      <h1 class="post-title text-parchment">
-        {activeTopic ? (activeTopic.h1 ?? activeTopic.title) : "Writing"}
-      </h1>
+      <WritingHeader href="#newsletter-heading">
+        {activeTopic
+          ? breadcrumb
+          : <h1 class="post-title text-parchment">Writing</h1>}
+      </WritingHeader>
+      {activeTopic && (
+        <h1 class="post-title text-parchment">
+          {activeTopic.h1 ?? activeTopic.title}
+        </h1>
+      )}
       {activeTopic
         ? <p class="mt-4 text-graphite max-w-2xl">{activeTopic.intro}</p>
         : (
@@ -223,7 +229,7 @@ export function BlogIndex(
         </div>
 
         <aside class="mt-12 border-t border-rule pt-8 lg:mt-0 lg:border-t-0 lg:border-l lg:border-rule lg:pt-0 lg:pl-8 lg:sticky lg:top-8">
-          <NewsletterBlock showYoutube class="" />
+          <NewsletterBlock />
         </aside>
       </div>
     </div>

@@ -26,6 +26,11 @@ export const profiles: readonly Profile[] = [
     href: "https://www.linkedin.com/in/anton-shubin",
   },
   {
+    id: "devto",
+    label: "Dev.to",
+    href: "https://dev.to/anton_shubin_f26b3cb5a572",
+  },
+  {
     id: "youtube",
     label: "YouTube",
     href: "https://www.youtube.com/@anton-shubin",
@@ -53,6 +58,7 @@ function pick(ids: readonly string[]): Profile[] {
 export const footerProfiles: Profile[] = pick([
   "github",
   "linkedin",
+  "devto",
   "youtube",
   "upwork",
   "x",

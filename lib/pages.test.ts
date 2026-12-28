@@ -41,6 +41,6 @@ Deno.test("the footer's profiles and the Person's sameAs come from one list", ()
   assertEquals(sameAsUrls, profiles.map((p) => p.href))
   assertEquals(
     footerProfiles.map((p) => p.label),
-    ["GitHub", "LinkedIn", "YouTube", "Upwork", "X"],
+    ["GitHub", "LinkedIn", "Dev.to", "YouTube", "Upwork", "X"],
   )
 })

@@ -15,6 +15,7 @@ library's sticky, because axe's target-size rule (and so Lighthouse) counts a
 sticky bar's links as covering the links under it, and pads the shell by the
 dock's height so the footer still clears it.
 
+- Subscribe follows Writing in Site and links to `/blog#newsletter-heading`.
 - `lib/profiles.ts` is the only list of profile URLs. The footer's Elsewhere
   group (`footerProfiles`), the `/book` side panel's email, Telegram and Upwork
   links and the Person JSON-LD's `sameAs` (`sameAsUrls`) read it; `profile(id)`
