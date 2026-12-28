@@ -1,11 +1,12 @@
-import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0"
+import {
+  assertEquals,
+  assertNotMatch,
+  assertStringIncludes,
+} from "jsr:@std/assert@^1.0.0"
+import { escapeHtml } from "@spy4x/email/html"
 import type { SubscriberMail } from "@spy4x/server/subscribers"
 import { subscriberMailer } from "./subscribe-mail.ts"
-import {
-  NEWSLETTER_CADENCE,
-  NEWSLETTER_LINE,
-  NEWSLETTER_TOPICS,
-} from "./blog.ts"
+import { NEWSLETTER_LINE, NEWSLETTER_TOPICS } from "./blog.ts"
 import { fakeRelay, fakeSender, recordingLog } from "../test/fake-mail.ts"
 
 const BASE = "https://example.com"
@@ -53,12 +54,13 @@ Deno.test("welcomes the subscriber in the letter layout and notifies the owner i
   )
 })
 
-Deno.test("the welcome opens by saying what the subscriber will get: the sign-up box's topics and how often, in both parts", async () => {
-  const relay = fakeRelay()
-  await mailer(relay)(WELCOME)
-  const text = String(relay.mails[0].text)
-  const opening = text.split("\n\n")[1]
-  assertEquals(opening.startsWith("You're in. You'll get a mail when"), true)
+Deno.test("the sign-up box promises one email per post with no weekly cap (#1213)", () => {
+  assertNotMatch(NEWSLETTER_LINE, /week/i)
+  assertStringIncludes(
+    NEWSLETTER_LINE,
+    "You'll get one email for each new post.",
+  )
+  assertStringIncludes(NEWSLETTER_LINE, "Unsubscribe with one click.")
   // Pinned, so dropping a topic from the list fails here (#640).
   assertEquals(NEWSLETTER_TOPICS, [
     `decisions for founders`,
@@ -68,16 +70,24 @@ Deno.test("the welcome opens by saying what the subscriber will get: the sign-up
     `my own mistakes`,
   ])
   for (const topic of NEWSLETTER_TOPICS) {
-    assertStringIncludes(opening, topic)
     assertStringIncludes(NEWSLETTER_LINE, topic)
   }
-  assertStringIncludes(opening, NEWSLETTER_CADENCE)
-  assertStringIncludes(NEWSLETTER_LINE, NEWSLETTER_CADENCE)
+})
+
+Deno.test("both welcome formats promise one email per post with no weekly cap (#1213)", async () => {
+  const relay = fakeRelay()
+  await mailer(relay)(WELCOME)
+  const text = String(relay.mails[0].text)
   const html = String(relay.mails[0].html)
-  assertStringIncludes(
-    html,
-    opening.slice(opening.indexOf("ll get a mail")),
+  assertNotMatch(text, /week/i)
+  assertNotMatch(html, /week/i)
+  const opening = text.split("\n\n")[1]
+  assertEquals(
+    opening.startsWith("You're in. You'll get one email for each new post."),
+    true,
   )
+  for (const topic of NEWSLETTER_TOPICS) assertStringIncludes(opening, topic)
+  assertStringIncludes(html, escapeHtml(opening))
   assertEquals(text.includes("Thanks for subscribing"), false)
 })
 

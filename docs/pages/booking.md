@@ -25,5 +25,10 @@ scheduler's origin and carries the `ContactPage` JSON-LD node.
 #190; that URL answers one 301 to `/book` (see "Redirect table" in
 docs/redirects.md).
 
+On both pages, visitors with JavaScript off see an email link in place of the
+form. After 15 seconds without confirmation the form unlocks, keeps the draft
+and offers a retry. Retrying the same draft reuses its idempotency key because
+the server may already have saved it. Editing the brief starts a new submission.
+
 The wording of every Book and brief action is in `AGENTS.md` "One wording per
 action".
