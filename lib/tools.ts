@@ -892,21 +892,25 @@ export const tools: Tool[] = [
         title: "Every currency, one total",
         text:
           "Keep accounts in any currency. Each transaction keeps its original amount next to the converted one, so a later exchange rate never rewrites your history.",
+        size: "half",
       },
       {
         title: "Made for households",
         text:
           "Share the budget with your partner or family, each with their own role, and see every change live.",
+        size: "half",
       },
       {
         title: "Bring your history",
         text:
           "Import statements from your bank as CSV, OFX, QFX, QIF, CAMT.053 or MT940, or move over from YNAB, Actual Budget or Firefly III.",
+        size: "half",
       },
       {
         title: "Yours to host, or ours",
         text:
           "Free and open source to run on your own server with Docker Compose. If you would rather not run a server, use the cloud.",
+        size: "half",
       },
     ],
     fits: [
