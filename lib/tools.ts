@@ -307,11 +307,7 @@ export const tools: Tool[] = [
       "миг (moment) — tiny self-hosted meeting scheduler, built on web standards. One owner, one link, no database: book a time slot. Runs as a single Deno binary, with JSON-file storage, SMTP for confirmations with ICS attachment, SHA-256 HMAC for cancellable links, timezone-aware. Built because Calendly alternatives are heavyweight — I needed a booking link without a Calendly subscription or a cal.com stack of Postgres and Redis to run.",
     kind: "service",
     status: "in-use",
-    posts: [
-      "mig-tiny-self-hosted-scheduler",
-      "meeting-duration-across-daylight-saving-time",
-      "code-audit-ai-built-app",
-    ],
+    posts: ["mig-tiny-self-hosted-scheduler", "code-audit-ai-built-app"],
     deployable: true,
     appCategory: "BusinessApplication",
     // "Use it if" and "Skip it if" are the README's own lines (#457).

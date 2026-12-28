@@ -6,7 +6,6 @@ coverSize: "720x302"
 publishedAt: "2026-12-28"
 readTime: 3
 topic: "developers"
-relatedTool: mig
 description: "Calculate meeting duration across daylight saving time with UTC instants, two worked Berlin examples and an overlap check you can test."
 intro: "I can book an hour with you from 01:30 to 03:30 in Berlin. On another Sunday I can fit a 90-minute meeting between 02:00 and 02:30."
 tldr:
