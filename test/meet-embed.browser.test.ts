@@ -620,9 +620,9 @@ Deno.test("a height that arrives after the timeout still turns the failure messa
 
 /**
  * Opens `/book` as a background tab does (#1190), on Playwright's clock, paused
- * once the frame is in, so only `runFor()` makes time pass. A headless page is always
- * "visible", so an init script overrides `document.visibilityState` to start
- * "hidden", and `setVisibility()` changes it and dispatches
+ * once the frame is in, so only `runFor()` makes time pass. A headless page is
+ * always "visible", so an init script overrides `document.visibilityState` to
+ * start "hidden", and `setVisibility()` changes it and dispatches
  * `visibilitychange`, as switching tabs would.
  */
 async function withHiddenBookPage(
