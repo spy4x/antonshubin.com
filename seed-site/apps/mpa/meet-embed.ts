@@ -21,6 +21,28 @@ export const EMBED_TIMEOUT_MS = 8000
 /** The placeholder's three states: waiting, the calendar showed, or it never did. */
 export type EmbedState = `loading` | `ready` | `failed`
 
+/** Fail only if the calendar is still loading after one uninterrupted visible wait. */
+export function watchEmbedTimeout(
+  page: EventTarget & { readonly visibilityState: DocumentVisibilityState },
+  state: { readonly current: EmbedState },
+  fail: () => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const onVisibility = () => {
+    clearTimeout(timer)
+    if (page.visibilityState !== `visible`) return
+    timer = setTimeout(() => {
+      if (state.current === `loading`) fail()
+    }, EMBED_TIMEOUT_MS)
+  }
+  page.addEventListener(`visibilitychange`, onVisibility)
+  onVisibility()
+  return () => {
+    clearTimeout(timer)
+    page.removeEventListener(`visibilitychange`, onVisibility)
+  }
+}
+
 /**
  * The iframe-friendly scheduler address: `scheduleUrl` without a trailing slash, then `/embed`
  * with `?theme=light` or `?theme=dark`, which the scheduler honours through the whole booking
