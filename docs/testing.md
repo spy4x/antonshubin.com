@@ -359,8 +359,9 @@ last compound of the selector (`section .c:visible`) or use
   listener exists before the island inserts the frame), a frame allowed by
   `frame-ancestors` shows despite `X-Frame-Options: DENY` (what mig's `/embed`
   sends today), a refused frame ends in the failure message after
-  `EMBED_TIMEOUT_MS`, a height that arrives after that still shows the calendar,
-  and without JavaScript the box shows the new-tab link.
+  `EMBED_TIMEOUT_MS`, a late height shows the calendar as soon as neither
+  fallback link has focus, and without JavaScript the box shows the new-tab
+  link.
 - `test/blog-overflow.browser.test.ts` (#222, #274): at 390px, no blog post in
   the sitemap is wider than the screen, and no "Read next" row
   (`[data-read-next] li` in `routes/blog/[slug].tsx`) ends past its right edge;

@@ -186,7 +186,7 @@ Outcomes are tracked where they happen: `islands/LeadForm.tsx` sends
 `brief-error` (`reason` `invalid` or `server`) otherwise, the submit click is
 not an event. Since #1049 the form, not the browser, refuses an empty or
 malformed field, so `invalid` counts those submits too; `islands/MeetEmbed.tsx`
-sends `calendar-shown` on the first valid `mig:height`, `calendar-failed` on the
+sends `calendar-shown` when the calendar first appears, `calendar-failed` on the
 timeout and `call-booked` for each `{ type: "mig:booked" }` message under the
 same origin and `event.source` guard as `mig:height`;
 `islands/NewsletterForm.tsx` sends `newsletter-signup`; `islands/PostRead.tsx`
