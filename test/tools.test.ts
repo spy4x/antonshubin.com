@@ -281,7 +281,7 @@ siteTest(
         `${t.slug}: offer link`,
       )
       // A page's own `buildLine` is checked by that page's test.
-      if (!t.catalogSlug && t.slug !== "ringmaster") {
+      if (!t.catalogSlug && t.slug !== "issuemill") {
         assert(
           text.includes(
             "Need something like this for your team? That's my day job.",

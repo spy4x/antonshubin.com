@@ -11,9 +11,9 @@ import { HOW_I_WORK_TITLE, PRICING_RULE } from "../lib/how-i-work.ts"
 import { promises } from "../lib/promises.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
 import {
+  ISSUEMILL_LINE_AFTER,
+  ISSUEMILL_LINE_BEFORE,
   REVIEW_LINE,
-  RINGMASTER_LINE_AFTER,
-  RINGMASTER_LINE_BEFORE,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_PATH,
 } from "../lib/why-not-just-ai.ts"
@@ -188,17 +188,17 @@ siteTest(
     assert(infra, "infrastructure")
     assert(infra.includes('data-umami-event="cta"'), infra)
     assert(infra.includes('data-umami-event-target="/infrastructure"'), infra)
-    // The Ringmaster line reads whole, its name linked to the tool page.
-    const ringmaster = ai.match(
-      /<a href="\/tools\/ringmaster"[^>]*>Ringmaster<\/a>/,
+    // The Issuemill line reads whole, its name linked to the tool page.
+    const issuemill = ai.match(
+      /<a href="\/tools\/issuemill"[^>]*>Issuemill<\/a>/,
     )
       ?.[0]
-    assert(ringmaster, "Ringmaster link")
+    assert(issuemill, "Issuemill link")
     assert(
       ai.includes(
-        `${RINGMASTER_LINE_BEFORE} ${ringmaster}${RINGMASTER_LINE_AFTER}`,
+        `${ISSUEMILL_LINE_BEFORE} ${issuemill}${ISSUEMILL_LINE_AFTER}`,
       ),
-      "Ringmaster line",
+      "Issuemill line",
     )
     assert(ai.includes('href="#faq-ai-and-your-code"'), "AI-provider answer")
     const whyNot = ai.match(/<a [^>]*data-why-not-just-ai-link[^>]*>/)?.[0]

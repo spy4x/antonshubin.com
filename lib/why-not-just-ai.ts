@@ -163,12 +163,12 @@ export const REVIEW_LINE =
  * Anton's own tool that keeps the agents on task (#615). How I work links
  * the name to its tool page (#644), so the line comes in parts too.
  */
-export const RINGMASTER_PATH = "/tools/ringmaster"
-export const RINGMASTER_LINE_BEFORE = "My own tool,"
-export const RINGMASTER_LINE_AFTER =
+export const ISSUEMILL_PATH = "/tools/issuemill"
+export const ISSUEMILL_LINE_BEFORE = "My own tool,"
+export const ISSUEMILL_LINE_AFTER =
   ", keeps the agents on task and their cost under control."
-export const RINGMASTER_LINE =
-  `${RINGMASTER_LINE_BEFORE} Ringmaster${RINGMASTER_LINE_AFTER}`
+export const ISSUEMILL_LINE =
+  `${ISSUEMILL_LINE_BEFORE} Issuemill${ISSUEMILL_LINE_AFTER}`
 
 /** How a change gets made, in order; the last step is the weekly promise. */
 export function processSteps(): string[] {
@@ -178,7 +178,7 @@ export function processSteps(): string[] {
     REVIEW_LINE,
     "Nothing reaches you until it passes that review.",
     WEEKLY_AUDIT,
-    RINGMASTER_LINE,
+    ISSUEMILL_LINE,
     firstSentence(promise("weekly-software").desc),
   ]
 }

@@ -1,0 +1,31 @@
+WEBVTT
+
+00:02.025 --> 00:06.791
+A run's page: the lead's report and its pull request
+
+00:06.791 --> 00:11.913
+It cannot merge it alone: a second agent reviews it first
+
+00:11.913 --> 00:15.947
+The reviewer's first verdict: needs a fix
+
+00:15.947 --> 00:21.114
+It found a missing case: a comma in a note breaks the file
+
+00:21.114 --> 00:25.548
+The lead fixes it and adds a test for that case
+
+00:25.548 --> 00:29.718
+Second verdict: passed, nothing left to fix
+
+00:29.718 --> 00:34.285
+Then the automatic checks run on the pull request
+
+00:34.285 --> 00:38.086
+All green, so the change merges
+
+00:38.086 --> 00:43.054
+The run's status says so: done, its pull request merged
+
+00:43.054 --> 00:47.990
+Nothing merges without a passed review and green checks

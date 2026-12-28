@@ -281,6 +281,14 @@ recorded under that path.
 
 None yet.
 
+### issuemill
+
+The page answered at `/tools/ringmaster` until 2026-12-28; its earlier visits
+are recorded under that path.
+
+- `cta` (`place: band`, `target: /catalog/cto-advisory-retainer`) and `outbound`
+  (`to: live`, `place: band`): the two links beside Book in "Have me build it".
+
 ### mig
 
 - `tool-try` (`item: mig`, `part: calendar`): "Load my calendar here" in "Try it

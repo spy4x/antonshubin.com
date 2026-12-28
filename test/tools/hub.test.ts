@@ -18,16 +18,16 @@ import { smallestFile } from "../../components/tools/hub/HubParts.tsx"
  */
 const ORDER = [
   "seed",
+  "pursekin",
+  "issuemill",
   "mig",
   "oko",
   "preact-components",
+  "caldav-mcp",
   "rostok",
   "dotfiles",
-  "caldav-mcp",
   "ts-libs",
   "zond",
-  "pursekin",
-  "ringmaster",
   "caldav-tasks-web",
   "air-quality-sensor",
   "toread-today",
@@ -110,9 +110,10 @@ siteTest(
     assertEquals(
       [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
         visibleText(m[1])
-      ).slice(0, 5),
+      ).slice(0, 6),
       [
         "The groundwork every SaaS needs, already built.",
+        "Products I build and run",
         "Running right now",
         "In the terminal",
         "Under the hood",
