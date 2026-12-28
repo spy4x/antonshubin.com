@@ -851,9 +851,12 @@ export const tools: Tool[] = [
     name: "Pursekin",
     job: "finance tracker for a person or a family, in any mix of currencies",
     summary:
-      "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Being rebuilt on Seed, the SaaS starter, and not ready for use yet. AGPL-3.0, to run on your own server; a paid cloud comes later.",
+      "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Live at pursekin.com with sign-up open, and free to run on your own server under AGPL-3.0. Built on Seed, my SaaS starter.",
     kind: "app",
-    status: "wip",
+    status: "beta",
+    standing: "Live at pursekin.com, with sign-up open.",
+    deployable: true,
+    appCategory: "FinanceApplication",
     catalogSlug: "zero-to-production-saas-mvp",
     repo: "spy4x/pursekin",
     programmingLanguage: "TypeScript",
@@ -861,147 +864,163 @@ export const tools: Tool[] = [
     builtOn: "seed",
     headline: "Every currency, one total, for the whole household.",
     lede:
-      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies, being rebuilt in public on Seed. It is not ready to use yet; pursekin.com shows what works today.",
-    pageTitle: "Pursekin: a finance tracker built on Seed",
-    live: { label: "Follow it on pursekin.com", href: "https://pursekin.com" },
-    hero: {
-      src: "/img/tools/pursekin/pursekin-home.webp",
-      srcset:
-        "/img/tools/pursekin/pursekin-home-640.webp 640w, /img/tools/pursekin/pursekin-home.webp 1280w",
-      alt:
-        "The Pursekin home page in the dark theme, taken while it was still called Financy: the line Financy is a free, open-source (AGPL-3.0) finance tracker for a person or a family, in any mix of currencies, Get notified and Follow the build on GitHub buttons, and a card Where the rebuild stands with what works today and what is being built now.",
-      width: 1280,
-      height: 800,
+      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies. It is live: use the cloud, or run it free on your own server.",
+    pageTitle: "Pursekin: a budget app for many currencies",
+    website: "https://pursekin.com",
+    live: { label: "Open pursekin.com", href: "https://pursekin.com" },
+    proofLinks: [
+      { label: "Try the demo", href: "https://demo.pursekin.com" },
+      { label: "See the price", href: "https://pursekin.com/pricing" },
+    ],
+    // A still: the clip's title and end cards say Financy, the old name.
+    clip: {
+      title: "Pursekin: four currencies in one household, one total in euros",
+      caption:
+        "One household with accounts in baht, pounds, euros and dollars, and one total in euros. The figures are sample data.",
+      poster: {
+        src: "/video/tools/pursekin/poster.webp",
+        srcset:
+          "/video/tools/pursekin/poster-640.webp 640w, /video/tools/pursekin/poster.webp 1280w",
+        alt:
+          "Pursekin's Accounts screen for a sample household in the light theme: one total in euros at the top, then a Bangkok account in baht, a London account in pounds and a salary account in euros.",
+        width: 1280,
+        height: 800,
+      },
     },
     features: [
       {
         title: "Every currency, one total",
         text:
-          "Accounts in any currency. Every transaction will keep its original amount next to the converted one, so a later exchange rate never rewrites your history.",
+          "Keep accounts in any currency. Each transaction keeps its original amount next to the converted one, so a later exchange rate never rewrites your history.",
       },
       {
         title: "Made for households",
         text:
-          "Share a budget with your partner or family, each with their own role, and see every change live.",
+          "Share the budget with your partner or family, each with their own role, and see every change live.",
+      },
+      {
+        title: "Bring your history",
+        text:
+          "Import statements from your bank as CSV, OFX, QFX, QIF, CAMT.053 or MT940, or move over from YNAB, Actual Budget or Firefly III.",
       },
       {
         title: "Yours to host, or ours",
         text:
-          "Free and open source to run on your own server with Docker Compose, with a paid cloud later for people who would rather not.",
+          "Free and open source to run on your own server with Docker Compose. If you would rather not run a server, use the cloud.",
       },
     ],
     fits: [
       {
         text:
-          "Rebuilt on Seed, the SaaS starter, so it has sign-in with two-factor authentication, households with roles, live updates, an app that works offline and an admin panel from day one.",
+          "Built on Seed, my SaaS starter, so sign-in, households with roles, live updates, the offline app, billing and the admin panel came with it.",
         href: "/tools/seed",
         planned: false,
       },
     ],
     works: [
-      "Accounts in any currency",
-      "Categories with one level of subcategories",
-      "A monthly limit for each category",
-      "Sign-in with email, passkeys and two-factor authentication",
+      "Income, expenses and split entries, each with its original amount",
+      "Transfers between accounts, across currencies",
+      "Monthly limits or envelopes for each category",
+      "Savings goals",
+      "Bank statement import, and moving from YNAB, Actual Budget and Firefly III",
       "Shared households: invite people and give each a role, from viewer to owner",
       "Live updates on every device, and an app that opens offline",
-      "Export a household to a file, and import it again",
+      "A Telegram bot for adding entries",
+      "An API with tokens",
+      "Sign-in with email, passkeys and two-factor authentication",
       "The app and its website in nine languages",
       "Running on your own server with Docker Compose",
     ],
-    notYet: [
-      "Income and expenses, with the original amount kept (being built now)",
-      "Transfers between accounts, across currencies (being built now)",
-      "This month's money at a glance (being built now)",
-      "Bank statement import, later",
-      "The paid cloud, later: the same code, run for you",
-    ],
+    notYet: ["Connecting an AI assistant to your accounts"],
     useIf: [
       "You keep money in more than one currency and want one total.",
       "You share a budget with a partner or family and want each person to have their own role.",
+      "You want to leave YNAB or Actual Budget and keep your history.",
     ],
     dontUseIf: [
-      "You need something to use today: Pursekin is not ready yet.",
       "You want it connected to your bank: Pursekin has no bank connection.",
+      "You want an app from a store: Pursekin installs from the browser.",
     ],
   },
   {
-    slug: "ringmaster",
-    name: "Ringmaster",
-    job: "runs Claude Code agents on GitHub issues",
+    slug: "issuemill",
+    name: "Issuemill",
+    job: "runs AI coding agents on your GitHub issues",
     summary:
-      "Runs Claude Code agents on GitHub issues unattended and shows what they did and what they cost. Each run takes one issue, a reviewer agent checks every change before it merges, and a daily budget caps the spend. Being rebuilt on Seed, the SaaS starter; it takes no new users and its source is not public yet.",
+      "Runs Claude Code agents on GitHub issues, on your own Linux machine. It takes the next issue by priority, a second agent reviews every change against written rules, and a daily limit caps the spend. I use it every day on my own projects, and I set it up and run it for teams.",
     kind: "app",
-    status: "wip",
+    status: "in-use",
+    deployable: true,
+    appCategory: "DeveloperApplication",
     posts: ["background-lead-ai-agents"],
-    runtime: "My own machine, on my own Claude Code subscription",
+    runtime: "Your own Linux machine, on your own Claude Code subscription",
     builtOn: "seed",
     usedFor: "Runs the agent work on my own projects.",
     headline:
       "AI agents on real GitHub issues, with a reviewer and a daily budget.",
     lede:
-      "Ringmaster runs Claude Code agents on GitHub issues unattended: a reviewer agent checks every change before it merges, and a daily budget caps the spend. It is being rebuilt on Seed, the SaaS starter, and takes no new users yet.",
-    pageTitle: "Ringmaster: unattended Claude Code agents",
+      "Issuemill runs Claude Code agents on your GitHub issues, on your own Linux machine. A second agent reviews every change before it merges, and a daily limit caps the spend.",
+    pageTitle: "Issuemill: AI coding agents on GitHub issues",
+    website: "https://issuemill.com",
+    live: { label: "See issuemill.com", href: "https://issuemill.com" },
     clip: {
-      title:
-        "Ringmaster's panel: today's budget, the last runs, and one run followed live",
+      title: "Issuemill: a second agent reviews the change before it merges",
       caption:
-        "32\u00a0s, with captions and music: today's budget and how many issues merged per $100, the last 20 lead runs with status and cost, one project's runs and spend, a finished run's report and its pull request, then a running lead followed live with no reload. The figures are sample data.",
+        "50\u00a0s, with captions and music: the reviewer finds a missing case, the first agent fixes it and adds a test, the checks pass and the change merges. The run is sample data.",
       poster: {
-        src: "/video/tools/ringmaster/poster.webp",
+        src: "/video/tools/issuemill/poster.webp",
         srcset:
-          "/video/tools/ringmaster/poster-640.webp 640w, /video/tools/ringmaster/poster.webp 1280w",
+          "/video/tools/issuemill/poster-640.webp 640w, /video/tools/issuemill/poster.webp 1280w",
         alt:
-          "Ringmaster's panel in the dark theme, on sample data: the Today's budget card, four key-figure cards such as issues merged per $100, and the Lead runs table with each run's status and cost.",
+          "A finished run's page in Issuemill's panel in the dark theme, on sample data: Done, its pull request merged, then what happened, the pull request and the progress notes, with the reviewer asking for a fix.",
         width: 1280,
         height: 800,
       },
-      video: { duration: "PT32S", uploadDate: "2026-11-13" },
+      video: { duration: "PT50S", uploadDate: "2026-12-10" },
     },
     features: [
       {
-        title: "One issue per run",
+        title: "Takes the next issue",
         text:
-          "Each headless Claude Code run takes one GitHub issue, picked from the projects registered on the dashboard, within each project's agent limit.",
+          "It picks the next issue by priority from the projects you register and opens a pull request for it.",
       },
       {
         title: "A reviewer before every merge",
-        text: "A separate reviewer agent checks every change before it merges.",
+        text:
+          "A second agent checks every change against your written rules before it merges.",
       },
       {
-        title: "A daily budget",
+        title: "A daily limit",
         text:
-          "A daily budget caps the spend, and the panel shows what each run did and what it cost.",
+          "A daily limit caps the spend, and the panel shows what runs, what waits for you and what it cost.",
       },
     ],
     fits: [
       {
-        text:
-          "Being rebuilt on Seed, the SaaS starter; the current version keeps running until the handover.",
+        text: "Built on Seed, my SaaS starter.",
         href: "/tools/seed",
-        planned: true,
+        planned: false,
       },
     ],
     works: [
-      "One GitHub issue per run, as a headless Claude Code run",
+      "The next issue picked by priority, one per run",
       "A reviewer agent before every merge",
-      "A daily budget that caps the spend",
-      "The next issues picked from the projects registered on the dashboard",
-      "Every Claude Code transcript kept in the run database",
-      "A daily retro and digest",
-      "The new panel on Seed: today's budget, the last 20 runs, spend per project, and a run's page that follows a running agent live",
+      "A daily limit that caps the spend",
+      "A run's page that follows a working agent live",
+      "Questions for you in one place, answered in the panel, on a computer or a phone",
+      "A daily digest: what merged and what waits for you",
+      "A read-only MCP server over the same data",
     ],
     notYet: [
-      "Sign-ups: only I sign in",
+      "Sign-ups: today I set it up for you",
       "Its source, which will open under AGPL-3.0, free to run on your own server",
-      "A hosted cloud, after that",
     ],
     useIf: [
       "Your team works from GitHub issues and wants AI agents to take some of them, with a reviewer and a daily budget.",
       "You want me to set up the same workflow on your repositories, with your rules and your budget.",
     ],
     dontUseIf: [
-      "You want to install it yourself today: it takes no new users and its source is not public yet.",
+      "You want to install it yourself today: its source is not public yet.",
       "Your team's work is not tracked in GitHub issues: each run starts from one.",
     ],
   },

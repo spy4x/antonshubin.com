@@ -157,7 +157,7 @@ between a managed cloud and servers of my own is in
 
 ## What's being built on it now
 
-My own products. [Ringmaster](/tools/ringmaster), which runs AI coding agents on
+My own products. [Issuemill](/tools/issuemill), which runs AI coding agents on
 GitHub issues, and [Pursekin](/tools/pursekin) (called Financy until
 2026-12-01), a finance tracker, are both being rebuilt on Seed. This site will
 be rebuilt on it too. No client project on Seed is public yet, so I won't

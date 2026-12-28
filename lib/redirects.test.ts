@@ -167,6 +167,12 @@ Deno.test("the old /tools/financy URL redirects to /tools/pursekin in one hop, w
   assertEquals(redirectTarget("/tools/pursekin"), undefined)
 })
 
+Deno.test("the old /tools/ringmaster URL redirects to /tools/issuemill in one hop, with and without a trailing slash", () => {
+  assertEquals(redirectTarget("/tools/ringmaster"), "/tools/issuemill")
+  assertEquals(redirectTarget("/tools/ringmaster/"), "/tools/issuemill")
+  assertEquals(redirectTarget("/tools/issuemill"), undefined)
+})
+
 Deno.test("redirects the retired CalDAV slug to the post that absorbed it", () => {
   const target = redirectTarget("/blog/self-hosted-caldav-pwa-architecture")
   assertEquals(target, "/blog/self-hosted-caldav-web-ui-tasks-org")
