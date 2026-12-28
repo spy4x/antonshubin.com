@@ -533,7 +533,7 @@ export const tools: Tool[] = [
     name: "rostok",
     job: "one-command scaffolder for a self-hosted homelab",
     summary:
-      "росток (sprout) — one-command scaffolder for a self-hosted homelab from a curated service catalog. The CLI writes your servers/, config.json, and .env files; every secret mutation is auto-encrypted to .env.age via age64 so secrets stay safe to commit. Bridges my homelab IaC knowledge into a reusable tool others can run.",
+      "росток (sprout) — one-command scaffolder for a self-hosted homelab from a curated service catalog. The CLI writes your servers/, config.json, and .env files. Once you set up a key with rostok env setup, rostok encrypts each change to .env in .env.age. Commit only the encrypted copy.",
     kind: "cli",
     status: "in-use",
     posts: ["rostok-self-hosted-scaffolder", "self-hosted-ci-with-woodpecker"],
@@ -541,10 +541,9 @@ export const tools: Tool[] = [
     registry: {
       name: "JSR",
       url: "https://jsr.io/@rostok/cli",
-      version: "1.20.1",
+      version: "1.37.0",
       published: true,
-      install: "deno install -g -A -n rostok jsr:@rostok/cli@1.20.1",
-      latestFrom: { registry: "jsr", name: "@rostok/cli" },
+      install: "deno install -g -A -n rostok jsr:@rostok/cli@1.37.0",
     },
     headline: "Scaffold a self-hosted homelab from a curated catalog.",
     lede:

@@ -11,6 +11,7 @@ import {
 import { FETCH_TIMEOUT_MS } from "./snapshot-fetch.ts"
 import { tool, tools } from "./tools.ts"
 import { githubSnapshot } from "./github-snapshot.ts"
+import { rostokCatalog } from "./rostok-catalog.ts"
 
 /** The answer after the refresh started by a first request has finished. */
 async function afterRefresh(r: ToolsLiveRefresher) {
@@ -377,7 +378,7 @@ Deno.test("the hub line counts the packages fetched and shows the oldest time", 
   const { live } = await step()
   assertEquals(
     checkedLabel(live),
-    "Checked 12:00 UTC on 2026-12-01 (live for 2 of 4 packages, the rest from the committed snapshot)",
+    "Checked 12:00 UTC on 2026-12-01 (live for 1 of 3 packages, the rest from the committed snapshot)",
   )
   opts.fail = undefined
   assertEquals(checkedLabel((await step(RETRY_MS)).live), AT_NOON)
@@ -457,13 +458,37 @@ Deno.test("a live version replaces the tag in a Docker install line", () => {
   assertEquals(shown.registry!.install, "docker pull antonshubin/mig:v9.9.9")
 })
 
-Deno.test("a live version replaces the version in the rostok install line", () => {
-  const shown = withLiveVersion(tool("rostok"), {
-    ...committedToolsLive(),
-    versions: { rostok: "9.9.9" },
+for (
+  const [state, versions] of Object.entries<Record<string, string>>({
+    newer: { rostok: "99.0.0" },
+    older: { rostok: "0.1.0" },
+    equal: { rostok: rostokCatalog.version },
+    missing: {},
   })
-  assertEquals(
-    shown.registry!.install,
-    "deno install -g -A -n rostok jsr:@rostok/cli@9.9.9",
-  )
+) {
+  Deno.test(`rostok installs the catalog release when the live version is ${state} (#1238)`, () => {
+    const t = tool("rostok")
+    const before = structuredClone(t)
+    const shown = withLiveVersion(t, { ...committedToolsLive(), versions })
+    assertEquals(shown.registry?.version, rostokCatalog.version)
+    assertEquals(
+      shown.registry?.install,
+      `deno install -g -A -n rostok jsr:@rostok/cli@${rostokCatalog.version}`,
+    )
+    assertEquals(t, before)
+  })
+}
+
+Deno.test("a live version leaves an unpinned install command intact", () => {
+  const ts = tool("ts-libs")
+  const install = "deno add jsr:@spy4x/server"
+  const t = { ...ts, registry: { ...ts.registry!, install } }
+  const before = structuredClone(t)
+  const shown = withLiveVersion(t, {
+    ...committedToolsLive(),
+    versions: { "ts-libs": "9.9.9" },
+  })
+  assertEquals(shown.registry?.version, "9.9.9")
+  assertEquals(shown.registry?.install, install)
+  assertEquals(t, before)
 })
