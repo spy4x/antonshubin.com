@@ -83,16 +83,26 @@ siteTest(
 )
 
 siteTest(
-  "/work links no tool page and no channel, only client work",
+  "/work keeps product links between Highlights and Archive and channels out",
   async (site) => {
     const html = await site.html("/work")
     const main = pageBody(html)
     assert(main.length > 0, "/work has no <main>")
+    const products = main.indexOf("Products I build and run")
+    assert(
+      products > main.indexOf('data-projects-section="highlights"'),
+      "products must follow highlights",
+    )
+    assert(
+      products < main.indexOf('data-projects-section="archive"'),
+      "products must precede archive",
+    )
+    const clients = section(main, "highlights") + section(main, "archive")
     for (const t of tools) {
       assert(
         !main.includes(`href="/work/${t.slug}"`) &&
-          !main.includes(`href="/tools/${t.slug}"`),
-        `/work links tool page ${t.slug}`,
+          !clients.includes(`href="/tools/${t.slug}"`),
+        `/work lists ${t.slug} as client work`,
       )
     }
     for (const p of projects.my) {
@@ -330,12 +340,16 @@ const pageOrder =
   () => [...highlightSlugs, ...archiveProjects().map((p) => p.slug!)]
 
 siteTest(
-  "/work has one <h1>, Client work, and a scope line counted from the data",
+  "/work has one Work heading and a Client work heading with a client count",
   async (site) => {
     const html = await site.html("/work")
     assertEquals(count(html, /<h1[\s>]/g), 1)
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]
-    assertEquals(visibleText(h1), "Client work")
+    assertEquals(visibleText(h1), "Work")
+    assert(
+      /<h2[^>]*>Client work<\/h2>/.test(html),
+      "missing Client work heading",
+    )
     const from = Math.min(...projects.freelance.map((p) => p.period!.from))
     const ongoing = projects.freelance.some((p) => p.period!.ongoing)
     assert(ongoing, "no ongoing client project: the line would not say now")
@@ -585,7 +599,7 @@ siteTest(
     const html = await site.html("/work")
     assertEquals(
       visibleText(html.match(/<title>([^<]*)<\/title>/)![1]),
-      "Client work and case studies — Anton Shubin",
+      "Case studies: SaaS and web apps I built — Anton Shubin",
     )
     const description = visibleText(
       html.match(/<meta name="description" content="([^"]*)"/)![1],

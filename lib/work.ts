@@ -19,6 +19,7 @@ import {
 
 /** The section's index path; every work URL starts with it. */
 export const WORK_PATH = "/work"
+export const WORK_TITLE = "Case studies: SaaS and web apps I built"
 
 /** A project page's path: `/work/<slug>`. */
 export function workHref(slug: string): string {

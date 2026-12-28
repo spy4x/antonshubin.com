@@ -11,6 +11,7 @@ import { formatPeriod, highlightProjects } from "../lib/data.ts"
 import { catalogItems, priceLabel } from "../lib/catalog.ts"
 import { promise } from "../lib/promises.ts"
 import { ClosingBand } from "../components/ClosingBand.tsx"
+import { Products } from "../components/Products.tsx"
 import { PromiseTimeline } from "../components/PromiseTimeline.tsx"
 import {
   homeTestimonialIds,
@@ -92,7 +93,7 @@ interface SectionLink {
 }
 
 /**
- * The frame every home section under the hero shares (#529): the H2 on the
+ * The frame for home sections with an optional link (#529): the H2 on the
  * left and its one "All …" link on the same baseline on the right from
  * 1024px, under the content on a phone. The link comes after the content in
  * the source, so the Tab order follows the phone's reading order.
@@ -379,7 +380,9 @@ export default define.page(function Home(ctx) {
           </p>
         </HomeSection>
 
-        {/* 5. How a project runs: the five promises, in the order a project meets them */}
+        <Products home />
+
+        {/* 6. How a project runs: the five promises, in the order a project meets them */}
         <HomeSection
           id="how-it-works"
           heading="How a project runs"
@@ -392,7 +395,7 @@ export default define.page(function Home(ctx) {
           <PromiseTimeline variant="compact" headingLevel={3} />
         </HomeSection>
 
-        {/* 6. Services and prices: after the proof and the promises */}
+        {/* 7. Services and prices: after the proof and the promises */}
         <HomeSection
           id="services"
           heading="Services and prices"
@@ -444,7 +447,7 @@ export default define.page(function Home(ctx) {
           </p>
         </HomeSection>
 
-        {/* 7. Closing band: the brief form sits in its `children` slot */}
+        {/* 8. Closing band: the brief form sits in its `children` slot */}
         <ClosingBand
           heading="Book a call or send a brief"
           bookLabel={BOOK_LABEL}
