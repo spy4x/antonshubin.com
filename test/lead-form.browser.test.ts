@@ -1140,6 +1140,22 @@ Deno.test("an untouched prefill keeps the caret a visitor placed at the start be
   })
 })
 
+Deno.test("an untouched prefill keeps the caret at the start across a Tab away and back with or without hydration", async () => {
+  for (const hydrate of [false, true]) {
+    await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
+      const stack = page.locator("#lead-stack")
+      await stack.press("Control+Home")
+      await page.keyboard.press("Tab")
+      if (hydrate) await start()
+      assertEquals(await focusedId(page), "lead-source")
+      await page.keyboard.press("Shift+Tab")
+      assertEquals(await focusedId(page), "lead-stack")
+      await page.keyboard.type("Before ")
+      assertEquals(await stack.inputValue(), `Before ${PREFILL}`)
+    })
+  }
+})
+
 Deno.test("an untouched prefill is there once the code starts, and is sent with a source chosen before it", async () => {
   await withLeadFormBeforeCode(SERVICE_PATH, async (page, start) => {
     const posted = await acceptBriefs(page)

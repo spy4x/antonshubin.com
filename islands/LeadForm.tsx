@@ -135,18 +135,8 @@ export default function LeadForm(
   // source is mirrored here only because "Other" reveals a second box.
   const source = useSignal("")
   const sourceSelect = useRef<HTMLSelectElement>(null)
-  const brief = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     source.value = sourceSelect.current!.value
-    // Keyboard input should follow the service heading. Keep early edits,
-    // selections and the caret of anyone already working in the brief.
-    const field = brief.current!
-    if (
-      service && field.value === field.defaultValue &&
-      field !== document.activeElement && field.selectionEnd === 0
-    ) {
-      field.setSelectionRange(field.value.length, field.value.length)
-    }
   }, [])
   const sourceOther = useSignal("")
   const pending = useRef<{ draft: string; key: string } | null>(null)
@@ -343,7 +333,6 @@ export default function LeadForm(
           >
             <textarea
               {...control}
-              ref={brief}
               onInput={() => clearError("lead-stack")}
               rows={4}
               class="pc-textarea px-3! py-3! resize-y disabled:opacity-50"
@@ -351,6 +340,18 @@ export default function LeadForm(
               {service ? briefPrefill(service.shortTitle) : ""}
             </textarea>
           </Field>
+          {service && (
+            // Set the default before interaction. At hydration a caret at
+            // zero may already be the visitor's choice, even after Tab.
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `{
+                  const field = document.getElementById("lead-stack")
+                  field.setSelectionRange(field.value.length, field.value.length)
+                }`,
+              }}
+            />
+          )}
 
           {
             /* Optional (#729). A revealed "Other" box is the next Tab stop;
