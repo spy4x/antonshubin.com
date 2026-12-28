@@ -46,6 +46,11 @@ fetched or that it is the committed file, and the hub's "Versions" line gives
 the oldest version fetch and, when some were never fetched, how many were
 (`checkedLabel()`). Nothing is kept across a restart. `/tools` and `/tools/*`
 are cached for an hour so a refresh reaches visitors (`lib/cache-control.ts`).
+
+rostok skips version refresh so its install command matches the catalog. When
+updating its version and command, run `deno run -A scripts/rostok-catalog.ts`
+and commit both the catalog and the stack list fixture.
+
 preact-components has no `latestFrom`: its version and install command are the
 `@spy4x/preact-ui` pin in `deno.json` (`importedVersion()`), the release the
 site runs and its palette demo indexes. A tool's `posts` link each post to its
@@ -167,7 +172,7 @@ in registry order: `components/tools/hub/hub.ts` names the spotlight (the tool
 being launched, Seed today) and the slugs of each section in page order
 (Products I build and run, Running right now, In the terminal, Under the hood,
 Being built), then the archive, and `HubTools.tsx` draws them, each entry read
-with its live registry version. `test/tools/hub.test.ts` fails when a tool is in
+through `withLiveVersion()`. `test/tools/hub.test.ts` fails when a tool is in
 none of them, so a new tool, or one that changes status, is placed there by an
 edit. The spotlight shows the tool's headline as an `<h2>`, its lede and its
 clip, whose poster is the page's one eager image. A card in one of the first

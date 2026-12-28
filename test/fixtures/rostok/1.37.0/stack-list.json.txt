@@ -243,6 +243,11 @@
         "key": "CALDAV_MCP_ALLOW_TOKEN_WITH_OAUTH",
         "required": false,
         "secret": false
+      },
+      {
+        "key": "CALDAV_MCP_TIME_ZONE",
+        "required": false,
+        "secret": false
       }
     ]
   },
@@ -342,6 +347,93 @@
         "key": "CALDIY_SMTP_PASSWORD",
         "required": false,
         "secret": true
+      }
+    ]
+  },
+  {
+    "name": "ci-agent",
+    "description": "Woodpecker CI agent for a second machine, connecting to a woodpecker server",
+    "category": "devtools",
+    "variables": [
+      {
+        "key": "CI_AGENT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_GRPC_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_SECRET",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "CI_AGENT_MAX_WORKFLOWS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_CPU_SET",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_CPU_SHARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_MEM_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_SHM_SIZE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_AGENT_LABELS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_SECRET",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "CI_AGENT_EXTRA_MAX_WORKFLOWS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_CPU_SET",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_CPU_SHARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_MEM_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_SHM_SIZE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "CI_AGENT_EXTRA_AGENT_LABELS",
+        "required": false,
+        "secret": false
       }
     ]
   },
@@ -600,6 +692,88 @@
     ]
   },
   {
+    "name": "gh-runner",
+    "description": "Self-hosted ephemeral GitHub Actions runner for private orgs or repos",
+    "category": "devtools",
+    "variables": [
+      {
+        "key": "GH_RUNNER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_SCOPE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_ORG_NAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_REPO_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_ACCESS_TOKEN",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "GH_RUNNER_APP_ID",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_APP_PRIVATE_KEY",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "GH_RUNNER_EPHEMERAL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_NAME_PREFIX",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_LABELS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_GROUP",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_MEM_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_CPUS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_PIDS_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GH_RUNNER_SHM_SIZE",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
     "name": "gitea",
     "description": "Self-hosted Git service (gitea/gitea + Postgres)",
     "category": "devtools",
@@ -668,6 +842,58 @@
       },
       {
         "key": "GITHUB_MCP_VERSION",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "glitchtip",
+    "description": "Error tracking for apps that use a Sentry SDK (GlitchTip)",
+    "category": "monitoring",
+    "variables": [
+      {
+        "key": "GLITCHTIP_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GLITCHTIP_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GLITCHTIP_VALKEY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GLITCHTIP_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "GLITCHTIP_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GLITCHTIP_SECRET_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "GLITCHTIP_RETENTION_DAYS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "GLITCHTIP_EMAIL_URL",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "GLITCHTIP_FROM_EMAIL",
         "required": false,
         "secret": false
       }
@@ -812,11 +1038,6 @@
       {
         "key": "IMMICH_KIOSK_PASSWORD",
         "required": true,
-        "secret": true
-      },
-      {
-        "key": "IMMICH_MCP_API_KEY",
-        "required": false,
         "secret": true
       },
       {
@@ -1456,6 +1677,21 @@
         "secret": false
       },
       {
+        "key": "PIPED_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_API_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "PIPED_PROXY_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
         "key": "PIPED_DB_NAME",
         "required": true,
         "secret": false
@@ -1485,6 +1721,100 @@
     ]
   },
   {
+    "name": "postgres",
+    "description": "PostgreSQL database for a project on this server, with backups",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "POSTGRES_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "POSTGRES_DB_NAME",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "POSTGRES_DB_USER",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "POSTGRES_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "POSTGRES_HOST_PORT",
+        "required": false,
+        "secret": false
+      }
+    ]
+  },
+  {
+    "name": "quantum-filebrowser",
+    "description": "Web-based file manager (FileBrowser Quantum)",
+    "category": "storage",
+    "variables": [
+      {
+        "key": "QUANTUM_FILEBROWSER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "QUANTUM_FILEBROWSER_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "QUANTUM_FILEBROWSER_ADMIN_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "PATH_MEDIA",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_VIDEOS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MUSIC",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_BOOKS",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_SYNC",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_MOVIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_SERIES",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "PATH_OTHER",
+        "required": true,
+        "secret": false
+      }
+    ]
+  },
+  {
     "name": "searxng",
     "description": "Meta search engine (searxng/searxng)",
     "category": "tools",
@@ -1505,9 +1835,91 @@
         "secret": false
       },
       {
+        "key": "SEARXNG_MIDDLEWARES",
+        "required": false,
+        "secret": false
+      },
+      {
         "key": "SEARXNG_SECRET_KEY",
         "required": true,
         "secret": true
+      }
+    ]
+  },
+  {
+    "name": "solidtime",
+    "description": "Time tracker with projects, clients, reports and a desktop app (solidtime)",
+    "category": "productivity",
+    "variables": [
+      {
+        "key": "SOLIDTIME_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_DB_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_GOTENBERG_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_DOMAIN",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_DB_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "SOLIDTIME_APP_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "SOLIDTIME_SUPER_ADMINS",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_MAILER",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_HOST",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_PORT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_ENCRYPTION",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_USERNAME",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "SOLIDTIME_MAIL_PASSWORD",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "SOLIDTIME_MAIL_FROM_ADDRESS",
+        "required": false,
+        "secret": false
       }
     ]
   },
@@ -1816,6 +2228,11 @@
         "secret": false
       },
       {
+        "key": "VAULTWARDEN_IP_HEADER",
+        "required": false,
+        "secret": false
+      },
+      {
         "key": "VAULTWARDEN_SHOW_PASSWORD_HINT",
         "required": false,
         "secret": false
@@ -1874,7 +2291,7 @@
   },
   {
     "name": "victoria-metrics",
-    "description": "Metrics and logs stack (VictoriaMetrics, VictoriaLogs, vmagent, promtail)",
+    "description": "Metrics, logs, alerts and dashboards (VictoriaMetrics, VictoriaLogs, vmalert, Grafana)",
     "category": "monitoring",
     "variables": [
       {
@@ -1899,6 +2316,46 @@
       },
       {
         "key": "VICTORIA_METRICS_NODE_EXPORTER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_GRAFANA_PASSWORD",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "VICTORIA_METRICS_GRAFANA_PORT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_ALERT_NTFY_URL",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_ALERT_NTFY_TOPIC",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_ALERT_NTFY_TOKEN",
+        "required": false,
+        "secret": true
+      },
+      {
+        "key": "VICTORIA_METRICS_VMALERT_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_ALERTMANAGER_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "VICTORIA_METRICS_GRAFANA_IMAGE_TAG",
         "required": false,
         "secret": false
       },
@@ -1984,8 +2441,38 @@
         "secret": false
       },
       {
+        "key": "WOODPECKER_CI_CPU_SET",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_CI_CPU_SHARES",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_CI_MEM_LIMIT",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_CI_SHM_SIZE",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_CI_AGENT_LABELS",
+        "required": false,
+        "secret": false
+      },
+      {
         "key": "WOODPECKER_DOMAIN",
         "required": true,
+        "secret": false
+      },
+      {
+        "key": "WOODPECKER_GRPC_DOMAIN",
+        "required": false,
         "secret": false
       },
       {
@@ -2007,6 +2494,38 @@
         "key": "WOODPECKER_ADMIN",
         "required": true,
         "secret": false
+      }
+    ]
+  },
+  {
+    "name": "xray",
+    "description": "Censorship-resistant VPN (Xray-core, VLESS + Reality)",
+    "category": "infra",
+    "variables": [
+      {
+        "key": "XRAY_IMAGE_TAG",
+        "required": false,
+        "secret": false
+      },
+      {
+        "key": "XRAY_REALITY_SNI",
+        "required": true,
+        "secret": false
+      },
+      {
+        "key": "XRAY_REALITY_PRIVATE_KEY",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "XRAY_REALITY_SHORT_ID",
+        "required": true,
+        "secret": true
+      },
+      {
+        "key": "XRAY_CLIENTS",
+        "required": true,
+        "secret": true
       }
     ]
   },
