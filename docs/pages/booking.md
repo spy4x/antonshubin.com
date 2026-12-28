@@ -25,6 +25,9 @@ scheduler's origin and carries the `ContactPage` JSON-LD node.
 #190; that URL answers one 301 to `/book` (see "Redirect table" in
 docs/redirects.md).
 
+If either fallback link has focus when a height arrives, the calendar waits
+until focus leaves both links, then appears at the latest valid height.
+
 On both pages, visitors with JavaScript off see an email link in place of the
 form. After 15 seconds without confirmation the form unlocks, keeps the draft
 and offers a retry. Retrying the same draft reuses its idempotency key because

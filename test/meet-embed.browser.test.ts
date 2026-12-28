@@ -38,7 +38,7 @@
 // covered by code review rather than a test that would need new
 // infrastructure to write honestly.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { type Browser, errors, type Route } from "playwright"
+import { type Browser, errors, type Locator, type Route } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -94,18 +94,8 @@ function startStubMig(): { origin: string; stop: () => void } {
         )
       }
       if (pathname === "/late/embed") {
-        // Answers only after the placeholder has given up, like mig on a
-        // very slow network: the calendar must still appear.
-        return new Response(
-          `<!doctype html><html><body>mig stub, late
-            <script>
-              setTimeout(() => {
-                window.parent.postMessage({ type: "mig:height", height: 720 }, "*");
-              }, ${EMBED_TIMEOUT_MS + 1500});
-            </script>
-          </body></html>`,
-          { headers: { "content-type": "text/html" } },
-        )
+        // The test controls when the first height arrives.
+        return new Response("Waiting")
       }
       if (pathname === "/xfo/embed" || pathname === "/refused/embed") {
         // mig's /embed today (checked 30 Sep 2026) sends X-Frame-Options:
@@ -568,6 +558,20 @@ Deno.test("a refused frame turns the placeholder into a message with the new-tab
   }
 })
 
+/** Dispatch synchronously with the real iframe as source so the listener
+ * has run before assertions, even when nothing visible should change. */
+function reportHeight(frame: Locator, height: number) {
+  return frame.evaluate((el: HTMLIFrameElement, height) => {
+    dispatchEvent(
+      new MessageEvent("message", {
+        source: el.contentWindow,
+        origin: new URL(el.src).origin,
+        data: { type: "mig:height", height },
+      }),
+    )
+  }, height)
+}
+
 Deno.test("a height that arrives after the timeout still turns the failure message into the calendar", async () => {
   const stub = startStubMig()
   const site = await startSite({
@@ -584,13 +588,13 @@ Deno.test("a height that arrives after the timeout still turns the failure messa
       await page.waitForSelector('[data-meet-embed="failed"]', {
         timeout: EMBED_TIMEOUT_MS + WAIT_MS,
       })
-      await page.waitForSelector('[data-meet-embed="ready"]', {
-        timeout: WAIT_MS,
-      })
       const frame = page.locator(
         'iframe[title="Schedule a call with Anton Shubin"]',
       )
+      await page.locator("[data-contact-skip]").focus()
+      await reportHeight(frame, 720)
       assert(await frame.isVisible(), "the late calendar stays hidden")
+      assertEquals(await page.locator("[data-contact-skip]:focus").count(), 1)
       assertEquals(
         await frame.evaluate((el) => parseInt(getComputedStyle(el).height, 10)),
         720,
@@ -608,6 +612,72 @@ Deno.test("a height that arrives after the timeout still turns the failure messa
     stub.stop()
   }
 })
+
+for (const width of [390, 1440]) {
+  Deno.test(`a late calendar waits for focus to leave both links at ${width}px (#1166)`, async () => {
+    const stub = startStubMig()
+    const scheduleUrl = `${stub.origin}/late`
+    const site = await startSite({ env: { SCHEDULE_URL: scheduleUrl } })
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      const page = await newPage(browser, { viewport: { width, height: 800 } })
+      await recordUmami(page)
+      await page.goto(`${site.origin}/book`)
+      const box = page.locator('[data-meet-embed="failed"]')
+      await box.waitFor({ timeout: EMBED_TIMEOUT_MS + WAIT_MS })
+      const links = box.getByRole("link")
+      await page.locator("[data-contact-skip]").focus()
+      await page.keyboard.press("Tab")
+      const frame = page.locator("[data-meet-embed] iframe")
+      const phone = width === 390
+      if (!phone) await page.keyboard.press("Tab")
+      await reportHeight(frame, 650)
+      assertEquals(await links.count(), 2, "late height removed the links")
+      const focused = () =>
+        page.evaluate(() =>
+          document.querySelector("[data-meet-embed] a:focus-visible")
+            ?.getAttribute("href")
+        )
+      assertEquals(await focused(), phone ? scheduleUrl : "#brief")
+      await page.keyboard.press(phone ? "Tab" : "Shift+Tab")
+      await reportHeight(frame, 720)
+      assertEquals(await focused(), phone ? "#brief" : scheduleUrl)
+      await page.keyboard.press(phone ? "Shift+Tab" : "Tab")
+      assertEquals(await focused(), phone ? scheduleUrl : "#brief")
+      assert(!await frame.isVisible())
+      assertEquals(await trackedCalls(page), [["calendar-failed"]])
+
+      if (phone) {
+        const popup = page.waitForEvent("popup")
+        await page.keyboard.press("Enter")
+        const calendar = await popup
+        assertEquals(calendar.url(), scheduleUrl)
+        await calendar.close()
+        await page.keyboard.press("Tab")
+        await page.keyboard.press("Enter")
+        assertEquals(new URL(page.url()).hash, "#brief")
+      } else {
+        await page.keyboard.press("Tab")
+        assertEquals(
+          await page.locator("[data-calendar-newtab]:focus").count(),
+          1,
+        )
+      }
+      assert(await frame.isVisible(), "calendar stayed hidden after focus left")
+      assertEquals(await frame.evaluate((el) => el.style.height), "720px")
+      await reportHeight(frame, 760)
+      assertEquals(await frame.evaluate((el) => el.style.height), "760px")
+      assertEquals(await trackedCalls(page), [["calendar-failed"], [
+        "calendar-shown",
+      ]])
+    } finally {
+      await browser?.close()
+      await site.stop()
+      stub.stop()
+    }
+  })
+}
 
 Deno.test("without JavaScript the calendar box offers the new-tab link instead of a loading line", async () => {
   const scheduleUrl = "https://meet.example.com"

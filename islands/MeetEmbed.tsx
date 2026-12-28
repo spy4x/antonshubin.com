@@ -139,7 +139,7 @@ interface MeetEmbedProps {
  * replaces it at the reported height. With no message within
  * `EMBED_TIMEOUT_MS` the box says the calendar didn't load and offers the
  * scheduler in a new tab and the written brief; a message that arrives later
- * still shows the calendar. Nothing moves focus into the frame. Without
+ * waits until focus leaves those links. Nothing moves focus into the frame. Without
  * JavaScript (`@media (scripting: none)`) the box shows the new-tab link
  * instead of the loading line.
  */
@@ -148,13 +148,20 @@ export default function MeetEmbed(
 ) {
   const inserted = useSignal(false)
   const state = useSignal<EmbedState>("loading")
-  const height = useSignal(INITIAL_EMBED_HEIGHT_PX)
+  const height = useSignal<number | null>(null)
+  const links = useRef<HTMLParagraphElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   // `originOf()` (lib/csp.ts) never throws — a bare `new URL(url)` here did,
   // and since this runs on every render (including the server-rendered
   // first one), a `SCHEDULE_URL` without a scheme (a plausible config typo)
   // 500'd every page that renders the calendar.
   const embedOrigin = originOf(url)
+
+  function reveal() {
+    if (height.value === null || state.value === "ready") return
+    state.value = "ready"
+    track("calendar-shown")
+  }
 
   // Listens for mig's `mig:height` message (README "Embedding") so the frame
   // takes its content's height. The listener is attached in this effect and
@@ -163,11 +170,10 @@ export default function MeetEmbed(
   // from its first resize callback only (#227). The iframe's window is read
   // when each message arrives, so anything posted by another window fails
   // the `source` check. The same guard admits mig's `mig:booked`, which
-  // counts a booking once per message (#318). The first height counts
+  // counts a booking once per message (#318). The first reveal counts
   // `calendar-shown` and the timeout `calendar-failed`, once each per mount.
   useEffect(() => {
     if (!embedOrigin) return
-    let shown = false
     const onMessage = (event: MessageEvent) => {
       const iframeWindow = iframeRef.current?.contentWindow
       if (isEmbedBookedMessage(event, embedOrigin, iframeWindow)) {
@@ -177,11 +183,7 @@ export default function MeetEmbed(
       const next = isEmbedHeightMessage(event, embedOrigin, iframeWindow)
       if (next === null) return
       height.value = next
-      state.value = "ready"
-      if (!shown) {
-        shown = true
-        track("calendar-shown")
-      }
+      if (!links.current?.contains(document.activeElement)) reveal()
     }
     globalThis.addEventListener("message", onMessage)
     const timer = setTimeout(() => {
@@ -217,7 +219,16 @@ export default function MeetEmbed(
               : "Loading the calendar…"}
           </p>
           {failed && (
-            <p>
+            <p
+              ref={links}
+              onFocusOut={({ currentTarget, relatedTarget }) => {
+                if (
+                  relatedTarget instanceof Node &&
+                  currentTarget.contains(relatedTarget)
+                ) return
+                reveal()
+              }}
+            >
               {scheduleUrl && (
                 <a
                   href={scheduleUrl}
