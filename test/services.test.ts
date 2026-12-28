@@ -566,6 +566,30 @@ siteTest(
 )
 
 siteTest(
+  "only the audit links to the scheduler fix order and keeps the client report",
+  async (site) => {
+    const href = 'href="/blog/code-audit-ai-built-app"'
+    for (const item of catalogItems) {
+      const html = await site.html(`/catalog/${item.slug}`)
+      if (item.slug !== "codebase-health-audit") {
+        assertFalse(html.includes(href), item.slug)
+        continue
+      }
+      const fits = html.split('id="service-fits"')[1]?.split("</section>")[0]
+      const link = fits?.match(
+        new RegExp(`<a\\b[^>]*${href}[^>]*>.*?</a>`, "s"),
+      )
+      assert(link, "missing scheduler audit link in Projects this fits")
+      const label = visibleText(link[0])
+      assert(/my scheduler/i.test(label), "missing audit scope")
+      assert(/ranked the fixes/i.test(label), "missing fix order")
+      assertFalse(link[0].includes('tabindex="-1"'), "link skips Tab")
+      assert(html.includes('href="/work/code-review"'), "missing client report")
+    }
+  },
+)
+
+siteTest(
   "the audit page speaks to apps built with AI tools, names each tool at most twice and lists its two exclusions",
   async (site) => {
     const item = catalogItem("codebase-health-audit")

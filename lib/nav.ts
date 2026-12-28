@@ -167,12 +167,17 @@ export const WHY_NOT_JUST_AI: Pick<NavItem, "href" | "label"> = {
 }
 
 /**
- * The footer's "Site" group: every page the nav lists except Home, then
+ * The footer's "Site" group: nav pages with Subscribe after Writing, then
  * "Why not just AI?" (#486), which the footer alone lists. The footer draws
  * no icons, so an entry is a link only.
  */
 export const siteItems: Pick<NavItem, "href" | "label">[] = [
-  ...railItems.filter((item) => item.href !== SEARCH_HREF),
+  ...railItems.filter((item) => item.href !== SEARCH_HREF).flatMap(
+    (item): Pick<NavItem, "href" | "label">[] =>
+      item === WRITING
+        ? [item, { href: "/blog#newsletter-heading", label: "Subscribe" }]
+        : [item],
+  ),
   INFRASTRUCTURE,
   ABOUT,
   WHY_NOT_JUST_AI,
