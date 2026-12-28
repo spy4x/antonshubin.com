@@ -418,6 +418,20 @@ export default define.page(function CatalogDetail(ctx) {
                     </li>
                   ))}
                 </ul>
+                {item.slug === "codebase-health-audit" && (
+                  <p class="mt-3 max-w-2xl text-balance">
+                    <a
+                      href="/blog/code-audit-ai-built-app"
+                      {...eventAttrs("cta", {
+                        place: "body",
+                        target: "/blog/code-audit-ai-built-app",
+                      })}
+                      class={FACT_LINK}
+                    >
+                      See how I audited my scheduler and ranked the fixes
+                    </a>
+                  </p>
+                )}
               </section>
             )}
 
