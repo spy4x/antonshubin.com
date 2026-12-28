@@ -18,9 +18,22 @@ const CHILD = `import { acquireDeployLock } from "${new URL(
   import.meta.url,
 )}"
 try {
-  await acquireDeployLock(Deno.args[0], Number(Deno.args[1]))
-  console.log("WORKING")
-  await Deno.stdin.read(new Uint8Array(1))
+  const [path, timeout, scenario] = Deno.args
+  const lock = await acquireDeployLock(path, Number(timeout))
+  const head = "a".repeat(39) + (scenario === "changed commit" ? "b" : "a")
+  const id = head.slice(0, 7)
+  const live = scenario === "wrong worker" ? "bbbbbbb" : id
+  const check = async () => {
+    if (scenario === "asset error") throw new Error("unreachable")
+    console.log("VERIFIED")
+  }
+  if (!await lock.reuse(head, id, live, check)) {
+    console.log("WORKING")
+    await Deno.stdin.read(new Uint8Array(1))
+    if (scenario === "failure") throw new Error("release failed")
+    console.log("VERIFIED")
+    lock.complete(head)
+  }
 } catch (error) {
   console.error(error.message)
   Deno.exit(1)
@@ -44,7 +57,9 @@ async function waitFor(what: string, ready: () => boolean) {
  */
 async function withDeploys(
   body: (
-    start: (options?: { waitMs?: number; path?: string }) => Deploy,
+    start: (
+      options?: { waitMs?: number; path?: string; scenario?: string },
+    ) => Deploy,
     dir: string,
   ) => Promise<void>,
 ) {
@@ -54,8 +69,11 @@ async function withDeploys(
     const script = `${dir}/child.ts`
     await Deno.writeTextFile(script, CHILD)
     await body(
-      ({ waitMs = 60_000, path = `${dir}/state/deploy.lock` } = {}) => {
-        const deploy = startDeploy(script, path, waitMs)
+      (
+        { waitMs = 60_000, path = `${dir}/state/deploy.lock`, scenario = "" } =
+          {},
+      ) => {
+        const deploy = startDeploy(script, path, waitMs, scenario)
         started.push(deploy)
         return deploy
       },
@@ -71,7 +89,12 @@ async function withDeploys(
   }
 }
 
-function startDeploy(script: string, lockPath: string, waitMs: number) {
+function startDeploy(
+  script: string,
+  lockPath: string,
+  waitMs: number,
+  scenario: string,
+) {
   const config = new URL("../deno.json", import.meta.url).pathname
   const child = new Deno.Command(Deno.execPath(), {
     args: [
@@ -82,6 +105,7 @@ function startDeploy(script: string, lockPath: string, waitMs: number) {
       script,
       lockPath,
       String(waitMs),
+      scenario,
     ],
     stdin: "piped",
     stdout: "piped",
@@ -131,7 +155,7 @@ Deno.test("the lock file is in the user's state folder, named by server and fold
   )
 })
 
-Deno.test("a second deploy waits for the running one, then succeeds", async () => {
+Deno.test("queued deploys verify the same build without releasing twice (#1241)", async () => {
   await withDeploys(async (start) => {
     const first = start()
     await settled(first)
@@ -142,15 +166,85 @@ Deno.test("a second deploy waits for the running one, then succeeds", async () =
     assertStringIncludes(second.output(), WAITING)
     assert(!second.output().includes("WORKING"), second.output())
 
+    const third = start()
+    await settled(third)
+    assertStringIncludes(third.output(), WAITING)
     await first.child.stdin.close()
     assertEquals(await first.done, 0, first.output())
     await worksOrEnds(second)
     await second.child.stdin.close()
     await waitFor("the second deploy to exit", second.exited)
     assertEquals(await second.done, 0, second.output())
-    assertStringIncludes(second.output(), "WORKING")
+    assert(!second.output().includes("WORKING"), second.output())
+    assertStringIncludes(first.output(), "VERIFIED")
+    assertStringIncludes(second.output(), "VERIFIED")
+    await worksOrEnds(third)
+    assert(!third.output().includes("WORKING"), third.output())
+    assertEquals(await third.done, 0, third.output())
+    assertStringIncludes(third.output(), "VERIFIED")
   })
 })
+
+Deno.test("a different target can release while the first is running", async () => {
+  await withDeploys(async (start, dir) => {
+    const first = start({ path: deployLockPath(dir, "one", "site") })
+    await settled(first)
+    assertStringIncludes(first.output(), "WORKING")
+    const other = start({ path: deployLockPath(dir, "two", "site") })
+    await settled(other)
+    assertStringIncludes(other.output(), "WORKING")
+  })
+})
+
+Deno.test("a later deploy releases the same commit again", async () => {
+  await withDeploys(async (start) => {
+    const first = start()
+    await first.child.stdin.close()
+    assertEquals(await first.done, 0, first.output())
+    const later = start()
+    await settled(later)
+    assertStringIncludes(later.output(), "WORKING")
+  })
+})
+
+for (
+  const scenario of [
+    "changed commit",
+    "wrong worker",
+    "asset error",
+    "failure",
+    "corrupt marker",
+  ]
+) {
+  Deno.test(`a queued deploy releases again: ${scenario}`, async () => {
+    await withDeploys(async (start, dir) => {
+      const path = `${dir}/deploy.lock`
+      const first = start({
+        path,
+        scenario: scenario === "failure" ? scenario : "",
+      })
+      await settled(first)
+      assertStringIncludes(first.output(), "WORKING")
+      const next = start({ path, scenario })
+      await settled(next)
+      assertStringIncludes(next.output(), WAITING)
+      if (scenario === "corrupt marker") {
+        await Deno.writeTextFile(path, "a".repeat(40) + "?")
+        first.child.kill("SIGKILL")
+      } else {
+        await first.child.stdin.close()
+      }
+      const code = await first.done
+      if (scenario === "failure") {
+        assertStringIncludes(first.output(), "release failed")
+      } else if (scenario !== "corrupt marker") {
+        assertEquals(code, 0, first.output())
+      }
+      await worksOrEnds(next)
+      assertStringIncludes(next.output(), "WORKING")
+    })
+  })
+}
 
 Deno.test("a deploy killed while it holds the lock does not block the next one", async () => {
   await withDeploys(async (start) => {
@@ -169,6 +263,9 @@ Deno.test("a deploy killed while it holds the lock does not block the next one",
 
 Deno.test("a deploy already waiting runs when the running one is killed", async () => {
   await withDeploys(async (start) => {
+    const prior = start()
+    await prior.child.stdin.close()
+    assertEquals(await prior.done, 0, prior.output())
     const first = start()
     await settled(first)
     assertStringIncludes(first.output(), "WORKING")

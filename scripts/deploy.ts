@@ -154,11 +154,13 @@ try {
   // the lock when the process ends, after success and Deno.exit(1) alike.
   const home = Deno.env.get("HOME")
   if (!home) throw new Error("HOME is not set: the deploy lock needs it")
-  await acquireDeployLock(deployLockPath(home, SERVER, REMOTE_PATH))
+  const lock = await acquireDeployLock(
+    deployLockPath(home, SERVER, REMOTE_PATH),
+  )
 
   // Only clean, merged code goes live: checked before the server hears of this
   // deploy (scripts/deploy-source-check.ts, #1089).
-  await checkDeploySource(git, Deno.args.includes("--older-commit"))
+  const sha = await checkDeploySource(git, Deno.args.includes("--older-commit"))
 
   // Step 2 uploads the git-ignored env file, so it must match the committed
   // settings (scripts/deploy-env-check.ts, #1132).
@@ -189,6 +191,14 @@ try {
   // The build live before this deploy, read from its /sw.js, so the purge knows
   // which static/ files changed. Unknown is fine: the last purged build remains.
   const liveBefore = await liveBuildId(TARGET.domain)
+  const check = () => {
+    console.log("  build id check...")
+    return checkLiveBuildId(TARGET.domain, BUILD_ID)
+  }
+  if (await lock.reuse(sha, BUILD_ID, liveBefore, check)) {
+    console.log(`  Verified queued deploy: ${BUILD_ID} is already live.`)
+    Deno.exit(0)
+  }
 
   /** Steps 1 to 3: upload, build and start the new version. */
   const release = async () => {
@@ -242,10 +252,7 @@ try {
       parseSnapshot(await remote(snapshotCommand(PRODUCTION))),
     release,
     waitForBuild: (buildId) => waitForBuild({ domain: TARGET.domain, buildId }),
-    check: () => {
-      console.log("  build id check...")
-      return checkLiveBuildId(TARGET.domain, BUILD_ID)
-    },
+    check,
     rollback: async () => {
       console.log(await remote(rollbackCommand(PRODUCTION)))
     },
@@ -310,6 +317,7 @@ try {
     )
   }
 
+  lock.complete(sha)
   console.log(`✅ Deploy to ${TARGET.name} complete`)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
