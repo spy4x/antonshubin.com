@@ -1274,6 +1274,67 @@ Deno.test("at 1440px the post column is 40.8em wide", async () => {
   }
 })
 
+Deno.test("Subscribe reaches the email field from the first screen without JavaScript (#1214)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    for (const width of [390, 1440]) {
+      const height = width === 390 ? 844 : 900
+      const page = await newPage(browser, {
+        viewport: { width, height },
+        javaScriptEnabled: false,
+      })
+      try {
+        for (
+          const path of [
+            "/blog",
+            "/blog/topic/developers",
+            "/blog/preserve-unsaved-edits",
+            "/blog/building-mcp-servers-with-deno",
+          ]
+        ) {
+          const where = `${path} at ${width}px`
+          await page.goto(site.origin + path)
+          const main = page.getByRole("main")
+          const link = main.getByRole("link", {
+            name: "Subscribe",
+            exact: true,
+          })
+          assert(await link.isVisible(), where)
+          const box = await link.boundingBox()
+          assert(box && box.y >= 0 && box.y + box.height <= height, where)
+          await link.press("Enter")
+          await page.keyboard.press("Tab")
+          const ask = main.locator("[data-newsletter-ask]")
+          assertEquals(await ask.locator("form").count(), 1, where)
+          const email = ask.getByLabel("Email address")
+          assert(
+            await email.evaluate((el) => el === document.activeElement),
+            where,
+          )
+          for (
+            const [name, href] of [
+              ["RSS feed", "/rss.xml"],
+              ["Follow on Dev.to", "https://dev.to/anton_shubin_f26b3cb5a572"],
+              ["Videos on YouTube", "https://www.youtube.com/@anton-shubin"],
+            ]
+          ) {
+            const follow = ask.getByRole("link", { name, exact: true })
+            assert(await follow.isVisible(), `${where}: ${name}`)
+            assertEquals(await follow.getAttribute("href"), href, where)
+          }
+        }
+      } finally {
+        await page.close()
+      }
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("/blog keeps chips on one line at 390px, sticks newsletter at 1440px, and post aside links #newsletter (#728)", async () => {
   const site = await startSite()
   let browser: Browser | undefined
