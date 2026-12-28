@@ -246,7 +246,8 @@ export function toolsLive(): Promise<ToolsLive> {
 
 /**
  * The tool with its live version substituted into `registry.version` and the
- * pinned install command. A tool with no live version comes back unchanged.
+ * pinned install command. A tool with no live version comes back unchanged,
+ * and so does rostok, which keeps the catalog's release.
  */
 export function withLiveVersion(t: Tool, live: ToolsLive): Tool {
   // The install command must match the stacks in the committed catalog.

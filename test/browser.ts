@@ -293,9 +293,9 @@ export type TrackedCall = [string, Record<string, string>?]
 
 /**
  * Stands in for Umami's tracker on `page` before any page script runs, so a
- * test can read back every `umami.track()` call with `trackedCalls()`. The
- * site loads no real tracker in tests (no `UMAMI_URL`), so nothing else
- * defines `window.umami`.
+ * test can read back every `umami.track()` call with `trackedCalls()`. Most
+ * tests set no `UMAMI_URL`, so no tracker loads and nothing else defines
+ * `window.umami`.
  */
 export async function recordUmami(page: Page): Promise<void> {
   await page.addInitScript(() => {
