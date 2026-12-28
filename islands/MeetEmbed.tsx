@@ -137,11 +137,11 @@ interface MeetEmbedProps {
  * so mig's first `mig:height` can't arrive before anyone listens (#227). The
  * frame stays invisible behind the box until that first valid message, then
  * replaces it at the reported height. With no message within
- * `EMBED_TIMEOUT_MS` the box says the calendar didn't load and offers the
- * scheduler in a new tab and the written brief; a message that arrives later
- * waits until focus leaves those links. Nothing moves focus into the frame. Without
- * JavaScript (`@media (scripting: none)`) the box shows the new-tab link
- * instead of the loading line.
+ * `EMBED_TIMEOUT_MS` of visible page time the box says the calendar didn't
+ * load and offers the scheduler in a new tab and the written brief; a message
+ * that arrives later waits until focus leaves those links. Nothing moves focus
+ * into the frame. Without JavaScript (`@media (scripting: none)`) the box shows
+ * the new-tab link instead of the loading line.
  */
 export default function MeetEmbed(
   { url, scheduleUrl, briefHref }: MeetEmbedProps,
@@ -186,14 +186,24 @@ export default function MeetEmbed(
       if (!links.current?.contains(document.activeElement)) reveal()
     }
     globalThis.addEventListener("message", onMessage)
-    const timer = setTimeout(() => {
-      if (state.value !== "loading") return
-      state.value = "failed"
-      track("calendar-failed")
-    }, EMBED_TIMEOUT_MS)
+    // A hidden tab never fetches the lazy frame, so the wait runs only while
+    // the page is visible and starts over when it is shown again (#1190).
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onVisibility = () => {
+      clearTimeout(timer)
+      if (document.visibilityState !== "visible") return
+      timer = setTimeout(() => {
+        if (state.value !== "loading") return
+        state.value = "failed"
+        track("calendar-failed")
+      }, EMBED_TIMEOUT_MS)
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    onVisibility()
     inserted.value = true
     return () => {
       clearTimeout(timer)
+      document.removeEventListener("visibilitychange", onVisibility)
       globalThis.removeEventListener("message", onMessage)
     }
   }, [embedOrigin])

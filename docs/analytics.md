@@ -199,6 +199,9 @@ is picked and the helper sends `case-try` once per step per page view (#523);
 `islands/TrackPageEvent.tsx`. Links to other sites inside a post get `outbound`
 from `lib/markdown.ts`.
 
+The calendar's `calendar-failed` wait runs only while the page is visible
+(#1190).
+
 The tracker loads asynchronously so a slow response cannot delay the booking
 calendar (#1117). Until it loads, `track()` keeps the first 64 events in memory
 and drops any further events. A script error discards the waiting events.
