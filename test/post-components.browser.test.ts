@@ -41,6 +41,7 @@ const LAUNCH = "is-my-ai-built-app-safe-to-launch"
 const STEP = "neon-hydrogen-carbon-fable-agent-costs"
 const PLANS = "claude-code-vs-antigravity-vs-codex"
 const WEEK = "claude-codex-antigravity-200-plans"
+const MEETING = "meeting-duration-across-daylight-saving-time"
 
 /**
  * Loads a post and waits until the figure with `id` has hydrated, the web
@@ -707,6 +708,7 @@ Deno.test("every component box has no axe violation at 390 and 1440px", async ()
             [LAUNCH, "launch-check-figure"],
             [STEP, "step-vs-rate-figure"],
             [PLANS, "tasks-per-200-figure"],
+            [MEETING, "meeting-timeline-figure"],
           ]
         ) {
           await openPost(page, site.origin, slug, id)
@@ -1081,6 +1083,50 @@ Deno.test("Play starts and focuses the recording, ignores cancellation, explains
       assertEquals(await status.textContent(), message)
       await video.dispatchEvent("playing")
       assertEquals(await status.textContent(), "")
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("Berlin's meeting timeline switches the 03:00 answer by keyboard without sending dates", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 360, height: 800 },
+    })
+    try {
+      await recordUmami(page)
+      const response = await page.goto(`${site.origin}/blog/${MEETING}`)
+      const html = await response!.text()
+      assert(
+        /id="meeting-timeline-figure"[^>]*data-live="false"/.test(html),
+        "missing server-rendered timeline",
+      )
+      const figure = page.locator("#meeting-timeline-figure")
+      const answer = figure.getByRole("status")
+      const march = figure.getByRole("radio", { name: "28 March" })
+      const october = figure.getByRole("radio", { name: "31 October" })
+      await page.locator("#meeting-timeline-figure[data-live=true]").waitFor()
+      assert(await march.isChecked())
+      assert((await answer.innerText()).startsWith("No."))
+      assertStringIncludes(await figure.innerText(), "03:30")
+      await march.focus()
+      await page.keyboard.press("ArrowRight")
+      assert(await october.evaluate((el) => el === document.activeElement))
+      assert((await answer.innerText()).startsWith("Yes."))
+      assertStringIncludes(await figure.innerText(), "Second 02:30")
+      await page.keyboard.press("ArrowLeft")
+      assert(await march.evaluate((el) => el === document.activeElement))
+      assert((await answer.innerText()).startsWith("No."))
+      assertEquals(await trackedCalls(page), [
+        ["post-try", { item: MEETING, part: "MeetingTimeline" }],
+      ])
+    } finally {
       await page.close()
     }
   } finally {

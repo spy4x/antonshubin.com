@@ -279,6 +279,7 @@ const POSTS_WITH_COMPONENTS: Record<string, string[]> = {
   "neon-hydrogen-carbon-fable-agent-costs": ["StepVsRateExplorer"],
   "claude-code-vs-antigravity-vs-codex": ["SubscriptionTaskCalculator"],
   "claude-codex-antigravity-200-plans": ["PlanWeekCalculator"],
+  "meeting-duration-across-daylight-saving-time": ["MeetingTimeline"],
 }
 
 Deno.test("toDevToMarkdown preserves posts without components or a recording byte for byte", async () => {
@@ -363,6 +364,15 @@ Deno.test("the Dev.to body of each post with components has its fallback and a T
     "claude-codex-antigravity-200-plans": [
       "| Google AI Ultra 20x, in Antigravity | at least $2,236 | at most 105% |",
       "#price-your-week>",
+    ],
+    "meeting-duration-across-daylight-saving-time": [
+      "| Start | 01:30 UTC+01:00 | 00:30 |",
+      "| 30 min | 03:00 UTC+02:00 | 01:00 |",
+      "| 60 min | 03:30 UTC+02:00 | 01:30 |",
+      "| Start | First 02:00 UTC+02:00 | 00:00 |",
+      "| 60 min | Second 02:00 UTC+01:00 | 01:00 |",
+      "| 90 min | Second 02:30 UTC+01:00 | 01:30 |",
+      "#meeting-timeline>",
     ],
   }
   for (const [slug, parts] of Object.entries(expected)) {

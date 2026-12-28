@@ -40,6 +40,8 @@ import { launchCheckMarkdown } from "./launch-check.ts"
 import SubscriptionTaskCalculator from "../islands/SubscriptionTaskCalculator.tsx"
 import { subscriptionMarkdown } from "./subscription-tasks.ts"
 import { SUBSCRIPTION_DATA } from "./subscription-data.ts"
+import MeetingTimeline from "../islands/MeetingTimeline.tsx"
+import { meetingMarkdown } from "./meeting-timeline.ts"
 import PlanWeekCalculator from "../islands/PlanWeekCalculator.tsx"
 import { planWeekMarkdown } from "./plan-week.ts"
 import { PLAN_WEEK_DATA } from "./plan-week-data.ts"
@@ -166,6 +168,12 @@ export const POST_COMPONENTS: PostComponentRegistry = {
       h(SubscriptionTaskCalculator, { ...p, data: SUBSCRIPTION_DATA }),
     anchor: "tasks-per-200",
     toMarkdown: () => subscriptionMarkdown(SUBSCRIPTION_DATA),
+  }),
+  MeetingTimeline: postComponent({
+    props: noProps,
+    component: MeetingTimeline,
+    anchor: "meeting-timeline",
+    toMarkdown: meetingMarkdown,
   }),
   PlanWeekCalculator: postComponent({
     props: noProps,
