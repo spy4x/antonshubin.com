@@ -18,8 +18,8 @@
 //
 // Runs under `deno task test:browser` (its own -A task).
 //
-// Not covered here: that the `message` listener's cleanup
-// (`removeEventListener`) actually fires on unmount. Every route that
+// Not covered here: that the listeners' cleanup (`removeEventListener` for
+// `message` and `visibilitychange`) actually fires on unmount. Every route that
 // renders MeetEmbed (routes/book.tsx,
 // islands/LeadForm.tsx's success panel) keeps it mounted for the page's
 // whole life once it appears — LeadForm mounts it on a successful submit and
@@ -32,13 +32,18 @@
 // Preact's own render API outside the app (no DOM testing library is in
 // this repo's dependency budget — see the global agent rules, "Deps: own
 // the small, keep the huge" — and adding one for a single lifecycle
-// assertion isn't worth it). The cleanup function itself is one line
-// (`globalThis.removeEventListener("message", onMessage)`, mirroring the
-// `addEventListener` two lines above it) — low-risk enough to leave
-// covered by code review rather than a test that would need new
-// infrastructure to write honestly.
+// assertion isn't worth it). The cleanup function itself mirrors the two
+// `addEventListener` calls above it — low-risk enough to leave covered by
+// code review rather than a test that would need new infrastructure to write
+// honestly.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import { type Browser, errors, type Locator, type Route } from "playwright"
+import {
+  type Browser,
+  errors,
+  type Locator,
+  type Page,
+  type Route,
+} from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -611,6 +616,117 @@ Deno.test("a height that arrives after the timeout still turns the failure messa
     await site.stop()
     stub.stop()
   }
+})
+
+/**
+ * Opens `/book` as a background tab does (#1190), on Playwright's clock, paused
+ * once the frame is in, so only `runFor()` makes time pass. A headless page is always
+ * "visible", so an init script overrides `document.visibilityState` to start
+ * "hidden", and `setVisibility()` changes it and dispatches
+ * `visibilitychange`, as switching tabs would.
+ */
+async function withHiddenBookPage(
+  run: (
+    page: Page,
+    show: () => Promise<void>,
+    hide: () => Promise<void>,
+  ) => Promise<void>,
+): Promise<void> {
+  const stub = startStubMig()
+  const site = await startSite({
+    env: { SCHEDULE_URL: `${stub.origin}/late` },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    await recordUmami(page)
+    await page.addInitScript(() => {
+      let visibility = "hidden"
+      Object.defineProperty(document, "visibilityState", {
+        get: () => visibility,
+      })
+      Object.assign(globalThis, {
+        setVisibility: (next: string) => {
+          visibility = next
+          document.dispatchEvent(new Event("visibilitychange"))
+        },
+      })
+    })
+    await page.clock.install({ time: 0 })
+    await page.goto(`${site.origin}/book`)
+    // The clock still runs by itself here, so hydration can take its time.
+    await page.locator("[data-meet-embed] iframe").waitFor({
+      state: "attached",
+      timeout: WAIT_MS,
+    })
+    // Paused from here on, far past anything the load used up.
+    await page.clock.pauseAt(10 * 60_000)
+    const set = (next: string) =>
+      page.evaluate(
+        (next) =>
+          (globalThis as unknown as { setVisibility: (v: string) => void })
+            .setVisibility(next),
+        next,
+      )
+    await run(page, () => set("visible"), () => set("hidden"))
+  } finally {
+    await browser?.close()
+    await site.stop()
+    stub.stop()
+  }
+}
+
+/** The placeholder's status line, after `ms` more on the page's clock. */
+async function statusAfter(page: Page, ms: number): Promise<string> {
+  await page.clock.runFor(ms)
+  return await page.locator("[data-meet-embed] [role=status]").innerText()
+}
+
+const LOADING = "Loading the calendar…"
+const FAILED = "The calendar didn't load here."
+
+Deno.test("a calendar opened in a background tab is not called failed before the tab is shown (#1190)", async () => {
+  await withHiddenBookPage(async (page, show) => {
+    assertEquals(await statusAfter(page, 2 * EMBED_TIMEOUT_MS), LOADING)
+    assertEquals(await trackedCalls(page), [])
+
+    await show()
+    const frame = page.locator("[data-meet-embed] iframe")
+    await reportHeight(frame, 720)
+    await frame.waitFor({ state: "visible" })
+    await page.clock.runFor(EMBED_TIMEOUT_MS)
+    assertEquals(await trackedCalls(page), [["calendar-shown"]])
+  })
+})
+
+Deno.test("the calendar's failure wait starts over each time the tab is shown (#1190)", async () => {
+  await withHiddenBookPage(async (page, show, hide) => {
+    await show()
+    assertEquals(await statusAfter(page, 5000), LOADING)
+    await hide()
+    assertEquals(
+      await statusAfter(page, EMBED_TIMEOUT_MS),
+      LOADING,
+      "the wait went on in a hidden tab",
+    )
+    await show()
+    assertEquals(await statusAfter(page, 5000), LOADING)
+    // A second "visible" with no "hidden" between must replace the timer.
+    await show()
+    assertEquals(
+      await statusAfter(page, EMBED_TIMEOUT_MS - 100),
+      LOADING,
+      "an earlier timer was left running",
+    )
+    assertEquals(await statusAfter(page, 100), FAILED)
+    assertEquals(await trackedCalls(page), [["calendar-failed"]])
+
+    await hide()
+    await show()
+    await page.clock.runFor(EMBED_TIMEOUT_MS)
+    assertEquals(await trackedCalls(page), [["calendar-failed"]])
+  })
 })
 
 for (const width of [390, 1440]) {

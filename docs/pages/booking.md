@@ -7,7 +7,8 @@ a reserved placeholder (`data-meet-embed`, `INITIAL_EMBED_HEIGHT_PX` tall,
 "Loading the calendar…"); after hydration the island attaches the `mig:height`
 listener and then inserts the iframe, hidden until the first valid message; with
 none within `EMBED_TIMEOUT_MS` (8 s) the box says the calendar didn't load and
-offers the new-tab link and `#brief`. "Open the calendar in a new tab"
+offers the new-tab link and `#brief`. The 8 s run only while the page is visible
+and start over when it is shown again (#1190). "Open the calendar in a new tab"
 (`NEW_TAB_LABEL`) is the one wording for the scheduler's own page. A `FactCard`
 side panel (portrait, `ROLE`, `TIMEZONE_LABEL`, email, Telegram, Upwork, the
 invoicing line) sits beside the calendar from 1024px and after it at 390px; then
