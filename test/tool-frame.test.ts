@@ -13,13 +13,14 @@ function textFrom(page: string, start: string, end: string): string {
   return visibleText(`<x ${page.slice(from, page.indexOf(end, from))}`)
 }
 
-Deno.test("every tool page renders the frame's top line, hero, facts card, band with its one Book and More tools", async () => {
+Deno.test("every product page renders the frame's top line, hero, facts card, band with its one Book and More tools", async () => {
   const site = await startSite({
     // Book renders only with a booking URL; RFC 2606 host.
     env: { SCHEDULE_URL: "https://meet.example.com/book" },
   })
   try {
     for (const t of tools) {
+      if (t.kind === "workflow") continue
       const html = await site.html(`/tools/${t.slug}`)
       assertToolFrame(t, html)
       assert(html.includes("data-primary-book"), `${t.slug}: no Book`)
@@ -43,9 +44,12 @@ Deno.test("a clip marked as committed has its WebM, MP4 and poster under static/
   }
 })
 
-Deno.test("every tool has three hand-picked More tools: registered, distinct and not itself", () => {
+Deno.test("every product has three hand-picked More tools: registered, distinct and not itself", () => {
   const slugs = new Set(tools.map((t) => t.slug))
-  assertEquals(Object.keys(MORE_TOOLS).sort(), [...slugs].sort())
+  assertEquals(
+    Object.keys(MORE_TOOLS).sort(),
+    tools.filter((t) => t.kind !== "workflow").map((t) => t.slug).sort(),
+  )
   for (const [slug, picks] of Object.entries(MORE_TOOLS)) {
     assertEquals(new Set(picks).size, 3, `${slug}: repeats a pick`)
     for (const pick of picks) {

@@ -5,7 +5,7 @@ import { tool as toolBySlug } from "../../lib/tools.ts"
 import type { ToolPageData } from "./tool-page.ts"
 
 /**
- * The three tools "More tools" shows on each page, hand-picked by what a
+ * The three tools "More tools" shows on each product page, hand-picked by what a
  * visitor of that tool would want next: the tools it works with first, then
  * the closest kin. A custom page can still pass its own `more`.
  * `test/tool-frame.test.ts` fails when a tool has no entry here, or when an
@@ -19,7 +19,6 @@ export const MORE_TOOLS: Record<string, [string, string, string]> = {
   rostok: ["oko", "zond", "seed"],
   "ts-libs": ["preact-components", "seed", "dotfiles"],
   "preact-components": ["ts-libs", "seed", "caldav-tasks-web"],
-  dotfiles: ["rostok", "caldav-mcp", "ts-libs"],
   "air-quality-sensor": ["oko", "zond", "rostok"],
   pursekin: ["seed", "issuemill", "preact-components"],
   issuemill: ["dotfiles", "seed", "pursekin"],

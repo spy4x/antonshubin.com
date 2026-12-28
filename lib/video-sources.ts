@@ -44,7 +44,6 @@ export const VIDEO_SOURCES: readonly VideoSource[] = [
   demo("preact-components", "3a58c15a05d1aa6c293587b77d7bea1213b2772d"),
   demo("rostok", "344ce8b16c1e6671b6bdc1b2fac560600ec67953"),
   demo("ts-libs", "d58a2176f21c78a366aa13dfd837aefe5405362b"),
-  demo("dotfiles", "166af7060f46fc9027ef7eb8d8762aede0c1e8d7"),
   demo("seed", "25ae8f6e1d64247952b7dd316bc556ce92404c3a"),
   // The still only: the clip's title and end cards say Financy, the old name.
   {
