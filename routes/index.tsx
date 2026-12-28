@@ -142,8 +142,9 @@ function HomeSection(
  * ask after both: the hero (the two-line heading, a one-sentence lead, Book
  * and the brief, the video, the proof and contact lines, the three promises,
  * the Upwork line), then client reviews, "Why not just use AI?", client work,
- * how a project runs, services and prices, and the closing band with the
- * brief form. Book appears twice: in the hero and in the band.
+ * products I build and run, how a project runs, services and prices, and the
+ * closing band with the brief form. Book appears twice: in the hero and in
+ * the band.
  */
 export default define.page(function Home(ctx) {
   head.value = { ...head.value, description: PAGE_DESCRIPTIONS["/"] }
