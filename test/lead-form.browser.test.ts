@@ -248,6 +248,44 @@ async function submitBrief(page: Page): Promise<void> {
   )
 }
 
+Deno.test("the strategy session link leads to a paid request confirmation without a free call (#1207)", async () => {
+  const site = await startSite({
+    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+  })
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    const problems = watchProblems(page, site.origin)
+    await page.route(
+      "**/api/lead",
+      (route) => route.fulfill({ json: { ok: true } }),
+    )
+    await page.goto(`${site.origin}/catalog/strategy-call`)
+    await page.locator('a[href="/book?service=strategy-call#brief"]').first()
+      .click()
+    await waitUntilHydrated(page, "[data-lead-form] form", problems)
+    assert(
+      (await page.inputValue("#lead-stack")).startsWith(
+        "About: Should I build this?",
+      ),
+    )
+    await submitBrief(page)
+    const success = await page.locator("[data-lead-success]").innerText()
+    assert(success.includes("Your request is in"), success)
+    assert(
+      success.includes(
+        "Within one working day, I'll email you a Stripe invoice for $150 and available times for your 60-minute session.",
+      ),
+      success,
+    )
+    assert(!/free|architectural improvements|calendar/i.test(success), success)
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("on the booking page a brief carries its ?service= slug and its success points up to the one calendar", async () => {
   const site = await startSite({
     env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },

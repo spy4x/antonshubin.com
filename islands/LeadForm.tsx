@@ -57,6 +57,8 @@ interface LeadFormProps {
   calendarAbove?: string
   /** Prefills the brief with "About: <shortTitle>" and sends the slug with it. */
   service?: LeadService
+  /** Catalog price for a paid strategy request, confirmed by invoice. */
+  sessionPrice?: string
   /** False when the page's own heading already says "Send a written brief" and its promise. */
   intro?: boolean
 }
@@ -126,6 +128,7 @@ export default function LeadForm(
     scheduleUrl,
     calendarAbove,
     service,
+    sessionPrice,
     intro = true,
   }: LeadFormProps,
 ) {
@@ -520,12 +523,13 @@ export default function LeadForm(
             tabIndex={-1}
             class="text-2xl sm:text-3xl text-parchment mb-3 focus:outline-none"
           >
-            Your brief is queued
+            {sessionPrice ? "Your request is in" : "Your brief is queued"}
           </h3>
         )}
         <p class="text-graphite text-base sm:text-lg max-w-xl mx-auto mb-6">
-          I'll review what you sent and write back with 3 concrete architectural
-          improvements.
+          {sessionPrice
+            ? `Within one working day, I'll email you a Stripe invoice for ${sessionPrice} and available times for your 60-minute session.`
+            : "I'll review what you sent and write back with 3 concrete architectural improvements."}
           {scheduleUrl && !calendarAbove &&
             ` If you'd rather talk it through, ${decapitalize(BOOK_LABEL)}.`}
           {scheduleUrl && calendarAbove && (

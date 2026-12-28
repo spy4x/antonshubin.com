@@ -264,6 +264,43 @@ Deno.test("without SCHEDULE_URL the booking page leads with the written brief", 
   }
 })
 
+for (const schedule of ["", PLACEHOLDER_SCHEDULE_URL]) {
+  Deno.test(`only strategy requests show paid terms at #brief with scheduler ${schedule ? "on" : "off"} (#1207)`, async () => {
+    const site = await startSite({ env: { SCHEDULE_URL: schedule } })
+    try {
+      for (
+        const query of [
+          "",
+          "?service=unknown",
+          "?service=codebase-health-audit",
+        ]
+      ) {
+        const generic = visibleText(mainOf(await site.html(`/book${query}`)))
+        assert(
+          generic.includes("3 concrete architectural improvements. No cost."),
+          query,
+        )
+        assertFalse(generic.includes("Stripe invoice"), query)
+      }
+      const html = mainOf(await site.html("/book?service=strategy-call"))
+      const intro = visibleText(
+        html.slice(html.indexOf('id="brief"'), html.indexOf("<form")),
+      )
+      assert(intro.includes("Request a strategy session"), intro)
+      assert(intro.includes("60-minute session costs $150"), intro)
+      assert(
+        intro.includes(
+          "Within one working day, I'll email you a Stripe invoice and available times.",
+        ),
+        intro,
+      )
+      assertFalse(/architectural improvements|No cost/.test(visibleText(html)))
+    } finally {
+      await site.stop()
+    }
+  })
+}
+
 Deno.test("?service= with a catalog slug prefills the brief, and any other value is never echoed", async () => {
   const site = await startSite({
     env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },

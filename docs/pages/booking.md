@@ -25,5 +25,11 @@ scheduler's origin and carries the `ContactPage` JSON-LD node.
 #190; that URL answers one 301 to `/book` (see "Redirect table" in
 docs/redirects.md).
 
+For `?service=strategy-call#brief` (#1207), the anchor includes the paid session
+heading and terms with or without a scheduler. The brief and confirmation show
+the catalog price for 60 minutes and promise a Stripe invoice and available
+times by email within one working day. Sending requests the session. The
+confirmation skips the free calendar link.
+
 The wording of every Book and brief action is in `AGENTS.md` "One wording per
 action".
