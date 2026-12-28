@@ -11,7 +11,10 @@ import { versionedImage } from "../../lib/image-versions.ts"
 import BlogImageEnhancer from "../../islands/BlogImageEnhancer.tsx"
 import PostToc from "../../islands/PostToc.tsx"
 import PostRead from "../../islands/PostRead.tsx"
-import { NewsletterAsk } from "../../components/NewsletterBlock.tsx"
+import {
+  NewsletterAsk,
+  WritingHeader,
+} from "../../components/NewsletterBlock.tsx"
 import { getBreadcrumb, head, ROLE } from "../../lib/head.ts"
 import { SEOHead } from "../../components/SEOHead.tsx"
 import { Breadcrumb } from "../../components/Breadcrumb.tsx"
@@ -251,9 +254,11 @@ export default define.page(function BlogPost(ctx) {
           </aside>
         )}
         <article class="post-column">
-          <Breadcrumb
-            items={getBreadcrumb(head.value.canonical, article.title)}
-          />
+          <WritingHeader href="#newsletter">
+            <Breadcrumb
+              items={getBreadcrumb(head.value.canonical, article.title)}
+            />
+          </WritingHeader>
           <header>
             <p class="text-sm text-graphite">
               <a

@@ -26,6 +26,7 @@ COPY --from=build --chown=1000:1000 /app/apps/mpa/dist ./apps/mpa/dist
 # Read at run time (video-files.ts, seed-post-files.ts), from the same places as in the
 # repository.
 COPY --from=build --chown=1000:1000 /app/media/demo ./media/demo
+COPY --from=build --chown=1000:1000 /app/apps/mpa/media/tools ./apps/mpa/media/tools
 COPY --from=build --chown=1000:1000 /app/libs/server/blog/seed-posts/covers ./libs/server/blog/seed-posts/covers
 COPY --from=build --chown=1000:1000 /app/libs/server/blog/seed-posts/og ./libs/server/blog/seed-posts/og
 USER 1000:1000

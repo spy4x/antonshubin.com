@@ -158,8 +158,8 @@ Five entities in a `@graph` array (six on `/about`):
   review to back a rating
 - `twitter:site` and `twitter:creator` are `@spy4x`, the handle Anton confirmed
   on 27 Sep 2026 (#193); the Person `sameAs` lists Upwork, GitHub, LinkedIn,
-  both YouTube channels (work and the `@anton-shubin-live` vlog, #294) and X
-  (`lib/profiles.ts`, the list the footer and `/book` read too, #293)
+  Dev.to, both YouTube channels (work and the `@anton-shubin-live` vlog, #294)
+  and X (`lib/profiles.ts`, the list the footer and `/book` read too, #293)
 
 ### 6. FAQ Schema (routes/how-i-work.tsx, lib/faqs.ts)
 
