@@ -248,43 +248,73 @@ async function submitBrief(page: Page): Promise<void> {
   )
 }
 
-Deno.test("the strategy session link leads to a paid request confirmation without a free call (#1207)", async () => {
-  const site = await startSite({
-    env: { SCHEDULE_URL: PLACEHOLDER_SCHEDULE_URL },
+for (const scheduleUrl of ["", PLACEHOLDER_SCHEDULE_URL]) {
+  const mode = scheduleUrl ? "on" : "off"
+  Deno.test(`the paid confirmation is visible and correctly nested with scheduling ${mode} (#1207)`, async () => {
+    const site = await startSite({
+      env: { SCHEDULE_URL: scheduleUrl },
+    })
+    let browser: Browser | undefined
+    try {
+      browser = await launchChromium()
+      const page = await newPage(browser, {
+        viewport: { width: 390, height: 844 },
+        reducedMotion: "reduce",
+      })
+      const problems = watchProblems(page, site.origin)
+      await page.route(
+        "**/api/lead",
+        (route) => route.fulfill({ json: { ok: true } }),
+      )
+      await page.goto(`${site.origin}/catalog/strategy-call`)
+      await page.locator('a[href="/book?service=strategy-call#brief"]').first()
+        .press("Enter")
+      await page.waitForURL("**/book?service=strategy-call#brief", {
+        waitUntil: "networkidle",
+      })
+      await waitUntilHydrated(page, "[data-lead-form] form", problems)
+      assert(
+        (await page.inputValue("#lead-stack")).startsWith(
+          "About: Should I build this?",
+        ),
+      )
+      await page.focus("#lead-name")
+      await page.keyboard.type("Ada Lovelace")
+      await page.keyboard.press("Tab")
+      await page.keyboard.type("ada@example.com")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Control+End")
+      await page.keyboard.type("How do I scale my site?")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Tab")
+      await page.keyboard.press("Enter")
+      const heading = page.locator("#lead-success-heading:focus")
+      await heading.waitFor({ timeout: FOCUS_TIMEOUT_MS })
+      assertEquals(
+        await heading.evaluate((el) => {
+          const { top, bottom } = el.getBoundingClientRect()
+          return { tag: el.tagName, visible: top >= 0 && bottom <= innerHeight }
+        }),
+        { tag: scheduleUrl ? "H3" : "H2", visible: true },
+      )
+      const success = await page.locator("[data-lead-success]").innerText()
+      assert(success.includes("Your request is in"), success)
+      assert(
+        success.includes(
+          "Within one working day, I'll email you a Stripe invoice for $150 and available times for your 60-minute session.",
+        ),
+        success,
+      )
+      assert(
+        !/free|architectural improvements|calendar/i.test(success),
+        success,
+      )
+    } finally {
+      await browser?.close()
+      await site.stop()
+    }
   })
-  let browser: Browser | undefined
-  try {
-    browser = await launchChromium()
-    const page = await newPage(browser)
-    const problems = watchProblems(page, site.origin)
-    await page.route(
-      "**/api/lead",
-      (route) => route.fulfill({ json: { ok: true } }),
-    )
-    await page.goto(`${site.origin}/catalog/strategy-call`)
-    await page.locator('a[href="/book?service=strategy-call#brief"]').first()
-      .click()
-    await waitUntilHydrated(page, "[data-lead-form] form", problems)
-    assert(
-      (await page.inputValue("#lead-stack")).startsWith(
-        "About: Should I build this?",
-      ),
-    )
-    await submitBrief(page)
-    const success = await page.locator("[data-lead-success]").innerText()
-    assert(success.includes("Your request is in"), success)
-    assert(
-      success.includes(
-        "Within one working day, I'll email you a Stripe invoice for $150 and available times for your 60-minute session.",
-      ),
-      success,
-    )
-    assert(!/free|architectural improvements|calendar/i.test(success), success)
-  } finally {
-    await browser?.close()
-    await site.stop()
-  }
-})
+}
 
 Deno.test("on the booking page a brief carries its ?service= slug and its success points up to the one calendar", async () => {
   const site = await startSite({

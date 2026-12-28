@@ -263,6 +263,7 @@ export default function LeadForm(
       .catch(() => {})
   }, [wantsCalendar])
 
+  const SuccessHeading = intro || calendarAbove ? "h3" : "h2"
   // Runs after the DOM commits the success state, once the heading is no
   // longer inside an `inert` subtree and can actually take focus.
   useEffect(() => {
@@ -271,8 +272,22 @@ export default function LeadForm(
     // focus() scrolls the page down to where the panel will end up, then
     // back up as the panel expands — a ~150ms jump-and-settle that doesn't
     // happen on the server-rendered page at all.
-    if (isSuccess) successHeadingRef.current?.focus({ preventScroll: true })
-  }, [isSuccess])
+    const heading = successHeadingRef.current
+    if (!isSuccess || !heading) return
+    heading.focus({ preventScroll: true })
+    if (!sessionPrice) return
+
+    // The keyboard can leave the confirmation above the viewport. Wait
+    // for the panels to settle before deciding whether to move the page.
+    const transitions = heading.parentElement!.getAnimations()
+    Promise.allSettled(transitions.map((t) => t.finished)).then(() => {
+      if (document.activeElement !== heading) return
+      const { top, bottom } = heading.getBoundingClientRect()
+      if (top < 0 || bottom > innerHeight) {
+        heading.scrollIntoView({ block: "center" })
+      }
+    })
+  }, [isSuccess, sessionPrice])
 
   return (
     <div
@@ -517,14 +532,14 @@ export default function LeadForm(
       >
         <CheckIcon class="w-14 h-14 mb-4 mx-auto text-sage" />
         {isSuccess && (
-          <h3
+          <SuccessHeading
             id="lead-success-heading"
             ref={successHeadingRef}
             tabIndex={-1}
             class="text-2xl sm:text-3xl text-parchment mb-3 focus:outline-none"
           >
             {sessionPrice ? "Your request is in" : "Your brief is queued"}
-          </h3>
+          </SuccessHeading>
         )}
         <p class="text-graphite text-base sm:text-lg max-w-xl mx-auto mb-6">
           {sessionPrice
