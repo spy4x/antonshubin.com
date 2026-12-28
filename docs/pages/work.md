@@ -8,9 +8,11 @@ work". The client count, Highlights and Archive come from `lib/work.ts`'s
 Pursekin, Seed and Issuemill. This section also appears when the client list is
 empty. My own projects have their pages at `/tools/<slug>` since #273
 (`lib/tools.ts`; their old `/work/<slug>` URLs answer 301), and `/work/<slug>`
-serves client projects only (`findWorkProject()`). `lib/work.ts` is derived from
-`lib/data.ts` and `lib/testimonials.ts` and writes no copy of its own. The
-visible breadcrumb is one "‹ Work" back link on pages two levels deep
+serves client projects only (`findWorkProject()`). `lib/work.ts` derives project
+data from `lib/data.ts` and `lib/testimonials.ts` and defines the Work title and
+description.
+
+The visible breadcrumb is one "‹ Work" back link on pages two levels deep
 (`components/Breadcrumb.tsx` renders nothing for a trail of two items), so a
 case page has it and `/work` has none; every page keeps its `BreadcrumbList`
 JSON-LD, whose last item is the page name, not the full `<title>`.

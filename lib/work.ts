@@ -1,7 +1,5 @@
 // The work section (#188): `/work` lists client work, `/work/<slug>` is one
-// project's page. Everything here is derived from `lib/data.ts` and
-// `lib/testimonials.ts`; this file writes no copy of its own, so an empty
-// field stays empty and the page renders nothing for it.
+// project's page. Project data comes from `lib/data.ts` and `lib/testimonials.ts`.
 import { catalogItem } from "./catalog.ts"
 import {
   archiveProjects,
@@ -152,6 +150,7 @@ export function workDescription(
   max = 155,
 ): string {
   const list = clientWorkInOrder(work)
+  if (!list.length) return `${role}. Products I build and run.`
   const scope = `${role}. ${list.length} client projects, ${
     formatYearSpan(yearSpan(list))
   }`

@@ -89,9 +89,11 @@ export const handler = define.handlers({
 
     // Counted from the data, like /work's own scope line.
     const workList = clientWorkInOrder(clientWork())
-    const workLine = `${workList.length} client projects, ${
-      formatYearSpan(yearSpan(workList))
-    }, with reviews`
+    const workLine = workList.length
+      ? `${workList.length} client projects, ${
+        formatYearSpan(yearSpan(workList))
+      }, with reviews`
+      : "No client projects to display yet"
 
     const txt = `# Anton Shubin — ${ROLE}
 

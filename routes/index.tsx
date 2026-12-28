@@ -7,7 +7,7 @@ import { Layout } from "../components/Layout.tsx"
 import { SCHEDULE_URL, UPWORK_URL } from "../lib/config.ts"
 import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 import { versionedImage } from "../lib/image-versions.ts"
-import { formatPeriod, highlightProjects } from "../lib/data.ts"
+import { formatPeriod, highlightProjects, projects } from "../lib/data.ts"
 import { catalogItems, priceLabel } from "../lib/catalog.ts"
 import { promise } from "../lib/promises.ts"
 import { ClosingBand } from "../components/ClosingBand.tsx"
@@ -76,12 +76,15 @@ const heroPromises = ["refund", "first-milestone", "ownership"].map(
  * lives in one place.
  */
 const caseStudies = highlightProjects().slice(0, 3)
+const hasClients = projects.freelance.length > 0
 
 /** The "Other client work:" line under the cards: the project slug and the name a visitor knows it by. */
-const alsoWork = [
-  { slug: "sogroya", label: "Novo Nordisk" },
-  { slug: "truth-or-dare", label: "DareChat" },
-].map((a) => ({ ...a, project: clientProject(a.slug) }))
+const alsoWork = hasClients
+  ? [
+    { slug: "sogroya", label: "Novo Nordisk" },
+    { slug: "truth-or-dare", label: "DareChat" },
+  ].map((a) => ({ ...a, project: clientProject(a.slug) }))
+  : []
 
 /** A section's one "All …" link: where it goes, its words and its event. */
 interface SectionLink {
@@ -148,7 +151,9 @@ function HomeSection(
  */
 export default define.page(function Home(ctx) {
   head.value = { ...head.value, description: PAGE_DESCRIPTIONS["/"] }
-  const visible = visibleTestimonials(homeTestimonialIds.map(testimonial))
+  const visible = hasClients
+    ? visibleTestimonials(homeTestimonialIds.map(testimonial))
+    : []
   return (
     <Layout currentPath={ctx.url.pathname}>
       <SEOHead />
@@ -318,68 +323,70 @@ export default define.page(function Home(ctx) {
         </HomeSection>
 
         {/* 4. Client work: picture cards, the outcome first, then who it was for */}
-        <HomeSection
-          id="work"
-          heading="Client work"
-          link={{
-            href: "/work",
-            label: "All client work",
-            event: eventAttrs("cta", { place: "body", target: "/work" }),
-          }}
-        >
-          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {caseStudies.map((p) => (
-              <li
-                key={p.slug}
-                data-home-work={p.slug}
-                class="relative flex flex-col bg-paper border border-rule rounded-xl overflow-hidden transition-colors duration-150 motion-reduce:transition-none hover:border-rule-strong focus-within:border-rule-strong"
-              >
-                <CardPicture project={p} eager={false} />
-                <div class="flex flex-1 flex-col gap-3 p-5">
-                  <h3 class="text-lg leading-snug text-balance">
-                    <a
-                      href={`/work/${p.slug}`}
-                      data-e2e={`home-view-${p.slug}`}
-                      {...eventAttrs("cta", {
-                        place: "body",
-                        target: `/work/${p.slug}`,
-                      })}
-                      class="text-parchment underline decoration-transparent underline-offset-4 hover:decoration-parchment focus-visible:decoration-parchment after:absolute after:inset-0 after:rounded-xl"
-                    >
-                      {p.outcome}
-                    </a>
-                  </h3>
-                  <p class="mt-auto text-sm text-graphite">
-                    {p.title}
-                    {p.role && ` · ${p.role}`}
-                    {p.period && (
-                      <span data-project-period>
-                        {` · ${formatPeriod(p.period)}`}
-                      </span>
-                    )}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p class="mt-4 text-sm text-graphite">
-            Other client work: {alsoWork.map((a, i) => (
-              <span key={a.slug}>
-                {i > 0 && " · "}
-                <a
-                  href={`/work/${a.slug}`}
-                  {...eventAttrs("cta", {
-                    place: "body",
-                    target: `/work/${a.slug}`,
-                  })}
-                  class={LINK}
+        {hasClients && (
+          <HomeSection
+            id="work"
+            heading="Client work"
+            link={{
+              href: "/work",
+              label: "All client work",
+              event: eventAttrs("cta", { place: "body", target: "/work" }),
+            }}
+          >
+            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {caseStudies.map((p) => (
+                <li
+                  key={p.slug}
+                  data-home-work={p.slug}
+                  class="relative flex flex-col bg-paper border border-rule rounded-xl overflow-hidden transition-colors duration-150 motion-reduce:transition-none hover:border-rule-strong focus-within:border-rule-strong"
                 >
-                  {a.label}
-                </a>
-              </span>
-            ))}
-          </p>
-        </HomeSection>
+                  <CardPicture project={p} eager={false} />
+                  <div class="flex flex-1 flex-col gap-3 p-5">
+                    <h3 class="text-lg leading-snug text-balance">
+                      <a
+                        href={`/work/${p.slug}`}
+                        data-e2e={`home-view-${p.slug}`}
+                        {...eventAttrs("cta", {
+                          place: "body",
+                          target: `/work/${p.slug}`,
+                        })}
+                        class="text-parchment underline decoration-transparent underline-offset-4 hover:decoration-parchment focus-visible:decoration-parchment after:absolute after:inset-0 after:rounded-xl"
+                      >
+                        {p.outcome}
+                      </a>
+                    </h3>
+                    <p class="mt-auto text-sm text-graphite">
+                      {p.title}
+                      {p.role && ` · ${p.role}`}
+                      {p.period && (
+                        <span data-project-period>
+                          {` · ${formatPeriod(p.period)}`}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-4 text-sm text-graphite">
+              Other client work: {alsoWork.map((a, i) => (
+                <span key={a.slug}>
+                  {i > 0 && " · "}
+                  <a
+                    href={`/work/${a.slug}`}
+                    {...eventAttrs("cta", {
+                      place: "body",
+                      target: `/work/${a.slug}`,
+                    })}
+                    class={LINK}
+                  >
+                    {a.label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          </HomeSection>
+        )}
 
         <Products home />
 
