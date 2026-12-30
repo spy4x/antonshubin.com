@@ -10,6 +10,21 @@ import { INTRO_CALL, paidSessionLine } from "../lib/catalog.ts"
 import { GOOD_FIT } from "../lib/how-i-work.ts"
 import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 
+Deno.test("llms-full links the AI agent workflow with an absolute URL", async () => {
+  const site = await startSite()
+  try {
+    const text = await site.html("/llms-full.txt")
+    assert(
+      text.includes(
+        "my AI agent workflow (https://antonshubin.com/tools/dotfiles)",
+      ),
+      "missing absolute workflow link",
+    )
+  } finally {
+    await site.stop()
+  }
+})
+
 /** Extracts the `/blog/<slug>` hrefs inside the "Read next" section, in order. */
 function readNextSlugs(html: string): string[] {
   const sectionStart = html.indexOf("Read next")

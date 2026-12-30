@@ -175,15 +175,21 @@ siteTest(
 )
 
 siteTest(
-  "how-i-work's AI section says who answers for the work in plain words and links the public rules",
+  "how-i-work's AI section says who answers for the work and links the workflow",
   async (site) => {
     const html = await site.html("/how-i-work")
     const ai = slice(html, '<section aria-labelledby="hiw-ai"', "</section>")
-    // The rules link is internal now: a `cta`, never an `outbound`.
-    const rules = ai.match(/<a href="\/tools\/dotfiles"[^>]*>/)?.[0]
-    assert(rules, "dotfiles")
-    assert(rules.includes('data-umami-event="cta"'), rules)
-    assert(rules.includes('data-umami-event-target="/tools/dotfiles"'), rules)
+    const workflow = ai.match(
+      /<a href="\/tools\/dotfiles"[^>]*>my AI agent workflow<\/a>/,
+    )?.[0]
+    assert(workflow, "missing AI agent workflow link")
+    assert(!workflow.includes(" target="), workflow)
+    assert(workflow.includes('data-umami-event="cta"'), workflow)
+    assert(workflow.includes('data-umami-event-place="body"'), workflow)
+    assert(
+      workflow.includes('data-umami-event-target="/tools/dotfiles"'),
+      workflow,
+    )
     const infra = ai.match(/<a href="\/infrastructure"[^>]*>/)?.[0]
     assert(infra, "infrastructure")
     assert(infra.includes('data-umami-event="cta"'), infra)
