@@ -36,7 +36,7 @@ import {
   IconCheck as CheckIcon,
 } from "@spy4x/preact-icons"
 import { CatalogIcon } from "../../components/Icons.tsx"
-import { eventAttrs } from "../../lib/analytics.ts"
+import { eventAttrs, linkEvent } from "../../lib/analytics.ts"
 import { tools } from "../../lib/tools.ts"
 import { blogArticles } from "../../lib/data.ts"
 import {
@@ -440,6 +440,37 @@ export default define.page(function CatalogDetail(ctx) {
                 <h2 id="service-work" class="text-2xl text-parchment mb-4">
                   Work under this service
                 </h2>
+                {isMvp && (
+                  <p class="mb-4 max-w-2xl">
+                    I built{" "}
+                    <a
+                      href="/tools/pursekin"
+                      {...linkEvent("/tools/pursekin")}
+                      class={FACT_LINK}
+                    >
+                      Pursekin
+                    </a>, my family finance app, on the same starter I use for
+                    clients. It offers{" "}
+                    <a
+                      href="https://pursekin.com/pricing"
+                      {...eventAttrs("outbound", {
+                        to: "pursekin",
+                        item: item.slug,
+                      })}
+                      class={FACT_LINK}
+                    >
+                      paid cloud plans
+                    </a>{" "}
+                    through Stripe.{" "}
+                    <a
+                      href="/blog/saas-boilerplate-for-your-mvp"
+                      {...linkEvent("/blog/saas-boilerplate-for-your-mvp")}
+                      class={FACT_LINK}
+                    >
+                      When does a SaaS starter make sense?
+                    </a>
+                  </p>
+                )}
                 <ul class="grid gap-4 sm:grid-cols-3" data-service-work>
                   {projects.map((p) => (
                     <MoreWorkCard key={p.slug} project={p} />
