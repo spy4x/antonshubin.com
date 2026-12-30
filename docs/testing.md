@@ -119,8 +119,7 @@ must be allowed on the `cron` event. A red nightly run blocks nothing.
 Woodpecker also accepts a cron named `hourly` on `main` only. It runs the same
 build and tests as `nightly` without sending notifications. It also runs all
 three Seed steps and both services below, even with no changed paths or only
-documentation changes. No hourly run is scheduled. To undo support, revert the
-changes that added the `hourly` filters to both workflows.
+documentation changes. The workstation timer below starts it.
 
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`. When it fails, `notify-weekly-numbers`
@@ -139,6 +138,52 @@ pull request that changes only the old site never gets it. When nothing outside
 `seed-site/` changed, GitHub skips the old site's shards, `video-cut` and
 Lighthouse (above) and still runs `unit`, whose tests read
 `seed-site/.woodpecker/ci.yml`.
+
+### Hourly checks on changed main
+
+Use one trusted workstation with Bash, jq, flock, GNU coreutils, GitHub CLI
+signed in as the owner with issue write access, and the Woodpecker API helper
+with permission to run crons. In Woodpecker's **Crons**, check for `hourly`. If
+absent, create it once. Keep it **disabled** so only the timer dispatches it.
+
+```sh
+~/sync/code/dotfiles/tools/woodpecker-api.sh repos/3/cron -X POST --json \
+  '{"name":"hourly","branch":"main","schedule":"0 * * * *","enabled":false}'
+```
+
+Verify the name, branch and disabled switch. From reviewed main, install the
+files outside the checkout. Repeat after updates.
+
+```sh
+install -Dm700 scripts/hourly-main.sh ~/.local/lib/anton-hourly.sh
+install -Dm644 -t ~/.config/systemd/user scripts/anton-hourly.service scripts/anton-hourly.timer
+systemctl --user daemon-reload
+systemctl --user enable --now anton-hourly.timer
+systemctl --user list-timers anton-hourly.timer
+```
+
+Each tick claims the latest main SHA once under a lock and polls outstanding
+runs, including older commits. Inspect the journal and the atomic snapshot.
+
+```sh
+journalctl --user -u anton-hourly.service
+jq '.main as $sha | {$sha,run:.runs[$sha]}' ~/.local/state/anton-hourly/runs.json
+bash scripts/hourly-main.test.sh
+```
+
+Only `pass` confirms both workflows and every required step on that SHA in one
+hourly pipeline. Compare the candidate SHA with live main and the linked
+pipeline before relying on the record. The timer never deploys. `pending` and
+read `error` retry on the next tick. A `failed` run or `unknown` dispatch opens
+or updates one p1-critical issue. A passing main closes it. An interrupted POST
+may have started a run. Check Woodpecker for that SHA before any manual retry.
+The timer never repeats that POST.
+
+To disable, run `systemctl --user disable --now anton-hourly.timer` and let any
+active service finish. To roll back, remove the three installed files, run
+`systemctl --user daemon-reload`, remove only the disabled `hourly` cron in
+Woodpecker and revert the scheduler change. Keep the snapshot to prevent
+duplicate dispatch on reinstall. Nightly and weekly schedules stay in place.
 
 ## Rendered-page tests
 

@@ -1,0 +1,7 @@
+[Unit]
+Description=Check changed main on antonshubin.com
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash %h/.local/lib/anton-hourly.sh
+TimeoutStartSec=10min
