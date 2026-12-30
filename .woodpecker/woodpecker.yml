@@ -55,6 +55,10 @@ steps:
       - event: [push, pull_request, pull_request_metadata]
       - event: cron
         cron: nightly
+      - &hourly
+        event: cron
+        cron: hourly
+        branch: main
 
   # What `deno task check` runs before the browser tests, minus the build
   # (done above). scripts/video-cut.test.ts needs ffmpeg and runs apart.
@@ -73,13 +77,14 @@ steps:
       - event: push
       - event: cron
         cron: nightly
+      - *hourly
 
   # The browser-driven tests (every **/*.browser.test.ts) in four shards
   # balanced by their CI times (scripts/browser-shard.ts). The Playwright image
   # matches deno.json's "playwright" import (1.63.0): it holds the Chromium
   # build that version launches, its libraries and fonts, so no step downloads
   # a browser.
-  # Here the shards, video-cut and lighthouse run on the nightly cron only; a
+  # Here the shards, video-cut and lighthouse run on nightly and hourly crons. A
   # pull request runs them on GitHub Actions, unless it changes only seed-site/,
   # which they cannot see. None runs on a push to main: the pull request already
   # did what it needed, and a run after the merge cannot stop it (#720).
@@ -89,9 +94,10 @@ steps:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" PATH="$${CI_WORKSPACE}/.ci/bin:$${PATH}"
       - deno run -A scripts/browser-shard.ts 1/4
     depends_on: [build]
-    when: &nightly
+    when: &full_suite
       - event: cron
         cron: nightly
+      - *hourly
 
   browser-2:
     image: *playwright
@@ -99,7 +105,7 @@ steps:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" PATH="$${CI_WORKSPACE}/.ci/bin:$${PATH}"
       - deno run -A scripts/browser-shard.ts 2/4
     depends_on: [build]
-    when: *nightly
+    when: *full_suite
 
   browser-3:
     image: *playwright
@@ -107,7 +113,7 @@ steps:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" PATH="$${CI_WORKSPACE}/.ci/bin:$${PATH}"
       - deno run -A scripts/browser-shard.ts 3/4
     depends_on: [build]
-    when: *nightly
+    when: *full_suite
 
   browser-4:
     image: *playwright
@@ -115,7 +121,7 @@ steps:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" PATH="$${CI_WORKSPACE}/.ci/bin:$${PATH}"
       - deno run -A scripts/browser-shard.ts 4/4
     depends_on: [build]
-    when: *nightly
+    when: *full_suite
 
   # scripts/video-cut.test.ts renders a generated clip with ffmpeg and ffprobe
   # (libass burns the captions, so it needs a font). This image has all of
@@ -127,7 +133,7 @@ steps:
       - export DENO_DIR="$${CI_WORKSPACE}/.ci/deno-dir" PATH="$${CI_WORKSPACE}/.ci/bin:$${PATH}"
       - deno test -A scripts/video-cut.test.ts
     depends_on: [build]
-    when: *nightly
+    when: *full_suite
 
   # The Lighthouse budget ("Design gate" in the global agent rules): every
   # page in scripts/lighthouse/lighthouserc.json scores, in Lighthouse mobile,
@@ -147,7 +153,7 @@ steps:
       - apt-get update -qq && apt-get install -y -qq --no-install-recommends nginx
       - deno task lighthouse
     depends_on: [unit, browser-1, browser-2, browser-3, browser-4]
-    when: *nightly
+    when: *full_suite
 
   # A red nightly run blocks nothing, so it pushes to NTFY instead: the same
   # secrets as weekly-numbers. Runs only when an earlier step failed.
