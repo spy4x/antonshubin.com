@@ -71,8 +71,16 @@ function setup(dir: string, options: Options) {
   const timers: { fn: () => void; ms: number }[] = []
   const real = createLeadStore({ dir })
   const store = options.store?.(real) ?? real
+  const listings: Promise<string[]>[] = []
   const outbox = createLeadOutbox({
-    store,
+    store: {
+      ...store,
+      list() {
+        const listing = store.list()
+        listings.push(listing)
+        return listing
+      },
+    },
     sender: options.sender === undefined ? fakeSender(relay) : options.sender,
     contactEmail: "owner@example.com",
     relay: "smtp.example.test:465",
@@ -92,8 +100,12 @@ function setup(dir: string, options: Options) {
       return Promise.resolve(state.push)
     },
   })
-  /** Lets an alert, which nothing waits for, finish. */
-  const settle = () => new Promise((r) => setTimeout(r, 20))
+  /** A waiting alert counts files independently of the delivery's own list. */
+  const settle = async () => {
+    await Promise.all(listings.splice(0))
+    // Let the message and fake push finish before changing the test clock.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
   const deliver = async (lead: Lead = LEAD, submissionId?: string) => {
     const answer = await outbox.deliver(lead, undefined, submissionId)
     await answer.done
@@ -508,10 +520,9 @@ Deno.test("a sweep while a brief's first send is in flight sends it once", async
   }
   await withOutbox({ sender }, async (t) => {
     const answer = await t.outbox.deliver(LEAD)
-    const sweep = t.outbox.sweep()
-    await t.settle()
+    await t.outbox.sweep()
     release(ACCEPTED)
-    await Promise.all([answer.done, sweep])
+    await answer.done
     assertEquals(sends, 1)
   })
 })
@@ -756,13 +767,31 @@ Deno.test("briefs delivered at the same time do not exceed the limit", async () 
       return pending
     },
   }
-  await withOutbox({ sender }, async (t) => {
+  const ids = new Map<string, string>()
+  const reads: Promise<unknown>[] = []
+  const store = (real: LeadStore): LeadStore => ({
+    ...real,
+    save: (lead) => Promise.resolve(ids.get(lead.email)!),
+    read: (id) => {
+      const read = real.read(id)
+      reads.push(read)
+      return read
+    },
+  })
+  await withOutbox({ sender, store }, async (t) => {
+    // Race the sends without making the disk queue race its save timeout.
+    const leads = visitors(15)
+    for (const lead of leads) {
+      ids.set(lead.email, await t.store.save(lead, new Date(t.state.now)))
+    }
     const answers = await Promise.all(
-      visitors(15).map((lead) => t.outbox.deliver(lead)),
+      leads.map((lead) => t.outbox.deliver(lead)),
     )
-    await t.settle()
+    await Promise.all(reads)
+    const inFlight = sends
     release(ACCEPTED)
     await Promise.all(answers.map((a) => a.done))
+    assertEquals(inFlight, 10)
     assertEquals(sends, 10)
     assertEquals((await t.store.list()).length, 5)
   })
