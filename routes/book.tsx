@@ -16,7 +16,7 @@ import {
   profile,
   telegramContact,
 } from "../lib/profiles.ts"
-import { INTRO_CALL } from "../lib/catalog.ts"
+import { catalogItem, INTRO_CALL, priceLabel } from "../lib/catalog.ts"
 import { originOf } from "../lib/csp.ts"
 import { leadService } from "../lib/lead.ts"
 import { decapitalize, promise } from "../lib/promises.ts"
@@ -54,6 +54,13 @@ const BOOK_HEADING = `Book a ${INTRO_CALL}`
 export default define.page(function Book(ctx) {
   const booking = Boolean(SCHEDULE_URL)
   const service = leadService(ctx.url.searchParams.get("service"))
+  const sessionPrice = service?.slug === "strategy-call"
+    ? priceLabel(catalogItem(service.slug))
+    : undefined
+  const briefHeading = sessionPrice ? "Request a strategy session" : BRIEF_LABEL
+  const briefPromise = sessionPrice
+    ? `The 60-minute session costs ${sessionPrice}. Tell me what you'd like to cover. Within one working day, I'll email you a Stripe invoice and available times.`
+    : BRIEF_PROMISE
   head.value = {
     ...head.value,
     title: booking
@@ -83,8 +90,11 @@ export default define.page(function Book(ctx) {
       <div class="max-w-6xl mx-auto grid gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)] lg:items-start">
         {/* 1. Heading and the first action: the calendar, or the brief */}
         <div class="lg:col-start-1 lg:row-start-1 min-w-0">
-          <h1 class="text-3xl sm:text-4xl text-parchment text-balance">
-            {booking ? BOOK_HEADING : BRIEF_LABEL}
+          <h1
+            id={!booking && sessionPrice ? "brief" : undefined}
+            class="text-3xl sm:text-4xl text-parchment text-balance"
+          >
+            {booking ? BOOK_HEADING : briefHeading}
           </h1>
           {booking
             ? (
@@ -146,15 +156,16 @@ export default define.page(function Book(ctx) {
             )
             : (
               <>
-                <p class="mt-3 text-lg text-graphite">{BRIEF_PROMISE}</p>
+                <p class="mt-3 text-lg text-graphite">{briefPromise}</p>
                 <section
-                  id="brief"
+                  id={sessionPrice ? undefined : "brief"}
                   aria-label="Written brief"
                   class="mt-6 scroll-mt-4"
                 >
                   <LeadForm
                     emailAddress={EMAIL_ADDRESS}
                     scheduleUrl=""
+                    sessionPrice={sessionPrice}
                     service={service}
                     intro={false}
                   />
@@ -273,12 +284,13 @@ export default define.page(function Book(ctx) {
               class="scroll-mt-4"
             >
               <h2 id="brief-heading" class="h2 mb-3 scroll-mt-4">
-                Prefer writing?
+                {sessionPrice ? briefHeading : "Prefer writing?"}
               </h2>
-              <p class="mb-6 text-graphite">{BRIEF_PROMISE}</p>
+              <p class="mb-6 text-graphite">{briefPromise}</p>
               <LeadForm
                 emailAddress={EMAIL_ADDRESS}
-                scheduleUrl={SCHEDULE_URL}
+                scheduleUrl={sessionPrice ? "" : SCHEDULE_URL}
+                sessionPrice={sessionPrice}
                 calendarAbove="#book"
                 intro={false}
                 service={service}
