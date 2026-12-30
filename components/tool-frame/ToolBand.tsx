@@ -70,6 +70,8 @@ export interface ToolBandProps {
   data: ToolPageData
   /** Replaces the "Use it yourself" column's body (its heading stays). */
   yourself?: ComponentChildren
+  /** Names the method on Copy when the page offers more than one installer. */
+  installMethod?: string
   /**
    * The "Have me build it" line for a tool without a `catalogSlug`.
    * Defaults to the hub's sentence.
@@ -88,7 +90,7 @@ export interface ToolBandProps {
  * a tool with no catalog item, the hub's sentence, Book and "Services".
  */
 export function ToolBand(
-  { data, yourself, buildLine, buildLinks }: ToolBandProps,
+  { data, yourself, installMethod, buildLine, buildLinks }: ToolBandProps,
 ) {
   const { tool, repo } = data
   const catalog = tool.catalogSlug ? catalogItem(tool.catalogSlug) : null
@@ -137,7 +139,11 @@ export function ToolBand(
                 )
                 : <p class="text-graphite">{yourselfLine(tool)}</p>}
               {tool.registry && (
-                <InstallLine tool={tool} id={`band-install-${tool.slug}`} />
+                <InstallLine
+                  tool={tool}
+                  id={`band-install-${tool.slug}`}
+                  method={installMethod}
+                />
               )}
               <QuickStart tool={tool} id={`band-quick-start-${tool.slug}`} />
               {repo && (
