@@ -186,7 +186,7 @@ export default function MeetEmbed(
       if (!links.current?.contains(document.activeElement)) reveal()
     }
     globalThis.addEventListener("message", onMessage)
-    // A hidden tab never fetches the lazy frame, so the wait runs only while
+    // A hidden tab may not fetch the lazy frame, so the wait runs only while
     // the page is visible and starts over when it is shown again (#1190).
     let timer: ReturnType<typeof setTimeout> | undefined
     const onVisibility = () => {
