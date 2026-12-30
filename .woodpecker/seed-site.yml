@@ -6,11 +6,10 @@
 # runtime, Android, backup and alert steps are left out until a later step of
 # the rebuild needs them.
 #
-# It runs only when a change touches seed-site/ or this file, on the same
-# triggers as woodpecker.yml (the top of that file says why), but not on the
-# cron: a pull request that changes only the old site does not start it. It
-# reports `ci/woodpecker/pr/seed-site`, which branch protection does not
-# require, because a pull request without a seed-site/ change never gets it.
+# Pushes and pull requests must touch seed-site/ or this file. The hourly
+# cron on main runs the whole workflow regardless of changed paths.
+# Branch protection leaves `ci/woodpecker/pr/seed-site` optional because
+# a pull request that changes only the old site never gets it.
 #
 # A Seed sync that changes these steps or services in
 # seed-site/.woodpecker/ci.yml is copied here by hand in the same pull request.
@@ -29,6 +28,10 @@ when:
   - event: push
     branch: main
     path: *seed_site
+  - &hourly
+    event: cron
+    cron: hourly
+    branch: main
 
 # Route `now/<slug>` pull requests to the reserved `!lane=now/` CI lanes; other PRs match
 # general `lane=*` agents, and push/tag/cron events leave CI_COMMIT_SOURCE_BRANCH empty.
@@ -43,6 +46,7 @@ variables:
   # when every changed file matches it, so a pull request that also changes the
   # old site, or a Seed blog post, still runs it.
   - &stack_when
+    - *hourly
     - path:
         exclude:
           - seed-site/*.md

@@ -137,10 +137,11 @@ between. It is a copy of Seed with Seed's own `AGENTS.md` and `CLAUDE.md`, minus
 the lines naming `AGENTS.seed.md`. The root `deno.json` excludes it and
 `.dockerignore` leaves it out, so the old site's checks and image never see it;
 its own checks run from inside `seed-site/`. In CI they run in
-`.woodpecker/seed-site.yml`, only for a change under `seed-site/`: Woodpecker
-never reads `seed-site/.woodpecker/`. A pull request that changes nothing else
-skips the old site's browser shards, `video-cut` and Lighthouse on GitHub
-(`docs/testing.md`, "Continuous integration").
+`.woodpecker/seed-site.yml` for changes under `seed-site/` or to that workflow
+and for the `hourly` cron on `main` regardless of paths. Woodpecker never reads
+`seed-site/.woodpecker/`. A pull request confined to `seed-site/` skips the old
+site's browser shards, `video-cut` and Lighthouse on GitHub (`docs/testing.md`,
+"Continuous integration").
 
 Take Seed's changes as Seed's `docs/products.md` says, with paths under the
 folder. From the repository root:
