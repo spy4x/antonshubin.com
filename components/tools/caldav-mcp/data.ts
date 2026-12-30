@@ -1,7 +1,7 @@
 // The words of /tools/caldav-mcp's own middle (#463), copied from caldav-mcp
-// 1.6.0: the tool descriptions are what its `tools/list` answers, the examples
+// 3.1.0: the tool descriptions are what its `tools/list` answers, the examples
 // and the answer shape come from docs/features.md, and the rest from its
-// README. Nothing here is written for the site.
+// README.
 
 /** caldav-mcp's `CALDAV_MCP_TOOLS` values, in the README's order. */
 export type ToolMode = "all" | "no-delete" | "read-only"
@@ -19,7 +19,7 @@ export const MODES: ModeOption[] = [
     value: "all",
     label: "All",
     note:
-      "Every tool. Updates and deletes need the etag you read, so two edits never overwrite each other silently.",
+      "Every tool. To update or delete a task or event, pass the etag you read. This protects other edits.",
   },
   {
     value: "no-delete",
@@ -49,15 +49,16 @@ export interface McpTool {
   example?: string
 }
 
-/** Every tool caldav-mcp 1.6.0 registers, grouped and ordered as the page lists them. */
+/** Every tool caldav-mcp 3.1.0 registers, grouped and ordered as the page lists them. */
 export const MCP_TOOLS: McpTool[] = [
   {
     name: "query_todos",
     group: "Tasks",
     description:
-      "Search tasks across all calendars. Returns counts and a compact list (url, etag, summary, status, due, priority) sorted by due date; open tasks only unless status is COMPLETED or includeCompleted is true. Set detail for full fields.",
+      "Search tasks across all calendars. Returns counts and a compact list (url, etag, summary, status, due, priority) sorted by due date; open tasks only (not completed, not cancelled) unless status is set or includeCompleted is true. Set detail for full fields.",
     example:
-      `query_todos({dueBefore: "2026-10-09T10:00:00Z"}) → due before then`,
+      `query_todos({calendarUrls: [work, home]}) → only these calendars, one call
+query_todos({dueBefore: "2026-10-09T10:00:00Z"}) → due before then`,
   },
   {
     name: "get_todo",
@@ -87,7 +88,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "update_todo",
     group: "Tasks",
     description:
-      "Change a task. Only the fields you pass change; reminders (unless you pass alarms), repeat rules, links and fields this tool does not know are kept. Pass null to clear a field. Fails with code Conflict when the task changed since you read it.",
+      "Change a task. Only the fields you pass change; reminders (unless you pass alarms), repeat rules, links and fields this tool does not know are kept.",
     example:
       `update_todo({ url, etag, parent: null }) → the task is no longer a subtask`,
   },
@@ -120,7 +121,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "update_event",
     group: "Events",
     description:
-      "Change an event. Only the fields you pass change; guests, reminders (unless you pass alarms), repeat rules, time zones and exceptions are kept. Pass null to clear a field. Fails with code Conflict when the event changed since you read it.",
+      "Change an event. Only the fields you pass change; guests, reminders (unless you pass alarms), repeat rules, time zones and exceptions are kept.",
   },
   {
     name: "delete_event",
@@ -131,7 +132,7 @@ export const MCP_TOOLS: McpTool[] = [
     name: "list_calendars",
     group: "Calendars",
     description:
-      "List the calendars with the components they hold (empty means any) and colors",
+      "List the calendars with the components they hold (empty means any) and colors. A calendar subscription (an external feed) has subscribed: true: its events can be read but not changed.",
   },
   {
     name: "make_calendar",
@@ -147,7 +148,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
 ]
 
-/** The tools `read-only` keeps: caldav-mcp's own allowlist (`READ_TOOLS` in tools/index.ts). */
+/** The tools `read-only` keeps: the tools marked `READ_ONLY` upstream. */
 const READ_TOOLS = new Set([
   "list_calendars",
   "query_events",
@@ -174,7 +175,7 @@ export function splitDescription(
 }
 
 /** The README's quick start for Claude Desktop, pinned to the version its README names. */
-export const CONFIG_VERSION = "1.6.0"
+export const CONFIG_VERSION = "3.1.0"
 export const DESKTOP_CONFIG = `{
   "mcpServers": {
     "caldav": {
@@ -182,7 +183,7 @@ export const DESKTOP_CONFIG = `{
       "args": [
         "run",
         "--allow-net=cal.example.com",
-        "--allow-env=CALDAV_URL,CALDAV_SERVER_URL,CALDAV_USERNAME,CALDAV_PASSWORD,CALDAV_MCP_TOOLS,CALDAV_MCP_TIME_ZONE,HOST,PORT,LOG_LEVEL,MCP_BEARER_TOKEN,ALLOW_BEARER_TOKEN_WITH_OAUTH,TRUSTED_PROXIES,PUBLIC_URL,OWNER_PASSWORD_HASH,AUTH_PEPPER,OAUTH_KV_PATH",
+        "--allow-env=CALDAV_URL,CALDAV_SERVER_URL,CALDAV_USERNAME,CALDAV_PASSWORD,CALDAV_ALLOW_HTTP,CALDAV_MCP_TOOLS,CALDAV_MCP_TIME_ZONE,HOST,PORT,LOG_LEVEL,MCP_BEARER_TOKEN,ALLOW_BEARER_TOKEN_WITH_OAUTH,TRUSTED_PROXIES,PUBLIC_URL,OWNER_PASSWORD_HASH,AUTH_PEPPER,OAUTH_KV_PATH",
         "jsr:@spy4x/caldav-mcp@${CONFIG_VERSION}"
       ],
       "env": {

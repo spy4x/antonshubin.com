@@ -25,8 +25,9 @@ function AnswerShape() {
       </summary>
       <div class="mt-4 space-y-4 text-graphite">
         <p>
-          Queries return totals, counts by status and priority and the number of
-          overdue tasks next to the list, capped at 200 items with a{" "}
+          Task queries return totals, counts by status and priority and the
+          number of overdue tasks next to the list, capped at 200 items with a
+          {" "}
           <code>truncated</code> flag.
         </p>
         <pre
@@ -66,7 +67,7 @@ export default define.page(async function CaldavMcpPage(ctx) {
       data={data}
       currentPath={ctx.url.pathname}
     >
-      <ToolReference />
+      <ToolReference summary={data.tool.summary} />
       <AnswerShape />
       <DesktopConfig />
     </ToolFrame>

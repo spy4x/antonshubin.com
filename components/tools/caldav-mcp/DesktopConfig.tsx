@@ -18,7 +18,7 @@ export function DesktopConfig() {
         Add it to Claude Desktop
       </h2>
       <p class="mt-3 max-w-2xl text-graphite [&_code]:whitespace-nowrap">
-        Install Deno, then add this to Claude Desktop's{" "}
+        For a local connection, install Deno 2 and add this to{" "}
         <code>{FILE}</code>. Replace <code>cal.example.com</code> in{" "}
         <code>--allow-net</code> with the host of your <code>CALDAV_URL</code>.
       </p>
@@ -39,8 +39,8 @@ export function DesktopConfig() {
         ><code id="mcp-desktop-config">{DESKTOP_CONFIG}</code></pre>
       </div>
       <p class="mt-4 max-w-2xl text-graphite">
-        Restart Claude Desktop and ask "Which calendars do I have?". OpenCode,
-        OpenWebUI and Cursor are in the{" "}
+        Restart the app and ask "Which calendars do I have?". For other clients,
+        see the{" "}
         <a
           href={CLIENTS_GUIDE}
           {...eventAttrs("outbound", {

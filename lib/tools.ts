@@ -493,29 +493,28 @@ export const tools: Tool[] = [
     slug: "caldav-mcp",
     name: "caldav-mcp",
     pageTitle: "caldav-mcp: MCP server for CalDAV events and tasks",
-    job:
-      "MCP server that lets AI assistants read and write CalDAV events and tasks",
+    job: "remote MCP server with OAuth for CalDAV",
     summary:
-      "MCP server that lets AI assistants read and write CalDAV events and tasks — Claude Desktop, OpenCode, Cursor, and Open WebUI all work with it. Built on web standards with no npm install or node_modules, and runs as a single Deno binary.",
+      "Your assistant can search all calendars in one call or pick a few. It can create, edit and delete tasks and events. Calendar subscriptions are read-only and need a CalDAV server that supports ?export.",
     kind: "service",
     status: "in-use",
     posts: ["building-mcp-servers-with-deno", "mcp-server-for-your-saas"],
     deployable: true,
     appCategory: "DeveloperApplication",
     useIf: [
-      "Your calendar lives on a CalDAV server you can reach with a username and password.",
+      "Your CalDAV server accepts a username and password over HTTP Basic authentication.",
     ],
     dontUseIf: [
-      "You need Google Calendar (Google offers CalDAV only behind OAuth 2.0, which caldav-mcp does not speak), contacts (CardDAV) or several users from one instance.",
+      "Your calendar provider requires OAuth, or you need contacts (CardDAV) or several users on one instance.",
     ],
     repo: "spy4x/caldav-mcp",
-    runtime: "Deno, as a single binary",
+    runtime:
+      "Deno 2, a single binary or the Docker image antonshubin/caldav-mcp, with no npm install",
     programmingLanguage: "TypeScript",
     ci: { provider: "woodpecker", repoId: 6 },
-    headline:
-      "Let your AI assistant read and manage your calendar and tasks on your own CalDAV server.",
+    headline: "Ask your AI assistant what’s due across your calendars.",
     lede:
-      "Connect it to Claude Desktop, OpenCode, Cursor, OpenWebUI or any other MCP client, and your assistant can list your calendars, find events and tasks, and create, update or delete them on your own CalDAV server.",
+      "Web, phone and desktop clients can sign in to caldav-mcp with OAuth. It connects to your CalDAV server with a username and password.",
     clip: {
       title: "caldav-mcp: an assistant answers what is on today's task list",
       caption:

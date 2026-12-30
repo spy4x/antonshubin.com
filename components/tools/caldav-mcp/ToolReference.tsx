@@ -94,7 +94,7 @@ function ToolRow({ tool }: { tool: McpTool }) {
  * what is withheld. The library's `RadioChips` (native radios) and `<details>`,
  * so it works without JavaScript; the CSS is {@link SWITCH_CSS}.
  */
-export function ToolReference() {
+export function ToolReference({ summary }: { summary: string }) {
   return (
     <section
       aria-labelledby="mcp-tools"
@@ -104,6 +104,7 @@ export function ToolReference() {
       <h2 id="mcp-tools" class="text-2xl sm:text-3xl text-parchment">
         What the assistant can do
       </h2>
+      <p class="mt-3 max-w-2xl text-graphite">{summary}</p>
       <RadioChips
         class="mt-5"
         legend="Which tools the server offers"
