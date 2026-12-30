@@ -329,7 +329,7 @@ siteTest(
 // to a URL — issue #156 replaced the previous behaviour of rendering it
 // anyway with an empty `href`.
 Deno.test(
-  "the home page puts reviews under the hero, the AI answer next and price last, in seven sections, with one primary call to action",
+  "the home page puts products after client work and before the promises, with one primary call to action",
   async () => {
     const site = await startSite({
       env: { SCHEDULE_URL: "https://meet.example.com" },
@@ -339,26 +339,25 @@ Deno.test(
       const main = mainContent(html)
       // Reviews under the hero, then the AI answer, proof before price and
       // the ask after both (#529, #615); "testimonials" shows only while a
-      // review is cleared for the site. The tools section left home in #615.
+      // review is cleared for the site.
       assertEquals(
         [...main.matchAll(/<section[^>]*data-home-section="([^"]*)"/g)].map((
           m,
         ) => m[1]),
-        visibleTestimonials().length > 0
-          ? [
-            "hero",
-            "testimonials",
-            "why-ai",
-            "work",
-            "how-it-works",
-            "services",
-            "cta",
-          ]
-          : ["hero", "why-ai", "work", "how-it-works", "services", "cta"],
+        [
+          "hero",
+          ...(visibleTestimonials().length ? ["testimonials"] : []),
+          "why-ai",
+          "work",
+          "products",
+          "how-it-works",
+          "services",
+          "cta",
+        ],
       )
       assert(
-        count(main, /<section[\s>]/g) <= 7,
-        "more than seven <section> elements",
+        count(main, /<section[\s>]/g) <= 8,
+        "more than eight <section> elements",
       )
       assertEquals(count(main, /data-primary-cta/g), 1)
     } finally {

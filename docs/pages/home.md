@@ -25,12 +25,13 @@ order. No portrait on home (it stays on `/about`), no `VideoObject` until the
 real video exists. Then Client reviews (`homeTestimonialIds`), "Why not just use
 AI?" (the short answer, the link to `/why-not-just-ai` and the team set-up line
 to the brief; no FAQ markup), Client work (three picture cards through
-`components/CardPicture.tsx`, shared with `/work`), "How a project runs",
-Services and prices (four cards, `PRICING_RULE`) and the closing band with the
-brief form. The tools are not on home; the rail links them. Every section under
-the hero is `HomeSection`: the H2 left and its one link on the same baseline on
-the right from 1024px, under the content at 390px. Book appears twice, in the
-hero and in the band. Reuse these rather than making a copy:
+`components/CardPicture.tsx`, shared with `/work`), "Products I build and run"
+(`components/Products.tsx`, also on `/work`), "How a project runs", Services and
+prices (four cards, `PRICING_RULE`) and the closing band with the brief form.
+Sections with a final link use `HomeSection`: the H2 left and its one link on
+the same baseline on the right from 1024px, under the content at 390px. Book
+appears twice, in the hero and in the band. Reuse these rather than making a
+copy:
 
 - `components/FactCard.tsx`: the fact card (a named `<aside>` around the
   library's `Card`) plus `Fact` rows, used by the project page's card and the

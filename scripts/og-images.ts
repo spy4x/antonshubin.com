@@ -33,7 +33,7 @@ import { blogArticles, projects } from "../lib/data.ts"
 import { ROLE } from "../lib/head.ts"
 import { tools } from "../lib/tools.ts"
 import { metaDescription } from "../lib/llms.ts"
-import { workDescription } from "../lib/work.ts"
+import { WORK_TITLE, workDescription } from "../lib/work.ts"
 import { caseDescription, projectHeadline } from "../lib/case-page.ts"
 import { ABOUT_NAME, aboutDescription } from "../lib/about.ts"
 import { HOW_I_WORK_NAME, howIWorkDescription } from "../lib/how-i-work.ts"
@@ -229,7 +229,7 @@ function allCards(fonts: string): OgCard[] {
     // /work (#270): the page's own title and meta description.
     card(
       "work.png",
-      "Client work and case studies",
+      WORK_TITLE,
       metaDescription(workDescription(ROLE)),
     ),
     // /about (#294): the page's name and meta description.
