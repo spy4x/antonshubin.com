@@ -322,7 +322,7 @@ Deno.test("every boxed block of copyable code on the hub and every tool page hol
   }
 })
 
-Deno.test("on every tool page the top line is one line at 1440px, sits 12px above the h1 at 390 and 1440px, and never overlaps the hero media", async () => {
+Deno.test("on every product page the top line is one line at 1440px, sits 12px above the h1 at 390 and 1440px, and never overlaps the hero media", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -332,7 +332,8 @@ Deno.test("on every tool page the top line is one line at 1440px, sits 12px abov
       const problems: string[] = []
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 })
-        for (const { slug } of tools) {
+        for (const { slug, kind } of tools) {
+          if (kind === "workflow") continue
           await page.goto(`${site.origin}/tools/${slug}`)
           const r = await page.evaluate(() => {
             const box = (s: string) =>
@@ -384,7 +385,8 @@ Deno.test("at 1440px the three More tools status marks share one top, and a lone
     })
     try {
       const problems: string[] = []
-      for (const { slug } of tools) {
+      for (const { slug, kind } of tools) {
+        if (kind === "workflow") continue
         await page.goto(`${site.origin}/tools/${slug}`)
         const tops = await page.$$eval(
           "[data-tool-more] [data-tool-status]",

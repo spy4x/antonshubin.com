@@ -50,7 +50,7 @@ function siteTest(name: string, fn: (site: Site) => Promise<void>) {
 }
 
 siteTest(
-  "every tool page has exactly one h1 reading its headline, or name: job without one",
+  "every tool page has exactly one h1 with its workflow name, headline or name and job",
   async (site) => {
     for (const t of tools) {
       const html = await site.html(`/tools/${t.slug}`)
@@ -58,7 +58,7 @@ siteTest(
       assertEquals(h1s.length, 1, t.slug)
       assertEquals(
         visibleText(h1s[0][1]),
-        t.headline ?? `${t.name}: ${t.job}`,
+        t.kind === "workflow" ? t.name : t.headline ?? `${t.name}: ${t.job}`,
         t.slug,
       )
     }
@@ -225,14 +225,18 @@ siteTest(
 )
 
 siteTest(
-  "each tool with posts links them, and each of those posts links its tool page back",
+  "posts link their tool, and product pages link back",
   async (site) => {
     const withPosts = tools.filter((t) => t.posts?.length)
     assertEquals(withPosts.length, 10)
     for (const t of withPosts) {
       const page = await site.html(`/tools/${t.slug}`)
       for (const slug of t.posts!) {
-        assert(page.includes(`href="/blog/${slug}"`), `${t.slug} -> ${slug}`)
+        assertEquals(
+          page.includes(`href="/blog/${slug}"`),
+          t.kind !== "workflow",
+          `${t.slug} -> ${slug}`,
+        )
         const post = await site.html(`/blog/${slug}`)
         assert(
           post.includes(`href="/tools/${t.slug}"`),
@@ -250,9 +254,10 @@ siteTest(
 )
 
 siteTest(
-  "every tool page ends with the Two ways to use it band, then three more tools, and its links carry Umami events",
+  "every product page ends with the Two ways to use it band, then three more tools, and its links carry Umami events",
   async (site) => {
     for (const t of tools) {
+      if (t.kind === "workflow") continue
       const html = await site.html(`/tools/${t.slug}`)
       assertEquals(count(html, /data-tool-doors/g), 1, t.slug)
       assertEquals(count(html, /data-closing-band/g), 1, t.slug)
@@ -315,6 +320,7 @@ siteTest(
   "every More tools card's job line is a sentence starting with a capital",
   async (site) => {
     for (const t of tools) {
+      if (t.kind === "workflow") continue
       const html = await site.html(`/tools/${t.slug}`)
       const page = pageBody(html)
       const more = page.slice(page.indexOf("data-tool-more"))
@@ -590,6 +596,7 @@ Deno.test("a tool page's closing band carries a Book action", async () => {
   })
   try {
     for (const t of tools) {
+      if (t.kind === "workflow") continue
       const html = await site.html(`/tools/${t.slug}`)
       const page = pageBody(html)
       const band = page.slice(page.indexOf("data-closing-band"))
@@ -652,14 +659,10 @@ siteTest(
 )
 
 siteTest(
-  "the dotfiles page shows its lede and links its repository",
+  "the workflow page does not link or advertise a repository",
   async (site) => {
     const html = await site.html("/tools/dotfiles")
-    assert(visibleText(html).includes(tool("dotfiles").lede!), "no lede")
-    assert(
-      html.includes('href="https://github.com/spy4x/dotfiles"'),
-      "no repository link",
-    )
+    assert(!html.includes("github.com/spy4x/dotfiles"), "workflow repository")
   },
 )
 

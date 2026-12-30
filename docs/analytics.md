@@ -270,12 +270,9 @@ the hub should move: the share of hub visits with a `cta` to a tool page or a
 
 ### dotfiles
 
-- `tool-try` (`item: dotfiles`, `part: harness-map`): a press on a source's
-  summary in "Where each file goes", below 1024px. The table above that width
-  has nothing to press and sends nothing.
-- `outbound` (`to: github`, `place: card`): a file link on one of the six "The
-  AI-agent setup" cards; `place: hero` on "Read the global agent rules".
-- `cta` (`place: band`, `target: /how-i-work`): "How I work" in the band.
+"See how I set this up for your team" sends `cta` with `item: dotfiles`,
+`place: body` and
+`target: /catalog/cto-advisory-retainer#ai-development-workflow`.
 
 ### pursekin
 

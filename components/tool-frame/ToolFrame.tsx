@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact"
+import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { Breadcrumb } from "../Breadcrumb.tsx"
 import { Layout } from "../Layout.tsx"
 import { SEOHead } from "../SEOHead.tsx"
@@ -29,7 +30,8 @@ export interface ToolFrameProps {
 }
 
 /**
- * The shared frame of every `/tools/<slug>` page (#454): the head, the
+ * Workflows supply their own body after the Tools link and status. Other
+ * `/tools/<slug>` pages share the full frame (#454): the head, the
  * JSON-LD, the "‹ Tools" back link, the hero (parts 2–3), the page's own
  * middle (part 4, `children`), the facts card with the fit lists and the
  * story (part 5), the "Two ways to use it" band with the body's only Book
@@ -41,27 +43,47 @@ export function ToolFrame(
   { data, currentPath, hero, beside, band, more, children }: ToolFrameProps,
 ) {
   setToolHead(data)
+  const workflow = data.tool.kind === "workflow"
+  const back = (
+    <Breadcrumb items={getBreadcrumb(data.canonical, data.tool.name)} />
+  )
   return (
     <Layout currentPath={currentPath}>
       <SEOHead />
       <ToolJsonLd data={data} />
       <div class="max-w-6xl mx-auto">
-        <Breadcrumb items={getBreadcrumb(data.canonical, data.tool.name)} />
-        {
-          /* One lightbox box around every screenshot on the page: the
-          library's ZoomableImages wires only the first [data-lightbox]. */
-        }
-        <div data-lightbox>
-          <ToolHero data={data} {...hero} />
-          {children && (
-            <div data-tool-middle class="mt-16 space-y-16">{children}</div>
+        {workflow
+          ? (
+            <>
+              <div class="flex items-baseline justify-between text-sm text-graphite">
+                {back}
+                <StatusMark status={data.tool.status} />
+              </div>
+              {children}
+            </>
+          )
+          : (
+            <>
+              {back}
+              {
+                /* One lightbox box around every screenshot on the page: the
+                library's ZoomableImages wires only the first [data-lightbox]. */
+              }
+              <div data-lightbox>
+                <ToolHero data={data} {...hero} />
+                {children && (
+                  <div data-tool-middle class="mt-16 space-y-16">
+                    {children}
+                  </div>
+                )}
+              </div>
+              <ToolDetails data={data} beside={beside} />
+              <ToolBand data={data} {...band} />
+              <ToolMore data={data} picks={more} />
+            </>
           )}
-        </div>
-        <ToolDetails data={data} beside={beside} />
-        <ToolBand data={data} {...band} />
-        <ToolMore data={data} picks={more} />
       </div>
-      <ToolZoom item={data.tool.slug} />
+      {!workflow && <ToolZoom item={data.tool.slug} />}
     </Layout>
   )
 }
