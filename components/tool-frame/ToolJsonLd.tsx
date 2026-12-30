@@ -61,6 +61,7 @@ export function applicationJsonLd(tool: Tool, url: string) {
           : tool.live.href,
       }
       : {}),
+    ...(tool.website ? { "sameAs": [tool.website] } : {}),
     "author": { "@id": `${SITE}/#person` },
     "mainEntityOfPage": { "@type": "WebPage", "@id": url },
   }

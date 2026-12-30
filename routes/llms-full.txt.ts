@@ -1,7 +1,7 @@
 import { headlineBefore, projectHeadline } from "../lib/case-page.ts"
 import { HOME_INTRO } from "../lib/home.ts"
 import { define } from "../lib/utils.ts"
-import { EMAIL_ADDRESS } from "../lib/profiles.ts"
+import { EMAIL_ADDRESS, profile } from "../lib/profiles.ts"
 import { BASE_URL, LOCATION, TIMEZONE_LABEL } from "../lib/config.ts"
 import { COMPANY, COMPANY_LINE } from "../lib/company.ts"
 import {
@@ -151,6 +151,7 @@ export const handler = define.handlers({
 - **Email:** ${EMAIL_ADDRESS}
 - **GitHub:** https://github.com/spy4x
 - **LinkedIn:** https://www.linkedin.com/in/anton-shubin
+- **Dev.to:** ${profile("devto").href}
 - **YouTube:** https://www.youtube.com/@anton-shubin
 - **YouTube (Live):** https://www.youtube.com/@anton-shubin-live
 - **Upwork:** https://www.upwork.com/freelancers/ashubin

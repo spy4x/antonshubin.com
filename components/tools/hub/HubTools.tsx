@@ -42,7 +42,7 @@ export function HubTools({ live }: { live: ToolsLive }) {
             )
             : (
               <ul
-                class={section.kind === "media"
+                class={section.kind === "media" && section.slugs.length > 2
                   ? "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
                   : "mt-6 grid gap-6 sm:grid-cols-2"}
               >

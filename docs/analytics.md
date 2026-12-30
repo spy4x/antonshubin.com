@@ -186,7 +186,7 @@ Outcomes are tracked where they happen: `islands/LeadForm.tsx` sends
 `brief-error` (`reason` `invalid` or `server`) otherwise, the submit click is
 not an event. Since #1049 the form, not the browser, refuses an empty or
 malformed field, so `invalid` counts those submits too; `islands/MeetEmbed.tsx`
-sends `calendar-shown` on the first valid `mig:height`, `calendar-failed` on the
+sends `calendar-shown` when the calendar first appears, `calendar-failed` on the
 timeout and `call-booked` for each `{ type: "mig:booked" }` message under the
 same origin and `event.source` guard as `mig:height`;
 `islands/NewsletterForm.tsx` sends `newsletter-signup`; `islands/PostRead.tsx`
@@ -198,6 +198,9 @@ is picked and the helper sends `case-try` once per step per page view (#523);
 `components/NotFound.tsx` sends `not-found` through
 `islands/TrackPageEvent.tsx`. Links to other sites inside a post get `outbound`
 from `lib/markdown.ts`.
+
+The calendar's `calendar-failed` wait runs only while the page is visible
+(#1190).
 
 The tracker loads asynchronously so a slow response cannot delay the booking
 calendar (#1117). Until it loads, `track()` keeps the first 64 events in memory
@@ -267,12 +270,9 @@ the hub should move: the share of hub visits with a `cta` to a tool page or a
 
 ### dotfiles
 
-- `tool-try` (`item: dotfiles`, `part: harness-map`): a press on a source's
-  summary in "Where each file goes", below 1024px. The table above that width
-  has nothing to press and sends nothing.
-- `outbound` (`to: github`, `place: card`): a file link on one of the six "The
-  AI-agent setup" cards; `place: hero` on "Read the global agent rules".
-- `cta` (`place: band`, `target: /how-i-work`): "How I work" in the band.
+"See how I set this up for your team" sends `cta` with `item: dotfiles`,
+`place: body` and
+`target: /catalog/cto-advisory-retainer#ai-development-workflow`.
 
 ### pursekin
 
@@ -280,6 +280,14 @@ The page answered at `/tools/financy` until 2026-12-01; its earlier visits are
 recorded under that path.
 
 None yet.
+
+### issuemill
+
+The page answered at `/tools/ringmaster` until 2026-12-28; its earlier visits
+are recorded under that path.
+
+- `cta` (`place: band`, `target: /catalog/cto-advisory-retainer`) and `outbound`
+  (`to: live`, `place: band`): the two links beside Book in "Have me build it".
 
 ### mig
 

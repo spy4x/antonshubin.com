@@ -81,6 +81,8 @@ siteTest(
     for (const p of footerProfiles) assert(hrefs.includes(p.href), p.href)
     for (
       const href of [
+        "/blog#newsletter-heading",
+        "https://dev.to/anton_shubin_f26b3cb5a572",
         "/rss.xml",
         "/llms.txt",
         "/llms-full.txt",
@@ -142,6 +144,12 @@ siteTest(
         | { sameAs?: string[] }
         | undefined
     assertEquals(person?.sameAs, sameAsUrls)
+    assert(person?.sameAs?.includes("https://dev.to/anton_shubin_f26b3cb5a572"))
+    assert(
+      (await site.html("/llms-full.txt")).includes(
+        "https://dev.to/anton_shubin_f26b3cb5a572",
+      ),
+    )
 
     const sitemap = await site.html("/sitemap.xml")
     const sitemapPaths = new Set(

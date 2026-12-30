@@ -21,8 +21,16 @@ up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
 posts, git HEAD, the live build id and the uploaded files after the wait. The
 deploy script and its static imports load before it, so a merge that changes
 them while a deploy waits takes effect from the next deploy. The sitemap and
-live Lighthouse scripts load after it. The lock of a killed deploy frees itself.
-The lock file is
+live Lighthouse scripts load after it.
+
+Only a deploy that waited can skip a release. It still checks the source,
+settings and posts. The last successful commit in the target's lock file must
+match the full HEAD, and both the live worker and the Fresh assets must pass the
+build id checks. Otherwise it deploys normally. Each holder clears the record on
+entry and writes it back only on success. Running the command again after the
+queue drains always deploys, even at the same commit.
+
+The lock of a killed deploy frees itself. The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
 from another machine or user is not covered. A deploy killed with `SIGKILL` can
 leave its `ssh` child working on the server; that is accepted. A dead ssh
@@ -468,7 +476,7 @@ Encryption is per value: `@spy4x/server/env-age64`
 
 ```bash
 deno task env:status   # keygen if none exists yet:
-deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.165.0/env-age64/cli keygen
+deno run --node-modules-dir=none --no-prompt -R -W=. jsr:@spy4x/server@1.168.0/env-age64/cli keygen
 ```
 
 The key lives only in the main checkout's `.age/key.txt` (gitignored). Syncthing

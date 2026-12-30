@@ -1,4 +1,4 @@
-// The one 301 table for URLs that no longer exist as written (#188): the old
+// The one 301 table for page aliases and retired URLs (#188): the old
 // `/projects` section, retired blog and project slugs, the old booking page
 // `/contact-me` (#190), and a trailing slash on a `[slug]` page's URL. Every
 // entry points at a page that answers 200, never at another redirect. Pure and
@@ -27,11 +27,13 @@ const RETIRED_PROJECT_SLUGS: Record<string, string> = {
 /**
  * Old `/tools` slug -> the tool's slug now. The SaaS starter answered at
  * `/tools/template` until it was renamed Seed and moved to spy4x/seed; the
- * finance tracker answered at `/tools/financy` until it was renamed Pursekin.
+ * finance tracker answered at `/tools/financy` until it was renamed Pursekin,
+ * and the agent runner at `/tools/ringmaster` until it was renamed Issuemill.
  */
 const RETIRED_TOOL_SLUGS: Record<string, string> = {
   "template": "seed",
   "financy": "pursekin",
+  "ringmaster": "issuemill",
 }
 
 /** The booking page's path before #190 renamed it `/book`. */
@@ -48,6 +50,7 @@ export interface RedirectSources {
  * Builds the old-path -> new-path table. Each old path is listed with and
  * without a trailing slash, so both resolve in one hop:
  *
+ * - `/works` -> `/work` and `/services` -> `/catalog` (page aliases, #1255);
  * - `/projects` -> `/work`;
  * - `/projects/<slug>` -> `/work/<slug>` for a client project;
  * - `/projects/<old>` and `/work/<old>` -> `/tools/<new>` for an own project
@@ -71,6 +74,8 @@ export function buildRedirectTable(
     table.set(from, to)
     table.set(`${from}/`, to)
   }
+  add("/works", WORK_PATH)
+  add("/services", "/catalog")
   add("/projects", WORK_PATH)
   for (const slug of workSlugs) add(`/projects/${slug}`, workHref(slug))
   for (const [old, now] of Object.entries(movedSlugs)) {

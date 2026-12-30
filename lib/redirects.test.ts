@@ -97,6 +97,14 @@ Deno.test("the old booking page /contact-me redirects to /book in one hop, with 
   assertEquals(redirectTarget("/book"), undefined)
 })
 
+for (const [from, to] of [["/works", "/work"], ["/services", "/catalog"]]) {
+  Deno.test(`only the page alias ${from} and ${from}/ redirect to ${to}`, () => {
+    assertEquals(redirectTarget(from), to)
+    assertEquals(redirectTarget(`${from}/`), to)
+    assertEquals(redirectTarget(`${from}/unknown`), undefined)
+  })
+}
+
 Deno.test("no redirect lands on another redirect", () => {
   for (const [from, to] of redirectTable) {
     assertEquals(redirectTarget(to), undefined, `${from} -> ${to} chains`)
@@ -106,7 +114,7 @@ Deno.test("no redirect lands on another redirect", () => {
 Deno.test("every redirect lands on a page that exists", () => {
   for (const to of new Set(redirectTable.values())) {
     if (
-      to === "/work" || to === "/book" || to === "/blog" ||
+      to === "/work" || to === "/catalog" || to === "/book" || to === "/blog" ||
       to.startsWith("/blog/")
     ) continue
     const [, section, slug] = to.split("/")
@@ -165,6 +173,12 @@ Deno.test("the old /tools/financy URL redirects to /tools/pursekin in one hop, w
   assertEquals(redirectTarget("/tools/financy"), "/tools/pursekin")
   assertEquals(redirectTarget("/tools/financy/"), "/tools/pursekin")
   assertEquals(redirectTarget("/tools/pursekin"), undefined)
+})
+
+Deno.test("the old /tools/ringmaster URL redirects to /tools/issuemill in one hop, with and without a trailing slash", () => {
+  assertEquals(redirectTarget("/tools/ringmaster"), "/tools/issuemill")
+  assertEquals(redirectTarget("/tools/ringmaster/"), "/tools/issuemill")
+  assertEquals(redirectTarget("/tools/issuemill"), undefined)
 })
 
 Deno.test("redirects the retired CalDAV slug to the post that absorbed it", () => {

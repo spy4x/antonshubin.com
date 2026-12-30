@@ -78,17 +78,6 @@
         "url": "https://ci.antonshubin.com/repos/9/pipeline/3597"
       }
     },
-    "spy4x/dotfiles": {
-      "stars": 0,
-      "licence": "MIT",
-      "pushedAt": "2026-11-15T04:30:54Z",
-      "ci": {
-        "status": "success",
-        "pipeline": 603,
-        "at": "2026-11-15T04:34:08.000Z",
-        "url": "https://ci.antonshubin.com/repos/13/pipeline/603"
-      }
-    },
     "spy4x/air-quality-sensor": {
       "stars": 0,
       "licence": "MIT",

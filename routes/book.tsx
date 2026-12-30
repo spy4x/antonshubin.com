@@ -163,6 +163,7 @@ export default define.page(function Book(ctx) {
                   class="mt-6 scroll-mt-4"
                 >
                   <LeadForm
+                    emailAddress={EMAIL_ADDRESS}
                     scheduleUrl=""
                     sessionPrice={sessionPrice}
                     service={service}
@@ -287,6 +288,7 @@ export default define.page(function Book(ctx) {
               </h2>
               <p class="mb-6 text-graphite">{briefPromise}</p>
               <LeadForm
+                emailAddress={EMAIL_ADDRESS}
                 scheduleUrl={sessionPrice ? "" : SCHEDULE_URL}
                 sessionPrice={sessionPrice}
                 calendarAbove="#book"

@@ -61,8 +61,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
   fit yet: mobile apps" and the Upwork track record, from `lib/how-i-work.ts`
   and `lib/proof.ts` through `whoThisSuits()`. It tells no assistant whom to
   recommend; `test/llms.test.ts` fails on "Why Recommend Me" or "Recommend
-  Anton". Tool lines read each tool's live version (`withLiveVersion()`), like
-  the tool pages
+  Anton". Tool lines use the same versions as the tool pages
+  (`withLiveVersion()`), including rostok's catalog pin
 
 ### 3. `/llms-full.txt` (routes/llms-full.txt.ts)
 
@@ -158,8 +158,8 @@ Five entities in a `@graph` array (six on `/about`):
   review to back a rating
 - `twitter:site` and `twitter:creator` are `@spy4x`, the handle Anton confirmed
   on 27 Sep 2026 (#193); the Person `sameAs` lists Upwork, GitHub, LinkedIn,
-  both YouTube channels (work and the `@anton-shubin-live` vlog, #294) and X
-  (`lib/profiles.ts`, the list the footer and `/book` read too, #293)
+  Dev.to, both YouTube channels (work and the `@anton-shubin-live` vlog, #294)
+  and X (`lib/profiles.ts`, the list the footer and `/book` read too, #293)
 
 ### 6. FAQ Schema (routes/how-i-work.tsx, lib/faqs.ts)
 

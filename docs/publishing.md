@@ -350,6 +350,8 @@ needs no JavaScript), then add an entry to `POST_COMPONENTS` in
 
 Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 (the cost laboratory post), `DenoTiesChecklist` (the post on moving off Deno),
+`StepVsRateExplorer` (the
+[agent costs post](../content/blog/neon-hydrogen-carbon-fable-agent-costs.md)),
 `DeveloperNeedQuiz` (the post on whether you need a developer),
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
 SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
@@ -359,15 +361,16 @@ Claude Code vs Antigravity vs Codex post; its arithmetic and Dev.to table in
 `lib/subscription-tasks.ts`, its numbers read from the post's data file by the
 server-only `lib/subscription-data.ts` and passed in as a prop, so the island
 never bundles the file) and `PlanWeekCalculator` (the $200 plans post, built the
-same way from `lib/plan-week.ts` and `lib/plan-week-data.ts`). Each sits in the
-library's `Explorable` frame. `TaskCostChart` is a server component with no
-island; it reads the post's dated data file, `content/blog/data/<slug>.json`,
-through `lib/task-cost.ts`, which also writes its summary sentence and its
-Dev.to table, so no number in the chart is typed by hand. The arithmetic of the
-other nine lives in `lib/post-math.ts`, `lib/framework-checklist.ts`,
-`lib/deno-ties.ts`, `lib/proposal-checklist.ts`, `lib/developer-need-quiz.ts`,
-`lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and `lib/launch-check.ts`, next to
-their fallbacks.
+same way from `lib/plan-week.ts` and `lib/plan-week-data.ts`). `MeetingTimeline`
+and its static tables share the two Berlin bookings in
+`lib/meeting-timeline.ts`. Each sits in the library's `Explorable` frame.
+`TaskCostChart` is a server component with no island; it reads the post's dated
+data file, `content/blog/data/<slug>.json`, through `lib/task-cost.ts`, which
+also writes its summary sentence and its Dev.to table, so no number in the chart
+is typed by hand. The arithmetic of the other nine lives in `lib/post-math.ts`,
+`lib/framework-checklist.ts`, `lib/deno-ties.ts`, `lib/proposal-checklist.ts`,
+`lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and
+`lib/launch-check.ts`, next to their fallbacks.
 
 On the reader's first input the component calls
 `trackPostTry(post, "<TagName>")` from `lib/analytics.ts`, which sends one

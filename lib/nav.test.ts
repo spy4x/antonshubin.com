@@ -74,11 +74,16 @@ Deno.test("navItemFor finds the section a path is inside, and never Home", () =>
   assertEquals(navItemFor("/"), undefined)
 })
 
-Deno.test("the footer's Site group is the rail without Search, plus Infrastructure, About and Why not just AI", () => {
+Deno.test("the footer's Site group puts Subscribe after Writing and leaves out Search", () => {
   assertEquals(
     siteItems.map((i) => i.href),
     [
-      ...railItems.map((i) => i.href).filter((href) => href !== "/search"),
+      "/work",
+      "/catalog",
+      "/blog",
+      "/blog#newsletter-heading",
+      "/tools",
+      "/how-i-work",
       "/infrastructure",
       "/about",
       "/why-not-just-ai",
