@@ -1,9 +1,5 @@
 import { Explorable } from "@spy4x/preact-ui/explorable"
-import {
-  dotPercent,
-  DotPlot,
-  type DotPlotRow,
-} from "@spy4x/preact-charts/dot-plot"
+import { DotPlot, type DotPlotRow } from "@spy4x/preact-charts/dot-plot"
 import type { PostComponentContext } from "../lib/post-components.ts"
 import {
   changePercent,
@@ -20,27 +16,6 @@ import {
 
 /** The chart's scale, in percent: the widest comparable change fits. */
 export const TASK_COST_DOMAIN = [-30, 30] as const
-
-/**
- * One plain rule per position `DotPlot` writes into `data-at` and
- * `data-fill`. It reads them with typed CSS `attr()`, or from JavaScript
- * after hydration; this chart has neither in an older browser. The rules
- * hold numbers only.
- */
-function positionCss(
-  id: string,
-  values: (number | null)[],
-  [from, to]: readonly [number, number],
-): string {
-  const at = (value: number) => dotPercent(value, TASK_COST_DOMAIN)
-  const rule = (name: string, property: string, percent: number) =>
-    `#${id} [data-${name}='${percent}%']{${property}:${percent}%}`
-  const positions = [...values.filter((v) => v !== null), 0, from].map(at)
-  return [
-    ...[...new Set(positions)].map((p) => rule("at", "inset-inline-start", p)),
-    rule("fill", "width", at(to) - at(from)),
-  ].join("")
-}
 
 /**
  * The Trail-code post's per-task cost chart (#537): each task's change in
@@ -70,7 +45,6 @@ export function TaskCostChart(
     (r.value < TASK_COST_DOMAIN[0] || r.value > TASK_COST_DOMAIN[1])
   )
   const total = oneDecimal(summary.change)
-  const band = [-summary.noise, summary.noise] as const
   return (
     <Explorable
       id={`cost-${round}-figure`}
@@ -103,20 +77,13 @@ export function TaskCostChart(
         domain={TASK_COST_DOMAIN}
         zero
         bands={[{
-          from: band[0],
-          to: band[1],
+          from: -summary.noise,
+          to: summary.noise,
           label: `Run-to-run noise, ±${summary.noise}%`,
           strength: 1,
         }]}
         valueFormat={formatChange}
       />
-      <style>
-        {positionCss(
-          `cost-${round}-figure`,
-          [...rows.map((r) => r.value), total],
-          band,
-        )}
-      </style>
     </Explorable>
   )
 }

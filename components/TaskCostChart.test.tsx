@@ -33,25 +33,36 @@ Deno.test("each chart prints its summary sentence, its total row and the ±13% n
   assert(!push.includes("sits at the edge"), "no push task is off the scale")
 })
 
-// The library positions dots with typed CSS `attr()`, which older browsers
-// lack, and the chart ships no JavaScript: its own rules must place them.
-Deno.test("each chart styles every dot and band position without typed attr()", () => {
-  const properties = { at: "inset-inline-start", fill: "width" }
+// Percentages on the −30% to +30% scale, including the total in the last row.
+Deno.test("each static chart positions every dot and noise band in SVG", () => {
+  const centers = {
+    pull: [
+      100,
+      47.67,
+      40.17,
+      34.17,
+      27.83,
+      47.83,
+      93.33,
+      19.67,
+      31.67,
+      64.67,
+      43.5,
+    ],
+    push: [37.33, 58.17, 4.5, 38.33, 67.83, 7, 60.5, 42, 19.33, 24.33, 32.5],
+  }
   for (const round of ["pull", "push"] as const) {
     const html = render(<TaskCostChart round={round} />)
-    const css = html.match(/<style>([^<]*)<\/style>/)?.[1] ?? ""
-    for (const [name, property] of Object.entries(properties)) {
-      const values = [
-        ...html.matchAll(new RegExp(` data-${name}="([^"]*)"`, "g")),
-      ]
-        .map((match) => match[1])
-      assert(values.length > 0, `${round}: no data-${name} rendered`)
-      for (const value of values) {
-        assertStringIncludes(
-          css,
-          `#cost-${round}-figure [data-${name}='${value}']{${property}:${value}}`,
-        )
-      }
+    const rows = html.split("data-dot-row=").slice(1)
+    assertEquals(rows.length, centers[round].length)
+    for (const [i, row] of rows.entries()) {
+      const dot = row.match(/<circle\b[^>]*\bdata-dot(?=[\s=])[^>]*>/)?.[0] ??
+        ""
+      const band = row.match(/<rect\b[^>]*\bdata-band(?=[\s=])[^>]*>/)?.[0] ??
+        ""
+      assertStringIncludes(dot, `cx="${centers[round][i]}%"`)
+      assertStringIncludes(band, 'x="28.33%"')
+      assertStringIncludes(band, 'width="43.34%"')
     }
   }
 })
