@@ -190,7 +190,7 @@ export const projects = {
       externalURL: "https://darechat.me",
       role: "Tech Lead & Architect",
       description:
-        "I designed the backend for DareChat, a real-time multiplayer game for Russian speakers. I gave the apps and the admin tools separate APIs. I set up chat so players on different servers could talk to each other and added automatic checks for pictures they uploaded.\n\nI built the backend for founder Rustam Zaripov in 2022. The game is live at darechat.me. The marketing site (SvelteKit) and an Angular web app consume the same public REST API that mobile clients do.\n\nThe iOS and Android apps live in the founder's separate repos.\n\nI kept two NestJS APIs on Express (public REST + admin) using CQRS handlers in one Nx monorepo. I used JWT-bearer auth across both APIs and custom Nx libraries for shared command/query handlers. The public API is Swagger-documented at darechat.me/api.\n\nSocket.IO chat scaled across nodes via the Redis pub/sub adapter. I used Google Cloud Vision for user-uploaded image moderation. The backend also uses Firebase auth + storage + FCM push notifications, Prisma on PostgreSQL and MinIO-compatible media storage.",
+        "I designed the backend for DareChat, a real-time multiplayer game for Russian speakers. I gave the apps and the admin tools separate APIs. Players could chat even when they connected to different servers. The game checked uploaded pictures automatically.\n\nBuilt for founder Rustam Zaripov in 2022, the game is live at darechat.me. The marketing site (SvelteKit) and an Angular web app consume the same public REST API that mobile clients do. The iOS and Android apps live in the founder's separate repos.\n\nThe backend runs in one Nx monorepo with two NestJS APIs on Express (public REST + admin) using CQRS handlers. It uses JWT-bearer auth across both APIs and custom Nx libraries for shared command/query handlers. The public API is Swagger-documented at darechat.me/api.\n\nSocket.IO chat scaled across nodes via the Redis pub/sub adapter. The game uses Google Cloud Vision for user-uploaded image moderation. The backend also uses Firebase auth + storage + FCM push notifications, Prisma on PostgreSQL and MinIO-compatible media storage.",
       tags: [
         "Nest.js",
         "Express.js",
@@ -455,7 +455,7 @@ export const projects = {
         "05-architecture.webp": { width: 1600, height: 1277 },
       },
       description:
-        "I helped the client hire a team and led it through development of GoPingu, a Trello-like app for marketing teams. I designed the system and built the tools for managing tasks.",
+        "I helped the client hire a team and led it through development of GoPingu, a Trello-like app for marketing teams. I designed the system. The team built the tools for managing tasks.",
       externalURL: "https://app.gopingu.com",
       externalURLDead: true,
       period: { from: 2018 },
