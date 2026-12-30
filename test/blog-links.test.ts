@@ -35,7 +35,7 @@ export function findUnsafeMarkup(markdown: string): UnsafeMarkup[] {
   const text = stripCode(markdown)
   const found: { index: number; reason: string }[] = []
   // Readers copy clone commands from code samples too.
-  const privateRepo = /\bgithub\.com[/:]spy4x\/dotfiles(?:\.git)?(?![\w.-])/gi
+  const privateRepo = /\bgithub\.com[/:]spy4x\/dotfiles(?:\.git)?(?!\.*[\w-])/gi
   for (const match of markdown.matchAll(privateRepo)) {
     found.push({
       index: match.index,
@@ -87,8 +87,10 @@ Deno.test("findUnsafeMarkup flags private dotfiles links and clone commands", ()
     "git clone git@github.com:spy4x/dotfiles.git",
     "```",
     "[another repo](https://github.com/spy4x/dotfiles-example)",
+    "[another repo](https://github.com/spy4x/dotfiles.example)",
+    "See https://github.com/spy4x/dotfiles.",
   ].join("\n")
-  assertEquals(findUnsafeMarkup(md).map(({ line }) => line), [2, 4])
+  assertEquals(findUnsafeMarkup(md).map(({ line }) => line), [2, 4, 8])
 })
 
 Deno.test("findUnsafeMarkup flags a javascript: href", () => {
