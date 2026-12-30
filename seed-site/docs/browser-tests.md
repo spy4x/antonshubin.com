@@ -65,8 +65,8 @@ light and dark, at 390, 360 and 1440 px, on the same stack of its own, and print
 
 With `--site` the stack also builds and serves the public website, and nobody is signed in. The
 site serves only English, so both browsers open the same address. The `ar-` files still show
-the Arabic browser. If the site serves Arabic, that browser opens the same path under `/ar`
-and expects Arabic unless the page is marked English-only in `SITE_PAGES`.
+the Arabic browser. If the site serves Arabic, that browser opens translated pages under
+`/ar` and expects Arabic. Pages marked English-only in `SITE_PAGES` keep their English address.
 
 A screen that needs data takes `--state <name>`: before the browser signs in, the walk prepares
 its new account, and the values the state answers fill the route's `:name` placeholders. It works

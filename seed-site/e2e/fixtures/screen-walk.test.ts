@@ -111,7 +111,7 @@ Deno.test("a site serving Arabic still renders a declared English-only page in E
   const route = `/how-i-work/?ref=a#details`
   expect(walkTargets(`site`, route, [`en`, `ar`])).toEqual([
     { language: `en`, route, lang: `en` },
-    { language: `ar`, route: `/ar${route}`, lang: `en` },
+    { language: `ar`, route, lang: `en` },
   ])
 })
 

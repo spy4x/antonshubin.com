@@ -13,13 +13,13 @@ export function walkTargets(app: WalkApp, route: string, served = SITE_LANGUAGES
   const path = route.split(/[?#]/, 1)[0].replace(/\/$/, ``) || `/`
   const englishOnly = SITE_PAGES.find((page) => page.path === path)?.oneLanguage
   return LANGUAGES.map((language) => {
-    const address = siteLanguage(language, served)
+    const address = englishOnly ? DEFAULT_LANGUAGE : siteLanguage(language, served)
     return {
       language,
       route: address === DEFAULT_LANGUAGE
         ? route
         : sitePath(address, route.replace(/^\/(?=[?#]|$)/, ``)),
-      lang: englishOnly ? `en` : address,
+      lang: address,
     }
   })
 }
