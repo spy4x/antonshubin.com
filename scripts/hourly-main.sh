@@ -87,7 +87,7 @@ failures=$(jq -r '.runs|to_entries[] | select(.value.reported!=true and
     "[Woodpecker](https://ci.antonshubin.com/repos/3/pipeline/\(.value.number))"
     else "Dispatch unconfirmed" end)' "$state")
 result=$(jq -r '.runs[.main].result' "$state")
-echo "$main $result"
+jq -r '"\(.main) \(.runs[.main].result)"' "$state"
 if [[ -n $failures || $result == pass ]]; then
   title="Hourly checks failed on main"
   marker='<!-- anton-hourly -->'

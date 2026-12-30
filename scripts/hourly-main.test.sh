@@ -135,7 +135,9 @@ tick "uncertain POST never repeats" unknown 1
 pipeline 12
 export DISPATCH_SHA=$SHA
 printf -v SHA '%040x' 13
-bash "$script"
+report=$(bash "$script")
+echo "$report"
+[[ $report == "$DISPATCH_SHA pass" ]]
 jq -e --arg sha "$SHA" '.runs[$sha]==null' "$state"
 SHA=$DISPATCH_SHA
 tick "main changed before dispatch credits the actual SHA only once" pass
