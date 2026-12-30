@@ -25,11 +25,8 @@ export const WHY_NOT_JUST_AI_H1 = `Why hire me instead of an AI subscription?`
 export const WHY_NOT_JUST_AI_LEAD =
   `An AI subscription writes code. I take the whole software side off your plate: I decide what to build and what to leave out, set the rules the AI works to, hire and lead the team when you need one, run it in production and answer for the result.`
 
-/** The public repository the agents' rules live in. */
-export const DOTFILES_URL = `https://github.com/spy4x/dotfiles`
-
 /** The fact card's "AI tools" row. */
-export const AI_TOOLS_FACT = `I use AI coding agents every day. My rules for them are public.`
+export const AI_TOOLS_FACT = `I use AI coding agents every day.`
 
 /** The fact card's "Track record" row: one proof line, no stacked badges. */
 export const TRACK_RECORD_PARTS = [
@@ -69,9 +66,7 @@ export const COMPARISON_PRODUCTS = [`Me, with AI agents`, `An AI subscription on
  */
 export const COMPARISON_CHECKED_ON = new Date(Date.UTC(2026, 10, 9))
 export const COMPARISON_METHOD =
-  `Based on how I work today, described in my public agent rules, and on my own measurements in the two posts linked here.`
-/** The words of `COMPARISON_METHOD` that link the agent rules on the page. */
-export const COMPARISON_RULES_LINK = `my public agent rules`
+  `I based this comparison on how I work today and what I measured in the two posts linked here.`
 export const COMPARISON_FIT = `If the subscription column covers what you need, use it.`
 
 /** Lowercases the first letter, to splice a promise after a colon or a comma. */
@@ -148,9 +143,6 @@ export function processSteps(): string[] {
  */
 export const RULES_WHY =
   `The tools are not the hard part. I have vibe-coded too: without clear rules and a definition of quality, the result is mediocre and hard to maintain.`
-/** Before the dotfiles link; the link text is the repository's name. */
-export const RULES_LINE_BEFORE = `Mine are public in`
-export const RULES_LINE_AFTER = `, so you can read exactly how I work.`
 export const AI_PROVIDER_LINK = {
   href: `/how-i-work#faq-ai-and-your-code`,
   label: `Does my code go to an AI provider?`,
