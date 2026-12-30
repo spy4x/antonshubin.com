@@ -327,7 +327,7 @@ function rawJsonLdBlocks(html: string): string[] {
  * sitemap loop below to reach it. */
 const NON_SITEMAP_PAGES = ["/pay"]
 
-Deno.test("no sitemap page or llms file links the private repository or calls the agent rules public", async () => {
+Deno.test("no page or llms file links the private repository or calls the agent rules public", async () => {
   const site = await startSite()
   try {
     const paths = await sitemapPaths(site)
@@ -336,8 +336,12 @@ Deno.test("no sitemap page or llms file links the private repository or calls th
     const repo = /\bgithub\.com[/:]spy4x\/dotfiles(?:\.git)?(?!\.*[\w-])/i
     const claims =
       /\b(?:my public rules|public (?:agent rules|dotfiles)|(?:my rules(?: for them)?|the rules the agents work to|agent rules|dotfiles) are public|mine are public in (?:spy4x\/dotfiles|my AI agent workflow))\b/i
-    for (const path of [...paths, "/llms.txt", "/llms-full.txt"]) {
-      const body = await site.html(path)
+    const missing = "/no-such-page"
+    const pages = [...paths, ...NON_SITEMAP_PAGES, missing]
+    for (const path of [...pages, "/llms.txt", "/llms-full.txt"]) {
+      const response = await site.get(path)
+      const body = await response.text()
+      assertEquals(response.status, path === missing ? 404 : 200, path)
       if (repo.test(body)) stale.push(path + " links the private repository")
       const claim = visibleText(body).match(claims)
       if (claim) stale.push(path + " says " + claim[0])
