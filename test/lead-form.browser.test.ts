@@ -291,6 +291,18 @@ for (const scheduleUrl of ["", PLACEHOLDER_SCHEDULE_URL]) {
       await page.keyboard.press("Enter")
       const heading = page.locator("#lead-success-heading:focus")
       await heading.waitFor({ timeout: FOCUS_TIMEOUT_MS })
+      await page.waitForFunction(
+        () =>
+          document.querySelector("[data-lead-success]")?.parentElement
+            ?.getAnimations({ subtree: true }).length === 0,
+        undefined,
+        { timeout: FOCUS_TIMEOUT_MS },
+      )
+      await heading.evaluate(() =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(undefined))
+        )
+      )
       assertEquals(
         await heading.evaluate((el) => {
           const { top, bottom } = el.getBoundingClientRect()

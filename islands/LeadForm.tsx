@@ -276,8 +276,9 @@ export default function LeadForm(
     if (!sessionPrice) return
 
     // The keyboard can leave the confirmation above the viewport. Wait
-    // for the panels to settle before deciding whether to move the page.
-    const transitions = heading.parentElement!.getAnimations()
+    // for both panels to settle before deciding whether to move the page.
+    const transitions = heading.parentElement!.parentElement!
+      .getAnimations({ subtree: true })
     Promise.allSettled(transitions.map((t) => t.finished)).then(() => {
       if (document.activeElement !== heading) return
       const { top, bottom } = heading.getBoundingClientRect()
