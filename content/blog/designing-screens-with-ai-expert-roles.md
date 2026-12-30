@@ -33,34 +33,29 @@ starter, in October 2026.
 
 ## What does each role do?
 
-Each role is a Markdown file in my public
-[dotfiles](https://github.com/spy4x/dotfiles/tree/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents)
-repository. Here is each one in a sentence or two:
+I keep one Markdown file per role. Here's what I ask each agent to do:
 
-- **[Product designer](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/product-designer.md).**
-  The job of the screen, hierarchy, layout "mobile first at 390 px, then 1440
-  px", every state (empty, loading, error, offline), keyboard paths and
-  contrast. It returns at most ten recommendations and a wireframe at both
-  widths.
-- **[Product lead](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/product-lead.md).**
-  The CEO lens: who it's for, what to cut so it ships sooner, the one number it
-  should move, and the risk (personal data, legal text, abuse).
-- **[UX writer](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/ux-writer.md).**
-  Every word on the screen. "Buttons say what happens ("Save note", not
-  "Submit")", and "one term per concept across the app". It returns the final
-  copy for every string, grouped by state.
-- **[Psychologist](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/psychologist.md).**
-  Trust, cognitive load and motivation. It names the framework it uses, says how
-  well established the evidence is, and refuses dark patterns: "no fake urgency,
-  no hidden costs, no forced continuity, no misdirection, no confirm-shaming".
-- **[Marketing and SEO](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/marketing-seo.md).**
-  Joins only for pages a visitor uses to decide: public pages, pricing, sign-up.
-  It sat out this redesign, which was all signed-in screens.
-- **[Design reviewer](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/agents/design-reviewer.md).**
-  Comes after the build. Its file tells it, "You did not design or build this
-  screen." It opens every changed screen with Playwright at 390 and 1440 px in
-  every theme, runs axe-core, walks it with the keyboard only, and tries the
-  main task as a first-time user.
+- **Product designer.** The job of the screen, hierarchy, layout "mobile first
+  at 390 px, then 1440 px", every state (empty, loading, error, offline),
+  keyboard paths and contrast. It returns at most ten recommendations and a
+  wireframe at both widths.
+- **Product lead.** The CEO lens: who it's for, what to cut so it ships sooner,
+  the one number it should move, and the risk (personal data, legal text,
+  abuse).
+- **UX writer.** Every word on the screen. "Buttons say what happens ("Save
+  note", not "Submit")", and "one term per concept across the app". It returns
+  the final copy for every string, grouped by state.
+- **Psychologist.** Trust, cognitive load and motivation. It names the framework
+  it uses, says how well established the evidence is, and refuses dark patterns:
+  "no fake urgency, no hidden costs, no forced continuity, no misdirection, no
+  confirm-shaming".
+- **Marketing and SEO.** Joins only for pages a visitor uses to decide: public
+  pages, pricing, sign-up. It sat out this redesign, which was all signed-in
+  screens.
+- **Design reviewer.** Comes after the build. Its file tells it, "You did not
+  design or build this screen." It opens every changed screen with Playwright at
+  390 and 1440 px in every theme, runs axe-core, walks it with the keyboard
+  only, and tries the main task as a first-time user.
 
 None of them writes code. Every file asks for the same `strong` model tier, so
 the difference between them is only the job description. That turns out to be
@@ -68,9 +63,8 @@ enough.
 
 ![The Spider-Man pointing meme with three Spider-Men pointing at each other, labelled "Designer", "Writer" and "Psychologist", under the caption "Same model, different job descriptions"](/img/blog/designing-screens-with-ai-expert-roles/same-model.webp "One model, four job descriptions, surprisingly different opinions.")
 
-The order lives in the
-[`design` skill](https://github.com/spy4x/dotfiles/blob/9959ed264b4c514688fef8d96fc8b93ea0baeee4/ai-harnesses/skills/design/SKILL.md),
-the instructions an agent loads before it touches anything a person sees:
+The `design` skill tells the agents what to do and in what order before they
+change anything a person sees:
 
 1. **Ground truth.** Screenshots of the current screens at 390 and 1440 px, in
    every theme, and one shared brief: the job of the screen, the audience, the

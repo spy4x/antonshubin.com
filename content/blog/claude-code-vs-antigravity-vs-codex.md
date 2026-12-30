@@ -57,15 +57,15 @@ used after $8.25 of work, and still 1% after $27.42.
 
 ## How I tested it
 
-No leaderboard puzzles. I took ten open issues from six of my public
-repositories: [caldav-tasks-web](https://github.com/spy4x/caldav-tasks-web),
+No leaderboard puzzles. I took ten open issues from six of my repositories:
+[caldav-tasks-web](https://github.com/spy4x/caldav-tasks-web),
 [mig](https://github.com/spy4x/mig),
 [caldav-mcp](https://github.com/spy4x/caldav-mcp),
 [rostok](https://github.com/spy4x/rostok),
-[antonshubin.com](https://github.com/spy4x/antonshubin.com) and
-[dotfiles](https://github.com/spy4x/dotfiles). They range from calendar
-recurrence rules and a booking form's rate limit to security headers on an error
-page and a guard in a shell tool. Small, real, each with a clear "done".
+[antonshubin.com](https://github.com/spy4x/antonshubin.com) and my private
+dotfiles. They range from calendar recurrence rules and a booking form's rate
+limit to security headers on an error page and a guard in a shell tool. Small,
+real, each with a clear "done".
 
 ![The Drake meme: Drake turns away from "Leaderboard puzzles" and smiles at "Ten open issues from my own repos"](/img/blog/claude-code-vs-antigravity-vs-codex/drake.webp "Real issues with a clear done beat puzzles.")
 

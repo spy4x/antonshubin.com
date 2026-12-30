@@ -79,7 +79,7 @@ Helium first, then Hydrogen.
 | ---- | -------------------------------------------------------------------------------- | ------------------------------------ | ----------------- | ----------------- | ------------------- |
 | T1   | [rostok#687](https://github.com/spy4x/rostok/issues/687)                         | Deploy copies secrets to servers     | $0.30 / $0.39     | 153 / 191         | Hydrogen / Hydrogen |
 | T2   | [caldav-tasks-web#189](https://github.com/spy4x/caldav-tasks-web/issues/189)     | Offline writes skip conflict checks  | $0.35 / $0.32     | 184 / 177         | Helium / Helium     |
-| T3   | [dotfiles#567](https://github.com/spy4x/dotfiles/issues/567)                     | Shell guard and `gh` secret scan     | $1.11 / $1.48     | 980 / 1,779       | Hydrogen / Hydrogen |
+| T3   | dotfiles#567                                                                     | Shell guard and `gh` secret scan     | $1.11 / $1.48     | 980 / 1,779       | Hydrogen / Hydrogen |
 | T4   | [preact-components#2132](https://github.com/spy4x/preact-components/issues/2132) | Bundle size: no work at load         | $1.15 / $1.25     | 815 / 1,449       | Helium / Helium     |
 | T5   | [caldav-tasks-web#191](https://github.com/spy4x/caldav-tasks-web/issues/191)     | Conflict dialog traps the user       | $0.81 / $1.16     | 565 / 1,399       | Helium / Helium     |
 | T6   | [seed#1874](https://github.com/spy4x/seed/issues/1874)                           | Admin billing acts on wrong customer | $0.55 / $0.49     | 525 / 581         | Helium / Helium     |
@@ -160,11 +160,10 @@ flag. Its fake `rsync` ignored that flag, so nothing proved a stale secret was
 gone. Hydrogen taught its fake `rsync` to delete, put stale secret files on the
 fake server, and checked they disappeared. Both judges picked Hydrogen.
 
-On T3, [dotfiles#567](https://github.com/spy4x/dotfiles/issues/567), the task
-was a wrapper around `gh` that scans a body file for secrets before it is
-posted. The wrapper has to know which flags take a value, so it can skip the
-value and still find `-F <file>`. Helium listed `--remove-milestone` as a flag
-with a value. It takes none.
+On T3, the task was a wrapper around `gh` that scans a body file for secrets
+before it is posted. The wrapper has to know which flags take a value, so it can
+skip the value and still find `-F <file>`. Helium listed `--remove-milestone` as
+a flag with a value. It takes none.
 
 ![A figure titled "One guessed flag, one unscanned file": the command gh issue edit 1 --remove-milestone -F .env, read two ways: gh reads --remove-milestone as taking no value and -F .env as the body file; Helium's guard read --remove-milestone -F as a flag and its value, and .env as just a word. Result: .env is posted, and the secret scan never reads it.](/img/blog/gemini-helium-vs-hydrogen/guessed-flag.svg "One confident guess, one way past the secret scan.")
 

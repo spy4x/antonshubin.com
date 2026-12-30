@@ -91,14 +91,12 @@ much faster than one person can read them. A one-person traffic jam.
 
 ![The Waiting Skeleton meme: a skeleton on a park bench. Top: "Agents waiting for me". Bottom: "To review their pull requests"](/img/blog/claude-code-vs-minimax-m3-30-days/skeleton-review.webp "Reviewing every pull request myself, as seen from the agents' side.")
 
-With Claude Code and the rules in my
-[dotfiles repository](https://github.com/spy4x/dotfiles), about 99% of what the
-agents wrote matched what I would have written. So I stopped. A separate
-reviewer agent now checks every pull request: it runs the tests, breaks the code
-on purpose to see whether a test goes red, and checks every claim in the
-description. Nothing merges until it passes. That removed the bottleneck, and it
-only works because the output became predictable enough to trust a second agent
-with the check.
+With Claude Code and the rules in my dotfiles, about 99% of what the agents
+wrote matched what I would have written. So I stopped. A separate reviewer agent
+now checks every pull request: it runs the tests, breaks the code on purpose to
+see whether a test goes red, and checks every claim in the description. Nothing
+merges until it passes. That removed the bottleneck, and it only works because
+the output became predictable enough to trust a second agent with the check.
 
 ### The whole workflow changed at the same time
 
@@ -265,10 +263,9 @@ the same weeks. That list is the honest part of the result.
 
 ## What's next
 
-The obvious question is how: which rules made the agents' output predictable
-enough that I stopped reading it. The whole setup is public in
-[spy4x/dotfiles](https://github.com/spy4x/dotfiles), and my next post walks
-through it, with the incident behind each rule.
+Which rules made the agents' output predictable enough that I stopped reading
+it? [My next post](/blog/ai-coding-agent-setup) walks through the setup and the
+incidents behind the rules.
 
 If you've measured your own switch between models, I'd like to see your numbers,
 especially if they disagree with mine. My email is in the footer.

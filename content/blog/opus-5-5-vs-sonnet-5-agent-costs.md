@@ -223,9 +223,7 @@ still hold for it; the list above is my setup as of 26 September.
 On 11 October I moved my implementers back to Opus 5.5. The cheaper runs were
 not worth it: I judged Sonnet 5.5's code worse across my repositories, and a
 paired trial on five issues agreed. Implementers and reviewers now both run on
-Opus 5.5, as the
-["Models" rule in my public agent rules](https://github.com/spy4x/dotfiles/blob/545890e5714d268e0d0fdc5b005e85f801c39f73/ai-harnesses/AGENTS.md#L405-L407)
-says.
+Opus 5.5.
 
 ### Update, 15 December 2026: the same question on Gemini 4
 
