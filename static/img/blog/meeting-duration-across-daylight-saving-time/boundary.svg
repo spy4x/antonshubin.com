@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260"
+  viewBox="0 0 720 260">
+  <rect width="720" height="260" fill="#ffcf72" />
+  <g stroke="#232339" stroke-width="7" stroke-linejoin="round"
+    stroke-linecap="round">
+    <path d="M-5 88H360V236H-5" fill="#61caba" />
+    <path d="M725 88H360V236H725" fill="#fd765d" />
+    <path d="M360 65V88M248 170l68-43 44 15 45 37-21 20-72-10-22 6z"
+      fill="#fff7d9" />
+    <path d="M474 171l-75-45-46 6-30 29q10 17 34-3l47 31 29-9z"
+      fill="#fff7d9" />
+    <path d="M242 99l20 20m-42 18 24 5m234-43-20 20m42 18-24 5" fill="none" />
+  </g>
+  <g text-anchor="middle" font-family="sans-serif" font-weight="bold"
+    font-size="50" fill="#232339">
+    <text x="360" y="51">03:30</text>
+    <text x="126" y="180">End</text>
+    <text x="594" y="180">Start</text>
+  </g>
+</svg>

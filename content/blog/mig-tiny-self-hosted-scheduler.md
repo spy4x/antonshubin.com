@@ -126,6 +126,10 @@ export function formatOwnerClock(
 There is no date library in mig itself. The zone math is `Intl.DateTimeFormat`
 under the hood, through the `@spy4x/time` package I share between my projects.
 
+Even if both of us are in Berlin, a 60-minute meeting can start at 01:30 and end
+at 03:30. Here's how I check
+[which slots are free when the clocks change](/blog/meeting-duration-across-daylight-saving-time).
+
 ![The Buff Doge versus Cheems meme: a muscular Doge labelled "Intl.DateTimeFormat, ships with the runtime" next to a small crying Cheems labelled "A date library, one more dependency"](/img/blog/mig-tiny-self-hosted-scheduler/intl-doge.webp "The runtime already knows what time it is. In both time zones.")
 
 ## Save first, then send
