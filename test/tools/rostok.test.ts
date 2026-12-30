@@ -4,7 +4,7 @@
 // site.
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "../harness.ts"
-import { count, pageBody, visibleText } from "../html.ts"
+import { copyButtonNames, count, pageBody, visibleText } from "../html.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { catalogGroups, rostokCatalog } from "../../lib/rostok-catalog.ts"
 import { findTool, tool } from "../../lib/tools.ts"
@@ -53,7 +53,7 @@ Deno.test("a category the page has no label for fails instead of dropping its st
   )
 })
 
-Deno.test("the rostok hero names its install command with a visible Install label (#507)", async () => {
+Deno.test("the rostok hero labels its command Install and both copy buttons name their method (#507, #1284)", async () => {
   const site = await startSite()
   try {
     const page = pageBody(await site.html("/tools/rostok"))
@@ -66,12 +66,14 @@ Deno.test("the rostok hero names its install command with a visible Install labe
       "binary installer",
     )
     assert(/Linux.*macOS.*no Deno/i.test(visibleText(hero)), "platforms")
-    assert(
-      page.slice(page.indexOf("data-closing-band")).includes(
-        rostok.registry!.install,
-      ),
-      "Deno alternative",
-    )
+    const band = page.slice(page.indexOf("data-closing-band"))
+    assert(band.includes(rostok.registry!.install), "Deno alternative")
+    assertEquals(copyButtonNames(hero), [
+      "Copy the install command for rostok using the binary installer",
+    ])
+    assertEquals(copyButtonNames(band), [
+      "Copy the install command for rostok using Deno",
+    ])
     for (const command of ["rostok upgrade", "rostok llms"]) {
       assert(visibleText(page).includes(command), command)
     }
