@@ -1,81 +1,81 @@
 {
-  "checkedOn": "2026-11-15",
+  "checkedOn": "2026-12-30",
   "repos": {
     "spy4x/mig": {
       "stars": 0,
       "licence": "AGPL-3.0",
-      "pushedAt": "2026-11-14T04:30:56Z",
+      "pushedAt": "2026-12-24T10:29:58Z",
       "ci": {
         "status": "success",
-        "pipeline": 445,
-        "at": "2026-11-14T04:48:07.000Z",
-        "url": "https://ci.antonshubin.com/repos/12/pipeline/445"
+        "pipeline": 536,
+        "at": "2026-12-24T10:38:32.000Z",
+        "url": "https://ci.antonshubin.com/repos/12/pipeline/536"
       }
     },
     "spy4x/zond": {
       "stars": 0,
       "licence": "MIT",
-      "pushedAt": "2026-10-21T16:54:43Z",
+      "pushedAt": "2026-12-24T09:55:27Z",
       "ci": {
         "status": "success",
-        "pipeline": 36,
-        "at": "2026-10-21T17:23:15.000Z",
-        "url": "https://ci.antonshubin.com/repos/5/pipeline/36"
+        "pipeline": 81,
+        "at": "2026-12-24T10:10:04.000Z",
+        "url": "https://ci.antonshubin.com/repos/5/pipeline/81"
       }
     },
     "spy4x/oko": {
       "stars": 0,
       "licence": "MIT",
-      "pushedAt": "2026-10-21T16:07:39Z",
+      "pushedAt": "2026-12-24T09:54:31Z",
       "ci": {
         "status": "success",
-        "pipeline": 72,
-        "at": "2026-10-21T16:44:30.000Z",
-        "url": "https://ci.antonshubin.com/repos/7/pipeline/72"
+        "pipeline": 128,
+        "at": "2026-12-24T10:03:47.000Z",
+        "url": "https://ci.antonshubin.com/repos/7/pipeline/128"
       }
     },
     "spy4x/caldav-mcp": {
       "stars": 2,
       "licence": "MIT",
-      "pushedAt": "2026-11-01T02:09:06Z",
+      "pushedAt": "2026-12-28T11:10:05Z",
       "ci": {
         "status": "success",
-        "pipeline": 227,
-        "at": "2026-11-01T02:09:20.000Z",
-        "url": "https://ci.antonshubin.com/repos/6/pipeline/227"
+        "pipeline": 371,
+        "at": "2026-12-28T11:24:15.000Z",
+        "url": "https://ci.antonshubin.com/repos/6/pipeline/371"
       }
     },
     "spy4x/rostok": {
       "stars": 4,
       "licence": "MIT",
-      "pushedAt": "2026-11-13T14:00:57Z",
+      "pushedAt": "2026-12-26T15:34:14Z",
       "ci": {
         "status": "success",
-        "pipeline": 1472,
-        "at": "2026-11-13T14:25:06.000Z",
-        "url": "https://ci.antonshubin.com/repos/2/pipeline/1472"
+        "pipeline": 1701,
+        "at": "2026-12-26T15:30:12.000Z",
+        "url": "https://ci.antonshubin.com/repos/2/pipeline/1701"
       }
     },
     "spy4x/ts-libs": {
       "stars": 0,
       "licence": "MIT",
-      "pushedAt": "2026-11-14T05:53:45Z",
+      "pushedAt": "2026-12-30T22:17:22Z",
       "ci": {
-        "status": "success",
-        "pipeline": 2235,
-        "at": "2026-11-14T06:01:25.000Z",
-        "url": "https://ci.antonshubin.com/repos/10/pipeline/2235"
+        "status": "canceled",
+        "pipeline": 5091,
+        "at": "2026-12-30T22:18:23.000Z",
+        "url": "https://ci.antonshubin.com/repos/10/pipeline/5091"
       }
     },
     "spy4x/preact-components": {
       "stars": 0,
       "licence": "MIT",
-      "pushedAt": "2026-11-14T13:15:17Z",
+      "pushedAt": "2026-12-30T22:14:28Z",
       "ci": {
         "status": "success",
-        "pipeline": 3597,
-        "at": "2026-11-14T13:33:08.000Z",
-        "url": "https://ci.antonshubin.com/repos/9/pipeline/3597"
+        "pipeline": 9602,
+        "at": "2026-12-30T22:09:45.000Z",
+        "url": "https://ci.antonshubin.com/repos/9/pipeline/9602"
       }
     },
     "spy4x/air-quality-sensor": {
@@ -87,34 +87,34 @@
     "spy4x/pursekin": {
       "stars": 7,
       "licence": "AGPL-3.0",
-      "pushedAt": "2026-11-15T04:47:12Z",
+      "pushedAt": "2026-12-30T22:04:42Z",
       "ci": {
-        "status": "failure",
-        "pipeline": 555,
-        "at": "2026-11-15T03:23:07.000Z",
-        "url": "https://ci.antonshubin.com/repos/1/pipeline/555"
+        "status": "success",
+        "pipeline": 3007,
+        "at": "2026-12-30T21:46:18.000Z",
+        "url": "https://ci.antonshubin.com/repos/1/pipeline/3007"
       }
     },
     "spy4x/seed": {
-      "stars": 34,
+      "stars": 35,
       "licence": "MIT",
-      "pushedAt": "2026-11-15T04:45:00Z",
+      "pushedAt": "2026-12-30T22:11:56Z",
       "ci": {
-        "status": "running",
-        "pipeline": 2006,
-        "at": "2026-11-15T04:41:27.000Z",
-        "url": "https://ci.antonshubin.com/repos/15/pipeline/2006"
+        "status": "success",
+        "pipeline": 9626,
+        "at": "2026-12-30T22:15:57.000Z",
+        "url": "https://ci.antonshubin.com/repos/15/pipeline/9626"
       }
     },
     "spy4x/caldav-tasks-web": {
-      "stars": 4,
+      "stars": 6,
       "licence": "MIT",
-      "pushedAt": "2026-10-21T16:48:00Z",
+      "pushedAt": "2026-12-29T20:20:56Z",
       "ci": {
         "status": "success",
-        "pipeline": 269,
-        "at": "2026-10-21T17:23:46.000Z",
-        "url": "https://ci.antonshubin.com/repos/14/pipeline/269"
+        "pipeline": 340,
+        "at": "2026-12-29T20:30:15.000Z",
+        "url": "https://ci.antonshubin.com/repos/14/pipeline/340"
       }
     }
   }
