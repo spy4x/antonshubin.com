@@ -7,15 +7,15 @@ import { ToolFrame } from "../../components/tool-frame/ToolFrame.tsx"
 import { loadToolPage } from "../../components/tool-frame/tool-page.ts"
 import { DefaultMiddle } from "../../components/tool-frame/DefaultMiddle.tsx"
 
-// /tools/ringmaster (#636): the frame with the default middle and the demo
-// clip, but no repository, live link or install line, since its source is not
-// public and it takes no users. The band says when you can run it yourself and
-// sends "Have me build it" to the Fractional CTO offer.
+// /tools/issuemill (#636): the frame with the default middle and the demo
+// clip, but no repository or install line, since its source is not public. The
+// band says when you can run it yourself and sends "Have me build it" to the
+// Fractional CTO offer and issuemill.com.
 
 const OFFER = catalogPath("cto-advisory-retainer")
 
-export default define.page(async function RingmasterPage(ctx) {
-  const data = await loadToolPage("ringmaster")
+export default define.page(async function IssuemillPage(ctx) {
+  const data = await loadToolPage("issuemill")
   if (!data) return <NotFound pathname={ctx.url.pathname} />
   return (
     <ToolFrame
@@ -24,8 +24,8 @@ export default define.page(async function RingmasterPage(ctx) {
       hero={{
         children: (
           <p class="text-sm text-graphite">
-            It runs on my own machine, on my own Claude Code subscription, and
-            only I sign in.
+            I run it every day on my own projects. For a team, I set it up on
+            your machine and your subscription.
           </p>
         ),
       }}
@@ -33,20 +33,32 @@ export default define.page(async function RingmasterPage(ctx) {
         yourself: (
           <p class="mt-2 text-graphite">
             Not yet. The source will open under AGPL-3.0, free to run on your
-            own server, and a hosted cloud comes after that. Neither has a date
-            yet.
+            own server. It has no date yet.
           </p>
         ),
         buildLine:
           "I set up the same workflow on your team's repositories, with your rules and your budget.",
         buildLinks: (
-          <a
-            href={OFFER}
-            {...eventAttrs("cta", { place: "band", target: OFFER })}
-            class={FACT_LINK}
-          >
-            See the {catalogItem("cto-advisory-retainer").shortTitle} offer
-          </a>
+          <>
+            <a
+              href={OFFER}
+              {...eventAttrs("cta", { place: "band", target: OFFER })}
+              class={FACT_LINK}
+            >
+              See the {catalogItem("cto-advisory-retainer").shortTitle} offer
+            </a>
+            <a
+              href={data.tool.website}
+              {...eventAttrs("outbound", {
+                to: "live",
+                item: "issuemill",
+                place: "band",
+              })}
+              class={FACT_LINK}
+            >
+              issuemill.com
+            </a>
+          </>
         ),
       }}
       more={["dotfiles", "seed", "pursekin"]}

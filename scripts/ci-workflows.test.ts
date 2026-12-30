@@ -123,6 +123,41 @@ Deno.test("a pull request runs only build on Woodpecker", () => {
   assertEquals(prSteps, ["build"])
 })
 
+const suite = [
+  "build",
+  "unit",
+  ...SHARDS.map((n) => `browser-${n}`),
+  "video-cut",
+  "lighthouse",
+]
+for (
+  const [cron, branch, expected] of [
+    ["hourly", "main", suite],
+    ["hourly", "feature", []],
+    ["nightly", "main", [...suite, "notify-nightly"]],
+    ["weekly-numbers", "main", ["weekly-numbers", "notify-weekly-numbers"]],
+    ["unknown", "main", []],
+    ["", "main", []],
+  ] as const
+) {
+  Deno.test(`cron ${cron || "(unnamed)"} on ${branch} selects only its own steps`, () => {
+    // Include failure handlers so an unwanted notification also fails the test.
+    const matches = (c: Condition) =>
+      (c.event === undefined || [c.event].flat().includes("cron")) &&
+      (c.cron === undefined || c.cron === cron) &&
+      (c.branch === undefined || c.branch === branch)
+    const selected = Object.keys(full.steps).filter((name) => {
+      const { when } = full.steps[name]
+      return full.when.some(matches) && (!when || [when].flat().some(matches))
+    })
+    assertEquals(
+      selected,
+      expected,
+      "Fix the cron and branch filters in .woodpecker/woodpecker.yml to select the expected steps.",
+    )
+  })
+}
+
 Deno.test("the nightly runs unit, Lighthouse, video-cut and every browser shard once", () => {
   const nightly = Object.entries(full.steps).filter(([, s]) =>
     [s.when ?? []].flat().some((c) =>

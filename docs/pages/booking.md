@@ -7,7 +7,8 @@ a reserved placeholder (`data-meet-embed`, `INITIAL_EMBED_HEIGHT_PX` tall,
 "Loading the calendar…"); after hydration the island attaches the `mig:height`
 listener and then inserts the iframe, hidden until the first valid message; with
 none within `EMBED_TIMEOUT_MS` (8 s) the box says the calendar didn't load and
-offers the new-tab link and `#brief`. "Open the calendar in a new tab"
+offers the new-tab link and `#brief`. The 8 s run only while the page is visible
+and start over when it is shown again (#1190). "Open the calendar in a new tab"
 (`NEW_TAB_LABEL`) is the one wording for the scheduler's own page. A `FactCard`
 side panel (portrait, `ROLE`, `TIMEZONE_LABEL`, email, Telegram, Upwork, the
 invoicing line) sits beside the calendar from 1024px and after it at 390px; then
@@ -24,6 +25,14 @@ scheduler's origin and carries the `ContactPage` JSON-LD node.
 `test/booking.test.ts` checks the built page. The page was `/contact-me` until
 #190; that URL answers one 301 to `/book` (see "Redirect table" in
 docs/redirects.md).
+
+If either fallback link has focus when a height arrives, the calendar waits
+until focus leaves both links, then appears at the latest valid height.
+
+On both pages, visitors with JavaScript off see an email link in place of the
+form. After 15 seconds without confirmation the form unlocks, keeps the draft
+and offers a retry. Retrying the same draft reuses its idempotency key because
+the server may already have saved it. Editing the brief starts a new submission.
 
 The wording of every Book and brief action is in `AGENTS.md` "One wording per
 action".

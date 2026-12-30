@@ -5,6 +5,7 @@ import { define } from "../lib/utils.ts"
 import { SEOHead } from "../components/SEOHead.tsx"
 import { Layout } from "../components/Layout.tsx"
 import { SCHEDULE_URL, UPWORK_URL } from "../lib/config.ts"
+import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 import { versionedImage } from "../lib/image-versions.ts"
 import { formatPeriod, highlightProjects } from "../lib/data.ts"
 import { catalogItems, priceLabel } from "../lib/catalog.ts"
@@ -451,7 +452,7 @@ export default define.page(function Home(ctx) {
           sectionAttrs={{ id: "cta-bottom", "data-home-section": "cta" }}
         >
           <div id="audit-form" class="mb-6 scroll-mt-4">
-            <LeadForm scheduleUrl={SCHEDULE_URL} />
+            <LeadForm emailAddress={EMAIL_ADDRESS} scheduleUrl={SCHEDULE_URL} />
           </div>
         </ClosingBand>
       </div>

@@ -7,7 +7,7 @@
  * Idempotent: a file whose bytes already match is left alone, and a changed
  * one is written to a temporary name and renamed, so an interrupted run never
  * leaves half a video. Any answer other than 200 stops the run with the URL.
- * A clip from a private repository (Ringmaster's) needs `GITHUB_TOKEN`, sent
+ * A clip from a private repository (Issuemill's) needs `GITHUB_TOKEN`, sent
  * only to raw.githubusercontent.com:
  *
  *   GITHUB_TOKEN=$(gh auth token) deno task pull:videos

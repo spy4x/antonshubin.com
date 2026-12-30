@@ -502,11 +502,11 @@ siteTest(
 siteTest(
   "a tool's VideoObject is about its #tool node only when the code is public",
   async (site) => {
-    // mig's code is public, so its page has the #tool node; Ringmaster's is
+    // mig's code is public, so its page has the #tool node; Issuemill's is
     // private, so an `about` there would point at nothing (#644).
     const expect: Record<string, boolean> = {
       "/tools/mig": true,
-      "/tools/ringmaster": false,
+      "/tools/issuemill": false,
     }
     for (const [page, public_] of Object.entries(expect)) {
       const video = allNodes(await site.html(page)).find(([n]) =>

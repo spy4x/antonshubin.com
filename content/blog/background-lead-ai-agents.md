@@ -14,7 +14,7 @@ coverSize: "600x908"
 publishedAt: "2026-12-16"
 readTime: 9
 topic: "ai-mcp"
-relatedTool: "ringmaster"
+relatedTool: "issuemill"
 catalogSlug: "cto-advisory-retainer"
 ---
 
@@ -40,9 +40,9 @@ anyone's day, and it was a very bad use of mine.
 Now a queue does the picking. A lead is an agent that takes one issue and runs
 headless, which means no terminal window of mine to watch. Only real trouble
 reaches me. The tool that runs the leads is Issuemill (issuemill.com). It was
-called Ringmaster until December 2026, and its page on this site is still
-[/tools/ringmaster](/tools/ringmaster). It takes no new users yet, so this post
-is a story, not an offer.
+called Ringmaster until December 2026, and its page on this site is
+[/tools/issuemill](/tools/issuemill). You can't sign up or install it yourself
+yet. For a team, I set it up.
 
 ## How does one issue go from the queue to main?
 

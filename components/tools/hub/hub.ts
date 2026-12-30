@@ -20,6 +20,12 @@ export const SPOTLIGHT = "seed"
 
 export const SECTIONS: HubSection[] = [
   {
+    id: "products",
+    title: "Products I build and run",
+    kind: "media",
+    slugs: ["pursekin", "issuemill"],
+  },
+  {
     id: "running",
     title: "Running right now",
     intro: "You can open each of these now.",
@@ -30,7 +36,7 @@ export const SECTIONS: HubSection[] = [
     id: "terminal",
     title: "In the terminal",
     kind: "media",
-    slugs: ["rostok", "dotfiles", "caldav-mcp"],
+    slugs: ["caldav-mcp", "rostok", "dotfiles"],
   },
   {
     id: "under-the-hood",
@@ -42,7 +48,7 @@ export const SECTIONS: HubSection[] = [
     id: "being-built",
     title: "Being built",
     kind: "line",
-    slugs: ["pursekin", "ringmaster", "caldav-tasks-web"],
+    slugs: ["caldav-tasks-web"],
   },
 ]
 

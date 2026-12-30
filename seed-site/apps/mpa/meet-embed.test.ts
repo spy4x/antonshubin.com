@@ -1,10 +1,13 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { FakeTime } from "@std/testing/time"
 import {
+  type EmbedState,
   embedUrl,
   isEmbedBookedMessage,
   isEmbedHeightMessage,
   MAX_EMBED_HEIGHT_PX,
+  watchEmbedTimeout,
 } from "./meet-embed.ts"
 
 const ORIGIN = `https://meet.example.com`
@@ -91,5 +94,80 @@ describe(`isEmbedBookedMessage`, () => {
         frame,
       ),
     ).toBe(false)
+  })
+})
+
+describe(`calendar failure timeout`, () => {
+  /** Stand in for the page and the island's live state while the clock advances. */
+  function mount(visibilityState: DocumentVisibilityState) {
+    const page = Object.assign(new EventTarget(), { visibilityState })
+    const state = { current: `loading` as EmbedState }
+    let failures = 0
+    const stop = watchEmbedTimeout(page, state, () => {
+      state.current = `failed`
+      failures++
+    })
+    return {
+      state,
+      failures: () => failures,
+      stop,
+      change(next: DocumentVisibilityState) {
+        page.visibilityState = next
+        page.dispatchEvent(new Event(`visibilitychange`))
+      },
+    }
+  }
+
+  it(`waits in a hidden tab and never fails a calendar that loaded after showing`, () => {
+    using time = new FakeTime()
+    const calendar = mount(`hidden`)
+    time.tick(16000)
+    expect(calendar.failures()).toBe(0)
+    calendar.change(`visible`)
+    calendar.state.current = `ready`
+    time.tick(8000)
+    calendar.change(`hidden`)
+    calendar.change(`visible`)
+    time.tick(8000)
+    expect(calendar.failures()).toBe(0)
+  })
+
+  it(`fails once after eight visible seconds even if the tab is shown again`, () => {
+    using time = new FakeTime()
+    const calendar = mount(`visible`)
+    time.tick(7999)
+    expect(calendar.failures()).toBe(0)
+    time.tick(1)
+    expect(calendar.failures()).toBe(1)
+    calendar.change(`hidden`)
+    calendar.change(`visible`)
+    time.tick(8000)
+    expect(calendar.failures()).toBe(1)
+  })
+
+  it(`cancels on hide and starts a full wait on every visible event`, () => {
+    using time = new FakeTime()
+    const calendar = mount(`visible`)
+    time.tick(5000)
+    calendar.change(`hidden`)
+    time.tick(8000)
+    expect(calendar.failures()).toBe(0)
+    calendar.change(`visible`)
+    time.tick(5000)
+    calendar.change(`visible`)
+    time.tick(7999)
+    expect(calendar.failures()).toBe(0)
+    time.tick(1)
+    expect(calendar.failures()).toBe(1)
+  })
+
+  it(`stops both the current wait and future waits on unmount`, () => {
+    using time = new FakeTime()
+    const calendar = mount(`visible`)
+    calendar.stop()
+    time.tick(8000)
+    calendar.change(`visible`)
+    time.tick(8000)
+    expect(calendar.failures()).toBe(0)
   })
 })

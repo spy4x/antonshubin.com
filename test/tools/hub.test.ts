@@ -18,16 +18,16 @@ import { smallestFile } from "../../components/tools/hub/HubParts.tsx"
  */
 const ORDER = [
   "seed",
+  "pursekin",
+  "issuemill",
   "mig",
   "oko",
   "preact-components",
+  "caldav-mcp",
   "rostok",
   "dotfiles",
-  "caldav-mcp",
   "ts-libs",
   "zond",
-  "pursekin",
-  "ringmaster",
   "caldav-tasks-web",
   "air-quality-sensor",
   "toread-today",
@@ -110,9 +110,10 @@ siteTest(
     assertEquals(
       [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
         visibleText(m[1])
-      ).slice(0, 5),
+      ).slice(0, 6),
       [
         "The groundwork every SaaS needs, already built.",
+        "Products I build and run",
         "Running right now",
         "In the terminal",
         "Under the hood",
@@ -163,7 +164,7 @@ siteTest(
 )
 
 siteTest(
-  "a hub card's action is its live link, else its install line, else View on GitHub",
+  "the workflow card describes the checks and other cards offer live, install or repository links",
   async (site) => {
     const html = pageBody(await site.html("/tools"))
     const cards = SECTIONS.filter((s) => s.kind !== "line").flatMap((s) =>
@@ -178,6 +179,18 @@ siteTest(
       } else if (t.registry) {
         assert(card.includes(t.registry.install), `${slug}: install line`)
         assert(card.includes("Copy the install command"), `${slug}: Copy`)
+      } else if (slug === "dotfiles") {
+        assert(
+          visibleText(card).includes("My AI agent workflow"),
+          "workflow title",
+        )
+        assert(
+          visibleText(card).includes(
+            "How I check the code AI agents write and limit what they spend.",
+          ),
+          "workflow summary",
+        )
+        assert(!card.includes("github.com"), "workflow repository")
       } else {
         assert(
           card.includes(`href="https://github.com/${t.repo}"`),

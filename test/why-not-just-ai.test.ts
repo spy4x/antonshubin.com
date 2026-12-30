@@ -12,9 +12,9 @@ import {
   comparisonRows,
   ENOUGH_POST,
   HOURLY_AI_BILLING,
+  ISSUEMILL_LINE,
   processSteps,
   REVIEW_LINE,
-  RINGMASTER_LINE,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_H1,
   WHY_NOT_JUST_AI_LEAD,
@@ -323,7 +323,7 @@ siteTest(
     for (const w of ["reviewer agent", WEEKLY_AUDIT]) {
       assert(!answer.includes(w), `the answer repeats "${w}"`)
     }
-    // The audit and Ringmaster are steps of the process, before the weekly
+    // The audit and Issuemill are steps of the process, before the weekly
     // software.
     const steps = processSteps()
     const weekly = steps.indexOf(
@@ -332,7 +332,7 @@ siteTest(
     assert(weekly > 1, "no weekly software step")
     assertEquals(steps.slice(weekly - 2, weekly), [
       WEEKLY_AUDIT,
-      RINGMASTER_LINE,
+      ISSUEMILL_LINE,
     ])
   },
 )

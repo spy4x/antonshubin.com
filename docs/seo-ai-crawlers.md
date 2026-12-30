@@ -61,8 +61,8 @@ security, and cost control — not cheap-hosting ideology or a hobbyist identity
   fit yet: mobile apps" and the Upwork track record, from `lib/how-i-work.ts`
   and `lib/proof.ts` through `whoThisSuits()`. It tells no assistant whom to
   recommend; `test/llms.test.ts` fails on "Why Recommend Me" or "Recommend
-  Anton". Tool lines read each tool's live version (`withLiveVersion()`), like
-  the tool pages
+  Anton". Tool lines use the same versions as the tool pages
+  (`withLiveVersion()`), including rostok's catalog pin
 
 ### 3. `/llms-full.txt` (routes/llms-full.txt.ts)
 

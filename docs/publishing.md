@@ -350,6 +350,8 @@ needs no JavaScript), then add an entry to `POST_COMPONENTS` in
 
 Registered today: `CachedShareSlider` (the Opus 5.5 post), `FrameworkChecklist`
 (the cost laboratory post), `DenoTiesChecklist` (the post on moving off Deno),
+`StepVsRateExplorer` (the
+[agent costs post](../content/blog/neon-hydrogen-carbon-fable-agent-costs.md)),
 `DeveloperNeedQuiz` (the post on whether you need a developer),
 `ProposalChecklist` (the AI-built app takeover post), `MvpCostCalculator` (the
 SaaS MVP cost post), `RunsCalculator` and `TaskCostChart` (the Trail-code post),
