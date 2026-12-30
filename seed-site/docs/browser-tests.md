@@ -52,8 +52,8 @@ already running ([`e2e-local-reclaim.sh`](../infra/scripts/e2e-local-reclaim.sh)
 
 ## Look at a screen
 
-`deno task screens <route>` saves twelve screenshots with English and Arabic browser locales, light and
-dark, at 390, 360 and 1440 px, on the same stack of its own, and prints the folder under
+`deno task screens <route>` saves twelve screenshots with English and Arabic browser locales,
+light and dark, at 390, 360 and 1440 px, on the same stack of its own, and prints the folder under
 `e2e/results/screens/`. Use it instead of writing a spec to look at a screen.
 
 | To look at                 | Command                                       |
