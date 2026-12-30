@@ -132,9 +132,6 @@ agent.
    requests make an issue count as taken.
 5. **The library's own rules** repeat the same limit.
 
-The full rule is public, in the "Outside authors" section of my
-[agent rules](https://github.com/spy4x/dotfiles/blob/main/ai-harnesses/AGENTS.md).
-
 Then I checked the rest. Across all my repositories, one other pull request from
 an outside account came in this year, in January, and was closed without a
 merge. #85 is the only one that was merged.

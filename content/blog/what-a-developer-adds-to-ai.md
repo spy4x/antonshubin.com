@@ -48,19 +48,17 @@ because nobody wrote it the first time.
 
 ## What rules did the agents work to?
 
-They work to written rules, and mine are
-[public](https://github.com/spy4x/dotfiles). One of them is how an issue or a
-report is written: what is wrong in two or three plain sentences, why it
-matters, the fix, how you will know it is done.
+They work to written rules. One tells them how to write an issue or a report:
+what is wrong in two or three plain sentences, why it matters, the fix, how you
+will know it is done.
 
-![The "Issues and reports" section of my public rules file on GitHub: In short, Why it matters, What I suggest, Done when, Evidence, and a sample of the tone](/img/blog/what-a-developer-adds-to-ai/rules.webp "The rule behind the issue at the top of this post")
+![The "Issues and reports" section of my rules file: In short, Why it matters, What I suggest, Done when, Evidence, and a sample of the tone](/img/blog/what-a-developer-adds-to-ai/rules.webp "The rule behind the issue at the top of this post")
 
-The issue at the top of this post follows it. Another rule, in the
-[git-flow skill](https://github.com/spy4x/dotfiles/blob/main/ai-harnesses/skills/git-flow/SKILL.md),
-says that every decision the issue's "done when" names, and a test guards, needs
-a line in the pull request saying what was broken and which test went red. I
-will come back to that rule, because it is what separates "tests pass" from
-"tests would notice".
+The issue at the top of this post follows it. Another rule, in the git-flow
+skill, says that every decision the issue's "done when" names, and a test
+guards, needs a line in the pull request saying what was broken and which test
+went red. I will come back to that rule, because it is what separates "tests
+pass" from "tests would notice".
 
 ![Change My Mind meme: the man at the table has a sign reading "Written rules beat habits"](/img/blog/what-a-developer-adds-to-ai/change-my-mind.webp "Unlike my habits, the agents read the file")
 
@@ -111,10 +109,10 @@ own, and deletes only that file when its photo is not the one kept. Two uploads
 can no longer delete each other's bytes.
 
 What I added is not the idea, and not the table below either: an agent wrote
-both. My part is the instruction that asks for it. This one is not in the public
-rules: it sits in the brief of the agent that works through my backlog, and it
-says that before the first review, the pull request lists every decision branch
-of the change, each next to the test that covers it. Here it is for the upload:
+both. My part is the instruction that asks for it. This one sits in the brief of
+the agent that works through my backlog. It says that before the first review,
+the pull request lists every decision branch of the change, each next to the
+test that covers it. Here it is for the upload:
 
 ![The pull request's table of decision branches and failure paths, ten rows, each pairing a path with the name of its test](/img/blog/what-a-developer-adds-to-ai/table.webp "Ten paths, ten answers, no row without a test")
 

@@ -141,8 +141,7 @@ place, the formatter's config.
 ## Make the check a gate, not a habit
 
 A formatter on save is a convenience. What keeps a codebase consistent is a
-check that fails the build. This is the CI step of my dotfiles repository,
-[`.woodpecker.yml`](https://github.com/spy4x/dotfiles/blob/9921684b5bfcc6e3d1e46bd32f54714ca339b737/.woodpecker.yml#L8-L18):
+check that fails the build. Here's the CI step I use for my dotfiles:
 
 ```yaml
 steps:
@@ -191,11 +190,9 @@ the formatter are already in the runtime.
 ## AI agents pass the same checks
 
 I run several AI coding agents at once. Their rules live in one file in my
-[dotfiles](https://github.com/spy4x/dotfiles), rendered for each harness. Two
-parts of those rules matter here.
+dotfiles, rendered for each harness. Two parts of those rules matter here.
 
-First, an agent may not quietly make a check easier to pass. From
-[`ai-harnesses/AGENTS.md`](https://github.com/spy4x/dotfiles/blob/9921684b5bfcc6e3d1e46bd32f54714ca339b737/ai-harnesses/AGENTS.md#L199-L200):
+First, an agent may not quietly make a check easier to pass. My rule was:
 
 > Never add, remove, reword or weaken a rule, and never remove or weaken a check
 > (lint or format config, a `check` task, a CI step), unless I asked for that
@@ -204,8 +201,7 @@ First, an agent may not quietly make a check easier to pass. From
 > **Update, 15 November 2026:** the rule has changed since I wrote this. An
 > agent may now add, change or remove a rule or a check itself, but only in its
 > own pull request, through the same reviewer gate, and never in the pull
-> request whose work it unblocks
-> ([the current rule](https://github.com/spy4x/dotfiles/blob/545890e5714d268e0d0fdc5b005e85f801c39f73/ai-harnesses/AGENTS.md#L131-L138)).
+> request whose work it unblocks.
 
 So when a lint rule fails, the fix goes into the code, not into `deno.json`,
 unless the rule itself is wrong. Then loosening it is a separate change that a
@@ -213,8 +209,7 @@ reviewer has to pass on its own.
 
 Second, an agent may not merge around the check. A Claude Code hook in the same
 repository reads every shell command an agent runs, before it runs, and refuses
-`gh pr merge --admin`, the flag that skips branch protection,
-[in `rules.ts`](https://github.com/spy4x/dotfiles/blob/9921684b5bfcc6e3d1e46bd32f54714ca339b737/ai-harnesses/settings/claude/mods/harness-rules/hooks/rules.ts#L236-L243):
+`gh pr merge --admin`, the flag that skips branch protection:
 
 ```ts
 function mergeVerdict(words: string[]): Verdict {
@@ -228,9 +223,7 @@ function mergeVerdict(words: string[]): Verdict {
 ```
 
 The rest is the same gate a person gets: the agent runs the check locally the
-way CI does, with an empty cache
-([the rule](https://github.com/spy4x/dotfiles/blob/9921684b5bfcc6e3d1e46bd32f54714ca339b737/ai-harnesses/AGENTS.md#L703-L709)),
-and CI runs it again on a clean machine.
+way CI does, with an empty cache, and CI runs it again on a clean machine.
 
 Why bother? An agent writes a lot of code quickly, and a formatter turns that
 code into the same shape as mine, so a diff shows only what changed in meaning.
@@ -284,5 +277,4 @@ Open your CI config. If it doesn't run a format check and a linter, or a red run
 doesn't block the merge, fix that before the next pull request, whether a person
 or an agent writes it.
 
-My whole agent setup, rules and hooks included, is public:
-[see how it works](/tools/dotfiles).
+Here's [how a change gets from a failing test to a merge](/tools/dotfiles).

@@ -4,7 +4,7 @@
 // `rel="noopener"` hands the opened page a handle on ours, and a capitalised
 // tag in the middle of a line is swallowed by the browser, because
 // `lib/markdown.ts` reads component tags only at the start of a line. Code
-// blocks and code spans are blanked first, so code samples never trip it.
+// blocks and spans are skipped except when checking for private repo URLs.
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 
 /** One problem in a post: its 1-based line and what is wrong. */
@@ -34,6 +34,14 @@ function stripCode(markdown: string): string {
 export function findUnsafeMarkup(markdown: string): UnsafeMarkup[] {
   const text = stripCode(markdown)
   const found: { index: number; reason: string }[] = []
+  // Readers copy clone commands from code samples too.
+  const privateRepo = /\bgithub\.com[/:]spy4x\/dotfiles(?:\.git)?(?!\.*[\w-])/gi
+  for (const match of markdown.matchAll(privateRepo)) {
+    found.push({
+      index: match.index,
+      reason: "Private dotfiles link. Explain the rule or use /tools/dotfiles.",
+    })
+  }
   const targets = [
     ...text.matchAll(/\bhref=["']([^"']*)["']/gi),
     ...text.matchAll(/\]\(\s*<?([^)\s>]*)/g),
@@ -70,6 +78,20 @@ export function findUnsafeMarkup(markdown: string): UnsafeMarkup[] {
       reason,
     }))
 }
+
+Deno.test("findUnsafeMarkup flags private dotfiles links and clone commands", () => {
+  const md = [
+    "[workflow](/tools/dotfiles)",
+    "[rules](https://github.com/spy4x/dotfiles/blob/main/AGENTS.md)",
+    "```sh",
+    "git clone git@github.com:spy4x/dotfiles.git",
+    "```",
+    "[another repo](https://github.com/spy4x/dotfiles-example)",
+    "[another repo](https://github.com/spy4x/dotfiles.example)",
+    "See https://github.com/spy4x/dotfiles.",
+  ].join("\n")
+  assertEquals(findUnsafeMarkup(md).map(({ line }) => line), [2, 4, 8])
+})
 
 Deno.test("findUnsafeMarkup flags a javascript: href", () => {
   assertEquals(findUnsafeMarkup(`a\n<a href="javascript:;">x</a>`), [

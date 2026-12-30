@@ -140,8 +140,8 @@ keeps the whole conversation, on a model with plenty of room. With a smaller
 context window, a weaker model, or a runtime that builds every prompt itself,
 I'd expect SKILL.state to do better than it did for me.
 
-My agent rules and skills are public in my [dotfiles](/tools/dotfiles), if you
-want to see how the lanes and briefs work.
+I wrote up
+[how I split work into lanes and brief each agent](/blog/ai-coding-agent-setup).
 
 Have you tried an explicit state file with your agents, and did it pay off?
 Email me at [hi@antonshubin.com](mailto:hi@antonshubin.com). It comes straight

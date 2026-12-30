@@ -37,7 +37,7 @@ didn't look for it: between Gemini 4 Carbon and Claude Fable 5.2.
 
 ### How I measured it
 
-On 15 December 2026 I gave six models the same ten open issues from my public
+On 15 December 2026 I gave six models the same ten open issues from my
 repositories, at medium effort:
 
 - Gemini 4 Hydrogen, Neon and Carbon, through Antigravity;
@@ -70,10 +70,9 @@ three rounds. The ten tasks:
 - **T08**,
   [antonshubin.com#784](https://github.com/spy4x/antonshubin.com/issues/784):
   escaping and links in the blog.
-- **T09**, [dotfiles#565](https://github.com/spy4x/dotfiles/issues/565): a
-  pull-request script run on the default branch.
-- **T10**, [dotfiles#567](https://github.com/spy4x/dotfiles/issues/567): a rules
-  check that tracks `cd` and flag values in a `gh` wrapper.
+- **T09**, dotfiles#565: a pull-request script run on the default branch.
+- **T10**, dotfiles#567: a rules check that tracks `cd` and flag values in a
+  `gh` wrapper.
 
 Two judges graded every round: Gemini 4 Carbon at high effort ("Carbon High")
 and Claude Fable 5.2 at high effort ("Fable High"). A patch passed only when

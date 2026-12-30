@@ -80,11 +80,11 @@ for, in an afternoon. It won't ask whether the product needs it. You have to.
 ## 3. Write the rules, not only the code
 
 I run several AI coding agents at once, and their rules live in one file in my
-public dotfiles, rendered into each of the three harnesses I use. Many of those
-rules exist because something went wrong first. A fake `rsync` in a test called
-itself until it held 73 GB of RAM. Shell jobs started with `&` outlived their
-shell and spun for 11.5 hours. Each one became a rule. A rule costs a few lines;
-the other way is fixing the same mistake by hand, again.
+dotfiles, rendered into each of the three harnesses I use. Many of those rules
+exist because something went wrong first. A fake `rsync` in a test called itself
+until it held 73 GB of RAM. Shell jobs started with `&` outlived their shell and
+spun for 11.5 hours. Each one became a rule. A rule costs a few lines; the other
+way is fixing the same mistake by hand, again.
 
 ![The UNO Draw 25 meme: the card says "Write the rule down, or draw 25", and the man holding a fan of cards is labelled "Me, fixing the same agent mistake by hand again"](/img/blog/senior-developer-ai-era/uno.webp "I drew the cards for a while")
 
