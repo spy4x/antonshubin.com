@@ -11,10 +11,10 @@ const tools = [
   "caldav-mcp",
   "caldav-tasks-web",
   "dotfiles",
+  "issuemill",
   "mig",
   "oko",
   "preact-components",
-  "ringmaster",
   "rostok",
   "seed",
   "ts-libs",
@@ -23,6 +23,8 @@ const tools = [
 const demos = ["demo.mp4", "demo.webm", "captions.vtt", "poster.webp", "poster-640.webp"]
 const paths = [
   ...tools.flatMap((tool) => demos.map((file) => `${tool}/${file}`)),
+  "pursekin/poster.webp",
+  "pursekin/poster-640.webp",
   "seed/admin-panel.mp4",
   "seed/admin-panel.webm",
   "seed/admin-panel-poster-1920.webp",

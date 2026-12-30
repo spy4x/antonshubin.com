@@ -79,21 +79,25 @@ describe("published tool media", () => {
       "caldav-mcp",
       "caldav-tasks-web",
       "dotfiles",
+      "issuemill",
       "mig",
       "oko",
       "preact-components",
-      "ringmaster",
+      "pursekin",
       "rostok",
       "seed",
       "ts-libs",
       "zond",
     ]
+    const posters = {
+      "poster.webp": "image/webp",
+      "poster-640.webp": "image/webp",
+    }
     const files = {
+      ...posters,
       "demo.mp4": "video/mp4",
       "demo.webm": "video/webm",
       "captions.vtt": "text/vtt",
-      "poster.webp": "image/webp",
-      "poster-640.webp": "image/webp",
     }
     const admin = {
       "admin-panel.mp4": "video/mp4",
@@ -101,32 +105,58 @@ describe("published tool media", () => {
       "admin-panel-poster-1920.webp": "image/webp",
     }
     for (const tool of tools) {
-      for (const [file, type] of Object.entries(tool === "seed" ? { ...files, ...admin } : files)) {
+      const published = tool === "pursekin"
+        ? posters
+        : tool === "seed"
+        ? { ...files, ...admin }
+        : files
+      for (const [file, type] of Object.entries(published)) {
         const path = `${tool}/${file}`
         const response = await get(path)
         await response.body?.cancel()
         expect([path, response.status, response.headers.get("content-type")?.split(";")[0]])
           .toEqual([path, 200, type])
-        expect(Number(response.headers.get("content-length"))).toBeGreaterThan(0)
+        const { size } = await Deno.stat(new URL(`./media/tools/${path}`, import.meta.url))
+        expect(size).toBeGreaterThan(0)
+        expect(response.headers.get("content-length")).toBe(String(size))
       }
     }
   })
 
   it("lets a player seek into either video format", async () => {
-    for (const path of ["seed/admin-panel.mp4", "zond/demo.webm"]) {
+    for (
+      const path of [
+        "issuemill/demo.mp4",
+        "issuemill/demo.webm",
+        "seed/admin-panel.mp4",
+        "zond/demo.webm",
+      ]
+    ) {
       const response = await get(path, { range: "bytes=32-63" })
       const bytes = await response.bytes()
       expect(response.status).toBe(206)
-      expect(response.headers.get("content-range")).toMatch(/^bytes 32-63\/\d+$/)
-      expect(bytes).toHaveLength(32)
+      const file = await Deno.readFile(new URL(`./media/tools/${path}`, import.meta.url))
+      expect(response.headers.get("content-range")).toBe(`bytes 32-63/${file.length}`)
+      expect(bytes).toEqual(file.slice(32, 64))
     }
   })
 
   it("answers 404 for unknown tools and unpublished files", async () => {
     for (
-      const path of ["unknown/demo.mp4", "seed/other.mp4", "oko/admin-panel.mp4", "seed/toString"]
+      const path of [
+        "ringmaster/demo.mp4",
+        "pursekin/demo.mp4",
+        "pursekin/demo.webm",
+        "pursekin/captions.vtt",
+        "unknown/demo.mp4",
+        "seed/other.mp4",
+        "oko/admin-panel.mp4",
+        "seed/toString",
+      ]
     ) {
-      expect((await get(path)).status).toBe(404)
+      const response = await get(path)
+      await response.body?.cancel()
+      expect([path, response.status]).toEqual([path, 404])
     }
   })
 })
