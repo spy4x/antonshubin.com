@@ -46,6 +46,8 @@ import {
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
   WHY_NOT_JUST_AI_PROMPT,
+  WORKFLOW_LABEL,
+  WORKFLOW_PATH,
 } from "../lib/why-not-just-ai.ts"
 import { repeatClientsLine } from "../lib/testimonials.ts"
 import { faqPageNode, toJsonLd } from "../lib/json-ld.ts"
@@ -228,18 +230,15 @@ export default define.page(function HowIWork() {
                   out, tell me and we agree how to work.
                 </p>
                 <p>
-                  The rules the agents work to are public, in{" "}
+                  However the code was written, I answer for the result. See
+                  {" "}
                   <a
-                    href="/tools/dotfiles"
-                    {...eventAttrs("cta", {
-                      place: "body",
-                      target: "/tools/dotfiles",
-                    })}
+                    href={WORKFLOW_PATH}
+                    {...linkEvent(WORKFLOW_PATH)}
                     class={FACT_LINK}
                   >
-                    my dotfiles
-                  </a>
-                  . However the code was written, I answer for the result.
+                    {WORKFLOW_LABEL}
+                  </a>.
                 </p>
                 <p>
                   For the servers behind it, see{" "}

@@ -222,7 +222,7 @@ const movedAway = async (page: Page, selector: string, outcome: string) => {
 
 const INSTALL_BUTTONS = `[data-copy-button][aria-label^="Copy the install"]`
 
-Deno.test("a copy button beside or under its text stays under the pointer when it reads Copied or Copy failed, and /pay's seven copy their own text", async () => {
+Deno.test("copy buttons stay under the pointer on success or failure, and /pay and rostok buttons copy their own text", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -254,6 +254,13 @@ Deno.test("a copy button beside or under its text stays under the pointer when i
           [],
           `${path} at ${width}px, ${outcome}`,
         )
+        if (path === "/tools/rostok" && mode === "async-ok") {
+          const own = await page.locator(
+            "#install-rostok, #band-install-rostok",
+          ).allTextContents()
+          assertEquals(own.length, 2)
+          assertEquals(await copied(page), own.map((t) => t.trim()))
+        }
         if (path === "/pay" && mode === "async-ok") {
           const own = await page.locator(
             "#evm-addr, #btc-addr, #sol-addr, #swift-acct, #swift-addr, #swift-ach, #swift-aba",

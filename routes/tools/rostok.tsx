@@ -91,11 +91,13 @@ export default define.page(async function RostokPage(ctx) {
     <ToolFrame
       data={data}
       currentPath={ctx.url.pathname}
+      band={{ installMethod: "Deno" }}
       hero={{
         children: (
           <InstallLine
             tool={data.tool}
             id="install-rostok"
+            method="the binary installer"
             registry={{
               name: "GitHub (Linux and macOS, no Deno required)",
               published: true,

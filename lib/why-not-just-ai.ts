@@ -45,12 +45,11 @@ export const WHY_NOT_JUST_AI_SERVICES = [
   "cto-advisory-retainer",
 ]
 
-/** The public repository the agents' rules live in. */
-export const DOTFILES_URL = "https://github.com/spy4x/dotfiles"
+export const WORKFLOW_PATH = "/tools/dotfiles"
+export const WORKFLOW_LABEL = "my AI agent workflow"
 
 /** The fact card's "AI tools" row. */
-export const AI_TOOLS_FACT =
-  "I use AI coding agents every day. My rules for them are public."
+export const AI_TOOLS_FACT = "I use AI coding agents every day."
 
 /** The fact card's "Track record" row: one proof line, no stacked badges. */
 export function trackRecordLine(): string {
@@ -96,9 +95,7 @@ export const COMPARISON_CHECKED_ON = new Date(Date.UTC(2026, 10, 9))
 /** The zone the table's checked date is formatted in. */
 export const COMPARISON_TIME_ZONE = "UTC"
 export const COMPARISON_METHOD =
-  "Based on how I work today, described in my public agent rules, and on my own measurements in the two posts linked here."
-/** The words of `COMPARISON_METHOD` that link the agent rules on the page. */
-export const COMPARISON_RULES_LINK = "my public agent rules"
+  `I based this comparison on ${WORKFLOW_LABEL} and my measurements in the two posts linked here.`
 export const COMPARISON_FIT =
   "If the subscription column covers what you need, use it."
 
@@ -190,9 +187,6 @@ export function processSteps(): string[] {
  */
 export const RULES_WHY =
   "The tools are not the hard part. I have vibe-coded too: without clear rules and a definition of quality, the result is mediocre and hard to maintain."
-/** Before the dotfiles link; the link text is the repository's name. */
-export const RULES_LINE_BEFORE = "Mine are public in"
-export const RULES_LINE_AFTER = ", so you can read exactly how I work."
 export const AI_PROVIDER_LINK = {
   href: "/how-i-work#faq-ai-and-your-code",
   label: "Does my code go to an AI provider?",
@@ -338,7 +332,7 @@ ${billMeAnswer()}
 
 ${processSteps().map((s, i) => `${i + 1}. ${s}`).join("\n")}
 
-${RULES_WHY} ${RULES_LINE_BEFORE} spy4x/dotfiles (${DOTFILES_URL})${RULES_LINE_AFTER}
+${RULES_WHY} See ${WORKFLOW_LABEL} (${baseUrl}${WORKFLOW_PATH}).
 
 ${
     AI_FIGURES.map((f) => `- **${f.value}** ${f.caption} ${baseUrl}${f.href}`)

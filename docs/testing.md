@@ -117,8 +117,10 @@ link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token` secrets, which
 must be allowed on the `cron` event. A red nightly run blocks nothing.
 
 Woodpecker also accepts a cron named `hourly` on `main` only. It runs the same
-build and tests as `nightly` without sending notifications. No hourly run is
-scheduled. To undo support, revert the change that added the `hourly` filter.
+build and tests as `nightly` without sending notifications. It also runs all
+three Seed steps and both services below, even with no changed paths or only
+documentation changes. No hourly run is scheduled. To undo support, revert the
+changes that added the `hourly` filters to both workflows.
 
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`. When it fails, `notify-weekly-numbers`
@@ -126,16 +128,17 @@ pushes the pipeline's link to NTFY. No build or tests run on that trigger. See
 `docs/weekly-numbers.md` for the env vars it needs and the one-time Woodpecker
 cron setup.
 
-A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
-apart from the steps above: Seed's own `install`, `check` and `integration`
-steps, with Postgres and Valkey, inside that folder ("Seed site" in
-[AGENTS.md](../AGENTS.md)). As in Seed, a change of only the Markdown Seed's
-`markdown_only` list names (its docs and READMEs, not its blog posts) skips
-`integration` and both services. It reports `ci/woodpecker/pr/seed-site`, which
-branch protection does not require, since a pull request that changes only the
-old site never gets it. When nothing outside `seed-site/` changed, GitHub skips
-the old site's shards, `video-cut` and Lighthouse (above) and still runs `unit`,
-whose tests read `seed-site/.woodpecker/ci.yml`.
+On pushes and pull requests, a change under `seed-site/` or to
+`.woodpecker/seed-site.yml` runs that workflow apart from the steps above:
+Seed's own `install`, `check` and `integration` steps, with Postgres and Valkey,
+inside that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). As in Seed, a
+change of only the Markdown Seed's `markdown_only` list names (its docs and
+READMEs, not its blog posts) skips `integration` and both services. It reports
+`ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
+pull request that changes only the old site never gets it. When nothing outside
+`seed-site/` changed, GitHub skips the old site's shards, `video-cut` and
+Lighthouse (above) and still runs `unit`, whose tests read
+`seed-site/.woodpecker/ci.yml`.
 
 ## Rendered-page tests
 
