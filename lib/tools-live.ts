@@ -249,6 +249,8 @@ export function toolsLive(): Promise<ToolsLive> {
  * pinned install command. A tool with no live version comes back unchanged.
  */
 export function withLiveVersion(t: Tool, live: ToolsLive): Tool {
+  // The install command must match the stacks in the committed catalog.
+  if (t.slug === "rostok") return t
   const version = live.versions[t.slug]
   if (!t.registry || !version || version === t.registry.version) return t
   const pinned = [`@${t.registry.version}`, `:${t.registry.version}`].some(

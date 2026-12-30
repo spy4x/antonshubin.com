@@ -26,6 +26,7 @@ import {
   WHOLE_RING,
 } from "./browser.ts"
 import { catalogItem } from "../lib/catalog.ts"
+import { EMAIL_ADDRESS } from "../lib/profiles.ts"
 import { createLeadOutbox } from "../lib/lead-outbox.ts"
 import { createLeadStore } from "../lib/lead-store.ts"
 import { leadOutbox } from "../lib/site-outbox.ts"
@@ -1313,6 +1314,65 @@ Deno.test("a lost brief response costs one save and mail across retries, but a n
       leadOutbox.deliver = original
       await Deno.remove(dir, { recursive: true })
     }
+  })
+})
+
+Deno.test("without JavaScript the brief offers email instead of inactive fields (#1164)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, { javaScriptEnabled: false })
+    for (const path of ["/", "/book"]) {
+      await page.goto(site.origin + path)
+      const panel = page.locator("[data-lead-form]")
+      const link = panel.getByRole("link", { name: EMAIL_ADDRESS })
+      assert(await link.isVisible(), path)
+      assertEquals(await link.getAttribute("href"), `mailto:${EMAIL_ADDRESS}`)
+      assert(!await panel.locator("form").isVisible(), path)
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("a stalled brief keeps the draft and retries with the same key (#1164)", async () => {
+  await withLeadForm("/", async (page) => {
+    // Shorten only the first deadline, keeping the browser's real abort.
+    await page.evaluate(() => {
+      const timeout = AbortSignal.timeout
+      AbortSignal.timeout = (ms) => {
+        AbortSignal.timeout = timeout
+        return timeout(ms === 15_000 ? 1000 : ms)
+      }
+    })
+    const keys: string[] = []
+    await page.route("**/api/lead", (route) => {
+      keys.push(route.request().headers()["idempotency-key"])
+      if (keys.length === 1) return
+      return route.fulfill({ json: { ok: true } })
+    })
+    await page.fill("#lead-name", "Ada")
+    await page.fill("#lead-email", "ada@example.com")
+    await page.fill("#lead-stack", "Deno + Fresh")
+    await page.click(SUBMIT_SELECTOR)
+    const alert = page.locator("#lead-form-error")
+    await alert.waitFor({ timeout: 5000 }).catch(() => {})
+    assert(await alert.isVisible(), "No retry guidance after a stalled brief")
+    assertEquals(
+      await alert.innerText(),
+      "I couldn't confirm your brief arrived. Your draft is still here. Try again or email me.",
+    )
+    assertEquals(await page.inputValue("#lead-name"), "Ada")
+    assertEquals(await page.inputValue("#lead-email"), "ada@example.com")
+    assertEquals(await page.inputValue("#lead-stack"), "Deno + Fresh")
+    await page.locator(SUBMIT_SELECTOR).press("Enter")
+    await page.waitForFunction(() =>
+      document.activeElement?.id === "lead-success-heading"
+    )
+    assert(UUID_V7_PATTERN.test(keys[0]))
+    assertEquals(keys, [keys[0], keys[0]])
   })
 })
 

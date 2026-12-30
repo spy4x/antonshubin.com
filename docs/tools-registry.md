@@ -46,6 +46,11 @@ fetched or that it is the committed file, and the hub's "Versions" line gives
 the oldest version fetch and, when some were never fetched, how many were
 (`checkedLabel()`). Nothing is kept across a restart. `/tools` and `/tools/*`
 are cached for an hour so a refresh reaches visitors (`lib/cache-control.ts`).
+
+rostok skips version refresh so its install command matches the catalog. When
+updating its version and command, run `deno run -A scripts/rostok-catalog.ts`
+and commit both the catalog and the stack list fixture.
+
 preact-components has no `latestFrom`: its version and install command are the
 `@spy4x/preact-ui` pin in `deno.json` (`importedVersion()`), the release the
 site runs and its palette demo indexes. A tool's `posts` link each post to its
@@ -53,9 +58,9 @@ page (the post header shows "The tool:
 <name>", then its `live` link and its repository); its `catalogSlug` picks the
 catalog item the band's "Have me build it" column names; `deployable` adds
 `SoftwareApplication` JSON-LD, whose `url` is only ever its running `live`
-instance. A tool page's links send `outbound` (`to` `live` or `github`, `item`
-the slug), `cta` and `book` with `item`, and its copy button
-`tool-install-copy`; see "Analytics in the code" in
+instance, with its `website` in `sameAs`. A tool page's links send `outbound`
+(`to` `live` or `github`, `item` the slug), `cta` and `book` with `item`, and
+its copy button `tool-install-copy`; see "Analytics in the code" in
 [analytics.md](analytics.md).
 
 **The tool frame (#454).** Every tool page wears one shared frame from
@@ -80,7 +85,12 @@ export default define.page(async function OkoPage(ctx) {
 })
 ```
 
-`ToolFrame` renders, in order: the head and JSON-LD (`ToolJsonLd`:
+A `workflow` entry keeps its post associations for links from the posts. Its
+frame shows the Tools link and status above the page’s own content, without
+product details, media, a booking band or More tools. Other tools can still
+recommend it. Its hub card links the page through its name alone.
+
+For products, `ToolFrame` renders, in order: the head and JSON-LD (`ToolJsonLd`:
 `SoftwareSourceCode`, `SoftwareApplication` for a `deployable` tool, and a
 `VideoObject` once `clip.video` is set), the "‹ Tools" back link, `ToolHero`
 (the top line `name · job · StatusMark` above a `headline`, and only the
@@ -164,22 +174,22 @@ item (`kind: "starter"`) says "Built on" and links the starter's page.
 
 **The hub (#456).** `/tools` (`routes/tools/index.tsx`) is arranged by hand, not
 in registry order: `components/tools/hub/hub.ts` names the spotlight (the tool
-being launched, Seed today) and the slugs of each section in page order (Running
-right now, In the terminal, Under the hood, Being built), then the archive, and
-`HubTools.tsx` draws them, each entry read with its live registry version.
-`test/tools/hub.test.ts` fails when a tool is in none of them, so a new tool, or
-one that changes status, is placed there by an edit. The spotlight shows the
-tool's headline as an `<h2>`, its lede and its clip, whose poster is the page's
-one eager image. A "Running right now" or "In the terminal" card
-(`components/tools/hub/HubParts.tsx`) shows the tool's clip, looping once
-pressed, else its poster, `hero` shot or first screenshot at 16:10, so a tool
-gets its picture on the hub the day its entry gets one; then its name (linking
-its page), `StatusMark`, `job`, the first sentence of `usedFor`, and one action:
-`live`, else the install line with Copy, else "View on GitHub". An "Under the
-hood" card is the same without the picture; a "Being built" or archive line
-shows `standing` or the `job`. The hub shows no CI pill and no licence: those
-are on each tool's page. It carries `CollectionPage` and `ItemList` JSON-LD in
-page order, and no `VideoObject`.
+being launched, Seed today) and the slugs of each section in page order
+(Products I build and run, Running right now, In the terminal, Under the hood,
+Being built), then the archive, and `HubTools.tsx` draws them, each entry read
+through `withLiveVersion()`. `test/tools/hub.test.ts` fails when a tool is in
+none of them, so a new tool, or one that changes status, is placed there by an
+edit. The spotlight shows the tool's headline as an `<h2>`, its lede and its
+clip, whose poster is the page's one eager image. A card in one of the first
+three sections (`components/tools/hub/HubParts.tsx`) shows the tool's clip,
+looping once pressed, else its poster, `hero` shot or first screenshot at 16:10,
+so a tool gets its picture on the hub the day its entry gets one; then its name
+(linking its page), `StatusMark`, `job`, the first sentence of `usedFor`, and
+one action: `live`, else the install line with Copy, else "View on GitHub". An
+"Under the hood" card is the same without the picture; a "Being built" or
+archive line shows `standing` or the `job`. The hub shows no CI pill and no
+licence: those are on each tool's page. It carries `CollectionPage` and
+`ItemList` JSON-LD in page order, and no `VideoObject`.
 
 The hub is kept light for its first paint: a card's picture is the narrowest
 file its `srcset` names (`smallestFile()`, about 640px; give a new screenshot a

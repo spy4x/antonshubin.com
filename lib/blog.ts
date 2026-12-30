@@ -276,25 +276,15 @@ export const NEWSLETTER_TOPICS = [
   "my own mistakes",
 ]
 
-/** How often the newsletter comes (Anton, #301). */
-export const NEWSLETTER_CADENCE =
-  "about once a week at most, and only when there is one"
+const NEWSLETTER_PROMISE =
+  `You'll get one email for each new post. I write about ${
+    new Intl.ListFormat("en").format(NEWSLETTER_TOPICS)
+  }.`
 
-/** `items` as "a, b, c, <word> d". */
-function listed(items: readonly string[], word: "and" | "or"): string {
-  return `${items.slice(0, -1).join(", ")}, ${word} ${items.at(-1)}`
-}
+export const NEWSLETTER_LINE =
+  `${NEWSLETTER_PROMISE} Unsubscribe with one click.`
 
-/** The sign-up box's promise (#274, Mkt 5): the topics and how often. */
-export const NEWSLETTER_LINE = `New posts on ${
-  listed(NEWSLETTER_TOPICS, "and")
-}, ${NEWSLETTER_CADENCE}. Unsubscribe with one click.`
-
-/** The welcome mail's opening (#390): the same topics and cadence, said to a new subscriber. */
-export const WELCOME_LINE =
-  `You're in. You'll get a mail when I publish a post on ${
-    listed(NEWSLETTER_TOPICS, "or")
-  }: ${NEWSLETTER_CADENCE}.`
+export const WELCOME_LINE = `You're in. ${NEWSLETTER_PROMISE}`
 
 /** The heading of the newsletter ask that ends every post. */
 export const NEWSLETTER_HEADING = "Get the next post by email"

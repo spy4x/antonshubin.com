@@ -1,5 +1,5 @@
 {
-  "version": "1.20.1",
+  "version": "1.37.0",
   "stacks": [
     {
       "name": "adguard",
@@ -120,6 +120,19 @@
       ]
     },
     {
+      "name": "ci-agent",
+      "description": "Woodpecker CI agent for a second machine, connecting to a woodpecker server",
+      "category": "devtools",
+      "required": [
+        "CI_AGENT_GRPC_DOMAIN",
+        "CI_AGENT_SECRET"
+      ],
+      "secret": [
+        "CI_AGENT_SECRET",
+        "CI_AGENT_EXTRA_SECRET"
+      ]
+    },
+    {
       "name": "cloudflared",
       "description": "Cloudflare Tunnel connector: expose services without open ports",
       "category": "network",
@@ -210,6 +223,16 @@
       ]
     },
     {
+      "name": "gh-runner",
+      "description": "Self-hosted ephemeral GitHub Actions runner for private orgs or repos",
+      "category": "devtools",
+      "required": [],
+      "secret": [
+        "GH_RUNNER_ACCESS_TOKEN",
+        "GH_RUNNER_APP_PRIVATE_KEY"
+      ]
+    },
+    {
       "name": "gitea",
       "description": "Self-hosted Git service (gitea/gitea + Postgres)",
       "category": "devtools",
@@ -236,6 +259,21 @@
       ],
       "secret": [
         "GITHUB_MCP_TOKEN"
+      ]
+    },
+    {
+      "name": "glitchtip",
+      "description": "Error tracking for apps that use a Sentry SDK (GlitchTip)",
+      "category": "monitoring",
+      "required": [
+        "GLITCHTIP_DOMAIN",
+        "GLITCHTIP_DB_PASSWORD",
+        "GLITCHTIP_SECRET_KEY"
+      ],
+      "secret": [
+        "GLITCHTIP_DB_PASSWORD",
+        "GLITCHTIP_SECRET_KEY",
+        "GLITCHTIP_EMAIL_URL"
       ]
     },
     {
@@ -287,7 +325,6 @@
       "secret": [
         "IMMICH_DB_PASSWORD",
         "IMMICH_KIOSK_PASSWORD",
-        "IMMICH_MCP_API_KEY",
         "IMMICH_KIOSK_API_KEY"
       ]
     },
@@ -488,6 +525,39 @@
       "secret": []
     },
     {
+      "name": "postgres",
+      "description": "PostgreSQL database for a project on this server, with backups",
+      "category": "infra",
+      "required": [
+        "POSTGRES_DB_NAME",
+        "POSTGRES_DB_USER",
+        "POSTGRES_DB_PASSWORD"
+      ],
+      "secret": [
+        "POSTGRES_DB_PASSWORD"
+      ]
+    },
+    {
+      "name": "quantum-filebrowser",
+      "description": "Web-based file manager (FileBrowser Quantum)",
+      "category": "storage",
+      "required": [
+        "QUANTUM_FILEBROWSER_DOMAIN",
+        "QUANTUM_FILEBROWSER_ADMIN_PASSWORD",
+        "PATH_MEDIA",
+        "PATH_VIDEOS",
+        "PATH_MUSIC",
+        "PATH_BOOKS",
+        "PATH_SYNC",
+        "PATH_MOVIES",
+        "PATH_SERIES",
+        "PATH_OTHER"
+      ],
+      "secret": [
+        "QUANTUM_FILEBROWSER_ADMIN_PASSWORD"
+      ]
+    },
+    {
       "name": "searxng",
       "description": "Meta search engine (searxng/searxng)",
       "category": "tools",
@@ -497,6 +567,21 @@
       ],
       "secret": [
         "SEARXNG_SECRET_KEY"
+      ]
+    },
+    {
+      "name": "solidtime",
+      "description": "Time tracker with projects, clients, reports and a desktop app (solidtime)",
+      "category": "productivity",
+      "required": [
+        "SOLIDTIME_DOMAIN",
+        "SOLIDTIME_DB_PASSWORD",
+        "SOLIDTIME_APP_KEY"
+      ],
+      "secret": [
+        "SOLIDTIME_DB_PASSWORD",
+        "SOLIDTIME_APP_KEY",
+        "SOLIDTIME_MAIL_PASSWORD"
       ]
     },
     {
@@ -610,10 +695,15 @@
     },
     {
       "name": "victoria-metrics",
-      "description": "Metrics and logs stack (VictoriaMetrics, VictoriaLogs, vmagent, promtail)",
+      "description": "Metrics, logs, alerts and dashboards (VictoriaMetrics, VictoriaLogs, vmalert, Grafana)",
       "category": "monitoring",
-      "required": [],
-      "secret": []
+      "required": [
+        "VICTORIA_METRICS_GRAFANA_PASSWORD"
+      ],
+      "secret": [
+        "VICTORIA_METRICS_GRAFANA_PASSWORD",
+        "VICTORIA_METRICS_ALERT_NTFY_TOKEN"
+      ]
     },
     {
       "name": "watchtower",
@@ -650,6 +740,22 @@
       "secret": [
         "WOODPECKER_AGENT_SECRET",
         "WOODPECKER_GITHUB_SECRET"
+      ]
+    },
+    {
+      "name": "xray",
+      "description": "Censorship-resistant VPN (Xray-core, VLESS + Reality)",
+      "category": "infra",
+      "required": [
+        "XRAY_REALITY_SNI",
+        "XRAY_REALITY_PRIVATE_KEY",
+        "XRAY_REALITY_SHORT_ID",
+        "XRAY_CLIENTS"
+      ],
+      "secret": [
+        "XRAY_REALITY_PRIVATE_KEY",
+        "XRAY_REALITY_SHORT_ID",
+        "XRAY_CLIENTS"
       ]
     },
     {

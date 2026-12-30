@@ -38,10 +38,10 @@ import {
 } from "../lib/how-i-work.ts"
 import { proof } from "../lib/proof.ts"
 import {
+  ISSUEMILL_LINE_AFTER,
+  ISSUEMILL_LINE_BEFORE,
+  ISSUEMILL_PATH,
   REVIEW_LINE,
-  RINGMASTER_LINE_AFTER,
-  RINGMASTER_LINE_BEFORE,
-  RINGMASTER_PATH,
   WEEKLY_AUDIT,
   WHY_NOT_JUST_AI_LINK_LABEL,
   WHY_NOT_JUST_AI_PATH,
@@ -213,15 +213,15 @@ export default define.page(function HowIWork() {
                 <p>
                   {REVIEW_LINE} Nothing reaches you until it passes that review.
                   {" "}
-                  {WEEKLY_AUDIT} {RINGMASTER_LINE_BEFORE}{" "}
+                  {WEEKLY_AUDIT} {ISSUEMILL_LINE_BEFORE}{" "}
                   <a
-                    href={RINGMASTER_PATH}
-                    {...linkEvent(RINGMASTER_PATH)}
+                    href={ISSUEMILL_PATH}
+                    {...linkEvent(ISSUEMILL_PATH)}
                     class={FACT_LINK}
                   >
-                    Ringmaster
+                    Issuemill
                   </a>
-                  {RINGMASTER_LINE_AFTER}
+                  {ISSUEMILL_LINE_AFTER}
                 </p>
                 <p data-ai-contract>
                   AI tools process your code. If your contract or NDA rules that

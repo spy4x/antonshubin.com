@@ -22,9 +22,9 @@ import { eventAttrs } from "../../lib/analytics.ts"
 const TITLE = "Tools I build and run myself"
 const CANONICAL = "https://antonshubin.com/tools"
 
-// The curated hub (#456): Seed's clip first, then what runs live, what runs
-// in a terminal, the building blocks, the work in progress and the archive,
-// in the hand-set order of components/tools/hub/hub.ts.
+// The curated hub (#456): Seed's clip first, then the products, what runs
+// live, what runs in a terminal, the building blocks, the work in progress and
+// the archive, in the hand-set order of components/tools/hub/hub.ts.
 export default define.page(async function ToolsIndex(ctx) {
   const live = await toolsLive()
   const order = hubOrder().map(toolBySlug)
