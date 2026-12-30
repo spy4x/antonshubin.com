@@ -11,7 +11,6 @@ import Button from "../components/Button.tsx"
 import { Questions } from "../components/Questions.tsx"
 import { ClosingBand } from "../components/ClosingBand.tsx"
 import { Fact, FACT_LINK, FactCard } from "../components/FactCard.tsx"
-import { NewTabHint } from "../components/NewTabHint.tsx"
 import { WithNote } from "../components/WithNote.tsx"
 import {
   BOOK_HREF,
@@ -50,10 +49,8 @@ import {
   COMPARISON_HEADING,
   COMPARISON_METHOD,
   COMPARISON_PRODUCTS,
-  COMPARISON_RULES_LINK,
   COMPARISON_TIME_ZONE,
   comparisonRows,
-  DOTFILES_URL,
   ENOUGH_CASES,
   ENOUGH_CLOSING,
   ENOUGH_HEADING,
@@ -61,8 +58,6 @@ import {
   ENOUGH_POST,
   processSteps,
   QUESTIONS_HEADING,
-  RULES_LINE_AFTER,
-  RULES_LINE_BEFORE,
   RULES_WHY,
   SHIPPED,
   SHIPPED_HEADING,
@@ -75,6 +70,8 @@ import {
   WHY_NOT_JUST_AI_PATH,
   WHY_NOT_JUST_AI_TITLE,
   whyNotJustAiFaqs,
+  WORKFLOW_LABEL,
+  WORKFLOW_PATH,
 } from "../lib/why-not-just-ai.ts"
 
 const CANONICAL = `https://antonshubin.com${WHY_NOT_JUST_AI_PATH}`
@@ -83,18 +80,10 @@ const CANONICAL = `https://antonshubin.com${WHY_NOT_JUST_AI_PATH}`
 const QUIET_LINK =
   "inline-flex items-center gap-1 text-sm text-parchment underline decoration-rule-strong underline-offset-4 hover:decoration-parchment"
 
-/** A link to the public agent rules, in a new tab. */
-function DotfilesLink() {
+function WorkflowLink() {
   return (
-    <a
-      href={DOTFILES_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      {...linkEvent(DOTFILES_URL)}
-      class={FACT_LINK}
-    >
-      spy4x/dotfiles
-      <NewTabHint />
+    <a href={WORKFLOW_PATH} {...linkEvent(WORKFLOW_PATH)} class={FACT_LINK}>
+      {WORKFLOW_LABEL}
     </a>
   )
 }
@@ -168,7 +157,7 @@ export default define.page(function WhyNotJustAi() {
                 <Fact term="AI tools">
                   {/* Link on its own line: no rewrap when the font loads (#490). */}
                   <span class="block">{AI_TOOLS_FACT}</span>
-                  <DotfilesLink />
+                  <WorkflowLink />
                 </Fact>
                 <Fact term="Prices">
                   <ul data-price-rows class="space-y-2">
@@ -296,8 +285,7 @@ export default define.page(function WhyNotJustAi() {
                   {processSteps().map((s) => <li key={s}>{s}</li>)}
                 </ol>
                 <p>
-                  {RULES_WHY} {RULES_LINE_BEFORE} <DotfilesLink />
-                  {RULES_LINE_AFTER}
+                  {RULES_WHY} See <WorkflowLink />.
                 </p>
                 <p>
                   <a
@@ -427,23 +415,11 @@ export default define.page(function WhyNotJustAi() {
   )
 })
 
-/** The table's method sentence, with "my public agent rules" linking them. */
-const [METHOD_BEFORE, METHOD_AFTER] = COMPARISON_METHOD.split(
-  COMPARISON_RULES_LINK,
-)
+const [METHOD_BEFORE, METHOD_AFTER] = COMPARISON_METHOD.split(WORKFLOW_LABEL)
 const COMPARISON_METHOD_NODE = (
   <>
     {METHOD_BEFORE}
-    <a
-      href={DOTFILES_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      {...linkEvent(DOTFILES_URL)}
-      class={FACT_LINK}
-    >
-      {COMPARISON_RULES_LINK}
-      <NewTabHint />
-    </a>
+    <WorkflowLink />
     {METHOD_AFTER}
   </>
 )

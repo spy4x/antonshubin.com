@@ -29,6 +29,29 @@ import { promise, promises } from "../lib/promises.ts"
 const PAGE = WHY_NOT_JUST_AI_PATH
 const URL_OF_PAGE = `https://antonshubin.com${PAGE}`
 
+siteTest(
+  "the AI tools card, comparison and process link the workflow in the same tab",
+  async (site) => {
+    const html = await site.html(PAGE)
+    for (
+      const section of [
+        slice(html, 'aria-label="The short answer"', "</dd>"),
+        slice(html, 'id="wna-compare"', "</section>"),
+        slice(html, 'id="wna-bill"', "</section>"),
+      ]
+    ) {
+      const link = section.match(
+        /<a href="\/tools\/dotfiles"[^>]*>my AI agent workflow<\/a>/,
+      )?.[0]
+      assert(link, "missing AI agent workflow link in " + section.slice(0, 20))
+      assert(!link.includes(" target="), link)
+      assert(link.includes('data-umami-event="cta"'), link)
+      assert(link.includes('data-umami-event-place="body"'), link)
+      assert(link.includes('data-umami-event-target="/tools/dotfiles"'), link)
+    }
+  },
+)
+
 /** Registers a test that gets a running copy of the built site and always stops it. */
 function siteTest(name: string, fn: (site: Site) => Promise<void>) {
   Deno.test(name, async () => {
