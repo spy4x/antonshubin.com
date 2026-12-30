@@ -5,12 +5,12 @@ import { NewTabHint } from "../components/new-tab-hint.tsx"
 import { eventAttrs } from "../content/analytics.ts"
 import { NEW_TAB_LABEL } from "../content/book.ts"
 import {
-  EMBED_TIMEOUT_MS,
   type EmbedState,
   embedUrl,
   INITIAL_EMBED_HEIGHT_PX,
   isEmbedBookedMessage,
   isEmbedHeightMessage,
+  watchEmbedTimeout,
 } from "../meet-embed.ts"
 import type { UmamiTracker } from "./site-search.tsx"
 
@@ -24,7 +24,7 @@ function track(name: string): void {
  * nothing below it moves when the frame arrives. After hydration the `message` listener is
  * attached first and only then is the iframe inserted, so the scheduler's first height cannot
  * arrive before anyone listens. The frame stays invisible behind the box until that first valid
- * message, then replaces it at the reported height. Without one within `EMBED_TIMEOUT_MS` the box
+ * message, then replaces it at the reported height. After a full visible wait without one, the box
  * says the calendar did not load and offers the scheduler in a new tab (a refused frame still
  * fires `load`, so the message, not `load`, is the only proof); a message that arrives later
  * still shows the calendar. Without JavaScript the box shows the new-tab link instead.
@@ -65,15 +65,14 @@ export function MeetEmbed({ scheduleUrl }: { scheduleUrl: string }) {
       }
     }
     globalThis.addEventListener(`message`, onMessage)
-    const timer = setTimeout(() => {
-      if (current.current !== `loading`) return
+    const stopTimeout = watchEmbedTimeout(document, current, () => {
       setState(`failed`)
       track(`calendar-failed`)
-    }, EMBED_TIMEOUT_MS)
+    })
     const dark = document.documentElement.classList.contains(`dark`)
     setUrl(embedUrl(scheduleUrl, dark ? `dark` : `light`))
     return () => {
-      clearTimeout(timer)
+      stopTimeout()
       globalThis.removeEventListener(`message`, onMessage)
     }
   }, [embedOrigin, scheduleUrl])

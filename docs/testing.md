@@ -116,11 +116,15 @@ as in Seed. It runs every Woodpecker step above, the browser shards and
 link to NTFY with the `ntfy_url`, `ntfy_topic` and `ntfy_token` secrets, which
 must be allowed on the `cron` event. A red nightly run blocks nothing.
 
+Woodpecker also accepts a cron named `hourly` on `main` only. It runs the same
+build and tests as `nightly` without sending notifications. No hourly run is
+scheduled. To undo support, revert the change that added the `hourly` filter.
+
 A separate `weekly-numbers` step runs only on the Sunday `weekly-numbers` cron
 and only runs `deno task weekly-numbers`. When it fails, `notify-weekly-numbers`
-pushes the pipeline's link to NTFY; every other step names the `nightly` cron,
-so none runs on that trigger. See `docs/weekly-numbers.md` for the env vars it
-needs and the one-time Woodpecker cron setup.
+pushes the pipeline's link to NTFY. No build or tests run on that trigger. See
+`docs/weekly-numbers.md` for the env vars it needs and the one-time Woodpecker
+cron setup.
 
 A change under `seed-site/` also runs `.woodpecker/seed-site.yml`, a workflow
 apart from the steps above: Seed's own `install`, `check` and `integration`
@@ -426,16 +430,16 @@ last compound of the selector (`section .c:visible`) or use
   contact card keeps the email address on one line inside its column, with no
   sideways scroll.
 - Tool page layout (#675), measured as box edges:
-  `test/tool-frame.browser.test.ts` (every tool page's top line is one line at
-  1440px, 12px above the `<h1>`, clear of the hero media),
+  `test/tool-frame.browser.test.ts` (every product page's top line is one line
+  at 1440px, 12px above the `<h1>`, clear of the hero media),
   `test/tools/zond.browser.test.ts` (at 390px no curl line breaks inside a word,
   and the diagram is the one-column version with labels at least 12px tall),
   `test/tools/caldav-tasks-web.browser.test.ts` (the task file follows the chips
   at 390px with the note after it; both "What was tested" tables put the status
   at one x), `test/tools/ts-libs.browser.test.ts` ("Run the example" wraps
   inside its box with the copied text unchanged; the package focus ring stays
-  clear of the name) and `test/tools/dotfiles.browser.test.ts` (the Source
-  column starts where its header does).
+  clear of the name) and `test/tools/dotfiles.browser.test.ts` (the workflow
+  fits at 360px and the team link works without scripts by keyboard and mouse).
 - `test/analytics.browser.test.ts` (#318): `post-read` counts once, only when
   the end of a post has been on screen and 15 s have passed (Playwright's fake
   clock), and the not-found page counts `not-found`. It, `lead-form` (brief

@@ -85,7 +85,12 @@ export default define.page(async function OkoPage(ctx) {
 })
 ```
 
-`ToolFrame` renders, in order: the head and JSON-LD (`ToolJsonLd`:
+A `workflow` entry keeps its post associations for links from the posts. Its
+frame shows the Tools link and status above the page’s own content, without
+product details, media, a booking band or More tools. Other tools can still
+recommend it. Its hub card links the page through its name alone.
+
+For products, `ToolFrame` renders, in order: the head and JSON-LD (`ToolJsonLd`:
 `SoftwareSourceCode`, `SoftwareApplication` for a `deployable` tool, and a
 `VideoObject` once `clip.video` is set), the "‹ Tools" back link, `ToolHero`
 (the top line `name · job · StatusMark` above a `headline`, and only the

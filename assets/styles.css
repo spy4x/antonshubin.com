@@ -554,9 +554,10 @@ body {
 /* A skipped section's placeholder must not be shorter than the section on a
    phone: its links keep their real offsets, so they would sit on top of the
    next section's links, and Lighthouse's touch-target audit fails (#615). The
-   client work cards, the reviews, the timeline and the closing band stack at
-   390px (about 80rem, 57rem, 46rem and 73rem);
-   test/home-lcp.browser.test.ts guards them. */
+   client work cards, the reviews and the timeline stack at 390px (about
+   80rem, 57rem and 46rem). The closing band can reach 1240px at 390px
+   before fonts load and 1284px at 360px after scrolling.
+   test/home-lcp.browser.test.ts checks all sections at 390px. */
 @media (max-width: 1023px) {
   [data-home-section][data-home-section="work"] {
     contain-intrinsic-size: auto 84rem;
@@ -568,7 +569,7 @@ body {
     contain-intrinsic-size: auto 50rem;
   }
   [data-home-section][data-home-section="cta"] {
-    contain-intrinsic-size: auto 76rem;
+    contain-intrinsic-size: auto 81rem;
   }
 }
 [data-home-section]:not([data-home-section="hero"], [data-home-section="cta"]) {

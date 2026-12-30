@@ -215,7 +215,11 @@ function allCards(fonts: string): OgCard[] {
       card(`projects/${p.slug}.png`, projectHeadline(p), caseDescription(p))
     ),
     ...tools.map((t) =>
-      card(`tools/${t.slug}.png`, `${t.name}: ${t.job}`, ogSubtitle(t.summary))
+      card(
+        `tools/${t.slug}.png`,
+        t.kind === "workflow" ? t.name : `${t.name}: ${t.job}`,
+        ogSubtitle(t.summary),
+      )
     ),
     card(
       "tools.png",

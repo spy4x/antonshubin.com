@@ -54,8 +54,9 @@ export type ToolStatus =
   | "paused"
   | "archived"
 
-/** What kind of thing a tool is: decides nothing on the page yet but its label. */
+/** Workflows describe a process and omit the product sections of the frame. */
 export type ToolKind =
+  | "workflow"
   | "library"
   | "component-library"
   | "service"
@@ -774,62 +775,16 @@ export const tools: Tool[] = [
   },
   {
     slug: "dotfiles",
-    name: "dotfiles",
-    job: "my AI-agent setup and Linux workstation, as code",
-    summary:
-      "I run several AI coding agents at once, in Claude Code, OpenCode and DSH (a DeepSeek harness). Their rules, skills, agents and settings are written once, in ai-harnesses/, and deno task ai renders them into the format each harness reads. The rest of the repository is the workstation those agents run on: the apps, the shell, the config files synced into my home directory, and the kernel and systemd limits a dozen parallel agent sessions need.",
-    kind: "cli",
+    name: "My AI agent workflow",
+    pageTitle: "My AI agent workflow",
+    job: "How I check the code AI agents write and limit what they spend",
+    summary: "How I check the code AI agents write and limit what they spend.",
+    kind: "workflow",
     status: "in-use",
-    repo: "spy4x/dotfiles",
-    headline: "One rules file, every harness.",
-    lede:
-      "I run several AI coding agents at once, in Claude Code, OpenCode and DSH (a DeepSeek harness). Their rules, skills, agents and settings are written once, and one command renders them into the format each harness reads.",
-    clip: {
-      title: "Keeping three AI harnesses in sync",
-      caption:
-        "58\u00a0s, with captions and music: one folder of rules rendered for Claude Code, OpenCode and DSH, where a one-line edit reaches all three, a hand edit to one copy fails the check, and deno task ai puts it back in sync.",
-      poster: {
-        src: "/video/tools/dotfiles/poster.webp",
-        srcset:
-          "/video/tools/dotfiles/poster-640.webp 640w, /video/tools/dotfiles/poster.webp 1280w",
-        alt:
-          "A terminal split in three: the same reviewer agent as Claude Code's reviewer.md, OpenCode's reviewer.md and DSH's agent.cordis.yml, each in its tool's own format.",
-        width: 1280,
-        height: 800,
-      },
-      video: { duration: "PT58S", uploadDate: "2026-10-22" },
-    },
-    quickStart: {
-      label: "Compare your harnesses with mine (needs Deno, writes nothing)",
-      command:
-        "git clone https://github.com/spy4x/dotfiles && cd dotfiles && deno task ai --check",
-    },
-    usedFor:
-      "This is how I run AI agents on real work, on my own machine. It is that machine's live config: a merged change is not done until it is applied there.",
-    proofLinks: [
-      {
-        label: "The global agent rules",
-        href:
-          "https://github.com/spy4x/dotfiles/blob/main/ai-harnesses/AGENTS.md",
-      },
-      {
-        label: "How the rendering works",
-        href:
-          "https://github.com/spy4x/dotfiles/blob/main/ai-harnesses/README.md",
-      },
-    ],
-    ci: { provider: "woodpecker", repoId: 13 },
     posts: [
       "ai-coding-agent-setup",
       "deno-fmt-lint-ci-and-ai-agents",
       "designing-screens-with-ai-expert-roles",
-    ],
-    useIf: [
-      "You want a working example of one rules source driving several AI coding agents.",
-      "You want a Linux workstation set up by script.",
-    ],
-    dontUseIf: [
-      "You want a framework: these are my own settings, not a configurable product.",
     ],
   },
   {

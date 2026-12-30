@@ -159,6 +159,25 @@ siteTest(
   },
 )
 
+for (const [alias, to] of [["/works", "/work"], ["/services", "/catalog"]]) {
+  siteTest(
+    `page alias ${alias} answers one 301 to ${to}, query string kept`,
+    async (site) => {
+      const query = "?utm_source=x&ref=y"
+      for (const from of [alias, `${alias}/`]) {
+        const res = await site.get(from + query)
+        await res.body?.cancel()
+        assertEquals(res.status, 301, from)
+        const location = res.headers.get("location")?.replace(site.origin, "")
+        assertEquals(location, to + query, from)
+      }
+      const landed = await site.get(to + query)
+      await landed.body?.cancel()
+      assertEquals(landed.status, 200, to)
+    },
+  )
+}
+
 siteTest("the free audit carries no deadline anywhere", async (site) => {
   for (
     const path of [
