@@ -42,3 +42,7 @@ just AI. `test/services.test.ts` checks the built pages;
 card alignment and the timeline's link names. An `alsoCovers` entry may name a
 blog post (`post`), linked by its title under the entry's text;
 `lib/catalog.test.ts` fails on a slug with no post.
+
+Only the SaaS MVP page introduces Pursekin as my own app before the three client
+cards under "Work under this service". It links to the app's tool page, its
+cloud plans and the article on when to use a SaaS starter.

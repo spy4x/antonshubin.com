@@ -174,6 +174,39 @@ siteTest(
 )
 
 siteTest(
+  "only the MVP service shows my app before three client cards and links to the starter article and back",
+  async (site) => {
+    const article = "/blog/saas-boilerplate-for-your-mvp"
+    const links = ["/tools/pursekin", "https://pursekin.com/pricing", article]
+    const service = `/catalog/${SAAS_MVP_SLUG}`
+    const main = pageBody(await site.html(service))
+    const work = main.match(/id="service-work"[^>]*>([\s\S]*?)<\/section>/)
+    assert(work, "missing MVP work section")
+    const [proof, cards] = work[1].split("<ul")
+    for (const href of links) {
+      assert(proof.includes(`href="${href}"`), href)
+    }
+    const text = visibleText(proof)
+    assert(text.includes("my family finance app"))
+    assert(text.includes("same starter"))
+    assert(text.includes("paid cloud plans through Stripe"))
+    const list = cards.split("</ul>")[0]
+    assertEquals(count(list, /<li\b/g), 3)
+    assertEquals(count(list, /href="\/work\//g), 3)
+    const post = pageBody(await site.html(article))
+    assert(post.includes(`href="${service}"`))
+
+    for (const { slug } of catalogItems) {
+      if (slug === SAAS_MVP_SLUG) continue
+      const other = pageBody(await site.html(`/catalog/${slug}`))
+      for (const href of links) {
+        assertFalse(other.includes(`href="${href}"`), slug)
+      }
+    }
+  },
+)
+
+siteTest(
   "the index lists the four services as cards with one details link each and no Talk about this",
   async (site) => {
     const html = await site.html("/catalog")
