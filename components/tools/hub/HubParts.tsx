@@ -191,7 +191,7 @@ function TopLine({ tool }: { tool: Tool }) {
 export function ToolHubCard(
   { tool, media }: { tool: Tool; media: boolean },
 ) {
-  const proof = tool.usedFor && firstSentence(tool.usedFor)
+  const proof = tool.usedFor ? firstSentence(tool.usedFor) : tool.standing
   return (
     <li data-tool={tool.slug} class="flex">
       <Card class="flex w-full flex-col gap-4 p-4 sm:p-5">

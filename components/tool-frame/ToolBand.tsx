@@ -107,7 +107,35 @@ export function ToolBand(
           </h3>
           {yourself ?? (
             <div class="mt-2 space-y-4">
-              <p class="text-graphite">{yourselfLine(tool)}</p>
+              {tool.live && tool.selfHost
+                ? (
+                  <p class="text-graphite">
+                    <a
+                      href={tool.live.href}
+                      class={FACT_LINK}
+                      {...eventAttrs("outbound", {
+                        to: "live",
+                        item: tool.slug,
+                        place: "band",
+                      })}
+                    >
+                      Use the paid cloud
+                    </a>{" "}
+                    or run it free on your server with the{" "}
+                    <a
+                      href={tool.selfHost.href}
+                      class={FACT_LINK}
+                      {...eventAttrs("outbound", {
+                        to: "website",
+                        item: tool.slug,
+                        place: "band",
+                      })}
+                    >
+                      {tool.selfHost.label}
+                    </a>.
+                  </p>
+                )
+                : <p class="text-graphite">{yourselfLine(tool)}</p>}
               {tool.registry && (
                 <InstallLine tool={tool} id={`band-install-${tool.slug}`} />
               )}

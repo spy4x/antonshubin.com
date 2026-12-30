@@ -1,5 +1,5 @@
 import CopyButton from "../islands/CopyButton.tsx"
-import type { Tool } from "../lib/tools.ts"
+import type { Tool, ToolRegistry } from "../lib/tools.ts"
 import { eventAttrs } from "../lib/analytics.ts"
 
 /**
@@ -22,9 +22,12 @@ export const COPY_LABEL_WIDTH = "min-w-32"
  * reads the command's text through it.
  */
 export function InstallLine(
-  { tool, id }: { tool: Tool; id: string },
+  { tool, id, registry = tool.registry }: {
+    tool: Tool
+    id: string
+    registry?: Pick<ToolRegistry, "name" | "version" | "published" | "install">
+  },
 ) {
-  const { registry } = tool
   if (!registry) return null
   return (
     <div data-install={registry.published ? "available" : "not-yet"}>
@@ -36,7 +39,7 @@ export function InstallLine(
       >
         <code
           id={id}
-          class={`text-sm break-words ${
+          class={`text-sm wrap-anywhere ${
             registry.published ? "text-parchment" : "text-graphite"
           }`}
         >
