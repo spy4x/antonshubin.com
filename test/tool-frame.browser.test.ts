@@ -30,6 +30,44 @@ import { tools } from "../lib/tools.ts"
  */
 const ZOOM_READY = "img[data-lightbox-zoom]"
 
+Deno.test("Pursekin keeps the demo beside Open and before GitHub on the first phone screen", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    await page.goto(`${site.origin}/tools/pursekin`)
+    await page.evaluate(() => document.fonts.ready)
+    const links = page.locator("[data-tool-hero] a")
+    assertEquals(
+      await links.evaluateAll((nodes) =>
+        nodes.map((n) => n.getAttribute("href"))
+      ),
+      [
+        "https://pursekin.com",
+        "https://demo.pursekin.com",
+        "https://github.com/spy4x/pursekin",
+      ],
+    )
+    const [open, demo, repo] = await links.evaluateAll((nodes) =>
+      nodes.map((n) => n.getBoundingClientRect().toJSON())
+    )
+    assert(
+      open.right <= demo.left && open.top < demo.bottom &&
+        demo.top < open.bottom,
+      "demo beside Open",
+    )
+    for (const box of [open, demo, repo]) {
+      assert(box.height >= 44 && box.bottom <= 844, "first-screen tap target")
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
 Deno.test("the shared tool page check finds no axe violation, sideways scroll or extra h1 on a page without and with hero media", async () => {
   const site = await startSite({
     // Book renders only with a booking URL; RFC 2606 host.

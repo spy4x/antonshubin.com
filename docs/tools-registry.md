@@ -47,9 +47,10 @@ the oldest version fetch and, when some were never fetched, how many were
 (`checkedLabel()`). Nothing is kept across a restart. `/tools` and `/tools/*`
 are cached for an hour so a refresh reaches visitors (`lib/cache-control.ts`).
 
-rostok skips version refresh so its install command matches the catalog. When
-updating its version and command, run `deno run -A scripts/rostok-catalog.ts`
-and commit both the catalog and the stack list fixture.
+rostok skips version refresh so its binary installer in the hero and the Deno
+alternative in the band and on the hub match the catalog. When updating its
+version and command, run `deno run -A scripts/rostok-catalog.ts` and commit both
+the catalog and the stack list fixture.
 
 preact-components has no `latestFrom`: its version and install command are the
 `@spy4x/preact-ui` pin in `deno.json` (`importedVersion()`), the release the
@@ -98,18 +99,19 @@ For products, `ToolFrame` renders, in order: the head and JSON-LD (`ToolJsonLd`:
 media it spans both columns from 1024px, so a long job stays on one line; the
 `<h1>`; the lede, which `toolLede()` takes from `lede`, `usedFor`, `standing` or
 the summary's first sentences, and which "What it is" never repeats; at most one
-secondary button for `live` with "View on GitHub", the hero media and an
-optional line under the actions, which `lineFirst` puts above the media on a
-phone), the page's middle, `ToolDetails` ("Where it stands" from
+secondary button for `live`, an optional `demo` link, "View on GitHub", the hero
+media and an optional line under the actions, which `lineFirst` puts above the
+media on a phone), the page's middle, `ToolDetails` ("Where it stands" from
 `works`/`notYet`, plus the optional `knownIssue`, or the page's `beside`, the
 sticky "Tool facts" card `ToolFacts` (with a "Built on" row linking the
 starter's page when the entry sets `builtOn`), "Use it if", "Skip it if" and
 "Posts about it"), `ToolBand` ("Two ways to use it": the install or quick-start
 command and "View on GitHub" beside the catalog price and the page body's only
-Book) and `ToolMore` (three tools: the tool's entry in `MORE_TOOLS` in
-`components/tool-frame/ToolMore.tsx`, hand-picked by what a visitor of that tool
-wants next, unless the page passes its own `more`). A custom page that keeps the
-default middle renders `DefaultMiddle`
+Book). With `live` and `selfHost`, the band links the paid cloud and free
+hosting guide first. The frame ends with `ToolMore` (three tools: the tool's
+entry in `MORE_TOOLS` in `components/tool-frame/ToolMore.tsx`, hand-picked by
+what a visitor of that tool wants next, unless the page passes its own `more`).
+A custom page that keeps the default middle renders `DefaultMiddle`
 (`components/tool-frame/DefaultMiddle.tsx`) as its children. Props `hero`,
 `beside` and `band` change only what those parts document. `knownIssue`
 (`{ text, link }`) is one line under "Works today": the library's `known-issue`

@@ -60,6 +60,22 @@ Deno.test("the rostok hero names its install command with a visible Install labe
     const start = page.indexOf("data-tool-hero")
     const hero = page.slice(start, page.indexOf("</header>", start))
     assert(
+      hero.includes(
+        `curl -fsSL https://raw.githubusercontent.com/spy4x/rostok/main/install.sh | sh -s -- ${rostokCatalog.version}`,
+      ),
+      "binary installer",
+    )
+    assert(/Linux.*macOS.*no Deno/i.test(visibleText(hero)), "platforms")
+    assert(
+      page.slice(page.indexOf("data-closing-band")).includes(
+        rostok.registry!.install,
+      ),
+      "Deno alternative",
+    )
+    for (const command of ["rostok upgrade", "rostok llms"]) {
+      assert(visibleText(page).includes(command), command)
+    }
+    assert(
       /<p id="install-rostok-label"[^>]*>Install<\/p>/.test(hero),
       "no visible Install label in the hero",
     )

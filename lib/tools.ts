@@ -220,6 +220,9 @@ export interface Tool {
    * nothing to open.
    */
   live?: ToolLink
+  /** A separate demo beside the live site and a free alternative to its paid cloud. */
+  demo?: ToolLink
+  selfHost?: ToolLink
   /** Absent for a repository with no Woodpecker pipeline: no CI pill. */
   ci?: ToolCi
   /** The packages a multi-package tool publishes, in the order its README lists them. */
@@ -808,7 +811,7 @@ export const tools: Tool[] = [
       "A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Live at pursekin.com with sign-up open, and free to run on your own server under AGPL-3.0. Built on Seed, my SaaS starter.",
     kind: "app",
     status: "beta",
-    standing: "Live at pursekin.com, with sign-up open.",
+    standing: "Sign-up is open.",
     deployable: true,
     appCategory: "FinanceApplication",
     catalogSlug: "zero-to-production-saas-mvp",
@@ -818,19 +821,23 @@ export const tools: Tool[] = [
     builtOn: "seed",
     headline: "Every currency, one total, for the whole household.",
     lede:
-      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies. It is live: use the cloud, or run it free on your own server.",
+      "Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies. Sign-up is open. Use the paid cloud or run it free on your own server.",
     pageTitle: "Pursekin: a budget app for many currencies",
     website: "https://pursekin.com",
     live: { label: "Open pursekin.com", href: "https://pursekin.com" },
+    demo: { label: "Try the demo", href: "https://demo.pursekin.com" },
+    selfHost: {
+      label: "Docker Compose guide",
+      href: "https://pursekin.com/docs/self-host",
+    },
     proofLinks: [
-      { label: "Try the demo", href: "https://demo.pursekin.com" },
       { label: "See the price", href: "https://pursekin.com/pricing" },
     ],
     // A still: the clip's title and end cards say Financy, the old name.
     clip: {
-      title: "Pursekin: four currencies in one household, one total in euros",
+      title: "Pursekin: baht, pounds and euros in one household",
       caption:
-        "One household with accounts in baht, pounds, euros and dollars, and one total in euros. The figures are sample data.",
+        "One household with accounts in baht, pounds and euros, and one total in euros. The figures are sample data.",
       poster: {
         src: "/video/tools/pursekin/poster.webp",
         srcset:

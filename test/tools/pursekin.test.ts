@@ -16,7 +16,30 @@ Deno.test("the Pursekin page says it is live, links its site, demo and pricing, 
     )
     const page = pageBody(html)
     const text = visibleText(page)
-    assert(text.includes("It is live: use the cloud"), "not said to be live")
+    const start = page.indexOf("data-tool-hero")
+    const hero = page.slice(start, page.indexOf("</header>", start))
+    assert(visibleText(hero).includes("Sign-up is open"), "sign-up in hero")
+    const caption = visibleText(
+      hero.match(/<figcaption.*?<\/figcaption>/s)?.[0] ?? "",
+    )
+    assert(
+      caption.includes("baht, pounds and euros") &&
+        !caption.includes("dollars"),
+      caption,
+    )
+    const band = page.slice(
+      page.indexOf('data-tool-door="yourself"'),
+      page.indexOf('data-tool-door="build"'),
+    )
+    assertEquals([...band.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), [
+      "https://pursekin.com",
+      "https://pursekin.com/docs/self-host",
+      "https://github.com/spy4x/pursekin",
+    ])
+    assert(
+      /paid cloud.*free.*Docker Compose/i.test(visibleText(band)),
+      visibleText(band),
+    )
     assert(!/not ready|being rebuilt|being built now|Financy/i.test(text), text)
     for (
       const href of [

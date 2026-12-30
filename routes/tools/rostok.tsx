@@ -46,6 +46,14 @@ function ThreeCommands() {
           </li>
         ))}
       </ol>
+      <p class="mt-4 text-graphite leading-relaxed">
+        Run <code>rostok upgrade</code>{" "}
+        to replace the binary with the latest release. <code>rostok llms</code>
+        {" "}
+        writes <code>llms.txt</code>{" "}
+        for AI assistants. It lists your services, where they run and how an
+        assistant may use them.
+      </p>
     </section>
   )
 }
@@ -78,12 +86,25 @@ function WhatYouGet() {
 export default define.page(async function RostokPage(ctx) {
   const data = await loadToolPage("rostok")
   if (!data) return <NotFound pathname={ctx.url.pathname} />
+  const version = data.tool.registry!.version
   return (
     <ToolFrame
       data={data}
       currentPath={ctx.url.pathname}
       hero={{
-        children: <InstallLine tool={data.tool} id="install-rostok" />,
+        children: (
+          <InstallLine
+            tool={data.tool}
+            id="install-rostok"
+            registry={{
+              name: "GitHub (Linux and macOS, no Deno required)",
+              published: true,
+              version,
+              install:
+                `curl -fsSL https://raw.githubusercontent.com/spy4x/rostok/main/install.sh | sh -s -- ${version}`,
+            }}
+          />
+        ),
         lineFirst: true,
       }}
     >

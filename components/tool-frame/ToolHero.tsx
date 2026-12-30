@@ -142,7 +142,11 @@ export function ToolHero(
         >
           {lede}
         </p>
-        <div class="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <div
+          class={tool.demo
+            ? "mt-7 flex flex-wrap items-center gap-x-4 gap-y-2"
+            : "mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6"}
+        >
           {button && (
             <Button
               href={button.href}
@@ -152,11 +156,24 @@ export function ToolHero(
                 place: "hero",
               })}
               size="lg"
-              class="w-full sm:w-auto"
+              class={tool.demo ? undefined : "w-full sm:w-auto"}
             >
               {button.label}
               <IconArrowRight class="size-4" />
             </Button>
+          )}
+          {tool.demo && (
+            <a
+              href={tool.demo.href}
+              {...eventAttrs("outbound", {
+                to: "demo-app",
+                item: tool.slug,
+                place: "hero",
+              })}
+              class={`${FACT_LINK} inline-flex min-h-11 items-center`}
+            >
+              {tool.demo.label}
+            </a>
           )}
           {repo && (
             <a
@@ -166,7 +183,9 @@ export function ToolHero(
                 item: tool.slug,
                 place: "hero",
               })}
-              class={FACT_LINK}
+              class={tool.demo
+                ? `${FACT_LINK} inline-flex min-h-11 items-center`
+                : FACT_LINK}
             >
               View on GitHub
             </a>

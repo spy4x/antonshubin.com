@@ -170,6 +170,7 @@ siteTest(
     const cards = SECTIONS.filter((s) => s.kind !== "line").flatMap((s) =>
       s.slugs
     )
+    assert(visibleText(entry(html, "pursekin")).includes("Sign-up is open"))
     for (const slug of cards) {
       const t = tools.find((t) => t.slug === slug)!
       const card = entry(html, slug)

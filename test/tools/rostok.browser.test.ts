@@ -74,6 +74,13 @@ Deno.test("at 390x844 the rostok install line sits on the first screen, above th
     await page.goto(`${site.origin}/tools/rostok`)
     const install = await page.locator("[data-tool-hero] [data-install]")
       .boundingBox()
+    assert(
+      await page.locator("#install-rostok").evaluate((el) =>
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().right <= innerWidth
+      ),
+      "installer fits the phone",
+    )
     const media = await page.locator("[data-tool-media]").boundingBox()
     assert(
       install!.y + install!.height <= 844,
