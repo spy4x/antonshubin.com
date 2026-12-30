@@ -186,9 +186,13 @@ describe(`the why-not-just-ai page`, () => {
     const text = plain(slice(html, `<table`, `</section>`))
     for (const word of [`Yes`, `Partial`, `No`]) expect(text).toContain(word)
     expect(text).toContain(`Checked on November 9, 2026.`)
-    expect(slice(html, `<table`, `</section>`)).toContain(
-      `href="https://github.com/spy4x/dotfiles"`,
-    )
+    expect(text).toContain(`what I measured in the two posts linked here`)
+  })
+
+  it(`does not link to private dotfiles or describe the rules as public`, async () => {
+    const html = await why()
+    expect(html.match(/href="[^"]*dotfiles[^"]*"/g)).toBeNull()
+    expect(plain(html)).not.toMatch(/rules for them are public|public agent rules|mine are public/i)
   })
 
   it(`shows the five questions its FAQPage lists, who pays for the AI tools and hourly billing among them`, async () => {
@@ -342,12 +346,11 @@ describe(`the why-not-just-ai page`, () => {
     }
   })
 
-  it(`sets one analytics event on each link, as the old page did`, async () => {
+  it(`sets one analytics event on each link`, async () => {
     const html = await why(`https://meet.example.com/intro`)
     const all = events(html)
 
-    expect(all.slice(0, 7)).toEqual([
-      `outbound to=github`,
+    expect(all.slice(0, 6)).toEqual([
       ...OFFERS.map((offer) => `cta place=card target=/catalog/${offer.slug}`),
       `book place=card`,
       `brief place=card`,
