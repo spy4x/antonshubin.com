@@ -14,7 +14,7 @@ import {
   MCP_TOOLS,
 } from "../../components/tools/caldav-mcp/data.ts"
 
-/** The 13 tools caldav-mcp 1.6.0's `tools/list` answers, in the page's order. */
+/** The 13 tools caldav-mcp 3.1.0's `tools/list` answers, in the page's order. */
 const NAMES = [
   "query_todos",
   "get_todo",
@@ -30,6 +30,36 @@ const NAMES = [
   "make_calendar",
   "delete_calendar",
 ]
+
+const calendar = tool("caldav-mcp")
+
+Deno.test("web and phone clients can sign in to the remote MCP server with OAuth", () => {
+  for (const term of ["remote", "OAuth"]) {
+    assert(calendar.job.includes(term), term)
+  }
+  for (const term of ["Web", "phone", "OAuth"]) {
+    assert(calendar.lede?.includes(term), term)
+  }
+})
+
+Deno.test("the calendar connection needs Basic authentication and cannot use OAuth", () => {
+  assert(calendar.lede?.includes("username and password"))
+  assert(calendar.useIf?.join(" ").includes("Basic"))
+  assert(calendar.dontUseIf?.join(" ").includes("OAuth"))
+})
+
+Deno.test("the overview covers cross-calendar search, read-only subscriptions and Docker", () => {
+  assert(calendar.summary.includes("all calendars"))
+  assert(calendar.summary.includes("subscriptions"))
+  assert(calendar.summary.includes("read-only"))
+  assert(calendar.runtime?.includes("Docker"))
+  assert(calendar.runtime?.includes("no npm install"))
+})
+
+Deno.test("the desktop example grants access to the HTTP setting in 3.1.0", () => {
+  assertEquals(CONFIG_VERSION, "3.1.0")
+  assert(DESKTOP_CONFIG.includes(",CALDAV_ALLOW_HTTP,"))
+})
 
 Deno.test("the reference lists caldav-mcp's 13 tools; read-only keeps its five read tools and no-delete drops the three deletes", () => {
   assertEquals(MCP_TOOLS.map((t) => t.name), NAMES)
@@ -54,6 +84,7 @@ Deno.test("the caldav-mcp page renders the frame, the 13 tool rows with their No
     const html = await site.html("/tools/caldav-mcp")
     assertToolFrame(tool("caldav-mcp"), html)
     const page = pageBody(html)
+    assert(visibleText(page).includes(calendar.summary), "missing overview")
 
     // One row per tool, in order, each a <details> whose summary sends tool-try.
     const rows = [...page.matchAll(/data-mcp-tool="([^"]+)"/g)].map((m) => m[1])
@@ -156,22 +187,39 @@ const QUOTED = String.raw`(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`
  * description is quoted strings joined by `+`. A tool whose description has another shape
  * is not found, so the comparison below fails on it.
  */
-function registered(source: string): [string, string][] {
+function registered(source: string, deletes: string): [string, string][] {
   const call = new RegExp(
-    `name: '([^']+)',\\s*description:\\s*((?:${QUOTED}\\s*\\+?\\s*)+),`,
+    `name: '([^']+)',[^]*?description:\\s*((?:${QUOTED}\\s*\\+?\\s*)+),`,
     "g",
   )
-  return [...source.matchAll(call)].map(([, name, expression]) => [
+  const tools = [...source.matchAll(call)].map<[string, string]>((
+    [, name, expression],
+  ) => [
     name,
     [...expression.matchAll(new RegExp(QUOTED, "g"))]
       .map(([q]) => q.slice(1, -1).replace(/\\(.)/g, "$1")).join(""),
   ])
+  // Event and task deletes share a registration template keyed by item kind.
+  for (
+    const [, kind] of source.matchAll(
+      /registerDeleteTool\(mcp, engine, '(\w+)'\)/g,
+    )
+  ) {
+    const entry = deletes.match(
+      new RegExp(kind + String.raw`: \{\s*tool: '([^']+)',\s*item: '([^']+)'`),
+    )
+    const template = deletes.match(/name: tool,[^]*?description: `([^`]+)`/)
+    assert(entry && template, kind)
+    tools.push([entry[1], template[1].replace("${item}", entry[2])])
+  }
+  return tools
 }
 
 Deno.test("the page's 13 MCP tools carry the names and descriptions caldav-mcp registers at the pinned version", async () => {
+  const deletes = await readFixture("caldav-mcp", "tools/delete.ts")
   const upstream = (await Promise.all(
     [`todos`, `events`, `calendars`].map(async (file) =>
-      registered(await readFixture(`caldav-mcp`, `tools/${file}.ts`))
+      registered(await readFixture(`caldav-mcp`, `tools/${file}.ts`), deletes)
     ),
   )).flat()
   assertEquals(upstream.length, 13)
