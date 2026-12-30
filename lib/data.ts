@@ -190,7 +190,7 @@ export const projects = {
       externalURL: "https://darechat.me",
       role: "Tech Lead & Architect",
       description:
-        "Real-time multiplayer Truth or Dare game for Russian-speaking audiences, live at darechat.me. Built for founder Rustam Zaripov in 2022 with a backend-first architecture in one Nx monorepo: two NestJS APIs on Express (public REST + admin) using CQRS handlers, Swagger-documented at darechat.me/api, Socket.IO chat scaled across nodes via the Redis pub/sub adapter, Firebase auth + storage + FCM push notifications, Google Cloud Vision for user-uploaded image moderation, and Prisma on PostgreSQL. JWT-bearer auth across both APIs, custom Nx libraries for shared command/query handlers, and MinIO-compatible media storage. The marketing site (SvelteKit) and an Angular web app consume the same public REST API that mobile clients do — iOS and Android apps live in the founder's separate repos.",
+        "I designed the backend for DareChat, a real-time multiplayer game for Russian speakers. I gave the apps and the admin tools separate APIs. Players could chat even when they connected to different servers. The game checked uploaded pictures automatically.\n\nBuilt for founder Rustam Zaripov in 2022, the game is live at darechat.me. The marketing site (SvelteKit) and an Angular web app consume the same public REST API that mobile clients do. The iOS and Android apps live in the founder's separate repos.\n\nThe backend runs in one Nx monorepo with two NestJS APIs on Express (public REST + admin) using CQRS handlers. It uses JWT-bearer auth across both APIs and custom Nx libraries for shared command/query handlers. The public API is Swagger-documented at darechat.me/api.\n\nSocket.IO chat scaled across nodes via the Redis pub/sub adapter. The game uses Google Cloud Vision for user-uploaded image moderation. The backend also uses Firebase auth + storage + FCM push notifications, Prisma on PostgreSQL and MinIO-compatible media storage.",
       tags: [
         "Nest.js",
         "Express.js",
@@ -422,13 +422,13 @@ export const projects = {
       ],
       screenshotSize: { width: 460, height: 996 },
       description:
-        "Networking app with Tinder-like UI and Machine Learning algorithm to match like-minded people.",
+        "I was the tech lead and worked on the backend for the founder's first app. When I thought we should build something differently, I told her why.\n\nConnectful was a networking app that used machine learning to match like-minded people.",
       externalURL: "https://connectful.com",
       externalURLDead: true,
       madeForName: "Nastassia Ponomarenko",
       madeForURL: "https://www.linkedin.com/in/nastassia-ponomarenko/",
       period: { from: 2020, to: 2021 },
-      outcome: "Showed fast growth during the COVID-19 pandemic",
+      outcome: "The founder hired me again for her next app.",
     },
     {
       title: "GoPingu",
@@ -455,14 +455,14 @@ export const projects = {
         "05-architecture.webp": { width: 1600, height: 1277 },
       },
       description:
-        "Manage marketing teams via a Trello-like app that utilized a marketplace for project templates.",
+        "I helped the client hire a team and led it through development of GoPingu, a Trello-like app for marketing teams. I designed the system. The team built the tools for managing tasks.",
       externalURL: "https://app.gopingu.com",
       externalURLDead: true,
       period: { from: 2018 },
       madeForName: "Peter Visser",
       madeForURL: "https://www.linkedin.com/in/peter-visser-04331820a/",
       outcome:
-        "Architected a real-time collaborative SaaS platform; delivered task orchestration modules",
+        "Marketing teams could pick a project template from a marketplace and work on tasks together in real time.",
     },
     {
       title: "Microwork",
@@ -475,7 +475,7 @@ export const projects = {
       externalURL: "https://microwork.io",
       externalURLDead: true,
       description:
-        "Microwork was a human text classification platform. Freelancers used Microwork to earn money by classifying things. It was early senior-level work for me: in a team with other developers, I led the frontend, built it in AngularJS and built part of the backend.",
+        "I led the frontend work on a team that took Microwork from a broken prototype to a working app. I built the frontend in AngularJS and part of the backend alongside other developers.\n\nThe client brought the text classification platform to market and earned revenue. Freelancers got paid for sorting text into categories.",
       role: "Team lead & tech lead (full-stack)",
       tags: ["AngularJS", "Node.js", "Express.js", "MongoDB", "AWS EC2"],
       logoImageURL: "/img/projects/microwork/logo.svg",
