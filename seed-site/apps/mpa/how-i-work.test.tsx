@@ -172,9 +172,12 @@ describe(`the How I work page`, () => {
   })
 
   it(`links the AI section's pages as plain paths, and says who answers for the result`, async () => {
-    const ai = section(await howIWork(), `hiw-ai`)
+    const html = await howIWork()
+    const ai = section(html, `hiw-ai`)
 
-    for (const href of [`/tools/ringmaster`, `/tools/dotfiles`, `/infrastructure`]) {
+    expect(html.match(/href="[^"]*dotfiles[^"]*"/g)).toBeNull()
+    expect(ai).not.toContain(`rules the agents work to are public`)
+    for (const href of [`/tools/ringmaster`, `/infrastructure`]) {
       expect(ai, href).toContain(`href="${href}"`)
     }
     expect(ai).toContain(`data-why-not-just-ai-link`)
@@ -240,7 +243,7 @@ describe(`the How I work page`, () => {
 })
 
 describe(`the How I work page's analytics events`, () => {
-  it(`sets the old page's events on the same links, in page order`, async () => {
+  it(`sets the events in page order`, async () => {
     const html = await howIWork(`https://meet.example.com/intro`)
 
     expect(events(html)).toEqual([
@@ -251,7 +254,6 @@ describe(`the How I work page's analytics events`, () => {
       `cta place=body target=/catalog/zero-to-production-saas-mvp`,
       `cta place=body target=/catalog/cto-advisory-retainer`,
       `cta place=body target=/tools/ringmaster`,
-      `cta place=body target=/tools/dotfiles`,
       `cta place=body target=/infrastructure`,
       `cta place=body target=/why-not-just-ai`,
       `cta place=body target=/why-not-just-ai#faq-hourly-while-ai-works`,

@@ -220,16 +220,7 @@ export default define.page(function HowIWork({ state }) {
                   AI tools process your code. If your contract or NDA rules that out, tell me and we
                   agree how to work.
                 </p>
-                <p>
-                  The rules the agents work to are public, in{" "}
-                  <a
-                    href="/tools/dotfiles"
-                    {...eventAttrs(`cta`, { place: `body`, target: `/tools/dotfiles` })}
-                    class={TEXT_LINK}
-                  >
-                    my dotfiles
-                  </a>. However the code was written, I answer for the result.
-                </p>
+                <p>However the code was written, I answer for the result.</p>
                 <p>
                   For the servers behind it, see{" "}
                   <a

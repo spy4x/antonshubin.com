@@ -9,7 +9,6 @@ import { Band } from "../../components/band.tsx"
 import { ClosingBand } from "../../components/closing-band.tsx"
 import { Fact, FactCard } from "../../components/fact-card.tsx"
 import { ARROW, TAP_AREA, TEXT_LINK } from "../../components/home-section.tsx"
-import { NewTabHint } from "../../components/new-tab-hint.tsx"
 import { WithNote } from "../../components/with-note.tsx"
 import { eventAttrs } from "../../content/analytics.ts"
 import {
@@ -42,9 +41,7 @@ import {
   COMPARISON_HEADING,
   COMPARISON_METHOD,
   COMPARISON_PRODUCTS,
-  COMPARISON_RULES_LINK,
   comparisonRows,
-  DOTFILES_URL,
   ENOUGH_CASES,
   ENOUGH_CLOSING,
   ENOUGH_HEADING,
@@ -52,8 +49,6 @@ import {
   ENOUGH_POST,
   processSteps,
   QUESTIONS_HEADING,
-  RULES_LINE_AFTER,
-  RULES_LINE_BEFORE,
   RULES_WHY,
   SHIPPED,
   SHIPPED_HEADING,
@@ -110,32 +105,6 @@ const LINK = `${TAP_AREA} ${TEXT_LINK}`
 
 const H2 = `mb-4 text-2xl font-semibold tracking-tight`
 
-/** A link to the public agent rules, in a new tab. */
-function DotfilesLink({ class: className = TEXT_LINK, text }: { class?: string; text: string }) {
-  return (
-    <a
-      href={DOTFILES_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      {...eventAttrs(`outbound`, { to: `github` })}
-      class={className}
-    >
-      {text}
-      <NewTabHint />
-    </a>
-  )
-}
-
-/** The table's method sentence, with "my public agent rules" linking them. */
-const [METHOD_BEFORE, METHOD_AFTER] = COMPARISON_METHOD.split(COMPARISON_RULES_LINK)
-const COMPARISON_METHOD_NODE = (
-  <>
-    {METHOD_BEFORE}
-    <DotfilesLink text={COMPARISON_RULES_LINK} />
-    {METHOD_AFTER}
-  </>
-)
-
 /**
  * The "Why not just AI?" page: the question as the H1 and the answer as the lead, then a sticky
  * card with the short answer, the prices and Book in the right column (first at 390 px). Beside it:
@@ -175,10 +144,7 @@ export default define.page(function WhyNotJustAi({ state }) {
             <FactCard label="The short answer">
               <p class="mb-4 text-lg font-semibold">The short answer</p>
               <dl class="flex flex-col gap-4 text-sm">
-                <Fact term="AI tools">
-                  <span class="block">{AI_TOOLS_FACT}</span>
-                  <DotfilesLink class={LINK} text="spy4x/dotfiles" />
-                </Fact>
+                <Fact term="AI tools">{AI_TOOLS_FACT}</Fact>
                 <Fact term="Prices">
                   <ul data-price-rows class="flex flex-col gap-2">
                     {OFFERS.map((offer) => (
@@ -267,7 +233,7 @@ export default define.page(function WhyNotJustAi({ state }) {
                 products={COMPARISON_PRODUCTS}
                 rows={comparisonRows()}
                 checkedOn={COMPARISON_CHECKED_ON}
-                method={COMPARISON_METHOD_NODE}
+                method={COMPARISON_METHOD}
                 fit={COMPARISON_FIT}
                 labels={{
                   ours: ``,
@@ -305,10 +271,7 @@ export default define.page(function WhyNotJustAi({ state }) {
                 <ol class="list-decimal space-y-2 ps-6" data-process>
                   {processSteps().map((step) => <li key={step}>{step}</li>)}
                 </ol>
-                <p>
-                  {RULES_WHY} {RULES_LINE_BEFORE} <DotfilesLink text="spy4x/dotfiles" />
-                  {RULES_LINE_AFTER}
-                </p>
+                <p>{RULES_WHY}</p>
                 <p>
                   <a
                     href={AI_PROVIDER_LINK.href}
