@@ -226,12 +226,16 @@ on a link that must not navigate, use `track()`.
 
 ## Tool pages
 
-Every tool page sends the frame's events (#454): `demo-play`, `zoom`, `outbound`
+The frame's events depend on which elements appear on the product page (#454).
+The events a product page can send include `demo-play`, `zoom`, `outbound`
 (`place` `hero`, `card`, `band` or `body`), `tool-install-copy`, `book`
 (`place: band`, `item`) and `cta` (the offer or "Services", More tools, the
 post). The facts card sends `outbound` (`place: card`) for links to other sites
 and `book` (`place: card`, `item`) for an on-site Live link, mig's "Open the
-booking page" to `/book`. A page's own events go in its subsection below; each
+booking page" to `/book`.
+
+Workflow pages omit the product sections and lightbox. The dotfiles workflow
+sends its own `cta` event. A page's own events go in its subsection below; each
 lane edits only its own.
 
 ### The hub (`/tools`)
