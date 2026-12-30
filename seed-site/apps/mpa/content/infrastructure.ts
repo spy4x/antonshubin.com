@@ -9,6 +9,7 @@
  * runs what stay out. There is no probe-home: it answers 503 whenever a home-lab service is down.
  */
 import { AUTHOR_URL } from "../brand.ts"
+import { TOOLS } from "./tools.ts"
 
 export const INFRASTRUCTURE_PATH = `/infrastructure`
 
@@ -60,18 +61,6 @@ export const COST_POST = {
 export const MAP_CAPTION =
   `My own servers run on reusable infrastructure as code, Deno deployment automation, Docker Compose, and Traefik for TLS and routing.`
 
-/**
- * The few facts of the tools the map names, copied from the old site's tools data. #794 ports the
- * tools pages and replaces these with that data.
- */
-const TOOL_JOBS = {
-  mig: `tiny self-hosted meeting scheduler`,
-  rostok: `one-command scaffolder for a self-hosted homelab`,
-  zond: `internal health probe bridge for services behind SSO proxies`,
-}
-/** The pipeline list of mig, a public repository: the root of ci.antonshubin.com asks for a GitHub sign-in. */
-const MIG_CI_URL = `https://ci.antonshubin.com/repos/12`
-
 export interface InfraNode {
   id: string
   /** What the box says: a hostname or a tool name. */
@@ -112,7 +101,7 @@ export const LIVE_LINKS: readonly LiveLink[] = [
   {
     id: `ci`,
     label: `ci.antonshubin.com`,
-    href: MIG_CI_URL,
+    href: TOOLS.mig.ciUrl,
     shows: `the pipelines of a public repository`,
   },
   {
@@ -162,13 +151,13 @@ export const INFRA_NODES: readonly InfraNode[] = [
     id: `ci`,
     label: `ci.antonshubin.com`,
     job: `The pipelines`,
-    href: MIG_CI_URL,
+    href: TOOLS.mig.ciUrl,
     external: true,
   },
   {
     id: `mig`,
     label: `mig`,
-    job: TOOL_JOBS.mig,
+    job: TOOLS.mig.job,
     href: `/tools/mig`,
     external: false,
     toolSlug: `mig`,
@@ -191,7 +180,7 @@ export const INFRA_NODES: readonly InfraNode[] = [
   {
     id: `rostok`,
     label: `rostok`,
-    job: TOOL_JOBS.rostok,
+    job: TOOLS.rostok.job,
     href: `/tools/rostok`,
     external: false,
     toolSlug: `rostok`,
@@ -213,7 +202,7 @@ export const INFRA_NODES: readonly InfraNode[] = [
   {
     id: `zond`,
     label: `Zond`,
-    job: TOOL_JOBS.zond,
+    job: TOOLS.zond.job,
     href: `/tools/zond`,
     external: false,
     toolSlug: `zond`,
