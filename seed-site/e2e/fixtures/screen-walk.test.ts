@@ -1,6 +1,7 @@
 /// <reference lib="deno.ns" />
 import { expect } from "@std/expect"
-import { fillRoute, parseWalkArgs, shotPath, siteRoute, walkFolder } from "./screen-walk.ts"
+import { fillRoute, parseWalkArgs, shotPath, walkFolder } from "./screen-walk.ts"
+import { walkTargets } from "./walk-targets.ts"
 import { WALK_STATES } from "./walk-states.ts"
 
 const ROOT = `/repo/e2e/results/screens`
@@ -97,12 +98,48 @@ Deno.test("refuses --site with --admin or with someone signed in", () => {
   expect(() => parseWalkArgs([`/`, `--site`, `--as`, `operator`], ROOT, NOW)).toThrow(`no sign-in`)
 })
 
-Deno.test("the website's Arabic page is its route under /ar", () => {
-  expect(siteRoute(`/features`, `en`)).toBe(`/features`)
-  expect(siteRoute(`/features`, `ar`)).toBe(`/ar/features`)
-  expect(siteRoute(`/`, `ar`)).toBe(`/ar`)
-  expect(siteRoute(`/?ref=a`, `ar`)).toBe(`/ar?ref=a`)
-  expect(siteRoute(`/search?q=notes`, `ar`)).toBe(`/ar/search?q=notes`)
+Deno.test("an Arabic browser uses the English address when the site serves only English", () => {
+  for (const route of [`/how-i-work`, `/`, `/pay?ref=a#details`]) {
+    expect(walkTargets(`site`, route)).toEqual([
+      { language: `en`, route, lang: `en` },
+      { language: `ar`, route, lang: `en` },
+    ])
+  }
+})
+
+Deno.test("a site serving Arabic still renders a declared English-only page in English", () => {
+  const route = `/how-i-work/?ref=a#details`
+  expect(walkTargets(`site`, route, [`en`, `ar`])).toEqual([
+    { language: `en`, route, lang: `en` },
+    { language: `ar`, route: `/ar${route}`, lang: `en` },
+  ])
+})
+
+Deno.test("a site serving Arabic must render translated and unlisted routes in Arabic", () => {
+  for (
+    const [route, arabic] of [
+      [`/`, `/ar`],
+      [`/?ref=a`, `/ar?ref=a`],
+      [`/#top`, `/ar#top`],
+      [`/features`, `/ar/features`],
+      [`/search?q=notes`, `/ar/search?q=notes`],
+    ]
+  ) {
+    expect(walkTargets(`site`, route, [`en`, `ar`])).toEqual([
+      { language: `en`, route, lang: `en` },
+      { language: `ar`, route: arabic, lang: `ar` },
+    ])
+  }
+})
+
+Deno.test("SPA and admin walks require the browser language at the original route", () => {
+  for (const app of [`spa`, `admin`] as const) {
+    const route = `/groups/:group`
+    expect(walkTargets(app, route)).toEqual([
+      { language: `en`, route, lang: `en` },
+      { language: `ar`, route, lang: `ar` },
+    ])
+  }
 })
 
 Deno.test("the folder names the app, the route as a slug and the UTC time", () => {

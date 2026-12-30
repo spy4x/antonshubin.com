@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 /**
  * `deno task screens <route> [--admin | --site] [--as guest|user|operator] [--state <name>]`: saves
- * one route of the SPA, the admin app or the public website as screenshots in English and Arabic,
+ * one route of the SPA, the admin app or the public website with English and Arabic browser locales,
  * light and dark, at 390, 360 and 1440 px, into a new folder under `e2e/results/screens/` that it
  * prints. It runs `e2e/screen-walk.e2e.ts` on the stack of its own that `deno task e2e:local`
  * starts, with `E2E_SITE=1` for the website so that stack builds and serves it too, so a screen
@@ -9,6 +9,7 @@
  */
 import { fromFileUrl } from "@std/path"
 import { parseWalkArgs, WALK_ENV, WALK_USAGE } from "../../e2e/fixtures/screen-walk.ts"
+import { walkTargets } from "../../e2e/fixtures/walk-targets.ts"
 
 const ROOT = fromFileUrl(new URL(`../../`, import.meta.url))
 
@@ -20,11 +21,15 @@ try {
   Deno.exit(2)
 }
 const state = walk.state ? ` in the ${walk.state} state` : ``
+const targets = walkTargets(walk.app, walk.route)
 console.log(`screens: ${walk.app} ${walk.route} as ${walk.role}${state}, into ${walk.out}`)
 const { code } = await new Deno.Command(`bash`, {
   args: [`infra/scripts/e2e-local.sh`, `e2e/screen-walk.e2e.ts`],
   cwd: ROOT,
-  env: { [WALK_ENV]: JSON.stringify(walk), ...(walk.app === `site` ? { E2E_SITE: `1` } : {}) },
+  env: {
+    [WALK_ENV]: JSON.stringify({ ...walk, targets }),
+    ...(walk.app === `site` ? { E2E_SITE: `1` } : {}),
+  },
   stdout: `inherit`,
   stderr: `inherit`,
 }).spawn().status

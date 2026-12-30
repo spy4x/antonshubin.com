@@ -1,6 +1,6 @@
 /**
  * The screen walk (`deno task screens`): one route of the SPA, the admin app or the public website
- * saved as screenshots in English and Arabic, light and dark, at every width of {@link WIDTHS}, so
+ * saved with English and Arabic browser locales, light and dark, at every width of {@link WIDTHS}, so
  * looking at a screen needs no spec of its own. `infra/scripts/screen-walk.ts` parses the arguments
  * with {@link parseWalkArgs} and hands the result to `e2e/screen-walk.e2e.ts` in {@link WALK_ENV}.
  */
@@ -38,9 +38,7 @@ export const WALK_USAGE =
   `Usage: deno task screens <route> [--admin | --site] [--as guest|user|operator] [--state <name>]
   <route>   the path to open, such as /notes or /groups/:group/billing
   --admin   open it in the admin app; the default role is then operator
-  --site    open it on the public website, as a guest; Arabic is the route under /ar,
-            so a page whose Arabic address differs (a translated blog post) shows
-            what that /ar path answers
+  --site    open it as a guest; the Arabic browser uses /ar only if the site serves Arabic
   --as      who is signed in: guest (nobody), user (the SPA's default) or operator
   --state   prepare the account first; its :name values fill the route's placeholders
 ${STATES.map((name) => `    ${name}: ${WALK_STATES[name].description}`).join(`\n`)}`
@@ -91,14 +89,6 @@ export function fillRoute(route: string, params: Record<string, string>): string
     if (!(name in params)) throw new Error(`the route's :${name} has no value from the state`)
     return encodeURIComponent(params[name])
   })
-}
-
-/**
- * The website's address of `route` in `language`: Arabic is the same path under `/ar`
- * (`apps/mpa/routes/[[lang]]`), so `/` becomes `/ar` and `/features?x=1` `/ar/features?x=1`.
- */
-export function siteRoute(route: string, language: (typeof LANGUAGES)[number]): string {
-  return language === `en` ? route : `/${language}${route.replace(/^\/(?=[?#]|$)/, ``)}`
 }
 
 /** `<root>/<app>-<route as a slug>-<UTC time>`: `spa-notes-20261201T101500Z`. */

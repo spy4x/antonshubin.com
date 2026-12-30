@@ -2,16 +2,8 @@ import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 import { expect, test } from "./fixtures/stack.ts"
 import { gotoApp, signIn } from "./fixtures/app.ts"
 import { signUpWithCode } from "./fixtures/sign-up.ts"
-import {
-  fillRoute,
-  LANGUAGES,
-  shotPath,
-  siteRoute,
-  THEMES,
-  type Walk,
-  WALK_ENV,
-  WIDTHS,
-} from "./fixtures/screen-walk.ts"
+import { fillRoute, shotPath, THEMES, type Walk, WALK_ENV, WIDTHS } from "./fixtures/screen-walk.ts"
+import type { walkTargets } from "./fixtures/walk-targets.ts"
 import { WALK_STATES } from "./fixtures/walk-states.ts"
 import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
@@ -24,7 +16,7 @@ import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
  * account saves the device's language on its first sign-in, and a saved one wins over the device's.
  * A walk with a state runs that state's setup (`fixtures/walk-states.ts`) on the new account before
  * the browser signs in, fills the route's placeholders from it and deletes the logins it made.
- * The website (`--site`) has no sign-in: each language is its own address (`siteRoute`).
+ * The website (`--site`) has no sign-in. The task resolves its addresses and page languages.
  */
 
 const appBase = "http://app.localhost"
@@ -35,7 +27,9 @@ const password = "Passw0rd!"
 const OPERATOR = 2
 
 const raw = process.env[WALK_ENV]
-const walk: Walk | undefined = raw ? JSON.parse(raw) : undefined
+const walk: (Walk & { targets: ReturnType<typeof walkTargets> }) | undefined = raw
+  ? JSON.parse(raw)
+  : undefined
 
 /** A new account, left signed in on `request` for {@link signOff}. */
 async function account(request: APIRequestContext): Promise<string> {
@@ -88,7 +82,7 @@ if (walk) {
     // Twelve screenshots and two sign-ins take longer than one spec's 60 s on a loaded machine.
     test.setTimeout(600_000)
     const base = walk.app === `spa` ? appBase : adminBase
-    for (const language of LANGUAGES) {
+    for (const { language, route: template, lang } of walk.targets) {
       const email = walk.role === `guest` ? null : await account(request)
       const logins = email ? [email] : []
       let device: BrowserContext | undefined
@@ -105,7 +99,7 @@ if (walk) {
           : {}
         logins.push(...prepared.cleanup ?? [])
         if (email) await signOff(request, email, walk.role === `operator`)
-        const route = fillRoute(walk.route, prepared.params ?? {})
+        const route = fillRoute(template, prepared.params ?? {})
         device = await browser.newContext({
           locale: language === `ar` ? `ar-EG` : `en-US`,
           timezoneId: `Etc/UTC`,
@@ -114,10 +108,10 @@ if (walk) {
         const page = await device.newPage()
         if (email) await signInTo(page, walk, email)
         // The website renders on the server and has no `#app`; its language is in the path.
-        if (walk.app === `site`) await page.goto(`${siteBase}${siteRoute(route, language)}`)
+        if (walk.app === `site`) await page.goto(`${siteBase}${route}`)
         else await gotoApp(page, `${base}${route}`, page.locator("#app > *").first())
         // The language's words load after the page: a cold dev server can take a while.
-        await expect(page.locator("html")).toHaveAttribute("lang", language, { timeout: 60_000 })
+        await expect(page.locator("html")).toHaveAttribute("lang", lang, { timeout: 60_000 })
         await page.waitForLoadState("networkidle")
         for (const theme of THEMES) {
           await page.emulateMedia({ colorScheme: theme })

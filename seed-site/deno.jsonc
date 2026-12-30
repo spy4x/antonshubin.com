@@ -442,7 +442,7 @@
     },
     "screens": {
       "command": "bash infra/scripts/heavy.sh deno run --allow-read --allow-run=bash infra/scripts/screen-walk.ts",
-      "description": "Screenshots of one route in English and Arabic, light and dark, at 390, 360 and 1440 px, on a stack of its own, in a heavy.sh slot when the machine has one"
+      "description": "Screenshots of one route with English and Arabic browser locales, light and dark, at 390, 360 and 1440 px, on a stack of its own, in a heavy.sh slot when the machine has one"
     },
     "test:runtimes": {
       "command": "bash tests/runtimes/smoke.sh",
