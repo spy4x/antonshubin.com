@@ -38,6 +38,7 @@ export const FIXTURES: ToolFixture[] = [
   },
   { repo: `caldav-mcp`, ref: mcpVersion, path: `tools/todos.ts` },
   { repo: `caldav-mcp`, ref: mcpVersion, path: `tools/events.ts` },
+  { repo: `caldav-mcp`, ref: mcpVersion, path: `tools/delete.ts` },
   { repo: `caldav-mcp`, ref: mcpVersion, path: `tools/calendars.ts` },
   { repo: `seed`, ref: SEED_MAIN, path: `deno.jsonc` },
   { repo: `seed`, ref: SEED_MAIN, path: `README.md` },
