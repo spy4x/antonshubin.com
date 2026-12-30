@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { globToRegExp } from "@std/path"
 import { parse } from "jsr:@std/yaml@^1.0.5"
 
 interface Condition {
@@ -490,25 +491,73 @@ Deno.test("every deno install in CI retries a dropped download", () => {
   }
 })
 
-Deno.test("the seed-site workflow runs only for a change under seed-site/", () => {
-  const triggers = seed.when.map(({ event, branch, evaluate, path }) => ({
-    event,
-    branch,
-    evaluate,
-    path,
-  }))
+Deno.test("only hourly on main bypasses the seed-site change filter", () => {
   const path = { include: ["seed-site/**", ".woodpecker/seed-site.yml"] }
-  assertEquals(triggers, [
-    { event: "pull_request", branch: "main", evaluate: NOT_WIP, path },
-    {
-      event: "pull_request_metadata",
-      branch: "main",
-      evaluate: on(full, "pull_request_metadata")?.evaluate,
-      path,
-    },
-    { event: "push", branch: "main", evaluate: undefined, path },
-  ])
+  assertEquals(
+    seed.when,
+    [
+      { event: "pull_request", branch: "main", evaluate: NOT_WIP, path },
+      {
+        event: "pull_request_metadata",
+        branch: "main",
+        evaluate: on(full, "pull_request_metadata")?.evaluate,
+        path,
+      },
+      { event: "push", branch: "main", path },
+      { event: "cron", cron: "hourly", branch: "main" },
+    ],
+    "Keep the three path filters and only hourly on main in .woodpecker/seed-site.yml.",
+  )
 })
+
+const checks = ["install", "check"]
+const stack = [...checks, "integration", "postgres", "valkey"]
+const docs = "seed-site/docs/testing.md"
+const code = "seed-site/apps/main.ts"
+const other = "README.md"
+for (
+  const [event, cron, branch, paths, expected] of [
+    ["cron", "hourly", "main", [], stack],
+    ["cron", "hourly", "main", [docs], stack],
+    ["cron", "hourly", "main", [other], stack],
+    ["cron", "hourly", "feature", [code], []],
+    ["cron", "nightly", "main", [code], []],
+    ...["push", "pull_request", "pull_request_metadata"].flatMap((event) =>
+      [
+        [event, "", "main", [code], stack],
+        [event, "", "main", [".woodpecker/seed-site.yml"], stack],
+        [event, "", "main", [docs], checks],
+        [event, "", "main", [docs, code], stack],
+        [event, "", "main", [other], []],
+        [event, "", "feature", [code], []],
+      ] as const
+    ),
+  ] as const
+) {
+  Deno.test(`seed-site selects steps and services for ${cron || event} on ${branch} with ${paths.join(", ") || "no paths"}`, () => {
+    // The title and edit conditions above hold for a non-WIP title edit.
+    const matches = ({ path, ...c }: Condition) =>
+      (!c.event || [c.event].flat().includes(event)) &&
+      (!c.cron || c.cron === cron) &&
+      (!c.branch || c.branch === branch) &&
+      (!path ||
+        paths.some((file) =>
+          (!path.include ||
+            path.include.some((g) => globToRegExp(g).test(file))) &&
+          !path.exclude?.some((g) => globToRegExp(g).test(file))
+        ))
+    const jobs = { ...seed.steps, ...seed.services }
+    const selected = Object.keys(jobs).filter((name) => {
+      const { when } = jobs[name]
+      return seed.when.some(matches) && (!when || [when].flat().some(matches))
+    })
+    assertEquals(
+      selected,
+      expected,
+      "Fix the workflow and stack filters in .woodpecker/seed-site.yml.",
+    )
+  })
+}
 
 Deno.test("every seed-site step runs inside seed-site/", () => {
   const steps = Object.entries(seed.steps)
@@ -520,7 +569,7 @@ Deno.test("every seed-site step runs inside seed-site/", () => {
   }
 })
 
-Deno.test("a seed-site change of Markdown only starts no integration stack", async () => {
+Deno.test("only hourly bypasses Seed's Markdown exclusions for the stack", async () => {
   // Seed's ci.yml lists the Markdown its stack never reads; here the same
   // list sits under seed-site/, and the step and both services skip together.
   const seedCi = parse(
@@ -529,7 +578,9 @@ Deno.test("a seed-site change of Markdown only starts no integration stack", asy
     ),
   ) as { variables: [string[]] }
   const exclude = seedCi.variables[0].map((glob) => `seed-site/${glob}`)
-  const when = [{ path: { exclude } }]
+  const when = [{ event: "cron", cron: "hourly", branch: "main" }, {
+    path: { exclude },
+  }]
   assertEquals(seed.steps.integration.when, when)
   assertEquals(seed.services.postgres.when, when)
   assertEquals(seed.services.valkey.when, when)
