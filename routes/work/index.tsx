@@ -19,6 +19,7 @@ import {
   projectStatus,
   repeatClientsSegments,
   WORK_PATH,
+  WORK_TITLE,
   workHref,
   workScopeLine,
   yearSpan,
@@ -27,6 +28,7 @@ import { toJsonLd } from "../../lib/json-ld.ts"
 import { NewTabHint } from "../../components/NewTabHint.tsx"
 import { ReviewSource } from "../../components/ReviewSource.tsx"
 import { ClosingBand } from "../../components/ClosingBand.tsx"
+import { Products } from "../../components/Products.tsx"
 import { SearchFieldTrigger } from "../../components/SearchFieldTrigger.tsx"
 import { IconArrowRight as ArrowRightIcon } from "@spy4x/preact-icons"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
@@ -319,7 +321,7 @@ export default define.page(function Work(ctx) {
   const description = PAGE_DESCRIPTIONS["/work"]
   head.value = {
     ...head.value,
-    title: "Client work and case studies — Anton Shubin",
+    title: `${WORK_TITLE} — Anton Shubin`,
     pageName: "Work",
     description,
     canonical: `${BASE}${WORK_PATH}`,
@@ -333,11 +335,13 @@ export default define.page(function Work(ctx) {
   if (all.length === 0) {
     return (
       <Layout currentPath={ctx.url.pathname}>
-        <div class="max-w-2xl mx-auto px-2 sm:px-4 py-8 sm:py-12 text-center">
+        <div class="max-w-6xl mx-auto">
           <SEOHead />
           <Breadcrumb items={breadcrumb} />
-          <h1 class="text-3xl text-parchment mb-4">Client work</h1>
-          <p class="text-graphite">No projects to display yet.</p>
+          <h1 class="text-3xl sm:text-4xl text-parchment mb-4">Work</h1>
+          <h2 class="h2 mb-4">Client work</h2>
+          <p class="text-graphite mb-16">No client projects to display yet.</p>
+          <Products />
         </div>
       </Layout>
     )
@@ -357,9 +361,8 @@ export default define.page(function Work(ctx) {
       <Breadcrumb items={breadcrumb} />
       <div class="max-w-6xl mx-auto">
         <header class="mb-10 sm:mb-12">
-          <h1 class="text-3xl sm:text-4xl text-parchment mb-4">
-            Client work
-          </h1>
+          <h1 class="text-3xl sm:text-4xl text-parchment mb-4">Work</h1>
+          <h2 class="h2 mb-4">Client work</h2>
           <RepeatClientsLead />
           <p data-work-scope class="mt-3 text-sm text-graphite">
             {workScopeLine(ROLE, work)}
@@ -387,6 +390,8 @@ export default define.page(function Work(ctx) {
             </ul>
           </section>
         )}
+
+        <Products />
 
         {archive.length > 0 && (
           <section

@@ -89,9 +89,11 @@ export const handler = define.handlers({
 
     // Counted from the data, like /work's own scope line.
     const workList = clientWorkInOrder(clientWork())
-    const workLine = `${workList.length} client projects, ${
-      formatYearSpan(yearSpan(workList))
-    }, with reviews`
+    const workLine = workList.length
+      ? `${workList.length} client projects, ${
+        formatYearSpan(yearSpan(workList))
+      }, with reviews`
+      : "No client projects to display yet"
 
     const txt = `# Anton Shubin — ${ROLE}
 
@@ -124,7 +126,7 @@ ${promisesList}
 
 ## Key Pages
 
-- [Home](${BASE_URL}/) — Who I am, the Upwork figures, prices, client work, reviews and how to book
+- [Home](${BASE_URL}/) — Who I am, the Upwork figures, prices, client work, products I build and run, reviews and how to book
 - [About](${BASE_URL}${ABOUT_PATH}) — Who I am, since 2010: the career story, what I run myself and how to pay
 - [SaaS Architecture Guide](${BASE_URL}/saas-architecture-guide) — A short reading order from idea to production: current posts, client projects with their outcomes, infrastructure and AI
 - [Services and prices](${BASE_URL}/catalog) — the four services with their prices and what each includes
@@ -135,7 +137,7 @@ ${promisesList}
       decapitalize(BRIEF_LABEL)
     } (${BASE_URL}${WRITE_FALLBACK_HREF}), or email ${EMAIL_ADDRESS}, or Telegram @spy4x
 - [Writing](${BASE_URL}/blog) — Newest-first list of posts on decisions for founders, developer craft, AI and MCP, self-hosting, and Scars (my own mistakes and what I changed after them), with topic filter pages and an Archive of older posts kept as written
-- [Work](${BASE_URL}/work) — ${workLine}
+- [Work](${BASE_URL}/work) — ${workLine}. My own products are Pursekin, Seed and Issuemill.
 - [Tools](${BASE_URL}/tools) — Tools I build and use, led by demo clips, each with its status and its own page
 - [Privacy](${BASE_URL}/privacy) — What the brief form, the newsletter and analytics collect${hackathonsLink}
 

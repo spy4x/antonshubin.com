@@ -2,27 +2,30 @@
 
 ## Work section
 
-`/work` (#188, `routes/work/index.tsx`) lists client work only: the Highlights
-and Archive sections from #232, read through `lib/work.ts`'s `clientWork()`. My
-own projects have their pages at `/tools/<slug>` since #273 (`lib/tools.ts`;
-their old `/work/<slug>` URLs answer 301), and `/work/<slug>` serves client
-projects only (`findWorkProject()`). `lib/work.ts` is derived from `lib/data.ts`
-and `lib/testimonials.ts` and writes no copy of its own. The visible breadcrumb
-is one "‹ Work" back link on pages two levels deep (`components/Breadcrumb.tsx`
-renders nothing for a trail of two items), so a case page has it and `/work` has
-none; every page keeps its `BreadcrumbList` JSON-LD, whose last item is the page
-name, not the full `<title>`.
+`/work` (#188, `routes/work/index.tsx`) opens with "Work" and then "Client
+work". The client count, Highlights and Archive come from `lib/work.ts`'s
+`clientWork()`. Between the two lists, "Products I build and run" links to
+Pursekin, Seed and Issuemill. This section also appears when the client list is
+empty. My own projects have their pages at `/tools/<slug>` since #273
+(`lib/tools.ts`; their old `/work/<slug>` URLs answer 301), and `/work/<slug>`
+serves client projects only (`findWorkProject()`). `lib/work.ts` derives project
+data from `lib/data.ts` and `lib/testimonials.ts` and defines the Work title and
+description.
 
-Since #270 the index is titled "Client work". The highlights are cards, in
-`highlightSlugs` order (`lib/data.ts`; the home page takes the first three),
-each with the picture from the project's optional `cardImage` (a WebP about
-720px wide made from its first screenshot; a phone shot is centred on a Lamp
-panel, and without one the card shows the logo). Only the first card image is
-eager, and none has `fetchpriority`. The archive is a dated list. Each project's
-one link is its title, and the status marks come from `lib/work.ts`'s
-`projectStatus()`, which the fact card uses too. The page carries a
-`CollectionPage` whose `ItemList` names every client project in page order, each
-pointing at its page's `#project` node, with no review markup.
+The visible breadcrumb is one "‹ Work" back link on pages two levels deep
+(`components/Breadcrumb.tsx` renders nothing for a trail of two items), so a
+case page has it and `/work` has none; every page keeps its `BreadcrumbList`
+JSON-LD, whose last item is the page name, not the full `<title>`.
+
+The highlights are cards, in `highlightSlugs` order (`lib/data.ts`; the home
+page takes the first three), each with the picture from the project's optional
+`cardImage` (a WebP about 720px wide made from its first screenshot; a phone
+shot is centred on a Lamp panel, and without one the card shows the logo). Only
+the first card image is eager, and none has `fetchpriority`. The archive is a
+dated list. Each project's one link is its title, and the status marks come from
+`lib/work.ts`'s `projectStatus()`, which the fact card uses too. The page
+carries a `CollectionPage` whose `ItemList` names every client project in page
+order, each pointing at its page's `#project` node, with no review markup.
 `test/work-index.test.ts` checks the built page.
 
 ## Project page

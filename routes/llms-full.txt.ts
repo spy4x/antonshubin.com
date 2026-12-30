@@ -211,7 +211,7 @@ ${saasMvpLlmsSection(BASE_URL)}
 ## Full Site Index
 
 ### Pages
-- **Home:** ${BASE_URL}/ — Who I am, the Upwork figures, the four services with prices, client work, client reviews, how a project runs, the tools I build, and how to ${
+- **Home:** ${BASE_URL}/ — Who I am, the Upwork figures, the four services with prices, client work, client reviews, how a project runs, the products I build and run, and how to ${
       decapitalize(BOOK_LABEL)
     } or ${decapitalize(BRIEF_LABEL)}
 - **SaaS Architecture Guide:** ${BASE_URL}/saas-architecture-guide — A short reading order from idea to production: current posts, client projects with their outcomes, infrastructure and AI
@@ -223,7 +223,9 @@ ${catalogList}
 - **Contact:** ${BASE_URL}${BOOK_HREF} — ${BOOK_LABEL} in the calendar on the page, or ${
       decapitalize(BRIEF_LABEL)
     } (${BASE_URL}${WRITE_FALLBACK_HREF}), or email ${EMAIL_ADDRESS}, or Telegram @spy4x. Invoices are issued by ${COMPANY_LINE}
-- **Work:** ${BASE_URL}/work — ${workDescription(ROLE)}
+- **Work:** ${BASE_URL}/work — ${
+      workDescription(ROLE)
+    } My own products are Pursekin, Seed and Issuemill.
 - **Tools:** ${BASE_URL}/tools — Tools I build and use, led by demo clips, each with its status and its own page (CI status, install line and live link where a tool has them)
 - **How I run production:** ${BASE_URL}/infrastructure — The live services I run (status page, CI pipelines, booking page), a map of how they connect, and how risk is controlled in four blocks: handover (with sign-in), backups, monitoring, deploys and builds. Managed cloud and dedicated infrastructure choices follow workload, team, compliance, recovery, and budget constraints.
 ${infrastructureLines(BASE_URL)}

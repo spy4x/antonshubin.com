@@ -222,9 +222,9 @@ Five entities in a `@graph` array (six on `/about`):
   `item: {"@id": "https://antonshubin.com/work/<slug>#project"}`, the node each
   project page declares; `breadcrumb` links the existing `#breadcrumb` node
 - No `Review` or `AggregateRating`, for the same reason as the project pages
-- `<title>` is "Client work and case studies — Anton Shubin"; the meta
-  description is `workDescription()`: `ROLE`, the project count, the year span
-  and as many of the first four highlight names as fit in 155 characters
+- `<title>` is "Case studies: SaaS and web apps I built — Anton Shubin". The
+  meta description is `workDescription()`: `ROLE`, the project count, the year
+  span and as many of the first four highlight names as fit in 155 characters
 - `test/work-index.test.ts` checks that the `ItemList` URLs equal the page's
   title links in order
 
