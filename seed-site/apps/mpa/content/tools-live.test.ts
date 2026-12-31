@@ -33,7 +33,7 @@ const run = {
 function setup(enabled = true) {
   const calls: string[] = []
   const signals: AbortSignal[] = []
-  const replies = new Map<string, () => Response | Promise<Response>>()
+  const replies = new Map<string, (signal?: AbortSignal | null) => Response | Promise<Response>>()
   let now = start
   const live = createToolsLive({
     enabled,
@@ -43,7 +43,7 @@ function setup(enabled = true) {
       calls.push(url)
       if (init?.signal) signals.push(init.signal)
       const reply = replies.get(url)
-      if (reply) return await reply()
+      if (reply) return await reply(init?.signal)
       if (url.startsWith("https://api.github.com/")) return Response.json(facts)
       if (url.startsWith("https://ci.antonshubin.com/")) return Response.json([run])
       if (url === jsr) return Response.json({ latest: "1.200.0" })
@@ -57,15 +57,20 @@ function setup(enabled = true) {
       throw new Error("Unexpected source")
     },
   })
+  /** Start whatever is due at this time without waiting for it. */
+  function begin(elapsed: number) {
+    now = start + elapsed
+    calls.length = 0
+    live.get()
+  }
   return {
     calls,
     signals,
     replies,
     live,
+    begin,
     async step(elapsed = 0) {
-      now = start + elapsed
-      calls.length = 0
-      live.get()
+      begin(elapsed)
       await live.settled()
       return live.get()
     },
@@ -119,6 +124,43 @@ it("concurrent cold reads return immediately and share one bounded refresh", asy
   } finally {
     AbortSignal.timeout = original
   }
+})
+
+it("a stalled request aborts at its deadline and only that source retries", async () => {
+  const { calls, replies, live, begin, step } = setup()
+  await step()
+  let stalled: AbortSignal | null | undefined
+  replies.set(github, (signal) => {
+    stalled = signal
+    return new Promise((_, reject) =>
+      signal?.addEventListener("abort", () => reject(signal.reason))
+    )
+  })
+  replies.set(jsr, () => Response.json({ latest: "1.201.0" }))
+  const original = AbortSignal.timeout
+  const deadlines = new Map<AbortSignal, AbortController>()
+  AbortSignal.timeout = () => {
+    const deadline = new AbortController()
+    deadlines.set(deadline.signal, deadline)
+    return deadline.signal
+  }
+  try {
+    begin(hour)
+    deadlines.get(stalled!)?.abort(new DOMException("Deadline", "TimeoutError"))
+    // Asserted before waiting, so a request without its deadline fails instead of hanging.
+    expect(stalled?.aborted).toBe(true)
+    await live.settled()
+  } finally {
+    AbortSignal.timeout = original
+  }
+  expect(live.get().snapshot.repos[repo].stars).toBe(42)
+  expect(live.get().versions["ts-libs"]).toBe("1.201.0")
+  await step(hour + retry - 1)
+  expect(calls).toEqual([])
+  replies.set(github, () => Response.json({ ...facts, stargazers_count: 99 }))
+  const recovered = await step(hour + retry)
+  expect(calls).toEqual([github])
+  expect(recovered.snapshot.repos[repo].stars).toBe(99)
 })
 
 it("a finished default branch push wins over newer unrelated or unfinished runs", async () => {
