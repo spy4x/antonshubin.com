@@ -1,0 +1,134 @@
+```ts
+import type { BillingProvider } from "@spy4x/billing"
+
+declare const billing: Required<BillingProvider> // from createStripeBilling
+declare const friend: string, referrer: string, rewardId: string
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
+const [friendFirst, referrerFirst] = await Promise.all([
+  billing.readFirstPayment({ customerId: friend }),
+  billing.readFirstPayment({ customerId: referrer }),
+])
+const payment = friendFirst.ok ? friendFirst.value : null
+const referrerCard = referrerFirst.ok ? referrerFirst.value?.cardFingerprint ?? null : null
+const sameCard = payment !== null && payment.cardFingerprint !== null &&
+  payment.cardFingerprint === referrerCard
+if (
+  payment !== null && referrerFirst.ok && !payment.disputed && payment.amountRefunded === 0 &&
+  !sameCard && Date.now() - payment.paidAt.getTime() > THIRTY_DAYS_MS
+) {
+  await billing.creditBalance({
+    customerId: referrer,
+    amount: payment.amount,
+    currency: payment.currency,
+    description: "Referral reward: one free month",
+    idempotencyKey: `${rewardId}-referrer`,
+  })
+}
+```
+
+```ts
+import { CheckoutStatus, createStripeBilling } from "@spy4x/billing"
+
+declare const secretKey: string
+declare function releasePlace(): Promise<void>
+
+const billing = createStripeBilling({
+  secretKey,
+  plans: [
+    { planId: "pro", priceId: "price_pro" },
+    { planId: "pro", priceId: "price_pro_founding", offer: "founding" },
+  ],
+})
+
+const checkout = await billing.createCheckout({
+  planId: "pro",
+  offer: "founding",
+  expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+  successUrl: "https://app.example.com/billing/done",
+  cancelUrl: "https://app.example.com/billing",
+})
+
+// Later, with the `checkout.value.id` you saved:
+if (checkout.ok) {
+  const state = await billing.readCheckout({ checkoutId: checkout.value.id })
+  if (state.ok && state.value.status === CheckoutStatus.Expired) await releasePlace()
+}
+```
+
+```ts
+import { BillingEventType, createStripeBilling } from "@spy4x/billing"
+
+declare const secretKey: string, webhookSecret: string, rawBody: Uint8Array, headers: Headers
+
+const billing = createStripeBilling({
+  secretKey,
+  webhookSecret,
+  plans: [{ planId: "pro", priceId: "price_pro" }],
+  products: [{ productId: "lifetime", priceId: "price_lifetime" }],
+})
+
+// Redirect the customer to `checkout.value.url`.
+const checkout = await billing.createPurchaseCheckout({
+  productId: "lifetime",
+  successUrl: "https://app.example.com/billing/done",
+  cancelUrl: "https://app.example.com/billing",
+  reference: "account_42", // comes back as `purchase.reference`
+})
+
+const parsed = await billing.parseEvent(rawBody, headers)
+if (parsed.ok && parsed.event?.type === BillingEventType.PurchaseCompleted) {
+  const { productId, quantity, reference, paymentId } = parsed.event.purchase
+  // Grant the product; keep `paymentId` to refund it later with `refundPayment`.
+}
+```
+
+```ts
+import { BillingEventType, type BillingProvider } from "@spy4x/billing"
+
+declare const billing: BillingProvider, rawBody: Uint8Array, headers: Headers
+declare function revokePurchase(paymentId: string): Promise<void>
+
+const parsed = await billing.parseEvent(rawBody, headers)
+if (parsed.ok && parsed.event?.type === BillingEventType.PaymentRefunded) {
+  const { paymentId, refunded } = parsed.event.refund
+  if (refunded) await revokePurchase(paymentId) // the `paymentId` kept at purchase
+}
+```
+
+```ts
+import type { BillingProvider, Subscription } from "@spy4x/billing"
+
+declare const billing: Required<BillingProvider> // from createStripeBilling
+declare function seenEvent(id: string): Promise<boolean>
+declare function saveSubscription(subscription: Subscription): Promise<void>
+declare function recordEvent(id: string): Promise<void>
+
+async function handleWebhook(rawBody: Uint8Array, request: Request): Promise<Response> {
+  const parsed = await billing.parseEvent(rawBody, request.headers)
+  if (!parsed.ok && parsed.reason === "unsupported_api_version") {
+    // Signed by Stripe, from an endpoint on another API release. Answer non-2xx so Stripe keeps
+    // retrying and marks the endpoint failing until it is moved to the right release.
+    console.error(parsed.message)
+    return new Response(null, { status: 500 })
+  }
+  if (!parsed.ok && parsed.reason !== "malformed_payload") {
+    return new Response(null, { status: 400 }) // not signed by Stripe with this secret: refuse it
+  }
+  if (!parsed.ok) {
+    // Signed by Stripe, but in a shape this package cannot read. Log it and answer 2xx: a 4xx
+    // makes Stripe retry for days.
+    console.error(parsed.message)
+    return new Response(null, { status: 200 })
+  }
+  const event = parsed.event
+  if (event === null || await seenEvent(event.id)) return new Response(null, { status: 200 })
+  if ("subscription" in event) {
+    const current = await billing.readSubscription({ subscriptionId: event.subscription.id })
+    if (!current.ok) return new Response(null, { status: 500 }) // Stripe retries the delivery
+    await saveSubscription(current.value) // not `event.subscription`
+  }
+  await recordEvent(event.id)
+  return new Response(null, { status: 200 })
+}
+```

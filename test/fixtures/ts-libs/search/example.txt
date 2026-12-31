@@ -1,0 +1,14 @@
+```ts
+import { createIndex, loadIndex } from "@spy4x/search"
+
+const index = createIndex([
+  { label: "Тёмная тема", aliases: ["dark mode", "night theme"], href: "/settings/theme" },
+])
+
+index.search("dark").hits[0].alias // "dark mode"
+
+// The server writes `JSON.stringify(index)` to `/search.json`; the browser loads it.
+const loaded = loadIndex(await (await fetch("/search.json")).text())
+loaded.search("темная", { limit: 10 }).hits[0].labelParts
+// [{ text: "Тёмная", match: true }, { text: " тема", match: false }]
+```

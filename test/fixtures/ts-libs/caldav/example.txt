@@ -1,0 +1,12 @@
+```ts
+import type { CalDavClient } from "@spy4x/caldav"
+
+declare const client: CalDavClient, calendarUrl: string, url: string
+const controller = new AbortController()
+
+const objects = await client.listObjects(calendarUrl, {
+  component: "VTODO",
+  signal: AbortSignal.timeout(5_000),
+})
+const object = await client.getObject(url, { signal: controller.signal })
+```

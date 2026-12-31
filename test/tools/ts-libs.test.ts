@@ -1,5 +1,5 @@
 // #459: the custom /tools/ts-libs page. Its words and examples are copied from
-// the ts-libs READMEs at `TS_LIBS_TAG`; the first test reads those READMEs
+// the ts-libs docs at `TS_LIBS_TAG`; the first test reads those docs
 // from their copies in `test/fixtures/ts-libs/` (no network) and fails when a
 // quote no longer matches, or when the copies were taken at another tag.
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
@@ -23,9 +23,9 @@ const readme = (path: string) =>
 
 /** The lines of every fenced `ts` block in `markdown`. */
 function tsBlocks(markdown: string): string[][] {
-  return [...markdown.matchAll(/^```ts\n([\s\S]*?)^```$/gm)].map(([, b]) =>
-    b.replace(/\n$/, "").split("\n")
-  )
+  return [...markdown.matchAll(/^```ts(?: ignore)?\n([\s\S]*?)^```$/gm)].map((
+    [, b],
+  ) => b.replace(/\n$/, "").split("\n"))
 }
 
 /** True when `lines` appear in `block` in the same order, each whole. */
@@ -42,7 +42,7 @@ function isTrimOf(lines: string[], block: string[]): boolean {
 /** `text` with every run of whitespace as one space. */
 const flat = (text: string) => text.replace(/\s+/g, " ").trim()
 
-Deno.test("every package line, example, reason and quick-start command is still in ts-libs' READMEs at the pinned tag", async () => {
+Deno.test("every package line, example, reason and quick-start command is still in ts-libs' docs at the pinned tag", async () => {
   assertEquals(
     (await readme("TAG")).trim(),
     TS_LIBS_TAG,
@@ -63,11 +63,12 @@ Deno.test("every package line, example, reason and quick-start command is still 
     const cells = rows[i].split("|").map((c) => c.trim())
     assertEquals([cells[2], cells[3]], [pkg.holds, pkg.runsOn], pkg.name)
     const lines = pkg.example.split("\n")
+    assert(pkg.example.trim(), pkg.name)
     assert(lines.length <= 15, `${pkg.name}: ${lines.length} lines`)
-    const blocks = tsBlocks(await readme(`${pkg.name}/README.md`))
+    const blocks = tsBlocks(await readme(`${pkg.name}/example`))
     assert(
       blocks.some((b) => isTrimOf(lines, b)),
-      `${pkg.name}: the example is not a trim of one ts block in ${pkg.name}/README.md`,
+      `${pkg.name}: the example is not a trim of one ts block in ${pkg.name} docs`,
     )
   }
   const why = flat(root.slice(root.indexOf("## Why ts-libs")))
@@ -89,8 +90,9 @@ Deno.test("the entry names the same packages the page lists, and its summary say
     tool.packages,
     tsLibsPackages.map((p) => `@spy4x/${p.name}`),
   )
-  assertEquals(tsLibsPackages.length, 11)
-  assert(tool.summary.startsWith("Eleven "), tool.summary)
+  assertEquals(tool.registry?.version, TS_LIBS_TAG.slice(1))
+  assertEquals(tsLibsPackages.length, 13)
+  assert(tool.summary.startsWith("Thirteen "), tool.summary)
 })
 
 Deno.test("the ts-libs page wears the frame and lets the visitor open each package's example, install line and JSR link, validation first", async () => {
@@ -128,7 +130,10 @@ Deno.test("the ts-libs page wears the frame and lets the visitor open each packa
     }
     // The quick start shows once under the hero and once in the band.
     assertEquals(count(page, /data-run-example/g), 2)
-    assert(!/\bEight\b/.test(visibleText(page)), "a stale package count")
+    assert(
+      visibleText(page).includes("13 packages on JSR"),
+      "a stale package count",
+    )
   } finally {
     await site.stop()
   }

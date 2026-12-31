@@ -1,13 +1,13 @@
 // The ts-libs page's own content (#459): every package with its README table
-// line and one example from its own README, and the README's "Why ts-libs"
+// line and one example from its docs, and the README's "Why ts-libs"
 // points. Every string is copied from the ts-libs repository at
 // `TS_LIBS_TAG`; `test/tools/ts-libs.test.ts` fails when one no longer
-// appears in the READMEs at that tag, read from the copies in
+// appears in the docs at that tag, read from the copies in
 // `test/fixtures/ts-libs/`. A later upstream change is caught only when the tag
 // is bumped and `deno task pull:ts-libs-readmes` refreshes those copies.
 
 /** The ts-libs release whose READMEs these strings are copied from. */
-export const TS_LIBS_TAG = "v1.83.0"
+export const TS_LIBS_TAG = "v1.174.0"
 
 /** One package of ts-libs, as the "Pick a package" list shows it. */
 export interface TsLibsPackage {
@@ -18,7 +18,7 @@ export interface TsLibsPackage {
   /** The root README table's "Runs on" cell. */
   runsOn: string
   /**
-   * An example from `<name>/README.md`: its lines are, in order, lines of one
+   * An example from the README or module docs: its lines are, in order, lines of one
    * `ts` block there (a block may be trimmed, never added to), at most 15.
    */
   example: string
@@ -35,10 +35,14 @@ export const tsLibsPackages: TsLibsPackage[] = [
 import { isValid, validate, validateSchema } from "@spy4x/validation"
 
 const userSchema = type({ name: "1 <= string <= 10", joinedAt: "string.date.iso.parse" })
+declare function save(user: typeof userSchema.infer): Promise<void>
 
-const { error, data } = validate(userSchema, input)
-if (error) return error.description
-await save(data) // \`data\` is parsed, so \`joinedAt\` is a \`Date\``,
+async function register(input: unknown): Promise<string | null> {
+  const { error, data } = validate(userSchema, input)
+  if (error) return error.description
+  await save(data) // \`data\` is parsed, so \`joinedAt\` is a \`Date\`
+  return null
+}`,
   },
   {
     name: "platform",
@@ -54,18 +58,20 @@ const note = noteSchema.assert({ id: uuidV7(), text: "milk" })`,
   {
     name: "server",
     holds:
-      "sign-in, accounts, Postgres, Redis, outbox, file storage, env encryption",
+      "sign-in, passkeys, Postgres, SQLite, Redis, outbox, file storage, env encryption",
     runsOn: "server",
     example: `import { createStorage } from "@spy4x/server/storage"
 
-const storage = await createStorage() // reads Deno.env, returns undefined if unconfigured
+declare const bytes: Uint8Array
+
+const storage = await createStorage() // reads the storage variables, undefined if unconfigured
 await storage?.upload("media/photo.png", bytes)`,
   },
   {
     name: "net",
     holds:
       "SSRF guard, redirect-safe `fetch`, size-capped body readers, CIDR checks",
-    runsOn: "server",
+    runsOn: "shared, split by entry",
     example: `import { validatePublicUrl } from "@spy4x/net/url-policy"
 
 async function fetchUserSuppliedUrl(userInput: string) {
@@ -76,32 +82,35 @@ async function fetchUserSuppliedUrl(userInput: string) {
   {
     name: "integrations",
     holds:
-      "ntfy and healthchecks.io clients, webhook signature check, retry backoff",
+      "logs, metrics, errors, uptime, CI and other clients, Web Push, webhook signature check",
     runsOn: "server",
-    example:
-      `const { publicKey, keys } = await generateVapidKeyPair() // once; store \`keys\`, serve \`publicKey\`
-const sender = await createWebPushSender({
-  vapidKeys: keys,
-  subject: "mailto:ops@example.com",
-  store,
-})
-const result = await sender.send(user.id, { title: "Backup done", body: null, url: null })`,
+    example: `import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
+import type { PushSubscriptionJson } from "@spy4x/platform/model"
+import { createWebPushSender, type VapidKeys } from "@spy4x/integrations/push"
+
+declare const userId: string, subscription: PushSubscriptionJson, vapidKeys: VapidKeys
+
+const store = createFilePushSubscriptionStore({ fs: denoFileSystem, path: "/data/push.json" })
+await store.save(userId, subscription) // the body of the subscribe request
+const sender = await createWebPushSender({ vapidKeys, subject: "mailto:me@example.com", store })`,
   },
   {
     name: "time",
     holds:
-      "IANA time-zone arithmetic on `Intl`, plain-date math, `.ics` writer",
+      "IANA time zones on `Intl`, date math and formats, `.ics`, RRULE, cron",
     runsOn: "shared",
-    example: `import { formatDateTimeLong, zonedDateTime } from "@spy4x/time/tz"
+    example: `import { zonedDateTime } from "@spy4x/time/tz"
+import { createFormatters } from "@spy4x/time/format"
 
 // A stored booking: a wall clock, the zone it was made in, the guest's zone.
 const instant = zonedDateTime("2026-08-28", "10:00", "Europe/Berlin")
-formatDateTimeLong("2026-08-28", "10:00", "Europe/Berlin") // "Friday, 28 August 2026 at 10:00"`,
+createFormatters({ locale: "en-GB", timeZone: "Europe/Berlin" }).dateTime(instant, "full")
+// "Friday, 28 August 2026 at 10:00"`,
   },
   {
     name: "email",
     holds: "SMTP sender, address parsing, HTML mail wrapper, DKIM checker",
-    runsOn: "server",
+    runsOn: "shared, split by entry",
     example: `import { createSmtpSender } from "@spy4x/email/smtp"
 const sender = createSmtpSender({
   host: "smtp.example.com",
@@ -110,7 +119,6 @@ const sender = createSmtpSender({
   pass: "test-password-not-real",
   from: "Booking <booking@example.com>",
 })
-
 const result = await sender.send({
   to: ["guest@example.com", "host@example.com"],
   subject: "Booking confirmed",
@@ -121,21 +129,22 @@ if (!result.ok) console.error(result.error, result.rejected)`,
   {
     name: "realtime",
     holds:
-      "hint-only WebSocket transport: registry, heartbeat, reconnect, cursor sync",
-    runsOn: "both halves",
+      "WebSocket transport: calls, offline outbox, collections, read cache, cursor sync",
+    runsOn: "server and browser entries",
     example:
-      `import { AggregateNotifier, ConnectionRegistry, createSystemClock } from "@spy4x/realtime"
+      `import { createHttpCallPort, sendCommand, sendQuery } from "@spy4x/realtime/calls"
 
-const clock = createSystemClock()
-const registry = new ConnectionRegistry({
-  clock,
-  maxConnectionsPerUser: 20,
+declare const session: { userId: string }
+declare function signOut(): void
+
+const calls = createHttpCallPort({
+  baseUrl: "/api/call",
+  userId: session.userId, // the user this page was started for
+  onUnauthorized: () => signOut(),
 })
 
-// From the upgrade handler: authenticate once at the upgrade, then attach. \`attach\` returns \`null\`
-// — and has already closed the socket — once the user is at \`maxConnectionsPerUser\`.
-const handle = registry.attach(userId, adaptSocket(await upgrade(request)))
-if (!handle) logger.warn("refused a socket: user already at the connection cap", { userId })`,
+const group = await sendCommand<{ id: string }>(calls, "group.create", { name: "Home" })
+const list = await sendQuery<{ groups: unknown[] }>(calls, "group.list")`,
   },
   {
     name: "billing",
@@ -144,19 +153,19 @@ if (!handle) logger.warn("refused a socket: user already at the connection cap",
     runsOn: "server",
     example:
       `import { BillingEventType, createStripeBilling } from "@spy4x/billing"
-
+declare const secretKey: string, webhookSecret: string, rawBody: Uint8Array, headers: Headers
 const billing = createStripeBilling({
-  secretKey, // read from your own config; the library never reads the environment
+  secretKey,
   webhookSecret,
-  plans: [{ planId: "pro", priceId: "price_…" }],
+  plans: [{ planId: "pro", priceId: "price_pro" }],
+  products: [{ productId: "lifetime", priceId: "price_lifetime" }],
 })
-
-// Checkout: redirect the customer to \`result.value.url\`.
-const result = await billing.createCheckout({
-  planId: "pro",
+// Redirect the customer to \`checkout.value.url\`.
+const checkout = await billing.createPurchaseCheckout({
+  productId: "lifetime",
   successUrl: "https://app.example.com/billing/done",
   cancelUrl: "https://app.example.com/billing",
-  reference: account.id, // comes back as \`subscription.reference\` on every event
+  reference: "account_42", // comes back as \`purchase.reference\`
 })`,
   },
   {
@@ -164,39 +173,51 @@ const result = await billing.createCheckout({
     holds:
       "CalDAV client, sync engine and write transport, WebDAV multistatus reader, URL rules",
     runsOn: "shared",
-    example:
-      `import { CalDavErrorCode, createCalDavClient } from "@spy4x/caldav"
+    example: `import type { CalDavClient } from "@spy4x/caldav"
 
-const client = createCalDavClient({
-  serverUrl: "https://dav.example.com/", // the bare host or \`…/dav/cal/\` both work
-  auth: { username: "user@example.com", password: "…" },
+declare const client: CalDavClient, calendarUrl: string, url: string
+const controller = new AbortController()
+
+const objects = await client.listObjects(calendarUrl, {
+  component: "VTODO",
+  signal: AbortSignal.timeout(5_000),
 })
-
-const found = await client.discover() // .well-known → current-user-principal → calendar-home-set
-if (!found.success) throw new Error(found.error.message)
-const calendars = await client.listCalendars(found.output.homeUrls[0])
-// Each: url, displayName, components, color?, ctag?, syncToken?`,
+const object = await client.getObject(url, { signal: controller.signal })`,
   },
   {
     name: "tasks",
     holds:
       "the to-do model of the CalDAV task apps: task, list views, quick-add, reminder runner",
     runsOn: "shared",
-    example: `import { parseTask } from "@spy4x/tasks/model"
-import { SortMode, sortTasks, todayView } from "@spy4x/tasks/view"
-import { parseQuickAdd } from "@spy4x/tasks/quick-add"
+    example: `import { isOpen, parseTask, type Task } from "@spy4x/tasks/model"
 
-const zone = "Europe/Berlin"
-const tasks = resources.map(parseTask).flatMap((result) => result.success ? [result.output] : [])
+declare const ics: string
+declare function show(task: Task): void
 
-const byDue = sortTasks(tasks, SortMode.Due, zone)
-const { overdue, today } = todayView(tasks, new Date(), zone)
+const parsed = parseTask({ href: "/dav/tasks/1.ics", etag: \`"1"\`, listHref: "/dav/tasks/", ics })
+if (parsed.success && isOpen(parsed.output)) show(parsed.output)`,
+  },
+  {
+    name: "bank-statements",
+    holds:
+      "statements: OFX, QIF, CAMT.053, MT940, CSV, PDF, balances; 8 money apps' exports",
+    runsOn: "shared",
+    example:
+      `// deno bundle --platform deno -o dist/pdf-worker.js jsr:@spy4x/bank-statements/pdf-worker
+const lines = await extractPdfLines(upload, { worker: new URL("./pdf-worker.js", import.meta.url) })`,
+  },
+  {
+    name: "search",
+    holds:
+      "forgiving full-text search: aliases, typos, wrong keyboard layout, prebuilt index",
+    runsOn: "shared",
+    example: `import { createIndex, loadIndex } from "@spy4x/search"
 
-const typed = parseQuickAdd("Call Anna @phone #work tomorrow 3pm !high", {
-  now: new Date(),
-  timeZone: zone,
-})
-typed.title // "Call Anna"`,
+const index = createIndex([
+  { label: "Тёмная тема", aliases: ["dark mode", "night theme"], href: "/settings/theme" },
+])
+
+index.search("dark").hits[0].alias // "dark mode"`,
   },
 ]
 
@@ -213,7 +234,7 @@ export const tsLibsReasons: TsLibsReason[] = [
   {
     title: "Web standards first",
     text:
-      "`fetch`, Web Crypto, `ReadableStream`, `Intl` and ES modules, with Deno as the runtime.",
+      "`fetch`, Web Crypto, `ReadableStream`, `Intl` and ES modules. New code is written to run unchanged on Deno, Node and Bun, with runtime calls behind adapters in `@spy4x/platform`.",
   },
   {
     title: "Expected failures are data",
@@ -228,7 +249,7 @@ export const tsLibsReasons: TsLibsReason[] = [
   {
     title: "Tested against the real thing",
     text:
-      "Unit tests use fakes; an integration tier runs against a real Postgres, S3-compatible store, mail server and Redis, and fails instead of skipping. CI runs it on Postgres 18 and 17; the local containers run 18.",
+      "Unit tests use fakes; an integration tier runs against a real Postgres, S3-compatible stores, mail servers, Redis and CalDAV servers, and fails instead of skipping. CI runs it on Postgres 19 and 18; the local containers run 19.",
   },
 ]
 

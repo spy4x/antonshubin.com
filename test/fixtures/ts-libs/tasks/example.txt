@@ -1,0 +1,9 @@
+```ts
+import { isOpen, parseTask, type Task } from "@spy4x/tasks/model"
+
+declare const ics: string
+declare function show(task: Task): void
+
+const parsed = parseTask({ href: "/dav/tasks/1.ics", etag: `"1"`, listHref: "/dav/tasks/", ics })
+if (parsed.success && isOpen(parsed.output)) show(parsed.output)
+```

@@ -1,0 +1,29 @@
+```ts
+import { createSmtpSender } from "@spy4x/email/smtp"
+import { escapeHtml, htmlWrap } from "@spy4x/email/html"
+
+declare const guestName: string
+
+const sender = createSmtpSender({
+  host: "smtp.example.com",
+  port: 587,
+  user: "user@example.com",
+  pass: "test-password-not-real",
+  from: "Booking <booking@example.com>",
+})
+
+const html = htmlWrap({
+  brand: "Booking",
+  brandUrl: "https://book.example.com",
+  body: `<p>Hi ${escapeHtml(guestName)},</p>`,
+})
+
+const result = await sender.send({
+  to: ["guest@example.com", "host@example.com"],
+  subject: "Booking confirmed",
+  text: "Your meeting is booked.",
+  html,
+})
+
+if (!result.ok) console.error(result.error, result.rejected)
+```
