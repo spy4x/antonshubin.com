@@ -3,6 +3,7 @@ import { parseBoundedInteger } from "@spy4x/platform/universal/bounded-integer"
 import {
   BillingPeriod,
   type BillingProvider,
+  CheckoutStatus,
   createStripeBilling,
   type PlanRef,
   type ProductRef,
@@ -433,7 +434,12 @@ export function createFakeBilling(
         },
       }
     },
-    // Seed calls neither yet. They are here because `BillingSetup.provider` promises every call.
+    // BillingSetup.provider promises every call. No payment closes a development checkout.
+    readCheckout: ({ checkoutId }) =>
+      Promise.resolve({
+        ok: true,
+        value: { id: checkoutId, status: CheckoutStatus.Open, subscriptionId: null },
+      }),
     readFirstPayment: () => Promise.resolve({ ok: true, value: null }),
     creditBalance: (request) =>
       Promise.resolve({

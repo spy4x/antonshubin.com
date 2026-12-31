@@ -70,12 +70,9 @@ export function opsCollector(env: EnvReader): Collector | null {
         await countVictoriaLogsHits({
           ...options,
           field: `msg`,
-          // VictoriaLogs rounds `start` and `end` out to whole days, so `_time` holds the window. The
-          // app's JSON lines each hold their own time, so they group by their `msg`.
+          // The reader adds the exact time window from start and end before the pipe stages.
           query: [
-            `_time:[${window.from}, ${window.to}) project:=${
-              JSON.stringify(project)
-            } AND (i(error) OR i(fatal))`,
+            `project:=${JSON.stringify(project)} AND (i(error) OR i(fatal))`,
             `unpack_json from _msg fields (msg, level)`,
             `filter level:"" OR level:i(error) OR level:i(fatal)`,
             `format if (msg:"") "<_msg>" as msg`,

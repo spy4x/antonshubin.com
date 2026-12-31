@@ -212,7 +212,7 @@ Deno.test(`operations compare adjacent windows, rank scrubbed messages and count
   expect(logs.map((url) => [url.searchParams.get(`query`), url.searchParams.get(`field`)])).toEqual(
     [`[${start}, 2026-12-03T09:30:00.000Z)`, `[2026-12-01T09:30:00.000Z, ${start})`].map((time) => [
       [
-        `_time:${time} project:="demo" AND (i(error) OR i(fatal))`,
+        `_time:${time} (project:="demo" AND (i(error) OR i(fatal)))`,
         `unpack_json from _msg fields (msg, level)`,
         `filter level:"" OR level:i(error) OR level:i(fatal)`,
         `format if (msg:"") "<_msg>" as msg`,
