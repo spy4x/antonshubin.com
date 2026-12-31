@@ -62,6 +62,7 @@ Deno.test("every own project is a tool or a row", () => {
     "air-quality-sensor",
     "caldav-mcp",
     "caldav-tasks-web",
+    "clis",
     "dotfiles",
     "issuemill",
     "mig",
@@ -94,6 +95,7 @@ Deno.test("every status is written down: in use, ready, beta, in progress, pause
     "issuemill": "in-use",
     "seed": "in-use",
     "caldav-tasks-web": "in-use",
+    "clis": "in-use",
     "toread-today": "archived",
   })
 })

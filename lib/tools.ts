@@ -1286,11 +1286,18 @@ export const tools: Tool[] = [
   },
 ]
 
-/**
- * Projects with a hub line and no page. None today: oko, the last one, got
- * its page in #454. The hub still draws a row for an entry added here.
- */
-export const toolRows: ToolRow[] = []
+/** Projects on the hub that link straight to their repository. */
+export const toolRows: ToolRow[] = [
+  {
+    slug: "clis",
+    name: "clis",
+    status: "in-use",
+    repo: "spy4x/clis",
+    note:
+      "AI agents can run the email, calendar, tasks and telegram commands in a shell.",
+    links: [],
+  },
+]
 
 /** The files of a tool's demo clip, the preferred one first (docs/images.md "Videos"). */
 export function clipSources(slug: string): { src: string; type: string }[] {

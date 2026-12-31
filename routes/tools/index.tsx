@@ -10,11 +10,7 @@ import { hubOrder } from "../../components/tools/hub/hub.ts"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { IconArrowRight } from "@spy4x/preact-icons"
 import { toJsonLd } from "../../lib/json-ld.ts"
-import {
-  statusMeanings,
-  tool as toolBySlug,
-  type ToolStatus,
-} from "../../lib/tools.ts"
+import { statusMeanings } from "../../lib/tools.ts"
 import { checkedLabel, toolsLive } from "../../lib/tools-live.ts"
 import { eventAttrs } from "../../lib/analytics.ts"
 
@@ -22,12 +18,8 @@ import { eventAttrs } from "../../lib/analytics.ts"
 const TITLE = "Tools I build and run myself"
 const CANONICAL = "https://antonshubin.com/tools"
 
-// The curated hub (#456): Seed's clip first, then the products, what runs
-// live, what runs in a terminal, the building blocks, the work in progress and
-// the archive, in the hand-set order of components/tools/hub/hub.ts.
 export default define.page(async function ToolsIndex(ctx) {
   const live = await toolsLive()
-  const order = hubOrder().map(toolBySlug)
 
   head.value = {
     ...head.value,
@@ -50,17 +42,19 @@ export default define.page(async function ToolsIndex(ctx) {
     "author": { "@id": "https://antonshubin.com/#person" },
     "mainEntity": {
       "@type": "ItemList",
-      "numberOfItems": order.length,
-      "itemListElement": order.map((t, i) => ({
+      "numberOfItems": hubOrder.length,
+      "itemListElement": hubOrder.map((t, i) => ({
         "@type": "ListItem",
         "position": i + 1,
         "name": t.name,
-        "url": `https://antonshubin.com/tools/${t.slug}`,
+        "url": "kind" in t
+          ? `${CANONICAL}/${t.slug}`
+          : `https://github.com/${t.repo}`,
       })),
     },
   }
 
-  const statuses = Object.entries(statusMeanings) as [ToolStatus, string][]
+  const statuses = new Set(hubOrder.map((t) => t.status))
 
   return (
     <Layout currentPath={ctx.url.pathname}>
@@ -108,12 +102,14 @@ export default define.page(async function ToolsIndex(ctx) {
             What the status marks mean
           </summary>
           <dl class="mt-4 grid gap-2 sm:grid-cols-[8rem_1fr] text-sm">
-            {statuses.map(([status, meaning]) => (
+            {[...statuses].map((status) => (
               <div key={status} class="contents">
                 <dt>
                   <StatusMark status={status} />
                 </dt>
-                <dd class="text-graphite mb-2 sm:mb-0">{meaning}</dd>
+                <dd class="text-graphite mb-2 sm:mb-0">
+                  {statusMeanings[status]}
+                </dd>
               </div>
             ))}
           </dl>
