@@ -169,6 +169,32 @@ siteTest(
   },
 )
 
+for (
+  const { slug, name, url } of [
+    { slug: "seed", name: "Seed", url: "https://seedsaas.com" },
+    { slug: "rostok", name: "rostok", url: undefined },
+  ]
+) {
+  siteTest(
+    `${name} has one SoftwareApplication with its developer category and live URL only when available`,
+    async (site) => {
+      const nodes = jsonLd(await site.html(`/tools/${slug}`)) as Record<
+        string,
+        unknown
+      >[]
+      const apps = nodes.filter((n) => n["@type"] === "SoftwareApplication")
+      assertEquals(apps.length, 1, `${slug}: app count`)
+      const [app] = apps
+      assertEquals(app["@id"], `https://antonshubin.com/tools/${slug}#app`)
+      assertEquals(app.name, name)
+      assertEquals(app.description, tool(slug).summary)
+      assertEquals(app.applicationCategory, "DeveloperApplication")
+      assertEquals(app.url, url)
+      assertEquals(app.sameAs, url ? [url] : undefined)
+    },
+  )
+}
+
 siteTest(
   "a tool page carries SoftwareSourceCode for its repo, SoftwareApplication for a runnable tool, and no rating, review or offer",
   async (site) => {
