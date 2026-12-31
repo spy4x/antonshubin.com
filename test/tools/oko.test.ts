@@ -33,6 +33,21 @@ Deno.test("the oko page wears the tool frame and plays its committed clip", asyn
   assert(html.includes("/video/tools/oko/demo.webm"), "no clip")
 })
 
+Deno.test("the oko page says what the search and theme do today, and that v1.0.0, the clip and the cards are older", async () => {
+  const text = visibleText(await okoPage())
+  const facts = {
+    launcher:
+      /Ctrl\+K \(Cmd\+K on a Mac\), type part of a name and press Enter to open/,
+    theme: /follows your system's light or dark theme/,
+    clip: /Opening a service from the search and the light theme came later/,
+    cards: /pictures come from the October 2026 demo/,
+    release: /older 1\.0\.0 image, the search only filters the cards/,
+  }
+  const missing = Object.entries(facts)
+    .filter(([, fact]) => !fact.test(text)).map(([name]) => name)
+  assertEquals(missing, [])
+})
+
 Deno.test("From config to card offers up, down and no answer, with Up chosen, each picture and note wired to the page's own swap CSS and each choice counted on its radio alone", async () => {
   const page = await okoPage()
   const radios = [...page.matchAll(/<input[^>]*name="oko-card-state"[^>]*>/g)]
