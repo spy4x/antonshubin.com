@@ -436,7 +436,8 @@ test.describe("a tool page with JavaScript", () => {
       )
 
       expect(rows.length).toBeGreaterThan(1)
-      expect(rows.filter(({ off }) => !(off <= 2))).toEqual([])
+      // A smaller type size on the same baseline starts up to 3 px lower.
+      expect(rows.filter(({ off }) => !(off <= 4))).toEqual([])
     })
   }
 
