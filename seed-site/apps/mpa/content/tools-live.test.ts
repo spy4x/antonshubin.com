@@ -84,7 +84,7 @@ it("disabled reads keep the snapshot and registry installs without a check", asy
   })
   expect(checkedLabel(answer)).toContain(snapshot.checkedOn)
   expect(withLiveVersion("mig", TOOLS.mig, answer).install).toBe(
-    "docker pull antonshubin/mig:v2.0.0",
+    "docker pull antonshubin/mig:v2.2.2",
   )
   expect(withLiveVersion("ts-libs", TOOLS["ts-libs"], answer).install).toBe(
     "deno add jsr:@spy4x/server@1.174.0",
@@ -106,6 +106,7 @@ it("concurrent cold reads return immediately and share one bounded refresh", asy
     expect(live.get().source).toBe("committed")
     pending.resolve(Response.json(facts))
     await live.settled()
+    expect(calls).not.toContain("https://api.github.com/repos/spy4x/clis")
     expect(calls.length).toBe(24)
     expect(new Set(calls).size).toBe(24)
     expect(calls).toContain("https://api.github.com/repos/spy4x/air-quality-sensor")

@@ -5,23 +5,44 @@ import { ARCHIVE, SECTIONS, SPOTLIGHT, TOOLS } from "./tools.ts"
 
 it(`places each tool exactly once from spotlight through archive`, () => {
   expect(SPOTLIGHT).toBe(`seed`)
-  expect(SECTIONS.map(({ id, kind, slugs }) => [id, kind, slugs])).toEqual([
-    [`products`, `media`, [`pursekin`, `issuemill`]],
-    [`running`, `media`, [`mig`, `oko`, `preact-components`]],
-    [`terminal`, `media`, [`caldav-mcp`, `rostok`, `dotfiles`]],
-    [`under-the-hood`, `text`, [`ts-libs`, `zond`]],
-    [`being-built`, `line`, [`caldav-tasks-web`]],
+  expect(SECTIONS.map(({ id, title }) => [id, title])).toEqual([
+    [`products`, `Products`],
+    [`self-hosted`, `Self-hosted tools`],
+    [`libraries`, `Libraries`],
+    [`clis`, `Small CLIs`],
+    [`workflow`, `Workflow`],
+  ])
+  expect(
+    SECTIONS.map((section) =>
+      `slugs` in section ? section.slugs : section.rows.map((row) => row.slug)
+    ),
+  ).toEqual([
+    [`pursekin`, `issuemill`],
+    [`caldav-mcp`, `mig`, `rostok`, `oko`, `caldav-tasks-web`, `zond`],
+    [`ts-libs`, `preact-components`],
+    [`clis`],
+    [`dotfiles`],
   ])
   expect(ARCHIVE).toEqual([`air-quality-sensor`, `toread-today`])
-  expect([SPOTLIGHT, ...SECTIONS.flatMap((section) => section.slugs), ...ARCHIVE]).toEqual(
-    Object.keys(TOOLS),
-  )
+  const pages = SECTIONS.flatMap((section) => `slugs` in section ? section.slugs : [])
+  expect([SPOTLIGHT, ...pages, ...ARCHIVE]).toEqual(Object.keys(TOOLS))
+})
+
+it(`keeps the CLI row repository-only and outside the page registry`, () => {
+  expect(SECTIONS[3]).toHaveProperty(`rows`, [{
+    slug: `clis`,
+    name: `clis`,
+    status: `in-use`,
+    repoUrl: `https://github.com/spy4x/clis`,
+    note: `AI agents can run the email, calendar, tasks and telegram commands in a shell.`,
+  }])
+  expect(TOOLS).not.toHaveProperty(`clis`)
 })
 
 it(`lists current names, jobs and statuses in page order`, () => {
   expect(Object.entries(TOOLS).map(([slug, { name, job, status }]) => [slug, name, job, status]))
     .toEqual([
-      [`seed`, `Seed`, `SaaS starter`, `wip`],
+      [`seed`, `Seed`, `SaaS starter`, `in-use`],
       [
         `pursekin`,
         `Pursekin`,
@@ -29,12 +50,27 @@ it(`lists current names, jobs and statuses in page order`, () => {
         `beta`,
       ],
       [`issuemill`, `Issuemill`, `runs AI coding agents on your GitHub issues`, `in-use`],
+      [
+        `caldav-mcp`,
+        `caldav-mcp`,
+        `remote MCP server with OAuth for CalDAV`,
+        `in-use`,
+      ],
       [`mig`, `mig`, `tiny self-hosted meeting scheduler`, `in-use`],
+      [`rostok`, `rostok`, `one-command scaffolder for a self-hosted homelab`, `in-use`],
       [
         `oko`,
         `oko`,
         `one page for every self-hosted service, with its status and 30-day uptime from gatus`,
         `in-use`,
+      ],
+      [`caldav-tasks-web`, `caldav-tasks-web`, `web UI for CalDAV VTODO tasks`, `in-use`],
+      [`zond`, `zond`, `internal health probe bridge for services behind SSO proxies`, `in-use`],
+      [
+        `ts-libs`,
+        `ts-libs`,
+        `TypeScript libraries for servers and browsers`,
+        `ready`,
       ],
       [
         `preact-components`,
@@ -43,26 +79,11 @@ it(`lists current names, jobs and statuses in page order`, () => {
         `beta`,
       ],
       [
-        `caldav-mcp`,
-        `caldav-mcp`,
-        `MCP server that lets AI assistants read and write CalDAV events and tasks`,
-        `in-use`,
-      ],
-      [`rostok`, `rostok`, `one-command scaffolder for a self-hosted homelab`, `in-use`],
-      [
         `dotfiles`,
         `My AI agent workflow`,
         `How I check the code AI agents write and limit what they spend`,
         `in-use`,
       ],
-      [
-        `ts-libs`,
-        `ts-libs`,
-        `tested TypeScript building blocks for web-standards back ends`,
-        `ready`,
-      ],
-      [`zond`, `zond`, `internal health probe bridge for services behind SSO proxies`, `in-use`],
-      [`caldav-tasks-web`, `caldav-tasks-web`, `web UI for CalDAV VTODO tasks`, `wip`],
       [
         `air-quality-sensor`,
         `Air Quality Sensor`,
@@ -83,15 +104,15 @@ it(`links only tools with CI to their public pipelines`, () => {
     `https://ci.antonshubin.com/repos/15`,
     `https://ci.antonshubin.com/repos/1`,
     undefined,
-    `https://ci.antonshubin.com/repos/12`,
-    `https://ci.antonshubin.com/repos/7`,
-    `https://ci.antonshubin.com/repos/9`,
     `https://ci.antonshubin.com/repos/6`,
+    `https://ci.antonshubin.com/repos/12`,
     `https://ci.antonshubin.com/repos/2`,
-    undefined,
-    `https://ci.antonshubin.com/repos/10`,
-    `https://ci.antonshubin.com/repos/5`,
+    `https://ci.antonshubin.com/repos/7`,
     `https://ci.antonshubin.com/repos/14`,
+    `https://ci.antonshubin.com/repos/5`,
+    `https://ci.antonshubin.com/repos/10`,
+    `https://ci.antonshubin.com/repos/9`,
+    undefined,
     undefined,
     undefined,
   ])
@@ -99,7 +120,19 @@ it(`links only tools with CI to their public pipelines`, () => {
 
 it(`keeps the spotlight, proof and progress lines`, () => {
   expect(TOOLS.seed.headline).toBe(`The groundwork every SaaS needs, already built.`)
-  expect(TOOLS.seed.lede).toContain(`teams, billing per member`)
+  expect(TOOLS.seed.lede).toBe(
+    `Seed is my MIT-licensed SaaS starter with teams, billing per member and an offline web app. I use it in production for Pursekin, my finance tracker. Seed itself is still a release candidate.`,
+  )
+  expect(Object.entries(TOOLS).flatMap(([slug, tool]) => `proof` in tool ? [slug] : [])).toEqual([
+    `pursekin`,
+    `issuemill`,
+    `mig`,
+    `rostok`,
+    `oko`,
+    `caldav-tasks-web`,
+    `ts-libs`,
+    `preact-components`,
+  ])
   expect(TOOLS.pursekin.proof).toBe(`Sign-up is open.`)
   expect(TOOLS.issuemill.proof).toContain(`my own projects`)
   expect(TOOLS[`caldav-tasks-web`].proof).toContain(`Tested against Radicale`)
@@ -117,18 +150,18 @@ it(`offers live destinations, install commands or a repository and leaves the wo
         : undefined
     ),
   ).toEqual([
-    `https://seedsaas.com`,
+    `https://app.seedsaas.com`,
     `https://pursekin.com`,
     `https://issuemill.com`,
-    `/book`,
-    `https://dash.antonshubin.com`,
-    `https://ui.antonshubin.com`,
     `https://github.com/spy4x/caldav-mcp`,
+    `/book`,
     `deno install -g -A -n rostok jsr:@rostok/cli@1.37.0`,
-    undefined,
-    `deno add jsr:@spy4x/server@1.174.0`,
-    `https://github.com/spy4x/zond`,
+    `https://dash.antonshubin.com`,
     `docker pull antonshubin/caldav-tasks-web:v1.10.0`,
+    `https://github.com/spy4x/zond`,
+    `deno add jsr:@spy4x/server@1.174.0`,
+    `https://ui.antonshubin.com`,
+    undefined,
     undefined,
     `https://toread-today.web.app`,
   ])
