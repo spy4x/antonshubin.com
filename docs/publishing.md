@@ -367,7 +367,7 @@ and its static tables share the two Berlin bookings in
 `TaskCostChart` is a server component with no island; it reads the post's dated
 data file, `content/blog/data/<slug>.json`, through `lib/task-cost.ts`, which
 also writes its summary sentence and its Dev.to table, so no number in the chart
-is typed by hand. The arithmetic of the other nine lives in `lib/post-math.ts`,
+is typed by hand. The other components keep their logic in `lib/post-math.ts`,
 `lib/framework-checklist.ts`, `lib/deno-ties.ts`, `lib/proposal-checklist.ts`,
 `lib/developer-need-quiz.ts`, `lib/mvp-cost.ts`, `lib/saas-plumbing.ts` and
 `lib/launch-check.ts`, next to their fallbacks.
