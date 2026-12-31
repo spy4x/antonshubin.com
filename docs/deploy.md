@@ -1,20 +1,41 @@
 # Deploy
 
-Review the pull request, merge it, then deploy from the default branch:
+## Manual release gate
 
-```bash
-deno task deploy
-```
+Until automation is in place, the release operator runs the daily or hotfix
+procedure in [AGENTS.md](../AGENTS.md#deploy) by hand. The deploy command checks
+Git but does not enforce test results or prevent downgrades.
+
+1. Reserve the release through completion. Stop if another deploy or rollback
+   could overlap, including from another machine. The local lock is too narrow.
+2. On the hourly runner, fetch `origin/main` and use a clean checkout of its
+   current tip. Run `bash scripts/hourly-main.sh --latest` there. For a hotfix
+   use `bash scripts/hourly-main.sh --verify FULL_SHA` instead. The installed
+   copy may be stale. Require exit zero and exactly one full commit hash on
+   stdout, matching the requested hotfix if applicable. Stop on missing,
+   incomplete, failed, stale or mismatched evidence. Never try an older pass.
+3. Prepare a separate clean worktree at that exact SHA. Before running anything
+   from it, confirm its deploy task, script and imported safeguards match the
+   trusted current versions, including the source check. Otherwise stop.
+4. Immediately before release, fetch again and repeat step 2 from the current
+   tip. Require the same SHA as the worktree's full `HEAD`. Read `BUILD_ID`
+   fresh from the running production container and resolve it to a unique
+   commit. Find both commits in `git rev-list --first-parent origin/main`
+   (newest first). Skip if the candidate is live or older. Stop on any error or
+   uncertainty.
+5. In the prepared worktree run `deno task deploy` for the tip or
+   `deno task deploy --older-commit` for a verified commit behind the tip. To
+   undo a release, [restore the previous image](#roll-back) and leave `data/`
+   intact.
+
+## Deploy command
 
 The deploy uploads the working tree and labels it with `HEAD`, so before it
 contacts the server it fetches `main` from `origin` and checks both
 (`scripts/deploy-source-check.ts`, #1089). It stops on any change `git status`
 shows, untracked files included, and on a `HEAD` that is not `origin/main`; a
-git command that fails, the fetch included, stops it too. To deploy an older
-commit of `origin/main` on purpose, check it out clean and run
-`deno task deploy --older-commit`. That commit must itself contain this check,
-or its older deploy script runs without one. The flag never allows uncommitted
-changes or a commit that is not on `origin/main`.
+git command that fails, the fetch included, stops it too. `--older-commit` also
+accepts an ancestor of `origin/main` but still requires a clean tree.
 
 Deploys started by one user on one machine run one at a time: a second one waits
 up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
