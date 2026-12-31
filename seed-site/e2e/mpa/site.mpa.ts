@@ -406,6 +406,15 @@ test.describe("a tool page with JavaScript", () => {
     }
   }
 
+  test("/tools/pursekin shows the facts beside where it stands on a desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/tools/pursekin")
+    const standing = (await page.getByRole("region", { name: "Where it stands" }).boundingBox())!
+    const facts = (await page.getByLabel("Tool facts").boundingBox())!
+
+    expect(facts.x).toBeGreaterThanOrEqual(standing.x + standing.width)
+  })
+
   test("/tools/toread-today's hero and a screenshot open from the keyboard, though the tracker throws, and Escape returns focus", async ({ page }) => {
     await page.addInitScript(() => {
       Object.assign(window, {

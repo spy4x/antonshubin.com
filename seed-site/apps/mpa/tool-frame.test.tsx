@@ -172,6 +172,20 @@ describe("the tool pages", () => {
     })
   }
 
+  it("puts Book in the Have me build it column, before the way to the offer", async () => {
+    const { main } = await page("/tools/pursekin")
+    const build = (main.split(`aria-labelledby="have-me-build"`)[1] ?? "").split("</section>")[0]
+
+    expect(text(build)).toMatch(/Have me build it.*Book a free 30-minute call.*See the MVP offer/s)
+  })
+
+  it("keeps the status on the line of the job's last word above the headline", async () => {
+    const { main } = await page("/tools/pursekin")
+    const last = (main.split("whitespace-nowrap")[1] ?? "").split("</p>")[0]
+
+    expect(text(`<span class="${last}`)).toMatch(/^\s*currencies\s*·\s*Beta\s*$/)
+  })
+
   it("gives pursekin the licence, the repository, the live app and the poster in JSON-LD", async () => {
     const { graph } = await page("/tools/pursekin")
     const source = graph.find((node) => node["@type"] === "SoftwareSourceCode")
