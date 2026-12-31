@@ -20,6 +20,21 @@ function clip(slug: string, title: string) {
 
 export const SPOTLIGHT = `seed`
 
+const pursekinPoster = {
+  src: `/video/tools/pursekin/poster-640.webp`,
+  alt:
+    `Pursekin's Accounts screen for a sample household in the light theme: one total in euros at the top, then a Bangkok account in baht, a London account in pounds and a salary account in euros.`,
+  width: 1280,
+  height: 800,
+} as const
+
+const toreadCover = {
+  src: `/img/tools/toread-today/1-720.webp`,
+  alt: `Links list with filters, tags and monthly statistics`,
+  width: 1600,
+  height: 1306,
+} as const
+
 /** Public tools in page order. Line and text sections keep their media off the index. */
 export const TOOLS = {
   seed: {
@@ -40,12 +55,38 @@ export const TOOLS = {
     proof: `Sign-up is open.`,
     live: { label: `Open pursekin.com`, href: `https://pursekin.com` },
     ciUrl: `${PIPELINES}/1`,
-    media: {
-      src: `/video/tools/pursekin/poster-640.webp`,
-      alt:
-        `Pursekin's Accounts screen for a sample household in the light theme: one total in euros at the top, then a Bangkok account in baht, a London account in pounds and a salary account in euros.`,
-      width: 1280,
-      height: 800,
+    media: pursekinPoster,
+    kind: `app`,
+    summary:
+      `A finance tracker for a person or a family, in any mix of currencies: every transaction keeps its original amount next to the converted one. Live at pursekin.com with sign-up open, and free to run on your own server under AGPL-3.0. Built on Seed, my SaaS starter.`,
+    deployable: true,
+    appCategory: `FinanceApplication`,
+    catalogSlug: `zero-to-production-saas-mvp`,
+    repo: `spy4x/pursekin`,
+    programmingLanguage: `TypeScript`,
+    builtOn: `seed`,
+    headline: `Every currency, one total, for the whole household.`,
+    lede:
+      `Pursekin is an open-source finance tracker for a person or a family, in any mix of currencies. Sign-up is open. Use the paid cloud or run it free on your own server.`,
+    pageTitle: `Pursekin: a budget app for many currencies`,
+    website: `https://pursekin.com`,
+    demo: { label: `Try the demo`, href: `https://demo.pursekin.com` },
+    selfHost: {
+      label: `Docker Compose guide`,
+      href: `https://pursekin.com/docs/self-host`,
+    },
+    proofLinks: [
+      { label: `See the price`, href: `https://pursekin.com/pricing` },
+    ],
+    clip: {
+      title: `Pursekin: baht, pounds and euros in one household`,
+      caption:
+        `One household with accounts in baht, pounds and euros, and one total in euros. The figures are sample data.`,
+      poster: {
+        ...pursekinPoster,
+        src: `/video/tools/pursekin/poster.webp`,
+        srcset: `${pursekinPoster.src} 640w, /video/tools/pursekin/poster.webp 1280w`,
+      },
     },
   },
   issuemill: {
@@ -149,18 +190,47 @@ export const TOOLS = {
     name: `Air Quality Sensor`,
     job: `DIY ESP32-based air quality monitoring system`,
     status: `archived`,
+    pageTitle: `Air Quality Sensor: DIY ESP32 air quality monitor`,
+    summary:
+      `DIY ESP32-based air quality monitoring system measuring PM1.0, PM2.5, PM10 particles, CO2, temperature, and humidity. Supports smart home automation and real-time alerts.`,
+    kind: `device`,
+    repo: `spy4x/air-quality-sensor`,
+    runtime: `An ESP32 microcontroller`,
+    programmingLanguage: `C++`,
   },
   "toread-today": {
     name: `Toread.Today`,
     job: `a cloud tool to organise things to read or watch later`,
     status: `archived`,
     live: { label: `Open it (still online, not maintained)`, href: `https://toread-today.web.app` },
-    media: {
-      src: `/img/tools/toread-today/1-720.webp`,
-      alt: `Links list with filters, tags and monthly statistics`,
-      width: 1600,
-      height: 1306,
-    },
+    media: toreadCover,
+    pageTitle: `Toread.Today: organise things to read or watch later`,
+    summary:
+      `A cloud tool to organise things to read/watch later. Priorities, tags, statuses and other fancy stuff. Web, Desktop & Mobile app, browser extension.`,
+    kind: `app`,
+    deployable: true,
+    appCategory: `ProductivityApplication`,
+    screenshots: [
+      {
+        ...toreadCover,
+        src: `/img/tools/toread-today/1.webp`,
+        srcset: `${toreadCover.src} 720w, /img/tools/toread-today/1.webp 1600w`,
+      },
+      {
+        src: `/img/tools/toread-today/2.webp`,
+        srcset: `/img/tools/toread-today/2-720.webp 720w, /img/tools/toread-today/2.webp 1600w`,
+        alt: `Tags list with colours and link counts`,
+        width: 1600,
+        height: 1307,
+      },
+      {
+        src: `/img/tools/toread-today/3.webp`,
+        srcset: `/img/tools/toread-today/3-720.webp 720w, /img/tools/toread-today/3.webp 1600w`,
+        alt: `Fast Add & Import: saving a link with the bookmarklet`,
+        width: 1600,
+        height: 1306,
+      },
+    ],
   },
 } as const
 

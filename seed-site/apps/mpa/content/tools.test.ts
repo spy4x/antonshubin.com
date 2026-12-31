@@ -162,6 +162,67 @@ it(`keeps both demo formats, the responsive spotlight and the poster-only and st
   }
 })
 
+it(`describes the archived sensor as a device with source and no media`, () => {
+  const sensor = TOOLS[`air-quality-sensor`]
+  expect(sensor.kind).toBe(`device`)
+  expect(sensor.status).toBe(`archived`)
+  expect(sensor.pageTitle).toContain(`ESP32`)
+  expect(sensor.summary).toContain(`PM2.5`)
+  expect(sensor.repo).toBe(`spy4x/air-quality-sensor`)
+  expect(sensor.runtime).toBe(`An ESP32 microcontroller`)
+  expect(sensor.programmingLanguage).toBe(`C++`)
+  for (const key of [`media`, `clip`, `screenshots`, `live`, `deployable`]) {
+    expect(sensor).not.toHaveProperty(key)
+  }
+})
+
+it(`offers the Pursekin beta, demo, hosting guide and price with a responsive still`, () => {
+  const app = TOOLS.pursekin
+  expect(app.kind).toBe(`app`)
+  expect(app.status).toBe(`beta`)
+  expect(app.pageTitle).toContain(`many currencies`)
+  expect(app.summary).toContain(`original amount`)
+  expect(app.repo).toBe(`spy4x/pursekin`)
+  expect(app.programmingLanguage).toBe(`TypeScript`)
+  expect(app.deployable).toBe(true)
+  expect(app.appCategory).toBe(`FinanceApplication`)
+  expect(app.live.href).toBe(`https://pursekin.com`)
+  expect(app.demo.href).toBe(`https://demo.pursekin.com`)
+  expect(app.selfHost.href).toBe(`https://pursekin.com/docs/self-host`)
+  expect(app.proofLinks).toEqual([{ label: `See the price`, href: `https://pursekin.com/pricing` }])
+  expect(app.clip).not.toHaveProperty(`video`)
+  expect(app.clip.poster).toEqual({
+    ...app.media,
+    src: `/video/tools/pursekin/poster.webp`,
+    srcset: `/video/tools/pursekin/poster-640.webp 640w, /video/tools/pursekin/poster.webp 1280w`,
+  })
+})
+
+it(`keeps Toread.Today online without a repository and ships all three responsive screenshots`, () => {
+  const app = TOOLS[`toread-today`]
+  expect(app.kind).toBe(`app`)
+  expect(app.status).toBe(`archived`)
+  expect(app.pageTitle).toContain(`read or watch later`)
+  expect(app.summary).toContain(`tags`)
+  expect(app.deployable).toBe(true)
+  expect(app.appCategory).toBe(`ProductivityApplication`)
+  expect(app.live.href).toBe(`https://toread-today.web.app`)
+  expect(app).not.toHaveProperty(`repo`)
+  expect(app).not.toHaveProperty(`repoUrl`)
+  expect(app.screenshots).toHaveLength(3)
+  for (const [index, shot] of app.screenshots.entries()) {
+    const path = `/img/tools/toread-today/${index + 1}`
+    expect(shot.src).toBe(`${path}.webp`)
+    expect(shot.srcset).toBe(`${path}-720.webp 720w, ${path}.webp 1600w`)
+    expect(shot.width).toBe(1600)
+    expect(shot.height).toBe([1306, 1307, 1306][index])
+    expect(shot.alt).toContain([`Links list`, `Tags list`, `bookmarklet`][index])
+    for (const src of [shot.src, `${path}-720.webp`]) {
+      expect(Deno.statSync(new URL(`../static${src}`, import.meta.url)).isFile).toBe(true)
+    }
+  }
+})
+
 it(`keeps the map's tool descriptions and both links to mig's pipelines`, () => {
   for (const slug of [`mig`, `rostok`, `zond`] as const) {
     expect(INFRA_NODES.find((node) => node.id === slug)?.job).toBe(TOOLS[slug].job)
