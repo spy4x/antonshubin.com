@@ -4,12 +4,13 @@ set -euo pipefail
 
 case ${0##*/} in
   git)
+    if [[ -v GIT_WRAPPER_DEPTH ]]; then exit 1; fi
+    export GIT_WRAPPER_DEPTH=1
     if [[ $1 == fetch ]]; then touch "$HOME/fetched"; fi
     if [[ $1 == rev-parse && $2 == --disambiguate=abcd ]]; then
-      git rev-list HEAD
-      exit
+      exec "$REAL_GIT" rev-list HEAD
     fi
-    exec /usr/bin/git "$@" ;;
+    exec "$REAL_GIT" "$@" ;;
   ssh)
     if [[ ${!#} == 'docker exec antonshubincom-web printenv BUILD_ID' ]]; then
       echo read >> "$HOME/events"
@@ -58,7 +59,8 @@ root=$PWD
 export DENO_DIR="${DENO_DIR:-$HOME/.cache/deno}"
 tmp=$(mktemp -d)
 trap 'find "${tmp:?}" -delete' EXIT
-export HOME="$tmp" PATH="$tmp:$PATH"
+REAL_GIT=$(realpath -e "$(type -P git)")
+export REAL_GIT HOME="$tmp" PATH="$tmp:$PATH"
 install -m700 "$0" "$tmp/ssh"
 install -m700 "$0" "$tmp/rsync"
 install -m700 "$0" "$tmp/git"
@@ -94,6 +96,18 @@ jq '{lock:false,tasks:{deploy:.tasks.deploy},imports:{"@std/path":.imports["@std
 git add .
 git commit -qm runner
 tip=$(git rev-parse HEAD)
+
+if GIT_WRAPPER_DEPTH= git fetch || [[ -e $tmp/fetched ]]; then
+  echo "FAIL nested git fetch reached the fixture"
+  exit 1
+fi
+echo "pass nested git stops before fetch"
+matches=$(git rev-parse --disambiguate=abcd)
+if [[ $matches != *"$old"* || $matches != *"$sha"* ]]; then
+  echo "FAIL ambiguous build must match both live and candidate commits"
+  exit 1
+fi
+echo "pass ambiguous build matches multiple commits"
 
 # A denied release never starts the snapshot.
 expect() {
