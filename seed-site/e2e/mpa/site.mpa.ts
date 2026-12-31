@@ -415,11 +415,11 @@ test.describe("a tool page with JavaScript", () => {
     expect(facts.x).toBeGreaterThanOrEqual(standing.x + standing.width)
   })
 
-  for (const slug of ["pursekin", "toread-today"]) {
-    test(`/tools/${slug} puts every fact's label on the first line of its value`, async ({ page }) => {
+  for (const path of ["/tools/pursekin", "/tools/toread-today", "/work/foodrazor"]) {
+    test(`${path} puts every fact's label on the first line of its value`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 900 })
-      await page.goto(`/tools/${slug}`)
-      const rows = await page.getByLabel("Tool facts").locator("dl > div").evaluateAll((all) =>
+      await page.goto(path)
+      const rows = await page.locator("aside dl > div").evaluateAll((all) =>
         all.map((row) => {
           const [label, value] = [...row.children].map((cell) => {
             const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
@@ -436,8 +436,7 @@ test.describe("a tool page with JavaScript", () => {
       )
 
       expect(rows.length).toBeGreaterThan(1)
-      // A smaller type size on the same baseline starts up to 3 px lower.
-      expect(rows.filter(({ off }) => !(off <= 4))).toEqual([])
+      expect(rows.filter(({ off }) => !(off <= 1))).toEqual([])
     })
   }
 

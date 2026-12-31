@@ -1,12 +1,12 @@
 import type { JSX } from "preact"
 import { Card } from "@spy4x/preact-ui/card"
 import { IconCheck } from "@spy4x/preact-icons"
-import { StatusMark, type StatusMarkStatus } from "@spy4x/preact-ui/status-mark"
+import type { StatusMarkStatus } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../../content/analytics.ts"
 import { TOOL_WORDS, type ToolEntry, type ToolSlug } from "../../content/tool-page.ts"
 import { TOOLS } from "../../content/tools.ts"
 import { checkedLabel, type ToolsLive } from "../../content/tools-live.ts"
-import { Fact, FactCard } from "../fact-card.tsx"
+import { Fact, FactCard, FactStatus } from "../fact-card.tsx"
 import { TEXT_LINK } from "../home-section.tsx"
 import { LINE_LINK } from "./tool-hero.tsx"
 import { Block } from "./tool-middle.tsx"
@@ -49,7 +49,7 @@ function ToolFacts({ slug, tool, live, licence }: ToolDetailsProps): JSX.Element
       <h2 class="mb-3 text-lg font-semibold">{TOOL_WORDS.facts}</h2>
       <dl class="space-y-2 text-sm">
         <Fact term={TOOL_WORDS.status}>
-          <StatusMark status={tool.status} />
+          <FactStatus status={tool.status} />
         </Fact>
         {tool.builtOn && (
           <Fact term={TOOL_WORDS.builtOn}>
@@ -87,7 +87,7 @@ function ToolFacts({ slug, tool, live, licence }: ToolDetailsProps): JSX.Element
               class="inline-flex min-h-11 items-center"
             >
               <span class="sr-only">{TOOL_WORDS.ci}</span>
-              <StatusMark status={ci.mark} label={ci.label} />
+              <FactStatus status={ci.mark} label={ci.label} />
             </a>
             <span data-checked class="block text-muted">{checkedLabel(live, tool.repo)}.</span>
           </Fact>

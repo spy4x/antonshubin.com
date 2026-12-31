@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact"
+import { StatusMark, type StatusMarkProps } from "@spy4x/preact-ui/status-mark"
 
 /** One `<dt>`/`<dd>` pair of a fact card, wrapped in a `<div>` as `<dl>` allows, on one baseline. */
 export function Fact(
@@ -9,6 +10,16 @@ export function Fact(
       <dt class="text-muted">{term}</dt>
       <dd class="min-w-0 text-foreground">{children}</dd>
     </div>
+  )
+}
+
+/**
+ * A status inside a {@link Fact}. A zero-width character gives the mark its word's baseline; without
+ * it the row lines up on the bottom of the icon, 3px off.
+ */
+export function FactStatus(props: Omit<StatusMarkProps, "class">): JSX.Element {
+  return (
+    <StatusMark {...props} class="before:-me-1 before:self-baseline before:content-['\200b']" />
   )
 }
 
