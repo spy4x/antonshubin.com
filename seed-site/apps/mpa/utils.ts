@@ -3,6 +3,7 @@ import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { ToolsLive } from "./content/tools-live.ts"
 
 /** What the middleware hands every route. */
 export interface State {
@@ -21,6 +22,8 @@ export interface State {
   demoOrigin?: string
   /** The scheduler's address, as `MpaConfig.scheduleUrl`: the home page shows its Book buttons only when it is set. */
   scheduleUrl?: string
+  /** The tools' versions and CI status as last read: the committed ones until a refresh answers. */
+  toolsLive: () => ToolsLive
   /** Whether the API takes newsletter subscriptions; `false` hides every newsletter form. */
   newsletter: boolean
   /** The bot check's public site key, as `MpaConfig.botCheckSiteKey`; `undefined` while off. */

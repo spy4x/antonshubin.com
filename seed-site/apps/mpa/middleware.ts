@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, pathLanguage, segmentLanguage } from "./languages.ts"
 import { createNewsletterStatus } from "./newsletter.ts"
 import { BLOG_PATH } from "./blog.ts"
 import { BOOK_PATH } from "./content/book.ts"
+import { createToolsLive } from "./content/tools-live.ts"
 import { SEARCH_PAGE_PATH } from "./search-paths.ts"
 import { define, type State } from "./utils.ts"
 import { HttpError, type ServeInfo, staticFiles } from "@spy4x/preact-server"
@@ -179,6 +180,7 @@ export function pageMiddleware(
   fetch: typeof globalThis.fetch,
   newsletter: () => boolean,
 ) {
+  const live = createToolsLive({ enabled: config.toolsLiveRefresh === true, fetch })
   const crossSiteRefusal = createSameOriginCheck({
     expectedOrigin: config.webAppOrigin,
     requireSessionCookie: false,
@@ -203,6 +205,7 @@ export function pageMiddleware(
     ctx.state.spaOrigin = config.apiOrigin
     ctx.state.demoOrigin = config.demoOrigin
     ctx.state.scheduleUrl = config.scheduleUrl
+    ctx.state.toolsLive = live.get
     ctx.state.api = createApi({
       apiUrl: config.apiUrl,
       request: ctx.req,

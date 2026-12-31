@@ -26,6 +26,8 @@ export interface MpaConfig {
    * home page shows its Book buttons, which go to `/book`, only when it is set.
    */
   scheduleUrl?: string
+  /** Whether tool versions and CI status refresh from their sources, from `TOOLS_LIVE_REFRESH=1`. */
+  toolsLiveRefresh?: boolean
   /** Where page views and events go, or `undefined` when the website runs without analytics. */
   analytics?: AnalyticsConfig
   /**
@@ -117,6 +119,7 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
     indexNowKey: readIndexNowKey(env) ?? undefined,
     demoOrigin: readDemoOrigin(env.get("DEMO_ORIGIN")),
     scheduleUrl: readScheduleUrl(env.get("SCHEDULE_URL")),
+    toolsLiveRefresh: env.get("TOOLS_LIVE_REFRESH") === "1",
     notes: readNotesSetup(env).on,
     botCheckSiteKey: env.get("TURNSTILE_SITE_KEY")?.trim() || undefined,
   }

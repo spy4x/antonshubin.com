@@ -167,6 +167,23 @@ it(`offers live destinations, install commands or a repository and leaves the wo
   ])
 })
 
+it(`names each install line's registry and pinned version, and credits the design's author`, () => {
+  expect(
+    Object.entries(TOOLS).flatMap(([slug, tool]) =>
+      `registry` in tool ? [[slug, tool.registry, tool.version]] : []
+    ),
+  ).toEqual([
+    [`rostok`, `JSR`, `1.37.0`],
+    [`caldav-tasks-web`, `Docker Hub`, `v1.10.0`],
+    [`ts-libs`, `JSR`, `1.174.0`],
+  ])
+  expect(TOOLS[`preact-components`].credit.text).toContain(`by Eirene.`)
+  expect(TOOLS[`preact-components`].credit.links.map(({ href }) => href)).toEqual([
+    `https://github.com/Eirene`,
+    `https://isorokina.com/`,
+  ])
+})
+
 it(`keeps both demo formats, the responsive spotlight and the poster-only and still images`, () => {
   expect(TOOLS.seed.media.srcset).toContain(`/video/tools/seed/poster.webp 1280w`)
   for (const [slug, tool] of Object.entries(TOOLS)) {
