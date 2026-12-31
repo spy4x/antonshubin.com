@@ -49,7 +49,7 @@ const SIZES = "(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
 /**
  * "See it running" (#455): the app and the website, each one card that is
  * one link to the real thing in a new tab (`outbound`, `place: body`), and
- * Seed's admin panel as a video (#521: visitors get no admin sign-in), then
+ * Seed's admin panel as a video (#521), then
  * the demo note. From 1024px the two cards stack in the first column and the
  * video fills the other two; from 640px the cards sit side by side above
  * it. A card's shot sits inside the link, so the lightbox leaves it alone.

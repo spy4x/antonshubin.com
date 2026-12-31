@@ -997,11 +997,11 @@ export const tools: Tool[] = [
     name: "Seed",
     job: "SaaS starter",
     summary:
-      `Seed is the SaaS starter I build client MVPs on: an API, a web app that works offline, a public site, a worker and an admin area, on web standards, with groups as tenancy from day one. Distilled from ${
+      `Seed is my MIT-licensed SaaS starter. It includes an API, an offline web app, a public site, a worker and an admin panel. I drew on my experience shipping ${
         proof("projects")
-      } projects. Its site is seedsaas.com and its demo is app.seedsaas.com.`,
+      } projects. I use Seed in production for Pursekin. Seed itself is at the release candidate stage.`,
     kind: "starter",
-    status: "wip",
+    status: "in-use",
     catalogSlug: "zero-to-production-saas-mvp",
     posts: [
       "seed-saas-starter",
@@ -1022,14 +1022,14 @@ export const tools: Tool[] = [
       "You deploy to serverless functions rather than a server you run.",
     ],
     repo: "spy4x/seed",
-    live: { label: "Open the live demo", href: "https://seedsaas.com" },
-    runtime: "Deno",
+    live: { label: "Open the live demo", href: "https://app.seedsaas.com" },
+    runtime: "Deno, Node.js or Bun for servers. Deno 2 for tasks and tests.",
     programmingLanguage: "TypeScript",
-    usedFor: "The base of every SaaS MVP I build for clients.",
+    usedFor: "I built Pursekin, my finance tracker, on Seed.",
     ci: { provider: "woodpecker", repoId: 15 },
     headline: "The groundwork every SaaS needs, already built.",
     lede:
-      "Seed is the repository I start client MVPs from: teams, billing per member, realtime, an offline app and an admin area, on one server you own. Clone it and change it; it is MIT-licensed.",
+      "Seed is my MIT-licensed SaaS starter with teams, billing per member and an offline web app. I use it in production for Pursekin, my finance tracker. Seed itself is still a release candidate.",
     pageTitle: "Seed, my open-source SaaS starter",
     website: "https://seedsaas.com",
     clip: {
@@ -1110,7 +1110,7 @@ export const tools: Tool[] = [
       {
         title: "Billing per member",
         text:
-          "Each group has one Stripe subscription, and its seats follow the member count.",
+          "Stripe subscriptions follow the group's member count. The sample store sells credits as a one-time purchase. You can also configure a lifetime plan.",
         shot: {
           src: "/img/tools/seed/plan-382.webp",
           alt:
@@ -1122,7 +1122,7 @@ export const tools: Tool[] = [
       {
         title: "Sign-in done properly",
         text:
-          "Passwords with a second factor from an authenticator app, sign-in with Google or GitHub, and a list of signed-in devices.",
+          "People can start with a guest account or sign in with passkeys, email codes, a password, Google or GitHub. An authenticator app adds a second factor.",
         size: "half",
         shot: {
           src: "/img/tools/seed/security-462.webp",
@@ -1154,17 +1154,18 @@ export const tools: Tool[] = [
       },
     ],
     works: [
-      "Sign-up",
-      "Sign-in with an authenticator-app code (TOTP)",
+      "Sign-up and session management",
       "Groups with members, roles, invitations and ownership transfer",
       "Billing per member",
-      "Notes, the reference aggregate",
+      "Notes with file attachments",
+      "An MCP endpoint for AI assistants to work with notes using OAuth or a personal API token",
+      "Nine languages across the app, admin panel, website and emails",
+      "In-app notifications, web push and Telegram",
       "The outbox worker",
       "The admin app",
       "The public website",
       "The SPA, which works offline",
     ],
-    storyLine: "Why the first Seed failed, and what this one does differently.",
   },
   {
     slug: "caldav-tasks-web",
