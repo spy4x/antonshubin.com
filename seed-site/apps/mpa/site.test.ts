@@ -232,7 +232,7 @@ describe("the public website", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
-  it("keeps every title within 60 characters and naming the site once, a case page at most once, and every description within 155", async () => {
+  it("keeps every title within 60 characters, a tool page within 70, and naming the site once, a case page at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
@@ -241,7 +241,9 @@ describe("the public website", () => {
       )
       const description = metaContent(html, "description")!
 
-      expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
+      // A tool page keeps the live site's title, which search engines already list.
+      const most = path.startsWith("/tools/") ? 70 : 60
+      expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(most)
       const names = title.split(SITE_NAME).length - 1
       // A case page whose headline leaves no room for the site's name does without it.
       const least = path.startsWith("/work/") ? 0 : 1
@@ -365,12 +367,13 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home, about, why not just AI, how I work, work and client project pages are the author's
-    // own, about his team and services, not the app.
+    // The home, about, why not just AI, how I work, work, client project and tool pages are the
+    // author's own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
-        path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
+        path !== "/how-i-work" && !path.startsWith("/work") && !path.startsWith("/tools/") &&
+        path !== "/infrastructure" &&
         path !== "/privacy" && path !== "/book" && !path.startsWith("/docs/")
       )
     ) {
@@ -429,6 +432,10 @@ describe("the public website", () => {
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
       for (const entity of graph) {
+        // A tool page also describes its own tool, under an id named after the page.
+        const own = path.startsWith("/tools/") &&
+          String(entity["@id"]).startsWith(`https://antonshubin.com${path}#`)
+        if (own) continue
         if (isType(entity, "SoftwareApplication") || isType(entity, "SoftwareSourceCode")) {
           expect(entity["@id"], path).toBe(`${site}/#software`)
         }
