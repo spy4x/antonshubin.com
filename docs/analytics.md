@@ -365,15 +365,15 @@ The category index links jump inside the page and send nothing.
 ### seed
 
 No events of its own; the page adds `outbound` targets (#455). The hero's "Open
-the live demo" goes to seedsaas.com with `to: live` (#521). The two "See it
-running" cards send `to` `demo-app` or `website` with `place: body`, and the
-admin panel video beside them sends `demo-play` with `place: body` (visitors get
-no admin sign-in, so there is no admin link). The "try it" link under a "What
-you get" card sends `demo-app` with `place: card`. The hero's website line sends
-`website` and "The full quick start" sends `github`, both with `place: hero`.
-Both copy buttons of "The next commands" (the set-up commands and the start
-command) send `tool-install-copy`. `book` and `cta` to the MVP offer with
-`item: seed` are the number the page should move.
+the live demo" and the facts card's Live link go to app.seedsaas.com with
+`to: live`. The website links go to seedsaas.com with `to: website`. The two
+"See it running" cards send `to` `demo-app` or `website` with `place: body`, and
+the admin panel video beside them sends `demo-play` with `place: body`. The "try
+it" link under a "What you get" card sends `demo-app` with `place: card`. The
+hero's website line sends `website` and "The full quick start" sends `github`,
+both with `place: hero`. Both copy buttons of "The next commands" (the set-up
+commands and the start command) send `tool-install-copy`. `book` and `cta` to
+the MVP offer with `item: seed` are the number the page should move.
 
 ### ts-libs
 

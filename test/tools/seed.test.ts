@@ -75,15 +75,68 @@ seedTest(
 )
 
 seedTest(
-  "every live demo link goes to seedsaas.com, not the app",
+  "the Seed demo opens the app and the website stays separate",
   (page) => {
     const live = linksWith(page, 'data-umami-event-to="live"')
     assert(live.length > 0, "no live demo link")
     for (const tag of live) {
+      assert(tag.includes('href="https://app.seedsaas.com"'), tag)
+    }
+    const websites = linksWith(page, 'data-umami-event-to="website"')
+    assert(websites.length > 0, "no website link")
+    for (const tag of websites) {
       assert(tag.includes('href="https://seedsaas.com"'), tag)
     }
   },
 )
+
+seedTest("Seed links seven posts by title alone", (page) => {
+  const stories = page.split("data-story").slice(1)
+  assertEquals(stories.length, 7)
+  for (const [i, story] of stories.entries()) {
+    const card = story.slice(0, story.indexOf("</li>"))
+    assert(card.includes(`href="/blog/${seed.posts![i]}"`), seed.posts![i])
+    assert(!card.includes("<p"), "unexpected post description")
+  }
+})
+
+for (
+  const [name, claims] of [
+    ["production use and prerelease", [
+      "Pursekin",
+      "in production",
+      "release candidate",
+    ]],
+    ["server runtimes and tooling", [
+      "Deno, Node.js or Bun",
+      "Deno 2 for tasks and tests",
+    ]],
+    ["sign-in options", [
+      "passkeys",
+      "email codes",
+      "Google",
+      "GitHub",
+      "guest account",
+      "authenticator app",
+    ]],
+    ["MCP access", ["MCP", "OAuth", "personal API token"]],
+    ["languages and notifications", [
+      "nine languages",
+      "in-app",
+      "web push",
+      "Telegram",
+    ]],
+    ["one-time purchases", ["credits", "configure a lifetime plan"]],
+    ["demo access", ["as a guest", "public admin", "midnight Pacific time"]],
+  ] as const
+) {
+  seedTest(`Seed explains ${name}`, (page) => {
+    const text = visibleText(page).toLowerCase()
+    for (const claim of claims) {
+      assert(text.includes(claim.toLowerCase()), `missing ${claim}`)
+    }
+  })
+}
 
 seedTest(
   "See it running links the app and the website, each in a new tab with its outbound event, shows the admin panel as a video, then the demo note",

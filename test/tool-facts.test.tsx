@@ -32,7 +32,7 @@ Deno.test("the facts card's booking link on mig sends book from the card, not ou
 
 Deno.test("the facts card's live link to another site still sends outbound", async () => {
   const tag = await liveLink("seed")
-  assert(tag.includes(`href="https://seedsaas.com"`), tag)
+  assert(tag.includes(`href="https://app.seedsaas.com"`), tag)
   assert(tag.includes(`data-umami-event="outbound"`), tag)
   assert(tag.includes(`data-umami-event-to="live"`), tag)
   assert(tag.includes(`data-umami-event-place="card"`), tag)

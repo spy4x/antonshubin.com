@@ -73,6 +73,11 @@ function entry(html: string, slug: string): string {
   return html.slice(tag, html.indexOf(`</${name}>`, start))
 }
 
+siteTest("the Seed spotlight shows In use", async (site) => {
+  const seed = entry(pageBody(await site.html("/tools")), "seed")
+  assert(visibleText(seed).includes("In use"), "missing In use")
+})
+
 siteTest(
   "every tool in lib/tools.ts is on the hub once, in the hand-set order",
   async (site) => {

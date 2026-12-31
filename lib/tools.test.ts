@@ -92,7 +92,7 @@ Deno.test("every status is written down: in use, ready, beta, in progress, pause
     "preact-components": "beta",
     "pursekin": "beta",
     "issuemill": "in-use",
-    "seed": "wip",
+    "seed": "in-use",
     "caldav-tasks-web": "in-use",
     "toread-today": "archived",
   })
