@@ -217,7 +217,7 @@ export async function listAdminNewsletterSends(
 ): Promise<AdminNewsletterSend[]> {
   const rows = await sql<SendDbRow[]>`
     SELECT issue, subject, started_at, completed_at, cardinality(audience) AS recipients,
-      COALESCE(sent, (
+      CASE WHEN completed_at IS NOT NULL THEN sent ELSE COALESCE((
         SELECT count(*)::int FROM (
           SELECT mark FROM subscriber_send_recipients r
           WHERE r.list_id = s.list_id AND r.issue = s.issue
@@ -225,7 +225,7 @@ export async function listAdminNewsletterSends(
           SELECT unnest(s.recipients)
         ) delivered
         HAVING count(*) > 0 OR s.recipients IS NOT NULL
-      )) AS sent, failed
+      ), sent) END AS sent, failed
     FROM subscriber_sends s
     WHERE list_id = ${list}
     ORDER BY started_at DESC, issue
