@@ -220,6 +220,10 @@ export function ConfigToCard() {
               {s.note}
             </p>
           ))}
+          <p class="mt-3 max-w-sm text-sm text-graphite">
+            These pictures come from the October 2026 demo. The cards have been
+            redrawn since, and a down card now also says “down”.
+          </p>
         </div>
         <div class="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <CodeBlock
