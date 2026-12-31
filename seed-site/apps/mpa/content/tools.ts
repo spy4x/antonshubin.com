@@ -63,6 +63,9 @@ export const TOOLS = {
     proof: `Powers my own booking link at meet.antonshubin.com.`,
     live: { label: `Open my live booking page`, href: `/book` },
     ciUrl: `${PIPELINES}/12`,
+    version: `v2.0.0`,
+    install: `docker pull antonshubin/mig:v2.0.0`,
+    latestFrom: `https://hub.docker.com/v2/repositories/antonshubin/mig/tags?page_size=100`,
     media: clip(`mig`, `Booking a meeting with mig`),
   },
   oko: {
@@ -112,7 +115,9 @@ export const TOOLS = {
     status: `ready`,
     proof:
       `Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site seven.`,
-    install: `deno add jsr:@spy4x/server@1.171.1`,
+    version: `1.174.0`,
+    install: `deno add jsr:@spy4x/server@1.174.0`,
+    latestFrom: `https://jsr.io/@spy4x/server/meta.json`,
     ciUrl: `${PIPELINES}/10`,
     media: clip(`ts-libs`, `ts-libs: time zones, money and form input`),
   },
@@ -131,6 +136,10 @@ export const TOOLS = {
     proof:
       `Tested against Radicale 3.5.4 and in Chromium. Stalwart 0.16 is in daily use, not in CI; other servers are untested.`,
     ciUrl: `${PIPELINES}/14`,
+    version: `v1.10.0`,
+    install: `docker pull antonshubin/caldav-tasks-web:v1.10.0`,
+    latestFrom:
+      `https://hub.docker.com/v2/repositories/antonshubin/caldav-tasks-web/tags?page_size=100`,
     media: clip(
       `caldav-tasks-web`,
       `caldav-tasks-web: quick add, subtasks, keyboard reorder, a repeating task, complete and undo`,

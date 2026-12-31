@@ -126,9 +126,9 @@ it(`offers live destinations, install commands or a repository and leaves the wo
     `https://github.com/spy4x/caldav-mcp`,
     `deno install -g -A -n rostok jsr:@rostok/cli@1.37.0`,
     undefined,
-    `deno add jsr:@spy4x/server@1.171.1`,
+    `deno add jsr:@spy4x/server@1.174.0`,
     `https://github.com/spy4x/zond`,
-    undefined,
+    `docker pull antonshubin/caldav-tasks-web:v1.10.0`,
     undefined,
     `https://toread-today.web.app`,
   ])
