@@ -308,27 +308,27 @@ export const tools: Tool[] = [
     name: "mig",
     job: "tiny self-hosted meeting scheduler",
     summary:
-      "миг (moment) — tiny self-hosted meeting scheduler, built on web standards. One owner, one link, no database: book a time slot. Runs as a single Deno binary, with JSON-file storage, SMTP for confirmations with ICS attachment, SHA-256 HMAC for cancellable links, timezone-aware. Built because Calendly alternatives are heavyweight — I needed a booking link without a Calendly subscription or a cal.com stack of Postgres and Redis to run.",
+      "миг (moment) — tiny self-hosted meeting scheduler, built on web standards. One owner, one link, no database. It stores bookings in a JSON file and emails both of you a calendar invite and a cancel link. You can also have mig add bookings to your CalDAV calendar.",
     kind: "service",
     status: "in-use",
     posts: ["mig-tiny-self-hosted-scheduler", "code-audit-ai-built-app"],
     deployable: true,
     appCategory: "BusinessApplication",
-    // "Use it if" and "Skip it if" are the README's own lines (#457).
+    // The README's "calendar sync" here means checking for conflicts.
     useIf: ["You want one booking link for yourself."],
     dontUseIf: [
-      "You need teams, payments, several event types, calendar sync or thousands of bookings a day.",
+      "You need teams, payments, several event types, other calendar events to block slots or thousands of bookings a day.",
     ],
     repo: "spy4x/mig",
     registry: {
       name: "Docker Hub",
       url: "https://hub.docker.com/r/antonshubin/mig",
-      version: "v2.0.0",
+      version: "v2.2.2",
       published: true,
-      install: "docker pull antonshubin/mig:v2.0.0",
+      install: "docker pull antonshubin/mig:v2.2.2",
       latestFrom: { registry: "docker", name: "antonshubin/mig" },
     },
-    runtime: "Deno, as a single binary",
+    runtime: "Deno, in Docker or as a standalone binary",
     programmingLanguage: "TypeScript",
     usedFor: "Powers my own booking link at meet.antonshubin.com.",
     proofLinks: [
@@ -357,7 +357,7 @@ export const tools: Tool[] = [
       {
         title: "Invite and cancel built in",
         text:
-          "Every confirmation carries an .ics invite and a signed cancel link. Optional push notifications through NTFY.",
+          "Every confirmation carries an .ics invite and a cancel link. Optional push notifications through NTFY. You can also have mig add bookings to your CalDAV calendar and remove them when cancelled.",
         size: "wide",
         shot: {
           src: "/img/tools/mig/email-confirmation.webp",
@@ -381,7 +381,7 @@ export const tools: Tool[] = [
       },
     ],
     lede:
-      "A visitor picks a free slot, and you both get an email with a calendar invite and a cancel link. That's the whole product.",
+      "A visitor picks a free slot, and you both get an email with a calendar invite and a cancel link.",
     clip: {
       title: "Booking a meeting with mig",
       caption:

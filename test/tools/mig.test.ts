@@ -134,9 +134,14 @@ Deno.test("/tools/mig lists the README's six reasons, the email card with its la
     assert(shot.includes('loading="lazy"'), `email shot: ${shot}`)
     assert(page.includes('id="mig-embed"'), "no embed snippet")
     assert(
-      visibleText(page).includes("Skip it if You need teams, payments"),
-      "Skip it if is not the README's line",
+      visibleText(why).includes(
+        "You can also have mig add bookings to your CalDAV calendar",
+      ),
     )
+    const text = visibleText(page)
+    assert(text.includes("Skip it if You need teams, payments"))
+    assert(text.includes("other calendar events to block slots"))
+    assert(!/custom questions|calendar sync|signed cancel link/i.test(text))
   } finally {
     await site.stop()
   }
@@ -172,9 +177,14 @@ Deno.test("mig's compose file is the README's quick start at the pinned version"
   )
 })
 
-Deno.test("each mig feature is a README Why mig bullet, and only Web standards is left out", () => {
+Deno.test("mig follows Why mig except Web standards and clarifies optional writes and cancel links", () => {
   const section = README.split(`\n## `).find((s) => s.startsWith("Why mig"))!
-  const bullets = section.split(/^- /m).slice(1).map((b) => plain(b))
+  const bullets = section.split(/^- /m).slice(1).map((b) =>
+    plain(b).replace(
+      "a signed cancel link. Optional push notifications through NTFY, and every booking written straight into your CalDAV calendar.",
+      "a cancel link. Optional push notifications through NTFY. You can also have mig add bookings to your CalDAV calendar and remove them when cancelled.",
+    )
+  )
   const quoted = mig.features!.map((f) => plain(`${f.title}. ${f.text}`))
   assertEquals(bullets.filter((b) => !quoted.includes(b)).length, 1)
   assertEquals(quoted.filter((q) => !bullets.includes(q)), [])
@@ -184,7 +194,7 @@ Deno.test("each mig feature is a README Why mig bullet, and only Web standards i
   )
 })
 
-Deno.test("mig's Use it if and Skip it if lines are the README's sentence", () => {
+Deno.test("mig keeps the README's fit guidance and specifies which calendar conflicts it misses", () => {
   const paragraph = README.split(/\n\n/).find((p) =>
     p.startsWith("**Use it if**")
   )
@@ -194,5 +204,7 @@ Deno.test("mig's Use it if and Skip it if lines are the README's sentence", () =
   assert(use && skip, "no Use it if / Skip it if paragraph in the README")
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
   assertEquals(mig.useIf, [cap(use)])
-  assertEquals(mig.dontUseIf, [cap(skip)])
+  assertEquals(mig.dontUseIf, [
+    cap(skip).replace("calendar sync", "other calendar events to block slots"),
+  ])
 })

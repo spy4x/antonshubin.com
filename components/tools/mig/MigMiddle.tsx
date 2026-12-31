@@ -8,10 +8,7 @@ import { eventAttrs } from "../../../lib/analytics.ts"
 import type { ToolPageData } from "../../tool-frame/tool-page.ts"
 import type { Tool } from "../../../lib/tools.ts"
 
-// The middle of /tools/mig (#457). Every sentence is mig's README's own
-// (spy4x/mig README.md: the tagline, "Why mig", "Quick start", "Embed it").
-
-/** The README's `compose.yml`, with the image pinned to `version` (such as `v2.0.0`). */
+/** The README's `compose.yml`, with the image pinned to `version`. */
 export function composeFile(version: string): string {
   return `# compose.yml
 services:
