@@ -7,6 +7,56 @@ api=$HOME/sync/code/dotfiles/tools/woodpecker-api.sh
 repo=spy4x/antonshubin.com
 dir=$HOME/.local/state/anton-hourly
 state=$dir/runs.json
+
+# Bind every step, including services, to the pipeline returned by the POST.
+poll() {
+  "$api" "repos/3/pipelines/$number" | jq -ser --arg sha "$sha" --argjson run "$run" '
+    def fresh: type=="number" and . >= $run.since-60 and . <= now+60;
+    def steps:
+      {"woodpecker":["clone","build","unit","browser-1","browser-2","browser-3","browser-4",
+                     "video-cut","lighthouse"],
+       "seed-site":["clone","postgres","valkey","install","check","integration"]};
+    def workflow:
+      .name as $name | .state=="success" and .pipeline_id==$run.id and
+      (.children|type=="array" and (map(.name)|sort)==(steps[$name]|sort) and
+        all(.pipeline_id==$run.id and .state=="success" and .exit_code==0 and (.finished|fresh)));
+    try (
+      if length!=1 then "failed" else .[0] |
+      if .number!=$run.number or .id!=$run.id or .commit!=$sha or .branch!="main" or
+         .ref!="refs/heads/main" or .event!="cron" or .cron!="hourly" or (.created|fresh|not)
+      then "failed"
+      elif .status=="pending" or .status=="running" or .status=="blocked" then "pending"
+      elif .status=="success" and (.finished|fresh) and
+           (.workflows|type=="array" and (map(.name)|sort)==(steps|keys) and all(workflow))
+      then "pass" else "failed" end end
+    ) catch "failed"'
+}
+
+if (( $# )); then
+  if [[ $# == 1 && $1 == --latest ]]; then
+    target=
+  elif [[ $# == 2 && $1 == --verify && $2 =~ ^[0-9a-f]{40}$ ]]; then
+    target=$2
+  else
+    echo "Usage: $0 [--latest | --verify FULL_SHA]" >&2
+    exit 2
+  fi
+
+  # Choose once in Git order. A broken proof must not select an older run.
+  run=$(git rev-list --first-parent refs/remotes/origin/main |
+    jq -Rsec --slurpfile state "$state" --arg target "$target" '
+      select($state|length==1) | $state[0].runs as $runs |
+      first(split("\n")[] | select(.!="" and ($target=="" or .==$target)) |
+        . as $sha | $runs[$sha] | select(.result=="pass") | . + {$sha}) |
+      select([.id,.number,.since]|all(type=="number" and .>0 and floor==.))')
+  sha=$(jq -er .sha <<< "$run")
+  number=$(jq -er .number <<< "$run")
+  result=$(poll)
+  [[ $result == pass ]]
+  echo "$sha"
+  exit 0
+fi
+
 mkdir -p "$dir"
 exec 8< "$dir"
 flock -n 8 || exit 0
@@ -45,30 +95,6 @@ if [[ $(jq '.main as $sha | .runs|has($sha)' "$state") == false ]]; then
       .runs[.main] //= ($claim + ($run|del(.commit)))'
   fi
 fi
-
-# Bind every step, including services, to the pipeline returned by the POST.
-poll() {
-  "$api" "repos/3/pipelines/$number" | jq -ser --arg sha "$sha" --argjson run "$run" '
-    def fresh: type=="number" and . >= $run.since-60 and . <= now+60;
-    def steps:
-      {"woodpecker":["clone","build","unit","browser-1","browser-2","browser-3","browser-4",
-                     "video-cut","lighthouse"],
-       "seed-site":["clone","postgres","valkey","install","check","integration"]};
-    def workflow:
-      .name as $name | .state=="success" and .pipeline_id==$run.id and
-      (.children|type=="array" and (map(.name)|sort)==(steps[$name]|sort) and
-        all(.pipeline_id==$run.id and .state=="success" and .exit_code==0 and (.finished|fresh)));
-    try (
-      if length!=1 then "failed" else .[0] |
-      if .number!=$run.number or .id!=$run.id or .commit!=$sha or .branch!="main" or
-         .ref!="refs/heads/main" or .event!="cron" or .cron!="hourly" or (.created|fresh|not)
-      then "failed"
-      elif .status=="pending" or .status=="running" or .status=="blocked" then "pending"
-      elif .status=="success" and (.finished|fresh) and
-           (.workflows|type=="array" and (map(.name)|sort)==(steps|keys) and all(workflow))
-      then "pass" else "failed" end end
-    ) catch "failed"'
-}
 
 outstanding=$(jq -r '.runs|to_entries[] |
   select(.value.result=="pending" or .value.result=="error") | .key' "$state")
