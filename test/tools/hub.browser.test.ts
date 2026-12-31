@@ -46,7 +46,39 @@ Deno.test("the hub has no axe violation, sideways scroll or extra h1, with the a
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`${site.origin}/tools`, { waitUntil: "networkidle" })
         await waitUntilReady(page, COPY_BUTTONS_READY, loadProblems)
-        await page.getByText("Archived (2)", { exact: true }).click()
+        const sections = page.locator("[data-hub-section]")
+        assertEquals(
+          await sections.evaluateAll((groups) =>
+            groups.map((group) =>
+              Array.from(
+                group.querySelectorAll("[data-tool]"),
+                (item) => item.getAttribute("data-tool"),
+              )
+            )
+          ),
+          [
+            ["pursekin", "issuemill"],
+            ["caldav-mcp", "mig", "rostok", "oko", "caldav-tasks-web", "zond"],
+            ["ts-libs", "preact-components"],
+            ["clis"],
+            ["dotfiles"],
+          ],
+        )
+        const cli = page.locator('[data-tool="clis"] a')
+        assert(await cli.isVisible())
+        assertEquals(
+          await cli.getAttribute("href"),
+          "https://github.com/spy4x/clis",
+        )
+        await cli.focus()
+        await page.keyboard.press("Tab")
+        assert(await page.locator('[data-tool="dotfiles"] a:focus').count())
+        const archive = page.getByText("Archived (2)", { exact: true })
+        const archived = page.locator("[data-hub-archive] li").first()
+        assert(!await archived.isVisible())
+        await archive.focus()
+        await page.keyboard.press("Enter")
+        assert(await archived.isVisible())
         const at = `/tools at ${width}px, archive open`
         const overflow = await page.evaluate(() =>
           document.documentElement.scrollWidth -
