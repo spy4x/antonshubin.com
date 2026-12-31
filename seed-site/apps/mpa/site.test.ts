@@ -369,13 +369,12 @@ describe("the public website", () => {
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
     // The guides are the repository's docs, written for developers and shown as they are: Stripe's
     // "seats" and the "second factor" of the code are their words.
-    // The home, about, why not just AI, how I work, work, client project and tool pages are the
-    // author's own, about his team and services, not the app.
+    // The home, about, why not just AI, how I work, work and client project pages are the author's
+    // own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
-        path !== "/how-i-work" && !path.startsWith("/work") && !path.startsWith("/tools/") &&
-        path !== "/infrastructure" &&
+        path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
         path !== "/privacy" && path !== "/book" && !path.startsWith("/docs/")
       )
     ) {
@@ -387,7 +386,8 @@ describe("the public website", () => {
         .replace(/\s+/g, " ")
 
       expect(text, path).not.toMatch(/second factor/i)
-      expect(text, path).not.toMatch(/\b(?:teams?|seats?)\b/i)
+      // A tool page offers to build something like it for the reader's own team.
+      if (!path.startsWith("/tools/")) expect(text, path).not.toMatch(/\b(?:teams?|seats?)\b/i)
       expect(text, path).not.toMatch(/server you own/i)
     }
   })
