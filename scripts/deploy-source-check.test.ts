@@ -103,11 +103,11 @@ Deno.test("the older-commit flag does not allow uncommitted changes", async () =
   assertStringIncludes(message, "uncommitted changes")
 })
 
-Deno.test("an older commit without the flag is refused and told the flag", async () => {
+Deno.test("a stale runner is refused and told how to update", async () => {
   const message = await refusal(behindOrAside(0), false)
   assertStringIncludes(message, "HEAD 1111111 is not origin/main 2222222")
   assertStringIncludes(message, "git pull --ff-only")
-  assertStringIncludes(message, "--older-commit")
+  assertEquals(message.includes("--older-commit"), false)
 })
 
 Deno.test("an older commit on main deploys with the flag", async () => {

@@ -124,7 +124,7 @@ Stop after merging a pull request. Never deploy unreviewed or unmerged code.
 Once daily, release only the newest fully verified first-parent commit of
 `origin/main` ahead of production. An urgent hotfix can ship sooner only after
 its exact merged commit passes the same checks. Follow `docs/deploy.md` for the
-manual gate, `BUILD_ID`, the Cloudflare purge, the live build-id check, the
+release gate, `BUILD_ID`, the Cloudflare purge, the live build-id check, the
 rollback and the retired `/sw.js` (kept until about January 2027). `.env.deploy`
 is read locally and never uploaded. Keep `compose.yml`'s bind mount of the
 host's `data/` and the deploy's `rsync --delete` exclusion of `/data/`, or a

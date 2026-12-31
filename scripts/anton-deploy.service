@@ -1,0 +1,14 @@
+[Unit]
+Description=Release the latest tested version of antonshubin.com
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/state/anton-deploy
+Environment=PATH=%h/.deno/bin:/usr/local/bin:/usr/bin:/bin
+ExecStartPre=/usr/bin/git fetch origin main
+ExecStartPre=/usr/bin/git merge --ff-only FETCH_HEAD
+ExecStartPre=:/usr/bin/bash -ec 'changes=$(git status --porcelain); test -z "$changes"; test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"'
+ExecStartPre=%h/.deno/bin/deno install --frozen
+ExecStartPre=%h/.deno/bin/deno task env:decrypt
+ExecStart=%h/.deno/bin/deno task deploy
+TimeoutStartSec=90min

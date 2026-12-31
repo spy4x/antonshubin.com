@@ -196,8 +196,9 @@ on its URL and in search; don't change its `updatedAt` for the note.
 
 ## 2. Ship
 
-Branch, pull request, reviewer gate, merge, then `deno task deploy` from `main`,
-exactly as AGENTS.md "Deploy" says. Never push to `main` directly.
+Branch, pull request, reviewer gate, merge, then wait for the
+[verified release](deploy.md#release-gate) containing the post. Never push to
+`main` directly.
 
 ## 3. After the deploy
 

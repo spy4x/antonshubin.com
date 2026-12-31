@@ -14,6 +14,20 @@ function lines(path: string): string[] {
   return read(path).split("\n").map((line) => line.trim())
 }
 
+Deno.test("the persistent daily timer runs the current main gate without overrides", () => {
+  const timer = lines("scripts/anton-deploy.timer")
+  assert(timer.includes("OnCalendar=daily"))
+  assert(timer.includes("Persistent=true"))
+  const service = lines("scripts/anton-deploy.service")
+  assertEquals(service.filter((line) => line.startsWith("ExecStart=")), [
+    "ExecStart=%h/.deno/bin/deno task deploy",
+  ])
+  assert(service.includes("ExecStartPre=/usr/bin/git fetch origin main"))
+  assert(
+    service.includes("ExecStartPre=/usr/bin/git merge --ff-only FETCH_HEAD"),
+  )
+})
+
 Deno.test("compose mounts data/ from the host, so a recreated container keeps it", () => {
   assert(
     lines("compose.yml").includes("- ./data:/app/data:z"),
@@ -52,6 +66,12 @@ Deno.test("the image never carries a local data/ directory", () => {
 // .env.deploy holds the Cloudflare token (#268). It stays on the deploying
 // machine: git ignores it, and neither rsync step may carry it to the server.
 Deno.test("the Cloudflare token file is never committed or uploaded", () => {
+  assert(
+    lines("scripts/deploy.ts").some((line) =>
+      line.includes("rsync -avz --delete") && line.includes("--exclude='.env*'")
+    ),
+    "even an old payload's filter must keep plaintext env files local",
+  )
   assert(
     lines(".gitignore").includes(".env.deploy"),
     ".gitignore must list .env.deploy",
@@ -102,7 +122,7 @@ Deno.test("the deploy checks its source after the lock, before the server", () =
   const source = read("scripts/deploy.ts")
   const lock = source.indexOf("await acquireDeployLock(")
   const check = source.indexOf(
-    'await checkDeploySource(git, Deno.args.includes("--older-commit"))',
+    "await checkDeploySource(git, false)",
   )
   assert(lock >= 0 && check > lock, "checkDeploySource must follow the lock")
   for (
