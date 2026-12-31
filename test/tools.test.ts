@@ -170,8 +170,13 @@ siteTest(
 )
 
 for (
-  const { slug, name, url } of [
-    { slug: "seed", name: "Seed", url: "https://seedsaas.com" },
+  const { slug, name, url, website } of [
+    {
+      slug: "seed",
+      name: "Seed",
+      url: "https://app.seedsaas.com",
+      website: "https://seedsaas.com",
+    },
     { slug: "rostok", name: "rostok", url: undefined },
   ]
 ) {
@@ -190,7 +195,7 @@ for (
       assertEquals(app.description, tool(slug).summary)
       assertEquals(app.applicationCategory, "DeveloperApplication")
       assertEquals(app.url, url)
-      assertEquals(app.sameAs, url ? [url] : undefined)
+      assertEquals(app.sameAs, website ? [website] : undefined)
     },
   )
 }
