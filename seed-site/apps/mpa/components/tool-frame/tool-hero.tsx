@@ -1,0 +1,103 @@
+import type { JSX } from "preact"
+import { Button } from "@spy4x/preact-ui/button"
+import { StatusMark } from "@spy4x/preact-ui/status-mark"
+import { WindowFrame } from "@spy4x/preact-ui/window-frame"
+import { eventAttrs } from "../../content/analytics.ts"
+import {
+  heroShot,
+  TOOL_WORDS,
+  type ToolEntry,
+  type ToolShot,
+  type ToolSlug,
+  toolText,
+} from "../../content/tool-page.ts"
+import { TEXT_LINK } from "../home-section.tsx"
+
+/** A quiet link alone on its line, at least 44px tall. */
+export const LINE_LINK = `inline-flex min-h-11 items-center ${TEXT_LINK}`
+
+/** The top line: name, job and status above a `headline`, else the status alone. */
+function TopLine({ tool }: { tool: ToolEntry }): JSX.Element {
+  return (
+    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+      {tool.headline && (
+        <>
+          <span class="font-semibold text-foreground">{tool.name}</span>
+          <span aria-hidden="true">{TOOL_WORDS.separator}</span>
+          <span>{tool.job}</span>
+          <span aria-hidden="true">{TOOL_WORDS.separator}</span>
+        </>
+      )}
+      <StatusMark status={tool.status} />
+    </p>
+  )
+}
+
+/** The page's one eager, high-priority image, with the clip's caption under it. */
+function HeroPicture({ shot, caption }: { shot: ToolShot; caption?: string }): JSX.Element {
+  return (
+    <WindowFrame variant="plain" caption={caption}>
+      <img
+        src={shot.src}
+        srcset={shot.srcset}
+        sizes={shot.srcset ? `(min-width: 1024px) 528px, calc(100vw - 2rem)` : undefined}
+        alt={shot.alt}
+        width={shot.width}
+        height={shot.height}
+        loading="eager"
+        fetchpriority="high"
+        data-tool-hero-shot
+        class="block h-auto w-full"
+      />
+    </WindowFrame>
+  )
+}
+
+/** The top line, the `<h1>`, the lede, the ways to the running thing and the code, the picture. */
+export function ToolHero({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Element {
+  const shot = heroShot(tool)
+  const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `hero` })
+  return (
+    <header
+      class={shot
+        ? `grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:items-center`
+        : `max-w-2xl`}
+    >
+      <div class="min-w-0">
+        <TopLine tool={tool} />
+        <h1 class="mt-4 text-3xl font-semibold text-balance sm:text-4xl">
+          {tool.headline ?? `${tool.name}: ${tool.job}`}
+        </h1>
+        <p class="mt-6 text-lg leading-relaxed">{toolText(tool).lede}</p>
+        <div class="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+          {tool.live && (
+            <Button
+              href={tool.live.href}
+              variant="outline"
+              size="lg"
+              class="w-full justify-center sm:w-auto"
+              {...outbound(`live`)}
+            >
+              {tool.live.label}
+            </Button>
+          )}
+          {tool.demo && (
+            <a href={tool.demo.href} {...outbound(`demo-app`)} class={LINE_LINK}>
+              {tool.demo.label}
+            </a>
+          )}
+          {tool.repo && (
+            <a href={`https://github.com/${tool.repo}`} {...outbound(`github`)} class={LINE_LINK}>
+              {TOOL_WORDS.viewOnGitHub}
+            </a>
+          )}
+        </div>
+      </div>
+      {shot && (
+        <div class="min-w-0">
+          <HeroPicture shot={shot} caption={tool.clip?.caption} />
+        </div>
+      )}
+    </header>
+  )
+}

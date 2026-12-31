@@ -58,14 +58,16 @@ export function ClosingBand(
           </h2>
         )}
         {children}
-        <ul class="grid gap-4 sm:grid-cols-2">
-          {promiseIds.map(promise).map((p) => (
-            <li key={p.id}>
-              <p class="text-lg font-semibold">{p.title}</p>
-              <p class="mt-1 text-sm text-muted">{p.desc}</p>
-            </li>
-          ))}
-        </ul>
+        {promiseIds.length > 0 && (
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {promiseIds.map(promise).map((p) => (
+              <li key={p.id}>
+                <p class="text-lg font-semibold">{p.title}</p>
+                <p class="mt-1 text-sm text-muted">{p.desc}</p>
+              </li>
+            ))}
+          </ul>
+        )}
         <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {scheduleUrl && (
             <Button

@@ -3,9 +3,12 @@ import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
 import type { Api } from "./api.ts"
 import type { AnalyticsConfig } from "./config.ts"
+import type { ToolsLive } from "./content/tools-live.ts"
 
 /** What the middleware hands every route. */
 export interface State {
+  /** The tool pages' CI, stars and licences: committed, or refreshed when the server does that. */
+  toolsLive: () => ToolsLive
   /**
    * The page's language, from its address (`pathLanguage` in `languages.ts`): the default one
    * unless the address starts with another served language's prefix.

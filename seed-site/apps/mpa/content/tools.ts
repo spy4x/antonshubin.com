@@ -88,6 +88,59 @@ export const TOOLS = {
         srcset: `${pursekinPoster.src} 640w, /video/tools/pursekin/poster.webp 1280w`,
       },
     },
+    features: [
+      {
+        title: `Every currency, one total`,
+        text:
+          `Keep accounts in any currency. Each transaction keeps its original amount next to the converted one, so a later exchange rate never rewrites your history.`,
+      },
+      {
+        title: `Made for households`,
+        text:
+          `Share the budget with your partner or family, each with their own role, and see every change live.`,
+      },
+      {
+        title: `Bring your history`,
+        text:
+          `Import statements from your bank as CSV, OFX, QFX, QIF, CAMT.053 or MT940, or move over from YNAB, Actual Budget or Firefly III.`,
+      },
+      {
+        title: `Yours to host, or ours`,
+        text:
+          `Free and open source to run on your own server with Docker Compose. If you would rather not run a server, use the cloud.`,
+      },
+    ],
+    fits: [
+      {
+        text:
+          `Built on Seed, my SaaS starter, so sign-in, households with roles, live updates, the offline app, billing and the admin panel came with it.`,
+        href: `/tools/seed`,
+      },
+    ],
+    works: [
+      `Income, expenses and split entries, each with its original amount`,
+      `Transfers between accounts, across currencies`,
+      `Monthly limits or envelopes for each category`,
+      `Savings goals`,
+      `Bank statement import, and moving from YNAB, Actual Budget and Firefly III`,
+      `Shared households: invite people and give each a role, from viewer to owner`,
+      `Live updates on every device, and an app that opens offline`,
+      `A Telegram bot for adding entries`,
+      `An API with tokens`,
+      `Sign-in with email, passkeys and two-factor authentication`,
+      `The app and its website in nine languages`,
+      `Running on your own server with Docker Compose`,
+    ],
+    notYet: [`Connecting an AI assistant to your accounts`],
+    useIf: [
+      `You keep money in more than one currency and want one total.`,
+      `You share a budget with a partner or family and want each person to have their own role.`,
+      `You want to leave YNAB or Actual Budget and keep your history.`,
+    ],
+    dontUseIf: [
+      `You want it connected to your bank: Pursekin has no bank connection.`,
+      `You want an app from a store: Pursekin installs from the browser.`,
+    ],
   },
   issuemill: {
     name: `Issuemill`,
@@ -192,7 +245,7 @@ export const TOOLS = {
     status: `archived`,
     pageTitle: `Air Quality Sensor: DIY ESP32 air quality monitor`,
     summary:
-      `DIY ESP32-based air quality monitoring system measuring PM1.0, PM2.5, PM10 particles, CO2, temperature, and humidity. Supports smart home automation and real-time alerts.`,
+      `DIY ESP32-based air quality monitoring system measuring PM1.0, PM2.5, PM10 particles, CO2, temperature, and humidity. Integrates with Home Assistant for smart home automation and real-time alerts.`,
     kind: `device`,
     repo: `spy4x/air-quality-sensor`,
     runtime: `An ESP32 microcontroller`,
@@ -206,7 +259,7 @@ export const TOOLS = {
     media: toreadCover,
     pageTitle: `Toread.Today: organise things to read or watch later`,
     summary:
-      `A cloud tool to organise things to read/watch later. Priorities, tags, statuses and other fancy stuff. Web, Desktop & Mobile app, browser extension.`,
+      `A cloud tool to organise things to read/watch later. Priorities, tags, statuses and other fancy stuff. Web, Desktop & Mobile app, Google Chrome extension.`,
     kind: `app`,
     deployable: true,
     appCategory: `ProductivityApplication`,
