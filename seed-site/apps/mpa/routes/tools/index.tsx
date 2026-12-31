@@ -1,7 +1,7 @@
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { Band } from "../../components/band.tsx"
 import { ClosingBand } from "../../components/closing-band.tsx"
-import { ToolsHub } from "../../components/tools-hub.tsx"
+import { ToolsHub } from "../../components/tools-hub/tools-hub.tsx"
 import { SITE_JSON_LD } from "../../content/home-json-ld.ts"
 import { checkedLabel } from "../../content/tools-live.ts"
 import {
