@@ -11,6 +11,7 @@ import Infrastructure from "./routes/[[lang]]/infrastructure.tsx"
 import Book from "./routes/[[lang]]/book.tsx"
 import Home, { HOME_HEAD } from "./routes/index.tsx"
 import Work from "./routes/work/index.tsx"
+import Tools from "./routes/tools/index.tsx"
 import Pay, { PAY_HEAD } from "./routes/[[lang]]/pay.tsx"
 import Privacy, { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import Terms, { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
@@ -81,6 +82,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
     .route("{/:lang}?/infrastructure", { component: view(Infrastructure) })
     .route("/work", { component: view(Work) })
+    .route("/tools", { component: view(Tools) })
     .route("/work/connectful", { component: view(Connectful) })
     .route("/work/sogroya", { component: view(Sogroya) })
     .route("/work/roley", { component: view(Roley) })
@@ -371,7 +373,7 @@ describe("the public website", () => {
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
         path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
-        path !== "/privacy" && path !== "/book" && !path.startsWith("/docs/")
+        path !== "/privacy" && path !== "/book" && path !== "/tools" && !path.startsWith("/docs/")
       )
     ) {
       const { html } = await page(path)
@@ -844,6 +846,7 @@ describe("the public website", () => {
         "/about",
         "/why-not-just-ai",
         "/work",
+        "/tools",
         "/work/connectful",
         "/work/sogroya",
         "/work/roley",
@@ -884,6 +887,7 @@ describe("the public website", () => {
       "/about": "2026-12-20T00:00:00.000Z",
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
+      "/tools": "2026-12-31T00:00:00.000Z",
       "/work/connectful": "2026-12-20T00:00:00.000Z",
       "/work/sogroya": "2026-12-20T00:00:00.000Z",
       "/work/roley": "2026-12-20T00:00:00.000Z",

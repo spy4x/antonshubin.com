@@ -20,6 +20,7 @@ describe("readMpaConfig", () => {
       webAppOrigin: "https://www.example.com",
       apiOrigin: "https://app.example.com",
       notes: true,
+      toolsLiveRefresh: false,
     })
   })
 
@@ -114,6 +115,12 @@ describe("readMpaConfig", () => {
     expect(readMpaConfig(env({ ...prod, DEMO_ORIGIN: "" })).demoOrigin).toBeUndefined()
     expect(readMpaConfig(env({ ...prod, DEMO_ORIGIN: "https://Demo.example.com/" })).demoOrigin)
       .toBe("https://demo.example.com")
+  })
+
+  it("refreshes the tools live only when TOOLS_LIVE_REFRESH is 1", () => {
+    expect(readMpaConfig(env(prod)).toolsLiveRefresh).toBe(false)
+    expect(readMpaConfig(env({ ...prod, TOOLS_LIVE_REFRESH: "0" })).toolsLiveRefresh).toBe(false)
+    expect(readMpaConfig(env({ ...prod, TOOLS_LIVE_REFRESH: "1" })).toolsLiveRefresh).toBe(true)
   })
 
   it("reads SCHEDULE_URL as an https address, and leaves it out when empty or unset", () => {
