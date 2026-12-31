@@ -20,10 +20,11 @@
 # A slower path, a failed request, a lower median, a run with no score, no base (on the target
 # branch: production's commit cannot be read or is not behind HEAD) or any step that fails: it stays
 # red. So does a change under scripts/lighthouse/ or .github/workflows/, or to
-# .woodpecker/woodpecker.yml, which can lower a score with the same bytes. Not seen: a slowdown of 3 points or less per change, or per deploy on the
-# target branch, on a page whose bytes differ, a slowdown under 100 ms per response, or one that
-# shows only under parallel requests on a page with the same bytes; `lighthouse:live`, which never
-# relaxes, checks the budget on the live site after each deploy.
+# .woodpecker/woodpecker.yml, which can lower a score with the same bytes. Not seen: a slowdown of 3
+# points or less per change, or per deploy on the target branch, on a page whose bytes differ, a
+# slowdown under 100 ms per response, or one that shows only under parallel requests on a page with
+# the same bytes; `lighthouse:live`, which never relaxes, checks the budget on the live site after
+# each deploy.
 # CI runs this script (.github/workflows/browser.yml on a pull request,
 # .woodpecker/woodpecker.yml nightly); run it the same way on a machine, from the repository root.
 # Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright installed. No server or
