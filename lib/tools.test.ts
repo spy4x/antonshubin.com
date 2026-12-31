@@ -93,7 +93,7 @@ Deno.test("every status is written down: in use, ready, beta, in progress, pause
     "pursekin": "beta",
     "issuemill": "in-use",
     "seed": "wip",
-    "caldav-tasks-web": "wip",
+    "caldav-tasks-web": "in-use",
     "toread-today": "archived",
   })
 })

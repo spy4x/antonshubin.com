@@ -100,6 +100,34 @@ Deno.test("the caldav-tasks-web page renders the frame, five field chips with Ti
   }
 })
 
+Deno.test("caldav-tasks-web shows daily use and the conditions for released features (#1249)", async () => {
+  const site = await startSite()
+  try {
+    const html = await site.html("/tools/caldav-tasks-web")
+    const page = pageBody(html)
+    const standing = page.match(
+      /<section aria-labelledby="standing">([\s\S]*?)<\/section>/,
+    )
+    assert(standing, "no Where it stands")
+    const works = [...standing[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)]
+      .map((item) => visibleText(item[1]))
+    const missing = [
+      /online.*recolour.*lists/i,
+      /due date.*completion.*each app/i,
+      /install.*app.*Web Push.*HTTPS/i,
+      /Web Push.*off.*server.*device/i,
+    ].filter((feature) => !works.some((item) => feature.test(item)))
+    assertEquals({
+      hero: page.includes('data-tool-status="in-use"'),
+      facts: visibleText(page).includes("Status In use"),
+      relayOnly: html.includes("The server only relays"),
+      missing,
+    }, { hero: true, facts: true, relayOnly: false, missing: [] })
+  } finally {
+    await site.stop()
+  }
+})
+
 Deno.test("the caldav-tasks-web hero offers the pinned docker pull under an Install label (#507)", async () => {
   const site = await startSite()
   try {
