@@ -79,7 +79,7 @@ export default define.page(async function OkoPage(ctx) {
           is the first label of a host in <code>UPTIME_HOSTS</code>.
         </p>
         <p class="mt-4 max-w-2xl text-graphite">
-          This runs the <code>latest</code> image. In the older{" "}
+          The quick start runs the <code>latest</code> image. In the older{" "}
           <code>1.0.0</code>{" "}
           image, the search only filters the cards and the page is always dark.
         </p>

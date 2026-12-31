@@ -1,7 +1,7 @@
 // #464: /tools/oko keeps the tool frame and adds "From config to card" (a
 // config entry, its numbered fields and the card's three real states), "What
 // it is not" and the README's quick start.
-import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
+import { assert, assertEquals, assertMatch } from "jsr:@std/assert@^1.0.0"
 import { startSite } from "../harness.ts"
 import { assertToolFrame } from "../tool-frame.ts"
 import { visibleText } from "../html.ts"
@@ -35,13 +35,21 @@ Deno.test("the oko page wears the tool frame and plays its committed clip", asyn
 
 Deno.test("the oko page says what the search and theme do today, and that v1.0.0, the clip and the cards are older", async () => {
   const text = visibleText(await okoPage())
+  const launcher =
+    /In oko, press Ctrl\+K \(Cmd\+K on a Mac\), type part of a name and press Enter to open/
+  const theme = /The dashboard follows your system's light or dark theme/
+  // The structured data and the site's own search read the summary.
+  assertMatch(tool("oko").summary, launcher)
+  assertMatch(tool("oko").summary, theme)
   const facts = {
-    launcher:
-      /Ctrl\+K \(Cmd\+K on a Mac\), type part of a name and press Enter to open/,
-    theme: /follows your system's light or dark theme/,
+    launcher,
+    theme,
+    clipDate: /servers, recorded in October 2026/,
     clip: /Opening a service from the search and the light theme came later/,
-    cards: /pictures come from the October 2026 demo/,
-    release: /older 1\.0\.0 image, the search only filters the cards/,
+    cards:
+      /pictures come from the October 2026 demo.*a down card now also says “down”/,
+    release:
+      /older 1\.0\.0 image, the search only filters the cards and the page is always dark/,
   }
   const missing = Object.entries(facts)
     .filter(([, fact]) => !fact.test(text)).map(([name]) => name)

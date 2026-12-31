@@ -447,7 +447,7 @@ export const tools: Tool[] = [
     job:
       "one page for every self-hosted service, with its status and 30-day uptime from gatus",
     summary:
-      'You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. Press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The page follows your system\'s light or dark theme. oko (око, Russian for "eye") is the page you open to find a service and see at a glance that everything is fine.',
+      'You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. In oko, press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The dashboard follows your system\'s light or dark theme. oko (око, Russian for "eye") is the page you open to find a service and see at a glance that everything is fine.',
     kind: "service",
     status: "in-use",
     posts: ["oko-homelab-dashboard"],
@@ -472,11 +472,11 @@ export const tools: Tool[] = [
     headline:
       "One page for every self-hosted service, with its status and 30-day uptime from gatus.",
     lede:
-      "You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. Press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The page follows your system's light or dark theme.",
+      "You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. In oko, press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The dashboard follows your system's light or dark theme.",
     clip: {
       title: "oko: add a service to config.json, reload, search the dashboard",
       caption:
-        "44\u00a0s, with captions and music, recorded in October 2026: a demo dashboard of Jane Doe's servers, where you paste a new service into config.json, reload to see its card with no restart, filter with /, and read the down and unknown cards. Opening a service from the search and the light theme came later.",
+        "44\u00a0s, with captions and music: a demo dashboard of Jane Doe's servers, recorded in October 2026, where you paste a new service into config.json, reload to see its card with no restart, filter with /, and read the down and unknown cards. Opening a service from the search and the light theme came later.",
       poster: {
         src: "/video/tools/oko/poster.webp",
         srcset:
