@@ -1,12 +1,11 @@
 import type { JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
-import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../content/analytics.ts"
 import { CASE_WORDS } from "../content/case-page.ts"
 import { BOOK_HREF, BOOK_LABEL } from "../content/home.ts"
 import { formatPeriod, type Project } from "../content/projects.ts"
 import { projectStatus } from "../content/work.ts"
-import { Fact, FactCard } from "./fact-card.tsx"
+import { Fact, FactCard, FactStatus } from "./fact-card.tsx"
 import { TEXT_LINK } from "./home-section.tsx"
 import { NewTabHint } from "./new-tab-hint.tsx"
 
@@ -44,7 +43,7 @@ export function ProjectFactCard(
         {project.period && <Fact term={CASE_WORDS.when}>{formatPeriod(project.period)}</Fact>}
         {status && (
           <Fact term={CASE_WORDS.status}>
-            <StatusMark status={status} />
+            <FactStatus status={status} />
           </Fact>
         )}
         {live && (

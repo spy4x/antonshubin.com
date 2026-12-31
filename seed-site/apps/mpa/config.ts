@@ -26,7 +26,10 @@ export interface MpaConfig {
    * home page shows its Book buttons, which go to `/book`, only when it is set.
    */
   scheduleUrl?: string
-  /** Whether tool versions and CI status refresh from their sources, from `TOOLS_LIVE_REFRESH=1`. */
+  /**
+   * Whether the server rereads CI, stars, licences and package versions for `/tools` and its pages,
+   * at most hourly. Missing or false: they show the committed snapshot and send no request.
+   */
   toolsLiveRefresh?: boolean
   /** Where page views and events go, or `undefined` when the website runs without analytics. */
   analytics?: AnalyticsConfig

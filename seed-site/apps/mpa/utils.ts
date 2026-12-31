@@ -22,7 +22,7 @@ export interface State {
   demoOrigin?: string
   /** The scheduler's address, as `MpaConfig.scheduleUrl`: the home page shows its Book buttons only when it is set. */
   scheduleUrl?: string
-  /** The tools' versions and CI status as last read: the committed ones until a refresh answers. */
+  /** The tools' versions, CI, stars and licences as last read: the committed ones until a refresh answers. */
   toolsLive: () => ToolsLive
   /** Whether the API takes newsletter subscriptions; `false` hides every newsletter form. */
   newsletter: boolean

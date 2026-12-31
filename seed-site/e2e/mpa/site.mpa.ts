@@ -388,6 +388,84 @@ test("a legal page underlines links in its text but not a heading's anchor or a 
   expect(await line(`[data-e2e="heading-link"]`)).not.toBe("underline")
 })
 
+test.describe("a tool page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const slug of ["air-quality-sensor", "pursekin", "toread-today"]) {
+    for (const width of [390, 1440]) {
+      test(`/tools/${slug} fits ${width} px with no sideways scroll and no accessibility violations`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`/tools/${slug}`)
+
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        )
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.map((v) => v.id)).toEqual([])
+      })
+    }
+  }
+
+  test("/tools/pursekin shows the facts beside where it stands on a desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/tools/pursekin")
+    const standing = (await page.getByRole("region", { name: "Where it stands" }).boundingBox())!
+    const facts = (await page.getByLabel("Tool facts").boundingBox())!
+
+    expect(facts.x).toBeGreaterThanOrEqual(standing.x + standing.width)
+  })
+
+  for (const path of ["/tools/pursekin", "/tools/toread-today", "/work/foodrazor"]) {
+    test(`${path} puts every fact's label on the first line of its value`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 900 })
+      await page.goto(path)
+      const rows = await page.locator("aside dl > div").evaluateAll((all) =>
+        all.map((row) => {
+          const [label, value] = [...row.children].map((cell) => {
+            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+            while (texts.nextNode()) {
+              if (texts.currentNode.parentElement!.closest(".sr-only")) continue
+              const range = document.createRange()
+              range.selectNodeContents(texts.currentNode)
+              return range.getClientRects()[0].top
+            }
+            return NaN
+          })
+          return { term: row.children[0].textContent, off: Math.abs(label - value) }
+        })
+      )
+
+      expect(rows.length).toBeGreaterThan(1)
+      expect(rows.filter(({ off }) => !(off <= 1))).toEqual([])
+    })
+  }
+
+  test("/tools/toread-today's hero and a screenshot open from the keyboard, though the tracker throws, and Escape returns focus", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.assign(window, {
+        umami: {
+          track: () => {
+            throw new Error("blocked")
+          },
+        },
+      })
+    })
+    await page.goto("/tools/toread-today")
+    const pictures = page.getByRole("button", { name: /^Open full size/ })
+    const viewer = page.getByRole("dialog", { name: "Screenshot viewer" })
+    await expect(pictures).toHaveCount(3)
+
+    for (const picture of [pictures.first(), pictures.nth(1)]) {
+      await picture.focus()
+      await page.keyboard.press("Enter")
+      await expect(viewer).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(viewer).toBeHidden()
+      await expect(picture).toBeFocused()
+    }
+  })
+})
+
 test.describe("the privacy, payment and not-found pages with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 

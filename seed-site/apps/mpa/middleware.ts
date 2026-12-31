@@ -171,7 +171,9 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/terms/` → `/de/terms`).
+ * same address without it, query kept (`/de/terms/` → `/de/terms`). `/tools/financy`, with or
+ * without the slash, answers 301 to `/tools/pursekin`. A missing page under `/tools/` is never
+ * kept in a cache.
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
  */
@@ -193,6 +195,10 @@ export function pageMiddleware(
       )
     }
     const { pathname, search } = ctx.url
+    // Pursekin's old name, ahead of the trailing slash rule so both forms take one hop.
+    if (/^\/tools\/financy\/?$/.test(pathname) && READS.includes(ctx.req.method)) {
+      return withPageHeaders(ctx.redirect(`/tools/pursekin${search}`, 301), pathname)
+    }
     if (pathname.endsWith(`/`) && pathname !== `/` && READS.includes(ctx.req.method)) {
       // `ctx.url` and `ctx.redirect` both collapse repeated slashes, so `//evil.com/` stays here.
       return withPageHeaders(
@@ -273,7 +279,12 @@ async function formTicket(api: Api): Promise<string | undefined> {
 
 function withPageHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers)
-  if (NEWSLETTER_PATHS.includes(pathLanguage(pathname.replace(/\/+$/, ``) || `/`).path)) {
+  // A removed or unknown tool page must not be kept, so search engines drop it.
+  const missingTool = pathname.startsWith(`/tools/`) && response.status === 404
+  if (
+    missingTool ||
+    NEWSLETTER_PATHS.includes(pathLanguage(pathname.replace(/\/+$/, ``) || `/`).path)
+  ) {
     headers.set("cache-control", "no-store")
   } else if (
     !headers.has("cache-control") && headers.get("content-type")?.startsWith("text/html")
