@@ -1,10 +1,5 @@
-# A pull request's checks but the build, on GitHub's machines: the browser
-# shards, video-cut, unit and Lighthouse (docs/testing.md, "Continuous
-# integration"). The nightly Woodpecker run runs them too.
-# scripts/ci-workflows.test.ts keeps the two in step.
-#
-# A pull request that changes only seed-site/ runs unit here and skips the
-# shards, video-cut and Lighthouse: the old site's build leaves that folder out.
+# Every PR runs unit and a redacted history scan. See docs/testing.md for
+# which changes also run the shards, video-cut and Lighthouse.
 #
 # Default pull_request types only: the merge tools take a newer run on the same
 # head as replacing the older one, so a title or body edit must start none. A
@@ -24,28 +19,30 @@ concurrency:
 
 # No dependency cache: nothing on main would fill it for other pull requests.
 jobs:
-  # Is every changed file under seed-site/? The checkout is the pull request's
-  # merge commit, so HEAD^1 is its base. git's exit 1 (another path changed) and
-  # 128 (it failed) both write no answer, so every job below runs.
   changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
-      only-seed-site: ${{ steps.diff.outputs.only-seed-site }}
+      mode: ${{ steps.diff.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 -o scanner.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scanner.tar.gz" | sha256sum --check
+          tar -xzf scanner.tar.gz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: python3 -B scripts/pr_checks_test.py
       - id: diff
-        run: |
-          if git diff --quiet HEAD^1 HEAD -- . ':(exclude)seed-site'; then
-            echo "only-seed-site=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: python3 scripts/pr_checks.py >> "$GITHUB_OUTPUT"
 
   shard:
     name: browser-${{ matrix.shard }}
     needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
+    if: ${{ needs.changes.outputs.mode == 'full' }}
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +64,7 @@ jobs:
 
   video-cut:
     needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
+    if: ${{ needs.changes.outputs.mode == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: jrottenberg/ffmpeg:7.1-ubuntu2404@sha256:292a972c60356abd651d9a4f9c808c13e7473f65ad400b7eb99215f4e571931d
@@ -102,7 +99,7 @@ jobs:
   # (.woodpecker/woodpecker.yml).
   lighthouse:
     needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}
+    if: ${{ needs.changes.outputs.mode == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
@@ -124,10 +121,8 @@ jobs:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends nginx
       - run: deno task lighthouse
 
-  # The one check name branch protection requires. It runs whatever happened
-  # before it: a skipped job would count as passed there. It accepts skips only
-  # when `changes` succeeded and answered "true"; otherwise unit, the shards,
-  # video-cut and Lighthouse must all have succeeded.
+  # Branch protection treats a skipped check as passing. Always evaluate
+  # every dependency, including changes (the scan), even after cancellation.
   browser:
     needs: [changes, unit, shard, video-cut, lighthouse]
     if: always()
@@ -137,16 +132,15 @@ jobs:
       # The answer of `changes`, then each result, in the order of `needs` above.
       - env:
           RESULTS: >-
-            ${{ needs.changes.outputs.only-seed-site }}
+            ${{ needs.changes.outputs.mode }}
             ${{ needs.changes.result }}
             ${{ needs.unit.result }}
             ${{ needs.shard.result }}
             ${{ needs.video-cut.result }}
             ${{ needs.lighthouse.result }}
         run: |
-          echo "$RESULTS"
           case "$RESULTS" in
-            "true success success skipped skipped skipped") ;;
-            *" success success success success") ;;
+            "quick success success skipped skipped skipped") ;;
+            "full success success success success success") ;;
             *) exit 1 ;;
           esac

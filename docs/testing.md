@@ -2,27 +2,36 @@
 
 ## Continuous integration
 
-A pull request's checks run in two places. `.github/workflows/browser.yml` runs
-`unit`, `lighthouse`, the browser tests and `video-cut` on GitHub Actions, on
-every push to a pull request into main, `[WIP]` or not; a title or body edit
-starts no run. A pull request that changes only files under `seed-site/` runs
-`unit` alone of those, since the old site's build leaves that folder out: its
-first job, `changes`, compares the merge commit with the base. When anything
-else changed, or the comparison fails, every job runs.
-`.woodpecker/woodpecker.yml` runs `build` on every pull request not marked
-`[WIP]`. A push to main and the nightly run use Woodpecker only (below). There
-is no deploy step in CI. The [release gate](deploy.md#release-gate) on the
-hourly runner verifies the full pipeline for daily releases and hotfixes.
+GitHub Actions runs `.github/workflows/browser.yml` on each push to a pull
+request into main, including `[WIP]`. Title and body edits start no run.
+Woodpecker runs `build` on ready pull requests. Neither deploys. The
+[release gate](deploy.md#release-gate) requires full verification before a daily
+release or hotfix.
 
-On GitHub each job runs on its own machine. `unit`, `lighthouse` and the shards
-install and build the site themselves; `video-cut` installs but needs no build.
-`browser-1` to `browser-4` run one shard each. The `browser` job passes in two
-cases: `unit`, every shard, `video-cut` and `lighthouse` succeeded, however
-`changes` ended; or `changes` succeeded and found only `seed-site/` changes,
-`unit` succeeded and the shards, `video-cut` and `lighthouse` were skipped. It
-fails in every other case, so it is the one name to require in branch
-protection. The workflow uses no secret, can only read the repository, and keeps
-no dependency cache.
+GitHub always builds and runs `unit`. In parallel, `changes` verifies the
+Gitleaks download and scans the commits reachable from the merge commit but not
+its first parent, including changes later removed. It uses built-in rules,
+redacts findings and suppresses scanner output. A failure blocks the PR. Run
+`python3 -B scripts/pr_checks_test.py` with Python 3.11+, Git and Gitleaks
+8.30.1 to test the gate locally.
+
+- Quick checks cover additions and edits to the README, docs, blog content and
+  images, selected pages, tools and unit tests. The allowlist lives in
+  `scripts/pr_checks.py`. Seed-only additions and edits also skip the slow root
+  jobs. Seed checks still run in Woodpecker as described below.
+- Full checks add four browser shards, `video-cut` and Lighthouse. They run for
+  migrations, payments, sign-in and other sensitive root paths, unknown paths,
+  mixed Seed and root changes, deletions, renames and empty or malformed change
+  lists. A failed Git comparison blocks the PR.
+
+The required `browser` job always checks that `changes` and `unit` passed. All
+three slow jobs must pass for full checks or all skip for quick checks. To
+verify a ready PR, run `gh pr checks NUMBER --required` and confirm both
+`browser` and `ci/woodpecker/pr/woodpecker` are green on its current head. Check
+the GitHub run for the expected skips. To restore all root tests on every PR,
+replace the final `print` in `scripts/pr_checks.py` with `print("mode=full")`,
+keep the scan and push a new commit to open PRs after merging the change. No
+protection change is needed.
 
 A commit pushed while the title starts with `[WIP]` runs no Woodpecker workflow
 for the site, so it lacks `ci/woodpecker/pr/woodpecker`, which branch protection
@@ -105,9 +114,9 @@ both gaps after a deploy: the live site, mobile and desktop (docs/deploy.md,
 When a browser test gets much slower or faster, update its line in
 `scripts/browser-shard.ts`'s `SECONDS` so the shards stay even.
 
-A push to main runs `build` and `unit` only: the merged commit's pull request
-already ran the rest, unless it changed only `seed-site/`, which the rest cannot
-see, and a run after the merge cannot stop it (#720).
+A push to main runs `build` and `unit` for the root site. Hourly runs cover the
+tests that quick pull requests skipped. A failure opens an issue without
+blocking unrelated merges.
 
 The nightly run is a Woodpecker cron named `nightly` on branch `main`, schedule
 `0 2 * * *` (02:00 UTC), created once in the repository's settings, **Crons**,
@@ -134,10 +143,8 @@ inside that folder ("Seed site" in [AGENTS.md](../AGENTS.md)). As in Seed, a
 change of only the Markdown Seed's `markdown_only` list names (its docs and
 READMEs, not its blog posts) skips `integration` and both services. It reports
 `ci/woodpecker/pr/seed-site`, which branch protection does not require, since a
-pull request that changes only the old site never gets it. When nothing outside
-`seed-site/` changed, GitHub skips the old site's shards, `video-cut` and
-Lighthouse (above) and still runs `unit`, whose tests read
-`seed-site/.woodpecker/ci.yml`.
+pull request that changes only the old site never gets it. GitHub still runs
+`unit`, whose tests read `seed-site/.woodpecker/ci.yml`.
 
 ### Hourly checks on changed main
 
