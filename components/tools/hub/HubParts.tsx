@@ -184,9 +184,10 @@ function TopLine({ tool }: { tool: Tool }) {
 
 /**
  * One tool as a card (#456): the picture on top when available, then
- * the name linking its page and the status, the job, an optional one-line
- * proof from `usedFor`, and one action. Not one big link: the play button is
- * its own control, so the name and the action are the card's two links.
+ * the name linking its page and the status, the job, an optional line of
+ * proof from `usedFor`, else `standing`, and one action. Not one big link:
+ * the play button is its own control, so the name and the action are the
+ * card's two links.
  */
 export function ToolHubCard({ tool }: { tool: Tool }) {
   const proof = tool.usedFor ? firstSentence(tool.usedFor) : tool.standing
