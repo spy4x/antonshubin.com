@@ -12,6 +12,7 @@ import { caseDescription, caseTitle } from "./content/case-page.ts"
 import { requireProject } from "./content/projects.ts"
 import { TOOL_PAGE_UPDATED, TOOL_PAGES, toolHead } from "./content/tool-page.ts"
 import { WORK_UPDATED, workHead, workHref } from "./content/work.ts"
+import { TOOLS_PATH, TOOLS_UPDATED, toolsHead } from "./content/tools-page.ts"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
@@ -109,6 +110,7 @@ export const SITE_PAGES: readonly SitePage[] = [
     true,
   ),
   sitePage(`/work`, workHead(), WORK_UPDATED, true),
+  sitePage(TOOLS_PATH, toolsHead(), TOOLS_UPDATED, true),
   ...TOOL_PAGES.map((slug) => sitePage(`/tools/${slug}`, toolHead(slug), TOOL_PAGE_UPDATED, true)),
   sitePage(workHref(`connectful`), caseHead(`connectful`), WORK_UPDATED, true),
   sitePage(workHref(`sogroya`), caseHead(`sogroya`), WORK_UPDATED, true),

@@ -7,8 +7,6 @@ import type { ToolsLive } from "./content/tools-live.ts"
 
 /** What the middleware hands every route. */
 export interface State {
-  /** The tool pages' CI, stars and licences: committed, or refreshed when the server does that. */
-  toolsLive: () => ToolsLive
   /**
    * The page's language, from its address (`pathLanguage` in `languages.ts`): the default one
    * unless the address starts with another served language's prefix.
@@ -24,6 +22,8 @@ export interface State {
   demoOrigin?: string
   /** The scheduler's address, as `MpaConfig.scheduleUrl`: the home page shows its Book buttons only when it is set. */
   scheduleUrl?: string
+  /** The tools' versions, CI, stars and licences as last read: the committed ones until a refresh answers. */
+  toolsLive: () => ToolsLive
   /** Whether the API takes newsletter subscriptions; `false` hides every newsletter form. */
   newsletter: boolean
   /** The bot check's public site key, as `MpaConfig.botCheckSiteKey`; `undefined` while off. */

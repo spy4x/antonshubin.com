@@ -117,10 +117,10 @@ describe("readMpaConfig", () => {
       .toBe("https://demo.example.com")
   })
 
-  it("turns the tool pages' live refresh on only for TOOLS_LIVE_REFRESH 1", () => {
+  it("refreshes the tools live only when TOOLS_LIVE_REFRESH is 1", () => {
     expect(readMpaConfig(env(prod)).toolsLiveRefresh).toBe(false)
+    expect(readMpaConfig(env({ ...prod, TOOLS_LIVE_REFRESH: "0" })).toolsLiveRefresh).toBe(false)
     expect(readMpaConfig(env({ ...prod, TOOLS_LIVE_REFRESH: "1" })).toolsLiveRefresh).toBe(true)
-    expect(readMpaConfig(env({ ...prod, TOOLS_LIVE_REFRESH: "true" })).toolsLiveRefresh).toBe(false)
   })
 
   it("reads SCHEDULE_URL as an https address, and leaves it out when empty or unset", () => {

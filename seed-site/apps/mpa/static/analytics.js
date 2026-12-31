@@ -33,7 +33,10 @@
   // a click, or Space on the focused control. Enter on a link arrives as a click.
   const pressed = (element) => {
     const control = element instanceof Element ? element.closest("[data-analytics-press]") : null
-    if (control) track(control.dataset.analyticsPress, { from: from(control) })
+    if (control) {
+      const { analyticsPress, analyticsItem: item, analyticsPlace: place } = control.dataset
+      track(analyticsPress, { from: from(control), item, place })
+    }
     return control
   }
   document.addEventListener("keydown", (event) => {

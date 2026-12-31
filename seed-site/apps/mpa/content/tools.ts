@@ -176,6 +176,8 @@ export const TOOLS = {
     status: `in-use`,
     proof:
       `Deploys my own servers: four instances in different regions, each running a different set of services.`,
+    registry: `JSR`,
+    version: `1.37.0`,
     install: `deno install -g -A -n rostok jsr:@rostok/cli@1.37.0`,
     ciUrl: `${PIPELINES}/2`,
     media: clip(`rostok`, `rostok: install, run the wizard, deploy, open the service`),
@@ -196,6 +198,7 @@ export const TOOLS = {
     proof:
       `Tested against Radicale 3.5.4 and in Chromium. Stalwart 0.16 is in daily use, not in CI; other servers are untested.`,
     ciUrl: `${PIPELINES}/14`,
+    registry: `Docker Hub`,
     version: `v1.10.0`,
     install: `docker pull antonshubin/caldav-tasks-web:v1.10.0`,
     latestFrom:
@@ -219,6 +222,7 @@ export const TOOLS = {
     status: `ready`,
     proof:
       `Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site seven.`,
+    registry: `JSR`,
     version: `1.174.0`,
     install: `deno add jsr:@spy4x/server@1.174.0`,
     latestFrom: `https://jsr.io/@spy4x/server/meta.json`,
@@ -231,6 +235,13 @@ export const TOOLS = {
     status: `beta`,
     proof: `Every component runs in the live UI guide, with its code beside it.`,
     live: { label: `Open the live UI guide`, href: `https://ui.antonshubin.com` },
+    credit: {
+      text: `The design system, the component styling and the original markup are by Eirene.`,
+      links: [
+        { label: `Eirene on GitHub`, href: `https://github.com/Eirene` },
+        { label: `isorokina.com`, href: `https://isorokina.com/` },
+      ],
+    },
     ciUrl: `${PIPELINES}/9`,
     media: clip(`preact-components`, `A tour of the preact-components live guide`),
   },
