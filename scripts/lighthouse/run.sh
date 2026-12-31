@@ -11,10 +11,9 @@
 # would cost best practices. Each run's report lands in .lighthouseci/reports/.
 # A busy host lowers performance scores. When every page that failed twice missed only performance,
 # mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
-# (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
-# those pages loaded (compare.ts), then times both on each path with the same status. When HEAD is
-# on that branch, as in the cron runs, the base is the commit production runs instead
-# (live-base.ts). All the same
+# (CI_COMMIT_TARGET_BRANCH, else main; on that branch itself, as in the cron runs, the commit
+# production runs instead: live-base.ts) under HEAD's build id and asks both servers for every path
+# those pages loaded (compare.ts), then times both on each path with the same status. All the same
 # and no response more than 100 ms slower at the median: nothing measured here points at this
 # change, and the check passes. A page whose bytes differ is measured with Lighthouse on both builds
 # in turn (turns.ts): it passes when its median performance is at most 3 points below the base's.
