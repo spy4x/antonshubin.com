@@ -19,8 +19,8 @@
 # in turn (turns.ts): it passes when its median performance is at most 3 points below the base's.
 # A slower path, a failed request, a lower median, a run with no score, no base (on the target
 # branch: production's commit cannot be read or is not behind HEAD) or any step that fails: it stays
-# red. So does a change under scripts/lighthouse/ or .github/workflows/, which can lower a score
-# with the same bytes. Not seen: a slowdown of 3 points or less per change, or per deploy on the
+# red. So does a change under scripts/lighthouse/ or .github/workflows/, or to
+# .woodpecker/woodpecker.yml, which can lower a score with the same bytes. Not seen: a slowdown of 3 points or less per change, or per deploy on the
 # target branch, on a page whose bytes differ, a slowdown under 100 ms per response, or one that
 # shows only under parallel requests on a page with the same bytes; `lighthouse:live`, which never
 # relaxes, checks the budget on the live site after each deploy.
@@ -113,7 +113,7 @@ red() { # <why>
   return 1
 }
 
-# Passes (0) only when, for every doubtful page, the merge base's build answers every path the
+# Passes (0) only when, for every doubtful page, the base's build answers every path the
 # page loaded no faster by more than 100 ms, and, where the bytes differ, Lighthouse run on both in
 # turn puts this build's median at most 3 points below the base's. Every
 # failure returns 1 itself: `set -e` is off under `||`.
@@ -136,7 +136,7 @@ same_as_base() {
   fi
   # A change to the check itself (no gzip, another image) can slow the pages with the same bytes.
   # Any git error counts as a change.
-  local measure=(scripts/lighthouse .github/workflows)
+  local measure=(scripts/lighthouse .github/workflows .woodpecker/woodpecker.yml)
   { step committed 300 git diff --quiet "$base" HEAD -- "${measure[@]}" &&
     step uncommitted 300 git diff --quiet HEAD -- "${measure[@]}"; } || {
     red "the check itself changed (${measure[*]}): run it again when the host is quieter"

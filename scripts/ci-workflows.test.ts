@@ -357,15 +357,17 @@ Deno.test("GitHub's Lighthouse job can compare with the merge base", () => {
   )
 })
 
-Deno.test("a change to the GitHub workflow counts as a change to the Lighthouse check", async () => {
+Deno.test("a change to a CI workflow counts as a change to the Lighthouse check", async () => {
   const script = await Deno.readTextFile(
     new URL("lighthouse/run.sh", import.meta.url),
   )
   const measure = script.match(/local measure=\(([^)]*)\)/)?.[1].split(" ")
-  assert(
-    measure?.includes(".github/workflows"),
-    "list .github/workflows in `measure` in scripts/lighthouse/run.sh",
-  )
+  for (const path of [".github/workflows", ".woodpecker/woodpecker.yml"]) {
+    assert(
+      measure?.includes(path),
+      `list ${path} in \`measure\` in scripts/lighthouse/run.sh`,
+    )
+  }
 })
 
 Deno.test("GitHub and Woodpecker use the same images and Deno version", () => {

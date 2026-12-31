@@ -86,17 +86,18 @@ it does not block a merge. The top of each file explains the conditions;
   else stays red: a path over 100 ms slower, its bytes the same or not, a failed
   request, a lower median, a run with no performance score (a page new in the
   change is a 404 on the base), runs that fail or take over 20 minutes in all,
-  and any change under `scripts/lighthouse/` or `.github/workflows/`, which can
-  lower a score with the same bytes. Not seen: a slowdown of 3 points or less
-  per change on a page whose bytes differ, and on a page with the same bytes a
-  slowdown under 100 ms per response or one that shows only under parallel
-  requests. On `main`, as in the nightly and hourly runs, the base is instead
-  the commit production runs (`scripts/lighthouse/live-base.ts`), so those
-  limits count per deploy, and `lighthouse:live` checks the budget on the live
-  site after each one. The run stays red when that commit cannot be read or is
-  not behind HEAD, or when the check's own files changed since it. Lighthouse's
-  simulated throttling barely counts one slow server response, which is why the
-  responses are timed apart. `lighthouse:live` never relaxes anything.
+  and any change under `scripts/lighthouse/` or `.github/workflows/`, or to
+  `.woodpecker/woodpecker.yml`, which can lower a score with the same bytes. Not
+  seen: a slowdown of 3 points or less per change on a page whose bytes differ,
+  and on a page with the same bytes a slowdown under 100 ms per response or one
+  that shows only under parallel requests. On `main`, as in the nightly and
+  hourly runs, the base is instead the commit production runs
+  (`scripts/lighthouse/live-base.ts`), so those limits count per deploy, and
+  `lighthouse:live` checks the budget on the live site after each one. The run
+  stays red when that commit cannot be read or is not behind HEAD, or when the
+  check's own files changed since it. Lighthouse's simulated throttling barely
+  counts one slow server response, which is why the responses are timed apart.
+  `lighthouse:live` never relaxes anything.
 
   Lighthouse's npm packages come from the committed
   `scripts/lighthouse/deno.lock`, frozen, so a package that differs from the

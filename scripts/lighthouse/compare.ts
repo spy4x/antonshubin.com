@@ -163,7 +163,7 @@ export async function comparePages(
       ),
       `Each of these serves the same bytes as ${sha}, no path over ${SLOWER_MS} ms ` +
         `slower at the median: nothing measured for them points at this change. Not seen: a ` +
-        `smaller slowdown, or one only under parallel requests (the nightly run covers both).`,
+        `smaller slowdown, or one only under parallel requests (lighthouse:live checks the budget after each deploy).`,
     )
   }
   return { code: changed.length > 0 ? 3 : 0, changed, log }
