@@ -179,6 +179,15 @@ or updates one p1-critical issue. A passing main closes it. An interrupted POST
 may have started a run. Check Woodpecker for that SHA before any manual retry.
 The timer never repeats that POST.
 
+From a checkout with a freshly fetched `origin/main`, run
+`bash ~/.local/lib/anton-hourly.sh --latest` to find the first saved pass
+walking main's first parents from newest to oldest. Use `--verify FULL_SHA` to
+check one commit on that same path, including an older rollback target. Both
+modes read the saved pipeline again from Woodpecker and print only the full SHA
+on success. Missing or inconsistent proof fails with empty stdout, without
+trying an older pass. Neither mode fetches, locks, writes state, dispatches a
+run or reports an issue.
+
 To disable, run `systemctl --user disable --now anton-hourly.timer` and let any
 active service finish. To roll back, remove the three installed files, run
 `systemctl --user daemon-reload`, remove only the disabled `hourly` cron in

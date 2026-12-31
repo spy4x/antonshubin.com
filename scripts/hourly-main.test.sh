@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install this file as both clients. Unexpected requests never reach a real API.
+# Unexpected requests never reach a real API or repository.
 case ${0##*/} in
+  git)
+    [[ $* == "rev-list --first-parent refs/remotes/origin/main" ]]
+    cat "$HOME/history"
+    [[ ! -e $HOME/git-error ]]
+    exit ;;
   gh)
+    echo gh >> "$HOME/requests"
     case "$1 $2" in
       "api repos/spy4x/antonshubin.com/git/ref/heads/main")
         jq -n --arg sha "$SHA" '{ref:"refs/heads/main",object:{type:"commit",$sha}}' ;;
@@ -28,6 +34,7 @@ case ${0##*/} in
     esac
     exit ;;
   woodpecker-api.sh)
+    echo "$*" >> "$HOME/requests"
     case "$*" in
       repos/3/cron) echo '[{"id":5,"repo_id":3,"branch":"main","enabled":false,"name":"hourly"}]' ;;
       "repos/3/cron/5 -X POST")
@@ -47,6 +54,7 @@ HOME=$(mktemp -d)
 export HOME PATH="$HOME:$PATH"
 trap 'find "${HOME:?}" -delete' EXIT
 install -m700 "$0" "$HOME/gh"
+install -m700 "$0" "$HOME/git"
 install -Dm700 "$0" "$HOME/sync/code/dotfiles/tools/woodpecker-api.sh"
 dir=$HOME/.local/state/anton-hourly
 state=$dir/runs.json
@@ -82,6 +90,86 @@ tick() {
   fi
   jq -e --arg sha "$SHA" --arg result "$2" '.main==$sha and .runs[$sha].result==$result' "$state" >/dev/null
 }
+
+# Check the output byte for byte and count every remote call, even on errors.
+query() {
+  echo "Testing $1"
+  local expected=$2 request=$3 code=0
+  shift 3
+  : > "$HOME/requests"
+  bash "$script" "$@" > "$HOME/output" || code=$?
+  if [[ -n $expected ]]; then
+    [[ $code == 0 ]]
+    printf '%s\n' "$expected" | cmp - "$HOME/output"
+  else
+    [[ $code != 0 && ! -s $HOME/output ]]
+  fi
+  [[ $(cat "$HOME/requests") == "$request" ]]
+}
+
+pipeline 1
+first=$SHA
+pipeline 2
+second=$SHA
+pipeline 3
+third=$SHA
+printf '%s\n' "$third" "$second" "$first" > "$HOME/history"
+query "missing snapshot stays missing" "" "" --latest
+[[ ! -e $dir ]]
+mkdir -p "$dir"
+echo '{' > "$state"
+query "broken JSON" "" "" --latest
+echo '{"runs":{}}' > "$state"
+query "no passes" "" "" --latest
+jq -n --arg a "$first" --arg b "$second" --arg c "$third" '
+  {runs:{($a):{result:"pass",id:1,number:1,since:1},
+         ($b):{result:"pass",id:2,number:2,since:(now|floor)},
+         ($c):{result:"pending"}}}' > "$HOME/good"
+cat "$HOME/good" "$HOME/good" > "$state"
+query "multiple snapshots" "" "" --latest
+cp "$HOME/good" "$state"
+query "unknown mode" "" "" --other
+query "extra argument" "" "" --latest "$first"
+query "missing SHA" "" "" --verify
+query "empty SHA" "" "" --verify ""
+query "short SHA" "" "" --verify "${first:0:8}"
+touch "$HOME/git-error"
+query "git failure after partial history" "" "" --latest
+unlink "$HOME/git-error"
+printf '%s\n' "$third" "$second" > "$HOME/history"
+query "off main" "" "" --verify "$first"
+pipeline 4
+printf '%s\n' "$SHA" "$third" "$second" "$first" > "$HOME/history"
+query "absent exact run" "" "" --verify "$SHA"
+query "pending exact run" "" "" --verify "$third"
+for field in id number since; do
+  for value in null 0 1.5 '"2"'; do
+    jq --arg sha "$second" --arg key "$field" --argjson v "$value" \
+      '.runs[$sha][$key]=$v' "$HOME/good" > "$state"
+    query "invalid $field $value prevents poll" "" "" --latest
+  done
+done
+cp "$HOME/good" "$state"
+read2=repos/3/pipelines/2
+unlink "$HOME/2"
+query "missing pipeline" "" "$read2" --latest
+for change in '.status="failure"' '.status="running"' '.created-=120' \
+  '.commit=("f"*40)' 'del(.workflows[1])' '.id=1'; do
+  pipeline 2 "$change"
+  query "invalid proof $change never falls back" "" "$read2" --latest
+done
+pipeline 2
+touch "$HOME/offline"
+query "offline verification" "" "$read2" --verify "$second"
+unlink "$HOME/offline"
+exec 9< "$dir"
+flock -n 9
+query "latest follows main order past untested and pending commits" "$second" "$read2" --latest
+pipeline 1 '(.created,.finished,.workflows[].children[].finished)=10'
+query "exact historical pass" "$first" repos/3/pipelines/1 --verify "$first"
+cmp "$HOME/good" "$state"
+exec 9<&-
+unlink "$state"
 
 pipeline 1 '.status="running"'
 tick "changed main dispatches" pending
