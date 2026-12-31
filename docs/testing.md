@@ -11,8 +11,8 @@ first job, `changes`, compares the merge commit with the base. When anything
 else changed, or the comparison fails, every job runs.
 `.woodpecker/woodpecker.yml` runs `build` on every pull request not marked
 `[WIP]`. A push to main and the nightly run use Woodpecker only (below). There
-is no deploy step in CI — deploying stays a manual, post-merge action (see
-"Deploy" in [AGENTS.md](../AGENTS.md)).
+is no deploy step in CI. The [release gate](deploy.md#release-gate) on the
+hourly runner verifies the full pipeline for daily releases and hotfixes.
 
 On GitHub each job runs on its own machine. `unit`, `lighthouse` and the shards
 install and build the site themselves; `video-cut` installs but needs no build.

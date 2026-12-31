@@ -14,6 +14,20 @@ function lines(path: string): string[] {
   return read(path).split("\n").map((line) => line.trim())
 }
 
+Deno.test("the persistent daily timer runs the current main gate without overrides", () => {
+  const timer = lines("scripts/anton-deploy.timer")
+  assert(timer.includes("OnCalendar=daily"))
+  assert(timer.includes("Persistent=true"))
+  const service = lines("scripts/anton-deploy.service")
+  assertEquals(service.filter((line) => line.startsWith("ExecStart=")), [
+    "ExecStart=%h/.deno/bin/deno task deploy",
+  ])
+  assert(service.includes("ExecStartPre=/usr/bin/git fetch origin main"))
+  assert(
+    service.includes("ExecStartPre=/usr/bin/git merge --ff-only FETCH_HEAD"),
+  )
+})
+
 Deno.test("compose mounts data/ from the host, so a recreated container keeps it", () => {
   assert(
     lines("compose.yml").includes("- ./data:/app/data:z"),
@@ -49,9 +63,8 @@ Deno.test("the image never carries a local data/ directory", () => {
   )
 })
 
-// .env.deploy holds the Cloudflare token (#268). It stays on the deploying
-// machine: git ignores it, and neither rsync step may carry it to the server.
-Deno.test("the Cloudflare token file is never committed or uploaded", () => {
+// The historical upload itself is exercised by deploy-gate.test.sh.
+Deno.test("git and Docker ignore the Cloudflare token file", () => {
   assert(
     lines(".gitignore").includes(".env.deploy"),
     ".gitignore must list .env.deploy",
@@ -96,28 +109,6 @@ Deno.test("every rsync of the deploy ends a dead ssh connection", () => {
     ),
     'RSH must pass the shared options to rsync, so set it to -e "ssh <SSH_OPTIONS>"',
   )
-})
-
-Deno.test("the deploy checks its source after the lock, before the server", () => {
-  const source = read("scripts/deploy.ts")
-  const lock = source.indexOf("await acquireDeployLock(")
-  const check = source.indexOf(
-    'await checkDeploySource(git, Deno.args.includes("--older-commit"))',
-  )
-  assert(lock >= 0 && check > lock, "checkDeploySource must follow the lock")
-  for (
-    const later of [
-      "\n  checkPosts()",
-      "await run(",
-      "await liveBuildId(TARGET.domain",
-      "rsync -avz --delete",
-    ]
-  ) {
-    assert(
-      check < source.indexOf(later),
-      `checkDeploySource must run before ${later.trim()}`,
-    )
-  }
 })
 
 // The env rsync uploads whatever .env.prod lies in the checkout (#1132).

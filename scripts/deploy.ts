@@ -7,14 +7,16 @@
  * remote build, so `git status` stays clean before and after a deploy.
  *
  * Usage:
- *   deno task deploy           # production → antonshubin.com
- *   deno task deploy --older-commit   # an older commit of origin/main
+ *   deno task deploy                     # newest full pass on main
+ *   deno task deploy --hotfix FULL_SHA   # exact full pass on main
  *
  * Steps:
  *  -  Wait for a deploy already running on this machine, up to 30 minutes
  *     (scripts/deploy-lock.ts, #942)
  *  -  Fetch main and refuse an uncommitted change, or a HEAD that is not
  *     origin/main (scripts/deploy-source-check.ts, #1089)
+ *  -  Prepare the verified commit separately, repeat verification and
+ *     require a first-parent advance over the running container before writes.
  *  -  Refuse a .env.prod that is missing or differs from .env.prod.age
  *     (scripts/deploy-env-check.ts, #1132)
  *  0. Load every blog post as the server does and stop the deploy if one
@@ -51,6 +53,7 @@
  * as. See docs/deploy.md.
  */
 
+import { decryptEnvFiles } from "@spy4x/server/env-age64"
 import { checkLiveBuildId } from "./build-id-check.ts"
 import {
   envValue,
@@ -71,7 +74,7 @@ import {
   sshCommand,
   upCommand,
 } from "./deploy-rollback.ts"
-import { checkDeploySource } from "./deploy-source-check.ts"
+import { checkDeploySource, gitOutput } from "./deploy-source-check.ts"
 import { checkPosts } from "./posts-check.ts"
 import { failingSitemapPages } from "./sitemap-check.ts"
 import { withSitemapDates } from "./sitemap-dates-file.ts"
@@ -147,7 +150,36 @@ async function git(
   }
 }
 
-try {
+/** Allow exactly one line. Cap both the process tree's time and captured bytes. */
+async function readId(command: string, cwd: string): Promise<string> {
+  const result = await new Deno.Command("bash", {
+    cwd,
+    args: ["-o", "pipefail", "-c", `timeout -k 5 90 ${command} | head -c 42`],
+    stderr: "null",
+  }).output()
+  const line = new TextDecoder("utf-8", { ignoreBOM: true }).decode(
+    result.stdout,
+  )
+  if (!result.success || !/^[a-f0-9]{4,40}\n$/.test(line)) {
+    throw new Error("Missing or invalid release proof or live BUILD_ID")
+  }
+  return line.slice(0, -1)
+}
+
+/** Only the runner supplies executable deploy code, including for old releases. */
+async function deploy() {
+  const runner = Deno.cwd()
+  if (import.meta.dirname !== `${runner}/scripts`) {
+    throw new Error("Run the deploy script from its own checkout")
+  }
+  const initial = (await gitOutput(git, ["rev-parse", "HEAD"])).trim()
+  const [mode, exact] = Deno.args
+  if (
+    Deno.args.length && (Deno.args.length !== 2 || mode !== "--hotfix" ||
+      !/^[a-f0-9]{40}$/.test(exact))
+  ) {
+    throw new Error("Usage: deno task deploy [--hotfix FULL_SHA]")
+  }
   // One deploy at a time: a second one waits here. This script and its static
   // imports are loaded already; the posts, git HEAD, the live build id and the
   // uploaded files are read after the wait. Never released: the kernel drops
@@ -158,9 +190,33 @@ try {
     deployLockPath(home, SERVER, REMOTE_PATH),
   )
 
-  // Only clean, merged code goes live: checked before the server hears of this
-  // deploy (scripts/deploy-source-check.ts, #1089).
-  const sha = await checkDeploySource(git, Deno.args.includes("--older-commit"))
+  const select = async () => {
+    const head = await checkDeploySource(git, false)
+    if (head !== initial) throw new Error("Runner changed during deploy")
+    const option = exact ? `--verify ${exact}` : "--latest"
+    const sha = await readId(`bash scripts/hourly-main.sh ${option}`, runner)
+    if (sha.length !== 40 || (exact && sha !== exact)) {
+      throw new Error("Wrong release proof")
+    }
+    return sha
+  }
+  const sha = await select()
+  const dir = await Deno.makeTempDir({ prefix: "anton-release-" })
+  const payload = `${dir}/site`
+  await using _cleanup = {
+    async [Symbol.asyncDispose]() {
+      Deno.chdir(runner)
+      if (added) {
+        await gitOutput(git, ["worktree", "remove", "--force", payload])
+      }
+      await Deno.remove(dir, { recursive: true })
+    },
+  }
+  let added = false
+  await gitOutput(git, ["worktree", "add", "--detach", payload, sha])
+  added = true
+  Deno.chdir(payload)
+  await decryptEnvFiles(payload)
 
   // Step 2 uploads the git-ignored env file, so it must match the committed
   // settings (scripts/deploy-env-check.ts, #1132).
@@ -195,10 +251,35 @@ try {
     console.log("  build id check...")
     return checkLiveBuildId(TARGET.domain, BUILD_ID)
   }
-  if (await lock.reuse(sha, BUILD_ID, liveBefore, check)) {
-    console.log(`  Verified queued deploy: ${BUILD_ID} is already live.`)
-    Deno.exit(0)
+  if (
+    await checkDeploySource(git, true) !== sha || !sha.startsWith(BUILD_ID) ||
+    !BUILD_ID
+  ) {
+    throw new Error("Release checkout changed")
   }
+  Deno.chdir(runner)
+  if (await select() !== sha) throw new Error("Release proof changed")
+  const live = await readId(
+    sshCommand(SERVER, `docker exec ${TARGET.project}-web printenv BUILD_ID`),
+    runner,
+  )
+  const resolved =
+    (await gitOutput(git, ["rev-parse", `--disambiguate=${live}`])).trim()
+  const history =
+    (await gitOutput(git, ["rev-list", "--first-parent", initial])).trim()
+      .split("\n")
+  const candidate = history.indexOf(sha)
+  const current = history.indexOf(resolved)
+  if (candidate < 0 || current < 0) {
+    throw new Error("Cannot establish first-parent release order")
+  }
+  if (candidate >= current) {
+    console.log(
+      `Skipping ${BUILD_ID}: production is already at ${live} or ahead.`,
+    )
+    return
+  }
+  Deno.chdir(payload)
 
   /** Steps 1 to 3: upload, build and start the new version. */
   const release = async () => {
@@ -220,7 +301,7 @@ try {
       () => {
         console.log("  rsync source...")
         return run(
-          `rsync -avz --delete ${RSH} --exclude='.git' --exclude='.age/' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
+          `rsync -avz --delete ${RSH} --exclude='.git' --exclude='.age/' --exclude='.env*' --exclude='node_modules/' --exclude='_fresh/' --exclude='/data/' --filter=':- .dockerignore' ./ ${REMOTE}`,
         )
       },
     )
@@ -272,6 +353,7 @@ try {
     },
   })
 
+  Deno.chdir(runner)
   // Step 5c: every page in the sitemap. Only warns: the new version is up.
   try {
     const { total, failing } = await failingSitemapPages(TARGET.domain)
@@ -319,6 +401,10 @@ try {
 
   lock.complete(sha)
   console.log(`✅ Deploy to ${TARGET.name} complete`)
+}
+
+try {
+  await deploy()
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   Deno.exit(1)
