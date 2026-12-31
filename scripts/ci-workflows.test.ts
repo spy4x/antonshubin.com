@@ -39,7 +39,7 @@ interface GitHubJob {
   steps: {
     id?: string
     uses?: string
-    with?: Record<string, string | number>
+    with?: Record<string, string | number | boolean>
     run?: string
     if?: string
     "continue-on-error"?: unknown
@@ -387,52 +387,37 @@ Deno.test("GitHub and Woodpecker use the same images and Deno version", () => {
   }
 })
 
-/** The jobs a pull request changing only `seed-site/` skips. */
 const SKIPPABLE = ["shard", "video-cut", "lighthouse"]
 
-Deno.test("GitHub answers only-seed-site only when nothing else changed", () => {
-  // `HEAD^1` of the merge commit is the base. git's exit 1 (another path
-  // changed) and 128 (it failed) both write nothing, so every job runs.
-  assertEquals(changes, {
-    "runs-on": "ubuntu-latest",
-    "timeout-minutes": 5,
-    outputs: { "only-seed-site": "${{ steps.diff.outputs.only-seed-site }}" },
-    steps: [
-      { uses: unit.steps[0].uses, with: { "fetch-depth": 2 } },
-      {
-        id: "diff",
-        run: [
-          "if git diff --quiet HEAD^1 HEAD -- . ':(exclude)seed-site'; then",
-          '  echo "only-seed-site=true" >> "$GITHUB_OUTPUT"',
-          "fi",
-          "",
-        ].join("\n"),
-      },
-    ],
+Deno.test("GitHub checks out PR history and requires a verified scanner before selecting jobs", () => {
+  assertEquals(changes.outputs, { mode: "${{ steps.diff.outputs.mode }}" })
+  assertEquals(changes.steps[0], {
+    uses: unit.steps[0].uses,
+    with: { "fetch-depth": 0, "persist-credentials": false },
+  })
+  const [, install, test, diff] = changes.steps
+  assert(install.run?.includes("sha256sum --check"))
+  assertEquals(test.run, "python3 -B scripts/pr_checks_test.py")
+  assertEquals(diff, {
+    id: "diff",
+    run: 'python3 scripts/pr_checks.py >> "$GITHUB_OUTPUT"',
   })
 })
 
-Deno.test("only the shards, video-cut and Lighthouse can be skipped, for seed-site alone", () => {
-  // `!cancelled()` runs them when `changes` itself failed. `unit` reads
-  // seed-site/.woodpecker/ci.yml, so it always runs.
+Deno.test("only quick changes skip shards, video-cut and Lighthouse", () => {
   for (const [name, job] of Object.entries(github.jobs)) {
     if (name === "browser") continue
     const skippable = SKIPPABLE.includes(name)
     assertEquals(job.needs, skippable ? ["changes"] : undefined, name)
     assertEquals(
       job.if,
-      skippable
-        ? "${{ !cancelled() && needs.changes.outputs.only-seed-site != 'true' }}"
-        : undefined,
+      skippable ? "${{ needs.changes.outputs.mode == 'full' }}" : undefined,
       `${name} has another skip condition in .github/workflows/browser.yml`,
     )
   }
 })
 
-Deno.test("the browser check accepts a skipped job only for a seed-site change", () => {
-  // Branch protection requires this one name. A skipped job reads as a pass
-  // there, so it always runs and compares each need's result itself, in a
-  // fixed order: GitHub documents none for `needs.*`.
+Deno.test("browser requires scan and unit success, then exactly the results for the selected mode", () => {
   const order = ["changes", "unit", ...SKIPPABLE]
   assertEquals(
     order.toSorted(),
@@ -443,17 +428,14 @@ Deno.test("the browser check accepts a skipped job only for a seed-site change",
   assertEquals(browser.steps, [{
     env: {
       RESULTS: [
-        "${{ needs.changes.outputs.only-seed-site }}",
+        "${{ needs.changes.outputs.mode }}",
         ...order.map((name) => `\${{ needs.${name}.result }}`),
       ].join(" "),
     },
-    // The second pattern is unit and the three skippable jobs, whatever the
-    // answer and however `changes` ended.
     run: [
-      'echo "$RESULTS"',
       'case "$RESULTS" in',
-      '  "true success success skipped skipped skipped") ;;',
-      '  *" success success success success") ;;',
+      '  "quick success success skipped skipped skipped") ;;',
+      '  "full success success success success success") ;;',
       "  *) exit 1 ;;",
       "esac",
       "",
