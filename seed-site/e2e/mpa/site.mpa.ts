@@ -388,6 +388,50 @@ test("a legal page underlines links in its text but not a heading's anchor or a 
   expect(await line(`[data-e2e="heading-link"]`)).not.toBe("underline")
 })
 
+test.describe("a tool page with JavaScript", () => {
+  test.use({ javaScriptEnabled: true })
+
+  for (const slug of ["air-quality-sensor", "pursekin", "toread-today"]) {
+    for (const width of [390, 1440]) {
+      test(`/tools/${slug} fits ${width} px with no sideways scroll and no accessibility violations`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(`/tools/${slug}`)
+
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        )
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.map((v) => v.id)).toEqual([])
+      })
+    }
+  }
+
+  test("/tools/toread-today's hero and a screenshot open from the keyboard, though the tracker throws, and Escape returns focus", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.assign(window, {
+        umami: {
+          track: () => {
+            throw new Error("blocked")
+          },
+        },
+      })
+    })
+    await page.goto("/tools/toread-today")
+    const pictures = page.getByRole("button", { name: /^Open full size/ })
+    const viewer = page.getByRole("dialog", { name: "Screenshot viewer" })
+    await expect(pictures).toHaveCount(3)
+
+    for (const picture of [pictures.first(), pictures.nth(1)]) {
+      await picture.focus()
+      await page.keyboard.press("Enter")
+      await expect(viewer).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(viewer).toBeHidden()
+      await expect(picture).toBeFocused()
+    }
+  })
+})
+
 test.describe("the privacy, payment and not-found pages with JavaScript", () => {
   test.use({ javaScriptEnabled: true })
 
