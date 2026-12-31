@@ -580,14 +580,14 @@ export const tools: Tool[] = [
   {
     slug: "ts-libs",
     name: "ts-libs",
-    pageTitle: "ts-libs: TypeScript libraries for web-standards back ends",
-    job: "tested TypeScript building blocks for web-standards back ends",
+    pageTitle: "ts-libs: TypeScript libraries for servers and browsers",
+    job: "TypeScript libraries for servers and browsers",
     summary:
-      "Eleven framework-agnostic packages built on web standards: ES modules, Fetch, Web Crypto and Streams. Sign-in, Postgres access, SMTP, safe outbound requests, time zones and validation, each with a one-line install. Every package is tested on Deno, the runtime I build with.",
+      "Thirteen TypeScript packages for servers and browsers. Install just the part you need, from sign-in and SMTP to bank statement imports and full-text search.",
     headline:
       "Small TypeScript libraries on web standards, for the server and the browser.",
     lede:
-      "The clip shows one meeting in each person's own time zone, money kept in whole cents, and form input checked against a schema.",
+      "Pick one of thirteen packages to validate a form, search a site, read a bank statement or handle sign-in. Each has its own install command and example.",
     kind: "library",
     status: "ready",
     catalogSlug: "zero-to-production-saas-mvp",
@@ -595,14 +595,14 @@ export const tools: Tool[] = [
     registry: {
       name: "JSR",
       url: "https://jsr.io/@spy4x",
-      version: "1.83.0",
+      version: "1.174.0",
       published: true,
-      install: "deno add jsr:@spy4x/server@1.83.0",
+      install: "deno add jsr:@spy4x/server@1.174.0",
       latestFrom: { registry: "jsr", name: "@spy4x/server" },
     },
     licence: "MIT",
     runtime:
-      "Deno on the server; @spy4x/time, @spy4x/validation and @spy4x/caldav use no Deno.* API, so they also run in a browser, untested there",
+      "Deno tests cover all packages. Node and Bun run a subset of the tests.",
     usedFor:
       "Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site seven.",
     proofLinks: [
@@ -632,18 +632,20 @@ export const tools: Tool[] = [
       "@spy4x/billing",
       "@spy4x/caldav",
       "@spy4x/tasks",
+      "@spy4x/bank-statements",
+      "@spy4x/search",
     ],
     useIf: [
       "You build on Deno or ship a browser bundle and want small, typed primitives without a framework.",
     ],
     dontUseIf: [
-      "You need tested Node.js support or UI components (those live in preact-components).",
+      "You need every package tested on Node.js or Bun or UI components (those live in preact-components).",
     ],
     works: [
       "Every package is tested on Deno.",
-      "@spy4x/time, @spy4x/validation and @spy4x/caldav use no Deno.* API, so they also run in a browser, untested there.",
+      "Bank statements, CalDAV, search, time and validation also run in browser bundles. The library does not test them in browsers.",
     ],
-    notYet: ["Tested Node.js support."],
+    notYet: ["Full test coverage across Node.js and Bun."],
     clip: {
       title: "ts-libs: time zones, money and form input",
       caption:
@@ -691,7 +693,7 @@ export const tools: Tool[] = [
     pageTitle: "preact-components: Preact and Tailwind UI components",
     job: "server-rendered Preact and Tailwind components",
     summary:
-      "A Preact port of Eirene's design system: components, design tokens, icons, charts and signals helpers in ten packages. Every module is a standard ES module that renders to HTML on the server and hydrates in the browser, with keyboard handling and focus written by hand. The tests and the build run on Deno.",
+      "A Preact port of Eirene's design system: twelve packages for building and testing Preact apps. The components render on the server and hydrate in the browser. Try them in the live guide.",
     kind: "component-library",
     status: "beta",
     catalogSlug: "zero-to-production-saas-mvp",
@@ -723,7 +725,7 @@ export const tools: Tool[] = [
     headline:
       "Server-rendered Preact and Tailwind components, with a live guide that runs every one.",
     lede:
-      "You install one package, import a component, and it renders with the shared design tokens: the same button, table, chart and CRUD scaffold in every app, written once.",
+      "Start with @spy4x/preact-ui for buttons, tables and forms. Add charts, routing or browser layout checks from separate packages.",
     clip: {
       title: "A tour of the preact-components live guide",
       caption:
@@ -755,6 +757,8 @@ export const tools: Tool[] = [
       "@spy4x/preact-crud",
       "@spy4x/preact-map",
       "@spy4x/preact-ui-guide",
+      "@spy4x/preact-server",
+      "@spy4x/preact-playwright",
     ],
     useIf: [
       "You build a Preact app with Tailwind and want components that render on the server and hydrate in the browser.",

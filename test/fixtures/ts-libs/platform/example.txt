@@ -1,0 +1,15 @@
+```ts
+import { type } from "arktype"
+
+const note = { id: uuidV7(), text: "milk" }
+const noteSchema = type({ id: UUID_V7_PATTERN, text: "string" })
+isUuid(note.id, 7) // true
+```
+
+```ts
+import { type } from "arktype"
+import { UUID_V7_PATTERN, uuidV7 } from "@spy4x/platform/universal/uuid"
+
+const noteSchema = type({ id: UUID_V7_PATTERN, text: "string" })
+const note = noteSchema.assert({ id: uuidV7(), text: "milk" })
+```

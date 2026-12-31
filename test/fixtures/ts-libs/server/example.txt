@@ -1,0 +1,56 @@
+```ts
+import { createStorage } from "@spy4x/server/storage"
+
+declare const bytes: Uint8Array
+
+const storage = await createStorage() // reads the storage variables, undefined if unconfigured
+await storage?.upload("media/photo.png", bytes)
+```
+
+```ts
+import { createBucketStorage, createMemoryObjectFs, S3Storage } from "@spy4x/server/storage"
+
+declare const myFetch: typeof fetch
+
+const provider = new S3Storage({
+  region: "eu-central-1",
+  accessKeyId: Deno.env.get("S3_ACCESS_KEY_ID")!,
+  secretAccessKey: Deno.env.get("S3_SECRET_ACCESS_KEY")!,
+  endpoint: "http://127.0.0.1:9000",
+  forcePathStyle: true,
+  clock: () => new Date(), // injected: tests pin it for a fixed signature
+  fetch: myFetch, // injected: tests never open a socket
+  fs: createMemoryObjectFs(), // injected: tests never write to disk
+})
+const storage = createBucketStorage({ bucket: "examplebucket", provider })
+```
+
+```ts
+import type { S3Storage } from "@spy4x/server/storage"
+
+declare const provider: S3Storage, userId: string, fileId: string, file: File
+
+const url = await provider.presignPut("uploads", `${userId}/${fileId}`, {
+  contentType: "image/png",
+  contentLength: file.size,
+  expiresIn: 300,
+})
+// the browser: fetch(url, { method: "PUT", body: file, headers: { "content-type": "image/png" } })
+```
+
+```ts
+import { matchesContentType, type S3Storage, SNIFF_BYTES } from "@spy4x/server/storage"
+
+declare const provider: S3Storage, key: string
+
+const head = await provider.getRange("uploads", key, 0, SNIFF_BYTES - 1)
+if (!matchesContentType(head, "image/png")) await provider.delete("uploads", key)
+```
+
+```ts
+import type { BucketStorage } from "@spy4x/server/storage"
+
+declare const storage: BucketStorage
+
+await storage.getUploadURL("public/hero.png", { acl: "public-read" })
+```

@@ -1,0 +1,29 @@
+```ts
+import { zonedDateTime } from "@spy4x/time/tz"
+import { createFormatters } from "@spy4x/time/format"
+
+// A stored booking: a wall clock, the zone it was made in, the guest's zone.
+const instant = zonedDateTime("2026-08-28", "10:00", "Europe/Berlin")
+createFormatters({ locale: "en-GB", timeZone: "Europe/Berlin" }).dateTime(instant, "full")
+// "Friday, 28 August 2026 at 10:00"
+```
+
+```ts
+import { resolveWallClock, WallClockKind } from "@spy4x/time/tz"
+
+resolveWallClock("2026-10-25", "02:30", "Europe/Berlin")
+// { kind: WallClockKind.Overlap, instant: 00:30Z, later: 01:30Z }
+resolveWallClock("2026-03-29", "02:30", "Europe/Berlin")
+// { kind: WallClockKind.Gap, instant: 01:30Z } — the shifted-forward instant only
+```
+
+```ts
+import { canonicalTimeZoneOr, zoneCity, zoneLabel, zoneOffsetLabel } from "@spy4x/time/tz"
+
+canonicalTimeZoneOr("japan", "UTC") // "Asia/Tokyo"
+zoneCity("America/New_York") // "New York"
+zoneOffsetLabel("Asia/Kolkata", new Date("2026-01-15T12:00:00Z")) // "UTC+5:30"
+zoneOffsetLabel("America/New_York", new Date("2026-07-15T12:00:00Z")) // "UTC-4"
+zoneLabel("Europe/Berlin", new Date("2026-07-15T12:00:00Z")) // "Berlin, Europe\u00a0· GMT+2"
+zoneLabel("Mars/Base", new Date()) // "Mars/Base": an unknown zone comes back as its name
+```

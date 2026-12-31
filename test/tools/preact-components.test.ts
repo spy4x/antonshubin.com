@@ -153,7 +153,7 @@ Deno.test("Show the code is a details element that counts tool-try with part cod
   )
 })
 
-Deno.test("Ten packages lists every package the entry names, each with the README's line", async () => {
+Deno.test("Twelve packages lists the published names and uses beside the guide link", async () => {
   const page = await builtPage()
   const list = part(page, "data-library-packages", "</section>")
   assertEquals(
@@ -161,6 +161,26 @@ Deno.test("Ten packages lists every package the entry names, each with the READM
     [...findTool(SLUG)!.packages!].sort(),
   )
   const text = visibleText(list)
+  assert(text.includes("Twelve packages, one version"), text)
+  assert(findTool(SLUG)!.summary.includes("twelve packages"))
+  assertEquals(
+    LIBRARY_PACKAGES.map((p) => p.name.replace("@spy4x/preact-", "")),
+    [
+      "ui",
+      "theme",
+      "icons",
+      "charts",
+      "system",
+      "crud",
+      "map",
+      "signals",
+      "cn",
+      "ui-guide",
+      "server",
+      "playwright",
+    ],
+  )
+  assert(page.includes(`href="${findTool(SLUG)!.live!.href}"`))
   for (const p of LIBRARY_PACKAGES) {
     assert(text.includes(`${p.name} ${p.holds}`), `${p.name} missing`)
   }

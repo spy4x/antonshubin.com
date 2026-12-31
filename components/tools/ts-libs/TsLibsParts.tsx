@@ -120,18 +120,36 @@ function PackageItem({ pkg, open }: { pkg: TsLibsPackage; open: boolean }) {
         class="-mx-2 flex cursor-pointer list-none items-start gap-4 rounded-md px-2 py-4 [&::-webkit-details-marker]:hidden [&>*]:pointer-events-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-parchment"
       >
         <h3 class="min-w-0 flex-1 text-base">
-          <code class="block text-parchment">{full}</code>
+          <code class="block text-parchment [overflow-wrap:anywhere]">
+            {full}
+          </code>
           <span class="mt-1 block font-sans text-sm font-normal text-graphite">
             <WithCode text={pkg.holds} />
           </span>
         </h3>
-        <span class="shrink-0 pt-0.5 text-sm text-graphite">{pkg.runsOn}</span>
+        <span class="max-w-[32%] shrink-0 pt-0.5 text-sm text-graphite">
+          {pkg.runsOn}
+        </span>
         <IconChevronDown
           class="mt-0.5 size-5 shrink-0 text-graphite motion-safe:transition-transform group-open/pkg:rotate-180"
           aria-hidden="true"
         />
       </summary>
       <div class="space-y-4 pb-6">
+        {pkg.name === "integrations" && (
+          <p class="text-sm text-graphite">
+            Import <code>createFilePushSubscriptionStore</code> from{" "}
+            <code>@spy4x/integrations/push-file-store</code>.
+          </p>
+        )}
+        {pkg.name === "bank-statements" && (
+          <p class="text-sm text-graphite">
+            Import <code>extractPdfLines</code> from{" "}
+            <code>@spy4x/bank-statements/pdf</code> and pass the PDF bytes as
+            {" "}
+            <code>upload</code>. Give Deno read access to the bundled worker.
+          </p>
+        )}
         <CodeBlock code={pkg.example} label={`${full} example`} />
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
           <code id={installId} class="text-sm text-parchment">{install}</code>
@@ -176,7 +194,7 @@ export function PackagePicker() {
       <p class="mt-3 max-w-2xl text-graphite">
         {tsLibsPackages.length}{" "}
         packages on JSR, each installed on its own. Each opens to an example
-        from its own README.
+        from its documentation.
       </p>
       <div class="mt-6 divide-y divide-rule border-y border-rule">
         {tsLibsPackages.map((pkg, i) => (

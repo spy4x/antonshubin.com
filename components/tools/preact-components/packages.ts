@@ -1,5 +1,5 @@
 // The README's package table of spy4x/preact-components, quoted from the
-// library itself, for "Ten packages, one version" on /tools/preact-components.
+// library itself, for "Twelve packages, one version" on /tools/preact-components.
 
 /** One published package and the README's "What it holds" line for it. */
 export interface LibraryPackage {
@@ -45,5 +45,13 @@ export const LIBRARY_PACKAGES: readonly LibraryPackage[] = [
   {
     name: "@spy4x/preact-ui-guide",
     holds: "the live component catalogue, mounted in one line",
+  },
+  {
+    name: "@spy4x/preact-server",
+    holds: "website server: routes, pages, islands, static files",
+  },
+  {
+    name: "@spy4x/preact-playwright",
+    holds: "the shared Playwright options and layout checks; no dependencies",
   },
 ]

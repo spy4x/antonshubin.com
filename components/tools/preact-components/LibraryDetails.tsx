@@ -7,7 +7,7 @@ import { LIBRARY_PACKAGES } from "./packages.ts"
 const ITEM = "preact-components"
 
 /**
- * The column beside the facts card on /tools/preact-components: the ten
+ * The column beside the facts card on /tools/preact-components: the twelve
  * packages with the README's line for each, where the library stands (the
  * README's status line, #210 as the one "not yet"), and Eirene's credit.
  */
@@ -17,13 +17,15 @@ export function LibraryDetails({ data }: { data: ToolPageData }) {
     <div class="space-y-12">
       <section aria-labelledby="packages" data-library-packages>
         <h2 id="packages" class="text-2xl sm:text-3xl text-parchment">
-          Ten packages, one version
+          Twelve packages, one version
         </h2>
         <dl class="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {LIBRARY_PACKAGES.map((p) => (
             <div key={p.name}>
               <dt>
-                <code class="text-sm text-parchment">{p.name}</code>
+                <code class="text-sm text-parchment [overflow-wrap:anywhere]">
+                  {p.name}
+                </code>
               </dt>
               <dd class="mt-1 text-graphite">{p.holds}</dd>
             </div>
@@ -36,8 +38,7 @@ export function LibraryDetails({ data }: { data: ToolPageData }) {
         </h2>
         <Card data-standing class="mt-6">
           <p class="p-6 text-parchment">
-            Status: beta. Breaking changes still ship often, and each one bumps
-            the major version.
+            Status: beta. Each breaking change bumps the major version.
           </p>
           {repo && (
             <p

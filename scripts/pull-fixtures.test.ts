@@ -143,7 +143,24 @@ Deno.test(`ts-libs pull writes nothing after a 404 and prunes dropped packages`,
     assertEquals(await snapshot(dir), [
       `test/fixtures/ts-libs/gone-pkg/README.md.txt=old`,
     ])
-    await pullTsLibs(fakeFetch(), dir)
+    await assertRejects(
+      () => pullTsLibs(fakeFetch(), dir),
+      Error,
+      "No TypeScript example",
+    )
+    await pullTsLibs(
+      () =>
+        Promise.resolve(
+          new Response("prose\n * ```ts ignore\n * ok()\n * ```\n"),
+        ),
+      dir,
+    )
+    assertEquals(
+      await Deno.readTextFile(
+        join(dir, "test/fixtures/ts-libs/validation/example.txt"),
+      ),
+      "```ts ignore\nok()\n```\n",
+    )
     const names = (await snapshot(dir)).map((l) => l.split(`=`)[0])
     assertEquals(names.some((n) => n.includes(`gone-pkg`)), false)
     assertEquals(names.includes(`test/fixtures/ts-libs/TAG.txt`), true)

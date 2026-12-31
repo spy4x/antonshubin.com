@@ -1,0 +1,18 @@
+```ts
+import { validatePublicUrl } from "@spy4x/net/url-policy"
+
+async function fetchUserSuppliedUrl(userInput: string) {
+  const safeUrl = await validatePublicUrl(userInput) // throws on a private/loopback/link-local target
+  return fetch(safeUrl)
+}
+```
+
+```ts
+import { type DnsResolver, validatePublicUrl } from "@spy4x/net/url-policy"
+
+export const staticResolver: DnsResolver = {
+  resolve: (host) => Promise.resolve(host === "example.com" ? ["93.184.216.34"] : []),
+}
+
+const canonical = await validatePublicUrl("https://example.com/x", { resolver: staticResolver })
+```

@@ -1,0 +1,65 @@
+```ts
+import { createHttpCallPort, sendCommand, sendQuery } from "@spy4x/realtime/calls"
+
+declare const session: { userId: string }
+declare function signOut(): void
+
+const calls = createHttpCallPort({
+  baseUrl: "/api/call",
+  userId: session.userId, // the user this page was started for
+  onUnauthorized: () => signOut(),
+})
+
+const group = await sendCommand<{ id: string }>(calls, "group.create", { name: "Home" })
+const list = await sendQuery<{ groups: unknown[] }>(calls, "group.list")
+```
+
+```ts
+import {
+  createComposedCallPort,
+  createHttpCallPort,
+  createSocketCallPort,
+  type SocketCallTransport,
+  withUnauthorizedHook,
+} from "@spy4x/realtime/calls"
+
+declare const session: { userId: string }, transport: SocketCallTransport
+declare function signOut(): void
+
+const http = createHttpCallPort({ baseUrl: "/api/call", userId: session.userId })
+const calls = withUnauthorizedHook(
+  createComposedCallPort({ socket: createSocketCallPort(transport), http }),
+  () => signOut(), // one hook for both modules
+)
+```
+
+```ts
+import type { TimerClock } from "@spy4x/realtime"
+
+declare const socket: AvailableCallPort, http: CallPort
+declare const firstOpen: Promise<void> | null, clock: TimerClock
+
+createComposedCallPort({
+  socket,
+  http,
+  firstOpenWait: {
+    // The promise of the first open, or null when it has ended (opened, closed or failed).
+    pending: () => firstOpen,
+    maxMs: 3_000, // optional; the default
+    clock, // optional; a FakeClock in a test
+  },
+})
+```
+
+```ts
+declare const calls: CallPort
+
+await sendQuery(calls, "report.summary", { month: 3 }, { attempts: 1, timeoutMs: 150_000 })
+```
+
+```ts
+function readOrKeep(response: Response, body: { error?: { code?: string } }, savedCopy: unknown) {
+  if (!response.ok && isForeignAnswer(response.status, body.error?.code)) return savedCopy
+  return body
+}
+```

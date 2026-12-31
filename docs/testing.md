@@ -243,13 +243,14 @@ builds itself; it throws a clear error naming the missing file and task if
 prior build fails loudly instead of skipping silently. `deno task test`'s
 permissions are narrow (`--allow-net=127.0.0.1,0.0.0.0`, `--allow-run=deno`) and
 apply to every file it runs, so the unit tier runs offline.
-`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs READMEs
-from their copies in `test/fixtures/ts-libs/`, taken at the tag in its `TAG.txt`
-file and saved as `README.md.txt` so `deno fmt` leaves their bytes alone; it
-fails when that tag differs from `TS_LIBS_TAG`, and
-`deno task pull:ts-libs-readmes` refreshes the copies. The other tool pages'
-quotes (mig's README and `deno.json`, caldav-tasks-web's task file, caldav-mcp's
-tool files, Seed's `deno.jsonc` and README) are checked the same way against
+`test/tools/ts-libs.test.ts` proves the page still quotes the ts-libs README and
+TypeScript examples from package READMEs and module docs. The offline copies in
+`test/fixtures/ts-libs/` keep the root README without the integrations provider
+list and the example blocks as text at the tag in `TAG.txt`. The test fails when
+that tag differs from `TS_LIBS_TAG`, and `deno task pull:ts-libs-readmes`
+refreshes the copies. The other tool pages' quotes (mig's README and
+`deno.json`, caldav-tasks-web's task file, caldav-mcp's tool files, Seed's
+`deno.jsonc` and README) are checked the same way against
 `test/fixtures/<repo>/<ref>/<path>.txt`, listed in `scripts/tool-fixtures.ts`
 with the ref in the path, so a version bump without
 `deno task pull:tool-fixtures` fails on a missing file; Seed's and mig's `main`

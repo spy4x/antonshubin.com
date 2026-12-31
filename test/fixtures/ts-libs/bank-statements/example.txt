@@ -1,0 +1,4 @@
+```ts ignore
+// deno bundle --platform deno -o dist/pdf-worker.js jsr:@spy4x/bank-statements/pdf-worker
+const lines = await extractPdfLines(upload, { worker: new URL("./pdf-worker.js", import.meta.url) })
+```
