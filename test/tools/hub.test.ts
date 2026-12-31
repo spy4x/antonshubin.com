@@ -20,15 +20,16 @@ const ORDER = [
   "seed",
   "pursekin",
   "issuemill",
-  "mig",
-  "oko",
-  "preact-components",
   "caldav-mcp",
+  "mig",
   "rostok",
-  "dotfiles",
-  "ts-libs",
-  "zond",
+  "oko",
   "caldav-tasks-web",
+  "zond",
+  "ts-libs",
+  "preact-components",
+  "clis",
+  "dotfiles",
   "air-quality-sensor",
   "toread-today",
 ]
@@ -72,6 +73,47 @@ function entry(html: string, slug: string): string {
   const name = html.slice(tag + 1).match(/^[a-z]+/)![0]
   return html.slice(tag, html.indexOf(`</${name}>`, start))
 }
+
+siteTest(
+  "released tasks are self-hosted and offer the install command",
+  async (site) => {
+    const html = pageBody(await site.html("/tools"))
+    assert(!visibleText(html).includes("Being built"), "still says Being built")
+    const section = html.split('data-hub-section="self-hosted"')[1]?.split(
+      "</section>",
+    )[0]
+    assert(section, "no self-hosted section")
+    const card = entry(section, "caldav-tasks-web")
+    assert(card.includes("Copy the install command"), "missing task install")
+  },
+)
+
+siteTest(
+  "Small CLIs links four shell commands directly to GitHub",
+  async (site) => {
+    const html = pageBody(await site.html("/tools"))
+    const card = entry(html, "clis")
+    assertEquals(count(card, /<a\b/g), 1)
+    assert(
+      card.includes('href="https://github.com/spy4x/clis"'),
+      "wrong clis link",
+    )
+    for (
+      const word of [
+        "email",
+        "calendar",
+        "tasks",
+        "telegram",
+        "agents",
+        "shell",
+      ]
+    ) {
+      assert(visibleText(card).includes(word), word)
+    }
+    assert(!html.includes("/tools/clis"))
+    assert(!(await site.html("/sitemap.xml")).includes("/tools/clis"))
+  },
+)
 
 siteTest("the Seed spotlight shows In use", async (site) => {
   const seed = entry(pageBody(await site.html("/tools")), "seed")
@@ -118,11 +160,11 @@ siteTest(
       ).slice(0, 6),
       [
         "The groundwork every SaaS needs, already built.",
-        "Products I build and run",
-        "Running right now",
-        "In the terminal",
-        "Under the hood",
-        "Being built",
+        "Products",
+        "Self-hosted tools",
+        "Libraries",
+        "Small CLIs",
+        "Workflow",
       ],
     )
     const eager = [...html.matchAll(/<img[^>]*loading="eager"[^>]*>/g)]
@@ -138,11 +180,9 @@ siteTest(
   "each media card shows the clip, or else the still, that lib/tools.ts has, from its smallest file",
   async (site) => {
     const html = pageBody(await site.html("/tools"))
-    const media = SECTIONS.filter((s) => s.kind === "media").flatMap((s) =>
-      s.slugs
-    )
-    for (const slug of media) {
-      const t = tools.find((t) => t.slug === slug)!
+    for (const t of SECTIONS.flatMap((s) => s.entries)) {
+      if (!("kind" in t)) continue
+      const { slug } = t
       const card = entry(html, slug)
       const still = heroStill(t)
       if (t.clip?.video) {
@@ -172,12 +212,10 @@ siteTest(
   "the workflow card describes the checks and other cards offer live, install or repository links",
   async (site) => {
     const html = pageBody(await site.html("/tools"))
-    const cards = SECTIONS.filter((s) => s.kind !== "line").flatMap((s) =>
-      s.slugs
-    )
     assert(visibleText(entry(html, "pursekin")).includes("Sign-up is open"))
-    for (const slug of cards) {
-      const t = tools.find((t) => t.slug === slug)!
+    for (const t of SECTIONS.flatMap((s) => s.entries)) {
+      if (!("kind" in t)) continue
+      const { slug } = t
       const card = entry(html, slug)
       if (t.live) {
         assert(card.includes(`href="${t.live.href}"`), `${slug}: live link`)
@@ -228,7 +266,7 @@ siteTest(
 )
 
 siteTest(
-  "the hub's CollectionPage lists every tool page in page order",
+  "the hub's CollectionPage lists every entry in page order",
   async (site) => {
     const nodes = jsonLd(await site.html("/tools")) as Record<
       string,
@@ -238,12 +276,18 @@ siteTest(
     assert(page, "no CollectionPage node")
     const list = page.mainEntity as {
       "@type": string
+      numberOfItems: number
       itemListElement: { position: number; url: string }[]
     }
     assertEquals(list["@type"], "ItemList")
+    assertEquals(list.numberOfItems, ORDER.length)
     assertEquals(
       list.itemListElement.map((i) => i.url),
-      ORDER.map((slug) => `https://antonshubin.com/tools/${slug}`),
+      ORDER.map((slug) =>
+        slug === "clis"
+          ? "https://github.com/spy4x/clis"
+          : `https://antonshubin.com/tools/${slug}`
+      ),
     )
     assertEquals(
       list.itemListElement.map((i) => i.position),

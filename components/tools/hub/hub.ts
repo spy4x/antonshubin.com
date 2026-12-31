@@ -1,3 +1,5 @@
+import { type Tool, tool, type ToolRow, toolRows } from "../../../lib/tools.ts"
+
 /**
  * The `/tools` hub's arrangement (#456), set by hand: the owner's choice of
  * what is most impressive, not registry order. The spotlight first, then the
@@ -8,11 +10,7 @@
 export interface HubSection {
   id: string
   title: string
-  /** One line under the heading, when the section needs one. */
-  intro?: string
-  /** `media` cards with a clip or screenshot, `text` cards, or one `line` each. */
-  kind: "media" | "text" | "line"
-  slugs: string[]
+  entries: (Tool | ToolRow)[]
 }
 
 /** The tool the page opens on: whatever is being launched. */
@@ -21,41 +19,38 @@ export const SPOTLIGHT = "seed"
 export const SECTIONS: HubSection[] = [
   {
     id: "products",
-    title: "Products I build and run",
-    kind: "media",
-    slugs: ["pursekin", "issuemill"],
+    title: "Products",
+    entries: ["pursekin", "issuemill"].map(tool),
   },
   {
-    id: "running",
-    title: "Running right now",
-    intro: "You can open each of these now.",
-    kind: "media",
-    slugs: ["mig", "oko", "preact-components"],
+    id: "self-hosted",
+    title: "Self-hosted tools",
+    entries: ["caldav-mcp", "mig", "rostok", "oko", "caldav-tasks-web", "zond"]
+      .map(tool),
   },
   {
-    id: "terminal",
-    title: "In the terminal",
-    kind: "media",
-    slugs: ["caldav-mcp", "rostok", "dotfiles"],
+    id: "libraries",
+    title: "Libraries",
+    entries: ["ts-libs", "preact-components"].map(tool),
   },
   {
-    id: "under-the-hood",
-    title: "Under the hood",
-    kind: "text",
-    slugs: ["ts-libs", "zond"],
+    id: "clis",
+    title: "Small CLIs",
+    entries: toolRows,
   },
   {
-    id: "being-built",
-    title: "Being built",
-    kind: "line",
-    slugs: ["caldav-tasks-web"],
+    id: "workflow",
+    title: "Workflow",
+    entries: [tool("dotfiles")],
   },
 ]
 
 /** Behind the closed "Archived" disclosure at the end. */
 export const ARCHIVE = ["air-quality-sensor", "toread-today"]
 
-/** Every slug the hub shows, in page order: the `ItemList` order too. */
-export function hubOrder(): string[] {
-  return [SPOTLIGHT, ...SECTIONS.flatMap((s) => s.slugs), ...ARCHIVE]
-}
+/** The same entries in page order for the structured list. */
+export const hubOrder = [
+  tool(SPOTLIGHT),
+  ...SECTIONS.flatMap((s) => s.entries),
+  ...ARCHIVE.map(tool),
+]

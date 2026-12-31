@@ -1,7 +1,9 @@
+import { Card } from "@spy4x/preact-ui/card"
+import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { FACT_LINK } from "../../FactCard.tsx"
 import { Spotlight, ToolHubCard, ToolHubLine } from "./HubParts.tsx"
 import { ARCHIVE, SECTIONS, SPOTLIGHT } from "./hub.ts"
-import { linkEvent } from "../../../lib/analytics.ts"
+import { eventAttrs, linkEvent } from "../../../lib/analytics.ts"
 import { tool as toolBySlug } from "../../../lib/tools.ts"
 import { type ToolsLive, withLiveVersion } from "../../../lib/tools-live.ts"
 
@@ -27,34 +29,37 @@ export function HubTools({ live }: { live: ToolsLive }) {
           <h2 id={`hub-${section.id}`} class="text-2xl text-parchment">
             {section.title}
           </h2>
-          {section.intro && <p class="mt-1 text-graphite">{section.intro}</p>}
-          {section.kind === "line"
-            ? (
-              <ul class="mt-4">
-                {section.slugs.map(tool).map((t) => (
-                  <ToolHubLine
-                    key={t.slug}
-                    tool={t}
-                    text={t.standing ?? `${t.job}.`}
-                  />
-                ))}
-              </ul>
-            )
-            : (
-              <ul
-                class={section.kind === "media" && section.slugs.length > 2
-                  ? "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-                  : "mt-6 grid gap-6 sm:grid-cols-2"}
-              >
-                {section.slugs.map(tool).map((t) => (
-                  <ToolHubCard
-                    key={t.slug}
-                    tool={t}
-                    media={section.kind === "media"}
-                  />
-                ))}
-              </ul>
+          <ul
+            class={section.entries.length > 2
+              ? "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              : "mt-6 grid gap-6 sm:grid-cols-2"}
+          >
+            {section.entries.map((t) =>
+              "kind" in t
+                ? <ToolHubCard key={t.slug} tool={withLiveVersion(t, live)} />
+                : (
+                  <li key={t.slug} data-tool={t.slug}>
+                    <Card class="flex flex-col gap-2 p-4 sm:p-5">
+                      <h3 class="flex items-center gap-3 text-xl text-parchment">
+                        <a
+                          href={`https://github.com/${t.repo}`}
+                          {...eventAttrs("outbound", {
+                            to: "github",
+                            item: t.slug,
+                            place: "card",
+                          })}
+                          class={FACT_LINK}
+                        >
+                          {t.name}
+                        </a>
+                        <StatusMark status={t.status} />
+                      </h3>
+                      <p class="text-graphite leading-relaxed">{t.note}</p>
+                    </Card>
+                  </li>
+                )
             )}
+          </ul>
         </section>
       ))}
 

@@ -183,19 +183,17 @@ function TopLine({ tool }: { tool: Tool }) {
 }
 
 /**
- * One tool as a card (#456): the picture on top (`media` cards only), then
+ * One tool as a card (#456): the picture on top when available, then
  * the name linking its page and the status, the job, an optional one-line
  * proof from `usedFor`, and one action. Not one big link: the play button is
  * its own control, so the name and the action are the card's two links.
  */
-export function ToolHubCard(
-  { tool, media }: { tool: Tool; media: boolean },
-) {
+export function ToolHubCard({ tool }: { tool: Tool }) {
   const proof = tool.usedFor ? firstSentence(tool.usedFor) : tool.standing
   return (
     <li data-tool={tool.slug} class="flex">
       <Card class="flex w-full flex-col gap-4 p-4 sm:p-5">
-        {media && <CardMedia tool={tool} />}
+        <CardMedia tool={tool} />
         <div class="flex flex-1 flex-col gap-2">
           <TopLine tool={tool} />
           <p class="text-graphite leading-relaxed">{capitalise(tool.job)}.</p>
@@ -210,7 +208,7 @@ export function ToolHubCard(
   )
 }
 
-/** A "Being built" or archive line: name, status and one sentence, no card. */
+/** An archive line: name, status and one sentence, no card. */
 export function ToolHubLine(
   { tool, text, children }: {
     tool: Tool
