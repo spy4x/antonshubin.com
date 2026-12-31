@@ -68,7 +68,7 @@ Deno.test("a clean checkout at origin/main deploys HEAD", async () => {
   assertEquals(await checkDeploySource(fakeGit().git, false), HEAD)
 })
 
-Deno.test("the older-commit flag changes nothing at origin/main", async () => {
+Deno.test("a payload at origin/main passes the source check", async () => {
   assertEquals(await checkDeploySource(fakeGit().git, true), HEAD)
 })
 
@@ -95,7 +95,7 @@ Deno.test("only five changed files are named, the rest counted", async () => {
   assertStringIncludes(message, "f1.ts, f2.ts, f3.ts, f4.ts, f5.ts and 2 more.")
 })
 
-Deno.test("the older-commit flag does not allow uncommitted changes", async () => {
+Deno.test("an older payload must still be clean", async () => {
   const message = await refusal(
     { ...behindOrAside(0), [STATUS]: { stdout: " M lib/tools.ts\n" } },
     true,
@@ -110,7 +110,7 @@ Deno.test("a stale runner is refused and told how to update", async () => {
   assertEquals(message.includes("--older-commit"), false)
 })
 
-Deno.test("an older commit on main deploys with the flag", async () => {
+Deno.test("the payload can be an older commit on main", async () => {
   const { git } = fakeGit(behindOrAside(0))
   assertEquals(await checkDeploySource(git, true), HEAD)
 })
@@ -120,7 +120,7 @@ Deno.test("a commit that is not on main is refused", async () => {
   assertStringIncludes(message, "is not origin/main")
 })
 
-Deno.test("the flag does not allow a commit that is not on main", async () => {
+Deno.test("a payload outside main is refused", async () => {
   const message = await refusal(behindOrAside(1), true)
   assertStringIncludes(message, "HEAD 1111111 is not on origin/main")
 })

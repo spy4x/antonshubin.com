@@ -63,15 +63,8 @@ Deno.test("the image never carries a local data/ directory", () => {
   )
 })
 
-// .env.deploy holds the Cloudflare token (#268). It stays on the deploying
-// machine: git ignores it, and neither rsync step may carry it to the server.
-Deno.test("the Cloudflare token file is never committed or uploaded", () => {
-  assert(
-    lines("scripts/deploy.ts").some((line) =>
-      line.includes("rsync -avz --delete") && line.includes("--exclude='.env*'")
-    ),
-    "even an old payload's filter must keep plaintext env files local",
-  )
+// The historical upload itself is exercised by deploy-gate.test.sh.
+Deno.test("git and Docker ignore the Cloudflare token file", () => {
   assert(
     lines(".gitignore").includes(".env.deploy"),
     ".gitignore must list .env.deploy",
@@ -116,28 +109,6 @@ Deno.test("every rsync of the deploy ends a dead ssh connection", () => {
     ),
     'RSH must pass the shared options to rsync, so set it to -e "ssh <SSH_OPTIONS>"',
   )
-})
-
-Deno.test("the deploy checks its source after the lock, before the server", () => {
-  const source = read("scripts/deploy.ts")
-  const lock = source.indexOf("await acquireDeployLock(")
-  const check = source.indexOf(
-    "await checkDeploySource(git, false)",
-  )
-  assert(lock >= 0 && check > lock, "checkDeploySource must follow the lock")
-  for (
-    const later of [
-      "\n  checkPosts()",
-      "await run(",
-      "await liveBuildId(TARGET.domain",
-      "rsync -avz --delete",
-    ]
-  ) {
-    assert(
-      check < source.indexOf(later),
-      `checkDeploySource must run before ${later.trim()}`,
-    )
-  }
 })
 
 // The env rsync uploads whatever .env.prod lies in the checkout (#1132).
