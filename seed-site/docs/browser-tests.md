@@ -52,8 +52,8 @@ already running ([`e2e-local-reclaim.sh`](../infra/scripts/e2e-local-reclaim.sh)
 
 ## Look at a screen
 
-`deno task screens <route>` saves one route as twelve screenshots, English and Arabic, light and
-dark, at 390, 360 and 1440 px, on the same stack of its own, and prints the folder under
+`deno task screens <route>` saves twelve screenshots with English and Arabic browser locales,
+light and dark, at 390, 360 and 1440 px, on the same stack of its own, and prints the folder under
 `e2e/results/screens/`. Use it instead of writing a spec to look at a screen.
 
 | To look at                 | Command                                       |
@@ -61,12 +61,12 @@ dark, at 390, 360 and 1440 px, on the same stack of its own, and prints the fold
 | An SPA page, as a new user | `deno task screens /notes`                    |
 | A page nobody signed in to | `deno task screens /sign-in --as guest`       |
 | An admin page, as operator | `deno task screens /users --admin`            |
-| A website page             | `deno task screens /features --site`          |
+| A website page             | `deno task screens /how-i-work --site`        |
 
 With `--site` the stack also builds and serves the public website, and nobody is signed in. The
-website's Arabic page is the same path under `/ar` (`/features` → `/ar/features`), so a page
-whose Arabic address differs, such as a translated blog post, gets Arabic shots of what that
-`/ar` path answers instead.
+site serves only English, so both browsers open the same address. The `ar-` files still show
+the Arabic browser. If the site serves Arabic, that browser opens translated pages under
+`/ar` and expects Arabic. Pages marked English-only in `SITE_PAGES` keep their English address.
 
 A screen that needs data takes `--state <name>`: before the browser signs in, the walk prepares
 its new account, and the values the state answers fill the route's `:name` placeholders. It works

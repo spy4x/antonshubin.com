@@ -43,7 +43,7 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `e2e`                        | Browser tests against the stack `dev` started ([guide](browser-tests.md))                       |
 | `e2e:local`                  | The same browser tests against a stack of their own                                             |
 | `e2e:mpa`                    | The website's browser tests, against a Postgres and Valkey of their own; needs Docker or Podman |
-| `screens`                    | Screenshots of one route in two languages, two themes and three widths ([guide](browser-tests.md#look-at-a-screen)) |
+| `screens`                    | One route in two browser locales, two themes and three widths ([guide](browser-tests.md#look-at-a-screen))         |
 | `e2e:browser`                | Installs the Chromium of the pinned Playwright; stops a stalled download after ten minutes      |
 | `e2e:report`                 | Opens the report of the last browser test run                                                   |
 | `load`, `load:group`         | Load tests against the local stack ([capacity](capacity.md))                                    |
