@@ -12,16 +12,19 @@
 # A busy host lowers performance scores. When every page that failed twice missed only performance,
 # mostly on a busy CPU (verdict.ts), this script builds the merge base of HEAD and the target branch
 # (CI_COMMIT_TARGET_BRANCH, else main) under HEAD's build id and asks both servers for every path
-# those pages loaded (compare.ts), then times both on each path with the same status. All the same
+# those pages loaded (compare.ts), then times both on each path with the same status. When HEAD is
+# on that branch, as in the cron runs, the base is the commit production runs instead
+# (live-base.ts). All the same
 # and no response more than 100 ms slower at the median: nothing measured here points at this
 # change, and the check passes. A page whose bytes differ is measured with Lighthouse on both builds
 # in turn (turns.ts): it passes when its median performance is at most 3 points below the base's.
-# A slower path, a failed request, a lower median, a run with no score, no base (HEAD is on the
-# target, as in the nightly run) or any step that fails: it stays red. So does a change under
-# scripts/lighthouse/ or .github/workflows/, which can lower a score with the same bytes. Not seen:
-# a slowdown of 3 points or less per change on a page whose bytes differ, a slowdown under 100 ms per
-# response, or one that shows only under parallel requests on a page with the same bytes; the strict
-# nightly run on main covers those.
+# A slower path, a failed request, a lower median, a run with no score, no base (on the target
+# branch: production's commit cannot be read or is not behind HEAD) or any step that fails: it stays
+# red. So does a change under scripts/lighthouse/ or .github/workflows/, which can lower a score
+# with the same bytes. Not seen: a slowdown of 3 points or less per change, or per deploy on the
+# target branch, on a page whose bytes differ, a slowdown under 100 ms per response, or one that
+# shows only under parallel requests on a page with the same bytes; `lighthouse:live`, which never
+# relaxes, checks the budget on the live site after each deploy.
 # CI runs this script (.github/workflows/browser.yml on a pull request,
 # .woodpecker/woodpecker.yml nightly); run it the same way on a machine, from the repository root.
 # Needs nginx, and a Chromium: `CHROME_PATH`, or the newest one Playwright installed. No server or
@@ -126,7 +129,12 @@ same_as_base() {
   [ "$shallow" = true ] && fetch+=("$head" --unshallow --filter=tree:0)
   step fetch 300 "${fetch[@]}" || { red "git fetch of $target failed"; return 1; }
   base=$(git merge-base HEAD "origin/$target") || { red "no merge base with $target"; return 1; }
-  [ "$base" != "$head" ] || { red "HEAD is on $target: no base to compare with"; return 1; }
+  if [ "$base" = "$head" ]; then
+    step live-base 120 deno run --quiet --frozen --no-prompt --allow-net=antonshubin.com \
+      --allow-run=git "$HERE/live-base.ts" ||
+      { red "HEAD is on $target, and no live base: $(tail -n 1 "$SCRATCH/live-base.log")"; return 1; }
+    base=$(tail -n 1 "$SCRATCH/live-base.log")
+  fi
   # A change to the check itself (no gzip, another image) can slow the pages with the same bytes.
   # Any git error counts as a change.
   local measure=(scripts/lighthouse .github/workflows)

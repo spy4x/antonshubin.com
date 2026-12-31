@@ -90,10 +90,13 @@ it does not block a merge. The top of each file explains the conditions;
   lower a score with the same bytes. Not seen: a slowdown of 3 points or less
   per change on a page whose bytes differ, and on a page with the same bytes a
   slowdown under 100 ms per response or one that shows only under parallel
-  requests. The nightly run on `main` covers those: it has no base to compare
-  with and so stays strict. Lighthouse's simulated throttling barely counts one
-  slow server response, which is why the responses are timed apart.
-  `lighthouse:live` never relaxes anything.
+  requests. On `main`, as in the nightly and hourly runs, the base is instead
+  the commit production runs (`scripts/lighthouse/live-base.ts`), so those
+  limits count per deploy, and `lighthouse:live` checks the budget on the live
+  site after each one. The run stays red when that commit cannot be read or is
+  not behind HEAD, or when the check's own files changed since it. Lighthouse's
+  simulated throttling barely counts one slow server response, which is why the
+  responses are timed apart. `lighthouse:live` never relaxes anything.
 
   Lighthouse's npm packages come from the committed
   `scripts/lighthouse/deno.lock`, frozen, so a package that differs from the
