@@ -27,8 +27,8 @@ export interface MpaConfig {
    */
   scheduleUrl?: string
   /**
-   * Whether the server rereads CI, stars and licences for the tool pages every hour. Missing or
-   * false: they show the committed snapshot and send no request.
+   * Whether the server rereads CI, stars, licences and package versions for the tool pages, at most
+   * hourly. Missing or false: they show the committed snapshot and send no request.
    */
   toolsLiveRefresh?: boolean
   /** Where page views and events go, or `undefined` when the website runs without analytics. */

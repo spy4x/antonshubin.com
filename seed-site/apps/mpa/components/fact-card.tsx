@@ -1,11 +1,11 @@
 import type { ComponentChildren, JSX } from "preact"
 
-/** One `<dt>`/`<dd>` pair of a fact card, wrapped in a `<div>` as `<dl>` allows. */
+/** One `<dt>`/`<dd>` pair of a fact card, wrapped in a `<div>` as `<dl>` allows, on one baseline. */
 export function Fact(
   { term, children }: { term: string; children: ComponentChildren },
 ): JSX.Element {
   return (
-    <div class="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3">
+    <div class="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-3">
       <dt class="text-muted">{term}</dt>
       <dd class="min-w-0 text-foreground">{children}</dd>
     </div>

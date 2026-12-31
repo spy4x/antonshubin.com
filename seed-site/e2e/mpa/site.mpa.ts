@@ -415,6 +415,31 @@ test.describe("a tool page with JavaScript", () => {
     expect(facts.x).toBeGreaterThanOrEqual(standing.x + standing.width)
   })
 
+  for (const slug of ["pursekin", "toread-today"]) {
+    test(`/tools/${slug} puts every fact's label on the first line of its value`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 900 })
+      await page.goto(`/tools/${slug}`)
+      const rows = await page.getByLabel("Tool facts").locator("dl > div").evaluateAll((all) =>
+        all.map((row) => {
+          const [label, value] = [...row.children].map((cell) => {
+            const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+            while (texts.nextNode()) {
+              if (texts.currentNode.parentElement!.closest(".sr-only")) continue
+              const range = document.createRange()
+              range.selectNodeContents(texts.currentNode)
+              return range.getClientRects()[0].top
+            }
+            return NaN
+          })
+          return { term: row.children[0].textContent, off: Math.abs(label - value) }
+        })
+      )
+
+      expect(rows.length).toBeGreaterThan(1)
+      expect(rows.filter(({ off }) => !(off <= 2))).toEqual([])
+    })
+  }
+
   test("/tools/toread-today's hero and a screenshot open from the keyboard, though the tracker throws, and Escape returns focus", async ({ page }) => {
     await page.addInitScript(() => {
       Object.assign(window, {
