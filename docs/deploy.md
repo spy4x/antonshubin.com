@@ -1,55 +1,74 @@
 # Deploy
 
-## Manual release gate
+## Release gate
 
-Until automation is in place, the release operator runs the daily or hotfix
-procedure in [AGENTS.md](../AGENTS.md#deploy) by hand. The deploy command checks
-Git but does not enforce test results or prevent downgrades.
+Use the [hourly runner](testing.md#hourly-checks-on-changed-main) for every
+release. Only this machine and user share the release lock and the saved
+Woodpecker runs. Never run a historical checkout's deploy command.
 
-1. Reserve the release through completion. Stop if another deploy or rollback
-   could overlap, including from another machine. The local lock is too narrow.
-2. On the hourly runner, fetch `origin/main` and use a clean checkout of its
-   current tip. Run `bash scripts/hourly-main.sh --latest` there. For a hotfix
-   use `bash scripts/hourly-main.sh --verify FULL_SHA` instead. The installed
-   copy may be stale. Require exit zero and exactly one full commit hash on
-   stdout, matching the requested hotfix if applicable. Stop on missing,
-   incomplete, failed, stale or mismatched evidence. Never try an older pass.
-3. Prepare a separate clean worktree at that exact SHA. Before running anything
-   from it, confirm its deploy task, script and imported safeguards match the
-   trusted current versions, including the source check. Otherwise stop.
-4. Immediately before release, fetch again and repeat step 2 from the current
-   tip. Require the same SHA as the worktree's full `HEAD`. Read `BUILD_ID`
-   fresh from the running production container and resolve it to a unique
-   commit. Find both commits in `git rev-list --first-parent origin/main`
-   (newest first). Skip if the candidate is live or older. Stop on any error or
-   uncertainty.
-5. In the prepared worktree run `deno task deploy` for the tip or
-   `deno task deploy --older-commit` for a verified commit behind the tip. To
-   undo a release, [restore the previous image](#roll-back) and leave `data/`
-   intact.
+- The daily service runs `deno task deploy`. To run it manually, use
+  `systemctl --user start anton-deploy.service`. The newest recorded full pass
+  on the first-parent history of main must still pass a fresh pipeline read.
+- For an urgent hotfix, use a separate clean checkout at the current tip of
+  `origin/main` on the same runner. Fetch main, update the checkout, install
+  with `deno install --frozen` and run `deno task env:decrypt`. Run
+  `deno task deploy --hotfix FULL_SHA` with the exact 40-character merged
+  commit. It needs the same full hourly pass. The old `--older-commit` flag is
+  refused.
+
+The command waits up to 30 minutes for the deploy lock. Under that lock it
+fetches main, requires a clean runner at its tip and calls the runner's
+`scripts/hourly-main.sh` with `--latest` or `--verify FULL_SHA`. It prepares a
+temporary detached worktree at the result, even for a commit predating the gate.
+All deploy code and safeguards come from the runner. Only the files being
+checked and uploaded come from that worktree.
+
+Before the first server write (the rollback snapshot), the command checks the
+payload's clean HEAD, fetches again and repeats verification from the same
+runner revision. Missing, failed, partial, stale, changed or malformed proof
+stops the release without falling back. It reads `BUILD_ID` directly from the
+running web container and requires one unambiguous Git object. Both commits must
+appear on main's first-parent chain. Equal or older candidates exit successfully
+without writing. An unreadable or uncertain live version stops the release. The
+public worker is used for purge and post-release checks only.
+
+### Install and undo
+
+After merge, from the current main checkout on the hourly runner, set up a
+dedicated linked checkout. The user service needs unattended SSH access to Git
+and production, the hourly runner's API access and Deno in `~/.deno/bin`. Keep
+this checkout reserved for the service.
+
+```bash
+git fetch origin main
+git worktree add --detach ~/.local/state/anton-deploy FETCH_HEAD
+install -Dm644 -t ~/.config/systemd/user scripts/anton-deploy.service scripts/anton-deploy.timer
+systemctl --user daemon-reload
+systemctl --user enable --now anton-deploy.timer
+systemctl --user list-timers anton-deploy.timer
+journalctl --user -u anton-deploy.service
+```
+
+The timer runs at local midnight and catches up after downtime. Enabling it can
+start a release immediately. The service fast-forwards the checkout and checks
+it against fetched main before invoking Deno. To test without a server, run
+`bash scripts/deploy-gate.test.sh` and `bash scripts/hourly-main.test.sh` from
+the repository root.
+
+To undo scheduling, disable the timer, let any active service finish and check
+for local changes before removing the dedicated checkout. This leaves production
+and hourly verification alone.
+
+```bash
+systemctl --user disable --now anton-deploy.timer
+systemctl --user status anton-deploy.service
+unlink ~/.config/systemd/user/anton-deploy.timer
+unlink ~/.config/systemd/user/anton-deploy.service
+systemctl --user daemon-reload
+git worktree remove ~/.local/state/anton-deploy
+```
 
 ## Deploy command
-
-The deploy uploads the working tree and labels it with `HEAD`, so before it
-contacts the server it fetches `main` from `origin` and checks both
-(`scripts/deploy-source-check.ts`, #1089). It stops on any change `git status`
-shows, untracked files included, and on a `HEAD` that is not `origin/main`; a
-git command that fails, the fetch included, stops it too. `--older-commit` also
-accepts an ancestor of `origin/main` but still requires a clean tree.
-
-Deploys started by one user on one machine run one at a time: a second one waits
-up to 30 minutes for the first (`scripts/deploy-lock.ts`, #942). It reads the
-posts, git HEAD, the live build id and the uploaded files after the wait. The
-deploy script and its static imports load before it, so a merge that changes
-them while a deploy waits takes effect from the next deploy. The sitemap and
-live Lighthouse scripts load after it.
-
-Only a deploy that waited can skip a release. It still checks the source,
-settings and posts. The last successful commit in the target's lock file must
-match the full HEAD, and both the live worker and the Fresh assets must pass the
-build id checks. Otherwise it deploys normally. Each holder clears the record on
-entry and writes it back only on success. Running the command again after the
-queue drains always deploys, even at the same commit.
 
 The lock of a killed deploy frees itself. The lock file is
 `~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock`. A deploy
@@ -59,7 +78,7 @@ connection does not hang the deploy: the call gives up after 10 seconds while
 connecting, or after about 75 seconds of silence (`scripts/ssh-options.ts`), and
 the deploy ends, which frees the lock.
 
-The script reads the local commit hash and passes it to the remote build as
+The script passes the verified payload's abbreviated hash to the remote build as
 `BUILD_ID`, which `routes/sw.js.ts` prints in the retired worker script, where
 the deploy reads it back (see "Cloudflare purge"). Nothing is written back to a
 tracked file, so `git status` is clean before and after a deploy.
@@ -98,18 +117,12 @@ Ctrl-C, SIGTERM or SIGHUP (`scripts/sitemap-dates-file.ts`); if the write fails,
 it warns and the deploy goes on with a sitemap that dates only the posts and
 `/blog`.
 
-Right after the source check, the deploy compares `.env.prod` with the committed
-`.env.prod.age` (`scripts/deploy-env-check.ts`, #1132). It refuses a `.env.prod`
-that is missing or differs, and names the keys that differ, never a value. It
-also stops when `.env.prod.age` is missing, holds an unencrypted value or does
-not decrypt. It never changes `.env.prod`, which may hold a newer edit: encrypt
-that edit with `deno task env:encrypt` and merge it first. Otherwise take the
-committed settings, also after checking out an older commit to deploy (this
-overwrites `.env.prod` and `.env.deploy`):
-
-```bash
-deno task env:decrypt
-```
+In the temporary worktree the runner decrypts the selected settings and compares
+`.env.prod` with the committed `.env.prod.age` (`scripts/deploy-env-check.ts`,
+#1132). It refuses a `.env.prod` that is missing or differs, and names the keys
+that differ, never a value. It also stops when `.env.prod.age` is missing, holds
+an unencrypted value or does not decrypt. To release a settings change, encrypt
+it with `deno task env:encrypt`, merge it and wait for its full pass.
 
 ## Roll back
 
@@ -118,13 +131,17 @@ the running version back by itself and still exits with an error: a failed
 upload or build, a failed change of `data/`'s owner ("Subscriber data"), a
 container that does not become healthy within 90 s (`compose.yml`'s health
 check), a `/sw.js` that does not serve the new build, or a failed build id
-check. It prints which version is live, or that the site is not confirmed up.
-The very first deploy of a server has nothing to restore.
-
-To roll back by hand:
+check. It prints which version is live, or that the site is not confirmed up. To
+roll back by hand, disable the daily timer, let the service finish and reserve
+the same lock on the hourly runner. Keep the timer disabled until the faulty
+release has been fixed or reverted and verified. In one shell:
 
 ```bash
+(
+exec 8>>~/.local/state/seed-deploy/cloudlab%3Aapps%2Fantonshubin.com.lock || exit 1
+flock -n 8 || exit 1
 ssh -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 cloudlab 'cd ~/apps/antonshubin.com && docker image inspect --format "{{.Id}}" antonshubincom-web:previous && cp -p ~/.local/state/antonshubin-deploy/compose.yml ~/.local/state/antonshubin-deploy/.env.prod . && docker tag antonshubincom-web:previous antonshubincom-web:latest && docker compose -p antonshubincom --env-file .env.prod up -d --no-build --wait --wait-timeout 90'
+)
 ```
 
 It restores the version that ran before the last deploy: its image, its

@@ -11,7 +11,10 @@ export type GitRunner = (
 const MAIN_REF = "refs/remotes/origin/main"
 
 /** The stdout of a git command that must succeed; a failure stops the deploy. */
-async function gitOutput(git: GitRunner, args: string[]): Promise<string> {
+export async function gitOutput(
+  git: GitRunner,
+  args: string[],
+): Promise<string> {
   const result = await git(args)
   if (result.code !== 0) {
     throw new Error(
@@ -62,8 +65,7 @@ export async function checkDeploySource(
   if (!olderCommit) {
     throw new Error(
       `Deploy refused: HEAD ${short} is not origin/main ${main.slice(0, 7)}. ` +
-        "Update with `git pull --ff-only` on main, or pass `--older-commit` " +
-        "to deploy an older merged commit deliberately.",
+        "Update with `git pull --ff-only` on main.",
     )
   }
   const ancestor = await git(["merge-base", "--is-ancestor", "HEAD", MAIN_REF])

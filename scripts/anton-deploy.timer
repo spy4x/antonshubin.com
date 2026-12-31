@@ -1,0 +1,9 @@
+[Unit]
+Description=Release the latest tested version of antonshubin.com daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
