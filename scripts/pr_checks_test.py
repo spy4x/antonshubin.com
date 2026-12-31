@@ -5,9 +5,31 @@ import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
+import textwrap
 import unittest
 
 from pr_checks import mode, scan
+
+CHECKS = Path(__file__).resolve().with_name("pr_checks.py")
+FINDING = "ghp_" + hashlib.sha256(b"fixture").hexdigest()[:36] + "\n"
+
+
+class Browser(unittest.TestCase):
+    def test_only_complete_quick_and_full_results_pass(self):
+        # ci-workflows.test.ts checks this block against the parsed YAML.
+        workflow = (CHECKS.parents[1] / ".github/workflows/browser.yml").read_text()
+        script = textwrap.dedent(workflow.split("\n  browser:\n")[1].split("\n        run: |\n")[1])
+        for selected, slow in (("quick", "skipped"), ("full", "success")):
+            valid = [selected, "success", "success", slow, slow, slow]
+            for i, expected in enumerate(valid):
+                values = ("", "unknown", "quick", "full") if i == 0 else (
+                    "", "failure", "cancelled", "skipped", "success",
+                )
+                for value in values:
+                    results = " ".join(valid[:i] + [value] + valid[i + 1:])
+                    with self.subTest(results=results):
+                        result = subprocess.run(["bash", "-ec", script], env={"RESULTS": results})
+                        self.assertEqual(result.returncode == 0, value == expected)
 
 
 class Changes(unittest.TestCase):
@@ -39,14 +61,30 @@ class Changes(unittest.TestCase):
 
 
 class Scanner(unittest.TestCase):
+    def test_merge_result_selects_checks_and_blocks_merge_only_findings(self):
+        for path, expected in (("README.md", b"mode=quick\n"), ("unknown", b"mode=full\n"),
+                               ("README.md", b"")):
+            with (self.subTest(expected=expected), tempfile.TemporaryDirectory() as folder,
+                  contextlib.chdir(folder)):
+                git("init", "-q")
+                git("commit", "--allow-empty", "-m", "base")
+                git("checkout", "-qb", "change")
+                Path(path).write_text("clean")
+                git("add", ".")
+                git("commit", "-m", "change")
+                git("checkout", "-q", "-")
+                git("merge", "--no-ff", "--no-commit", "change")
+                if not expected:
+                    Path(path).write_text(FINDING)
+                git("commit", "-am", "merge")
+                result = subprocess.run(["python3", CHECKS], capture_output=True)
+                self.assertEqual(result.stdout, expected)
+                self.assertEqual(result.returncode == 0, bool(expected))
+                self.assertNotIn(FINDING.strip().encode(), result.stderr)
+
     def test_clean_and_removed_violation(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):
-            def git(*args):
-                subprocess.run(["git", *args], check=True, stdout=subprocess.DEVNULL)
-
             git("init", "-q")
-            git("config", "user.name", "Test")
-            git("config", "user.email", "test@example.com")
             path = Path("settings.txt")
             path.write_text("base")
             git("add", ".")
@@ -54,7 +92,7 @@ class Scanner(unittest.TestCase):
             path.write_text("clean")
             git("commit", "-am", "clean")
             scan("HEAD^..HEAD")
-            path.write_text("ghp_" + hashlib.sha256(b"fixture").hexdigest()[:36] + "\n")
+            path.write_text(FINDING)
             git("commit", "-am", "synthetic")
             path.write_text("clean")
             git("commit", "-am", "removed")
@@ -66,7 +104,7 @@ class Scanner(unittest.TestCase):
     def test_failed_diff_blocks(self):
         with tempfile.TemporaryDirectory() as folder:
             result = subprocess.run(
-                ["python3", str(Path(__file__).with_name("pr_checks.py"))],
+                ["python3", CHECKS],
                 cwd=folder, capture_output=True,
             )
             self.assertNotEqual(result.returncode, 0)
@@ -76,6 +114,11 @@ class Scanner(unittest.TestCase):
     def test_tool_failure_blocks(self):
         with self.assertRaises(subprocess.CalledProcessError):
             scan("missing-ref..HEAD")
+
+
+def git(*args):
+    subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
+                   check=True, capture_output=True)
 
 
 if __name__ == "__main__":

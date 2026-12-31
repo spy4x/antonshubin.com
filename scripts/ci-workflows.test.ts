@@ -417,7 +417,7 @@ Deno.test("only quick changes skip shards, video-cut and Lighthouse", () => {
   }
 })
 
-Deno.test("browser requires scan and unit success, then exactly the results for the selected mode", () => {
+Deno.test("browser always receives the selected mode and every job result", () => {
   const order = ["changes", "unit", ...SKIPPABLE]
   assertEquals(
     order.toSorted(),
@@ -425,6 +425,10 @@ Deno.test("browser requires scan and unit success, then exactly the results for 
   )
   assertEquals(browser.needs, order)
   assertEquals(browser.if, "always()")
+  // pr_checks_test.py executes this final literal block with different results.
+  const script = githubText.split("\n  browser:\n")[1].split(
+    "\n        run: |\n",
+  )[1]
   assertEquals(browser.steps, [{
     env: {
       RESULTS: [
@@ -432,14 +436,7 @@ Deno.test("browser requires scan and unit success, then exactly the results for 
         ...order.map((name) => `\${{ needs.${name}.result }}`),
       ].join(" "),
     },
-    run: [
-      'case "$RESULTS" in',
-      '  "quick success success skipped skipped skipped") ;;',
-      '  "full success success success success success") ;;',
-      "  *) exit 1 ;;",
-      "esac",
-      "",
-    ].join("\n"),
+    run: script.replace(/^ {10}/gm, ""),
   }])
   for (const [name, job] of Object.entries(github.jobs)) {
     assertEquals(job["continue-on-error"], undefined, `${name} hides failures`)
