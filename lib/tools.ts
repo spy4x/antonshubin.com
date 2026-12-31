@@ -541,6 +541,8 @@ export const tools: Tool[] = [
     status: "in-use",
     posts: ["rostok-self-hosted-scaffolder", "self-hosted-ci-with-woodpecker"],
     repo: "spy4x/rostok",
+    deployable: true,
+    appCategory: "DeveloperApplication",
     registry: {
       name: "JSR",
       url: "https://jsr.io/@rostok/cli",
@@ -1022,6 +1024,8 @@ export const tools: Tool[] = [
       "You deploy to serverless functions rather than a server you run.",
     ],
     repo: "spy4x/seed",
+    deployable: true,
+    appCategory: "DeveloperApplication",
     live: { label: "Open the live demo", href: "https://seedsaas.com" },
     runtime: "Deno",
     programmingLanguage: "TypeScript",
