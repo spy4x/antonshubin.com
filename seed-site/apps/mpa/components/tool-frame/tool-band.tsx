@@ -1,12 +1,13 @@
 import type { JSX } from "preact"
+import { Button } from "@spy4x/preact-ui/button"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../../content/analytics.ts"
 import { upperFirst } from "../../content/case-page.ts"
-import { requireOffer } from "../../content/home.ts"
+import { BOOK_HREF, BOOK_LABEL, requireOffer } from "../../content/home.ts"
 import { MORE_TOOLS, TOOL_WORDS, type ToolEntry, type ToolSlug } from "../../content/tool-page.ts"
 import { TOOLS } from "../../content/tools.ts"
-import { ClosingBand } from "../closing-band.tsx"
-import { TEXT_LINK } from "../home-section.tsx"
+import { Band } from "../band.tsx"
+import { ARROW, TEXT_LINK } from "../home-section.tsx"
 import { LINE_LINK } from "./tool-hero.tsx"
 
 /** The "Use it yourself" body: the paid cloud or your own server, else the archive note. */
@@ -39,43 +40,61 @@ function Yourself({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Elem
 }
 
 /**
- * "Two ways to use it": run it yourself, or have me build it, with the catalog item's price or one
- * sentence, then Book and the way to the offer or the services.
+ * "Two ways to use it", side by side from 640px: run it yourself, or have me build it, with the
+ * catalog item's price or one sentence, then Book and the way to the offer or the services.
  */
 export function ToolBand(
   { slug, tool, scheduleUrl }: { slug: ToolSlug; tool: ToolEntry; scheduleUrl?: string },
 ): JSX.Element {
   const offer = tool.catalogSlug ? requireOffer(tool.catalogSlug) : undefined
+  const more = offer
+    ? { href: `/catalog/${offer.slug}`, label: TOOL_WORDS.offer }
+    : { href: `/catalog`, label: TOOL_WORDS.services }
   return (
-    <ClosingBand
-      heading={TOOL_WORDS.twoWays}
-      scheduleUrl={scheduleUrl}
-      item={slug}
-      promiseIds={[]}
-      links={[
-        offer
-          ? { href: `/catalog/${offer.slug}`, label: TOOL_WORDS.offer }
-          : { href: `/catalog`, label: TOOL_WORDS.services },
-      ]}
-    >
-      <div>
-        <h3 class="text-xl font-semibold">{TOOL_WORDS.yourself}</h3>
-        <Yourself slug={slug} tool={tool} />
+    <Band id="cta-bottom" tone="glow" labelledBy="two-ways" class="border-t border-subtle">
+      <h2 id="two-ways" class="text-2xl font-semibold tracking-tight text-balance lg:text-3xl">
+        {TOOL_WORDS.twoWays}
+      </h2>
+      <div class="mt-6 grid gap-8 sm:grid-cols-2">
+        <section aria-labelledby="use-yourself">
+          <h3 id="use-yourself" class="text-xl font-semibold">{TOOL_WORDS.yourself}</h3>
+          <Yourself slug={slug} tool={tool} />
+        </section>
+        <section aria-labelledby="have-me-build">
+          <h3 id="have-me-build" class="text-xl font-semibold">{TOOL_WORDS.build}</h3>
+          {offer
+            ? (
+              <>
+                <p class="mt-2 font-semibold">{offer.shortTitle}</p>
+                <p class="mt-1 text-muted">
+                  {offer.price} {TOOL_WORDS.separator} {offer.delivery}
+                </p>
+              </>
+            )
+            : <p class="mt-2 text-muted">{TOOL_WORDS.buildLine}</p>}
+          <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            {scheduleUrl && (
+              <Button
+                href={BOOK_HREF}
+                size="lg"
+                data-primary-cta=""
+                {...eventAttrs(`book`, { place: `band`, item: slug })}
+              >
+                {BOOK_LABEL}
+              </Button>
+            )}
+            <a
+              href={more.href}
+              {...eventAttrs(`cta`, { place: `band`, target: more.href })}
+              class={`${LINE_LINK} text-sm`}
+            >
+              {more.label}
+              {ARROW}
+            </a>
+          </div>
+        </section>
       </div>
-      <div>
-        <h3 class="text-xl font-semibold">{TOOL_WORDS.build}</h3>
-        {offer
-          ? (
-            <>
-              <p class="mt-2 font-semibold">{offer.shortTitle}</p>
-              <p class="mt-1 text-muted">
-                {offer.price} {TOOL_WORDS.separator} {offer.delivery}
-              </p>
-            </>
-          )
-          : <p class="mt-2 text-muted">{TOOL_WORDS.buildLine}</p>}
-      </div>
-    </ClosingBand>
+    </Band>
   )
 }
 

@@ -16,19 +16,28 @@ import { TEXT_LINK } from "../home-section.tsx"
 /** A quiet link alone on its line, at least 44px tall. */
 export const LINE_LINK = `inline-flex min-h-11 items-center ${TEXT_LINK}`
 
-/** The top line: name, job and status above a `headline`, else the status alone. */
+/**
+ * The top line: name, job and status above a `headline`, else the status alone. It wraps like
+ * text; the status stays with the job's last word, so no line starts with a separator alone.
+ */
 function TopLine({ tool }: { tool: ToolEntry }): JSX.Element {
+  const separator = <span aria-hidden="true">{TOOL_WORDS.separator}</span>
+  const words = tool.headline ? tool.job.split(` `) : []
+  const last = words.pop()
   return (
-    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-      {tool.headline && (
+    <p class="text-sm leading-relaxed text-muted">
+      {last && (
         <>
-          <span class="font-semibold text-foreground">{tool.name}</span>
-          <span aria-hidden="true">{TOOL_WORDS.separator}</span>
-          <span>{tool.job}</span>
-          <span aria-hidden="true">{TOOL_WORDS.separator}</span>
+          <span class="font-semibold text-foreground">{tool.name}</span> {separator}{" "}
+          {words.map((word) => `${word} `).join(``)}
         </>
       )}
-      <StatusMark status={tool.status} />
+      <span class="whitespace-nowrap">
+        {last && <>{last} {separator}{" "}</>}
+        <span class="inline-flex align-middle">
+          <StatusMark status={tool.status} />
+        </span>
+      </span>
     </p>
   )
 }
