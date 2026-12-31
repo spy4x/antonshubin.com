@@ -232,7 +232,7 @@ describe("the public website", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
-  it("keeps every title within 60 characters and naming the site once, a case page at most once, and every description within 155", async () => {
+  it("keeps every title within 60 characters, a tool page within 70, and naming the site once, a case page at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
@@ -241,7 +241,9 @@ describe("the public website", () => {
       )
       const description = metaContent(html, "description")!
 
-      expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(60)
+      // A tool page keeps the live site's title, which search engines already list.
+      const most = path.startsWith("/tools/") ? 70 : 60
+      expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(most)
       const names = title.split(SITE_NAME).length - 1
       // A case page whose headline leaves no room for the site's name does without it.
       const least = path.startsWith("/work/") ? 0 : 1
@@ -382,7 +384,8 @@ describe("the public website", () => {
         .replace(/\s+/g, " ")
 
       expect(text, path).not.toMatch(/second factor/i)
-      expect(text, path).not.toMatch(/\b(?:teams?|seats?)\b/i)
+      // A tool page offers to build something like it for the reader's own team.
+      if (!path.startsWith("/tools/")) expect(text, path).not.toMatch(/\b(?:teams?|seats?)\b/i)
       expect(text, path).not.toMatch(/server you own/i)
     }
   })
@@ -429,6 +432,10 @@ describe("the public website", () => {
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
       for (const entity of graph) {
+        // A tool page also describes its own tool, under an id named after the page.
+        const own = path.startsWith("/tools/") &&
+          String(entity["@id"]).startsWith(`https://antonshubin.com${path}#`)
+        if (own) continue
         if (isType(entity, "SoftwareApplication") || isType(entity, "SoftwareSourceCode")) {
           expect(entity["@id"], path).toBe(`${site}/#software`)
         }
