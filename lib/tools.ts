@@ -1171,14 +1171,14 @@ export const tools: Tool[] = [
     name: "caldav-tasks-web",
     job: "web UI for CalDAV VTODO tasks",
     summary:
-      "A web companion to Tasks.org for your own CalDAV server. Open your task lists in a browser (tested in Chromium), on the same server your phone syncs with. One install serves one person. The server only relays: your tasks stay on your CalDAV server, and the app writes them back in the form Tasks.org wrote them, so nothing the phone stored is lost when you edit in the browser.",
+      "A web companion to Tasks.org for your own CalDAV server. Open your task lists in a browser (tested in Chromium), on the same server your phone syncs with. One install serves one person. Edit tasks offline and sync when you reconnect. If you set up Web Push, the app server sends reminders.",
     kind: "app",
-    status: "wip",
+    status: "in-use",
     posts: ["self-hosted-caldav-web-ui-tasks-org"],
     deployable: true,
     appCategory: "ProductivityApplication",
     useIf: [
-      "You run a CalDAV server, use Tasks.org on Android, and want the same lists on a computer without a second account or a second copy of your data.",
+      "You run a CalDAV server, use Tasks.org on Android, and want the same lists on a computer without a second account.",
     ],
     dontUseIf: [
       "You want a hosted service with a sign-up: you run the container, and you are the only user.",
@@ -1205,8 +1205,11 @@ export const tools: Tool[] = [
       "Lists, Today, Upcoming and Search across all lists.",
       "Add, edit, complete, delete and undo. A quick-add line understands a tag, a time and a priority.",
       "Subtasks, tags, priority, due and start dates, notes and manual order by drag or keyboard.",
-      "Repeating tasks: daily, weekly, monthly or yearly.",
+      "Repeat daily, weekly, monthly or yearly. Count from the due date or the completion date. Set that choice in each app.",
+      "While online, create, rename, recolour and delete lists.",
       "Works offline: edits made offline are queued and sent when the network returns.",
+      "Install it as an app from your browser. Installation and Web Push need HTTPS or localhost.",
+      "Web Push reminders are off by default. Set them up on the server, then turn them on in Settings on each device. Some devices require you to open the app from the Home Screen.",
       "Keyboard shortcuts; press ? to see them.",
     ],
     knownIssue: {

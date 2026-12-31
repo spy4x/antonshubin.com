@@ -58,9 +58,9 @@ export function SameFile() {
         Same file, two apps
       </h2>
       <p class="mt-3 max-w-2xl text-graphite leading-relaxed">
-        The server only relays. Your tasks stay on your CalDAV server, and the
-        app writes them back in the form Tasks.org wrote them, so nothing the
-        phone stored is lost when you edit in the browser.
+        Both apps use the same task file on your CalDAV server. Edit the title
+        in the browser and the app leaves the other fields, like priority and
+        reminders, unchanged.
       </p>
       {
         /* On a phone the file follows the chips, so the lit lines show right
