@@ -5,6 +5,7 @@ import { UserRole } from "@domain/identity"
 import { DEV_ADMIN_EMAIL } from "@server/auth/demo-accounts.ts"
 import { OUTBOX_CLEANUP_JOB } from "@server/jobs/jobs.ts"
 import { createListCrypto } from "@server/subscribers/subscribers.ts"
+import { listAdminNewsletterSends } from "@server/subscribers/admin-newsletter.ts"
 import { createPostgresSubscriberStore } from "@spy4x/server/subscribers/postgres"
 import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { FAKE_COUNTS } from "../../apps/worker/demo/fake-data.ts"
@@ -81,6 +82,11 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     `
     // A website reader who left: the seed writes no unsubscribes, so this is the kept row.
     await websiteReader(sql, `left@seed.test`, { leaves: true })
+    // An address the mail server refused for an issue: the seed writes none.
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      SELECT list_id, issue, 'refused-mark', 'permanent' FROM subscriber_sends LIMIT 1
+    `
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
     await signUpVisitor(sql, "wiped@example.net")
     await drainJobs(sql)
@@ -185,8 +191,16 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
     await websiteReader(sql, `reader@seed.test`)
     const left = await websiteReader(sql, `left@seed.test`, { leaves: true })
     await sql`
-      INSERT INTO subscriber_sends (list_id, issue, subject, started_at)
-      VALUES (${list}, 'welcome-post', 'Welcome', now())
+      INSERT INTO subscriber_sends (list_id, issue, subject, started_at, recipients)
+      VALUES (${list}, 'welcome-post', 'Welcome', now(), ARRAY['legacy', 'both'])
+    `
+    await sql`
+      INSERT INTO subscriber_send_recipients (list_id, issue, mark)
+      VALUES (${list}, 'welcome-post', 'both'), (${list}, 'welcome-post', 'new')
+    `
+    await sql`
+      INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
+      VALUES (${list}, 'welcome-post', 'refused', 'permanent')
     `
 
     // Two nights: the second day's fake people are others, so yesterday's must go.
@@ -204,6 +218,17 @@ Deno.test("a real newsletter subscriber survives two nightly resets, which leave
     expect(emails.filter(isExampleAddress).length).toBe(FAKE_COUNTS.subscribers)
     const marks = await sql<{ mark: string }[]>`SELECT mark FROM subscriber_unsubscribes`
     expect(marks.map((row) => row.mark)).toEqual([left])
+    const history = await listAdminNewsletterSends(sql, list, 10)
+    expect(history.find((row) => row.issue === "welcome-post")?.sent).toBe(3)
+    expect(await sql`SELECT mark FROM subscriber_send_failures WHERE list_id = ${list}`)
+      .toEqual([{ mark: "refused" }])
+    expect(
+      await sql`
+      SELECT issue FROM subscriber_sends s WHERE list_id = ${list} AND sent > 0
+        AND sent <> (SELECT count(*) FROM subscriber_send_recipients r
+                     WHERE r.list_id = s.list_id AND r.issue = s.issue)
+    `,
+    ).toEqual([])
     const sends = await sql<{ issue: string }[]>`SELECT issue FROM subscriber_sends ORDER BY issue`
     expect(sends.map((row) => row.issue)).toEqual(
       [`welcome-post`, ...SENT_ISSUES.map((sent) => sent.issue)].sort(),

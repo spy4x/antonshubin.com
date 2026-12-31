@@ -219,14 +219,15 @@ Deno.test(`operator area: the newsletter module on a real database`, async (t) =
       expect(stats.issues).toBe(0)
     })
 
-    await t.step(`lists a sent issue with its recipients, deliveries and failures`, async () => {
+    await t.step(`counts new deliveries during a retry after a failed send`, async () => {
       const log = createPostgresSendLog(sql, { listId: `news` })
-      await log.start({
+      const first = {
         issue: `2026-10-first`,
         subject: `First issue`,
         audience: [`mark-a`, `mark-b`],
         at: new Date(NOW.getTime() - DAY_MS),
-      })
+      }
+      await log.start(first)
       await log.record(`2026-10-first`, `mark-a`)
       await log.finish({ issue: `2026-10-first`, failed: 1, at: NOW })
 
@@ -242,6 +243,28 @@ Deno.test(`operator area: the newsletter module on a real database`, async (t) =
         }],
       })
       expect((await (await get(`stats`)).json()).issues).toBe(1)
+
+      await log.start({ ...first, at: NOW })
+      await log.record(first.issue, `mark-b`)
+      expect((await (await get(`sends`)).json()).sends[0].sent).toBe(2)
+    })
+
+    await t.step(`keeps unknown, empty, legacy and completed counts distinct`, async () => {
+      await sql`
+        INSERT INTO subscriber_sends
+          (list_id, issue, subject, started_at, recipients, sent, completed_at)
+        VALUES ('news', 'unknown', 'Unknown', now(), NULL, NULL, NULL),
+               ('news', 'empty', 'Empty', now(), '{}', NULL, NULL),
+               ('news', 'legacy', 'Legacy', now(), NULL, 3, NULL),
+               ('news', 'completed', 'Completed', now(), '{}', 4, now())
+      `
+      const { sends } = await (await get(`sends`)).json()
+      expect(sends).toEqual(expect.arrayContaining([
+        expect.objectContaining({ issue: `unknown`, sent: null }),
+        expect.objectContaining({ issue: `empty`, sent: 0 }),
+        expect.objectContaining({ issue: `legacy`, sent: 3 }),
+        expect.objectContaining({ issue: `completed`, sent: 4 }),
+      ]))
     })
 
     await t.step(

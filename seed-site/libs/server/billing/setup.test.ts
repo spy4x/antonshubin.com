@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { createEnvReader, type EnvReader } from "@spy4x/server/config"
-import { BillingPeriod, SubscriptionStatus } from "@spy4x/billing"
+import { BillingPeriod, CheckoutStatus, SubscriptionStatus } from "@spy4x/billing"
 import { CREDITS_PRODUCT_ID, DEFAULT_GRACE_DAYS, type Plan, PRO_PLAN_ID } from "@domain/billing"
 import { TEST_PAID_PLANS, TEST_PRO_PLAN } from "../../domain/billing/test-plans.ts"
 import { isUuid } from "@spy4x/platform/universal/uuid"
@@ -417,6 +417,14 @@ describe("billing configuration", () => {
     expect(result).toMatchObject({
       ok: true,
       value: { id: "sub_dev", quantity: 4, planId: "pro", priceId: "price_dev" },
+    })
+  })
+
+  it("reports a development checkout as open with no paid subscription", async () => {
+    const result = await createFakeBilling("price_dev").readCheckout({ checkoutId: "cs_dev" })
+    expect(result).toEqual({
+      ok: true,
+      value: { id: "cs_dev", status: CheckoutStatus.Open, subscriptionId: null },
     })
   })
 

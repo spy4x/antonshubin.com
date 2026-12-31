@@ -651,6 +651,28 @@ CREATE TABLE subscriber_send_locks (
   PRIMARY KEY (list_id, issue)
 );
 
+-- SUBSCRIBERS_SEND_RECIPIENTS_POSTGRES_SCHEMA from @spy4x/server/subscribers/postgres.
+-- The log also reads subscriber_sends.recipients for sends started before this migration.
+CREATE TABLE subscriber_send_recipients (
+  list_id text NOT NULL,
+  issue text NOT NULL,
+  mark text NOT NULL,
+  PRIMARY KEY (list_id, issue, mark),
+  FOREIGN KEY (list_id, issue) REFERENCES subscriber_sends (list_id, issue) ON DELETE CASCADE
+);
+
+-- SUBSCRIBERS_SEND_FAILURES_POSTGRES_SCHEMA from @spy4x/server/subscribers/postgres: the
+-- addresses the mail server refused for an issue. Without the table every issue send fails.
+CREATE TABLE subscriber_send_failures (
+  list_id text NOT NULL,
+  issue text NOT NULL,
+  mark text NOT NULL,
+  kind text NOT NULL CHECK (kind IN ('permanent', 'temporary')),
+  attempt bigint GENERATED ALWAYS AS IDENTITY,
+  PRIMARY KEY (list_id, issue, mark),
+  FOREIGN KEY (list_id, issue) REFERENCES subscriber_sends (list_id, issue) ON DELETE CASCADE
+);
+
 -- One row per mail the worker has not sent yet: a confirm link after POST /api/subscribers, or a
 -- welcome mail after a confirm. A job in outbox_events carries no payload, so the job points at
 -- this row by id. The API writes the row and the job the same way for a known and a new address,
