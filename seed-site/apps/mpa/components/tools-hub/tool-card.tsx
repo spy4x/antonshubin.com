@@ -6,7 +6,6 @@ import { IconArrowUpRight } from "@spy4x/preact-icons"
 import { TOOLS_WORDS } from "../../content/tools-page.ts"
 import { TOOLS } from "../../content/tools.ts"
 import { type ToolsLive, withLiveVersion } from "../../content/tools-live.ts"
-import { firstSentence } from "../../content/work.ts"
 import { ARROW, TEXT_LINK } from "../home-section.tsx"
 import { capitalise, type HubTool, liveEvent, LONE_LINK, NameLink, type Slug } from "./links.tsx"
 import CopyButton from "../../islands/copy-button.tsx"
@@ -107,7 +106,7 @@ export function ToolCard({ slug, live }: { slug: Slug; live: ToolsLive }): JSX.E
             <StatusMark status={tool.status} />
           </div>
           <p class="leading-relaxed text-muted">{capitalise(tool.job)}.</p>
-          {tool.proof && <p class="text-sm">{firstSentence(tool.proof)}</p>}
+          {tool.proof && <p class="text-sm">{tool.proof}</p>}
         </div>
         <div class="flex flex-col gap-2 text-sm">
           <CardAction slug={slug} tool={tool} />

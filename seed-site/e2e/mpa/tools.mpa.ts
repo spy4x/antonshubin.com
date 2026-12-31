@@ -72,6 +72,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   })
 }
 
+for (const [width, order] of [[390, "under"], [1440, "above"]] as const) {
+  test(`the spotlight's lede sits ${order} its buttons at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/tools")
+
+    const lede = (await page.locator("[data-hub-spotlight] > p").boundingBox())!
+    const button = (await page.locator(`[data-hub-spotlight] a[href="/tools/seed"]`).boundingBox())!
+    expect(lede.y > button.y ? "under" : "above").toBe(order)
+  })
+}
+
 test("Tab goes from the clis link to dotfiles, and Enter opens the archive", async ({ page }) => {
   await open(page)
   await page.locator(`[data-tool="clis"] a`).focus()
@@ -117,6 +128,7 @@ test("each clip plays under the page's policy, loads its captions and seeks", as
       () => clip.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0),
       { message: `${slug} plays` },
     ).toBe(true)
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.loop), `${slug} loops`).toBe(true)
     // The track is offered but off, and a disabled track loads no cue.
     await clip.evaluate((v: HTMLVideoElement) => v.textTracks[0].mode = "showing")
     await expect.poll(

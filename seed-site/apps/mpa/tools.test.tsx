@@ -94,7 +94,7 @@ describe(`the tools page`, () => {
     }
   })
 
-  it(`keeps the headings in order, never skipping a level`, async () => {
+  it(`keeps the section headings in order`, async () => {
     const html = await page()
 
     const main = html.slice(html.indexOf(`<main`), html.indexOf(`</main>`))
@@ -137,6 +137,28 @@ describe(`the tools page`, () => {
       .toBe(4)
   })
 
+  it(`links each entry's name to its own page, and shows a proof line in full`, async () => {
+    const html = await page()
+
+    for (const slug of ORDER) {
+      const href = slug === `clis` ? `https://github.com/spy4x/clis` : `/tools/${slug}`
+      expect(entry(html, slug), slug).toContain(`href="${href}"`)
+    }
+    expect(strip(entry(html, `caldav-tasks-web`))).toContain(
+      `Tested against Radicale 3.5.4 and in Chromium. Stalwart 0.16 is in daily use, not in CI; other servers are untested.`,
+    )
+  })
+
+  it(`keeps the accent fill for Book: the spotlight's button is outlined`, async () => {
+    const html = await page()
+    const main = html.slice(html.indexOf(`<main`), html.indexOf(`</main>`))
+    const filled = [...main.matchAll(/<a [^>]*>/g)].map(([a]) => a)
+      .filter((a) => /bg-primary-fill[" ]/.test(a))
+      .map((a) => /href="([^"]*)"/.exec(a)![1])
+
+    expect(filled).toEqual([`/book`])
+  })
+
   it(`gives each card one action: live link, else install and Copy, else GitHub`, async () => {
     const html = await page()
 
@@ -155,7 +177,10 @@ describe(`the tools page`, () => {
   })
 
   it(`shows the committed versions while the refresh is off or fails`, async () => {
-    for (const html of [await page(), await site({ toolsLiveRefresh: true })()]) {
+    const failing = site({ toolsLiveRefresh: true })
+    await failing()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    for (const html of [await page(), await failing()]) {
       expect(strip(`<i ${entry(html, `ts-libs`)}`)).toContain(`From JSR, pinned to 1.174.0.`)
       expect(strip(`<i ${entry(html, `rostok`)}`)).toContain(`From JSR, pinned to 1.37.0.`)
       expect(strip(`<i ${entry(html, `caldav-tasks-web`)}`)).toContain(

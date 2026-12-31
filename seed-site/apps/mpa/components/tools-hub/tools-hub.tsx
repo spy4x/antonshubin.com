@@ -16,7 +16,7 @@ function ArchiveLine({ slug }: { slug: Slug }): JSX.Element {
   return (
     <li
       data-tool={slug}
-      class="grid gap-x-6 gap-y-1 border-t border-subtle py-4 first:border-t-0 sm:grid-cols-[14rem_minmax(0,1fr)]"
+      class="grid gap-x-6 gap-y-1 border-t border-subtle py-4 first:border-t-0 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-baseline"
     >
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <NameLink slug={slug} place="body" />

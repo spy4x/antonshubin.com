@@ -53,6 +53,7 @@ export function Spotlight(): JSX.Element {
       <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-4 lg:col-span-5 lg:row-start-4 lg:mt-6">
         <Button
           href={toolPath(SPOTLIGHT)}
+          variant="outline"
           size="lg"
           {...eventAttrs(`cta`, { place: `hero`, target: toolPath(SPOTLIGHT) })}
         >
