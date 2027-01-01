@@ -148,7 +148,7 @@ function Table(
   { caption, rows }: { caption: string; rows: readonly TestedRow[] },
 ): JSX.Element {
   return (
-    <table class="w-full table-fixed text-start text-sm">
+    <table class="w-full table-fixed bg-transparent text-start text-sm">
       <caption class="pb-2 text-start font-semibold text-foreground">
         {caption}
       </caption>
@@ -165,7 +165,7 @@ function Table(
       <tbody>
         {rows.map((r) => (
           <tr key={r.name} data-tested={r.status} class="border-t border-subtle">
-            <th scope="row" class="py-3 pe-4 align-top font-normal">
+            <th scope="row" class="py-3 pe-4 text-start align-top font-normal">
               <span class="text-foreground">{r.name}</span>
               {r.version && <span class="text-muted">{` ${r.version}`}</span>}
               {r.evidence && <span class="mt-1 block text-muted">{r.evidence}</span>}

@@ -177,3 +177,29 @@ test("SameFile layout at 390 px and 1440 px and aligned status column in What wa
     expect(Math.abs(left - desktop.statusLefts[0])).toBeLessThanOrEqual(1)
   }
 })
+
+test("What was tested row headers stay start-aligned and tables stay transparent in dark mode", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    colorScheme: "dark",
+  })
+  const page = await context.newPage()
+  try {
+    await page.goto("/tools/caldav-tasks-web", { waitUntil: "networkidle" })
+    const styles = await page.evaluate(() => ({
+      thAligns: [...document.querySelectorAll(`[aria-labelledby="tested"] tbody th`)].map(
+        (th) => getComputedStyle(th).textAlign,
+      ),
+      tableBgs: [...document.querySelectorAll(`[aria-labelledby="tested"] table`)].map(
+        (table) => getComputedStyle(table).backgroundColor,
+      ),
+    }))
+    expect(styles.thAligns.length).toBeGreaterThan(0)
+    for (const align of styles.thAligns) {
+      expect(["start", "left"]).toContain(align)
+    }
+    expect(styles.tableBgs).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"])
+  } finally {
+    await context.close()
+  }
+})

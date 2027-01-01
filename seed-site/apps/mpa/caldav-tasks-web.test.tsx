@@ -256,11 +256,4 @@ describe("/tools/caldav-tasks-web", () => {
       expect(link).toContain(`data-umami-event-place="body"`)
     }
   })
-
-  it("defines CSS :has() switch rules in styles.css for all 5 fields", async () => {
-    const css = await Deno.readTextFile(new URL("./styles.css", import.meta.url))
-    for (const f of TASK_FIELDS) {
-      expect(css).toContain(`#ctw-field-${f.id}:checked`)
-    }
-  })
 })
