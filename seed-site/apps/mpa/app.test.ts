@@ -249,13 +249,10 @@ describe("securityHeadersMiddleware", () => {
   })
 
   it("adds no frame-src to /book or /tools/mig while SCHEDULE_URL is unset", async () => {
+    const app = await securedApp()
     for (const path of ["/book", "/tools/mig"]) {
-      const response = await (await securedApp())(
-        new Request(`${config.webAppOrigin}${path}`),
-        info,
-      )
+      const response = await app(new Request(`${config.webAppOrigin}${path}`), info)
       await response.body?.cancel()
-
       expect(response.headers.get("content-security-policy"), path).toBe(policy)
     }
   })

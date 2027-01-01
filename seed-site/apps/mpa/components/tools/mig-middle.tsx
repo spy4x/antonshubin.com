@@ -43,7 +43,7 @@ function CodeBox(
       <div
         class={`${
           label ? `mt-2 ` : ``
-        }flex items-start gap-3 rounded-lg border border-subtle bg-surface py-2.5 pl-3 pr-3`}
+        }flex items-start gap-3 rounded-lg border border-subtle bg-surface p-3`}
       >
         <div
           role="region"
@@ -52,7 +52,7 @@ function CodeBox(
           tabIndex={0}
           class="min-w-0 flex-1 overflow-x-auto"
         >
-          <pre class="py-1.5 text-sm leading-relaxed text-foreground"><code id={id}>{code}</code></pre>
+          <pre class="py-2 text-sm leading-relaxed text-foreground"><code id={id}>{code}</code></pre>
         </div>
         <CopyButton
           textToCopy={code}
@@ -114,7 +114,7 @@ export function WhyMig({ tool }: { tool: ToolEntry }): JSX.Element | null {
   return (
     <section aria-labelledby="why">
       <h2 id="why" class="text-2xl font-semibold tracking-tight sm:text-3xl">Why mig</h2>
-      <div data-mig-why class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+      <div data-mig-why class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {tool.features.map((f, i) => (
           <FeatureCard
             key={f.title}
