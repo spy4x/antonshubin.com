@@ -7,8 +7,9 @@ import { AskZond } from "../../components/tools/zond/AskZond.tsx"
 import CopyButton from "../../islands/CopyButton.tsx"
 
 // The zond page (#462): the shared frame (#454) with zond's own middle, its
-// diagram, the "Ask zond" simulator and the README's quick start. Every
-// sentence and block comes from zond's README.
+// diagram, the "Ask zond" simulator and the README's quick start. Most
+// sentences and blocks come from zond's README. The simulator also follows
+// zond's docs/api.md, and the quick start adds a note on the older GHCR image.
 
 /**
  * zond's README diagram (docs/diagram-dark.svg), its alt text, and the same
