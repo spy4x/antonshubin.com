@@ -1,12 +1,13 @@
 // deno-lint-ignore-file ui-text/no-literal
 import { Fragment, type JSX } from "preact"
 import { eventAttrs } from "../../content/analytics.ts"
-import { TOOLS } from "../../content/tools.ts"
+import { TOOL_PAGES } from "../../content/tool-page.ts"
 import CopyButton from "../../islands/copy-button.tsx"
 import { TEXT_LINK } from "../home-section.tsx"
 import { catalogGroups, type RostokStack } from "./rostok-catalog.ts"
 
 const SLUG = `rostok`
+const OWN_TOOL_PAGES = new Set<string>(TOOL_PAGES)
 
 /** README "Quick start": each command with its comment. */
 const COMMANDS = [
@@ -57,7 +58,7 @@ function Keys({ keys }: { keys: string[] }): JSX.Element {
  */
 function Stack({ stack }: { stack: RostokStack }): JSX.Element {
   const id = `add-${stack.name}`
-  const own = Object.hasOwn(TOOLS, stack.name)
+  const own = OWN_TOOL_PAGES.has(stack.name)
   const command = [`rostok`, `stack`, `add`, stack.name, `--server=home`]
   const addCommand = command.join(` `)
   return (
@@ -168,14 +169,14 @@ export function RostokCatalog(): JSX.Element {
       <div class="mt-8 grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
         <nav
           aria-label="Jump to a category"
-          class="lg:sticky lg:top-6 lg:self-start"
+          class="lg:sticky lg:top-24 lg:self-start"
         >
           <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {groups.map((g) => (
               <li key={g.id}>
                 <a
                   href={`#stacks-${g.id}`}
-                  class="flex min-h-11 items-center gap-2 rounded-lg border border-subtle px-3 text-sm text-foreground hover:border-border-strong hover:bg-surface lg:min-h-9 lg:justify-between lg:border-transparent"
+                  class="flex min-h-11 items-center gap-2 rounded-lg border border-subtle px-3 text-sm text-foreground hover:border-strong hover:bg-surface lg:min-h-9 lg:justify-between lg:border-transparent"
                 >
                   {g.label}
                   <span class="sr-only">{HIDDEN_COMMA}</span>

@@ -216,12 +216,17 @@ describe("/tools/rostok", () => {
 
     // Check required/secret empty vs populated rendering
     const emptyStack = rostokCatalog.stacks.find((s) => s.required.length === 0)
+    const noSecretStack = rostokCatalog.stacks.find((s) => s.secret.length === 0)
     const popStack = rostokCatalog.stacks.find((s) => s.required.length > 0 && s.secret.length > 0)
     expect(emptyStack).toBeDefined()
+    expect(noSecretStack).toBeDefined()
     expect(popStack).toBeDefined()
     const emptySection =
       main.slice(main.indexOf(`data-stack="${emptyStack!.name}"`)).split("</details>")[0]
     expect(visibleText(emptySection)).toContain("Asks for: none")
+    const noSecretSection =
+      main.slice(main.indexOf(`data-stack="${noSecretStack!.name}"`)).split("</details>")[0]
+    expect(visibleText(noSecretSection)).toContain("Secrets: none")
     const popSection =
       main.slice(main.indexOf(`data-stack="${popStack!.name}"`)).split("</details>")[0]
     for (const key of [...popStack!.required, ...popStack!.secret]) {

@@ -148,3 +148,17 @@ test("keyboard toggles stack details with Enter/Space and shows a visible focus 
   const focusRing = await tree.evaluate((el) => getComputedStyle(el).boxShadow)
   expect(focusRing).not.toBe("none")
 })
+
+test("at 1440px the sticky category nav stays below the site header after jumping to a category", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/tools/rostok", { waitUntil: "networkidle" })
+  const nav = page.getByRole("navigation", { name: "Jump to a category" })
+  await nav.getByRole("link", { name: /^Monitoring/ }).click()
+  const boxes = await page.evaluate(() => {
+    const header = document.querySelector("header")?.getBoundingClientRect()
+    const catNav = document.querySelector(`nav[aria-label="Jump to a category"]`)
+      ?.getBoundingClientRect()
+    return { headerBottom: header?.bottom ?? 0, navTop: catNav?.top ?? 0 }
+  })
+  expect(boxes.navTop).toBeGreaterThanOrEqual(boxes.headerBottom)
+})
