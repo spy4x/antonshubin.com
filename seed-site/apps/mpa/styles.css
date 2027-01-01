@@ -332,3 +332,16 @@
   left: 57%;
   top: 17%;
 }
+
+/* Tool reference permission switch on /tools/caldav-mcp (components/tools/caldav-mcp-middle.tsx):
+   CSS `:has()` with no inline <style> (CSP style-src 'self') and no island. */
+[data-mcp-reference]:has(#mcp-mode-all:checked) [data-when]:not([data-when~=all]),
+[data-mcp-reference]:has(#mcp-mode-no-delete:checked) [data-when]:not([data-when~=no-delete]),
+[data-mcp-reference]:has(#mcp-mode-read-only:checked) [data-when]:not([data-when~=read-only]) {
+  display: none;
+}
+[data-mcp-reference]:has(#mcp-mode-all:checked) [data-off~=all],
+[data-mcp-reference]:has(#mcp-mode-no-delete:checked) [data-off~=no-delete],
+[data-mcp-reference]:has(#mcp-mode-read-only:checked) [data-off~=read-only] {
+  color: var(--color-muted-foreground);
+}

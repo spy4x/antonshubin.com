@@ -3,6 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Zond from "./routes/tools/zond.tsx"
@@ -36,6 +37,7 @@ function site(
     .use(pageMiddleware({ ...config, ...overrides }, fetcher, () => false))
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
+    .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/zond", { component: view(Zond) })
@@ -77,6 +79,24 @@ const EXPECTED = {
     h2: ["Facts", "Two ways to use it", "More tools"],
     nodes: ["SoftwareSourceCode"],
     more: ["/tools/oko", "/tools/zond", "/tools/rostok"],
+  },
+  "caldav-mcp": {
+    name: "caldav-mcp",
+    h1: "Ask your AI assistant what’s due across your calendars.",
+    title: "caldav-mcp: MCP server for CalDAV events and tasks — Anton Shubin",
+    description:
+      "Web, phone and desktop clients can sign in to caldav-mcp with OAuth. It connects to your CalDAV server with a username and password.",
+    h2: [
+      "What the assistant can do",
+      "Add it to Claude Desktop",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/caldav-tasks-web", "/tools/mig", "/tools/dotfiles"],
   },
   mig: {
     name: "mig",
