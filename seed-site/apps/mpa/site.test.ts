@@ -26,6 +26,7 @@ import Sogroya from "./routes/work/sogroya.tsx"
 import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { handler as toolHandler } from "./routes/tools/[slug].tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
+import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Zond from "./routes/tools/zond.tsx"
@@ -97,6 +98,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/truth-or-dare", { component: view(TruthOrDare) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
+    .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/zond", { component: view(Zond) })
@@ -866,6 +868,7 @@ describe("the public website", () => {
         "/tools",
         "/tools/air-quality-sensor",
         "/tools/caldav-mcp",
+        "/tools/caldav-tasks-web",
         "/tools/mig",
         "/tools/oko",
         "/tools/pursekin",
@@ -926,6 +929,7 @@ describe("the public website", () => {
       "/work/code-review": "2026-12-20T00:00:00.000Z",
       "/tools/air-quality-sensor": "2026-12-31T00:00:00.000Z",
       "/tools/caldav-mcp": "2026-12-31T00:00:00.000Z",
+      "/tools/caldav-tasks-web": "2026-12-31T00:00:00.000Z",
       "/tools/mig": "2026-12-31T00:00:00.000Z",
       "/tools/oko": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",

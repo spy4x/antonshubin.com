@@ -332,20 +332,75 @@ export const TOOLS = {
   },
   "caldav-tasks-web": {
     name: `caldav-tasks-web`,
+    pageTitle: `caldav-tasks-web: web UI for CalDAV VTODO tasks`,
     job: `web UI for CalDAV VTODO tasks`,
+    summary:
+      `A web companion to Tasks.org for your own CalDAV server. Open your task lists in a browser (tested in Chromium), on the same server your phone syncs with. One install serves one person. Edit tasks offline and sync when you reconnect. If you set up Web Push, the app server sends reminders.`,
+    kind: `app`,
     status: `in-use`,
     proof:
       `Tested against Radicale 3.5.4 and in Chromium. Stalwart 0.16 is in daily use, not in CI; other servers are untested.`,
+    deployable: true,
+    appCategory: `ProductivityApplication`,
+    useIf: [
+      `You run a CalDAV server, use Tasks.org on Android, and want the same lists on a computer without a second account.`,
+    ],
+    dontUseIf: [
+      `You want a hosted service with a sign-up: you run the container, and you are the only user.`,
+      `You need Firefox or Safari tested: the browser tests run in Chromium only.`,
+    ],
+    repo: `spy4x/caldav-tasks-web`,
     ciUrl: `${PIPELINES}/14`,
     registry: `Docker Hub`,
+    registryUrl: `https://hub.docker.com/r/antonshubin/caldav-tasks-web`,
     version: `v1.10.0`,
     install: `docker pull antonshubin/caldav-tasks-web:v1.10.0`,
     latestFrom:
       `https://hub.docker.com/v2/repositories/antonshubin/caldav-tasks-web/tags?page_size=100`,
+    runtime: `Deno, with Hono and Preact`,
+    programmingLanguage: `TypeScript`,
+    headline: `A web companion to Tasks.org for your own CalDAV server.`,
+    lede:
+      `Open your task lists in a browser, on the same server your phone syncs with. One install serves one person.`,
+    works: [
+      `Lists, Today, Upcoming and Search across all lists.`,
+      `Add, edit, complete, delete and undo. A quick-add line understands a tag, a time and a priority.`,
+      `Subtasks, tags, priority, due and start dates, notes and manual order by drag or keyboard.`,
+      `Repeat daily, weekly, monthly or yearly. Count from the due date or the completion date. Set that choice in each app.`,
+      `While online, create, rename, recolour and delete lists.`,
+      `Works offline: edits made offline are queued and sent when the network returns.`,
+      `Install it as an app from your browser. Installation and Web Push need HTTPS or localhost.`,
+      `Web Push reminders are off by default. Set them up on the server, then turn them on in Settings on each device. Some devices require you to open the app from the Home Screen.`,
+      `Keyboard shortcuts; press ? to see them.`,
+    ],
+    knownIssue: {
+      text:
+        `An edit can be lost in rare cases: two offline edits made from the same stale copy, or a task deleted on another device while you edit it.`,
+      link: {
+        label: `Issue #119`,
+        href: `https://github.com/spy4x/caldav-tasks-web/issues/119`,
+      },
+    },
     media: clip(
       `caldav-tasks-web`,
       `caldav-tasks-web: quick add, subtasks, keyboard reorder, a repeating task, complete and undo`,
     ),
+    clip: {
+      title:
+        `caldav-tasks-web: quick add, subtasks, keyboard reorder, a repeating task, complete and undo`,
+      caption:
+        `46\u00a0s, with captions and music: demo tasks on a local Radicale, with a quick add, subtasks reordered from the keyboard, a repeating task, a task completed and undone, and the shortcut list.`,
+      poster: {
+        src: `/video/tools/caldav-tasks-web/poster.webp`,
+        srcset:
+          `/video/tools/caldav-tasks-web/poster-640.webp 640w, /video/tools/caldav-tasks-web/poster.webp 1280w`,
+        alt:
+          `The Today view of caldav-tasks-web on Tuesday, 17 November 2026: the Add a task box above two flagged overdue tasks, Fix the gate in Home and Call the plumber in Errands.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT46S`, uploadDate: `2026-11-20` },
+    },
   },
   zond: {
     name: `zond`,

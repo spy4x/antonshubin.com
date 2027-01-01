@@ -345,3 +345,23 @@
 [data-mcp-reference]:has(#mcp-mode-read-only:checked) [data-off~=read-only] {
   color: var(--color-muted-foreground);
 }
+
+/* "Same file, two apps" field switch on /tools/caldav-tasks-web
+   (components/tools/caldav-tasks-web-middle.tsx): CSS `:has()` with no inline <style>
+   (CSP style-src 'self') and no island. */
+[data-same-file]:has(#ctw-field-title:checked) [data-line~=title],
+[data-same-file]:has(#ctw-field-priority:checked) [data-line~=priority],
+[data-same-file]:has(#ctw-field-parent:checked) [data-line~=parent],
+[data-same-file]:has(#ctw-field-order:checked) [data-line~=order],
+[data-same-file]:has(#ctw-field-reminder:checked) [data-line~=reminder] {
+  background-color: var(--color-surface);
+  border-color: var(--color-foreground);
+  color: var(--color-foreground);
+}
+[data-same-file]:has(#ctw-field-title:checked) [data-note]:not([data-note=title]),
+[data-same-file]:has(#ctw-field-priority:checked) [data-note]:not([data-note=priority]),
+[data-same-file]:has(#ctw-field-parent:checked) [data-note]:not([data-note=parent]),
+[data-same-file]:has(#ctw-field-order:checked) [data-note]:not([data-note=order]),
+[data-same-file]:has(#ctw-field-reminder:checked) [data-note]:not([data-note=reminder]) {
+  display: none;
+}
