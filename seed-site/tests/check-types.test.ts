@@ -2,6 +2,9 @@
 import { expect } from "@std/expect"
 import { parse } from "@std/jsonc"
 
+/** Only what the copied scripts import; `NPM_CONFIG_REGISTRY` refuses npm so a miss fails fast. */
+const USED_IMPORTS = ["@std/path", "@spy4x/platform"]
+
 Deno.test("check:all checks each root once and keeps standalone test grants", async () => {
   const { tasks, exclude, test, imports } = parse(await Deno.readTextFile("deno.jsonc")) as {
     tasks: Record<string, { command: string }>
@@ -32,13 +35,14 @@ Deno.test("check:all checks each root once and keeps standalone test grants", as
     tasks.test.command += ` ${file}`
     tasks["lint:check"].command = tasks["fmt:check"].command = "true"
     // The copy has no lockfile, which is what lets the repository use a version released today.
-    const config = { tasks, exclude, test, imports, minimumDependencyAge: "0" }
+    const used = Object.fromEntries(USED_IMPORTS.map((name) => [name, imports[name]]))
+    const config = { tasks, exclude, test, imports: used, minimumDependencyAge: "0" }
     await Deno.writeTextFile(`${cwd}/deno.json`, JSON.stringify(config))
     const run = async (task: string) => {
       const { success, stdout, stderr } = await new Deno.Command("deno", {
         cwd,
         args: ["task", task],
-        env: { NO_COLOR: "1" },
+        env: { NO_COLOR: "1", NPM_CONFIG_REGISTRY: "http://127.0.0.1:1" },
       }).output()
       const decoder = new TextDecoder()
       return { success, output: decoder.decode(stdout) + decoder.decode(stderr) }
