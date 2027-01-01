@@ -262,8 +262,7 @@
 #oko-config-to-card [data-oko-state] {
   display: none;
 }
-#oko-config-to-card:not(:has(#oko-state-down:checked, #oko-state-unknown:checked))
-  [data-oko-state=up],
+#oko-config-to-card:not(:has(#oko-state-down:checked, #oko-state-unknown:checked)) [data-oko-state=up],
 #oko-config-to-card:has(#oko-state-down:checked) [data-oko-state=down],
 #oko-config-to-card:has(#oko-state-unknown:checked) [data-oko-state=unknown] {
   display: block;
@@ -305,9 +304,27 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-#oko-config-to-card [data-oko-marker-pos="1"] { left: 19%; top: 46%; }
-#oko-config-to-card [data-oko-marker-pos="2"] { left: 4%; top: 9%; }
-#oko-config-to-card [data-oko-marker-pos="3"] { left: 33%; top: 27%; }
-#oko-config-to-card [data-oko-marker-pos="4"] { left: 7%; top: 62%; }
-#oko-config-to-card [data-oko-marker-pos="5"] { left: 17%; top: 84%; }
-#oko-config-to-card [data-oko-marker-pos="6"] { left: 57%; top: 17%; }
+#oko-config-to-card [data-oko-marker-pos="1"] {
+  left: 19%;
+  top: 46%;
+}
+#oko-config-to-card [data-oko-marker-pos="2"] {
+  left: 4%;
+  top: 9%;
+}
+#oko-config-to-card [data-oko-marker-pos="3"] {
+  left: 33%;
+  top: 27%;
+}
+#oko-config-to-card [data-oko-marker-pos="4"] {
+  left: 7%;
+  top: 62%;
+}
+#oko-config-to-card [data-oko-marker-pos="5"] {
+  left: 17%;
+  top: 84%;
+}
+#oko-config-to-card [data-oko-marker-pos="6"] {
+  left: 57%;
+  top: 17%;
+}
