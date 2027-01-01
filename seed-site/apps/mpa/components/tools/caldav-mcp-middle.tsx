@@ -76,7 +76,7 @@ function ToolRow({ tool }: { tool: McpTool }): JSX.Element {
               tabIndex={0}
               role="region"
               aria-label={`Example call of ${tool.name}`}
-              class="mt-1 overflow-x-auto rounded-lg border border-subtle bg-canvas p-3 text-xs text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
+              class="mt-1 overflow-x-auto rounded-lg border border-subtle bg-canvas p-3 text-xs text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
             ><code>{tool.example}</code></pre>
           </div>
         )}
@@ -173,7 +173,7 @@ export function AnswerShape(): JSX.Element {
           tabIndex={0}
           role="region"
           aria-label="A query_todos answer"
-          class="overflow-x-auto rounded-xl border border-subtle bg-surface p-4 text-sm text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
+          class="overflow-x-auto rounded-xl border border-subtle bg-surface p-4 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
         ><code>{ANSWER_SHAPE}</code></pre>
         <ul class="list-disc space-y-2 ps-6">
           <li>
@@ -225,7 +225,7 @@ export function DesktopConfig(): JSX.Element {
           tabIndex={0}
           role="region"
           aria-label={FILE}
-          class="min-w-0 overflow-x-auto p-4 text-sm text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
+          class="min-w-0 overflow-x-auto p-4 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
         ><code id="mcp-desktop-config">{DESKTOP_CONFIG}</code></pre>
       </div>
       <p class="mt-4 max-w-2xl text-muted">

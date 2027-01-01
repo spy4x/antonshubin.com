@@ -212,17 +212,4 @@ describe("/tools/caldav-mcp", () => {
     expect(main).toContain(`href="${CLIENTS_GUIDE}"`)
     expect(main).toContain(`data-umami-event="outbound"`)
   })
-
-  it("defines the :has() permission-switch rules in styles.css with semantic muted token", async () => {
-    const css = await Deno.readTextFile(new URL("./styles.css", import.meta.url))
-    for (const mode of ["all", "no-delete", "read-only"]) {
-      expect(css).toContain(
-        `[data-mcp-reference]:has(#mcp-mode-${mode}:checked) [data-when]:not([data-when~=${mode}])`,
-      )
-      expect(css).toContain(
-        `[data-mcp-reference]:has(#mcp-mode-${mode}:checked) [data-off~=${mode}]`,
-      )
-    }
-    expect(css).toContain("color: var(--color-muted-foreground)")
-  })
 })

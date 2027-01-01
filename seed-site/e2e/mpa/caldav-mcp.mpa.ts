@@ -133,4 +133,14 @@ test("keyboard: radio group is one tab stop with ArrowRight, details expand, and
   for (let i = 0; i < 2; i++) {
     await expect(regions.nth(i)).toHaveAttribute("tabindex", "0")
   }
+
+  // Tabbing into the config <pre> in dark mode must show a visible focus ring (not invisible black outline).
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.locator(`[data-mcp-config] button[aria-label="Copy claude_desktop_config.json"]`)
+    .focus()
+  await page.keyboard.press("Tab")
+  const configPre = page.locator(`[data-mcp-config] pre[role="region"]`)
+  await expect(configPre).toBeFocused()
+  const focusRing = await configPre.evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(focusRing).not.toBe("none")
 })
