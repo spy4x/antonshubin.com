@@ -108,3 +108,48 @@ Deno.test("Ask zond's answer never shows an internal URL and each request radio,
     await site.stop()
   }
 })
+
+Deno.test("/tools/zond describes JSON probe latency in v1.2.0 and notes the older GHCR latest image", async () => {
+  const dontUse = (zond.dontUseIf ?? []).join(" ")
+  assert(
+    !dontUse.toLowerCase().includes("response times"),
+    "dontUseIf still says zond lacks response times",
+  )
+  assert(
+    dontUse.includes("metrics") && dontUse.includes("content checks"),
+    "dontUseIf lost metrics or content checks",
+  )
+  assert(
+    zond.summary.includes("Accept: application/json") &&
+      zond.summary.includes("latency_ms"),
+    "summary does not mention Accept: application/json and latency_ms",
+  )
+
+  const site = await startSite()
+  try {
+    const text = visibleText(pageBody(await site.html("/tools/zond")))
+    assert(
+      text.includes("Accept: application/json") &&
+        text.includes("latency_ms"),
+      "page does not describe Accept: application/json and latency_ms",
+    )
+    assert(
+      text.includes("404") && text.includes("plain text"),
+      "page does not note that unknown targets stay 404 in plain text",
+    )
+    assert(
+      text.includes("No internal URLs, no response bodies, no tokens") ||
+        text.includes("internal URLs, response bodies or tokens"),
+      "page does not note that internal URLs, response bodies and tokens stay hidden",
+    )
+    assert(
+      text.includes("ghcr.io/spy4x/zond:latest") &&
+        text.includes("August 2026") &&
+        text.includes("v1.2.0") &&
+        text.includes("docker build"),
+      "page does not note that GHCR latest is from August 2026 and v1.2.0 needs docker build",
+    )
+  } finally {
+    await site.stop()
+  }
+})
