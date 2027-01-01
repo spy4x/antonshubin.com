@@ -149,6 +149,13 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto("/tools/oko", { waitUntil: "networkidle" })
 
+    const hint = page.locator("#oko-config-hint")
+    await expect(hint).toBeVisible()
+    await expect(hint).toHaveText("Hover or focus a line to see its field on the card.")
+    const hintBox = await hint.boundingBox()
+    const entryBox = await page.locator("#oko-config-entry").boundingBox()
+    expect(hintBox && entryBox && hintBox.y + hintBox.height <= entryBox.y).toBe(true)
+
     const found = await page.locator("#oko-config-entry").evaluate((code) => {
       const pre = code.closest("pre")!
       const lines = [...code.querySelectorAll("[data-line]")]

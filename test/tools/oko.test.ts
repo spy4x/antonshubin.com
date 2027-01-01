@@ -115,6 +115,26 @@ Deno.test("oko's swap and marker CSS reaches /tools/oko only, never the styleshe
   }
 })
 
+Deno.test("the config entry shows the focus hint immediately above #oko-config-entry", async () => {
+  const page = await okoPage()
+  const hint = page.match(
+    /<p id="oko-config-hint"[^>]*>([\s\S]*?)<\/p>\s*<div[^>]*>\s*<div[^>]*>\s*<span[^>]*>config\.json \(one service\)/,
+  )
+  assert(
+    hint,
+    "no #oko-config-hint immediately above config.json (one service)",
+  )
+  assertEquals(
+    visibleText(hint[1]),
+    "Hover or focus a line to see its field on the card.",
+  )
+  assert(
+    page.indexOf(`id="oko-config-hint"`) <
+      page.indexOf(`id="oko-config-entry"`),
+    "hint must appear before #oko-config-entry",
+  )
+})
+
 Deno.test("the config entry and the quick start's config.json are valid JSON that oko can read", async () => {
   const page = await okoPage()
   const entry = JSON.parse(codeText(page, "oko-config-entry"))
