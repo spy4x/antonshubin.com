@@ -26,6 +26,7 @@ import Sogroya from "./routes/work/sogroya.tsx"
 import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { handler as toolHandler } from "./routes/tools/[slug].tsx"
 import Mig from "./routes/tools/mig.tsx"
+import Zond from "./routes/tools/zond.tsx"
 import DocsIndex from "./routes/[[lang]]/docs/index.tsx"
 import { handler as doc } from "./routes/[[lang]]/docs/[slug].tsx"
 import { handler as changelog } from "./routes/[[lang]]/changelog.tsx"
@@ -94,6 +95,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/truth-or-dare", { component: view(TruthOrDare) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/tools/mig", { component: view(Mig) })
+    .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolHandler })
     .route("/privacy", { component: view(Privacy) })
     .route("{/:lang}?/book", { component: view(Book) })
@@ -862,6 +864,7 @@ describe("the public website", () => {
         "/tools/mig",
         "/tools/pursekin",
         "/tools/toread-today",
+        "/tools/zond",
         "/work/connectful",
         "/work/sogroya",
         "/work/roley",
@@ -919,6 +922,7 @@ describe("the public website", () => {
       "/tools/mig": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",
       "/tools/toread-today": "2026-12-31T00:00:00.000Z",
+      "/tools/zond": "2026-12-31T00:00:00.000Z",
       "/book": "2026-12-20T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",

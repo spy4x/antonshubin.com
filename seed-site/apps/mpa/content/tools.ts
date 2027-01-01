@@ -287,6 +287,38 @@ export const TOOLS = {
     repoUrl: `https://github.com/spy4x/zond`,
     ciUrl: `${PIPELINES}/5`,
     media: clip(`zond`, `zond: add services, start it, ask which ones are up`),
+    pageTitle: `zond: health probe bridge for services behind SSO`,
+    summary:
+      `Internal health probe bridge for services behind SSO proxies. Originally Deno+TS, rewritten to Go as a single 10 MB distroless binary. Sits beside the containers on the same Docker network and probes them directly, so Gatus and other monitoring tools that lack SSO support can still check services behind Authelia. Sending exact Accept: application/json (v1.2.0, built from source until GHCR is updated) returns JSON with each target's probe latency (latency_ms).`,
+    repo: `spy4x/zond`,
+    programmingLanguage: `Go`,
+    runtime: `Go, as a single distroless binary`,
+    deployable: true,
+    appCategory: `DeveloperApplication`,
+    headline:
+      `Health checks for self-hosted services behind an SSO proxy, without a monitoring login.`,
+    lede:
+      `Your monitor asks https://zond.example.com/health/metube. zond, running on the same Docker network as metube, sends metube a plain HTTP GET and answers 200 ok or 503 unreachable.`,
+    useIf: [
+      `An SSO proxy stands between your monitor and your self-hosted services.`,
+    ],
+    dontUseIf: [
+      `Your monitor already runs inside that network, or you need metrics or content checks.`,
+    ],
+    clip: {
+      title: `zond: add services, start it, ask which ones are up`,
+      caption:
+        `58\u00a0s, with captions and music: add ollama and grafana to zond.yml, start zond, ask it about metube, then about the stopped grafana, which answers 503 unreachable, and last /health about every service at once.`,
+      poster: {
+        src: `/video/tools/zond/poster.webp`,
+        srcset: `/video/tools/zond/poster-640.webp 640w, /video/tools/zond/poster.webp 1280w`,
+        alt:
+          `A terminal in ~/stack showing zond.yml: port 8080 and one target, metube at http://hl-metube:8081/.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT58S`, uploadDate: `2026-10-22` },
+    },
   },
   "ts-libs": {
     name: `ts-libs`,

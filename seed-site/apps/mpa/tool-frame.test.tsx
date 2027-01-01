@@ -4,6 +4,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Mig from "./routes/tools/mig.tsx"
+import Zond from "./routes/tools/zond.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
@@ -35,6 +36,7 @@ function site(
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/tools/mig", { component: view(Mig) })
+    .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolPage })
     .route("/llms.txt", { handler: llms })
     .route("/sitemap.xml", { handler: sitemap })
@@ -122,6 +124,25 @@ const EXPECTED = {
     h2: ["What it is", "Screenshots", "Facts", "Two ways to use it", "More tools"],
     nodes: ["SoftwareApplication"],
     more: ["/tools/preact-components", "/tools/ts-libs", "/tools/caldav-tasks-web"],
+  },
+  zond: {
+    name: "zond",
+    h1: "Health checks for self-hosted services behind an SSO proxy, without a monitoring login.",
+    title: "zond: health probe bridge for services behind SSO — Anton Shubin",
+    description:
+      "Your monitor asks https://zond.example.com/health/metube. zond, running on the same Docker network as metube, sends metube a plain HTTP GET and answers…",
+    h2: [
+      "The problem, in one picture",
+      "Ask zond",
+      "Quick start",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/oko", "/tools/rostok", "/tools/dotfiles"],
   },
 } satisfies Record<ToolSlug, unknown>
 
