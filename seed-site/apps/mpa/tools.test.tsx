@@ -259,8 +259,8 @@ describe(`the tools page`, () => {
 
     for (const [name, tag] of [[`archive`, archiveSummary], [`status-key`, keySummary]] as const) {
       expect(tag, name).toBeDefined()
-      expect(tag, name).toContain(`py-2.5`)
-      expect(tag, name).toContain(`sm:py-1.5`)
+      expect(tag, name).toContain(`py-3`)
+      expect(tag, name).toContain(`sm:py-2`)
       expect(tag, name).toContain(`focus-visible:ring-2`)
     }
   })

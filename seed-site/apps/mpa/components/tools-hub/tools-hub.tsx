@@ -88,7 +88,7 @@ export function ToolsHub({ live }: { live: ToolsLive }): JSX.Element {
         </Section>
       ))}
       <details data-hub-archive class="mt-12 border-t border-subtle pt-4">
-        <summary class="min-h-11 cursor-pointer rounded-sm py-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9 sm:py-1.5">
+        <summary class="min-h-11 cursor-pointer rounded-sm py-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9 sm:py-2">
           {TOOLS_WORDS.archived} ({ARCHIVE.length})
         </summary>
         <ul class="mt-2">

@@ -68,7 +68,7 @@ export default define.page(function Tools({ state }) {
           {`${TOOLS_WORDS.versions} ${checkedLabel(live)}.`}
         </p>
         <details data-status-key class="mt-6 border-t border-subtle pt-4">
-          <summary class="min-h-11 cursor-pointer rounded-sm py-2.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9 sm:py-1.5">
+          <summary class="min-h-11 cursor-pointer rounded-sm py-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus sm:min-h-9 sm:py-2">
             {TOOLS_WORDS.statusKey}
           </summary>
           <dl class="mt-4 grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
