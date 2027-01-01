@@ -176,7 +176,7 @@ export function AskZond(): JSX.Element {
       </p>
       <div class="mt-6 grid gap-6 lg:grid-cols-12">
         {/* The request first and the services last, so on a phone zond's answer follows the selects that change it. */}
-        <div class="space-y-6 rounded-lg border border-subtle bg-surface p-5 lg:col-span-5">
+        <div class="space-y-6 rounded-lg border border-subtle bg-surface p-4 lg:col-span-5">
           <RadioChips
             legend="Your monitor asks"
             legendClass="font-semibold text-foreground"
@@ -230,7 +230,7 @@ export function AskZond(): JSX.Element {
             </div>
           </fieldset>
         </div>
-        <div class="min-w-0 rounded-lg border border-subtle bg-surface p-5 lg:col-span-7">
+        <div class="min-w-0 rounded-lg border border-subtle bg-surface p-4 lg:col-span-7">
           <p id="zond-answer-label" class="font-semibold text-foreground">
             zond answers
           </p>

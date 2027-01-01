@@ -135,7 +135,7 @@ export function QuickStartBlocks(): JSX.Element {
         <code>v1.2.0</code> tag or <code>main</code>{" "}
         (<code>docker build .</code>) if you need per-target latency today.
       </p>
-      <div class="mt-5 grid gap-4 lg:grid-cols-2">
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
         <CodeBlock
           id="zond-compose"
           label="compose.yml"
@@ -157,7 +157,7 @@ export function QuickStartBlocks(): JSX.Element {
           class="lg:col-span-2"
         />
       </div>
-      <div class="mt-10 grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div class="mt-12 grid gap-4 lg:grid-cols-2 lg:items-start">
         <div>
           <h3 class="text-xl font-semibold tracking-tight">Point your monitor at it</h3>
           <p class="mt-2 leading-relaxed text-muted">
