@@ -281,6 +281,14 @@ function withPageHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers)
   // A removed or unknown tool page must not be kept, so search engines drop it.
   const missingTool = pathname.startsWith(`/tools/`) && response.status === 404
+  if (pathname === `/tools` || pathname.startsWith(`/tools/`)) {
+    const link = headers.get("link")
+    if (link) {
+      const kept = link.split(/,\s*(?=<)/).filter((entry) => !/rel="?modulepreload"?/i.test(entry))
+      if (kept.length) headers.set("link", kept.join(", "))
+      else headers.delete("link")
+    }
+  }
   if (
     missingTool ||
     NEWSLETTER_PATHS.includes(pathLanguage(pathname.replace(/\/+$/, ``) || `/`).path)

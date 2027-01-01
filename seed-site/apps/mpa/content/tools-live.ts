@@ -66,10 +66,16 @@ const packages = Object.entries(TOOLS).flatMap(([slug, tool]) =>
 
 /** Create once per server. Reads return immediately while one refresh updates due sources. */
 export function createToolsLive(
-  options: { enabled: boolean; fetch?: typeof fetch; now?: () => number },
+  options: {
+    enabled: boolean
+    fetch?: typeof fetch
+    now?: () => number
+    log?: (message: string) => void
+  },
 ) {
   const fetcher = options.fetch ?? fetch
   const now = options.now ?? Date.now
+  const log = options.log ?? console.warn
   let current: ToolsLive = {
     snapshot: committed,
     versions: {},
@@ -103,7 +109,12 @@ export function createToolsLive(
       try {
         await call()
         due.set(key, at + hour)
-      } catch {
+      } catch (error) {
+        log(
+          `Tools live refresh failed for ${key}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        )
         due.set(key, at + retry)
       }
     }

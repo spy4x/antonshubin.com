@@ -32,12 +32,14 @@ const run = {
 /** Serve every source locally and advance only the refresh clock. */
 function setup(enabled = true) {
   const calls: string[] = []
+  const logs: string[] = []
   const signals: AbortSignal[] = []
   const replies = new Map<string, (signal?: AbortSignal | null) => Response | Promise<Response>>()
   let now = start
   const live = createToolsLive({
     enabled,
     now: () => now,
+    log: (message) => logs.push(message),
     fetch: async (input, init) => {
       const url = String(input)
       calls.push(url)
@@ -65,6 +67,7 @@ function setup(enabled = true) {
   }
   return {
     calls,
+    logs,
     signals,
     replies,
     live,
@@ -264,6 +267,7 @@ it("an outage leaves all checks committed until the five-minute retry", async ()
   const live = createToolsLive({
     enabled: true,
     now: () => now,
+    log: () => {},
     fetch: () => {
       calls++
       return Promise.resolve(new Response(null, { status: 503 }))
@@ -355,4 +359,53 @@ it("only matching registry pins change and rostok stays on its catalog release",
   }
   live.versions.rostok = "2.0.0"
   expect(withLiveVersion("rostok", TOOLS.rostok, live)).toEqual(TOOLS.rostok)
+})
+
+it("logs one line per failed refresh naming the source key and reason", async () => {
+  const { step, replies, logs } = setup()
+  replies.set(github, () => new Response(null, { status: 503 }))
+  replies.set(jsr, () => {
+    throw new Error("network down")
+  })
+  replies.set(docker, () => {
+    throw "raw failure"
+  })
+  await step()
+  expect(logs.some((line) => line.includes(repo) && line.includes("Upstream failure"))).toBe(true)
+  expect(
+    logs.some((line) =>
+      line.includes("https://ci.antonshubin.com/repos/12") &&
+      line.includes("Unknown default branch")
+    ),
+  ).toBe(true)
+  expect(logs.some((line) => line.includes(jsr) && line.includes("network down"))).toBe(true)
+  expect(logs.some((line) => line.includes(docker) && line.includes("raw failure"))).toBe(true)
+  expect(logs).toHaveLength(4)
+})
+
+it("logs nothing when a refresh succeeds", async () => {
+  const { step, logs } = setup()
+  await step()
+  expect(logs).toEqual([])
+})
+
+it("defaults the logger to console.warn", async () => {
+  const warned: unknown[][] = []
+  const original = console.warn
+  console.warn = (...args: unknown[]) => {
+    warned.push(args)
+  }
+  try {
+    const live = createToolsLive({
+      enabled: true,
+      now: () => start,
+      fetch: () => Promise.resolve(new Response(null, { status: 503 })),
+    })
+    live.get()
+    await live.settled()
+  } finally {
+    console.warn = original
+  }
+  expect(warned.length).toBeGreaterThan(0)
+  expect(String(warned[0][0])).toContain("Tools live refresh failed")
 })
