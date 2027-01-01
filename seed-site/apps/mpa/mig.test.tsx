@@ -7,7 +7,6 @@ import Mig from "./routes/tools/mig.tsx"
 import { composeFile, EMBED_SNIPPET } from "./components/tools/mig-middle.tsx"
 import { pageMiddleware } from "./middleware.ts"
 import type { MpaConfig } from "./config.ts"
-import { toolEntry } from "./content/tool-page.ts"
 import type { State } from "./utils.ts"
 
 const origin = "https://www.example.com"
@@ -56,13 +55,12 @@ const text = (html: string) =>
     .replaceAll("&gt;", ">")
     .replaceAll("&#x27;", "'")
 
-const mig = toolEntry("mig")
-
 describe("/tools/mig", () => {
   it("serves the README claim as h1, hero clip poster without video tag, and open issues link", async () => {
     const { status, main } = await renderMig()
     expect(status).toBe(200)
-    expect(mig.headline).toBe("One owner, one link, no database.")
+    const h1s = [...main.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gs)].map((m) => text(m[1]))
+    expect(h1s).toEqual(["One owner, one link, no database."])
     expect(main).toContain(`src="/video/tools/mig/poster.webp"`)
     expect(main).toContain(`loading="eager"`)
     expect(main).toContain(`fetchpriority="high"`)
