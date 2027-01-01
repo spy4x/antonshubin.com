@@ -262,6 +262,39 @@ export const TOOLS = {
     live: { label: `Open the live dashboard`, href: `https://dash.antonshubin.com` },
     ciUrl: `${PIPELINES}/7`,
     media: clip(`oko`, `oko: add a service to config.json, reload, search the dashboard`),
+    pageTitle: `oko: self-hosted status dashboard with Gatus uptime`,
+    summary:
+      `You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. In oko, press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The dashboard follows your system's light or dark theme. oko (око, Russian for "eye") is the page you open to find a service and see at a glance that everything is fine.`,
+    kind: `service`,
+    deployable: true,
+    appCategory: `DeveloperApplication`,
+    useIf: [
+      `You run gatus and want one friendly page for your self-hosted services.`,
+    ],
+    dontUseIf: [
+      `You need a public status page, metrics graphs, or a tool that probes services itself.`,
+    ],
+    repo: `spy4x/oko`,
+    runtime: `Go, as a static binary in a distroless image`,
+    programmingLanguage: `Go`,
+    headline:
+      `One page for every self-hosted service, with its status and 30-day uptime from gatus.`,
+    lede:
+      `You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and its uptime over the last 30 days. In oko, press Ctrl+K (Cmd+K on a Mac), type part of a name and press Enter to open that service. The dashboard follows your system's light or dark theme.`,
+    clip: {
+      title: `oko: add a service to config.json, reload, search the dashboard`,
+      caption:
+        `44\u00a0s, with captions and music: a demo dashboard of Jane Doe's servers, recorded in October 2026, where you paste a new service into config.json, reload to see its card with no restart, filter with /, and read the down and unknown cards. Opening a service from the search and the light theme came later.`,
+      poster: {
+        src: `/video/tools/oko/poster.webp`,
+        srcset: `/video/tools/oko/poster-640.webp 640w, /video/tools/oko/poster.webp 1280w`,
+        alt:
+          `The oko dashboard titled Jane Doe's servers, with its search box and the Home section at 5/5 healthy and 100.00% over 30 days, above the cards Audiobooks, Git service and Photo library, each with its uptime.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT44S`, uploadDate: `2026-10-22` },
+    },
   },
   "caldav-tasks-web": {
     name: `caldav-tasks-web`,

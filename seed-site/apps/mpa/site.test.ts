@@ -26,6 +26,7 @@ import Sogroya from "./routes/work/sogroya.tsx"
 import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { handler as toolHandler } from "./routes/tools/[slug].tsx"
 import Mig from "./routes/tools/mig.tsx"
+import Oko from "./routes/tools/oko.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import DocsIndex from "./routes/[[lang]]/docs/index.tsx"
 import { handler as doc } from "./routes/[[lang]]/docs/[slug].tsx"
@@ -95,6 +96,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/truth-or-dare", { component: view(TruthOrDare) })
     .route("/work/:slug", { handler: caseHandler })
     .route("/tools/mig", { component: view(Mig) })
+    .route("/tools/oko", { component: view(Oko) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolHandler })
     .route("/privacy", { component: view(Privacy) })
@@ -862,6 +864,7 @@ describe("the public website", () => {
         "/tools",
         "/tools/air-quality-sensor",
         "/tools/mig",
+        "/tools/oko",
         "/tools/pursekin",
         "/tools/toread-today",
         "/tools/zond",
@@ -920,6 +923,7 @@ describe("the public website", () => {
       "/work/code-review": "2026-12-20T00:00:00.000Z",
       "/tools/air-quality-sensor": "2026-12-31T00:00:00.000Z",
       "/tools/mig": "2026-12-31T00:00:00.000Z",
+      "/tools/oko": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",
       "/tools/toread-today": "2026-12-31T00:00:00.000Z",
       "/tools/zond": "2026-12-31T00:00:00.000Z",
