@@ -283,10 +283,42 @@ export const TOOLS = {
     proof:
       `Deploys my own servers: four instances in different regions, each running a different set of services.`,
     registry: `JSR`,
+    registryUrl: `https://jsr.io/@rostok/cli`,
     version: `1.37.0`,
     install: `deno install -g -A -n rostok jsr:@rostok/cli@1.37.0`,
     ciUrl: `${PIPELINES}/2`,
     media: clip(`rostok`, `rostok: install, run the wizard, deploy, open the service`),
+    pageTitle: `rostok: one-command self-hosted homelab scaffolder`,
+    summary:
+      `росток (sprout) — one-command scaffolder for a self-hosted homelab from a curated service catalog. The CLI writes your servers/, config.json, and .env files. Once you set up a key with rostok env setup, rostok encrypts each change to .env in .env.age. Commit only the encrypted copy.`,
+    kind: `cli`,
+    repo: `spy4x/rostok`,
+    deployable: true,
+    appCategory: `DeveloperApplication`,
+    headline: `Scaffold a self-hosted homelab from a curated catalog.`,
+    lede:
+      `Run rostok in an empty folder and answer a few questions: the server's name, its SSH address, your domain and email. The wizard turns that into a Git repo with one folder per server, and a deploy copies the files to the server over SSH and starts them with Docker Compose.`,
+    clip: {
+      title: `rostok: install, run the wizard, deploy, open the service`,
+      caption:
+        `1\u00a0min 28\u00a0s, with captions and music: install rostok, answer the wizard, pick Traefik and OmniTools from the catalog, deploy to the server, then use OmniTools at its own HTTPS address.`,
+      poster: {
+        src: `/video/tools/rostok/poster.webp`,
+        srcset: `/video/tools/rostok/poster-640.webp 640w, /video/tools/rostok/poster.webp 1280w`,
+        alt:
+          `rostok's wizard in a terminal: server 'home' created at /home/jane/homelab/servers/home, then the stack picker with omni-tools and traefik selected among open-webui, pangolin, piped, playwright, searxng, stalwart, syncthing and traggo.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT1M28S`, uploadDate: `2026-10-22` },
+    },
+    useIf: [
+      `You run Docker on one to a few machines (an old PC, a homelab, or a small company replacing SaaS) and want the setup in a Git repo.`,
+    ],
+    dontUseIf: [
+      `You run a big company's fleet: rostok stays small and homelab-shaped.`,
+    ],
+    programmingLanguage: `TypeScript`,
   },
   oko: {
     name: `oko`,

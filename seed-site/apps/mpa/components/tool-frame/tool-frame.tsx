@@ -21,9 +21,11 @@ import { ToolMiddle } from "./tool-middle.tsx"
 
 /** The frame of a `/tools/<slug>` page: head and JSON-LD, hero, middle, facts and closing band. */
 export function ToolFrame(
-  { state, slug, heroChildren, children }: {
+  { state, slug, heroLineFirst, bandInstallMethod, heroChildren, children }: {
     state: State
     slug: ToolSlug
+    heroLineFirst?: boolean
+    bandInstallMethod?: string
     heroChildren?: ComponentChildren
     children?: ComponentChildren
   },
@@ -63,12 +65,18 @@ export function ToolFrame(
           </a>
         </nav>
         <div data-lightbox class="space-y-16">
-          <ToolHero slug={slug} tool={tool}>{heroChildren}</ToolHero>
+          <ToolHero slug={slug} tool={tool} lineFirst={heroLineFirst}>{heroChildren}</ToolHero>
           {children ?? <ToolMiddle tool={tool} />}
         </div>
         <ToolDetails slug={slug} tool={tool} live={live} licence={licence} />
       </Band>
-      <ToolBand slug={slug} tool={tool} licence={licence} scheduleUrl={state.scheduleUrl} />
+      <ToolBand
+        slug={slug}
+        tool={tool}
+        licence={licence}
+        scheduleUrl={state.scheduleUrl}
+        installMethod={bandInstallMethod}
+      />
       <Band labelledBy="more">
         <ToolMore slug={slug} />
       </Band>
