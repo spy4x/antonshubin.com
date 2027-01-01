@@ -183,12 +183,12 @@ poster is the page's one eager image. A tool card
 (`components/tools/hub/HubParts.tsx`) shows the tool's clip, looping once
 pressed, else its poster, `hero` shot or first screenshot at 16:10, so a tool
 gets its picture on the hub the day its entry gets one; then its name (linking
-its page), `StatusMark`, `job`, the first sentence of `usedFor`, and one action:
-`live`, else the install line with Copy, else "View on GitHub". A
-repository-only card shows its linked name, status and a short description.
-Archive lines show the job. The hub shows no CI pill and no licence: those are
-on each tool's page. It carries `CollectionPage` and `ItemList` JSON-LD in page
-order, and no `VideoObject`.
+its page), `StatusMark`, `job`, the first sentence of `usedFor` (or `standing`
+when `usedFor` is unset), and one action: `live`, else the install line with
+Copy, else "View on GitHub". A repository-only card shows its linked name,
+status and a short description. Archive lines show the job. The hub shows no CI
+pill and no licence: those are on each tool's page. It carries `CollectionPage`
+and `ItemList` JSON-LD in page order, and no `VideoObject`.
 
 The hub is kept light for its first paint: a card's picture is the narrowest
 file its `srcset` names (`smallestFile()`, about 640px; give a new screenshot a

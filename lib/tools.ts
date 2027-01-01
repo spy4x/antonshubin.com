@@ -404,7 +404,7 @@ export const tools: Tool[] = [
     pageTitle: "zond: health probe bridge for services behind SSO proxies",
     job: "internal health probe bridge for services behind SSO proxies",
     summary:
-      "Internal health probe bridge for services behind SSO proxies. Originally Deno+TS, rewritten to Go as a single 10 MB distroless binary. Sits beside the containers on the same Docker network and probes them directly, so Gatus and other monitoring tools that lack SSO support can still check services behind Authelia.",
+      "Internal health probe bridge for services behind SSO proxies. Originally Deno+TS, rewritten to Go as a single 10 MB distroless binary. Sits beside the containers on the same Docker network and probes them directly, so Gatus and other monitoring tools that lack SSO support can still check services behind Authelia. Sending exact Accept: application/json (v1.2.0, built from source until GHCR is updated) returns JSON with each target's probe latency (latency_ms).",
     kind: "service",
     status: "in-use",
     posts: ["zond-sso-probe-bridge"],
@@ -414,7 +414,7 @@ export const tools: Tool[] = [
       "An SSO proxy stands between your monitor and your self-hosted services.",
     ],
     dontUseIf: [
-      "Your monitor already runs inside that network, or you need response times, metrics or content checks.",
+      "Your monitor already runs inside that network, or you need metrics or content checks.",
     ],
     repo: "spy4x/zond",
     runtime: "Go, as a single distroless binary",

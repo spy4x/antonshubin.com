@@ -146,6 +146,13 @@ function QuickStartBlocks() {
         Add zond to the Compose file that runs your services, so it shares their
         network:
       </p>
+      <p class="mt-2 max-w-2xl text-sm text-graphite leading-relaxed">
+        The published <code>ghcr.io/spy4x/zond:latest</code>{" "}
+        image on GHCR is from August 2026 (plain text only) and does not yet
+        include <code>v1.2.0</code>'s JSON <code>latency_ms</code>{" "}
+        answers. Build from the <code>v1.2.0</code> tag or <code>main</code> (
+        <code>docker build .</code>) if you need per-target latency today.
+      </p>
       <div class="mt-5 grid gap-4 lg:grid-cols-2">
         <CodeBlock
           id="zond-compose"

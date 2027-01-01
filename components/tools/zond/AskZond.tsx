@@ -322,8 +322,17 @@ export function AskZond() {
             {`${GRAFANA_TIMEOUT_MS / 1000} s`} for grafana.
           </p>
           <p class="mt-3 text-sm text-graphite leading-relaxed">
-            Answers are <code>ok</code>, <code>unreachable</code>{" "}
-            and target names. No internal URLs, no response bodies, no tokens.
+            Default plain-text answers are <code>ok</code>,{" "}
+            <code>unreachable</code> and target names. Sending exact{" "}
+            <code>Accept: application/json</code> (v1.2.0+) returns the same
+            {" "}
+            <code>200</code>/<code>503</code>{" "}
+            status codes as JSON with each target's probe latency (
+            <code>latency_ms</code>{" "}
+            in whole milliseconds, including timed-out probes; unknown targets
+            still answer <code>404</code>{" "}
+            in plain text). Neither format exposes internal URLs, response
+            bodies or tokens.
           </p>
         </div>
       </div>
