@@ -187,7 +187,7 @@ div:has(> [data-gallery-counter]) > button {
 /* @spy4x/preact-ui/button: base, `primary` and `ghost`, and the `sm` / `md` /
    `lg` sizes (components/Button.tsx). Its `dark:` classes stay out: Tailwind's
    `dark:` follows the system theme, and the site has one dark look. */
-@source inline("inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover min-h-8 min-h-11 sm:min-h-9 sm:min-h-10 px-2 px-3 px-4 py-1 text-xs text-sm text-base");
+@source inline("inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-focus focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50 bg-primary-fill text-primary-fill-foreground hover:bg-primary-fill-hover bg-transparent text-foreground hover:bg-hover min-h-8 max-sm:min-h-11 min-h-11 min-w-11 sm:min-h-9 sm:min-h-10 px-2 px-3 px-4 py-1 text-xs text-sm text-base");
 /* @spy4x/preact-ui/badge: base and the filled `gray`. */
 @source inline("inline-flex items-center border py-1 whitespace-nowrap capitalize border-subtle bg-track text-foreground");
 /* @spy4x/preact-ui/image-gallery: the strip's row, slides (landscape and
@@ -209,7 +209,7 @@ div:has(> [data-gallery-counter]) > button {
 @source inline("pc-card lg:col-span-2 text-pretty");
 /* @spy4x/preact-ui/faq-list (components/Questions.tsx): the classes no other
    line here carries. */
-@source inline("divide-subtle group-open/faq:rotate-180 motion-safe:duration-200 target:bg-selected-soft");
+@source inline("divide-subtle group-open/faq:rotate-180 motion-safe:duration-200 [details:has(:target)>&]:bg-selected-soft focus-visible:ring-inset");
 /* @spy4x/preact-ui/comparison-table: the legend, the scrolling box, the
    table with its sticky capability column and the highlighted first product,
    and the method and fit list (/why-not-just-ai, #486). */

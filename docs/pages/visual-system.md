@@ -25,7 +25,7 @@ grids, tables and maps (`test/container-widths.test.ts`); `:root` sets
 styled with `buttonClassesJoined` from `@spy4x/preact-ui/button-classes` (#371,
 #717, #658) on the library's `sm` / `md` / `lg` size scale (`md` by default;
 `BookCallLink` defaults to `lg`), so buttons get consistent padding, gap, text
-size, and 44 px phone tap targets on `md` and `lg` without call sites
+size, and 44 px phone tap targets on `sm`, `md` and `lg` without call sites
 hand-sizing them. It avoids `@spy4x/preact-ui/button`'s `Button`, which uses
 `cn()` since 15.0.0 and would pull tailwind-merge into every island that shows a
 site button. `variant` defaults to `secondary` (the library's `ghost` plus a

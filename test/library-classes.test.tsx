@@ -628,7 +628,11 @@ Deno.test("a site button carries a library size, no library outline fill, and th
 })
 
 Deno.test("buttonClass emits the library size classes for sm, md and lg", () => {
-  assert(buttonClass("secondary", "sm").includes("min-h-8 px-2 py-1 text-xs"))
+  assert(
+    buttonClass("secondary", "sm").includes(
+      "min-h-8 max-sm:min-h-11 min-w-11 px-2 py-1 text-xs",
+    ),
+  )
   assert(
     buttonClass("secondary", "md").includes(
       "min-h-11 px-3 py-1 text-sm sm:min-h-9",
