@@ -157,6 +157,40 @@ export const TOOLS = {
     repoUrl: `https://github.com/spy4x/caldav-mcp`,
     ciUrl: `${PIPELINES}/6`,
     media: clip(`caldav-mcp`, `caldav-mcp: an assistant answers what is on today's task list`),
+    pageTitle: `caldav-mcp: MCP server for CalDAV events and tasks`,
+    summary:
+      `Your assistant can search all calendars in one call or pick a few. It can create, edit and delete tasks and events. Calendar subscriptions are read-only and need a CalDAV server that supports ?export.`,
+    kind: `service`,
+    deployable: true,
+    appCategory: `DeveloperApplication`,
+    useIf: [
+      `Your CalDAV server accepts a username and password over HTTP Basic authentication.`,
+    ],
+    dontUseIf: [
+      `Your calendar provider requires OAuth, or you need contacts (CardDAV) or several users on one instance.`,
+    ],
+    repo: `spy4x/caldav-mcp`,
+    runtime:
+      `Deno 2, a single binary or the Docker image antonshubin/caldav-mcp, with no npm install`,
+    programmingLanguage: `TypeScript`,
+    headline: `Ask your AI assistant what’s due across your calendars.`,
+    lede:
+      `Web, phone and desktop clients can sign in to caldav-mcp with OAuth. It connects to your CalDAV server with a username and password.`,
+    clip: {
+      title: `caldav-mcp: an assistant answers what is on today's task list`,
+      caption:
+        `51\u00a0s, with captions and music: a real exchange between an assistant and a demo calendar, answering what is on today's task list.`,
+      poster: {
+        src: `/video/tools/caldav-mcp/poster.webp`,
+        srcset:
+          `/video/tools/caldav-mcp/poster-640.webp 640w, /video/tools/caldav-mcp/poster.webp 1280w`,
+        alt:
+          `A chat app named Assistant, connected to caldav-mcp with 13 tools and a demo calendar, before the first question: What can I help with? Its footer says it is a replay of a real exchange with claude-sonnet-5-5, caldav-mcp 1.6.0 and a demo Radicale calendar.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT51S`, uploadDate: `2026-10-22` },
+    },
   },
   mig: {
     name: `mig`,

@@ -6,6 +6,7 @@ import { metaDescription } from "./work.ts"
 /** The tools that have a page at `/tools/<slug>`. */
 export const TOOL_PAGES = [
   `air-quality-sensor`,
+  `caldav-mcp`,
   `mig`,
   `oko`,
   `pursekin`,
@@ -20,6 +21,7 @@ export const TOOL_PAGE_UPDATED = `2026-12-31`
 /** The three tools "More tools" shows on each page, picked by hand. */
 export const MORE_TOOLS = {
   "air-quality-sensor": [`oko`, `zond`, `rostok`],
+  "caldav-mcp": [`caldav-tasks-web`, `mig`, `dotfiles`],
   mig: [`zond`, `caldav-mcp`, `rostok`],
   oko: [`zond`, `rostok`, `dotfiles`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
