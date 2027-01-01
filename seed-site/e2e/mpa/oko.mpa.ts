@@ -121,17 +121,27 @@ test("card state radios take one tab stop and ArrowRight swaps the card, and hov
   expect(leftFieldset).toBe(true)
 
   const marker = page.locator("section[aria-labelledby=config-to-card] [data-oko-marker='6']")
-  const outline = () => marker.evaluate((el) => getComputedStyle(el).outlineStyle)
-  expect(await outline()).toBe("none")
+  const outline = () =>
+    marker.evaluate((el) => ({
+      style: getComputedStyle(el).outlineStyle,
+      color: getComputedStyle(el).outlineColor,
+    }))
+  const assertVisibleRing = (ring: { style: string; color: string }) => {
+    expect(ring.style).toBe("solid")
+    // Must stay bright against the dark card crop, not `.dark`'s near-black `--color-primary`.
+    const lightness = Number(ring.color.match(/^oklch\(([\d.]+)/)?.[1])
+    expect(lightness, `marker outlineColor ${ring.color}`).toBeGreaterThan(0.6)
+  }
+  expect((await outline()).style).toBe("none")
   const line = page.locator("#oko-config-entry [data-line='6']").first()
   await line.hover()
-  expect(await outline()).toBe("solid")
+  assertVisibleRing(await outline())
   await page.mouse.move(0, 0)
-  expect(await outline()).toBe("none")
+  expect((await outline()).style).toBe("none")
   await line.focus()
   await page.keyboard.press("Shift+Tab")
   await page.keyboard.press("Tab")
-  expect(await outline()).toBe("solid")
+  assertVisibleRing(await outline())
 })
 
 for (const width of [390, 1440]) {

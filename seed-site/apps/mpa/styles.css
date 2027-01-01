@@ -259,6 +259,10 @@
 
 /* "From config to card" on /tools/oko (components/tools/oko-middle.tsx): state swap via `:has()`
    and line-to-marker outline with no inline <style> (CSP style-src 'self') and no island. */
+#oko-config-to-card {
+  /* Capture the outer brand primary before the dark card-preview wrapper overrides `--color-primary`. */
+  --oko-highlight: var(--color-primary);
+}
 #oko-config-to-card [data-oko-state] {
   display: none;
 }
@@ -301,7 +305,7 @@
 #oko-config-to-card:has([data-line="4"]:is(:hover, :focus-visible)) [data-oko-marker="4"],
 #oko-config-to-card:has([data-line="5"]:is(:hover, :focus-visible)) [data-oko-marker="5"],
 #oko-config-to-card:has([data-line="6"]:is(:hover, :focus-visible)) [data-oko-marker="6"] {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--oko-highlight);
   outline-offset: 2px;
 }
 #oko-config-to-card [data-oko-marker-pos="1"] {
