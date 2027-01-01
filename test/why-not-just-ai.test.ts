@@ -160,7 +160,8 @@ siteTest(
     const section = slice(html, "data-faq-section", "</section>")
     const shown = [...section.matchAll(
       // The question in its summary, then the answer first in the fold.
-      /<h3[^>]*>([\s\S]*?)<\/h3>(?:(?!<\/summary>)[\s\S])*<\/summary>\s*<div[^>]*>\s*<div[^>]*data-faq[^>]*>\s*<p[^>]*>([\s\S]*?)<\/p>/g,
+      // Quote-aware tag match: FaqList's class carries `[details:has(:target)>&]`.
+      /<h3[^>]*>([\s\S]*?)<\/h3>(?:(?!<\/summary>)[\s\S])*<\/summary>\s*<div\b(?:[^>"']|"[^"]*"|'[^']*')*>\s*<div[^>]*data-faq[^>]*>\s*<p[^>]*>([\s\S]*?)<\/p>/g,
     )].map((m) => ({ q: visibleText(m[1]), a: visibleText(m[2]) }))
     assertEquals(shown, faqs.map(({ q, a }) => ({ q, a })))
     const faq = nodes(html).find((n) => n["@type"] === "FAQPage") as {
