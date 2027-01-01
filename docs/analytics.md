@@ -231,7 +231,7 @@ The events a product page can send include `demo-play`, `zoom`, `outbound`
 (`place` `hero`, `card`, `band` or `body`), `tool-install-copy`, `book`
 (`place: band`, `item`) and `cta` (the offer or "Services", More tools, the
 post). The facts card sends `outbound` (`place: card`) for links to other sites
-and `book` (`place: card`, `item`) for an on-site Live link, mig's "Open the
+and `book` (`place: card`, `item`) for an on-site Live link, mig's "Open my live
 booking page" to `/book`.
 
 Workflow pages omit the product sections and lightbox. The dotfiles workflow
