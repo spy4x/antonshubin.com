@@ -155,3 +155,104 @@
   border-color: var(--color-foreground);
   box-shadow: inset 0 0 0 1px var(--color-foreground);
 }
+
+/* "Ask zond" on /tools/zond (components/tools/ask-zond.tsx): every possible answer is server HTML
+   and these `:has()` rules show the matching one, with no inline <style> (CSP style-src 'self')
+   and no island. Each condition is its own rule so one unsupported selector cannot drop the rest. */
+[data-zond-sim] [data-resp],
+[data-zond-sim] [data-if] {
+  display: none;
+}
+[data-zond-sim]:has(#zond-q-metube:checked) [data-resp=metube] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-q-ollama:checked) [data-resp=ollama] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-q-grafana:checked) [data-resp=grafana] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-q-all:checked) [data-resp=all] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-q-jellyfin:checked) [data-resp=jellyfin] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[data-down]:checked) [data-if~=metube-down] {
+  display: revert-layer;
+}
+[data-zond-sim]:not(:has(#zond-a-metube option[data-down]:checked)) [data-if~=metube-up] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=ok]:checked) [data-if~=metube-ok] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=redirect]:checked) [data-if~=metube-redirect] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=notfound]:checked) [data-if~=metube-notfound] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=error]:checked) [data-if~=metube-error] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=timeout]:checked) [data-if~=metube-timeout] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[value=refused]:checked) [data-if~=metube-refused] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[data-down]:checked) [data-if~=ollama-down] {
+  display: revert-layer;
+}
+[data-zond-sim]:not(:has(#zond-a-ollama option[data-down]:checked)) [data-if~=ollama-up] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=ok]:checked) [data-if~=ollama-ok] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=redirect]:checked) [data-if~=ollama-redirect] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=notfound]:checked) [data-if~=ollama-notfound] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=error]:checked) [data-if~=ollama-error] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=timeout]:checked) [data-if~=ollama-timeout] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-ollama option[value=refused]:checked) [data-if~=ollama-refused] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[data-down]:checked) [data-if~=grafana-down] {
+  display: revert-layer;
+}
+[data-zond-sim]:not(:has(#zond-a-grafana option[data-down]:checked)) [data-if~=grafana-up] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=ok]:checked) [data-if~=grafana-ok] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=redirect]:checked) [data-if~=grafana-redirect] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=notfound]:checked) [data-if~=grafana-notfound] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=error]:checked) [data-if~=grafana-error] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=timeout]:checked) [data-if~=grafana-timeout] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-grafana option[value=refused]:checked) [data-if~=grafana-refused] {
+  display: revert-layer;
+}
+[data-zond-sim]:has(#zond-a-metube option[data-down]:checked, #zond-a-ollama option[data-down]:checked, #zond-a-grafana option[data-down]:checked) [data-if~=any-down] {
+  display: revert-layer;
+}
+[data-zond-sim]:not(:has(#zond-a-metube option[data-down]:checked, #zond-a-ollama option[data-down]:checked, #zond-a-grafana option[data-down]:checked)) [data-if~=all-up] {
+  display: revert-layer;
+}

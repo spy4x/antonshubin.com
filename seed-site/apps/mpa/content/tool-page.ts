@@ -4,7 +4,7 @@ import { TOOLS } from "./tools.ts"
 import { metaDescription } from "./work.ts"
 
 /** The tools that have a page at `/tools/<slug>`. */
-export const TOOL_PAGES = [`air-quality-sensor`, `mig`, `pursekin`, `toread-today`] as const
+export const TOOL_PAGES = [`air-quality-sensor`, `mig`, `pursekin`, `toread-today`, `zond`] as const
 export type ToolSlug = typeof TOOL_PAGES[number]
 
 /** The day the tool pages' content last changed: the sitemap's `lastmod`. Change it with it. */
@@ -16,6 +16,7 @@ export const MORE_TOOLS = {
   mig: [`zond`, `caldav-mcp`, `rostok`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
+  zond: [`oko`, `rostok`, `dotfiles`],
 } as const satisfies Record<ToolSlug, readonly (keyof typeof TOOLS)[]>
 
 /** The words the tool pages print around the data. */
@@ -185,13 +186,17 @@ export function toolJsonLd(
       ...(tool.website ? { "sameAs": [repository, tool.website] } : {}),
     })
   }
-  if (tool.deployable && tool.live) {
+  if (tool.deployable) {
     nodes.push({
       ...shared,
       "@type": `SoftwareApplication`,
       "@id": `${id}#app`,
-      "applicationCategory": tool.appCategory,
-      "url": tool.live.href.startsWith(`/`) ? `${origin}${tool.live.href}` : tool.live.href,
+      ...(tool.appCategory ? { "applicationCategory": tool.appCategory } : {}),
+      ...(tool.live
+        ? {
+          "url": tool.live.href.startsWith(`/`) ? `${origin}${tool.live.href}` : tool.live.href,
+        }
+        : {}),
       ...(tool.website ? { "sameAs": [tool.website] } : {}),
     })
   }
