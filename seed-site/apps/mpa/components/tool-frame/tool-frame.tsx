@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { breadcrumbListJsonLd } from "@spy4x/platform/universal/seo"
 import { SITE_JSON_LD } from "../../content/home-json-ld.ts"
 import {
@@ -9,6 +9,7 @@ import {
   toolJsonLd,
   type ToolSlug,
 } from "../../content/tool-page.ts"
+import { withLiveVersion } from "../../content/tools-live.ts"
 import ToolZoom from "../../islands/tool-zoom.tsx"
 import { SITE_NAME, SiteFrame } from "../../site.tsx"
 import type { State } from "../../utils.ts"
@@ -19,10 +20,18 @@ import { ToolHero } from "./tool-hero.tsx"
 import { ToolMiddle } from "./tool-middle.tsx"
 
 /** The frame of a `/tools/<slug>` page: head and JSON-LD, hero, middle, facts and closing band. */
-export function ToolFrame({ state, slug }: { state: State; slug: ToolSlug }): JSX.Element {
+export function ToolFrame(
+  { state, slug, heroChildren, children }: {
+    state: State
+    slug: ToolSlug
+    heroChildren?: ComponentChildren
+    children?: ComponentChildren
+  },
+): JSX.Element {
   const origin = state.webAppOrigin
-  const tool = toolEntry(slug)
+  const base = toolEntry(slug)
   const live = state.toolsLive()
+  const tool = base.install ? withLiveVersion(slug, { ...base, install: base.install }, live) : base
   const found = live.snapshot.repos[tool.repo ?? ``]?.licence
   const licence = found && found !== `NOASSERTION` ? found : undefined
   const path = `/tools/${slug}`
@@ -34,7 +43,7 @@ export function ToolFrame({ state, slug }: { state: State; slug: ToolSlug }): JS
     image: { url: `${origin}/img/og/tools/${slug}.png`, alt: tool.name, width: 1200, height: 630 },
     jsonLd: [
       ...SITE_JSON_LD,
-      ...toolJsonLd(slug, origin, licence),
+      ...toolJsonLd(slug, origin, licence, tool.version),
       breadcrumbListJsonLd(`${origin}${path}`, [
         { name: SITE_NAME, href: `${origin}/` },
         { name: TOOL_WORDS.crumb, href: `${origin}/tools` },
@@ -54,12 +63,12 @@ export function ToolFrame({ state, slug }: { state: State; slug: ToolSlug }): JS
           </a>
         </nav>
         <div data-lightbox class="space-y-16">
-          <ToolHero slug={slug} tool={tool} />
-          <ToolMiddle tool={tool} />
+          <ToolHero slug={slug} tool={tool}>{heroChildren}</ToolHero>
+          {children ?? <ToolMiddle tool={tool} />}
         </div>
         <ToolDetails slug={slug} tool={tool} live={live} licence={licence} />
       </Band>
-      <ToolBand slug={slug} tool={tool} scheduleUrl={state.scheduleUrl} />
+      <ToolBand slug={slug} tool={tool} licence={licence} scheduleUrl={state.scheduleUrl} />
       <Band labelledBy="more">
         <ToolMore slug={slug} />
       </Band>

@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { WindowFrame } from "@spy4x/preact-ui/window-frame"
@@ -11,6 +11,7 @@ import {
   type ToolSlug,
   toolText,
 } from "../../content/tool-page.ts"
+import ToolClip from "../../islands/tool-clip.tsx"
 import { TEXT_LINK } from "../home-section.tsx"
 
 /** A quiet link alone on its line, at least 44px tall. */
@@ -63,16 +64,19 @@ function HeroPicture({ shot, caption }: { shot: ToolShot; caption?: string }): J
 }
 
 /** The top line, the `<h1>`, the lede, the ways to the running thing and the code, the picture. */
-export function ToolHero({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Element {
+export function ToolHero(
+  { slug, tool, children }: { slug: ToolSlug; tool: ToolEntry; children?: ComponentChildren },
+): JSX.Element {
   const shot = heroShot(tool)
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `hero` })
   return (
     <header
+      data-tool-hero=""
       class={shot
         ? `grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:items-center`
         : `max-w-2xl`}
     >
-      <div class="min-w-0">
+      <div class={`min-w-0 ${children ? `lg:col-start-1 lg:row-start-1 lg:self-start` : ``}`}>
         <TopLine tool={tool} />
         <h1 class="mt-4 text-3xl font-semibold text-balance sm:text-4xl">
           {tool.headline ?? `${tool.name}: ${tool.job}`}
@@ -103,8 +107,25 @@ export function ToolHero({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): J
         </div>
       </div>
       {shot && (
-        <div class="min-w-0">
-          <HeroPicture shot={shot} caption={tool.clip?.caption} />
+        <div class={`min-w-0 ${children ? `lg:col-start-2 lg:row-start-1 lg:row-span-2` : ``}`}>
+          {tool.clip?.video
+            ? (
+              <WindowFrame variant="plain" caption={tool.clip.caption}>
+                <ToolClip
+                  item={slug}
+                  place="hero"
+                  title={tool.clip.title ?? tool.name}
+                  poster={tool.clip.poster}
+                  eager
+                />
+              </WindowFrame>
+            )
+            : <HeroPicture shot={shot} caption={tool.clip?.caption} />}
+        </div>
+      )}
+      {children && (
+        <div class="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+          {children}
         </div>
       )}
     </header>

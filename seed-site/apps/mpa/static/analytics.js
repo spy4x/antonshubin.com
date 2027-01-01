@@ -44,11 +44,12 @@
   }, true)
 
   // A link that names no event of its own, such as the header's and the footer's, which the shared
-  // components draw. Links inside `data-umami-event` are Umami's to count.
+  // components draw. Links inside `data-umami-event` are Umami's to count, and links inside
+  // `data-analytics-own` send their own event from code.
   document.addEventListener("click", (event) => {
     if (pressed(event.target)) return
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null
-    if (!link || link.closest("[data-umami-event]")) return
+    if (!link || link.closest("[data-umami-event], [data-analytics-own]")) return
     const url = new URL(link.href, location.href)
     const place = from(link)
     if (url.origin === location.origin) {

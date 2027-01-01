@@ -233,23 +233,31 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("lets /book, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
+  it("lets /book and /tools/mig, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
     const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
     const frameSrc = async (path: string) =>
       (await headerOf(app, path, "content-security-policy"))?.match(/frame-src [^;]*/)?.[0]
 
     expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
+    expect(await frameSrc("/tools/mig")).toBe("frame-src 'self' https://meet.example.com")
     expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
-    for (const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books"]) {
+    for (
+      const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books", "/tools/pursekin"]
+    ) {
       expect(await frameSrc(path), path).toBeUndefined()
     }
   })
 
-  it("adds no frame-src to /book while SCHEDULE_URL is unset", async () => {
-    const response = await (await securedApp())(new Request(`${config.webAppOrigin}/book`), info)
-    await response.body?.cancel()
+  it("adds no frame-src to /book or /tools/mig while SCHEDULE_URL is unset", async () => {
+    for (const path of ["/book", "/tools/mig"]) {
+      const response = await (await securedApp())(
+        new Request(`${config.webAppOrigin}${path}`),
+        info,
+      )
+      await response.body?.cancel()
 
-    expect(response.headers.get("content-security-policy")).toBe(policy)
+      expect(response.headers.get("content-security-policy"), path).toBe(policy)
+    }
   })
 
   it("lets other origins embed an image of any path, and no other answer (#1724)", async () => {

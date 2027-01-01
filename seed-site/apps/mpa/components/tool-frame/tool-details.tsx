@@ -58,6 +58,19 @@ function ToolFacts({ slug, tool, live, licence }: ToolDetailsProps): JSX.Element
           </Fact>
         )}
         {licence && <Fact term={TOOL_WORDS.licence}>{licence}</Fact>}
+        {tool.version && tool.registry && (
+          <Fact term={TOOL_WORDS.version}>
+            <span data-version>{tool.version}</span>
+            {TOOL_WORDS.on}
+            {tool.registryUrl
+              ? (
+                <a href={tool.registryUrl} {...outbound(`registry`)} class={LINE_LINK}>
+                  {tool.registry}
+                </a>
+              )
+              : tool.registry}
+          </Fact>
+        )}
         {tool.runtime && <Fact term={TOOL_WORDS.runsOn}>{tool.runtime}</Fact>}
         {tool.website && (
           <Fact term={TOOL_WORDS.website}>
@@ -161,9 +174,24 @@ function Reasons(
 export function ToolDetails(props: ToolDetailsProps): JSX.Element {
   const { tool } = props
   if (!tool.works) {
+    if (!tool.useIf?.length && !tool.dontUseIf?.length) {
+      return (
+        <div class="mt-16 max-w-2xl lg:max-w-80">
+          <ToolFacts {...props} />
+        </div>
+      )
+    }
     return (
-      <div class="mt-16 max-w-2xl lg:max-w-80">
-        <ToolFacts {...props} />
+      <div class="mt-16 grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div class="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-8">
+          <ToolFacts {...props} />
+        </div>
+        <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:col-start-1 lg:row-start-1">
+          {tool.useIf && <Reasons id="fit" heading={TOOL_WORDS.useIf} lines={tool.useIf} />}
+          {tool.dontUseIf && (
+            <Reasons id="skip" heading={TOOL_WORDS.skipIf} lines={tool.dontUseIf} />
+          )}
+        </div>
       </div>
     )
   }

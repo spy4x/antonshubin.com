@@ -173,6 +173,7 @@ it(`names each install line's registry and pinned version, and credits the desig
       `registry` in tool ? [[slug, tool.registry, tool.version]] : []
     ),
   ).toEqual([
+    [`mig`, `Docker Hub`, `v2.2.2`],
     [`rostok`, `JSR`, `1.37.0`],
     [`caldav-tasks-web`, `Docker Hub`, `v1.10.0`],
     [`ts-libs`, `JSR`, `1.174.0`],

@@ -20,6 +20,9 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
 /** The pages that play a YouTube video in place, so their policy allows its frame. */
 const VIDEO_PAGES = [`/`, `/work/foodrazor`]
 
+/** The pages that load the booking calendar in place, so their policy allows its frame. */
+const SCHEDULER_PAGES = [BOOK_PATH, `/tools/mig`]
+
 /**
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
  * and the MPA's server is not Hono. A page here loads one stylesheet from its own origin and no
@@ -45,7 +48,7 @@ const VIDEO_PAGES = [`/`, `/work/foodrazor`]
  * it ({@link VIDEO_PAGES}).
  *
  * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
- * gets it, and only while `SCHEDULE_URL` is set.
+ * and `/tools/mig` get it, and only while `SCHEDULE_URL` is set.
  */
 async function securityHeaderSet(
   config: MpaConfig,
@@ -132,7 +135,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
       ? posts
       : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
       ? home
-      : pathLanguage(ctx.url.pathname).path === BOOK_PATH
+      : SCHEDULER_PAGES.includes(pathLanguage(ctx.url.pathname).path)
       ? book
       : site
     let response: Response
