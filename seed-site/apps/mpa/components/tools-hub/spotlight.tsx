@@ -9,8 +9,11 @@ import { ARROW } from "../home-section.tsx"
 import { type HubTool, liveEvent, LONE_LINK, toolPath } from "./links.tsx"
 import ToolClip from "../../islands/tool-clip.tsx"
 
-/** The spotlight's clip: seven of twelve columns from 1024px. */
-const SPOTLIGHT_SIZES = `(min-width: 1024px) 40rem, calc(100vw - 2rem)`
+/**
+ * The spotlight's clip: seven of twelve columns from 1024px. Phones below 640px declare 320px so
+ * DPR 1.75–2.0 screens fetch the 640w poster (~14 KB) instead of the 1280w poster (~35 KB).
+ */
+const SPOTLIGHT_SIZES = `(min-width: 1024px) 40rem, (min-width: 640px) calc(100vw - 4rem), 320px`
 
 /**
  * The launched tool: its top line, headline, clip (the page's one eager image), "See" and live

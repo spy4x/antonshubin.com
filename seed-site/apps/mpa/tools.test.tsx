@@ -5,6 +5,7 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Tools from "./routes/tools/index.tsx"
 import { pageMiddleware } from "./middleware.ts"
+import { SECTIONS, TOOLS } from "./content/tools.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 
@@ -87,10 +88,24 @@ describe(`the tools page`, () => {
 
   it(`shows the fifteen entries in order, each with its status word`, async () => {
     const html = await page()
+    const labels: Record<string, string> = {
+      "in-use": `In use`,
+      beta: `Beta`,
+      ready: `Ready`,
+      archived: `Archived`,
+    }
+    const statusOf = new Map<string, string>()
+    for (const [slug, tool] of Object.entries(TOOLS)) statusOf.set(slug, tool.status)
+    for (const section of SECTIONS) {
+      if (`rows` in section) {
+        for (const row of section.rows) statusOf.set(row.slug, row.status)
+      }
+    }
 
     expect([...html.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1])).toEqual(ORDER)
     for (const slug of ORDER) {
-      expect(strip(`<i ${entry(html, slug)}`), slug).toMatch(/In use|Beta|Ready|Archived/)
+      const status = statusOf.get(slug)!
+      expect(strip(`<i ${entry(html, slug)}`), slug).toContain(labels[status])
     }
   })
 
@@ -228,10 +243,26 @@ describe(`the tools page`, () => {
 
     expect(eager.length).toBe(1)
     expect(eager[0]).toContain(`/video/tools/seed/poster.webp`)
+    expect(eager[0]).toContain(
+      `sizes="(min-width: 1024px) 40rem, (min-width: 640px) calc(100vw - 4rem), 320px"`,
+    )
     expect(entry(html, `mig`)).toContain(`/video/tools/mig/poster-640.webp`)
     expect(entry(html, `mig`)).not.toContain(`srcset`)
     expect(entry(html, `mig`)).toContain(`href="/video/tools/mig/demo.webm"`)
     expect(html).not.toContain(`<video`)
+  })
+
+  it(`gives archive and status-key summaries vertical padding and focus rings`, async () => {
+    const html = await page()
+    const archiveSummary = html.match(/<details data-hub-archive[^>]*>\s*<summary[^>]*>/)?.[0]
+    const keySummary = html.match(/<details data-status-key[^>]*>\s*<summary[^>]*>/)?.[0]
+
+    for (const [name, tag] of [[`archive`, archiveSummary], [`status-key`, keySummary]] as const) {
+      expect(tag, name).toBeDefined()
+      expect(tag, name).toContain(`py-3`)
+      expect(tag, name).toContain(`sm:py-2`)
+      expect(tag, name).toContain(`focus-visible:ring-2`)
+    }
   })
 
   it(`shows Pursekin as a still picture with no video address`, async () => {
@@ -240,5 +271,52 @@ describe(`the tools page`, () => {
     expect(card).toContain(`alt="Pursekin`)
     expect(card).not.toContain(`demo.`)
     expect(card).not.toContain(`Play`)
+  })
+})
+
+describe(`Link header modulepreload stripping on /tools`, () => {
+  function linkApp(linkValue?: string) {
+    const fetcher: typeof fetch = () => Promise.reject(new Error(`no upstream`))
+    return new App<State>()
+      .use(pageMiddleware(config, fetcher, () => true))
+      .get(`*`, () => {
+        const headers = new Headers({ "content-type": `text/html; charset=utf-8` })
+        if (linkValue !== undefined) headers.set(`link`, linkValue)
+        return new Response(`<p>ok</p>`, { headers })
+      })
+      .handler()
+  }
+
+  const preload =
+    `</assets/a.js>; rel="modulepreload"; as="script", </assets/b.js>; rel=modulepreload`
+
+  it(`removes the Link header on /tools when it holds only modulepreload entries`, async () => {
+    const res = await linkApp(preload)(new Request(`${config.webAppOrigin}/tools`), info)
+    expect(res.headers.get(`link`)).toBeNull()
+  })
+
+  it(`strips only modulepreload on /tools/pursekin and keeps other Link entries`, async () => {
+    const preconnect = `<https://cdn.example.com>; rel="preconnect"`
+    const res = await linkApp(`${preload}, ${preconnect}`)(
+      new Request(`${config.webAppOrigin}/tools/pursekin`),
+      info,
+    )
+    expect(res.headers.get(`link`)).toBe(preconnect)
+  })
+
+  it(`does not error or add a Link header on /tools when none is present`, async () => {
+    const res = await linkApp(undefined)(new Request(`${config.webAppOrigin}/tools`), info)
+    expect(res.status).toBe(200)
+    expect(res.headers.get(`link`)).toBeNull()
+  })
+
+  it(`preserves modulepreload Link headers on non-tools routes like /`, async () => {
+    const res = await linkApp(preload)(new Request(`${config.webAppOrigin}/`), info)
+    expect(res.headers.get(`link`)).toBe(preload)
+  })
+
+  it(`preserves modulepreload Link headers on /tools-other`, async () => {
+    const res = await linkApp(preload)(new Request(`${config.webAppOrigin}/tools-other`), info)
+    expect(res.headers.get(`link`)).toBe(preload)
   })
 })
