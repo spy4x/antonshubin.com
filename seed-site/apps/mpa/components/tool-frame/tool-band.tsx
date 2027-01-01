@@ -12,12 +12,45 @@ import { Band } from "../band.tsx"
 import { ARROW, TEXT_LINK } from "../home-section.tsx"
 import { LINE_LINK } from "./tool-hero.tsx"
 
+/** The labelled install command, copy button and registry version line. */
+export function ToolInstallLine(
+  { slug, tool, id, class: className = `mt-3` }: {
+    slug: ToolSlug
+    tool: ToolEntry
+    id: string
+    class?: string
+  },
+): JSX.Element | null {
+  if (!tool.install || !tool.registry || !tool.version) return null
+  return (
+    <div data-install class={`${className} text-sm`}>
+      <p id={`${id}-label`} class="text-muted">{TOOLS_WORDS.install}</p>
+      <div
+        role="group"
+        aria-labelledby={`${id}-label`}
+        class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2"
+      >
+        <code class="wrap-anywhere">{tool.install}</code>
+        <CopyButton
+          textToCopy={tool.install}
+          text={TOOLS_WORDS.copy}
+          aria-label={`${TOOLS_WORDS.copyName} ${tool.name}`}
+          class="min-w-32"
+          {...eventAttrs(`tool-install-copy`, { item: slug })}
+        />
+      </div>
+      <p class="mt-1 text-muted">
+        {`${TOOLS_WORDS.from} ${tool.registry}, ${TOOLS_WORDS.pinned} ${tool.version}.`}
+      </p>
+    </div>
+  )
+}
+
 /** The "Use it yourself" body: the paid cloud or your own server, else the licence or archive note. */
 function Yourself(
   { slug, tool, licence }: { slug: ToolSlug; tool: ToolEntry; licence?: string },
 ): JSX.Element {
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `band` })
-  const installId = `band-install-${slug}`
   return (
     <>
       {tool.live && tool.selfHost
@@ -41,28 +74,7 @@ function Yourself(
               : `The code is on GitHub.`}
           </p>
         )}
-      {tool.install && tool.registry && tool.version && (
-        <div data-install class="mt-3 text-sm">
-          <p id={`${installId}-label`} class="text-muted">{TOOLS_WORDS.install}</p>
-          <div
-            role="group"
-            aria-labelledby={`${installId}-label`}
-            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2"
-          >
-            <code class="wrap-anywhere">{tool.install}</code>
-            <CopyButton
-              textToCopy={tool.install}
-              text={TOOLS_WORDS.copy}
-              aria-label={`${TOOLS_WORDS.copyName} ${tool.name}`}
-              class="min-w-32"
-              {...eventAttrs(`tool-install-copy`, { item: slug })}
-            />
-          </div>
-          <p class="mt-1 text-muted">
-            {`${TOOLS_WORDS.from} ${tool.registry}, ${TOOLS_WORDS.pinned} ${tool.version}.`}
-          </p>
-        </div>
-      )}
+      <ToolInstallLine slug={slug} tool={tool} id={`band-install-${slug}`} />
       {tool.repo && (
         <p>
           <a href={`https://github.com/${tool.repo}`} {...outbound(`github`)} class={LINE_LINK}>

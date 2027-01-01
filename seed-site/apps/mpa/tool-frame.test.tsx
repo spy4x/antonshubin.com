@@ -4,6 +4,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
+import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Zond from "./routes/tools/zond.tsx"
@@ -38,6 +39,7 @@ function site(
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
+    .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/zond", { component: view(Zond) })
@@ -97,6 +99,25 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/caldav-tasks-web", "/tools/mig", "/tools/dotfiles"],
+  },
+  "caldav-tasks-web": {
+    name: "caldav-tasks-web",
+    h1: "A web companion to Tasks.org for your own CalDAV server.",
+    title: "caldav-tasks-web: web UI for CalDAV VTODO tasks — Anton Shubin",
+    description:
+      "Open your task lists in a browser, on the same server your phone syncs with. One install serves one person.",
+    h2: [
+      "Same file, two apps",
+      "What was tested",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/caldav-mcp", "/tools/mig", "/tools/preact-components"],
   },
   mig: {
     name: "mig",

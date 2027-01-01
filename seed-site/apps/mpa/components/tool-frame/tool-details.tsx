@@ -1,7 +1,7 @@
 import type { JSX } from "preact"
 import { Card } from "@spy4x/preact-ui/card"
 import { IconCheck } from "@spy4x/preact-icons"
-import type { StatusMarkStatus } from "@spy4x/preact-ui/status-mark"
+import { StatusMark, type StatusMarkStatus } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../../content/analytics.ts"
 import { TOOL_WORDS, type ToolEntry, type ToolSlug } from "../../content/tool-page.ts"
 import { TOOLS } from "../../content/tools.ts"
@@ -121,6 +121,7 @@ function ToolFacts({ slug, tool, live, licence }: ToolDetailsProps): JSX.Element
 function ToolStanding(
   { slug, tool }: { slug: ToolSlug; tool: ToolEntry },
 ): JSX.Element {
+  const hasNotYet = (tool.notYet?.length ?? 0) > 0
   return (
     <Block id="standing" heading={TOOL_WORDS.standing}>
       <Card class="mt-6">
@@ -134,13 +135,30 @@ function ToolStanding(
               </li>
             ))}
           </ul>
-          <h3 class="mt-6 text-lg font-semibold">{TOOL_WORDS.notYet}</h3>
-          <ul class="mt-3 list-disc space-y-2 ps-6 text-muted">
-            {tool.notYet?.map((line) => <li key={line}>{line}</li>)}
-          </ul>
+          {hasNotYet && (
+            <>
+              <h3 class="mt-6 text-lg font-semibold">{TOOL_WORDS.notYet}</h3>
+              <ul class="mt-3 list-disc space-y-2 ps-6 text-muted">
+                {tool.notYet?.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            </>
+          )}
+          {tool.knownIssue && (
+            <p data-known-issue class="mt-6 text-muted">
+              <StatusMark status="known-issue" class="me-2 text-foreground" />
+              {tool.knownIssue.text}{" "}
+              <a
+                href={tool.knownIssue.link.href}
+                {...eventAttrs(`outbound`, { to: `issues`, item: slug, place: `body` })}
+                class={TEXT_LINK}
+              >
+                {tool.knownIssue.link.label}
+              </a>
+            </p>
+          )}
         </div>
         <p class="border-t border-subtle px-6 py-4 text-muted">
-          {TOOL_WORDS.rest}{" "}
+          {hasNotYet ? TOOL_WORDS.rest : TOOL_WORDS.notYetFooter}{" "}
           <a
             href={`https://github.com/${tool.repo}/issues`}
             {...eventAttrs(`outbound`, { to: `issues`, item: slug, place: `body` })}

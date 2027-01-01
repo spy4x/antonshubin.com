@@ -7,6 +7,7 @@ import { metaDescription } from "./work.ts"
 export const TOOL_PAGES = [
   `air-quality-sensor`,
   `caldav-mcp`,
+  `caldav-tasks-web`,
   `mig`,
   `oko`,
   `pursekin`,
@@ -22,6 +23,7 @@ export const TOOL_PAGE_UPDATED = `2026-12-31`
 export const MORE_TOOLS = {
   "air-quality-sensor": [`oko`, `zond`, `rostok`],
   "caldav-mcp": [`caldav-tasks-web`, `mig`, `dotfiles`],
+  "caldav-tasks-web": [`caldav-mcp`, `mig`, `preact-components`],
   mig: [`zond`, `caldav-mcp`, `rostok`],
   oko: [`zond`, `rostok`, `dotfiles`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
@@ -45,6 +47,7 @@ export const TOOL_WORDS = {
   works: `Works today`,
   notYet: `Not built yet`,
   rest: `The rest is on the`,
+  notYetFooter: `What is not built yet is on the`,
   openIssues: `open issues`,
   useIf: `Use it if`,
   skipIf: `Skip it if`,
@@ -130,6 +133,7 @@ export interface ToolEntry {
   fits?: readonly { text: string; href: string }[]
   works?: readonly string[]
   notYet?: readonly string[]
+  knownIssue?: { text: string; link: ToolLink }
   useIf?: readonly string[]
   dontUseIf?: readonly string[]
 }
