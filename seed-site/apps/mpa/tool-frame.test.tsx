@@ -4,6 +4,7 @@ import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Mig from "./routes/tools/mig.tsx"
+import Oko from "./routes/tools/oko.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
@@ -36,6 +37,7 @@ function site(
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/tools/mig", { component: view(Mig) })
+    .route("/tools/oko", { component: view(Oko) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolPage })
     .route("/llms.txt", { handler: llms })
@@ -94,6 +96,25 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/zond", "/tools/caldav-mcp", "/tools/rostok"],
+  },
+  oko: {
+    name: "oko",
+    h1: "One page for every self-hosted service, with its status and 30-day uptime from gatus.",
+    title: "oko: self-hosted status dashboard with Gatus uptime — Anton Shubin",
+    description:
+      "You list your services in one JSON file. oko renders them as one searchable page, and for each service that gatus watches, it shows whether it is up and…",
+    h2: [
+      "From config to card",
+      "What it is not",
+      "Quick start",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/zond", "/tools/rostok", "/tools/dotfiles"],
   },
   pursekin: {
     name: "Pursekin",

@@ -4,7 +4,14 @@ import { TOOLS } from "./tools.ts"
 import { metaDescription } from "./work.ts"
 
 /** The tools that have a page at `/tools/<slug>`. */
-export const TOOL_PAGES = [`air-quality-sensor`, `mig`, `pursekin`, `toread-today`, `zond`] as const
+export const TOOL_PAGES = [
+  `air-quality-sensor`,
+  `mig`,
+  `oko`,
+  `pursekin`,
+  `toread-today`,
+  `zond`,
+] as const
 export type ToolSlug = typeof TOOL_PAGES[number]
 
 /** The day the tool pages' content last changed: the sitemap's `lastmod`. Change it with it. */
@@ -14,6 +21,7 @@ export const TOOL_PAGE_UPDATED = `2026-12-31`
 export const MORE_TOOLS = {
   "air-quality-sensor": [`oko`, `zond`, `rostok`],
   mig: [`zond`, `caldav-mcp`, `rostok`],
+  oko: [`zond`, `rostok`, `dotfiles`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
   zond: [`oko`, `rostok`, `dotfiles`],

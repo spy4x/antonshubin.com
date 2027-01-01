@@ -256,3 +256,79 @@
 [data-zond-sim]:not(:has(#zond-a-metube option[data-down]:checked, #zond-a-ollama option[data-down]:checked, #zond-a-grafana option[data-down]:checked)) [data-if~=all-up] {
   display: revert-layer;
 }
+
+/* "From config to card" on /tools/oko (components/tools/oko-middle.tsx): state swap via `:has()`
+   and line-to-marker outline with no inline <style> (CSP style-src 'self') and no island. */
+#oko-config-to-card {
+  /* Capture the outer brand primary before the dark card-preview wrapper overrides `--color-primary`. */
+  --oko-highlight: var(--color-primary);
+}
+#oko-config-to-card [data-oko-state] {
+  display: none;
+}
+#oko-config-to-card:not(:has(#oko-state-down:checked, #oko-state-unknown:checked)) [data-oko-state=up],
+#oko-config-to-card:has(#oko-state-down:checked) [data-oko-state=down],
+#oko-config-to-card:has(#oko-state-unknown:checked) [data-oko-state=unknown] {
+  display: block;
+}
+#oko-config-entry {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#oko-config-entry [data-line] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+#oko-config-entry [data-line]::after {
+  content: attr(data-line) / "";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  border-radius: 9999px;
+  background: var(--color-foreground);
+  color: var(--color-canvas);
+  font: 600 0.75rem / 1 var(--font-sans);
+  text-indent: 0;
+}
+#oko-config-to-card [data-line]:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+}
+#oko-config-to-card:has([data-line="1"]:is(:hover, :focus-visible)) [data-oko-marker="1"],
+#oko-config-to-card:has([data-line="2"]:is(:hover, :focus-visible)) [data-oko-marker="2"],
+#oko-config-to-card:has([data-line="3"]:is(:hover, :focus-visible)) [data-oko-marker="3"],
+#oko-config-to-card:has([data-line="4"]:is(:hover, :focus-visible)) [data-oko-marker="4"],
+#oko-config-to-card:has([data-line="5"]:is(:hover, :focus-visible)) [data-oko-marker="5"],
+#oko-config-to-card:has([data-line="6"]:is(:hover, :focus-visible)) [data-oko-marker="6"] {
+  outline: 2px solid var(--oko-highlight);
+  outline-offset: 2px;
+}
+#oko-config-to-card [data-oko-marker-pos="1"] {
+  left: 19%;
+  top: 46%;
+}
+#oko-config-to-card [data-oko-marker-pos="2"] {
+  left: 4%;
+  top: 9%;
+}
+#oko-config-to-card [data-oko-marker-pos="3"] {
+  left: 33%;
+  top: 27%;
+}
+#oko-config-to-card [data-oko-marker-pos="4"] {
+  left: 7%;
+  top: 62%;
+}
+#oko-config-to-card [data-oko-marker-pos="5"] {
+  left: 17%;
+  top: 84%;
+}
+#oko-config-to-card [data-oko-marker-pos="6"] {
+  left: 57%;
+  top: 17%;
+}
