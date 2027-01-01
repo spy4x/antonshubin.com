@@ -4,7 +4,7 @@ import { TOOLS } from "./tools.ts"
 import { metaDescription } from "./work.ts"
 
 /** The tools that have a page at `/tools/<slug>`. */
-export const TOOL_PAGES = [`air-quality-sensor`, `pursekin`, `toread-today`] as const
+export const TOOL_PAGES = [`air-quality-sensor`, `mig`, `pursekin`, `toread-today`] as const
 export type ToolSlug = typeof TOOL_PAGES[number]
 
 /** The day the tool pages' content last changed: the sitemap's `lastmod`. Change it with it. */
@@ -13,6 +13,7 @@ export const TOOL_PAGE_UPDATED = `2026-12-31`
 /** The three tools "More tools" shows on each page, picked by hand. */
 export const MORE_TOOLS = {
   "air-quality-sensor": [`oko`, `zond`, `rostok`],
+  mig: [`zond`, `caldav-mcp`, `rostok`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
 } as const satisfies Record<ToolSlug, readonly (keyof typeof TOOLS)[]>
@@ -43,6 +44,8 @@ export const TOOL_WORDS = {
   builtOnRole: `, the`,
   licence: `Licence`,
   runsOn: `Runs on`,
+  version: `Version`,
+  on: ` on `,
   website: `Website`,
   live: `Live`,
   code: `Code`,
@@ -94,6 +97,10 @@ export interface ToolEntry {
   proofLinks?: readonly ToolLink[]
   website?: string
   repo?: string
+  version?: string
+  install?: string
+  registry?: string
+  registryUrl?: string
   programmingLanguage?: string
   runtime?: string
   builtOn?: keyof typeof TOOLS
@@ -101,9 +108,14 @@ export interface ToolEntry {
   deployable?: boolean
   appCategory?: string
   catalogSlug?: string
-  clip?: { caption: string; poster: ToolShot }
+  clip?: {
+    title?: string
+    caption: string
+    poster: ToolShot
+    video?: { duration: string; uploadDate: string }
+  }
   screenshots?: readonly ToolShot[]
-  features?: readonly { title: string; text: string }[]
+  features?: readonly { title: string; text: string; shot?: ToolShot }[]
   fits?: readonly { text: string; href: string }[]
   works?: readonly string[]
   notYet?: readonly string[]
@@ -144,6 +156,7 @@ export function toolJsonLd(
   slug: ToolSlug,
   origin: string,
   licence: string | undefined,
+  version?: string,
 ): Record<string, unknown>[] {
   const tool = toolEntry(slug)
   const url = `${origin}/tools/${slug}`
@@ -167,6 +180,7 @@ export function toolJsonLd(
       "codeRepository": repository,
       ...(tool.programmingLanguage ? { "programmingLanguage": tool.programmingLanguage } : {}),
       ...(licence ? { "license": `https://spdx.org/licenses/${licence}` } : {}),
+      ...(version ? { "version": version } : {}),
       ...(still ? { "image": `${origin}${still.src}` } : {}),
       ...(tool.website ? { "sameAs": [repository, tool.website] } : {}),
     })
@@ -177,8 +191,22 @@ export function toolJsonLd(
       "@type": `SoftwareApplication`,
       "@id": `${id}#app`,
       "applicationCategory": tool.appCategory,
-      "url": tool.live.href,
+      "url": tool.live.href.startsWith(`/`) ? `${origin}${tool.live.href}` : tool.live.href,
       ...(tool.website ? { "sameAs": [tool.website] } : {}),
+    })
+  }
+  if (tool.clip?.video) {
+    nodes.push({
+      "@context": `https://schema.org`,
+      "@type": `VideoObject`,
+      "@id": `${id}#demo`,
+      "name": tool.clip.title ?? tool.name,
+      "description": tool.clip.caption,
+      "thumbnailUrl": `${origin}${tool.clip.poster.src}`,
+      "contentUrl": `${origin}/video/tools/${slug}/demo.mp4`,
+      "uploadDate": tool.clip.video.uploadDate,
+      "duration": tool.clip.video.duration,
+      ...(repository ? { "about": { "@id": `${id}#tool` } } : {}),
     })
   }
   return nodes

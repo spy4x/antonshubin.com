@@ -169,6 +169,78 @@ export const TOOLS = {
     install: `docker pull antonshubin/mig:v2.2.2`,
     latestFrom: `https://hub.docker.com/v2/repositories/antonshubin/mig/tags?page_size=100`,
     media: clip(`mig`, `Booking a meeting with mig`),
+    pageTitle: `mig: tiny self-hosted meeting scheduler`,
+    summary:
+      `миг (moment) — tiny self-hosted meeting scheduler, built on web standards. One owner, one link, no database. It stores bookings in a JSON file and emails both of you a calendar invite and a cancel link. You can also have mig add bookings to your CalDAV calendar.`,
+    headline: `One owner, one link, no database.`,
+    lede:
+      `A visitor picks a free slot, and you both get an email with a calendar invite and a cancel link.`,
+    repo: `spy4x/mig`,
+    registry: `Docker Hub`,
+    registryUrl: `https://hub.docker.com/r/antonshubin/mig`,
+    runtime: `Deno, in Docker or as a standalone binary`,
+    programmingLanguage: `TypeScript`,
+    deployable: true,
+    appCategory: `BusinessApplication`,
+    useIf: [`You want one booking link for yourself.`],
+    dontUseIf: [
+      `You need teams, payments, several event types, other calendar events to block slots or thousands of bookings a day.`,
+    ],
+    features: [
+      {
+        title: `Nothing to operate`,
+        text:
+          `One small container, bookings in one JSON file you can cat and back up. No database, no accounts, no admin UI.`,
+      },
+      {
+        title: `Config is code`,
+        text:
+          `Working hours, days off, slot length and the meeting link are environment variables. Change them, restart, done.`,
+      },
+      {
+        title: `Both clocks, everywhere`,
+        text:
+          `Guests see times in their own time zone. Your emails show your time and the guest's side by side.`,
+      },
+      {
+        title: `Invite and cancel built in`,
+        text:
+          `Every confirmation carries an .ics invite and a cancel link. Optional push notifications through NTFY. You can also have mig add bookings to your CalDAV calendar and remove them when cancelled.`,
+        shot: {
+          src: `/img/tools/mig/email-confirmation.webp`,
+          srcset:
+            `/img/tools/mig/email-confirmation-760.webp 760w, /img/tools/mig/email-confirmation.webp 1200w`,
+          alt:
+            `The guest's confirmation email: subject "Booking confirmed", the meeting's date and time in Berlin time, the meeting link, a note about the attached calendar invite, and a cancel link.`,
+          width: 1200,
+          height: 987,
+        },
+      },
+      {
+        title: `No stranger's text in the guest's inbox`,
+        text:
+          `Anyone can type any address into the form, so mail to that address says only when the meeting is, with whom, where and how to cancel. The name, the notes and the cancel reason reach you alone.`,
+      },
+      {
+        title: `Embeds anywhere`,
+        text:
+          `/embed drops the whole flow into an iframe on your site, resizes itself and takes your site's theme with ?theme=.`,
+      },
+    ],
+    clip: {
+      title: `Booking a meeting with mig`,
+      caption:
+        `49\u00a0s, with captions and music: a guest picks a day and a time shown in their own time zone, types a name and an email, books with one click, and you both get an email with the meeting link, a cancel link and a calendar invite.`,
+      poster: {
+        src: `/video/tools/mig/poster.webp`,
+        srcset: `/video/tools/mig/poster-640.webp 640w, /video/tools/mig/poster.webp 1280w`,
+        alt:
+          `mig's booking page: Book a meeting with Jane Doe, a 30-minute call, with step 1, Choose a date, above the October 2026 calendar.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT49S`, uploadDate: `2026-10-22` },
+    },
   },
   rostok: {
     name: `rostok`,

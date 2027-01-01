@@ -6,13 +6,18 @@ import { upperFirst } from "../../content/case-page.ts"
 import { BOOK_HREF, BOOK_LABEL, requireOffer } from "../../content/home.ts"
 import { MORE_TOOLS, TOOL_WORDS, type ToolEntry, type ToolSlug } from "../../content/tool-page.ts"
 import { TOOLS } from "../../content/tools.ts"
+import { TOOLS_WORDS } from "../../content/tools-page.ts"
+import CopyButton from "../../islands/copy-button.tsx"
 import { Band } from "../band.tsx"
 import { ARROW, TEXT_LINK } from "../home-section.tsx"
 import { LINE_LINK } from "./tool-hero.tsx"
 
-/** The "Use it yourself" body: the paid cloud or your own server, else the archive note. */
-function Yourself({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Element {
+/** The "Use it yourself" body: the paid cloud or your own server, else the licence or archive note. */
+function Yourself(
+  { slug, tool, licence }: { slug: ToolSlug; tool: ToolEntry; licence?: string },
+): JSX.Element {
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `band` })
+  const installId = `band-install-${slug}`
   return (
     <>
       {tool.live && tool.selfHost
@@ -27,7 +32,37 @@ function Yourself({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Elem
             </a>.
           </p>
         )
-        : <p class="mt-2 text-muted">{TOOL_WORDS.archived}</p>}
+        : (
+          <p class="mt-2 text-muted">
+            {tool.status === `archived`
+              ? TOOL_WORDS.archived
+              : licence
+              ? `The code is on GitHub under the ${licence} licence.`
+              : `The code is on GitHub.`}
+          </p>
+        )}
+      {tool.install && tool.registry && tool.version && (
+        <div data-install class="mt-3 text-sm">
+          <p id={`${installId}-label`} class="text-muted">{TOOLS_WORDS.install}</p>
+          <div
+            role="group"
+            aria-labelledby={`${installId}-label`}
+            class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2"
+          >
+            <code class="wrap-anywhere">{tool.install}</code>
+            <CopyButton
+              textToCopy={tool.install}
+              text={TOOLS_WORDS.copy}
+              aria-label={`${TOOLS_WORDS.copyName} ${tool.name}`}
+              class="min-w-32"
+              {...eventAttrs(`tool-install-copy`, { item: slug })}
+            />
+          </div>
+          <p class="mt-1 text-muted">
+            {`${TOOLS_WORDS.from} ${tool.registry}, ${TOOLS_WORDS.pinned} ${tool.version}.`}
+          </p>
+        </div>
+      )}
       {tool.repo && (
         <p>
           <a href={`https://github.com/${tool.repo}`} {...outbound(`github`)} class={LINE_LINK}>
@@ -44,7 +79,12 @@ function Yourself({ slug, tool }: { slug: ToolSlug; tool: ToolEntry }): JSX.Elem
  * catalog item's price or one sentence, then Book and the way to the offer or the services.
  */
 export function ToolBand(
-  { slug, tool, scheduleUrl }: { slug: ToolSlug; tool: ToolEntry; scheduleUrl?: string },
+  { slug, tool, licence, scheduleUrl }: {
+    slug: ToolSlug
+    tool: ToolEntry
+    licence?: string
+    scheduleUrl?: string
+  },
 ): JSX.Element {
   const offer = tool.catalogSlug ? requireOffer(tool.catalogSlug) : undefined
   const more = offer
@@ -58,7 +98,7 @@ export function ToolBand(
       <div class="mt-6 grid gap-8 sm:grid-cols-2">
         <section aria-labelledby="use-yourself">
           <h3 id="use-yourself" class="text-xl font-semibold">{TOOL_WORDS.yourself}</h3>
-          <Yourself slug={slug} tool={tool} />
+          <Yourself slug={slug} tool={tool} licence={licence} />
         </section>
         <section aria-labelledby="have-me-build">
           <h3 id="have-me-build" class="text-xl font-semibold">{TOOL_WORDS.build}</h3>

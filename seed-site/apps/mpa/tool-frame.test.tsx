@@ -3,6 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
+import Mig from "./routes/tools/mig.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
@@ -33,6 +34,7 @@ function site(
     .use(pageMiddleware({ ...config, ...overrides }, fetcher, () => false))
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
+    .route("/tools/mig", { component: view(Mig) })
     .route("/tools/:slug", { handler: toolPage })
     .route("/llms.txt", { handler: llms })
     .route("/sitemap.xml", { handler: sitemap })
@@ -71,6 +73,25 @@ const EXPECTED = {
     h2: ["Facts", "Two ways to use it", "More tools"],
     nodes: ["SoftwareSourceCode"],
     more: ["/tools/oko", "/tools/zond", "/tools/rostok"],
+  },
+  mig: {
+    name: "mig",
+    h1: "One owner, one link, no database.",
+    title: "mig: tiny self-hosted meeting scheduler — Anton Shubin",
+    description:
+      "A visitor picks a free slot, and you both get an email with a calendar invite and a cancel link.",
+    h2: [
+      "Try it here",
+      "Why mig",
+      "Embed it",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/zond", "/tools/caldav-mcp", "/tools/rostok"],
   },
   pursekin: {
     name: "Pursekin",
