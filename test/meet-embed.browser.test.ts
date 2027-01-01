@@ -770,8 +770,11 @@ for (const width of [390, 1440]) {
         const calendar = await popup
         assertEquals(calendar.url(), scheduleUrl)
         await calendar.close()
+        await page.bringToFront()
         await page.keyboard.press("Tab")
+        assertEquals(await focused(), "#brief")
         await page.keyboard.press("Enter")
+        await page.waitForURL(/#brief$/, { timeout: WAIT_MS })
         assertEquals(new URL(page.url()).hash, "#brief")
       } else {
         await page.keyboard.press("Tab")
