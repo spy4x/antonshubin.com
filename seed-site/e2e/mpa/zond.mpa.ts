@@ -227,10 +227,34 @@ test("problem diagram swaps narrow/wide sources with >=12 px labels, and quick s
     await img.evaluate((el: HTMLImageElement) =>
       el.complete ? null : new Promise((ok) => (el.onload = ok))
     )
-    const { src, shown } = await img.evaluate((el: HTMLImageElement) => ({
-      src: new URL(el.currentSrc).pathname,
-      shown: el.getBoundingClientRect().width,
-    }))
+    const { src, shown, bg } = await img.evaluate((el: HTMLImageElement) => {
+      let cur: HTMLElement | null = el.parentElement
+      let bg = ""
+      while (cur) {
+        const c = getComputedStyle(cur).backgroundColor
+        if (c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") {
+          bg = c
+          break
+        }
+        cur = cur.parentElement
+      }
+      return {
+        src: new URL(el.currentSrc).pathname,
+        shown: el.getBoundingClientRect().width,
+        bg,
+      }
+    })
+    // The dark-mode SVGs must sit on a dark surface even in light mode.
+    const oklch = bg.match(/^oklch\(([\d.]+)/)
+    const rgb = bg.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+    if (oklch) {
+      expect(Number(oklch[1]), `diagram bg ${bg}`).toBeLessThan(0.25)
+    } else if (rgb) {
+      expect((Number(rgb[1]) + Number(rgb[2]) + Number(rgb[3])) / 3, `diagram bg ${bg}`)
+        .toBeLessThan(50)
+    } else {
+      throw new Error(`unexpected diagram backgroundColor: ${bg}`)
+    }
     if (width === 1440) {
       expect(src).toBe("/img/tools/zond/diagram.svg")
       continue

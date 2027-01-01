@@ -49,24 +49,29 @@ export function ProblemPicture(): JSX.Element {
         The problem, in one picture
       </h2>
       <figure class="mt-6">
-        {/* Below 640px the wide diagram's labels shrink to about 5px, so a phone gets the same diagram stacked in one column at about its own size. */}
-        <picture>
-          <source
-            media="(max-width: 639px)"
-            srcset={DIAGRAM.narrow.src}
-            width={DIAGRAM.narrow.width}
-            height={DIAGRAM.narrow.height}
-          />
-          <img
-            src={DIAGRAM.src}
-            alt={DIAGRAM.alt}
-            width={DIAGRAM.width}
-            height={DIAGRAM.height}
-            loading="lazy"
-            decoding="async"
-            class="mx-auto block h-auto w-full max-w-[800px] max-sm:max-w-[400px]"
-          />
-        </picture>
+        {/* Below 640px the wide diagram's labels shrink to about 5px, so a phone gets the same diagram stacked in one column at about its own size. The SVGs use dark-mode fills on a transparent ground, so they sit on a dark plate in both themes. */}
+        <div
+          data-theme="ink"
+          class="dark mx-auto max-w-[800px] max-sm:max-w-[400px] rounded-xl border border-subtle bg-canvas p-2 sm:p-4"
+        >
+          <picture>
+            <source
+              media="(max-width: 639px)"
+              srcset={DIAGRAM.narrow.src}
+              width={DIAGRAM.narrow.width}
+              height={DIAGRAM.narrow.height}
+            />
+            <img
+              src={DIAGRAM.src}
+              alt={DIAGRAM.alt}
+              width={DIAGRAM.width}
+              height={DIAGRAM.height}
+              loading="lazy"
+              decoding="async"
+              class="block h-auto w-full"
+            />
+          </picture>
+        </div>
         <figcaption class="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
           Put an SSO proxy such as Authelia or Authentik in front of your services, and an outside
           monitor like Gatus sees a <code>302</code>{" "}
