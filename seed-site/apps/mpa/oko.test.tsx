@@ -156,6 +156,22 @@ describe("/tools/oko", () => {
     }
   })
 
+  it("shows the focus hint immediately above #oko-config-entry and keeps valid JSON", async () => {
+    const { main } = await renderOko()
+    const hint = main.match(
+      /<p id="oko-config-hint"[^>]*>([\s\S]*?)<\/p>\s*<div[^>]*role="group"[^>]*aria-labelledby="oko-config-entry-file"/,
+    )
+    expect(hint, "no #oko-config-hint immediately above #oko-config-entry").not.toBeNull()
+    expect(visibleText(hint![1]).trim()).toBe(
+      "Hover or focus a line to see its field on the card.",
+    )
+    expect(main.indexOf(`id="oko-config-hint"`)).toBeLessThan(
+      main.indexOf(`id="oko-config-entry"`),
+    )
+    const entry = JSON.parse(codeText(main, "oko-config-entry"))
+    expect(entry.name).toBe("Audiobooks")
+  })
+
   it("keeps valid JSON in the config entry and quick start config, and matches 6 markers to 6 legend items", async () => {
     const { main } = await renderOko()
     const entry = JSON.parse(codeText(main, "oko-config-entry"))

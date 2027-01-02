@@ -226,6 +226,9 @@ export function ConfigToCard() {
           </p>
         </div>
         <div class="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
+          <p id="oko-config-hint" class="mb-2 text-sm text-graphite">
+            Hover or focus a line to see its field on the card.
+          </p>
           <CodeBlock
             id="oko-config-entry"
             file="config.json (one service)"

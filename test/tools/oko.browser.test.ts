@@ -155,6 +155,18 @@ for (const width of [390, 1440]) {
       const page = await newPage(browser, { viewport: { width, height: 900 } })
       try {
         await page.goto(`${site.origin}/tools/oko`, { waitUntil: "load" })
+        const hint = page.locator("#oko-config-hint")
+        assert(await hint.isVisible(), "#oko-config-hint is not visible")
+        assertEquals(
+          (await hint.textContent())?.trim(),
+          "Hover or focus a line to see its field on the card.",
+        )
+        const hintBox = await hint.boundingBox()
+        const entryBox = await page.locator("#oko-config-entry").boundingBox()
+        assert(
+          hintBox && entryBox && hintBox.y + hintBox.height <= entryBox.y,
+          "#oko-config-hint is not above #oko-config-entry",
+        )
         const found = await page.locator("#oko-config-entry").evaluate(
           (code) => {
             const pre = code.closest("pre")!
@@ -242,6 +254,81 @@ Deno.test("hovering a config line, or focusing it from the keyboard, outlines it
       await page.keyboard.press("Shift+Tab")
       await page.keyboard.press("Tab")
       assertEquals(await outline(), "solid", "focus")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("opening the card lightbox counts only the visible state image and never pages to hidden states (#837)", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 1440, height: 900 },
+    })
+    try {
+      await page.goto(`${site.origin}/tools/oko`, { waitUntil: "networkidle" })
+      await page.locator("#config-to-card").scrollIntoViewIfNeeded()
+      await page.locator(
+        "section[aria-labelledby=config-to-card] img[data-oko-state=up]",
+      ).click({ timeout: WAIT_MS })
+      const dialog = page.getByRole("dialog", { name: "Screenshot viewer" })
+      await dialog.waitFor({ state: "visible", timeout: WAIT_MS })
+      const dialogImg = dialog.locator("img")
+      assert(
+        (await dialogImg.getAttribute("src"))?.includes("card-up.webp"),
+        `Up lightbox showed ${await dialogImg.getAttribute("src")}`,
+      )
+      assertEquals(
+        await dialog.getByRole("button", { name: "Next screenshot" }).count(),
+        0,
+        "Up lightbox should not offer Next screenshot for hidden states",
+      )
+      assert(
+        !(await dialog.textContent())?.includes(" of "),
+        `Up lightbox showed a multi-image counter: ${await dialog
+          .textContent()}`,
+      )
+      await dialog.getByRole("button", { name: "Close" }).click()
+      await dialog.waitFor({ state: "hidden", timeout: WAIT_MS })
+
+      await page.locator("label", { hasText: "Down" }).click({
+        timeout: WAIT_MS,
+      })
+      await page.waitForFunction(
+        () => {
+          const img = document.querySelector<HTMLImageElement>(
+            "section[aria-labelledby=config-to-card] img[data-oko-state=down]",
+          )
+          return img?.complete && img.naturalWidth > 0 && img.checkVisibility()
+        },
+        undefined,
+        { timeout: WAIT_MS },
+      )
+      await page.locator(
+        "section[aria-labelledby=config-to-card] img[data-oko-state=down]",
+      ).click({ timeout: WAIT_MS })
+      await dialog.waitFor({ state: "visible", timeout: WAIT_MS })
+      assert(
+        (await dialogImg.getAttribute("src"))?.includes("card-down.webp"),
+        `Down lightbox showed ${await dialogImg.getAttribute("src")}`,
+      )
+      assertEquals(
+        await dialog.getByRole("button", { name: "Next screenshot" }).count(),
+        0,
+        "Down lightbox should not offer Next screenshot for hidden states",
+      )
+      assert(
+        !(await dialog.textContent())?.includes(" of "),
+        `Down lightbox showed a multi-image counter: ${await dialog
+          .textContent()}`,
+      )
+      await dialog.getByRole("button", { name: "Close" }).click()
     } finally {
       await page.close()
     }
