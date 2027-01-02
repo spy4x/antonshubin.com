@@ -57,18 +57,18 @@ export function RunExample({ id, repo }: { id: string; repo: string }): JSX.Elem
       <div
         role="group"
         aria-labelledby={`${id}-label`}
-        class="mt-2 flex items-start gap-3 rounded-lg border border-subtle bg-surface px-3 py-2.5"
+        class="mt-2 flex items-start gap-3 rounded-lg border border-subtle bg-surface px-3 py-3"
       >
         {
-          /* Each line wraps inside the box with a 2ch hanging indent, like a
+          /* Each line wraps inside the box with a hanging indent, like a
           blog code block, and a long token breaks anywhere, so nothing hides
           past the right edge. The "\n" between the line spans keeps the
           copied text; a flex column draws nothing for it. */
         }
-        <pre class="min-w-0 flex-1 whitespace-pre-wrap py-1.5 text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]"><code id={id} class="flex flex-col">{TS_LIBS_QUICK_START.split("\n").map((line, i) => (
+        <pre class="min-w-0 flex-1 whitespace-pre-wrap py-1 text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]"><code id={id} class="flex flex-col">{TS_LIBS_QUICK_START.split("\n").map((line, i) => (
           <Fragment key={i}>
             {i > 0 && "\n"}
-            <span class="pl-[2ch] -indent-[2ch]">{line}</span>
+            <span class="ps-4 -indent-4">{line}</span>
           </Fragment>
         ))}</code></pre>
         <CopyButton
@@ -107,7 +107,7 @@ function PackageItem({ pkg, open }: { pkg: TsLibsPackage; open: boolean }): JSX.
       open={open}
       id={`package-${pkg.name}`}
       data-package={pkg.name}
-      class="group/pkg scroll-mt-24"
+      class="group/pkg scroll-mt-16"
     >
       {
         /* Umami counts a click on the element that carries the event, so the
@@ -127,11 +127,11 @@ function PackageItem({ pkg, open }: { pkg: TsLibsPackage; open: boolean }): JSX.
             <WithCode text={pkg.holds} />
           </span>
         </h3>
-        <span class="max-w-[32%] shrink-0 pt-0.5 text-sm text-muted">
+        <span class="max-w-[32%] shrink-0 pt-1 text-sm text-muted">
           {pkg.runsOn}
         </span>
         <IconChevronDown
-          class="mt-0.5 size-5 shrink-0 text-muted motion-safe:transition-transform group-open/pkg:rotate-180"
+          class="mt-1 size-5 shrink-0 text-muted motion-safe:transition-transform group-open/pkg:rotate-180"
           aria-hidden="true"
         />
       </summary>
@@ -207,7 +207,7 @@ export function Reasons(): JSX.Element {
       <h2 id="why" class="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
         Why ts-libs
       </h2>
-      <ul class="mt-6 grid gap-5 sm:grid-cols-2">
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2">
         {tsLibsReasons.map((r) => (
           <li key={r.title}>
             <Card data-reason class="h-full p-6">

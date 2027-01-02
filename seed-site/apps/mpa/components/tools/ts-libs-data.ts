@@ -1,4 +1,4 @@
-// The ts-libs page's own content (#459): every package with its README table
+// The ts-libs page's own content: every package with its README table
 // line and one example from its docs, and the README's "Why ts-libs"
 // points. Every string is copied from the ts-libs repository at
 // `TS_LIBS_TAG`.
