@@ -11,7 +11,6 @@ import { handler as rss } from "./routes/rss.xml.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
 import { blogLinkMiddleware } from "./blog.ts"
-import { postShotSizes, sizePictures } from "./body-pictures.ts"
 import { renderBlogBody } from "@server/blog/render.ts"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { SITE_NAME } from "./brand.ts"
@@ -396,6 +395,8 @@ describe("a blog post", () => {
       /<nav aria-label="Breadcrumb"[\s\S]*?href="\/blog"[\s\S]*?href="\/blog\?topic=Engineering"/,
     )
     expect(body).toMatch(/<h1[^>]*>\s*Cron jobs without a cron\s*<\/h1>/)
+    // The description stands under the title, as on the old website.
+    expect(body).toMatch(/<\/h1>\s*<p[^>]*>How the worker runs repeating jobs\.<\/p>/)
     expect(text).toContain(
       `Published 20 Oct 2026 · Updated 22 Oct 2026 · 4 min read · Ada Lovelace`,
     )
@@ -406,13 +407,13 @@ describe("a blog post", () => {
     expect(body).toContain(`<p>The worker <strong>wakes</strong> every second.</p>`)
   })
 
-  it("links a body picture from /shots/ to its file, with its width and height (#2322)", async () => {
+  it("links a body picture from /shots/ to its file (#2322)", async () => {
     const { segments } = renderBlogBody(`![The palette](/shots/palette-dark-800.webp)`)
     const post = { ...FULL, segments }
     const { body } = await blogSite(answers(post)).then(({ get }) => get("/blog/cron-jobs"))
 
     expect(body).toMatch(
-      /<a href="\/shots\/palette-dark-800\.webp"[^>]*><img [^>]* width="800" height="605"[^>]*><\/a>/,
+      /<a href="\/shots\/palette-dark-800\.webp"[^>]*><img [^>]*><\/a>/,
     )
   })
 
@@ -458,11 +459,6 @@ describe("a blog post", () => {
 
     expect(code.body).toContain(`<!--island:`)
     expect(preview.body).not.toContain(`<!--island:`)
-  })
-
-  it("sizes a real picture of the shots folder", async () => {
-    expect(sizePictures(`<img src="/shots/palette-dark-800.webp" alt="">`, await postShotSizes()))
-      .toContain(`width="800" height="605"`)
   })
 
   it("answers 404 for a post written in another language, at its own address and at the English one (#974)", async () => {
@@ -734,6 +730,8 @@ describe("a blog post", () => {
     const { body } = await get("/blog/cron-jobs")
 
     expect(body).toContain(`data-e2e="post-subscribe-email"`)
+    // A post's text links to the block by this id.
+    expect(body).toContain(`<h2 id="post-news"`)
     expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
     expect(body).not.toContain(`data-e2e="cta-github"`)
   })

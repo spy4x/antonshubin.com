@@ -23,7 +23,6 @@ export const BLOG_PATH = `/blog`
 /** The RSS feed of the blog's newest posts. */
 export const RSS_PATH = `/rss.xml`
 
-// Seed's own site: see docs/start-a-product.md
 /** The blog's name in English, as the feed and the sitemap call it. */
 export const BLOG_NAME = siteEnglishText().t(`Blog.name`, { site: SITE_NAME })
 

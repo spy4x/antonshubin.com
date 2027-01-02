@@ -3,9 +3,9 @@ import { describe, it } from "@std/testing/bdd"
 import { HttpError } from "@spy4x/preact-server"
 import { seedPostFiles } from "./seed-post-files.ts"
 
-// The posts' own folders hold no pictures, so these read two folders of the website's files.
+// The posts' own folders hold no pictures, so these read the website's files and the test pictures.
 const STATIC = new URL(`./static/`, import.meta.url)
-const SHOTS = new URL(`./static/shots/`, import.meta.url)
+const SHOTS = new URL(`./testdata/shots/`, import.meta.url)
 
 const request = (name: string) => new Request(`https://www.example.com/blog/covers/${name}`)
 

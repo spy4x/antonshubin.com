@@ -18,12 +18,10 @@ Deno.test("check:all checks each root once and keeps standalone test grants", as
     const roots = [
       "apps",
       "bench",
-      "docs/screenshots",
       "e2e",
       "i18n",
       "infra/scripts",
       "libs",
-      "media/demo/recipe",
       "tests",
     ]
     for (const root of roots) await Deno.mkdir(`${cwd}/${root}`, { recursive: true })

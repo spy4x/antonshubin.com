@@ -328,124 +328,132 @@ export async function upsertSeedPosts(
   now = new Date(),
   log: Logger = createLogger({ fields: { service: `blog` } }),
 ): Promise<number> {
+  const written = await sql.begin((tx) => writeSeedPosts(tx, posts, now, log))
+  // A scheduled post gets its job at its time, a live one with a pending newsletter at once.
+  await queueDueBlogJobs(sql)
+  return written
+}
+
+/** The writes of {@link upsertSeedPosts} in the caller's transaction, which queues the jobs. */
+export async function writeSeedPosts(
+  tx: postgres.TransactionSql,
+  posts: readonly SeedPost[],
+  now: Date,
+  log: Logger,
+): Promise<number> {
   const ordered = [...posts].sort((a, b) =>
     Number(a.translationOf !== null) - Number(b.translationOf !== null)
   )
   const fileSlugs = new Set(posts.map(({ fields }) => fields.slug))
   const skipped = new Set<string>()
-  const written = await sql.begin(async (tx) => {
-    let count = 0
-    for (const post of ordered) {
-      const [existing] = await tx<(StoredPost & { id: string })[]>`
-        SELECT id, slug, title, seo_title, description, tldr, topic, cover_url, cover_alt,
-          cover_file, intro, related_feature, author_url, body_md, language, translation_of,
-          status, publish_at, published_at, author_name, newsletter_list, newsletter_sent_at,
-          crossposted_at
-        FROM blog_posts WHERE id = ${postNamed(tx, post.fields.slug)}
-        FOR UPDATE
-      `
-      const skip = (why: string) => {
-        log.warn(`Seed post file skipped`, { file: post.file, why })
-        skipped.add(post.fields.slug)
-      }
-      if (!existing) {
-        const [held] = await tx`SELECT 1 FROM blog_posts WHERE slug = ${post.fields.slug}`
-        if (held) {
-          skip(`an operator's own post holds the slug "${post.fields.slug}"`)
-          continue
-        }
-      } else if (existing.slug !== post.fields.slug && fileSlugs.has(existing.slug)) {
-        skip(`its post moved to "${existing.slug}", whose own file owns it`)
+  let count = 0
+  for (const post of ordered) {
+    const [existing] = await tx<(StoredPost & { id: string })[]>`
+      SELECT id, slug, title, seo_title, description, tldr, topic, cover_url, cover_alt,
+        cover_file, intro, related_feature, author_url, body_md, language, translation_of,
+        status, publish_at, published_at, author_name, newsletter_list, newsletter_sent_at,
+        crossposted_at
+      FROM blog_posts WHERE id = ${postNamed(tx, post.fields.slug)}
+      FOR UPDATE
+    `
+    const skip = (why: string) => {
+      log.warn(`Seed post file skipped`, { file: post.file, why })
+      skipped.add(post.fields.slug)
+    }
+    if (!existing) {
+      const [held] = await tx`SELECT 1 FROM blog_posts WHERE slug = ${post.fields.slug}`
+      if (held) {
+        skip(`an operator's own post holds the slug "${post.fields.slug}"`)
         continue
       }
-      let translationOf: string | null = null
-      if (post.translationOf !== null) {
-        const [original] = await tx<Pick<BlogPostRow, `id`>[]>`
-          SELECT id FROM blog_posts WHERE id = ${postNamed(tx, post.translationOf)}
-        `
-        if (!original || skipped.has(post.translationOf)) {
-          skip(`its original "${post.translationOf}" is not a post loaded from a file`)
-          continue
-        }
-        translationOf = original.id
-      }
-      const live = post.publishAt <= now
-      const mailed = existing?.newsletterSentAt ?? null
-      const wanted: StoredPost = {
-        // A renamed post keeps the operator's slug: its file's is its old address now.
-        slug: existing?.slug ?? post.fields.slug,
-        title: post.fields.title,
-        seoTitle: post.fields.seoTitle,
-        description: post.fields.description,
-        tldr: post.fields.tldr,
-        topic: post.fields.topic,
-        coverUrl: post.fields.coverUrl,
-        coverAlt: post.fields.coverAlt,
-        coverFile: post.coverFile,
-        intro: post.fields.intro,
-        relatedFeature: post.fields.relatedFeature,
-        authorUrl: post.fields.authorUrl,
-        bodyMd: post.fields.bodyMd,
-        language: post.fields.language,
-        translationOf,
-        status: live ? `published` : `scheduled`,
-        publishAt: post.publishAt,
-        publishedAt: live ? post.publishAt : null,
-        authorName: post.author,
-        newsletterList: mailed
-          ? existing?.newsletterList ?? null
-          : post.newsletter
-          ? DEFAULT_SUBSCRIBER_LIST
-          : null,
-        newsletterSentAt: mailed ?? (post.newsletter ? null : now),
-        // As the newsletter: settled at once unless the file asks for the cross-post.
-        crosspostedAt: existing?.crosspostedAt ?? (post.devto ? null : now),
-      }
-      if (existing && same(existing, wanted)) continue
-      const w = wanted
-      const id = existing?.id ?? uuidV7()
-      if (existing) {
-        await tx`
-          UPDATE blog_posts SET
-            title = ${w.title}, seo_title = ${w.seoTitle}, description = ${w.description},
-            tldr = ${w.tldr}::text[], topic = ${w.topic}, cover_url = ${w.coverUrl},
-            cover_alt = ${w.coverAlt}, cover_file = ${w.coverFile}, intro = ${w.intro},
-            related_feature = ${w.relatedFeature}, author_url = ${w.authorUrl},
-            body_md = ${w.bodyMd}, language = ${w.language},
-            translation_of = ${w.translationOf}, status = ${w.status}, publish_at = ${w.publishAt},
-            published_at = ${w.publishedAt}, author_name = ${w.authorName},
-            newsletter_list = ${w.newsletterList}, newsletter_sent_at = ${w.newsletterSentAt},
-            crossposted_at = ${w.crosspostedAt}, updated_at = ${now}, version = version + 1
-          WHERE id = ${id}
-        `
-      } else {
-        // A post that went live was written then.
-        const writtenAt = live ? post.publishAt : now
-        await tx`
-          INSERT INTO blog_posts (
-            id, slug, title, seo_title, description, tldr, topic, cover_url, cover_alt, cover_file,
-            intro, related_feature, author_url, body_md, language, translation_of, status,
-            publish_at, published_at, author_id, author_name, newsletter_list, newsletter_sent_at,
-            crossposted_at, created_at, updated_at
-          ) VALUES (
-            ${id}, ${w.slug}, ${w.title}, ${w.seoTitle}, ${w.description},
-            ${w.tldr}::text[], ${w.topic}, ${w.coverUrl}, ${w.coverAlt}, ${w.coverFile},
-            ${w.intro}, ${w.relatedFeature}, ${w.authorUrl}, ${w.bodyMd}, ${w.language},
-            ${w.translationOf}, ${w.status}, ${w.publishAt}, ${w.publishedAt}, NULL,
-            ${w.authorName}, ${w.newsletterList}, ${w.newsletterSentAt}, ${w.crosspostedAt},
-            ${writtenAt}, ${writtenAt}
-          )
-        `
-      }
-      // Seed's own posts are real (seedsaas.com): a live one that changed is announced.
-      if (live) await queueBlogIndexNow(tx, id)
-      count++
+    } else if (existing.slug !== post.fields.slug && fileSlugs.has(existing.slug)) {
+      skip(`its post moved to "${existing.slug}", whose own file owns it`)
+      continue
     }
-    return count
-  })
-  // A scheduled post gets its job at its time, a live one with a pending newsletter at once.
-  await queueDueBlogJobs(sql)
-  return written
+    let translationOf: string | null = null
+    if (post.translationOf !== null) {
+      const [original] = await tx<Pick<BlogPostRow, `id`>[]>`
+        SELECT id FROM blog_posts WHERE id = ${postNamed(tx, post.translationOf)}
+      `
+      if (!original || skipped.has(post.translationOf)) {
+        skip(`its original "${post.translationOf}" is not a post loaded from a file`)
+        continue
+      }
+      translationOf = original.id
+    }
+    const live = post.publishAt <= now
+    const mailed = existing?.newsletterSentAt ?? null
+    const wanted: StoredPost = {
+      // A renamed post keeps the operator's slug: its file's is its old address now.
+      slug: existing?.slug ?? post.fields.slug,
+      title: post.fields.title,
+      seoTitle: post.fields.seoTitle,
+      description: post.fields.description,
+      tldr: post.fields.tldr,
+      topic: post.fields.topic,
+      coverUrl: post.fields.coverUrl,
+      coverAlt: post.fields.coverAlt,
+      coverFile: post.coverFile,
+      intro: post.fields.intro,
+      relatedFeature: post.fields.relatedFeature,
+      authorUrl: post.fields.authorUrl,
+      bodyMd: post.fields.bodyMd,
+      language: post.fields.language,
+      translationOf,
+      status: live ? `published` : `scheduled`,
+      publishAt: post.publishAt,
+      publishedAt: live ? post.publishAt : null,
+      authorName: post.author,
+      newsletterList: mailed
+        ? existing?.newsletterList ?? null
+        : post.newsletter
+        ? DEFAULT_SUBSCRIBER_LIST
+        : null,
+      newsletterSentAt: mailed ?? (post.newsletter ? null : now),
+      // As the newsletter: settled at once unless the file asks for the cross-post.
+      crosspostedAt: existing?.crosspostedAt ?? (post.devto ? null : now),
+    }
+    if (existing && same(existing, wanted)) continue
+    const w = wanted
+    const id = existing?.id ?? uuidV7()
+    if (existing) {
+      await tx`
+        UPDATE blog_posts SET
+          title = ${w.title}, seo_title = ${w.seoTitle}, description = ${w.description},
+          tldr = ${w.tldr}::text[], topic = ${w.topic}, cover_url = ${w.coverUrl},
+          cover_alt = ${w.coverAlt}, cover_file = ${w.coverFile}, intro = ${w.intro},
+          related_feature = ${w.relatedFeature}, author_url = ${w.authorUrl},
+          body_md = ${w.bodyMd}, language = ${w.language},
+          translation_of = ${w.translationOf}, status = ${w.status}, publish_at = ${w.publishAt},
+          published_at = ${w.publishedAt}, author_name = ${w.authorName},
+          newsletter_list = ${w.newsletterList}, newsletter_sent_at = ${w.newsletterSentAt},
+          crossposted_at = ${w.crosspostedAt}, updated_at = ${now}, version = version + 1
+        WHERE id = ${id}
+      `
+    } else {
+      // A post that went live was written then.
+      const writtenAt = live ? post.publishAt : now
+      await tx`
+        INSERT INTO blog_posts (
+          id, slug, title, seo_title, description, tldr, topic, cover_url, cover_alt, cover_file,
+          intro, related_feature, author_url, body_md, language, translation_of, status,
+          publish_at, published_at, author_id, author_name, newsletter_list, newsletter_sent_at,
+          crossposted_at, created_at, updated_at
+        ) VALUES (
+          ${id}, ${w.slug}, ${w.title}, ${w.seoTitle}, ${w.description},
+          ${w.tldr}::text[], ${w.topic}, ${w.coverUrl}, ${w.coverAlt}, ${w.coverFile},
+          ${w.intro}, ${w.relatedFeature}, ${w.authorUrl}, ${w.bodyMd}, ${w.language},
+          ${w.translationOf}, ${w.status}, ${w.publishAt}, ${w.publishedAt}, NULL,
+          ${w.authorName}, ${w.newsletterList}, ${w.newsletterSentAt}, ${w.crosspostedAt},
+          ${writtenAt}, ${writtenAt}
+        )
+      `
+    }
+    // Seed's own posts are real (seedsaas.com): a live one that changed is announced.
+    if (live) await queueBlogIndexNow(tx, id)
+    count++
+  }
+  return count
 }
 
 /**

@@ -1,10 +1,12 @@
 import { imageSize } from "@spy4x/platform/universal/image-size"
 import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
 import { fromFileUrl } from "@std/path"
+import { oldPictureSize } from "./old-pictures.ts"
 
 /**
- * The size of the pictures a post's body names under `/shots/`, so the browser reserves their
- * room before they load and the text under one does not jump.
+ * The size of the pictures a post's body names under `/shots/` or, for the old website's posts,
+ * `/img/blog/`, so the browser reserves their room before they load and the text under one does
+ * not jump. An old post's picture also keeps its title as a caption, as the old website drew it.
  *
  * @module
  */
@@ -24,6 +26,13 @@ const IMG = /<img\b[^<>]*>/g
 /** The file name of an `<img>` whose `src` is exactly `/shots/<name>`. */
 const SHOT_SRC = /\ssrc="\/shots\/([^"/]+)"/
 
+/** The `<slug>/<file>` of an `<img>` of an old post. */
+const OLD_SRC = /\ssrc="\/img\/blog\/([^"]+)"/
+
+/** A paragraph holding one old post's picture and nothing else, linked or not, with a title. */
+const CAPTIONED =
+  /<p>((?:<a [^<>]*>)?<img src="\/img\/blog\/[^<>]* title="([^"<>]+)"[^<>]*>(?:<\/a>)?)<\/p>/g
+
 /** An `<img>` that has its own size, which stays. */
 const OWN_SIZE = /\s(?:width|height)=/
 
@@ -37,9 +46,11 @@ export function sizePictures(
   html: string,
   sizeOf: (name: string) => PictureSize | undefined,
 ): string {
-  return html.replace(IMG, (tag) => {
+  const captioned = html.replace(CAPTIONED, `<figure>$1<figcaption>$2</figcaption></figure>`)
+  return captioned.replace(IMG, (tag) => {
     const name = SHOT_SRC.exec(tag)?.[1]
-    const size = name && FILE_NAME.test(name) ? sizeOf(name) : undefined
+    const old = OLD_SRC.exec(tag)?.[1]
+    const size = old ? oldPictureSize(old) : name && FILE_NAME.test(name) ? sizeOf(name) : undefined
     if (!size || OWN_SIZE.test(tag)) return tag
     return tag.replace(/\/?>$/, ` width="${size.width}" height="${size.height}"$&`)
   })

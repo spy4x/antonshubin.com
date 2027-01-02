@@ -260,6 +260,7 @@ function PostBody(
             <h1 class="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">
               {post.title}
             </h1>
+            <p class="text-lg text-muted text-pretty">{post.description}</p>
             <p class="flex flex-wrap gap-x-1 gap-y-1 text-sm text-muted" data-e2e="blog-post-meta">
               <span>
                 {rich(`Blog.published`, { time: time(post.publishedAt) }, {
@@ -312,7 +313,9 @@ function PostBody(
               loading="eager"
               fetchpriority="high"
               decoding="async"
-              class="blog-cover aspect-video w-full rounded-card border border-subtle bg-surface object-cover"
+              class={cover.whole
+                ? `max-h-96 w-full rounded-card border border-subtle bg-surface object-contain`
+                : `blog-cover aspect-video w-full rounded-card border border-subtle bg-surface object-cover`}
               data-e2e="blog-post-cover"
             />
           )}

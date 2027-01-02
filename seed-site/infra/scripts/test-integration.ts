@@ -18,6 +18,7 @@ export const READS = [
   `libs/server/db/migrations`,
   `libs/server/db/schema.sql`,
   `libs/server/blog/seed-posts`,
+  `libs/server/blog/old-posts`,
 ]
 
 const FOLDER = `tests/integration`

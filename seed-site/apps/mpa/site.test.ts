@@ -43,9 +43,7 @@ import CatalogIndex from "./routes/catalog/index.tsx"
 import { handler as service } from "./routes/catalog/[slug].tsx"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
 import { pageMiddleware } from "./middleware.ts"
-// Seed's own site: see docs/start-a-product.md
-import { OG_IMAGES, ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
-import { OG_CARDS } from "./screenshots/og-cards.ts"
+import { ogImageAlt, type OgImageKey, REPOSITORY_URL } from "./site.tsx"
 import { SITE_PAGES, type SitePage } from "./pages.ts"
 import { SITE_NAME } from "./brand.ts"
 import { localePath, SITE_LANGUAGES } from "./languages.ts"
@@ -320,18 +318,21 @@ describe("the public website", () => {
     expect(header).not.toContain(`href="${site}/sign-`)
   })
 
-  it("describes the home card with the words drawn on it", () => {
-    const card = OG_CARDS.find((card) => card.file === "home")!
-
-    expect(OG_IMAGES.home).toEqual({ headline: card.title, line: card.sub })
-    expect(ogImageAlt("home")).toBe(`${card.title}. ${card.sub}.`)
-  })
-
   const ogCards: [string, OgImageKey][] = [
     ["/", "home"],
     ["/subscribe", "subscribe"],
     ["/privacy", "home"],
   ]
+  for (const path of ["/", "/subscribe"]) {
+    it(`describes the card of ${path} with the words drawn on it`, async () => {
+      const { html } = await page(path)
+
+      expect(metaContent(html, "og:image:alt")).toBe(
+        "Anton Shubin. Senior Full-Stack Engineer & Tech Lead.",
+      )
+    })
+  }
+
   for (const [path, key] of ogCards) {
     it(`shares ${path} with the ${key} card, its size and its alt text`, async () => {
       const { html } = await page(path)

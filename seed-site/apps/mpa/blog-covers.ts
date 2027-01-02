@@ -1,4 +1,5 @@
 import type { PublicBlogPostSummary } from "@domain/blog"
+import { OLD_PICTURES_PATH, oldPictureSize } from "./old-pictures.ts"
 
 /**
  * Blog post covers. A Seed post's cover is a file in the repository
@@ -30,6 +31,15 @@ export interface CoverImage {
   srcset?: string
   width: number
   height: number
+  /** A picture in its own shape, which the post page draws whole, never cropped. */
+  whole?: boolean
+}
+
+/** The slug of the old website's post whose cover `coverFile` names, and that picture's size. */
+function oldCover(coverFile: string | null) {
+  const slug = coverFile?.replace(/\.webp$/, ``)
+  const size = oldPictureSize(`${slug}/cover-full.webp`)
+  return size && { slug: slug!, size, path: `${OLD_PICTURES_PATH}/${slug}` }
 }
 
 /**
@@ -40,6 +50,16 @@ export interface CoverImage {
 export function coverImage(
   post: Pick<PublicBlogPostSummary, `coverFile` | `coverUrl`>,
 ): CoverImage | null {
+  const old = oldCover(post.coverFile)
+  if (old) {
+    // A picture 480px wide or less has no smaller copy.
+    const { path, size } = old
+    const srcset = [
+      ...(size.width > 480 ? [`${path}/cover-full-480.webp 480w`] : []),
+      `${path}/cover-full.webp ${size.width}w`,
+    ].join(`, `)
+    return { src: `${path}/cover-full.webp`, srcset, ...size, whole: true }
+  }
   if (post.coverFile !== null) {
     const src = `${COVERS_PATH}/${post.coverFile}`
     if (post.coverFile.endsWith(`.svg`)) return { src, ...COVER_SIZE }
@@ -64,12 +84,15 @@ export const OG_CARDS_PATH = `/blog/og`
 /**
  * The link-preview card of `post`, `<slug>.jpg`, or `null` for a post with no cover file: one
  * written in the admin shares its own cover or the site's image instead. A post with a cover file
- * needs its card in `seed-posts/og/`.
+ * needs its card in `seed-posts/og/`. A post of the old website keeps its card,
+ * `/img/og/blog/<slug>.png`.
  */
 export function ogCard(
   post: Pick<PublicBlogPostSummary, `coverFile` | `slug`>,
 ): { src: string; width: number; height: number } | null {
   if (post.coverFile === null) return null
+  const old = oldCover(post.coverFile)
+  if (old) return { src: `/img/og/blog/${old.slug}.png`, width: 1200, height: 630 }
   return { src: `${OG_CARDS_PATH}/${post.slug}.jpg`, width: 1200, height: 630 }
 }
 
@@ -80,6 +103,18 @@ export const LIST_COVER_SIZES = `(min-width: 640px) 224px, calc(100vw - 32px)`
 export function listCoverImage(
   post: Pick<PublicBlogPostSummary, `coverFile` | `coverUrl`>,
 ): (CoverImage & { sizes?: string }) | undefined {
+  // An old post's list row shows its banner, drawn with the title on it.
+  const old = oldCover(post.coverFile)
+  if (old) {
+    const srcset = [480, 720].map((width) => `${old.path}/cover-${width}.webp ${width}w`)
+    return {
+      src: `${old.path}/cover.webp`,
+      srcset: [...srcset, `${old.path}/cover.webp 1000w`].join(`, `),
+      width: 1000,
+      height: 420,
+      sizes: LIST_COVER_SIZES,
+    }
+  }
   const cover = coverImage(post)
   if (cover === null) return undefined
   return cover.srcset ? { ...cover, sizes: LIST_COVER_SIZES } : cover

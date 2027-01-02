@@ -333,7 +333,6 @@ steps:
             - i18n/** # read by mail, Telegram and the website
             - infra/scripts/** # db-migrate.ts and vapid-keys-create.ts
             - docs/** # the website imports the guides as text
-            - media/** # the website serves media/demo/demo.mp4 by byte range
             - deno.jsonc
             - deno.lock
             - package.json

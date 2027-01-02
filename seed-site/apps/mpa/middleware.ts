@@ -20,6 +20,22 @@ const YOUTUBE_FRAME_ORIGIN = `https://www.youtube-nocookie.com`
 /** The pages that play a YouTube video in place, so their policy allows its frame. */
 const VIDEO_PAGES = [`/`, `/work/foodrazor`]
 
+/** The old website's posts that embed a YouTube video: their pictures and the player's frame. */
+export const VIDEO_POSTS = [
+  `/blog/how-chatgpt-can-help-you-design-system-architecture`,
+  `/blog/the-importance-of-code-formatting-with-prettier`,
+]
+
+/**
+ * The old website's posts with a chart of `@spy4x/preact-charts` 19.5.0, which places its marks
+ * with `style` attributes. Delete this with the move to the release that draws them without.
+ */
+export const CHART_POSTS = [
+  `/blog/neon-hydrogen-carbon-fable-agent-costs`,
+  `/blog/opus-5-5-vs-sonnet-5-agent-costs`,
+  `/blog/trail-code-claude-code-test`,
+]
+
 /** The pages that load the booking calendar in place, so their policy allows its frame. */
 const SCHEDULER_PAGES = [BOOK_PATH, `/tools/mig`]
 
@@ -49,13 +65,17 @@ const SCHEDULER_PAGES = [BOOK_PATH, `/tools/mig`]
  *
  * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
  * and `/tools/mig` get it, and only while `SCHEDULE_URL` is set.
+ *
+ * With `styleAttributes`, an element's `style` attribute applies ({@link CHART_POSTS}); a `<style>`
+ * block and another origin's stylesheet stay refused.
  */
 async function securityHeaderSet(
   config: MpaConfig,
-  { postImages, videoFrame, schedulerFrame, embeddable = false }: {
+  { postImages, videoFrame, schedulerFrame, styleAttributes, embeddable = false }: {
     postImages: boolean
     videoFrame: boolean
     schedulerFrame?: string
+    styleAttributes?: boolean
     embeddable?: boolean
   },
 ): Promise<[string, string][]> {
@@ -75,6 +95,7 @@ async function securityHeaderSet(
       ...(postImages ? { imgSrc: [`https:`] } : {}),
       ...(scriptSrc.length ? { scriptSrc } : {}),
       ...(frameSrc.length ? { frameSrc } : {}),
+      ...(styleAttributes ? { styleSrcAttr: [`'unsafe-inline'`] } : {}),
       ...(umami ? { connectSrc: [umami] } : {}),
       ...(dev
         ? { styleSrc: [`'unsafe-inline'`], connectSrc: [...(umami ? [umami] : []), `ws:`] }
@@ -120,6 +141,12 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
   const site = await securityHeaderSet(config, { postImages: false, videoFrame: false })
   const posts = await securityHeaderSet(config, { postImages: true, videoFrame: false })
   const home = await securityHeaderSet(config, { postImages: false, videoFrame: true })
+  const videoPost = await securityHeaderSet(config, { postImages: true, videoFrame: true })
+  const chartPost = await securityHeaderSet(config, {
+    postImages: true,
+    videoFrame: false,
+    styleAttributes: true,
+  })
   const book = await securityHeaderSet(config, {
     postImages: false,
     videoFrame: false,
@@ -131,7 +158,11 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
     embeddable: true,
   })
   return define.middleware(async (ctx) => {
-    const set = isBlogPage(ctx.url.pathname)
+    const set = VIDEO_POSTS.includes(pathLanguage(ctx.url.pathname).path)
+      ? videoPost
+      : CHART_POSTS.includes(pathLanguage(ctx.url.pathname).path)
+      ? chartPost
+      : isBlogPage(ctx.url.pathname)
       ? posts
       : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
       ? home
