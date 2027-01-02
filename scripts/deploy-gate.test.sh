@@ -46,10 +46,14 @@ case ${0##*/} in
   hourly-main.sh)
     echo "$*" >> "$HOME/events"
     if [[ -e $HOME/second ]]; then
-      cat "$HOME/second"
+      if [[ $1 == --latest && -e $HOME/newer ]]; then
+        cat "$HOME/newer"
+      else
+        cat "$HOME/second"
+      fi
+      exit "${SECOND_PROOF_EXIT:-${PROOF_EXIT:-0}}"
     else
       cat "$HOME/proof"
-      touch "$HOME/second"
       cp "$HOME/again" "$HOME/second"
     fi
     exit "${PROOF_EXIT:-0}" ;;
@@ -127,11 +131,14 @@ expect() {
 echo "$sha" > "$tmp/proof"
 echo "$sha" > "$tmp/again"
 echo "${old:0:8}" > "$tmp/live"
-daily=$'--latest\n--latest'
+daily=$'--latest\n--verify '"$sha"
 read_live="$daily"$'\nread'
 release="write $sha"$'\nsource\nsettings\n'"write $sha"$'\n'"write $sha"
 expect "daily ships a historical payload with current safeguards" "$read_live"$'\n'"$release"
 find "$tmp/source" "$tmp/settings" -delete
+echo "$tip" > "$tmp/newer"
+expect "daily ships chosen commit even when a newer pass lands" "$read_live"$'\n'"$release"
+find "$tmp/source" "$tmp/settings" "$tmp/newer" -delete
 expect "exact hotfix" "--verify $sha"$'\n'"--verify $sha"$'\nread\n'"$release" --hotfix "$sha"
 expect "wrong hotfix" "--verify $tip" --hotfix "$tip"
 expect "short hotfix" "" --hotfix "${sha:0:8}"
@@ -142,6 +149,9 @@ grep -q "own checkout" "$tmp/direct" || { cat "$tmp/direct"; exit 1; }
 find other -delete
 echo "pass mismatched direct script"
 PROOF_EXIT=1 expect "failed proof despite SHA" --latest
+SECOND_PROOF_EXIT=1 expect "second proof failed" "$daily"
+echo "" > "$tmp/again"
+expect "second proof missing" "$daily"
 echo "$tip" > "$tmp/again"
 expect "changed proof" "$daily"
 echo "$sha" > "$tmp/again"

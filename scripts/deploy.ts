@@ -190,17 +190,17 @@ async function deploy() {
     deployLockPath(home, SERVER, REMOTE_PATH),
   )
 
-  const select = async () => {
+  const select = async (target?: string) => {
     const head = await checkDeploySource(git, false)
     if (head !== initial) throw new Error("Runner changed during deploy")
-    const option = exact ? `--verify ${exact}` : "--latest"
+    const option = target ? `--verify ${target}` : "--latest"
     const sha = await readId(`bash scripts/hourly-main.sh ${option}`, runner)
-    if (sha.length !== 40 || (exact && sha !== exact)) {
+    if (sha.length !== 40 || (target && sha !== target)) {
       throw new Error("Wrong release proof")
     }
     return sha
   }
-  const sha = await select()
+  const sha = await select(exact)
   const dir = await Deno.makeTempDir({ prefix: "anton-release-" })
   const payload = `${dir}/site`
   await using _cleanup = {
@@ -258,7 +258,7 @@ async function deploy() {
     throw new Error("Release checkout changed")
   }
   Deno.chdir(runner)
-  if (await select() !== sha) throw new Error("Release proof changed")
+  if (await select(sha) !== sha) throw new Error("Release proof changed")
   const live = await readId(
     sshCommand(SERVER, `docker exec ${TARGET.project}-web printenv BUILD_ID`),
     runner,

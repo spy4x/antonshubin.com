@@ -19,6 +19,7 @@ Deno.test("the persistent daily timer runs the current main gate without overrid
   assert(timer.includes("OnCalendar=daily"))
   assert(timer.includes("Persistent=true"))
   const service = lines("scripts/anton-deploy.service")
+  assert(service.includes("OnFailure=notify-failed@%n.service"))
   assertEquals(service.filter((line) => line.startsWith("ExecStart=")), [
     "ExecStart=%h/.deno/bin/deno task deploy",
   ])

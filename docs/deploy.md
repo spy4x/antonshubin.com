@@ -24,13 +24,16 @@ All deploy code and safeguards come from the runner. Only the files being
 checked and uploaded come from that worktree.
 
 Before the first server write (the rollback snapshot), the command checks the
-payload's clean HEAD, fetches again and repeats verification from the same
-runner revision. Missing, failed, partial, stale, changed or malformed proof
-stops the release without falling back. It reads `BUILD_ID` directly from the
-running web container and requires one unambiguous Git object. Both commits must
-appear on main's first-parent chain. Equal or older candidates exit successfully
-without writing. An unreadable or uncertain live version stops the release. The
-public worker is used for purge and post-release checks only.
+payload's clean HEAD, fetches again and repeats verification for the chosen
+commit (`--verify <chosen sha>`) from the same runner revision rather than
+calling `--latest` again. A newer pass recorded in between does not stop the
+release (the newer commit waits for the next release), while a missing, failed,
+partial, stale, changed or malformed proof for the chosen commit still stops the
+release without falling back. It reads `BUILD_ID` directly from the running web
+container and requires one unambiguous Git object. Both commits must appear on
+main's first-parent chain. Equal or older candidates exit successfully without
+writing. An unreadable or uncertain live version stops the release. The public
+worker is used for purge and post-release checks only.
 
 ### Install and undo
 
@@ -51,9 +54,10 @@ journalctl --user -u anton-deploy.service
 
 The timer runs at local midnight and catches up after downtime. Enabling it can
 start a release immediately. The service fast-forwards the checkout and checks
-it against fetched main before invoking Deno. To test without a server, run
-`bash scripts/deploy-gate.test.sh` and `bash scripts/hourly-main.test.sh` from
-the repository root.
+it against fetched main before invoking Deno, and sets
+`OnFailure=notify-failed@%n.service` so a failed release notifies the owner. To
+test without a server, run `bash scripts/deploy-gate.test.sh` and
+`bash scripts/hourly-main.test.sh` from the repository root.
 
 To undo scheduling, disable the timer, let any active service finish and check
 for local changes before removing the dedicated checkout. This leaves production
