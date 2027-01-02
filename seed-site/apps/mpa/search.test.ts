@@ -7,7 +7,6 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import { handler as searchPage } from "./routes/[[lang]]/search.tsx"
 import { handler as searchJson } from "./routes/[[lang]]/search.json.ts"
-import { API_DOCS_PATH } from "./api-docs.ts"
 import { localePath, SITE_LANGUAGES } from "./languages.ts"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { SITE_PAGES } from "./pages.ts"
@@ -51,7 +50,7 @@ async function get(path: string, app = handler) {
   return { status: response.status, headers: response.headers, body: await response.text() }
 }
 
-const everything = { language: `en`, newsletter: true, notes: true } as const
+const everything = { language: `en`, newsletter: true } as const
 
 /** The links of `html`'s results list on `/search`. */
 function results(html: string): string[] {
@@ -87,13 +86,11 @@ describe("the site search index", () => {
     for (const key of Object.keys(SEARCH_ALIASES)) expect(hrefs, key).toContain(key)
   })
 
-  it("leaves out the newsletter page while subscriptions are off, and the API reference while the notes are off", () => {
-    const hrefs = (newsletter: boolean, notes: boolean) =>
-      siteSearchEntries({ language: `en`, newsletter, notes }).map((entry) => entry.href)
-    expect(hrefs(true, true)).toContain(FORM_ACTIONS.subscribe)
-    expect(hrefs(false, true)).not.toContain(FORM_ACTIONS.subscribe)
-    expect(hrefs(true, true)).toContain(API_DOCS_PATH)
-    expect(hrefs(true, false)).not.toContain(API_DOCS_PATH)
+  it("leaves out the newsletter page while subscriptions are off", () => {
+    const hrefs = (newsletter: boolean) =>
+      siteSearchEntries({ language: `en`, newsletter }).map((entry) => entry.href)
+    expect(hrefs(true)).toContain(FORM_ACTIONS.subscribe)
+    expect(hrefs(false)).not.toContain(FORM_ACTIONS.subscribe)
   })
 })
 

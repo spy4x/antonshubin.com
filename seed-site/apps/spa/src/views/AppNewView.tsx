@@ -11,18 +11,16 @@ import { GuestRefusalDialog } from "@ui/guest-profile.tsx"
 import { useAppText } from "@ui/i18n.ts"
 import { profilePath } from "@ui/progressive.tsx"
 import { providerProofOf } from "@ui/provider-proof.tsx"
-import { localReads, notesOn } from "../modules.ts"
+import { localReads } from "../modules.ts"
 import {
   appCredentialsHttp,
   type AppCredentialsStore,
   createAppCredentialsStore,
 } from "../state/app-credentials.ts"
-import { siteOrigin } from "../state/demo.ts"
 import { groupsStore } from "../state/groups.ts"
 import { isGuestSession } from "../state/guest.ts"
 import { leaveGuard } from "../state/leave.ts"
 import { createSignInMethodsStore, type SignInMethodsHttp } from "../state/sign-in-methods.ts"
-import { apiDocsHref } from "./api-docs-href.ts"
 import { isSpaPath } from "./spa-paths.ts"
 
 const network = createOnlineStatus()
@@ -85,7 +83,6 @@ export function AppNewView(
   const values = store.values.value
   const errors = store.errors.value
   const filledIn = Object.values(values).some((value) => value.trim() !== ``)
-  const docs = apiDocsHref(siteOrigin.value, notesOn())
 
   return (
     <>
@@ -115,7 +112,6 @@ export function AppNewView(
         onDone={() => leaveGuard.navigate(() => navigate(profilePath(`api-tokens`)))}
         copy={copy}
         navigate={navigate}
-        docsHref={docs && `${docs}#credentials-for-an-app`}
       />
       <UnsavedGuard
         when={created ? !secretCopied : filledIn || submitting}

@@ -49,8 +49,6 @@ import { SESSIONS_FAILURE } from "@ui/signed-in-devices.tsx"
 import { SIGN_IN_METHODS_FAILURE, signInMethodName } from "@ui/sign-in-methods.tsx"
 import { apiTokensHttp, createApiTokensStore } from "../state/api-tokens.ts"
 import { appCredentialsHttp, createAppCredentialsStore } from "../state/app-credentials.ts"
-import { siteOrigin } from "../state/demo.ts"
-import { apiDocsHref } from "./api-docs-href.ts"
 import { createDataExportStore, DATA_EXPORT_DOWNLOAD_PATH } from "../state/data-export.ts"
 import { notificationsStore } from "../state/notifications.ts"
 import { createPictureStore, pictureCalls } from "../state/profile-picture.ts"
@@ -537,7 +535,6 @@ function ProfileSections({ section }: { section?: ProfileSectionId }) {
         revokingIds: tokens.revokingIds.value,
         revokeFailures: tokens.revokeFailures.value,
         navigate,
-        docsHref: apiDocsHref(siteOrigin.value, notesOn()),
         onRevoke: (token) => {
           const name = rowName(token, tokens.tokens.value ?? [])
           void tokens.revoke(token).then((revoked) => {

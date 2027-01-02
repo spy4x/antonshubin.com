@@ -336,7 +336,7 @@ describe("the tool pages", () => {
       expect(xml.split(`<loc>${url}</loc>`)).toHaveLength(2)
       const list = await (await get("/llms.txt")).text()
       expect(list.split(`](${url})`)).toHaveLength(2)
-      const hrefs = siteSearchEntries({ language: "en", newsletter: true, notes: true })
+      const hrefs = siteSearchEntries({ language: "en", newsletter: true })
         .map((entry) => entry.href)
       expect(hrefs.filter((href) => href === `/tools/${slug}`)).toHaveLength(1)
     })

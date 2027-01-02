@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "جرّب العرض الحي",
-  "SiteNav.docs": "التوثيق",
   "SiteNav.blog": "المدونة",
   "SiteNav.hireHint": "(يفتح antonshubin.com)",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "الشيفرة على GitHub",
   "SiteFooter.issue": "أبلغ عن مشكلة",
   "SiteFooter.quickStart": "البدء السريع",
-  "SiteFooter.docs": "التوثيق",
-  "SiteFooter.changelog": "سجل التغييرات",
   "SiteFooter.company": "الشركة",
   "SiteFooter.about": "عن أنطون",
   "SiteFooter.privacy": "الخصوصية",
-  "SiteFooter.terms": "الشروط",
   "FooterNewsletter.title": "النشرة البريدية",
   "FooterNewsletter.lead":
     "رسالة بريد إلكتروني قصيرة كلما تغيّر {site}. تؤكد اشتراكك مرة واحدة عبر البريد الإلكتروني، وتلغيه بنقرة واحدة.",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "اشترك",
   "NewsletterForm.honeypot": "اترك هذا الحقل فارغًا",
-  "LegalPage.englishOnly": "هذه الصفحة متاحة بالإنجليزية فقط.",
-  "LegalPage.updated": "آخر تحديث: {date}",
-  "LegalPage.noticeTitle": "نقطة انطلاق، لا استشارة قانونية",
-  "LegalPage.notice":
-    "تخص هذه الصفحة العرض الحي لـ{site}. إذا بنيت منتجًا على {site}، فعدّلها لتناسب ما يخزّنه منتجك وما يفعله، واطلب من محامٍ مراجعتها.",
-  "OnThisPage.title": "في هذه الصفحة",
   "Blog.name": "مدونة {site}",
   "SubscribeFailure.subscribe": "تعذّر إرسال الرابط",
   "SubscribeFailure.confirm": "تعذّر تأكيد اشتراكك. حاول مرة أخرى بعد دقيقة.",
@@ -223,7 +213,6 @@ export default {
   "SiteIndex.in": "في {page}",
   "SiteSearchCommand.signUp": "إنشاء حساب",
   "SiteSearchCommand.star": "أضف نجمة على GitHub",
-  "SiteSearchCommand.docs": "اقرأ التوثيق",
   "SiteSearchCommand.theme": "تبديل المظهر",
   "SearchPage.title": "بحث",
   "SearchPage.description": "ابحث في موقع {site}: الصفحات والميزات والأسعار والمقارنة.",

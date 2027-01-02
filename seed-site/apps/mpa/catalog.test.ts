@@ -665,10 +665,8 @@ describe("the website's routes", () => {
 
     const expected: Record<string, string> = {
       "/blog/some-post": `./routes/[[lang]]/blog/[slug].tsx`,
-      "/docs/catalog": `./routes/[[lang]]/docs/[slug].tsx`,
       "/de/privacy": `./routes/[[lang]]/privacy.tsx`,
       "/de/blog": `./routes/[[lang]]/blog/index.tsx`,
-      "/docs/api": `./routes/[[lang]]/docs/api.tsx`,
       "/s/abcdefgh": `./routes/s/[code].ts`,
       "/catalog/jackets": `./routes/[[lang]]/catalog/[category].tsx`,
       "/de/catalog": `./routes/[[lang]]/catalog/index.tsx`,

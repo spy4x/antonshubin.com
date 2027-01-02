@@ -215,9 +215,9 @@ Deno.test("the smoke set's stack uses a Valkey service of its own, since browser
   expect(Object.keys(ci.services ?? {})).toContain(smoke)
 })
 
-Deno.test("a pull request that changes the website, a published guide, the lockfile or ci-browser.yml runs Lighthouse", async () => {
+Deno.test("a pull request that changes the website, the lockfile or ci-browser.yml runs Lighthouse", async () => {
   const ci = await browserWorkflow()
-  const files = [`apps/mpa/routes/index.tsx`, `docs/billing.md`, `deno.lock`, BROWSER]
+  const files = [`apps/mpa/routes/index.tsx`, `deno.lock`, BROWSER]
   for (const file of files) {
     const steps = blockingSteps(ci, `deno task lighthouse`, `pull_request`, `main`, [file])
     expect({ file, steps }).toEqual({ file, steps: [`lighthouse`] })
@@ -634,14 +634,6 @@ Deno.test("app changes run the app checks, the nightly run and a tag run the who
   }
 })
 
-Deno.test("a pull request that changes only a published guide runs the browser tests and Lighthouse", async () => {
-  const changed = [`docs/capacity.md`]
-  const order = stages(await browserWorkflow(), `pull_request`, `main`, changed)
-  expect(stageOf(order, `lighthouse`)).toBeGreaterThan(stageOf(order, `browser`))
-  const ran = await ranInCi(`pull_request`, changed)
-  expect(ran.filter((name) => STACK.includes(name))).toEqual([`browser`])
-})
-
 const WIP = `.woodpecker/wip.yml`
 const WIP_TITLE = `CI_COMMIT_MESSAGE startsWith "[WIP]"`
 
@@ -777,14 +769,9 @@ Deno.test("no CI Valkey saves a snapshot, since the services share the checkout 
   }
 })
 
-Deno.test(`#1732 Git comes from the pinned image for all four callers`, async () => {
+Deno.test(`#1732 Git comes from the pinned image for all three callers`, async () => {
   const image = (await browserWorkflow()).steps!.browser.image
-  for (
-    const [path, name] of [[CI, `check`], [CI, `integration`], [WIP, `check`], [
-      `.woodpecker/release.yml`,
-      `changelog`,
-    ]]
-  ) {
+  for (const [path, name] of [[CI, `check`], [CI, `integration`], [WIP, `check`]]) {
     const step = (await workflow(path)).steps![name]
     expect(step.image, `Use the Git-equipped browser image for ${path} ${name}.`).toBe(image)
     expect(step.commands!.join(`\n`)).not.toContain(`apt-get`)

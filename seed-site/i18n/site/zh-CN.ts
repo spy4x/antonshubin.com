@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "体验在线演示",
-  "SiteNav.docs": "文档",
   "SiteNav.blog": "博客",
   "SiteNav.hireHint": "（打开 antonshubin.com）",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "GitHub 源码",
   "SiteFooter.issue": "报告问题",
   "SiteFooter.quickStart": "快速开始",
-  "SiteFooter.docs": "文档",
-  "SiteFooter.changelog": "更新日志",
   "SiteFooter.company": "关于",
   "SiteFooter.about": "关于 Anton",
   "SiteFooter.privacy": "隐私政策",
-  "SiteFooter.terms": "服务条款",
   "FooterNewsletter.title": "邮件简报",
   "FooterNewsletter.lead":
     "{site} 有更新时，给你发一封简短的邮件。通过邮件确认一次即可订阅，一键退订。",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "订阅",
   "NewsletterForm.honeypot": "请将此栏留空",
-  "LegalPage.englishOnly": "此页面仅提供英文版。",
-  "LegalPage.updated": "最后更新于{date}",
-  "LegalPage.noticeTitle": "仅供参考，不构成法律意见",
-  "LegalPage.notice":
-    "本页面适用于 {site} 的在线演示。如果你基于 {site} 开发产品，请根据你的产品实际存储的数据和提供的功能修改本页面，并请律师审核。",
-  "OnThisPage.title": "本页内容",
   "Blog.name": "{site} 博客",
   "SubscribeFailure.subscribe": "无法发送链接",
   "SubscribeFailure.confirm": "无法确认你的订阅，请过一分钟再试。",
@@ -212,7 +202,6 @@ export default {
   "SiteIndex.in": "位于“{page}”",
   "SiteSearchCommand.signUp": "注册",
   "SiteSearchCommand.star": "在 GitHub 上加星",
-  "SiteSearchCommand.docs": "阅读文档",
   "SiteSearchCommand.theme": "切换主题",
   "SearchPage.title": "搜索",
   "SearchPage.description": "搜索 {site} 网站：页面、功能、价格和对比。",

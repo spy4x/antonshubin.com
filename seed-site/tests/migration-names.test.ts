@@ -17,7 +17,6 @@
 
 import { expect } from "@std/expect"
 import { fromFileUrl, join } from "@std/path"
-import { gitAt } from "../apps/mpa/changelog-write.ts"
 
 const ROOT = fromFileUrl(new URL("..", import.meta.url))
 const FOLDER = "libs/server/db/migrations"
@@ -28,6 +27,31 @@ const NAME = /^\d{4}_\d{2}_\d{2}_\d{4}_[a-z0-9]+(_[a-z0-9]+)*(\.no_transaction)?
 
 /** The name the runner records for a file. */
 const recordedName = (file: string) => file.replace(/(\.no_transaction)?\.sql$/, "")
+
+/** Runs `git` with `args` in one repository; its output, or an error naming the command. */
+type Git = (args: string[]) => Promise<string>
+
+/**
+ * `git` run for real, in the repository at `cwd`. A git hook exports `GIT_DIR`, which would make
+ * git read another repository, so the flags name this one; they win over the environment. The
+ * environment is otherwise kept, as CI's global git config and `fetch` credentials need it.
+ */
+function gitAt(cwd: string): Git {
+  const where = [`--git-dir=${join(cwd, `.git`)}`, `--work-tree=${join(cwd)}`]
+  return async (args) => {
+    const output = await new Deno.Command(`git`, {
+      args: [...where, ...args],
+      cwd,
+      stderr: `piped`,
+    }).output()
+    if (!output.success) {
+      throw new Error(
+        `git ${args.join(` `)} failed: ${new TextDecoder().decode(output.stderr).trim()}`,
+      )
+    }
+    return new TextDecoder().decode(output.stdout)
+  }
+}
 
 /**
  * What is wrong with the migration files `inTree`, given the names `onMain` and the names `atBase`

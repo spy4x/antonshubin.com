@@ -86,11 +86,6 @@ export const GROUPS: TestGroup[] = [
       `--allow-read=.`,
     ],
     paths: [`apps/mpa`],
-    ignore: [`apps/mpa/changelog-start.test.ts`],
-  },
-  {
-    flags: [`--allow-read`, `--allow-write`, `--allow-run=git`, `--allow-env=GIT_DIR`],
-    paths: [`apps/mpa/changelog-start.test.ts`],
   },
   // These scans always run together on a pull request. Limit reads to their combined inputs.
   {

@@ -59,7 +59,6 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `mpa:dev`, `mpa:build`       | Starts or builds the public website                                                             |
 | `mpa:start`, `mpa:check`     | Serves the built website, or checks it                                                          |
 | `mpa:node`, `mpa:bun`        | Builds the website and serves it on Node or Bun                                                 |
-| `changelog`                  | Reads the git history into `apps/mpa/changelog.json` for `/changelog`                           |
 | `lighthouse`                 | Measures the built website against its Lighthouse budget                                        |
 | `android:build`              | Builds the Android app's debug APK ([guide](android.md))                                       |
 | `ios:build`                  | Builds the iOS app for the simulator, on macOS with Xcode ([guide](ios.md))                     |

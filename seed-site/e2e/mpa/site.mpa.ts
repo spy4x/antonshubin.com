@@ -6,7 +6,7 @@ import { watchCspViolations } from "../fixtures/csp.ts"
 // The public website is plain links and forms: a visitor needs no script to get through it.
 test.use({ javaScriptEnabled: false })
 
-test("a visitor without JavaScript goes from the home page to the terms page and subscribes", async ({ page }) => {
+test("a visitor without JavaScript goes from the home page to the privacy page and subscribes", async ({ page }) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "I take the whole software side off your plate.",
@@ -14,7 +14,7 @@ test("a visitor without JavaScript goes from the home page to the terms page and
 
   // A fresh address each run: the per-address limit allows three confirm mails an hour.
   const email = `mpa-site-${uuidV7().slice(-8)}@example.com`
-  await page.goto("/terms")
+  await page.goto("/privacy")
   await page.locator("[data-e2e=footer-subscribe-email]").fill(email)
   // The API mails only for a form opened at least two seconds before its post.
   await page.waitForTimeout(2_000)
@@ -347,45 +347,6 @@ test("a keyboard user skips the header: the first Tab shows the skip link and En
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/#main$/)
   await expect(page.getByRole("main")).toBeFocused()
-})
-
-for (const path of ["/terms"]) {
-  test(`${path} keeps "On this page" in view below the sticky header at 1440 px, and in the text's flow at 390 px (#832)`, async ({ page }) => {
-    const toc = page.locator(`nav[data-e2e="on-this-page"]`)
-    const article = page.locator("main article")
-
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto(path)
-    await article.evaluate((el) => el.lastElementChild!.scrollIntoView({ block: "end" }))
-    await expect(toc).toBeInViewport({ ratio: 1 })
-    const header = (await page.getByRole("banner").boundingBox())!
-    expect((await toc.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height)
-
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(path)
-    expect(await toc.evaluate((el) => getComputedStyle(el.parentElement!).position)).toBe("static")
-    const tocBox = (await toc.boundingBox())!
-    expect(tocBox.y + tocBox.height).toBeLessThanOrEqual((await article.boundingBox())!.y)
-  })
-}
-
-test("a legal page underlines links in its text but not a heading's anchor or a link inside a heading (#832)", async ({ page }) => {
-  await page.goto("/terms")
-  // Prose with `anchors` puts `<a data-prose-anchor>` right after each heading, outside it.
-  await page.evaluate(() => {
-    const heading = document.querySelector("main article h2")!
-    heading.insertAdjacentHTML(
-      "afterend",
-      `<a data-prose-anchor="" href="#x" data-e2e="anchor">#</a>`,
-    )
-    heading.insertAdjacentHTML("beforeend", ` <a href="#x" data-e2e="heading-link">link</a>`)
-  })
-  const line = (selector: string) =>
-    page.locator(selector).first().evaluate((el) => getComputedStyle(el).textDecorationLine)
-
-  expect(await line(`main article p a[href*="antonshubin.com"]`)).toBe("underline")
-  expect(await line(`[data-e2e="anchor"]`)).not.toBe("underline")
-  expect(await line(`[data-e2e="heading-link"]`)).not.toBe("underline")
 })
 
 test.describe("a tool page with JavaScript", () => {

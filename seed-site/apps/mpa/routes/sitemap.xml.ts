@@ -8,11 +8,10 @@ import { localePath, SITE_LANGUAGES } from "../languages.ts"
 
 /**
  * Lists the website's public pages, each at its address on this website's own origin, with the
- * day it last changed. A page is listed once per language the site serves (`/terms`,
- * `/de/terms`, …), except one that is English at every address: the legal pages and the API
- * reference, the docs and the changelog are listed at their English address only; every other page
- * names its language versions (`hreflang`), as its own head does. The newsletter page is left out while
- * subscriptions are off, and the API reference while it has no content (`apiDocsOn`). The blog's index in each language with a live post follows, then each
+ * day it last changed. A page is listed once per language the site serves (`/about`,
+ * `/de/about`, …), except one that is English at every address, which is listed at its English
+ * address only; every other page names its language versions (`hreflang`), as its own head does. The
+ * newsletter page is left out while subscriptions are off. The blog's index in each language with a live post follows, then each
  * post at its own language's address, with the day it was published or last significantly
  * updated; with no live post, or while the API cannot answer, the blog is left out. The catalog's
  * page, each category's and each item's follow, in every language both the site and the catalog

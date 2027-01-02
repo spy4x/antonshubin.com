@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "Открыть живое демо",
-  "SiteNav.docs": "Документация",
   "SiteNav.blog": "Блог",
   "SiteNav.hireHint": "(откроется antonshubin.com)",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "Код на GitHub",
   "SiteFooter.issue": "Сообщить о проблеме",
   "SiteFooter.quickStart": "Быстрый старт",
-  "SiteFooter.docs": "Документация",
-  "SiteFooter.changelog": "Список изменений",
   "SiteFooter.company": "Автор",
   "SiteFooter.about": "Об Антоне",
   "SiteFooter.privacy": "Конфиденциальность",
-  "SiteFooter.terms": "Условия",
   "FooterNewsletter.title": "Рассылка",
   "FooterNewsletter.lead":
     "Короткое письмо, когда в {site} что-то меняется. Подписка подтверждается один раз по почте, отписаться можно в один клик.",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "Подписаться",
   "NewsletterForm.honeypot": "Оставьте это поле пустым",
-  "LegalPage.englishOnly": "Эта страница есть только на английском.",
-  "LegalPage.updated": "Обновлено {date}",
-  "LegalPage.noticeTitle": "Это отправная точка, а не юридическая консультация",
-  "LegalPage.notice":
-    "Эта страница относится к живому демо {site}. Если вы делаете продукт на {site}, перепишите её под то, что хранит и делает ваш продукт, и покажите юристу.",
-  "OnThisPage.title": "На этой странице",
   "Blog.name": "Блог {site}",
   "SubscribeFailure.subscribe": "Не удалось отправить ссылку",
   "SubscribeFailure.confirm": "Не удалось подтвердить подписку. Попробуйте ещё раз через минуту.",
@@ -225,7 +215,6 @@ export default {
   "SiteIndex.in": "в разделе «{page}»",
   "SiteSearchCommand.signUp": "Зарегистрироваться",
   "SiteSearchCommand.star": "Поставить звезду на GitHub",
-  "SiteSearchCommand.docs": "Читать документацию",
   "SiteSearchCommand.theme": "Сменить тему",
   "SearchPage.title": "Поиск",
   "SearchPage.description": "Поиск по сайту {site}: страницы, возможности, цены и сравнение.",

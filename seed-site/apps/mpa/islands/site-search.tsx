@@ -84,8 +84,8 @@ export default function SiteSearchIsland(props: SiteSearchIslandProps): JSX.Elem
     label,
     run: () => location.assign(href),
   }))
-  // When nothing matches, the palette offers the docs, then the demo, as `/search` does.
-  const fallback = [`docs`, `try`].flatMap((id) => links.filter((link) => link.id === id))
+  // When nothing matches, the palette offers the demo, as `/search` does.
+  const fallback = links.filter((link) => link.id === `try`)
   const commands: SiteSearchCommand[] = [
     ...links,
     {

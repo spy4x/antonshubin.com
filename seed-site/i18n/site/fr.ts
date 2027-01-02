@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "Essayer la démo en ligne",
-  "SiteNav.docs": "Docs",
   "SiteNav.blog": "Blog",
   "SiteNav.hireHint": "(ouvre antonshubin.com)",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "Code source sur GitHub",
   "SiteFooter.issue": "Signaler un problème",
   "SiteFooter.quickStart": "Démarrage rapide",
-  "SiteFooter.docs": "Documentation",
-  "SiteFooter.changelog": "Journal des modifications",
   "SiteFooter.company": "Entreprise",
   "SiteFooter.about": "À propos d’Anton",
   "SiteFooter.privacy": "Confidentialité",
-  "SiteFooter.terms": "Conditions",
   "FooterNewsletter.title": "Newsletter",
   "FooterNewsletter.lead":
     "Un e-mail court quand {site} évolue. Une confirmation par e-mail, un désabonnement en un clic.",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "vous@exemple.fr",
   "NewsletterForm.submit": "S’abonner",
   "NewsletterForm.honeypot": "Laissez ce champ vide",
-  "LegalPage.englishOnly": "Cette page n’est disponible qu’en anglais.",
-  "LegalPage.updated": "Dernière mise à jour : {date}",
-  "LegalPage.noticeTitle": "Un point de départ, pas un conseil juridique",
-  "LegalPage.notice":
-    "Cette page concerne la démo en ligne de {site}. Si vous construisez un produit sur {site}, adaptez-la à ce que votre produit stocke et fait, et faites-la relire par un avocat.",
-  "OnThisPage.title": "Sur cette page",
   "Blog.name": "Blog de {site}",
   "SubscribeFailure.subscribe": "Impossible d’envoyer le lien",
   "SubscribeFailure.confirm":
@@ -231,7 +221,6 @@ export default {
   "SiteIndex.in": "dans {page}",
   "SiteSearchCommand.signUp": "Créer un compte",
   "SiteSearchCommand.star": "Mettre une étoile sur GitHub",
-  "SiteSearchCommand.docs": "Lire la documentation",
   "SiteSearchCommand.theme": "Changer de thème",
   "SearchPage.title": "Recherche",
   "SearchPage.description":

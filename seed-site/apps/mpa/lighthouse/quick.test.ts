@@ -27,7 +27,7 @@ describe(`the pull request's Lighthouse run`, () => {
 
   it(`refuses a quick page the full list does not measure`, async () => {
     const config = await full()
-    config.ci.collect.url = config.ci.collect.url.filter((url) => new URL(url).pathname !== `/docs`)
-    expect(() => quickConfig(config)).toThrow(`/docs is in QUICK_PATHS`)
+    config.ci.collect.url = config.ci.collect.url.filter((url) => new URL(url).pathname !== `/`)
+    expect(() => quickConfig(config)).toThrow(`/ is in QUICK_PATHS`)
   })
 })

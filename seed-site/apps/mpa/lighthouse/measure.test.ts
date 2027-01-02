@@ -29,7 +29,7 @@ function entry(path: string, category = `performance`, level = `error`, passed =
 const config: LighthouseConfig = {
   ci: {
     collect: {
-      url: [`/`, `/app`, `/docs`].map((path) => `${ORIGIN}${path}`),
+      url: [`/`, `/app`, `/blog`].map((path) => `${ORIGIN}${path}`),
       numberOfRuns: 1,
       settings: { chromeFlags: `--headless=new` },
     },
@@ -193,7 +193,7 @@ describe(`a Lighthouse run that fails on a busy host`, () => {
 
   it(`measures each failed page once, three runs, with the same settings and budgets`, async () => {
     const { written, lines } = await measured(
-      { code: 1, results: [entry(`/app`), entry(`/docs`), entry(`/app`)], loads: BUSY },
+      { code: 1, results: [entry(`/app`), entry(`/blog`), entry(`/app`)], loads: BUSY },
       { code: 0, loads: QUIET },
     )
     expect(written).toEqual([{
@@ -201,14 +201,14 @@ describe(`a Lighthouse run that fails on a busy host`, () => {
         ...config.ci,
         collect: {
           ...config.ci.collect,
-          url: [`${ORIGIN}/app`, `${ORIGIN}/docs`],
+          url: [`${ORIGIN}/app`, `${ORIGIN}/blog`],
           numberOfRuns: 3,
         },
       },
     }])
     expect(lines).toContain(
       `measuring again: only performance failed and the host was busy (peak load 17 on 16 ` +
-        `threads): ${ORIGIN}/app, ${ORIGIN}/docs`,
+        `threads): ${ORIGIN}/app, ${ORIGIN}/blog`,
     )
   })
 })

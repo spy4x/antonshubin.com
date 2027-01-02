@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "ライブデモを試す",
-  "SiteNav.docs": "ドキュメント",
   "SiteNav.blog": "ブログ",
   "SiteNav.hireHint": "（antonshubin.comが開きます）",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "GitHubのソースコード",
   "SiteFooter.issue": "問題を報告",
   "SiteFooter.quickStart": "クイックスタート",
-  "SiteFooter.docs": "ドキュメント",
-  "SiteFooter.changelog": "変更履歴",
   "SiteFooter.company": "運営",
   "SiteFooter.about": "Antonについて",
   "SiteFooter.privacy": "プライバシー",
-  "SiteFooter.terms": "利用規約",
   "FooterNewsletter.title": "ニュースレター",
   "FooterNewsletter.lead":
     "{site}に変更があったときに短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "購読する",
   "NewsletterForm.honeypot": "この欄は空欄のままにしてください",
-  "LegalPage.englishOnly": "このページは英語のみでご覧いただけます。",
-  "LegalPage.updated": "最終更新日：{date}",
-  "LegalPage.noticeTitle": "法的助言ではなく、たたき台です",
-  "LegalPage.notice":
-    "このページは{site}のライブデモについて記載しています。{site}をもとにプロダクトを作る場合は、そのプロダクトが保存するデータや機能に合わせてこのページを書き換え、弁護士に確認してもらってください。",
-  "OnThisPage.title": "このページの内容",
   "Blog.name": "{site}ブログ",
   "SubscribeFailure.subscribe": "リンクを送信できませんでした",
   "SubscribeFailure.confirm":
@@ -229,7 +219,6 @@ export default {
   "SiteIndex.in": "「{page}」ページ",
   "SiteSearchCommand.signUp": "新規登録",
   "SiteSearchCommand.star": "GitHubでスターを付ける",
-  "SiteSearchCommand.docs": "ドキュメントを読む",
   "SiteSearchCommand.theme": "テーマを切り替える",
   "SearchPage.title": "検索",
   "SearchPage.description": "{site}のサイト内を検索：ページ、機能、料金、比較。",

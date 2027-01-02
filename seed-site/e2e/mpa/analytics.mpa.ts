@@ -47,17 +47,16 @@ test("a page loads the tracker from the Umami origin and the website's own event
 })
 
 // The shared header takes no `data-umami-event`, so `/analytics.js` names its links by where they go.
-test("counts the shared header's GitHub and Docs links as clicked in the header", async ({ page }) => {
+test("counts the shared header's GitHub and home links as clicked in the header", async ({ page }) => {
   await page.goto("/")
   await stayOnPage(page, "click")
   await page.getByRole("navigation", { name: "Main navigation" }).first()
     .getByRole("link", { name: "GitHub" }).click()
-  await page.getByRole("navigation", { name: "Main navigation" }).first()
-    .getByRole("link", { name: "Docs" }).click()
+  await page.getByRole("banner").locator(`a[href="/"]`).first().click()
 
   expect(await events(page)).toEqual([
     { name: "github", data: { from: "header" } },
-    { name: "internal-link", data: { to: "/docs", from: "header" } },
+    { name: "internal-link", data: { to: "/", from: "header" } },
   ])
 })
 

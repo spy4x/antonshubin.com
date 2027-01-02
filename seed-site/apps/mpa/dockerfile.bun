@@ -16,7 +16,7 @@ RUN timeout 300 deno install --frozen || { sleep 10; timeout 300 deno install --
 # fetch it: this step does, with three attempts, so one dropped download does not fail the build.
 RUN timeout 300 deno bundle --platform deno -o /tmp/esbuild-fetch.js apps/healthcheck.ts || { sleep 10; timeout 300 deno bundle --platform deno -o /tmp/esbuild-fetch.js apps/healthcheck.ts; } || { sleep 30; timeout 300 deno bundle --platform deno -o /tmp/esbuild-fetch.js apps/healthcheck.ts; }
 # The build id comes from a hash of the sources, as in apps/mpa/dockerfile.prod.
-RUN CI_COMMIT_SHA="$(find apps libs docs deno.jsonc deno.lock -name node_modules -prune -o -type f \
+RUN CI_COMMIT_SHA="$(find apps libs deno.jsonc deno.lock -name node_modules -prune -o -type f \
       -exec sha1sum {} + | sort | sha1sum | cut -d' ' -f1)" deno task mpa:build && \
     deno bundle --platform deno -o apps/mpa/dist/healthcheck.js apps/healthcheck.ts
 

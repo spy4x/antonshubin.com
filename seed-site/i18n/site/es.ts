@@ -2,7 +2,6 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "Prueba la demo en vivo",
-  "SiteNav.docs": "Docs",
   "SiteNav.blog": "Blog",
   "SiteNav.hireHint": "(abre antonshubin.com)",
   "SiteNav.github": "GitHub",
@@ -17,12 +16,9 @@ export default {
   "SiteFooter.source": "Código en GitHub",
   "SiteFooter.issue": "Reportar un problema",
   "SiteFooter.quickStart": "Inicio rápido",
-  "SiteFooter.docs": "Documentación",
-  "SiteFooter.changelog": "Registro de cambios",
   "SiteFooter.company": "Empresa",
   "SiteFooter.about": "Sobre Anton",
   "SiteFooter.privacy": "Privacidad",
-  "SiteFooter.terms": "Términos",
   "FooterNewsletter.title": "Boletín",
   "FooterNewsletter.lead":
     "Un correo breve cuando {site} cambia. Confirmas una vez por correo y te das de baja con un clic.",
@@ -30,12 +26,6 @@ export default {
   "NewsletterForm.placeholder": "tu@ejemplo.com",
   "NewsletterForm.submit": "Suscribirme",
   "NewsletterForm.honeypot": "Deja este campo en blanco",
-  "LegalPage.englishOnly": "Esta página solo está disponible en inglés.",
-  "LegalPage.updated": "Última actualización: {date}",
-  "LegalPage.noticeTitle": "Un punto de partida, no asesoría legal",
-  "LegalPage.notice":
-    "Esta página cubre la demo en vivo de {site}. Si creas un producto con {site}, adapta esta página a lo que tu producto guarda y hace, y pide a un abogado que la revise.",
-  "OnThisPage.title": "En esta página",
   "Blog.name": "Blog de {site}",
   "SubscribeFailure.subscribe": "No pudimos enviar el enlace",
   "SubscribeFailure.confirm":
@@ -228,7 +218,6 @@ export default {
   "SiteIndex.in": "en {page}",
   "SiteSearchCommand.signUp": "Registrarse",
   "SiteSearchCommand.star": "Dar una estrella en GitHub",
-  "SiteSearchCommand.docs": "Leer la documentación",
   "SiteSearchCommand.theme": "Cambiar tema",
   "SearchPage.title": "Buscar",
   "SearchPage.description":

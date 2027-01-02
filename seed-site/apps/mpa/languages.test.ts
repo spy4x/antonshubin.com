@@ -3,7 +3,7 @@ import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
-import Terms from "./routes/[[lang]]/terms.tsx"
+import Privacy from "./routes/[[lang]]/privacy.tsx"
 import { languageMiddleware, pageMiddleware } from "./middleware.ts"
 import { listSeparator, localePath, pathLanguage, segmentLanguage } from "./languages.ts"
 import { isSiteLanguage, LANGUAGES, SITE_LANGUAGES, siteLanguage, sitePath } from "@domain/identity"
@@ -28,7 +28,7 @@ const view = (component: unknown) => component as Parameters<App<State>["appWrap
 
 /** A page behind the language guard at the address shape `routes/[[lang]]/` gives it. */
 const guarded = new App<State>()
-  .get("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`terms`))
+  .get("{/:lang}?/privacy", languageMiddleware, (ctx) => ctx.text(`privacy`))
   .handler()
 
 /** Real pages behind the website's middleware, `_app` and root layout, as in production. */
@@ -36,15 +36,15 @@ const pages = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .appWrapper(view(AppWrapper))
   .layout("*", view(Layout))
-  .route("{/:lang}?/terms", { component: view(Terms) })
+  .route("{/:lang}?/privacy", { component: view(Privacy) })
   .handler()
 
 /** The guard behind the website's middleware, with the home page at both its addresses. */
 const routed = new App<State>()
   .use(pageMiddleware(config, () => Promise.reject(new Error(`no API`)), () => true))
   .get("/", (ctx) => ctx.text(`home`))
-  .get("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`terms`))
-  .post("{/:lang}?/terms", languageMiddleware, (ctx) => ctx.text(`posted`))
+  .get("{/:lang}?/privacy", languageMiddleware, (ctx) => ctx.text(`privacy`))
+  .post("{/:lang}?/privacy", languageMiddleware, (ctx) => ctx.text(`posted`))
   .get("/:lang", languageMiddleware, (ctx) => ctx.text(`home`))
   .handler()
 
@@ -64,7 +64,7 @@ describe("the language segment of an address (#276)", () => {
 
   it("answers 200 for each language the website serves and 404 for every other one (#2757)", async () => {
     for (const language of LANGUAGES) {
-      const { status } = await get(routed, localePath(language, `/terms`))
+      const { status } = await get(routed, localePath(language, `/privacy`))
       expect([language, status]).toEqual([language, SITE_LANGUAGES.includes(language) ? 200 : 404])
     }
   })
@@ -114,18 +114,18 @@ describe("the language segment of an address (#276)", () => {
   })
 
   it("reads a page's language and its path from the address alone", () => {
-    expect(pathLanguage(`/de/terms`)).toEqual({ language: `en`, path: `/de/terms` })
-    expect(pathLanguage(`/terms`)).toEqual({ language: `en`, path: `/terms` })
-    expect(pathLanguage(`/PT-br/terms`)).toEqual({ language: `en`, path: `/PT-br/terms` })
-    expect(pathLanguage(`/__proto__/terms`)).toEqual({
+    expect(pathLanguage(`/de/privacy`)).toEqual({ language: `en`, path: `/de/privacy` })
+    expect(pathLanguage(`/privacy`)).toEqual({ language: `en`, path: `/privacy` })
+    expect(pathLanguage(`/PT-br/privacy`)).toEqual({ language: `en`, path: `/PT-br/privacy` })
+    expect(pathLanguage(`/__proto__/privacy`)).toEqual({
       language: `en`,
-      path: `/__proto__/terms`,
+      path: `/__proto__/privacy`,
     })
   })
 
   it("builds each language's address of a page, keeping a fragment on the home page", () => {
-    expect(localePath(`en`, `/terms`)).toBe(`/terms`)
-    expect(localePath(`de`, `/terms`)).toBe(`/de/terms`)
+    expect(localePath(`en`, `/privacy`)).toBe(`/privacy`)
+    expect(localePath(`de`, `/privacy`)).toBe(`/de/privacy`)
     expect(localePath(`ar`, `/`)).toBe(`/ar`)
     expect(localePath(`ru`, `/#status`)).toBe(`/ru#status`)
   })
@@ -134,27 +134,27 @@ describe("the language segment of an address (#276)", () => {
 describe("languageMiddleware", () => {
   it("lets the default language and every served language through", async () => {
     for (const language of SITE_LANGUAGES) {
-      const { status } = await get(guarded, localePath(language, `/terms`))
+      const { status } = await get(guarded, localePath(language, `/privacy`))
       expect(status, language).toBe(200)
     }
   })
 
   it("answers /en/… with a 301 to the address without the prefix, keeping the query", async () => {
-    const { status, location } = await get(guarded, `/en/terms?plan=team`)
+    const { status, location } = await get(guarded, `/en/privacy?plan=team`)
 
     expect(status).toBe(301)
-    expect(location).toBe(`/terms?plan=team`)
+    expect(location).toBe(`/privacy?plan=team`)
   })
 
   it("answers 404 for an unknown or wrongly written language, and for an empty segment", async () => {
     for (
       const path of [
-        `/xx/terms`,
-        `/PT-br/terms`,
-        `/__proto__/terms`,
-        `/constructor/terms`,
-        `/de%2F..%2Fadmin/terms`,
-        `/%2E%2E%2Fde/terms`,
+        `/xx/privacy`,
+        `/PT-br/privacy`,
+        `/__proto__/privacy`,
+        `/constructor/privacy`,
+        `/de%2F..%2Fadmin/privacy`,
+        `/%2E%2E%2Fde/privacy`,
       ]
     ) {
       const { status } = await get(guarded, path)
@@ -162,16 +162,16 @@ describe("languageMiddleware", () => {
     }
   })
 
-  it("serves //terms as /terms, since the server collapses repeated slashes before it routes", async () => {
-    expect((await get(guarded, `//terms`)).status).toBe(200)
-    expect((await get(pages, `//terms`)).html).toContain(
-      `<link rel="canonical" href="${site}/terms"`,
+  it("serves //privacy as /privacy, since the server collapses repeated slashes before it routes", async () => {
+    expect((await get(guarded, `//privacy`)).status).toBe(200)
+    expect((await get(pages, `//privacy`)).html).toContain(
+      `<link rel="canonical" href="${site}/privacy"`,
     )
   })
 
-  it("serves /../terms as /terms, since the URL parser resolves the dot segment first", async () => {
-    expect(new URL(`${site}/%2E%2E/terms`).pathname).toBe(`/terms`)
-    expect((await get(guarded, `/%2E%2E/terms`)).status).toBe(200)
+  it("serves /../privacy as /privacy, since the URL parser resolves the dot segment first", async () => {
+    expect(new URL(`${site}/%2E%2E/privacy`).pathname).toBe(`/privacy`)
+    expect((await get(guarded, `/%2E%2E/privacy`)).status).toBe(200)
   })
 })
 
@@ -179,8 +179,8 @@ describe("an address that ends in a slash", () => {
   it("answers 301 to the address without the slash, keeping the query, and that address answers 200", async () => {
     for (
       const [path, target] of [
-        [`/terms/`, `/terms`],
-        [`/terms/?plan=team`, `/terms?plan=team`],
+        [`/privacy/`, `/privacy`],
+        [`/privacy/?plan=team`, `/privacy?plan=team`],
       ]
     ) {
       const { status, location } = await get(routed, path)
@@ -198,7 +198,7 @@ describe("an address that ends in a slash", () => {
   })
 
   it("leaves a POST alone, since a 301 would turn it into a GET", async () => {
-    const post = new Request(`${site}/terms/`, {
+    const post = new Request(`${site}/privacy/`, {
       method: `POST`,
       headers: { origin: site, "sec-fetch-site": `same-origin` },
     })
@@ -212,15 +212,15 @@ describe("an address that ends in a slash", () => {
 
 describe("a page's head in each language", () => {
   it("names the page's language and direction on <html>", async () => {
-    expect((await get(pages, `/terms`)).html).toContain(`<html lang="en" dir="ltr"`)
+    expect((await get(pages, `/privacy`)).html).toContain(`<html lang="en" dir="ltr"`)
   })
 
   it("points the canonical at the page, names no other version and keeps the English title", async () => {
-    const { html } = await get(pages, `/terms`)
+    const { html } = await get(pages, `/privacy`)
 
-    expect(html).toContain(`<link rel="canonical" href="${site}/terms"`)
+    expect(html).toContain(`<link rel="canonical" href="${site}/privacy"`)
     expect(html).toContain(`<meta property="og:locale" content="en_US"`)
-    expect(html).toContain(`<title>Terms of the free Seed demo`)
+    expect(html).toContain(`<title>Privacy — Anton Shubin`)
   })
 
   it("ends only a right-to-left price with a left-to-right mark", () => {
@@ -233,9 +233,9 @@ describe("the site is English only (#974)", () => {
     for (
       const path of [
         `/de`,
-        `/de/terms`,
-        `/zh-CN/terms`,
-        `/ar/terms`,
+        `/de/privacy`,
+        `/zh-CN/privacy`,
+        `/ar/privacy`,
         `/de/blog/hallo`,
       ]
     ) {
@@ -246,8 +246,8 @@ describe("the site is English only (#974)", () => {
   })
 
   it("serves English at its own address and sends /en/… there", async () => {
-    expect((await get(routed, `/terms`)).status).toBe(200)
-    expect((await get(routed, `/en/terms`)).location).toBe(`/terms`)
+    expect((await get(routed, `/privacy`)).status).toBe(200)
+    expect((await get(routed, `/en/privacy`)).location).toBe(`/privacy`)
   })
 
   it("joins two phrases with the language's own comma", () => {
@@ -259,7 +259,7 @@ describe("the site is English only (#974)", () => {
   })
 
   it("draws no language menu, no language links and no hreflang or og:locale:alternate", async () => {
-    const { html } = await get(pages, `/terms`)
+    const { html } = await get(pages, `/privacy`)
 
     expect(SITE_LANGUAGES).toEqual([`en`])
     expect(html).not.toContain(`data-e2e="site-header-languages"`)
