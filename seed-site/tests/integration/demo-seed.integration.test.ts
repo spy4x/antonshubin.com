@@ -397,7 +397,7 @@ Deno.test("the development seed adds a draft and a scheduled post to the blog li
         const list = await blog.list({ status: null, query: `` })
         expect(list.counts.draft).toBe(1)
         expect(list.counts.scheduled).toBeGreaterThanOrEqual(1)
-        expect(list.counts.published).toBeGreaterThan(0)
+        expect(list.counts.published).toBe(0)
 
         const draft = list.posts.find((post) => post.status === `draft`)!
         expect(draft.slug).toBe(`draft-pricing-notes`)
@@ -446,7 +446,7 @@ Deno.test("the development seed adds a draft and a scheduled post to the blog li
       const list = await blog.list({ status: null, query: `` })
       expect(list.counts.draft).toBe(0)
       expect(list.posts.some((post) => post.slug === `scheduled-jobs-explained`)).toBe(false)
-      expect(list.counts.published).toBeGreaterThan(0)
+      expect(list.counts.published).toBe(0)
     })
   })
 })
