@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import { render } from "npm:preact-render-to-string@^6.6.3"
-import { InstallLine } from "./InstallLine.tsx"
+import { installBreakParts, InstallLine } from "./InstallLine.tsx"
 import { type Tool, tool } from "../lib/tools.ts"
 
 // Made-up tools, so these tests hold whatever the real registry says is published.
@@ -45,4 +45,65 @@ Deno.test("a tool with no registry renders no install line at all", () => {
     <InstallLine tool={{ ...published, registry: undefined }} id="install" />,
   )
   assertEquals(html, "")
+})
+
+Deno.test("installBreakParts adds breaks after :// and standalone / and before standalone : without altering the command text", () => {
+  const cases = [
+    {
+      cmd: "docker pull ghcr.io/antonshubin/caldav-tasks-web:v1.10.0",
+      parts: [
+        "docker pull ghcr.io/",
+        "antonshubin/",
+        "caldav-tasks-web",
+        ":v1.10.0",
+      ],
+    },
+    {
+      cmd:
+        "curl -fsSL https://raw.githubusercontent.com/spy4x/rostok/main/install.sh | sh",
+      parts: [
+        "curl -fsSL https://",
+        "raw.githubusercontent.com/",
+        "spy4x/",
+        "rostok/",
+        "main/",
+        "install.sh | sh",
+      ],
+    },
+    {
+      cmd: "deno add jsr:@example/sample@9.9.9",
+      parts: ["deno add jsr", ":@example/", "sample@9.9.9"],
+    },
+    {
+      cmd: "http://localhost:8080/a//b",
+      parts: ["http://", "localhost", ":8080/", "a//b"],
+    },
+  ]
+  for (const { cmd, parts } of cases) {
+    assertEquals(installBreakParts(cmd), parts, cmd)
+    const html = render(
+      <InstallLine
+        tool={{
+          ...published,
+          registry: { ...published.registry!, install: cmd },
+        }}
+        id="install"
+      />,
+    )
+    const code = html.match(/<code[^>]*>([\s\S]*?)<\/code>/)?.[1]
+    assert(code, `no <code> for ${cmd}`)
+    assertEquals(
+      code.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, ""),
+      cmd,
+      `stripped HTML changed command text for ${cmd}`,
+    )
+    assert(
+      !html.includes("wrap-anywhere"),
+      "InstallLine should use break-words instead of wrap-anywhere",
+    )
+    assert(
+      html.includes("break-words"),
+      "InstallLine should use break-words",
+    )
+  }
 })

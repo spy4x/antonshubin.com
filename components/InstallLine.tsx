@@ -1,3 +1,4 @@
+import { Fragment } from "preact"
 import CopyButton from "../islands/CopyButton.tsx"
 import type { Tool, ToolRegistry } from "../lib/tools.ts"
 import { eventAttrs } from "../lib/analytics.ts"
@@ -15,11 +16,23 @@ export const COPY_INSTALL_TITLE = "Copy the install command"
 export const COPY_LABEL_WIDTH = "min-w-32"
 
 /**
+ * Splits an install command at clean line-break points (`://`, standalone `/`,
+ * and before standalone `:` not part of `://`) so narrow screens wrap between
+ * segments instead of inside words.
+ */
+export function installBreakParts(install: string): string[] {
+  return install
+    .split(/(?<=:\/\/)|(?<=(?<!\/)\/)(?!\/)|(?<!:)(?=:(?!\/\/))/)
+    .filter(Boolean)
+}
+
+/**
  * A tool's install command, pinned to a version, with the registry named
- * (#189), under a visible "Install" label that names it (#507). While `registry.published` is false the command is shown marked
- * "Not yet available" and gets no copy button, so nobody copies a command
- * that cannot work yet. `id` must be unique on the page: the copy button
- * reads the command's text through it.
+ * (#189), under a visible "Install" label that names it (#507). While
+ * `registry.published` is false the command is shown marked "Not yet
+ * available" and gets no copy button, so nobody copies a command that cannot
+ * work yet. `id` must be unique on the page: the copy button reads the
+ * command's text through it.
  */
 export function InstallLine(
   { tool, id, registry = tool.registry, method }: {
@@ -40,11 +53,18 @@ export function InstallLine(
       >
         <code
           id={id}
-          class={`text-sm wrap-anywhere ${
+          class={`text-sm break-words ${
             registry.published ? "text-parchment" : "text-graphite"
           }`}
         >
-          {registry.install}
+          {installBreakParts(registry.install).map((part, i) => (
+            <Fragment key={i}>
+              {i > 0 && <wbr />}
+              {/\s/.test(part)
+                ? part
+                : <span class="whitespace-nowrap">{part}</span>}
+            </Fragment>
+          ))}
         </code>
         {registry.published && (
           <CopyButton

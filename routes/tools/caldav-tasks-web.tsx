@@ -21,6 +21,7 @@ export default define.page(async function CaldavTasksWebPage(ctx) {
       data={data}
       currentPath={ctx.url.pathname}
       hero={{
+        lineFirst: true,
         children: (
           <InstallLine tool={data.tool} id="install-caldav-tasks-web" />
         ),

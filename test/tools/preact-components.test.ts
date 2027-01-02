@@ -60,7 +60,7 @@ Deno.test("the preact-components page wears the tool frame with the README's lin
 
 Deno.test("every install command on the page names the @spy4x/preact-ui version deno.json pins", async () => {
   const pin = config.imports["@spy4x/preact-ui"].replace(/^jsr:/, "")
-  const page = await builtPage()
+  const page = (await builtPage()).replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "")
   const named = [...page.matchAll(/@spy4x\/preact-ui@[\w.-]+/g)].map((m) =>
     m[0]
   )

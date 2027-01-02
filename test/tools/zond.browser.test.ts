@@ -112,7 +112,7 @@ Deno.test("/tools/zond passes the shared tool page check", async () => {
   }
 })
 
-Deno.test("at 390px zond's answer starts within 80px of the last service select, so a change and its answer share the screen (#507)", async () => {
+Deno.test("Ask zond keeps the answer between chips and selects at 390px and beside both at 1440px", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -121,10 +121,66 @@ Deno.test("at 390px zond's answer starts within 80px of the last service select,
       viewport: { width: 390, height: 844 },
     })
     await page.goto(`${site.origin}/tools/zond`)
-    const select = await page.locator("#zond-a-grafana").boundingBox()
-    const answer = await page.locator("#zond-answer-label").boundingBox()
-    const gap = answer!.y - (select!.y + select!.height)
-    assert(gap >= 0 && gap <= 80, `the answer starts ${gap}px below the select`)
+    const boxes = () =>
+      page.evaluate(() => {
+        const rect = (el: Element | null) =>
+          el?.getBoundingClientRect().toJSON() as DOMRect
+        const chips = document.querySelector("#zond-q-all")?.closest(
+          "fieldset",
+        )
+        const selects = document.querySelector("#zond-a-metube")?.closest(
+          "fieldset",
+        )
+        const answerLabel = document.querySelector("#zond-answer-label")
+        const answerCard = answerLabel?.parentElement ?? null
+        const grafana = document.querySelector("#zond-a-grafana")
+        return {
+          chips: rect(chips ?? null),
+          selects: rect(selects ?? null),
+          answerLabel: rect(answerLabel),
+          answerCard: rect(answerCard),
+          grafana: rect(grafana),
+        }
+      })
+
+    const phone = await boxes()
+    const chipsToAnswerCard = phone.answerCard.top - phone.chips.bottom
+    const chipsToAnswerLabel = phone.answerLabel.top - phone.chips.bottom
+    const answerToSelects = phone.selects.top - phone.answerCard.bottom
+    const chipsSpan = phone.answerCard.bottom - phone.chips.top
+    const selectsSpan = phone.grafana.bottom - phone.answerCard.top
+    assert(
+      chipsToAnswerCard >= 0 && chipsToAnswerCard <= 40,
+      `answer card starts ${chipsToAnswerCard}px below chips`,
+    )
+    assert(
+      chipsToAnswerLabel >= 0 && chipsToAnswerLabel <= 48,
+      `answer label starts ${chipsToAnswerLabel}px below chips`,
+    )
+    assert(
+      answerToSelects >= 0 && answerToSelects <= 40,
+      `selects start ${answerToSelects}px below answer card`,
+    )
+    assert(
+      chipsSpan <= 780,
+      `chips top to answer bottom is ${chipsSpan}px (> 780px)`,
+    )
+    assert(
+      selectsSpan <= 780,
+      `answer top to grafana bottom is ${selectsSpan}px (> 780px)`,
+    )
+
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const desk = await boxes()
+    assert(
+      desk.chips.right <= desk.answerCard.left &&
+        desk.selects.right <= desk.answerCard.left,
+      `expected chips and selects left of answer card: ${JSON.stringify(desk)}`,
+    )
+    assert(
+      desk.selects.top >= desk.chips.bottom,
+      `expected selects under chips at 1440px: ${JSON.stringify(desk)}`,
+    )
   } finally {
     await browser?.close()
     await site.stop()

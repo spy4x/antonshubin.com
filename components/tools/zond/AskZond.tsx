@@ -205,12 +205,12 @@ export function AskZond() {
         Pick what your monitor asks, set what each service answers, and read
         zond's reply.
       </p>
-      <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
         {
-          /* The request first and the services last, so on a phone zond's
-          answer follows the selects that change it (#507). */
+          /* On a phone the answer sits between the request chips and the
+          service selects so both controls stay next to what they change. */
         }
-        <div class="space-y-6 rounded-lg border border-rule bg-paper p-5 lg:col-span-5">
+        <div class="min-w-0 lg:col-start-1 lg:row-start-1">
           <RadioChips
             legend="Your monitor asks"
             legendClass="font-semibold text-parchment"
@@ -227,44 +227,8 @@ export function AskZond() {
               }),
             }))}
           />
-          <fieldset>
-            <legend class="font-semibold text-parchment">
-              Your services answer zond with
-            </legend>
-            <div class="mt-3 space-y-3">
-              {SERVICES.map(({ name, timeout }) => (
-                <div
-                  key={name}
-                  class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3"
-                >
-                  <label
-                    for={`zond-a-${name}`}
-                    class="font-mono text-sm text-parchment"
-                  >
-                    <span class="sr-only">What</span> {name}{" "}
-                    <span class="sr-only">answers zond with</span>
-                  </label>
-                  <select
-                    id={`zond-a-${name}`}
-                    class="min-h-11 w-full min-w-0 rounded-lg border border-rule-strong bg-lamp px-3 text-sm text-parchment focus:outline-none focus:ring-2 focus:ring-parchment"
-                  >
-                    {ANSWERS.map((a) => (
-                      <option
-                        key={a.value}
-                        value={a.value}
-                        selected={DEFAULT_ANSWERS[name] === a.value}
-                        data-down={a.down ? "" : undefined}
-                      >
-                        {a.label(timeout)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ))}
-            </div>
-          </fieldset>
         </div>
-        <div class="min-w-0 rounded-lg border border-rule bg-paper p-5 lg:col-span-7">
+        <div class="min-w-0 rounded-xl border border-rule bg-paper p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2">
           <p id="zond-answer-label" class="font-semibold text-parchment">
             zond answers
           </p>
@@ -316,25 +280,64 @@ export function AskZond() {
               </span>
             ))}
           </output>
-          <p class="mt-4 border-t border-rule pt-4 text-sm text-graphite leading-relaxed">
-            zond asks every target at once, so a stopped container can make{" "}
-            <code>/health</code> wait out that target's whole timeout:{" "}
-            {`${GRAFANA_TIMEOUT_MS / 1000} s`} for grafana.
-          </p>
-          <p class="mt-3 text-sm text-graphite leading-relaxed">
-            Default plain-text answers are <code>ok</code>,{" "}
-            <code>unreachable</code> and target names. Sending exact{" "}
-            <code>Accept: application/json</code> (v1.2.0+) returns the same
-            {" "}
-            <code>200</code>/<code>503</code>{" "}
-            status codes as JSON with each target's probe latency (
-            <code>latency_ms</code>{" "}
-            in whole milliseconds, including timed-out probes; unknown targets
-            still answer <code>404</code>{" "}
-            in plain text). Neither format exposes internal URLs, response
-            bodies or tokens.
-          </p>
         </div>
+        <div class="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+          <fieldset>
+            <legend class="font-semibold text-parchment">
+              Your services answer zond with
+            </legend>
+            <div class="mt-3 space-y-3">
+              {SERVICES.map(({ name, timeout }) => (
+                <div
+                  key={name}
+                  class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3"
+                >
+                  <label
+                    for={`zond-a-${name}`}
+                    class="font-mono text-sm text-parchment"
+                  >
+                    <span class="sr-only">What</span> {name}{" "}
+                    <span class="sr-only">answers zond with</span>
+                  </label>
+                  <select
+                    id={`zond-a-${name}`}
+                    class="min-h-11 w-full min-w-0 rounded-lg border border-rule-strong bg-lamp px-3 text-sm text-parchment focus:outline-none focus:ring-2 focus:ring-parchment"
+                  >
+                    {ANSWERS.map((a) => (
+                      <option
+                        key={a.value}
+                        value={a.value}
+                        selected={DEFAULT_ANSWERS[name] === a.value}
+                        data-down={a.down ? "" : undefined}
+                      >
+                        {a.label(timeout)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <div class="mt-6 max-w-2xl space-y-3 text-sm text-graphite leading-relaxed">
+        <p>
+          zond asks every target at once, so a stopped container can make{" "}
+          <code>/health</code> wait out that target's whole timeout:{" "}
+          {`${GRAFANA_TIMEOUT_MS / 1000} s`} for grafana.
+        </p>
+        <p>
+          Default plain-text answers are <code>ok</code>,{" "}
+          <code>unreachable</code> and target names. Sending exact{" "}
+          <code>Accept: application/json</code> (v1.2.0+) returns the same{" "}
+          <code>200</code>/<code>503</code>{" "}
+          status codes as JSON with each target's probe latency (
+          <code>latency_ms</code>{" "}
+          in whole milliseconds, including timed-out probes; unknown targets
+          still answer <code>404</code>{" "}
+          in plain text). Neither format exposes internal URLs, response bodies
+          or tokens.
+        </p>
       </div>
     </section>
   )

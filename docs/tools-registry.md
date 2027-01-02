@@ -99,30 +99,31 @@ media it spans both columns from 1024px, so a long job stays on one line; the
 the summary's first sentences, and which "What it is" never repeats; at most one
 secondary button for `live`, an optional `demo` link, "View on GitHub", the hero
 media and an optional line under the actions, which `lineFirst` puts above the
-media on a phone), the page's middle, `ToolDetails` ("Where it stands" from
-`works`/`notYet`, plus the optional `knownIssue`, or the page's `beside`, the
-sticky "Tool facts" card `ToolFacts` (with a "Built on" row linking the
-starter's page when the entry sets `builtOn`), "Use it if", "Skip it if" and
-"Posts about it"), `ToolBand` ("Two ways to use it": the install or quick-start
-command and "View on GitHub" beside the catalog price and the page body's only
-Book). With `live` and `selfHost`, the band links the paid cloud and free
-hosting guide first. The frame ends with `ToolMore` (three tools: the tool's
-entry in `MORE_TOOLS` in `components/tool-frame/ToolMore.tsx`, hand-picked by
-what a visitor of that tool wants next, unless the page passes its own `more`).
-A custom page that keeps the default middle renders `DefaultMiddle`
-(`components/tool-frame/DefaultMiddle.tsx`) as its children. Props `hero`,
-`beside` and `band` change only what those parts document. `knownIssue`
-(`{ text, link }`) is one line under "Works today": the library's `known-issue`
-`StatusMark`, a sentence built only from the facts of the open issue it links
-to, and that link, which sends `outbound` with `to: issues` and `place: body`.
-Set it only while that issue is open (caldav-tasks-web, #119). The hero's header
-carries `data-tool-job-hidden` when a page passes `showJob: false` and
-`data-tool-own-media` when it passes its own `media`; `assertToolFrame()` reads
-both, so a custom page's test passes no options. The hero media is
-`ToolHeroMedia`: the `clip` (`islands/ToolHeroClip.tsx`, the library's
-`DemoVideo`, sending `demo-play`) in `MediaFrame`, a bordered figure with the
-caption under it and no drawn browser window or address bar (#539), or its
-poster as a still until the files exist, else the `hero` shot or the first
+media on a phone and under the actions beside it from 1024px; without
+`lineFirst` it spans below both from 1024px), the page's middle, `ToolDetails`
+("Where it stands" from `works`/`notYet`, plus the optional `knownIssue`, or the
+page's `beside`, the sticky "Tool facts" card `ToolFacts` (with a "Built on" row
+linking the starter's page when the entry sets `builtOn`), "Use it if", "Skip it
+if" and "Posts about it"), `ToolBand` ("Two ways to use it": the install or
+quick-start command and "View on GitHub" beside the catalog price and the page
+body's only Book). With `live` and `selfHost`, the band links the paid cloud and
+free hosting guide first. The frame ends with `ToolMore` (three tools: the
+tool's entry in `MORE_TOOLS` in `components/tool-frame/ToolMore.tsx`,
+hand-picked by what a visitor of that tool wants next, unless the page passes
+its own `more`). A custom page that keeps the default middle renders
+`DefaultMiddle` (`components/tool-frame/DefaultMiddle.tsx`) as its children.
+Props `hero`, `beside` and `band` change only what those parts document.
+`knownIssue` (`{ text, link }`) is one line under "Works today": the library's
+`known-issue` `StatusMark`, a sentence built only from the facts of the open
+issue it links to, and that link, which sends `outbound` with `to: issues` and
+`place: body`. Set it only while that issue is open (caldav-tasks-web, #119).
+The hero's header carries `data-tool-job-hidden` when a page passes
+`showJob: false` and `data-tool-own-media` when it passes its own `media`;
+`assertToolFrame()` reads both, so a custom page's test passes no options. The
+hero media is `ToolHeroMedia`: the `clip` (`islands/ToolHeroClip.tsx`, the
+library's `DemoVideo`, sending `demo-play`) in `MediaFrame`, a bordered figure
+with the caption under it and no drawn browser window or address bar (#539), or
+its poster as a still until the files exist, else the `hero` shot or the first
 screenshot; that still is the page's only eager, `fetchpriority="high"` image.
 The hero and the middle sit in the frame's one `data-lightbox` box, because the
 library's `ZoomableImages` wires only the first such box on a page: the frame's

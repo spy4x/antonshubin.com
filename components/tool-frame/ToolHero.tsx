@@ -49,27 +49,35 @@ export interface ToolHeroProps {
  * `StatusMark` above a `headline`; the status alone when the `<h1>` is
  * "name: job"), the claim `<h1>`, the lede,
  * at most one secondary button and "View on GitHub", then the hero media.
- * On a phone the media follows the actions and the page's own line comes
- * last, or before the media with `lineFirst`; from 1024px the top line spans both columns and the media sits in
- * the right column beside the rest.
+ * On a phone the media follows the actions and the page's own line comes last,
+ * or before the media with `lineFirst`; from 1024px the top line spans both
+ * columns and the media sits in the right column beside the rest.
  */
 export function ToolHero(
   { data, action, showJob = true, media, children, lineFirst = false }:
     ToolHeroProps,
 ) {
-  // Placed by its grid lines from 1024px, so its place in the markup only
-  // sets the order on a phone, and the Tab order with it.
-  const line = children && (
-    <div class="min-w-0 lg:col-start-1 lg:row-start-3 lg:self-start">
-      {children}
-    </div>
-  )
   const { tool, repo } = data
   const button: (ToolLink & { to?: string }) | null | undefined =
     action === undefined ? tool.live : action
   const hasMedia = media === undefined
     ? Boolean(heroStill(tool))
     : media !== null && media !== false
+  // Placed by its grid lines from 1024px, so its place in the markup matches
+  // visual reading order and Tab order at both 390px and 1440px.
+  const line = children && (
+    <div
+      class={`min-w-0 ${
+        hasMedia
+          ? lineFirst
+            ? "lg:col-start-1 lg:row-start-3 lg:self-start"
+            : "max-w-2xl lg:col-span-2 lg:row-start-3 lg:self-start"
+          : ""
+      }`}
+    >
+      {children}
+    </div>
+  )
   const lede = toolLede(tool)
   // Without a headline the H1 already reads "name: job", so the top line
   // carries the status only and says neither again.
@@ -129,8 +137,10 @@ export function ToolHero(
         in this row; centred, the h1 would drift from its top line. */
       }
       <div
-        class={`min-w-0 lg:col-start-1 lg:row-start-2 ${
-          line ? "lg:self-start" : ""
+        class={`min-w-0 ${
+          hasMedia
+            ? `lg:col-start-1 lg:row-start-2 ${line ? "lg:self-start" : ""}`
+            : ""
         }`}
       >
         <h1 class="text-3xl sm:text-5xl text-parchment text-balance leading-tight">
@@ -196,7 +206,9 @@ export function ToolHero(
       {hasMedia && (
         <div
           data-tool-media
-          class="min-w-0 lg:col-start-2 lg:row-start-2 lg:row-span-2"
+          class={`min-w-0 lg:col-start-2 lg:row-start-2 ${
+            lineFirst || !line ? "lg:row-span-2" : ""
+          }`}
         >
           {media === undefined ? <ToolHeroMedia tool={tool} /> : media}
         </div>
