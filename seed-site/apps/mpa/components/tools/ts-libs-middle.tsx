@@ -238,7 +238,7 @@ export function WhereIUseIt({ uses }: { uses: TsLibsUse[] }): JSX.Element {
       </h2>
       <ul class="mt-4 space-y-3">
         {uses.map((u) => (
-          <li key={u.text} class="border-s-2 border-border-strong ps-4">
+          <li key={u.text} class="border-s-2 border-strong ps-4">
             <p class="text-foreground">{u.text}</p>
             <a
               href={u.proof.href}

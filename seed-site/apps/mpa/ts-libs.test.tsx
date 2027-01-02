@@ -211,6 +211,8 @@ describe("/tools/ts-libs", () => {
     expect(useSection).toContain(`https://github.com/spy4x/seed/blob/main/deno.jsonc`)
     expect(useSection).toContain(`https://github.com/spy4x/mig/blob/main/deno.json`)
     expect(useSection).toContain(`https://github.com/spy4x/antonshubin.com/blob/main/deno.json`)
+    expect(useSection).toContain(`border-strong`)
+    expect(useSection).not.toContain(`border-border-strong`)
   })
 
   it("supports ToolHero action override/null suppression and ToolBand bandInstall override without affecting defaults", () => {
