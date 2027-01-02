@@ -3,6 +3,7 @@ import { type JobStep, PostgresOutboxRepository } from "@spy4x/server/outbox"
 import type { BillingProvider } from "@spy4x/billing"
 import type { Plan } from "@domain/billing"
 import { cleanUpAttachments } from "../attachments/cleanup.ts"
+import { queueLostBriefs, removeOldBriefReceipts } from "../briefs/briefs.ts"
 import { queueSeatDrift } from "../billing/seat-sync.ts"
 import { purgeDeadInvitations } from "../groups/purge-dead-invitations.ts"
 import { purgeDeletedNotes } from "../notes/purge-deleted-notes.ts"
@@ -85,6 +86,12 @@ export function cleanupSteps(
     ["remove unsent subscription requests", async () => {
       const staleSubs = await removeStaleSubscriptionRequests(sql)
       if (staleSubs > 0) log(`Removed ${staleSubs} unsent subscription request(s)`)
+    }],
+    ["tidy up after project briefs", async () => {
+      const receipts = await removeOldBriefReceipts(sql)
+      if (receipts > 0) log(`Removed ${receipts} old project brief receipt(s)`)
+      const queued = await queueLostBriefs(sql)
+      if (queued > 0) log(`warn: Queued ${queued} stored project brief(s) that had no job`)
     }],
     ["purge deleted groups", async () => {
       const groups = await purgeDeletedGroups(sql)

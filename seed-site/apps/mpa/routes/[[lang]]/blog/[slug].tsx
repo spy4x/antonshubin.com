@@ -27,7 +27,6 @@ import { postShotSizes, sizePictures } from "../../../body-pictures.ts"
 import { AuthorBox } from "../../../components/author-box.tsx"
 import {
   AUTHOR_URL,
-  NewsletterForm,
   OG_IMAGE_SIZE,
   PERSON_JSON_LD,
   sectionLinks,
@@ -43,6 +42,7 @@ import {
   type ResolvedBody,
   warnHiddenFigures,
 } from "../../../post-figures.tsx"
+import { NewsletterBand, SubscribeLink } from "../../../components/follow.tsx"
 import { PostComments } from "../../../components/post-comments.tsx"
 import { PostSegments } from "../../../components/post-segments.tsx"
 import { useSite } from "../../../use-site.tsx"
@@ -59,8 +59,8 @@ export function postNotFound(t: Translator<string>): { title: string; descriptio
 export const POST_NOT_FOUND = postNotFound(siteEnglishText())
 
 /**
- * One live post: its trail, title, dates and reading time, cover, key points and body, then one
- * call to action (the newsletter while it is on, else its author) and up to three posts to read next.
+ * One live post: its trail, title, dates and reading time, cover, key points and body, then its
+ * author, the newsletter while it is on, and up to three posts to read next.
  * A draft, a scheduled post and an unknown address answer 404 with {@link POST_NOT_FOUND}.
  *
  * A post is written in one language and lives at that language's address (`/de/blog/<slug>` for
@@ -112,16 +112,15 @@ export const handler = define.handlers({
           {post.updatedAt && <meta property="article:modified_time" content={post.updatedAt} />}
           {post.topic && <meta property="article:section" content={post.topic} />}
         </Head>
-        <PostBody post={post} parts={parts} />
+        <PostBody post={post} parts={parts} subscribe={ctx.state.newsletter} />
         <PostComments
           comments={comments}
           writeHref={`${ctx.state.spaOrigin}${BLOG_PATHS.comment(post.slug)}`}
           gutter={GUTTER}
           column={COLUMN}
         />
-        {ctx.state.newsletter
-          ? <NewsletterBand ticket={ctx.state.formTicket} />
-          : <AuthorBox slug={post.slug} gutter={GUTTER} column={COLUMN} />}
+        <AuthorBox slug={post.slug} gutter={GUTTER} column={COLUMN} />
+        {ctx.state.newsletter && <NewsletterBand id="post" ticket={ctx.state.formTicket} />}
         <ReadNext posts={readNext} />
       </SiteFrame>,
     )
@@ -217,7 +216,11 @@ function absolute(origin: string, src: string): string {
  * right margin.
  */
 function PostBody(
-  { post, parts }: { post: PublicBlogPost; parts: ResolvedBody[`parts`] },
+  { post, parts, subscribe }: {
+    post: PublicBlogPost
+    parts: ResolvedBody[`parts`]
+    subscribe: boolean
+  },
 ): JSX.Element {
   const { t, rich, href } = useSite()
   const format = useFormat().utc()
@@ -240,18 +243,21 @@ function PostBody(
       >
         <article class="flex min-w-0 flex-col gap-6 xl:col-start-2" data-e2e="blog-post">
           <header class="flex flex-col gap-4">
-            <Breadcrumbs
-              label={t.t(`Blog.breadcrumb`)}
-              items={[
-                { label: t.t(`Blog.title`), href: blog },
-                ...(post.topic
-                  ? [{
-                    label: post.topic,
-                    href: `${blog}?${new URLSearchParams({ topic: post.topic })}`,
-                  }]
-                  : []),
-              ]}
-            />
+            <div class="flex items-start justify-between gap-4">
+              <Breadcrumbs
+                label={t.t(`Blog.breadcrumb`)}
+                items={[
+                  { label: t.t(`Blog.title`), href: blog },
+                  ...(post.topic
+                    ? [{
+                      label: post.topic,
+                      href: `${blog}?${new URLSearchParams({ topic: post.topic })}`,
+                    }]
+                    : []),
+                ]}
+              />
+              {subscribe && <SubscribeLink />}
+            </div>
             {post.topic && <p class="font-mono text-sm font-medium text-primary">{post.topic}</p>}
             <h1 class="text-3xl font-semibold tracking-tight text-balance lg:text-4xl">
               {post.title}
@@ -392,32 +398,8 @@ function TranslationLinks(
 }
 
 /**
- * The newsletter as the post's one call to action: in the post's column, under a heading the size
- * of "Read next", so it reads as part of the post and not as a second title.
- */
-function NewsletterBand({ ticket }: { ticket?: string }): JSX.Element {
-  const { t } = useSite()
-  return (
-    <section
-      aria-labelledby="post-news"
-      class={`site-glow border-t border-subtle ${GUTTER} py-12 lg:py-16`}
-    >
-      <div class={`${COLUMN} flex flex-col gap-4`} data-e2e="blog-post-newsletter">
-        <h2 id="post-news" class="text-2xl font-semibold tracking-tight text-balance">
-          {t.t(`Blog.newsTitle`)}
-        </h2>
-        <p class="text-muted text-pretty">{t.t(`Blog.newsLead`)}</p>
-        <div class="max-w-md">
-          <NewsletterForm id="post" ticket={ticket} />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/**
  * Up to three posts to read next, then the way back to all of them. It always follows a band (the
- * newsletter or the demo's call to action) whose bottom padding is the one gap between the two.
+ * newsletter or the author's box) whose bottom padding is the one gap between the two.
  */
 function ReadNext({ posts }: { posts: readonly PublicBlogPostSummary[] }): JSX.Element {
   const { t, href } = useSite()

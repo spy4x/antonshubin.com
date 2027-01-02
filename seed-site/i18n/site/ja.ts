@@ -11,7 +11,7 @@ export default {
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "購読する",
   "NewsletterForm.honeypot": "この欄は空欄のままにしてください",
-  "Blog.name": "{site}ブログ",
+  "Blog.name": "{site} — 記事",
   "SubscribeFailure.subscribe": "リンクを送信できませんでした",
   "SubscribeFailure.confirm":
     "購読を確認できませんでした。少し時間をおいて、もう一度お試しください。",
@@ -20,7 +20,7 @@ export default {
   "SubscribeForm.sentTitle": "受信トレイを確認してください",
   "SubscribeForm.sentText":
     "購読を確認するためのリンクをお送りしました。リンクの有効期限は3日間です。",
-  "SubscribeForm.title": "最新情報をメールで受け取る",
+  "SubscribeForm.title": "次の記事をメールで受け取る",
   "SubscribeForm.intro":
     "メールアドレスを入力してください。確認用のリンクをお送りします。どのメールにも購読解除のリンクが付いています。",
   "SubscribeForm.email": "メールアドレス",
@@ -42,29 +42,30 @@ export default {
   "SubscriptionConfirm.invalidText":
     "メールのリンクをもう一度開くか、新しいリンクをリクエストしてください。",
   "SubscriptionConfirm.title": "購読の確認",
-  "SubscriptionConfirm.question": "{email}に最新情報を送りますか？",
-  "SubscriptionConfirm.questionNoEmail": "お使いのメールアドレスに最新情報を送りますか？",
+  "SubscriptionConfirm.question": "{email}に新しい記事を送りますか？",
+  "SubscriptionConfirm.questionNoEmail": "お使いのメールアドレスに新しい記事を送りますか？",
   "SubscriptionConfirm.confirming": "確認中…",
   "SubscriptionConfirm.submit": "確認する",
   "Unsubscribe.doneTitle": "購読を解除しました",
-  "Unsubscribe.doneText": "このメールアドレスにお知らせを送ることはもうありません。",
+  "Unsubscribe.doneText": "このメールアドレスに記事を送ることはもうありません。",
   "Unsubscribe.again": "もう一度購読する",
+  "Unsubscribe.invalidTitle": "リンクを確認できません",
   "Unsubscribe.invalidText":
-    "このメールアドレスはすでに購読解除されている可能性があります。最新のメールにあるリンクを開いてください。",
+    "このリンクは無効か、すでに使用されています。購読解除がお済みの場合、これ以上の操作は不要です。",
   "Unsubscribe.title": "購読解除",
-  "Unsubscribe.question": "{email}へのお知らせの送信を停止しますか？",
-  "Unsubscribe.questionNoEmail": "お使いのメールアドレスへのお知らせの送信を停止しますか？",
+  "Unsubscribe.question": "{email}への新しい記事の送信を停止しますか？",
+  "Unsubscribe.questionNoEmail": "お使いのメールアドレスへの新しい記事の送信を停止しますか？",
   "Unsubscribe.unsubscribing": "購読を解除しています…",
   "Unsubscribe.submit": "購読を解除する",
   "NewsletterPage.title": "ニュースレター",
   "NewsletterPage.description": "{site}ニュースレターの購読を確認、または解除します。",
-  "NewsletterPage.subscribeTitle": "{site}ニュースレター：最新情報を短いメールで",
+  "NewsletterPage.subscribeTitle": "{site}ニュースレター：新しい記事をメールで",
   "NewsletterPage.subscribeDescription":
-    "{site}に変更があったときに短いメールをお届けします。リリースした機能、壊れたもの、開発で学んだこと。ダブルオプトインで、購読解除はワンクリックです。",
+    "新しい記事を公開するたびにメールを1通お送りします。創業者の意思決定、開発の技術、AIとMCP、セルフホスティング、自分の失敗について書いています。",
   "NewsletterPage.about": "ニュースレターについて",
-  "NewsletterPage.heading": "{site}の最新情報を短いメールで受け取る",
+  "NewsletterPage.heading": "次の記事をメールで受け取る",
   "NewsletterPage.lead":
-    "リリースした機能、壊れたもの、開発で学んだことを、私自身が書いてお届けします。それ以外のメールは送りません。",
+    "新しい記事を公開するたびにメールを1通お送りします。創業者の意思決定、開発の技術、AIとMCP、セルフホスティング、自分の失敗について書いています。",
   "NewsletterPage.promiseConfirm":
     "最初にリンクで確認するので、他人が勝手にあなたを登録することはできません。",
   "NewsletterPage.promiseUnsubscribe":
@@ -75,9 +76,7 @@ export default {
   "NewsletterOff.noticeTitle": "ニュースレターは停止中です",
   "NewsletterOff.notice":
     "このサイトでは現在、購読の受け付けとニュースレターの配信を停止しています。再開すれば、確認リンクと購読解除リンクも再び使えるようになります。",
-  "NewsletterOff.lead":
-    "{site}の変更を知りたい場合は、GitHubでリリースをウォッチしてください。今できることを見ることもできます。",
-  "NewsletterOff.releases": "GitHubのリリース",
+  "NewsletterOff.lead": "メールアドレスを登録しなくても記事を追えます。",
   "Architecture.webApp": "Webアプリ",
   "Architecture.website": "Webサイト",
   "Architecture.api": "API",
@@ -100,10 +99,13 @@ export default {
     "Seedの構成：WebアプリとWebサイトがAPIを呼び出し、APIはすべての変更とそのイベントをPostgresに書き込み、ワーカーがそのイベントからメールとプッシュ通知を送ります。すべてが1台のサーバーで動きます。",
   "HomeHero.lead":
     "Seedは、実際のプロダクトが動いている無料のSaaSスターターです。新規登録、決済、グループ、管理画面はもう動くので、作るのはあなたのプロダクトならではの部分だけです。",
-  "Blog.title": "ブログ",
-  "Blog.intro": "今作っているもの、そしてその過程で学んだこと。",
+  "Blog.title": "記事",
+  "Blog.intro":
+    "Anton Shubin、Senior Full-Stack Engineer & Tech Lead。クライアントの仕事と自作ツールから得た記録です。",
   "Blog.rssLabel": "ブログのRSSフィードを購読",
   "Blog.rss": "RSSフィード",
+  "Blog.youtube": "YouTube の動画",
+  "Blog.devto": "Dev.to でフォロー",
   "Blog.topicEmpty": "このトピックの記事はまだありません",
   "Blog.allPosts": "すべての記事",
   "Blog.allTopics": "すべてのトピック",
@@ -121,7 +123,7 @@ export default {
   },
   "Blog.newsTitle": "次の記事をメールで受け取る",
   "Blog.newsLead":
-    "新しい記事が出たときや何かをリリースしたときに、短いメールをお届けします。メールで一度確認するだけで登録でき、購読解除もワンクリックです。",
+    "新しい記事を公開するたびにメールを1通お送りします。創業者の意思決定、開発の技術、AIとMCP、セルフホスティング、自分の失敗について書いています。ワンクリックで配信停止できます。",
   "Blog.readNext": "次に読む",
   "Blog.morePosts": "ほかの記事",
   "Blog.comments": "コメント",

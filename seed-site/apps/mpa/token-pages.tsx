@@ -109,6 +109,11 @@ function linkOf(url: URL): { list: string; token: string } {
   return { list: url.searchParams.get(`list`) ?? ``, token: url.searchParams.get(`token`) ?? `` }
 }
 
+/** The API query of an unsubscribe link: no `list` at all when the link names none. */
+function unsubscribeQuery({ list, token }: { list: string; token: string }): URLSearchParams {
+  return new URLSearchParams(list ? { list, token } : { token })
+}
+
 function isDone(url: URL): boolean {
   return url.searchParams.get(`state`) === `done`
 }
@@ -192,8 +197,12 @@ export function createSubscriptionConfirmHandlers(frame: TokenPageFrame) {
 
 /**
  * The unsubscribe page's handlers, drawn by `frame`. `GET` shows the address an unsubscribe link
- * removes, asking for a click; `POST` removes it and 303s to this page without the token. A mail
- * client's one-click unsubscribe posts to the API directly and never reaches this page.
+ * removes, asking for a click; `POST` removes it and 303s to this page without the token.
+ *
+ * A link of the site this one replaced carries a token and no `list`; the API knows it by that.
+ * Those mails also name this page as their one-click target (RFC 8058): such a post carries its
+ * token in the address, which the page's own form never does, and gets the page instead of the
+ * redirect, which mail clients must not follow.
  */
 export function createUnsubscribeHandlers(frame: TokenPageFrame) {
   function render(ctx: Context<State>, step: Step<UnsubscribeState>) {
@@ -215,10 +224,10 @@ export function createUnsubscribeHandlers(frame: TokenPageFrame) {
       if (!ctx.state.newsletter) return frame.off(ctx, UNSUBSCRIBE, OFF_INIT)
       if (isDone(ctx.url)) return render(ctx, { state: `done`, list: ``, token: ``, status: 200 })
       const { list, token } = linkOf(ctx.url)
-      if (!list || !token) return render(ctx, { state: `not-recognised`, list, token, status: 404 })
+      if (!token) return render(ctx, { state: `not-recognised`, list, token, status: 404 })
       const answer = await ctx.state.api.call(
         `GET`,
-        `/api/subscribers/unsubscribe/preview?${new URLSearchParams({ list, token })}`,
+        `/api/subscribers/unsubscribe/preview?${unsubscribeQuery({ list, token })}`,
       )
       return render(ctx, {
         ...stepOf(answer, UNSUBSCRIBE_STATES),
@@ -230,15 +239,20 @@ export function createUnsubscribeHandlers(frame: TokenPageFrame) {
     },
     async POST(ctx) {
       if (!ctx.state.newsletter) return frame.off(ctx, UNSUBSCRIBE, OFF_INIT)
-      const body = API_BODIES.subscriptionToken(await readFormBody(ctx.req, FORM_LIMITS))
+      const mailed = linkOf(ctx.url)
+      const body = mailed.token
+        ? mailed
+        : API_BODIES.subscriptionToken(await readFormBody(ctx.req, FORM_LIMITS))
       // The API's unsubscribe reads the token from the query or a form body, never from JSON: it is
       // the RFC 8058 one-click target too.
       const answer = await ctx.state.api.call(
         `POST`,
-        `/api/subscribers/unsubscribe?${new URLSearchParams(body)}`,
+        `/api/subscribers/unsubscribe?${unsubscribeQuery(body)}`,
       )
       const step = stepOf(answer, UNSUBSCRIBE_STATES)
-      if (step.state === `done`) return ctx.redirect(doneAddress(frame, ctx, UNSUBSCRIBE), 303)
+      if (step.state === `done` && !mailed.token) {
+        return ctx.redirect(doneAddress(frame, ctx, UNSUBSCRIBE), 303)
+      }
       return render(ctx, { ...step, ...body, status: answer.status, retryAfter: answer.retryAfter })
     },
   })

@@ -233,14 +233,15 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("lets /book and /tools/mig, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
+  it("lets /, /book and /tools/mig, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
     const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
     const frameSrc = async (path: string) =>
       (await headerOf(app, path, "content-security-policy"))?.match(/frame-src [^;]*/)?.[0]
 
     expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
     expect(await frameSrc("/tools/mig")).toBe("frame-src 'self' https://meet.example.com")
-    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    const both = "frame-src 'self' https://www.youtube-nocookie.com https://meet.example.com"
+    expect(await frameSrc("/")).toBe(both)
     for (
       const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books", "/tools/pursekin"]
     ) {
@@ -703,9 +704,13 @@ describe("the subscription pages while subscriptions are off", () => {
       const page = await response.text()
       expect(page).toContain("The newsletter is off")
       expect(page).toMatch(new RegExp(`<h1\\b[^>]*>The ${SITE_NAME} newsletter</h1>`))
-      expect(page.match(/<a [^>]*data-e2e="newsletter-off-releases"[^>]*>/)?.[0]).toContain(
-        `href="${REPOSITORY_URL}/releases"`,
-      )
+      expect(page).toContain("Follow the posts without giving an email address.")
+      expect(page).toContain(`href="/rss.xml"`)
+      expect(page).toContain(`href="https://dev.to/anton_shubin_f26b3cb5a572"`)
+      expect(page).toContain(`href="https://www.youtube.com/@anton-shubin"`)
+      expect(page).not.toContain(`${REPOSITORY_URL}/releases`)
+      // The header and footer keep their own demo links; the page itself offers none.
+      expect(page.match(/<main[\s\S]*<\/main>/)?.[0]).not.toContain("/try")
       expect(page).toContain(`data-e2e="site-brand"`)
       expect(page).not.toContain("<form")
       expect(page).not.toContain("Try again in a minute")

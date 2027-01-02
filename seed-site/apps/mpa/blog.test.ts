@@ -364,6 +364,78 @@ describe("the blog index", () => {
     expect(body).not.toContain(`data-e2e="blog-rss"`)
   })
 
+  it("offers a Subscribe link above the posts, to one signup with the feed, Dev.to and YouTube beside it (#999)", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const { body } = await get("/blog")
+
+    expect(linkNamed(body, `Subscribe`)).toContain(`href="#newsletter"`)
+    expect(body.indexOf(`href="#newsletter"`)).toBeLessThan(body.indexOf(`href="/blog/cron-jobs"`))
+    // The footer's and the search's "Subscribe" lead here.
+    expect(body).toContain(`<h2 id="newsletter-heading"`)
+    const signup = body.match(/<section[^>]*id="newsletter"[\s\S]*?<\/section>/)?.[0] ?? ``
+    expect(textOf(signup)).toContain(`Get the next post by email`)
+    expect(textOf(signup)).toContain(
+      `You'll get one email for each new post. I write about decisions for founders, developer craft, AI and MCP, self-hosting, and my own mistakes. Unsubscribe with one click.`,
+    )
+    expect(signup).toContain(`data-e2e="blog-subscribe-email"`)
+    expect(linkNamed(signup, `RSS feed`)).toContain(`href="/rss.xml"`)
+    expect(linkNamed(signup, `Follow on Dev.to`)).toContain(
+      `href="https://dev.to/anton_shubin_f26b3cb5a572"`,
+    )
+    expect(linkNamed(signup, `Videos on YouTube`)).toContain(
+      `href="https://www.youtube.com/@anton-shubin"`,
+    )
+    expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
+  })
+
+  it("offers no Subscribe link or signup while the newsletter is off (#999)", async () => {
+    const { get } = await blogSite(listing([NEWER]), { newsletter: false })
+    const { body } = await get("/blog")
+
+    const main = body.slice(body.indexOf(`<main`), body.indexOf(`</main>`))
+    expect(linkNamed(main, `Subscribe`)).toBeUndefined()
+    expect(body).not.toContain(`id="newsletter"`)
+  })
+
+  it("names the blog and says who writes it, on the page and in its feed (#999)", async () => {
+    const { get } = await blogSite({
+      ...listing([NEWER]),
+      "/api/blog/feed": () => Response.json({ posts: [] }),
+    })
+    const { body } = await get("/blog")
+    const intro =
+      `Anton Shubin, Senior Full-Stack Engineer &amp; Tech Lead. Notes from client work and the tools I build.`
+
+    expect(textOf(body)).toContain(intro)
+    expect(jsonLdGraph(body).find((node) => node["@type"] === `Blog`)?.name).toBe(
+      `Anton Shubin — Writing`,
+    )
+    const feed = (await get("/rss.xml")).body
+    expect(feed).toContain(`<title>Anton Shubin — Writing</title>`)
+    expect(feed).toContain(intro)
+  })
+
+  it("offers the feed, Dev.to and YouTube on an empty blog, newsletter on or off (#999)", async () => {
+    for (const newsletter of [true, false]) {
+      const { get } = await blogSite(listing([]), { newsletter })
+      const { body } = await get("/blog")
+      const empty = body.match(/<section[^>]*data-e2e="blog-empty"[\s\S]*?<\/section>/)?.[0] ?? ``
+
+      expect(linkNamed(empty, `RSS feed`)).toContain(`href="/rss.xml"`)
+      expect(linkNamed(empty, `Follow on Dev.to`)).toContain(`href="https://dev.to/`)
+      expect(linkNamed(empty, `Videos on YouTube`)).toContain(`href="https://www.youtube.com/`)
+    }
+  })
+
+  it("calls the blog Writing in its heading and breadcrumb (#999)", async () => {
+    const { get } = await blogSite(listing([NEWER]))
+    const { body } = await get("/blog")
+
+    expect(body).toMatch(/<h1[^>]*>\s*Writing\s*<\/h1>/)
+    expect(JSON.stringify(jsonLdGraph(body).find((node) => node["@type"] === `BreadcrumbList`)))
+      .toContain(`"name":"Writing"`)
+  })
+
   it("offers no form on an empty blog while the newsletter is off", async () => {
     const { get } = await blogSite(listing([]), { newsletter: false })
     const { body } = await get("/blog")
@@ -382,6 +454,19 @@ describe("the blog index", () => {
 })
 
 describe("a blog post", () => {
+  it("offers a Subscribe link above the title, to the signup with the other ways to follow (#999)", async () => {
+    const { get } = await blogSite({
+      "/api/blog/posts/cron-jobs": () => Response.json({ post: FULL, readNext: [] }),
+    })
+    const { body } = await get("/blog/cron-jobs")
+
+    expect(linkNamed(body, `Subscribe`)).toContain(`href="#newsletter"`)
+    expect(body.indexOf(`href="#newsletter"`)).toBeLessThan(body.indexOf(`<h1`))
+    const signup = body.match(/<section[^>]*id="newsletter"[\s\S]*?<\/section>/)?.[0] ?? ``
+    expect(signup).toContain(`data-e2e="post-subscribe-email"`)
+    expect(linkNamed(signup, `Follow on Dev.to`)).toBeDefined()
+  })
+
   const answers = (post: PublicBlogPost, readNext = [OLDER]): Answers => ({
     ...listing([NEWER, OLDER]),
     [`/api/blog/posts/${post.slug}`]: () => Response.json({ post, readNext }),
@@ -566,7 +651,7 @@ describe("a blog post", () => {
       "@type": `BreadcrumbList`,
       itemListElement: [
         { position: 1, name: SITE_NAME },
-        { position: 2, name: `Blog`, item: `${site}/blog` },
+        { position: 2, name: `Writing`, item: `${site}/blog` },
         { position: 3, name: FULL.title },
       ],
     })
@@ -735,7 +820,6 @@ describe("a blog post", () => {
     // A post's text links to the block by this id.
     expect(body).toContain(`<h2 id="post-news"`)
     expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
-    expect(body).not.toContain(`data-e2e="blog-post-author"`)
   })
 
   it("puts the page view's form ticket in the post's newsletter form and in the footer's", async () => {
@@ -768,6 +852,17 @@ describe("a blog post", () => {
     const heading = body.match(/<h2 id="post-news" class="([^"]*)"/)?.[1] ?? ``
     expect(heading).toContain(`text-2xl`)
     expect(heading).not.toMatch(/text-[3-9]xl/)
+  })
+
+  it("ends with the author, the invitation to reply and then the signup while the newsletter is on", async () => {
+    const { get } = await blogSite(answers(FULL))
+    const { body } = await get("/blog/cron-jobs")
+    const box = body.match(/<section\b[^>]*data-e2e="blog-post-author"[\s\S]*?<\/section>/)?.[0]
+
+    expect(textOf(box ?? ``)).toContain(`Questions, or a different result? Reply by email:`)
+    expect(body.indexOf(`data-e2e="blog-post-author"`)).toBeLessThan(
+      body.indexOf(`data-e2e="blog-post-newsletter"`),
+    )
   })
 
   it("ends with the author and an invitation to reply while the newsletter is off", async () => {
@@ -1059,7 +1154,7 @@ describe("the Blog link", () => {
     expect(header(body)).toContain(`href="/blog"`)
     expect(footer(body)).toContain(`href="/blog"`)
     expect(body).toContain(
-      `<link rel="alternate" type="application/rss+xml" title="${SITE_NAME} blog" href="${site}/rss.xml"`,
+      `<link rel="alternate" type="application/rss+xml" title="${SITE_NAME} — Writing" href="${site}/rss.xml"`,
     )
   })
 

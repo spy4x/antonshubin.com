@@ -36,8 +36,11 @@ export const CHART_POSTS = [
   `/blog/trail-code-claude-code-test`,
 ]
 
-/** The pages that load the booking calendar in place, so their policy allows its frame. */
-const SCHEDULER_PAGES = [BOOK_PATH, `/tools/mig`]
+/**
+ * The pages that load the booking calendar in place, so their policy allows its frame. The home
+ * page shows it once a brief is sent.
+ */
+const SCHEDULER_PAGES = [`/`, BOOK_PATH, `/tools/mig`]
 
 /**
  * The header set `securityHeaders` of `@spy4x/server` sends; the helper itself is Hono middleware
@@ -63,8 +66,8 @@ const SCHEDULER_PAGES = [BOOK_PATH, `/tools/mig`]
  * page's video, and the FoodRazor case page's, open in place on a click. Only those two pages get
  * it ({@link VIDEO_PAGES}).
  *
- * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only `/book`
- * and `/tools/mig` get it, and only while `SCHEDULE_URL` is set.
+ * With `schedulerFrame`, `frame-src` also allows that origin, the booking calendar's. Only the
+ * home page, `/book` and `/tools/mig` get it, and only while `SCHEDULE_URL` is set.
  *
  * With `styleAttributes`, an element's `style` attribute applies ({@link CHART_POSTS}); a `<style>`
  * block and another origin's stylesheet stay refused.
@@ -140,7 +143,13 @@ function referrerPolicy(url: URL): string {
 export async function securityHeadersMiddleware(config: MpaConfig) {
   const site = await securityHeaderSet(config, { postImages: false, videoFrame: false })
   const posts = await securityHeaderSet(config, { postImages: true, videoFrame: false })
-  const home = await securityHeaderSet(config, { postImages: false, videoFrame: true })
+  const schedulerFrame = config.scheduleUrl && new URL(config.scheduleUrl).origin
+  const home = await securityHeaderSet(config, {
+    postImages: false,
+    videoFrame: true,
+    schedulerFrame,
+  })
+  const video = await securityHeaderSet(config, { postImages: false, videoFrame: true })
   const videoPost = await securityHeaderSet(config, { postImages: true, videoFrame: true })
   const chartPost = await securityHeaderSet(config, {
     postImages: true,
@@ -150,7 +159,7 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
   const book = await securityHeaderSet(config, {
     postImages: false,
     videoFrame: false,
-    schedulerFrame: config.scheduleUrl && new URL(config.scheduleUrl).origin,
+    schedulerFrame,
   })
   const images = await securityHeaderSet(config, {
     postImages: false,
@@ -158,15 +167,20 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
     embeddable: true,
   })
   return define.middleware(async (ctx) => {
-    const set = VIDEO_POSTS.includes(pathLanguage(ctx.url.pathname).path)
+    const { path } = pathLanguage(ctx.url.pathname)
+    const playsVideo = VIDEO_PAGES.includes(path)
+    const showsCalendar = SCHEDULER_PAGES.includes(path)
+    const set = VIDEO_POSTS.includes(path)
       ? videoPost
-      : CHART_POSTS.includes(pathLanguage(ctx.url.pathname).path)
+      : CHART_POSTS.includes(path)
       ? chartPost
       : isBlogPage(ctx.url.pathname)
       ? posts
-      : VIDEO_PAGES.includes(pathLanguage(ctx.url.pathname).path)
+      : playsVideo && showsCalendar
       ? home
-      : SCHEDULER_PAGES.includes(pathLanguage(ctx.url.pathname).path)
+      : playsVideo
+      ? video
+      : showsCalendar
       ? book
       : site
     let response: Response
@@ -188,7 +202,8 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *
  * 1. refuses a post from another site with 403 before anything else runs: the API's own rule
  *    (`Sec-Fetch-Site: same-origin`, and `Origin` equal to `webAppOrigin` or `null`), without its
- *    session cookie check, since the MPA has no session;
+ *    session cookie check, since the MPA has no session. Only the unsubscribe page also takes a
+ *    post with neither header, a mail client's one-click, which its signed token vouches for;
  * 2. gives the route an API client bound to this request, which presents an MPA on its own domain
  *    to the API as the API's origin once step 1 has passed;
  * 3. tells the route its language, from the address alone (`pathLanguage`), and whether the
@@ -222,8 +237,14 @@ export function pageMiddleware(
     expectedOrigin: config.webAppOrigin,
     requireSessionCookie: false,
   })
+  const oneClickRefusal = createSameOriginCheck({
+    expectedOrigin: config.webAppOrigin,
+    requireSessionCookie: false,
+    allowHeaderless: true,
+  })
   return define.middleware(async (ctx) => {
-    if (crossSiteRefusal(ctx.req)) {
+    const isUnsubscribe = pathLanguage(ctx.url.pathname).path === FORM_ACTIONS.unsubscribe
+    if ((isUnsubscribe ? oneClickRefusal : crossSiteRefusal)(ctx.req)) {
       return withPageHeaders(
         new Response("Cross-site request refused", { status: 403 }),
         ctx.url.pathname,
@@ -299,7 +320,13 @@ function remoteAddress(info: ServeInfo): string {
 /** The methods a trailing slash is redirected for: a 301 would turn a `POST` into a `GET`. */
 const READS = [`GET`, `HEAD`]
 
-const NEWSLETTER_PATHS: string[] = Object.values(FORM_ACTIONS)
+/** The newsletter's pages, and the old site's addresses for its two forms and its oldest links. */
+const NEWSLETTER_PATHS: string[] = [
+  ...Object.values(FORM_ACTIONS),
+  `/api/lead`,
+  `/api/subscribe`,
+  `/api/unsubscribe`,
+]
 
 /** A browser opening a page, the only request whose newsletter forms need a ticket. */
 function isPageView(request: Request): boolean {

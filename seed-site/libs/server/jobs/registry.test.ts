@@ -1,5 +1,6 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
+import { BRIEF_MAIL_JOB } from "@server/briefs/briefs.ts"
 import type postgres from "postgres"
 import { ONE_DAY_IN_MILLISECONDS } from "@spy4x/platform/universal/time-constants"
 import {
@@ -51,6 +52,7 @@ import { createOutboxProcessor, repeatSchedules } from "./wiring.ts"
 
 /** Every kind the product queues today; a new job adds its kind here and an entry to `JOBS`. */
 const QUEUED_KINDS = [
+  BRIEF_MAIL_JOB,
   OUTBOX_CLEANUP_JOB,
   SEAT_SYNC_JOB,
   HANDOVER_CANCEL_JOB,

@@ -90,6 +90,15 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
       INSERT INTO subscriber_send_failures (list_id, issue, mark, kind)
       SELECT list_id, issue, 'refused-mark', 'permanent' FROM subscriber_sends LIMIT 1
     `
+    // A visitor's project brief that waits for its mail: the seed writes none.
+    const brief = uuidV7()
+    await sql`
+      INSERT INTO briefs (id, name, email, description)
+      VALUES (${brief}, 'Ada', 'ada@example.com', 'An app')
+    `
+    await sql`
+      INSERT INTO brief_receipts (fingerprint, brief_id) VALUES (${`a`.repeat(64)}, ${brief})
+    `
     // A visitor's sample groups, whose files' objects the wipe queues for deletion.
     await signUpVisitor(sql, "wiped@example.net")
     await drainJobs(sql)

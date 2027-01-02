@@ -78,6 +78,7 @@ sends mail, as with a password reset.
 | ------------------------------ | --------------------------------------------------------------- |
 | `SUBSCRIBERS_SECRET`           | Signs every link. At least 32 printable characters              |
 | `SUBSCRIBERS_PREVIOUS_SECRETS` | Comma-separated, optional. Still verifies links from before a rotation |
+| `SUBSCRIBERS_OLD_SITE_SECRETS` | Comma-separated, optional. Verifies unsubscribe links the previous website mailed, and nothing else |
 
 The secret, and every previous one, must differ from `AUTH_COOKIE_SECRET`. So rotating cookies
 keeps every sent unsubscribe link working. Each list signs with its own key, derived from the
@@ -90,8 +91,15 @@ and the worker drops subscriber jobs.
   Token pages answer `Cache-Control: no-store` and send no `Referer`. A finished step leaves the
   token out of the address.
 - **One-click unsubscribe.** `POST /api/subscribers/unsubscribe` is the RFC 8058 target. A mail
-  client's post passes, and a cross-site browser post gets 403. It accepts only the version 2
-  tokens Seed signs.
+  client's post passes, and a cross-site browser post gets 403. It accepts the version 2
+  tokens Seed signs, and the previous website's.
+- **Links from the previous website.** antonshubin.com mailed unsubscribe links whose token is
+  version 1 or 2, names no list and is signed with the old site's secret. They unsubscribe from
+  `news`, on the page and with one click, while that secret is in `SUBSCRIBERS_OLD_SITE_SECRETS`.
+  Every other use refuses them: confirming, a form ticket, a token of another kind or an altered
+  one. The previous addresses answer too: `POST /api/subscribe` asks for a confirm mail, and
+  `/api/unsubscribe` sends a browser on to `/unsubscribe` (`apps/mpa/json-actions.ts`,
+  `apps/mpa/routes/api/`).
 - **Rate limits.** Per address on subscribing and on every token check, three confirm mails an
   hour per e-mail address, three per form ticket, and 30 an hour for the whole site. Over a mail
   limit the answer is the same 202, and nothing is sent. Valkey keys the address budget by an
@@ -115,6 +123,29 @@ blocks }`. Each block is a `heading`, a `paragraph`, a `list`, a `button` or an 
 ASCII, or the send stops with an error). Rerunning the same
 `id` mails only who has not got it. In development the mail lands in `dev_mail`, without the
 `List-Unsubscribe` header.
+
+## Project briefs
+
+The form on the website's home page and on `/book` (`apps/mpa/islands/lead-form.tsx`) posts to the
+website's `/api/lead`, which passes the brief to `POST /api/briefs`.
+
+- **Stored before the answer.** The API writes the brief to `briefs` and its mail job
+  (`briefs.owner-mail`) in one transaction, then answers that it arrived. The worker mails it to
+  `CONTACT_EMAIL` and deletes the row once the mail server has accepted it. A failed send leaves the
+  row and tries again after 1, 5 and 15 minutes, then every hour, for as long as it takes. Every
+  worker start tries all stored briefs at once, and the nightly cleanup queues one whose job is
+  gone.
+- **Once per draft.** The form sends the same `Idempotency-Key` for an unchanged draft. The API
+  keeps a hash of the key with the brief in `brief_receipts` for two days and ignores a repeat
+  within a day.
+- **Limits.** Three briefs an hour per client address; a refused brief costs no try, and the answer
+  names the real wait in `Retry-After`. The owner gets 10 brief mails an hour and 30 a day at most;
+  the rest wait in the database.
+- **Bots.** A honeypot field, and the time the page was open as the browser measures it: under
+  three seconds is refused. No clock of the visitor is compared with the server's.
+- **Alerts.** A brief that waits after a failed send, or one that could not be stored, sends one
+  ntfy push to `ALERT_NTFY_URL`. Neither the push nor the log holds anything the visitor typed.
+- **Without JavaScript** the page shows an email link in the form's place.
 
 ## Operation budget
 

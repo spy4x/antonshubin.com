@@ -54,6 +54,8 @@ import {
   blogShareResultsJob,
   type ShareResultsSetup,
 } from "../blog/blog-share-results-job.ts"
+import { briefMailJob, type BriefsSetup } from "../briefs/brief-mail-job.ts"
+import { BRIEF_MAIL_JOB } from "../briefs/briefs.ts"
 import { autoPostJob, type AutoPostSetup } from "../blog/auto-post.ts"
 import type { SubscribersSetup } from "../subscribers/subscribers.ts"
 import { dataExportSectionsOf } from "./data-export-sections.ts"
@@ -166,6 +168,8 @@ export interface JobDeps {
    * file storage and the website's address (spy4x/seed#1134).
    */
   videoSenders?: Partial<Record<BlogChannelKind, VideoSender>>
+  /** Who gets the project briefs and how the owner is alerted; the brief mail job fails without. */
+  briefs?: BriefsSetup
   /** How jobs ask the public website something, such as whether a post is live. */
   fetch: typeof fetch
   /** The plan catalog the billing jobs read, `PLANS` unless a test passes its own. */
@@ -479,6 +483,18 @@ export const JOBS: readonly JobDefinition[] = [
     sendsMail: true,
     about: { group: true },
     handler: ({ sql, mail, plans }) => giftEndingMailJob({ sql, ...mail, plans }),
+  }),
+  defineJob({
+    kind: BRIEF_MAIL_JOB,
+    label: `Project brief email`,
+    sendsMail: true,
+    cannotCancel: `Cancelling it would leave a visitor's brief unread. ` +
+      `It ends by itself once the mail server takes the brief.`,
+    handler: (deps) => {
+      if (!deps.briefs) throw new Error(`The brief mail job needs its setup`)
+      const { sql, mail, briefs: setup } = deps
+      return briefMailJob({ sql, sender: mail.sender, log: mail.log, setup })
+    },
   }),
   defineJob({
     kind: SUBSCRIBER_CONFIRM_MAIL_JOB,

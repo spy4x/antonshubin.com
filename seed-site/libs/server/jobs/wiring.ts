@@ -112,6 +112,7 @@ export function createOutboxProcessor(
   lane?: OutboxKindFilter,
   log: Logger = createLogger({ fields: { service: `worker` } }),
   videoSenders: JobDeps["videoSenders"] = undefined,
+  briefs: JobDeps["briefs"] = undefined,
 ): OutboxProcessor {
   const notifier = new GroupChangeNotifier(sql)
   const deps: JobDeps = {
@@ -134,6 +135,7 @@ export function createOutboxProcessor(
     catalogPages,
     notes,
     videoSenders,
+    briefs,
     fetch: fetcher,
   }
   const kinds = jobs.map((job) => job.kind)
@@ -169,7 +171,7 @@ function jobFields(event: { id: string; eventKind: string }, trace?: EmailTrace)
  * as an error, `warn: ` or `warning: ` as a warning, any other line as info, each without its
  * prefix (Seed's convention for a plain text line's level).
  */
-function lineLogger(log: Logger): (line: string) => void {
+export function lineLogger(log: Logger): (line: string) => void {
   return (line) => {
     const [, level, rest] = line.match(/^(error|warn|warning): (.*)$/s) ?? []
     if (level === `error`) log.error(rest)

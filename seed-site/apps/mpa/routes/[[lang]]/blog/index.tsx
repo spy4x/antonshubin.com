@@ -8,6 +8,7 @@ import LinkChipsScroll from "../../../islands/link-chips-scroll.tsx"
 import { BLOG_PATH, blogId, listPosts, postAddress, RSS_PATH } from "../../../blog.ts"
 import { listCoverImage } from "../../../blog-covers.ts"
 import { NewsletterForm, PERSON_JSON_LD, SITE_NAME, SiteFrame } from "../../../site.tsx"
+import { FollowLinks, NewsletterBand, SubscribeLink } from "../../../components/follow.tsx"
 import { define } from "../../../utils.ts"
 import { localePath, siteTranslator } from "../../../languages.ts"
 import { useSite } from "../../../use-site.tsx"
@@ -39,7 +40,8 @@ function topicHref(href: (path: string) => string, topic: string | null): string
  * The blog's index of the address's language: every live post written in it, newest first, with
  * the topics as link chips (`?topic=`), so it works without JavaScript, wired by the
  * `LinkChipsScroll` island, and a link to the RSS feed. With no live post it says so, keeps out of
- * search results and offers the newsletter; a topic without posts links back to all posts.
+ * search results and offers the newsletter; a topic without posts links back to all posts. With
+ * posts, the newsletter sits under them and a Subscribe link beside the heading leads to it.
  */
 export const handler = define.handlers({
   async GET(ctx) {
@@ -51,6 +53,8 @@ export const handler = define.handlers({
     const origin = ctx.state.webAppOrigin
     const topics = topicsOf(all)
     const empty = all.length === 0
+    // The signup sits under the posts; on an empty blog it is the page's own content.
+    const signup = !empty && ctx.state.newsletter
     const offerNewsletter = empty && ctx.state.newsletter
     const t = siteTranslator(language)
     const head = blogHead(t)
@@ -82,7 +86,7 @@ export const handler = define.handlers({
             ]),
           ],
         }}
-        footerNewsletter={!offerNewsletter}
+        footerNewsletter={false}
       >
         <div
           class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6 lg:py-16"
@@ -94,15 +98,18 @@ export const handler = define.handlers({
                 {head.title}
               </h1>
               {!empty && (
-                <a
-                  href={RSS_PATH}
-                  aria-label={t.t(`Blog.rssLabel`)}
-                  class="inline-flex min-h-11 items-center gap-2 rounded-control font-medium text-primary hover:underline"
-                  data-e2e="blog-rss"
-                >
-                  <IconFeed class="size-4" aria-hidden="true" />
-                  {t.t(`Blog.rss`)}
-                </a>
+                <div class="flex flex-wrap items-center gap-x-6">
+                  {signup && <SubscribeLink />}
+                  <a
+                    href={RSS_PATH}
+                    aria-label={t.t(`Blog.rssLabel`)}
+                    class="inline-flex min-h-11 items-center gap-2 rounded-control font-medium text-primary hover:underline"
+                    data-e2e="blog-rss"
+                  >
+                    <IconFeed class="size-4" aria-hidden="true" />
+                    {t.t(`Blog.rss`)}
+                  </a>
+                </div>
               )}
             </div>
             <p class="text-lg text-muted text-pretty lg:text-xl">{head.description}</p>
@@ -149,6 +156,7 @@ export const handler = define.handlers({
             </>
           )}
         </div>
+        {signup && <NewsletterBand id="blog" ticket={ctx.state.formTicket} />}
       </SiteFrame>,
     )
   },
@@ -175,6 +183,7 @@ function NoPosts(
           </>
         )
         : <p class="text-muted text-pretty">{t.t(`Blog.emptyLead`)}</p>}
+      <FollowLinks />
     </section>
   )
 }

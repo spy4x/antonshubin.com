@@ -13,7 +13,6 @@ import {
   ALSO_WORK,
   BOOK_HREF,
   BOOK_LABEL,
-  BRIEF_HREF,
   BRIEF_LABEL,
   CASE_STUDIES,
   HERO_PROMISES,
@@ -41,8 +40,9 @@ import {
   UPWORK_URL,
   WORDS,
 } from "../content/home.ts"
-import { HOME_JSON_LD } from "../content/home-json-ld.ts"
+import { EMAIL, HOME_JSON_LD } from "../content/home-json-ld.ts"
 import { HomeVideo } from "../islands/home-video.tsx"
+import LeadForm from "../islands/lead-form.tsx"
 import { SiteFrame } from "../site.tsx"
 import { define } from "../utils.ts"
 
@@ -52,7 +52,7 @@ export function homeHead(): { title: string; description: string } {
 }
 
 /** The day the home page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const HOME_UPDATED = `2026-12-19`
+export const HOME_UPDATED = `2027-01-02`
 
 /** The home page's head, for the page list and `llms.txt`. */
 export const HOME_HEAD = homeHead()
@@ -206,7 +206,7 @@ export default define.page(function Home({ state }) {
                 </Button>
               )}
               <Button
-                href={BRIEF_HREF}
+                href="#audit-form"
                 variant="outline"
                 size="lg"
                 {...eventAttrs(`brief`, { place: `hero` })}
@@ -291,7 +291,7 @@ export default define.page(function Home({ state }) {
           <p data-home-team class="text-pretty">
             {HOME_TEAM_LINE}{" "}
             <a
-              href={BRIEF_HREF}
+              href="#audit-form"
               {...eventAttrs(`brief`, { place: `body` })}
               class={`${TAP_AREA} ${TEXT_LINK}`}
             >
@@ -338,7 +338,15 @@ export default define.page(function Home({ state }) {
         <Services />
       </HomeSection>
 
-      <ClosingBand heading="Book a call or send a brief" scheduleUrl={state.scheduleUrl} />
+      <ClosingBand
+        heading="Book a call or send a brief"
+        scheduleUrl={state.scheduleUrl}
+        brief={false}
+      >
+        <div id="audit-form" class="below-header">
+          <LeadForm emailAddress={EMAIL} scheduleUrl={state.scheduleUrl} />
+        </div>
+      </ClosingBand>
     </SiteFrame>
   )
 })

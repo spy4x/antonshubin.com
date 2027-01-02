@@ -6,7 +6,8 @@ import type postgres from "postgres"
  * the demo, the blog's posts, their old addresses, videos and the contact links, which are the
  * product's website's own, not demo data, the newsletter's subscribers, the replay guard of those
  * who left and the send log, because the website's sign-up is real too (the seed replaces only its
- * own fake rows on domains reserved for examples), and the queue of stored files to delete, which
+ * own fake rows on domains reserved for examples), the project briefs not mailed yet and their
+ * receipts, which visitors of the website really wrote, and the queue of stored files to delete, which
  * the wipe fills with every attachment's object and profile picture so the nightly clean-up empties
  * the file store too. Every other table in the schema is emptied, a new one included, so a table
  * added later needs no change here unless it must survive the wipe (docs/demo.md). A kept table
@@ -35,6 +36,8 @@ export const KEPT_TABLES: readonly string[] = [
   `subscriber_sends`,
   `subscriber_send_recipients`,
   `subscriber_send_failures`,
+  `briefs`,
+  `brief_receipts`,
   `file_deletions`,
 ]
 

@@ -1065,6 +1065,12 @@ services:
       # Mail subscriptions: the API checks the links the worker signs. Unset → off in production.
       - SUBSCRIBERS_SECRET=${SUBSCRIBERS_SECRET:-}
       - SUBSCRIBERS_PREVIOUS_SECRETS=${SUBSCRIBERS_PREVIOUS_SECRETS:-}
+      # Checks the unsubscribe links mailed by the site this one replaced.
+      - SUBSCRIBERS_OLD_SITE_SECRETS=${SUBSCRIBERS_OLD_SITE_SECRETS:-}
+      # The alert that a project brief could not be saved.
+      - ALERT_NTFY_URL=${ALERT_NTFY_URL:-}
+      - ALERT_NTFY_TOPIC=${ALERT_NTFY_TOPIC:-alerts}
+      - ALERT_NTFY_TOKEN=${ALERT_NTFY_TOKEN:-}
       # The bot check on the forms that mail a typed address (docs/bot-check.md): both, or neither.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
@@ -1227,6 +1233,11 @@ services:
       # Mail subscriptions: the API checks the links the worker signs. Unset → off in production.
       - SUBSCRIBERS_SECRET=${SUBSCRIBERS_SECRET:-}
       - SUBSCRIBERS_PREVIOUS_SECRETS=${SUBSCRIBERS_PREVIOUS_SECRETS:-}
+      # Project briefs: who gets them, and where the alert about a waiting one goes.
+      - CONTACT_EMAIL=${CONTACT_EMAIL:-}
+      - ALERT_NTFY_URL=${ALERT_NTFY_URL:-}
+      - ALERT_NTFY_TOPIC=${ALERT_NTFY_TOPIC:-alerts}
+      - ALERT_NTFY_TOKEN=${ALERT_NTFY_TOKEN:-}
       # The website's host, when it is deployed: the mailed confirm and unsubscribe links open there.
       - MPA_DOMAIN=${MPA_DOMAIN:-}
       # IndexNow (docs/blog.md, docs/catalog.md): with MPA_DOMAIN, a blog post's or catalog item's

@@ -140,12 +140,20 @@ describe(`the home page`, () => {
     expect(unset).not.toContain(`data-primary-cta`)
   })
 
-  it(`points the brief button at /book#brief, not at the unported form`, async () => {
+  it(`points the brief button at the form on the page, which posts nothing without JavaScript`, async () => {
     const html = await home()
 
     expect(BRIEF_HREF).toBe(`/book#brief`)
-    expect(tagWith(html, `data-umami-event="brief"`)).toContain(`href="/book#brief"`)
-    expect(html).not.toContain(`#audit-form`)
+    // The header and the footer link to the form on `/book`, as on every page.
+    const main = html.match(/<main[\s\S]*<\/main>/)![0]
+    expect(tagWith(main, `data-umami-event="brief"`)).toContain(`href="#audit-form"`)
+    expect(main).not.toContain(`href="/book#brief"`)
+    const form = html.slice(html.indexOf(`id="audit-form"`))
+    expect(form).toContain(`<h3`)
+    expect(form).toContain(`Send a written brief`)
+    // The button wakes with the page's code: a submit before that would put the draft in the URL.
+    expect(tagWith(form, `type="submit"`)).toContain(`disabled`)
+    expect(form).toMatch(/Email me your brief at <a href="mailto:hi@antonshubin\.com"/)
   })
 
   it(`describes the page as the old site did, with a title of at most 60 characters`, async () => {
@@ -156,7 +164,7 @@ describe(`the home page`, () => {
     expect(title.length).toBeLessThanOrEqual(60)
     expect(HOME_HEAD.title).toBe(title)
     expect(html).toContain(`content="${HOME_HEAD.description.replace(/&/g, `&amp;`)}"`)
-    expect(HOME_UPDATED).toBe(`2026-12-19`)
+    expect(HOME_UPDATED).toBe(`2027-01-02`)
   })
 
   it(`writes exactly the old structured data: no software, FAQ or review types`, async () => {
@@ -211,8 +219,7 @@ describe(`the home page's analytics events`, () => {
     const html = await home(`https://meet.example.com/intro`)
 
     // The old home's events (routes/index.tsx and the live page), in this page's source order:
-    // a section's "All ..." link follows its content. The closing band's brief button stands in
-    // for the lead form, which is not ported.
+    // a section's "All ..." link follows its content.
     expect(events(html)).toEqual([
       `book place=hero`,
       `brief place=hero`,
@@ -240,7 +247,6 @@ describe(`the home page's analytics events`, () => {
       `cta place=card target=/catalog/cto-advisory-retainer`,
       `cta place=body target=/catalog`,
       `book place=band`,
-      `brief place=band`,
     ])
   })
 })

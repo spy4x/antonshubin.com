@@ -10,8 +10,8 @@ const REPLY_ASK = `Questions, or a different result? Reply by email:`
 const REPLY_PROMISE = `It comes straight to me.`
 
 /**
- * The end of a post while there is no newsletter to offer: who wrote it and an invitation to reply
- * by email, in the post's column. A post never ends in a sales pitch.
+ * The end of a post: who wrote it and an invitation to reply by email, in the post's column. The
+ * newsletter's signup follows while it is on. A post never ends in a sales pitch.
  */
 export function AuthorBox(
   { slug, gutter, column }: { slug: string; gutter: string; column: string },

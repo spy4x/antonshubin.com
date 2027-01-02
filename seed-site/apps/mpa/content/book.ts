@@ -11,9 +11,6 @@ export const INTRO_CALL = `free 30-minute intro call`
 /** The booking page's heading while a scheduler is set. */
 export const BOOK_HEADING = `Book a ${INTRO_CALL}`
 
-/** The page's heading while no scheduler is set. */
-export const CONTACT_HEADING = `Get in touch`
-
 /** Where Anton answers on Telegram. */
 export const TELEGRAM_URL = `https://t.me/spy4x`
 
@@ -25,7 +22,7 @@ export const BOOKING_FACTS =
   `You talk to me, not a salesperson. The calendar shows times in your own time zone. Once you book, you and I each get an email with a calendar invite and a cancel link; reply to it with anything you want to cover.`
 
 /** The day the page's content last changed: the sitemap's `lastmod`. Change it with the content. */
-export const BOOK_UPDATED = `2026-12-20`
+export const BOOK_UPDATED = `2027-01-02`
 
 /** The page's title and description: the old website's, in English only. */
 export function bookHead(booking: boolean): { title: string; description: string } {
@@ -38,7 +35,8 @@ export function bookHead(booking: boolean): { title: string; description: string
     }
     : {
       title: `Contact Anton Shubin`,
-      description: `Write to Anton Shubin by email or Telegram. ${invoices}`,
+      description:
+        `Send a written brief to Anton Shubin, senior full-stack engineer and tech lead, or write by email or Telegram. ${invoices}`,
     }
 }
 

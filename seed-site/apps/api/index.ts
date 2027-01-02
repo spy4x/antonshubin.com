@@ -112,6 +112,9 @@ import {
   createPublicContactLinksRead,
   createPublicContactLinksRoute,
 } from "./routes/contact-links.ts"
+import { createBriefsRoute } from "./routes/briefs.ts"
+import { createBriefAlerts, readOwnerPush } from "@server/briefs/alerts.ts"
+import { takeBrief } from "@server/briefs/briefs.ts"
 import { createSubscriberRateLimits } from "./middlewares/subscriber-rate-limits.ts"
 import { createPublicReadRateLimit } from "./middlewares/public-read-rate-limit.ts"
 import { DEFAULT_PROXY_HOSTS } from "./middlewares/proxy-peer.ts"
@@ -621,6 +624,17 @@ mountPublicCatalogRoute(
       },
     ),
   publicReadLimit,
+)
+// A visitor's project brief: stored here, mailed to the owner by the worker.
+app.route(
+  "/briefs",
+  createBriefsRoute({
+    webAppUrl: config.webAppUrl,
+    limitStore: createRedisRateLimitStore(kv, { keyPrefix: "ratelimit-brief" }),
+    take: (brief, submissionId) => takeBrief(sql, brief, submissionId, requestTrace()),
+    alerts: createBriefAlerts({ push: readOwnerPush(processEnv, log), log }),
+    log,
+  }),
 )
 const subscriberRateLimits = createSubscriberRateLimits({
   ...config.rateLimiter,

@@ -6,23 +6,14 @@ import { SUBSCRIBE_FAILURES, SubscribeForm } from "@ui/subscribe-screen.tsx"
 import { turnstileField } from "@spy4x/preact-ui/turnstile"
 import { BOT_CHECK_ACTIONS, BOT_CHECK_FIELD } from "@domain/identity"
 import { readApiError } from "@domain/errors"
-import { IconCheck, IconGitHub } from "@spy4x/preact-icons"
+import { IconCheck } from "@spy4x/preact-icons"
 import { BrandMark } from "@spy4x/preact-ui/brand-mark"
-import { Button } from "@spy4x/preact-ui/button"
 import { Notice } from "@spy4x/preact-ui/notice"
+import { FollowLinks } from "./components/follow.tsx"
 import { errorMessage } from "./api.ts"
 import { readFormBody } from "@spy4x/server/http/bounded-body"
 import { API_BODIES, FORM_LIMITS } from "./forms.ts"
-import {
-  REPOSITORY_URL,
-  SITE_ICON,
-  SITE_NAME,
-  SiteFrame,
-  type SitePageHead,
-  spaLinks,
-  TRY_ENTRY,
-  TRY_REL,
-} from "./site.tsx"
+import { SITE_ICON, SITE_NAME, SiteFrame, type SitePageHead } from "./site.tsx"
 import { localePath, siteTranslator } from "./languages.ts"
 import { SiteLanguage } from "./use-site.tsx"
 import {
@@ -70,7 +61,7 @@ export function subscribeHead(t: Translator<string>): SitePageHead {
 export const SUBSCRIBE_HEAD: SitePageHead = subscribeHead(siteEnglishText())
 
 /** The day the subscribe page's content last changed: the sitemap's `lastmod`. Change it with it. */
-export const SUBSCRIBE_UPDATED = `2026-10-30`
+export const SUBSCRIBE_UPDATED = `2027-01-02`
 
 /** The translator and the addresses of the request's language. */
 function speech(ctx: Context<State>) {
@@ -307,7 +298,6 @@ function renderOff(
   head: (t: Translator<string>) => SitePageHead,
   init: ResponseInit = { status: 503, headers: NO_REFERRER },
 ): Response | Promise<Response> {
-  const spa = spaLinks(ctx.state)
   const { t } = speech(ctx)
   return ctx.render(
     <SiteLanguage language={ctx.state.language}>
@@ -321,14 +311,7 @@ function renderOff(
             <p class="text-muted text-pretty">
               {t.t(`NewsletterOff.lead`, { site: SITE_NAME })}
             </p>
-            <div class="flex flex-col gap-4 sm:flex-row">
-              <Button href={`${REPOSITORY_URL}/releases`} data-e2e="newsletter-off-releases">
-                <IconGitHub class="size-5" /> {t.t(`NewsletterOff.releases`)}
-              </Button>
-              <Button href={spa.try} rel={TRY_REL} variant="outline">
-                {t.t(TRY_ENTRY.label)}
-              </Button>
-            </div>
+            <FollowLinks />
           </div>
         </NewsletterBand>
       </SiteFrame>

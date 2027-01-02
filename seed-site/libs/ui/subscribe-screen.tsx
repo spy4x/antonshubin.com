@@ -365,10 +365,11 @@ export function UnsubscribeScreen(
       />
     )
   }
-  if (state === "not-recognised" || !list || !token) {
+  // A link of the site this one replaced names no list, so the token alone makes the form.
+  if (state === "not-recognised" || !token) {
     return (
       <Outcome
-        title={t("SubscriptionConfirm.invalidTitle")}
+        title={t("Unsubscribe.invalidTitle")}
         text={t("Unsubscribe.invalidText")}
         statusRef={status}
         e2e="unsubscribe-not-recognised"

@@ -8,7 +8,7 @@ import { pageMiddleware } from "./middleware.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
 import { INVOICE_NOTE } from "./content/about.ts"
-import { BOOK_UPDATED, bookHead } from "./content/book.ts"
+import { BOOK_HEADING, BOOK_UPDATED, bookHead } from "./content/book.ts"
 import { PROMISES } from "./content/home.ts"
 import { SITE_PAGES } from "./pages.ts"
 
@@ -160,13 +160,38 @@ describe(`the booking page with a scheduler`, () => {
     expect(quote).toContain(`2020–2021`)
   })
 
-  it(`leaves out the written brief the old page offered, which this site has no form for yet`, async () => {
+  it(`offers the written brief under the calendar, and two links that lead to it`, async () => {
     const { html } = await book(SCHEDULE_URL)
 
-    for (
-      const gone of [`Rather write`, `Skip the calendar`, `Prefer writing`, `id="brief"`, `#brief`]
-    ) {
-      expect(html, gone).not.toContain(gone)
+    expect(tagWith(html, `data-umami-event="brief"`)).toContain(`href="#brief"`)
+    expect(tagWith(html, `data-contact-skip`)).toContain(`href="#brief"`)
+    const brief = html.slice(html.indexOf(`<section id="brief"`))
+    expect(textOf(brief, `h2`)).toBe(`Prefer writing?`)
+    expect(textOf(brief, `section`)).toContain(
+      `I'll write back with 3 concrete architectural improvements`,
+    )
+    expect(tagWith(brief, `id="lead-stack"`)).toContain(`<textarea`)
+    expect(brief).toMatch(/Email me your brief at <a href="mailto:hi@antonshubin\.com"/)
+    expect(brief).not.toContain(`About:`)
+  })
+
+  it(`starts the brief with the service in the address, and ignores one the site does not sell`, async () => {
+    const known = (await book(SCHEDULE_URL, `/book?service=codebase-health-audit`)).html
+    expect(known).toMatch(/<textarea[^>]*>About: [^<]+/)
+
+    const unknown = (await book(SCHEDULE_URL, `/book?service=%3Cb%3Efree%3C/b%3E`)).html
+    expect(unknown).not.toContain(`About:`)
+    expect(unknown).not.toContain(`free</b>`)
+  })
+
+  it(`asks for the paid session, with its price, when the address names it`, async () => {
+    for (const scheduleUrl of [SCHEDULE_URL, undefined]) {
+      const { html } = await book(scheduleUrl, `/book?service=strategy-call`)
+      expect(textOf(html, `h1`)).toBe(
+        scheduleUrl ? BOOK_HEADING : `Request a strategy session`,
+      )
+      expect(html).toContain(`Request a strategy session`)
+      expect(html).toMatch(/The 60-minute session costs \$\d+\. Tell me what you/)
     }
   })
 
@@ -216,13 +241,15 @@ describe(`the booking page with a scheduler`, () => {
 })
 
 describe(`the booking page without a scheduler`, () => {
-  it(`says "Get in touch", points at email and Telegram, and shows the contact panel`, async () => {
+  it(`leads with the written brief and shows the contact panel`, async () => {
     const { status, html } = await book()
 
     expect(status).toBe(200)
     expect(html.match(/<h1[ >]/g)?.length).toBe(1)
-    expect(textOf(html, `h1`)).toBe(`Get in touch`)
-    expect(html).toContain(`Write to me by email or on Telegram`)
+    expect(textOf(html, `h1`)).toBe(`Send a written brief`)
+    expect(tagWith(html, `id="brief"`)).toContain(`aria-label="Written brief"`)
+    expect(tagWith(html, `id="lead-stack"`)).toContain(`<textarea`)
+    expect(html).toMatch(/Email me your brief at <a href="mailto:hi@antonshubin\.com"/)
     const panel = html.match(/<aside[^>]*data-contact-facts[\s\S]*?<\/aside>/)![0]
     expect(panel).toContain(`href="mailto:hi@antonshubin.com"`)
     expect(panel).toContain(`href="https://t.me/spy4x"`)
@@ -246,15 +273,13 @@ describe(`the booking page without a scheduler`, () => {
     ) expect(html, gone).not.toContain(gone)
   })
 
-  it(`has the no-booking title and description, without "Send a written brief"`, async () => {
+  it(`has the no-booking title and description`, async () => {
     const { html } = await book()
 
     expect(html).toContain(`<title>Contact Anton Shubin</title>`)
     expect(metaContent(html, `description`)).toBe(
-      `Write to Anton Shubin by email or Telegram. Invoices via NeatSoft PTE LTD, Singapore.`,
+      `Send a written brief to Anton Shubin, senior full-stack engineer and tech lead, or write by email or Telegram. Invoices via NeatSoft PTE LTD, Singapore.`,
     )
-    // The header and the footer still offer the brief, as the old site's do.
-    expect(html.match(/<main[\s\S]*<\/main>/)![0]).not.toContain(`written brief`)
   })
 
   it(`still ends its breadcrumb in Contact`, async () => {

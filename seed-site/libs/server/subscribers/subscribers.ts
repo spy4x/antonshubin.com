@@ -25,6 +25,12 @@ export interface SubscribersSetup {
   /** Verify-only secrets from before a rotation, oldest last. */
   previousSecrets: string[]
   /**
+   * The secrets of the site this one replaced, its current one first, while mail it sent can still
+   * be acted on. They verify its unsubscribe links ({@link createOldSiteCrypto}) and nothing else.
+   * Left out when none is set: those links are then not recognised.
+   */
+  oldSiteSecrets?: string[]
+  /**
    * The public website's address, such as `https://www.example.com`, when it is deployed
    * (`MPA_DOMAIN`). Its confirm and unsubscribe pages work without JavaScript, so the mailed links
    * open them. Unset → the links open the same pages of the app.
@@ -49,7 +55,8 @@ export function readSiteUrl(
 }
 
 /**
- * Reads `SUBSCRIBERS_SECRET` and the comma-separated `SUBSCRIBERS_PREVIOUS_SECRETS`. Unset in
+ * Reads `SUBSCRIBERS_SECRET` and the comma-separated `SUBSCRIBERS_PREVIOUS_SECRETS` and
+ * `SUBSCRIBERS_OLD_SITE_SECRETS` ({@link SubscribersSetup.oldSiteSecrets}). The first unset in
  * development → {@link DEV_SUBSCRIBERS_SECRET}; unset in production → `null`, the feature is off.
  * Also reads `MPA_DOMAIN`, the public website's host, as {@link SubscribersSetup.siteUrl}: plain
  * HTTP only in development, as for the app's own address.
@@ -62,26 +69,29 @@ export function readSubscribersSetup(
   mode: `dev` | `prod`,
 ): SubscribersSetup | null {
   const secret = env.get(`SUBSCRIBERS_SECRET`)?.trim() ?? ``
-  const previousSecrets = (env.get(`SUBSCRIBERS_PREVIOUS_SECRETS`) ?? ``)
-    .split(`,`)
-    .map((value) => value.trim())
-    .filter((value) => value !== ``)
+  const secretList = (name: string) =>
+    (env.get(name) ?? ``).split(`,`).map((value) => value.trim()).filter((value) => value !== ``)
+  const previousSecrets = secretList(`SUBSCRIBERS_PREVIOUS_SECRETS`)
+  const oldSiteSecrets = secretList(`SUBSCRIBERS_OLD_SITE_SECRETS`)
   const siteUrl = readSiteUrl(env, mode)
-  const pages = siteUrl === null ? {} : { siteUrl }
-  if (secret === ``) {
-    return mode === `dev` ? { secret: DEV_SUBSCRIBERS_SECRET, previousSecrets: [], ...pages } : null
+  const optional = {
+    ...(siteUrl === null ? {} : { siteUrl }),
+    ...(oldSiteSecrets.length === 0 ? {} : { oldSiteSecrets }),
   }
+  if (secret === `` && mode !== `dev`) return null
+  const all = [secret, ...previousSecrets, ...oldSiteSecrets]
   const cookieSecret = env.get(`AUTH_COOKIE_SECRET`)?.trim()
-  if ([secret, ...previousSecrets].some((value) => value === cookieSecret)) {
+  if (cookieSecret && all.includes(cookieSecret)) {
     throw new Error(`subscriber secrets must differ from AUTH_COOKIE_SECRET`)
   }
-  if (mode !== `dev` && [secret, ...previousSecrets].includes(DEV_SUBSCRIBERS_SECRET)) {
+  if (mode !== `dev` && all.includes(DEV_SUBSCRIBERS_SECRET)) {
     throw new Error(`subscriber secrets must not be the public development secret outside dev`)
   }
   for (
     const [name, value] of [
-      [`SUBSCRIBERS_SECRET`, secret],
+      [`SUBSCRIBERS_SECRET`, secret || DEV_SUBSCRIBERS_SECRET],
       ...previousSecrets.map((value) => [`SUBSCRIBERS_PREVIOUS_SECRETS`, value]),
+      ...oldSiteSecrets.map((value) => [`SUBSCRIBERS_OLD_SITE_SECRETS`, value]),
     ]
   ) {
     try {
@@ -92,7 +102,8 @@ export function readSubscribersSetup(
       )
     }
   }
-  return { secret, previousSecrets, ...pages }
+  if (secret === ``) return { secret: DEV_SUBSCRIBERS_SECRET, previousSecrets: [], ...optional }
+  return { secret, previousSecrets, ...optional }
 }
 
 /** Says what a process without subscriber secrets does, or `null` when it has them. */
@@ -116,14 +127,50 @@ export async function createListCrypto(
   })
 }
 
+/**
+ * The crypto that lets an unsubscribe link of the old site work here. Its links name no list, are
+ * signed with that site's own secrets, and are version 2 (which carries the address's key under
+ * that secret) or version 1 (which carries nothing, so every listed address is tried). Only
+ * `verifyUnsubscribeToken` differs from `current`, the list's own crypto: the unsubscribe is
+ * recorded under the list's own mark, so a confirm link this site mailed earlier cannot undo it.
+ *
+ * A check can read the whole list, so callers limit it per visitor.
+ */
+export function createOldSiteCrypto(
+  secrets: readonly string[],
+  current: SubscriptionCrypto,
+): SubscriptionCrypto {
+  const [secret, ...previousSecrets] = secrets
+  const verifier = createSubscriptionCrypto({ secret, previousSecrets, legacyTokens: true })
+  const keyed = secrets.map((value) => createSubscriptionCrypto({ secret: value }))
+  return {
+    ...current,
+    verifyUnsubscribeToken: (token, lookup) =>
+      verifier.verifyUnsubscribeToken(token, {
+        list: () => lookup.list(),
+        async findByKey(key) {
+          const stored = await lookup.findByKey(key)
+          if (stored) return stored
+          // A row that was added or keyed again here no longer holds the old site's key.
+          for (const subscriber of await lookup.list()) {
+            for (const old of keyed) {
+              if (await old.subscriberKey(subscriber.email) === key) return subscriber
+            }
+          }
+          return undefined
+        },
+      }),
+  }
+}
+
 /** The version of every token the template signs. */
 const CURRENT_TOKEN_VERSION = 2
 
 /**
- * Whether `token` claims the token format the template signs, read without verifying it. The
- * template never turns on the library's `legacyTokens`, so the library refuses antonshubin.com's
- * version 1 unsubscribe tokens and never scans every subscriber row for one. The routes still
- * refuse any version but the current one before the library sees the token.
+ * Whether `token` claims the token format the template signs, read without verifying it. A link
+ * that names a list is checked with the library's `legacyTokens` off, so a version 1 token on one
+ * never scans every subscriber row. The routes still refuse any version but the current one there
+ * before the library sees the token. Links of the old site go to {@link createOldSiteCrypto}.
  */
 export function isCurrentSubscriberToken(token: string): boolean {
   try {

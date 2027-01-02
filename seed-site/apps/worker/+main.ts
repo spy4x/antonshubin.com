@@ -4,7 +4,12 @@ import { postgresEnv } from "../../libs/server/db/postgres-env.ts"
 import { exitProcess, processEnv, readEnvRecord } from "@spy4x/platform/server/process"
 import { runtimeFileSystem } from "@spy4x/platform/server/runtime-fs"
 import { createLogger } from "@spy4x/platform/universal/logger"
-import { createOutboxProcessor, OUTBOX_LANES, startRepeatingJobs } from "@server/jobs/wiring.ts"
+import {
+  createOutboxProcessor,
+  lineLogger,
+  OUTBOX_LANES,
+  startRepeatingJobs,
+} from "@server/jobs/wiring.ts"
 import type { OutboxKindFilter } from "@spy4x/server/outbox"
 import { TelegramClient } from "@spy4x/integrations/telegram"
 import { readTelegramSetup } from "@server/telegram/setup.ts"
@@ -12,6 +17,8 @@ import { readWebPushService } from "@server/push/web-push-service.ts"
 import { createPushTokenStore } from "@server/push/push-token-store.ts"
 import { vapidKeysPath } from "../api/services/config-env.ts"
 import { queueDueBlogJobs } from "@server/blog/blog-publish-job.ts"
+import { readBriefsSetup } from "@server/briefs/brief-mail-job.ts"
+import { retryStoredBriefs } from "@server/briefs/briefs.ts"
 import { readIndexNowSetup } from "@server/jobs/indexnow.ts"
 import type { JobDeps } from "@server/jobs/registry.ts"
 import { readCatalogSetup } from "@server/catalog/setup.ts"
@@ -87,6 +94,9 @@ const subscribersSetup = readSubscribersSetup(
 )
 const subscribersWarning = subscribersOffWarning(subscribersSetup)
 if (subscribersWarning) log.warn(subscribersWarning)
+
+// Who gets the project briefs, and where an alert about a waiting one goes.
+const briefsSetup = readBriefsSetup(processEnv, lineLogger(log))
 
 // A per-member subscription's quantity is changed from here, through the outbox, so a provider
 // that is down never holds a new member back. A setup that cannot run stops the worker, as it stops
@@ -274,6 +284,7 @@ const outboxLane = (kinds: OutboxKindFilter) =>
     kinds,
     log,
     videoSenders,
+    briefsSetup,
   )
 
 // Each lane runs one row at a time, so image processing (about ten seconds a photo) and bulk work
@@ -294,6 +305,8 @@ try {
 }
 // A scheduled post whose job was lost (a restored backup, the demo's wipe) gets it back.
 await queueDueBlogJobs(sql)
+// Every stored project brief is mailed again at once, however long its next try was away.
+await retryStoredBriefs(sql)
 
 /** How often the outbox is looked at when it is empty; the delay before a push. */
 const OUTBOX_IDLE_MS = 250
