@@ -7,6 +7,7 @@ import {
   toolEntry,
   toolHead,
   toolJsonLd,
+  type ToolLink,
   type ToolSlug,
 } from "../../content/tool-page.ts"
 import { withLiveVersion } from "../../content/tools-live.ts"
@@ -21,11 +22,22 @@ import { ToolMiddle } from "./tool-middle.tsx"
 
 /** The frame of a `/tools/<slug>` page: head and JSON-LD, hero, middle, facts and closing band. */
 export function ToolFrame(
-  { state, slug, heroLineFirst, bandInstallMethod, heroChildren, children }: {
+  {
+    state,
+    slug,
+    heroAction,
+    heroLineFirst,
+    bandInstallMethod,
+    bandInstall,
+    heroChildren,
+    children,
+  }: {
     state: State
     slug: ToolSlug
+    heroAction?: (ToolLink & { to?: string }) | null
     heroLineFirst?: boolean
     bandInstallMethod?: string
+    bandInstall?: ComponentChildren
     heroChildren?: ComponentChildren
     children?: ComponentChildren
   },
@@ -65,7 +77,9 @@ export function ToolFrame(
           </a>
         </nav>
         <div data-lightbox class="space-y-16">
-          <ToolHero slug={slug} tool={tool} lineFirst={heroLineFirst}>{heroChildren}</ToolHero>
+          <ToolHero slug={slug} tool={tool} action={heroAction} lineFirst={heroLineFirst}>
+            {heroChildren}
+          </ToolHero>
           {children ?? <ToolMiddle tool={tool} />}
         </div>
         <ToolDetails slug={slug} tool={tool} live={live} licence={licence} />
@@ -76,6 +90,7 @@ export function ToolFrame(
         licence={licence}
         scheduleUrl={state.scheduleUrl}
         installMethod={bandInstallMethod}
+        bandInstall={bandInstall}
       />
       <Band labelledBy="more">
         <ToolMore slug={slug} />
