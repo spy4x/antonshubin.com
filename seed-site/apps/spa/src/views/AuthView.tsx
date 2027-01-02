@@ -296,9 +296,7 @@ export function AuthView({ screen }: { screen: AuthScreenKind }) {
       demo={demoMode.value}
       guest={guestMode.value}
       inviteOnly={signUpMode.value === `invite`}
-      legal={siteOrigin.value
-        ? { terms: `${siteOrigin.value}/terms`, privacy: `${siteOrigin.value}/privacy` }
-        : null}
+      legal={siteOrigin.value ? { privacy: `${siteOrigin.value}/privacy` } : null}
       onForgetLastSignIn={() => {
         lastSignIn.forget()
         setLast(null)

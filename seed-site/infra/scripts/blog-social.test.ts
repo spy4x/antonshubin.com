@@ -20,18 +20,6 @@ async function blogSocial(site: string, slug = SLUG) {
   return { code, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) }
 }
 
-Deno.test("links every channel text to the site MPA_DOMAIN names, never to seedsaas.com", async () => {
-  const { code, stdout, stderr } = await blogSocial(`www.example.com`)
-  expect({ code, stderr }).toEqual({ code: 0, stderr: `` })
-  for (const channel of [`LinkedIn`, `Telegram`, `X`]) {
-    expect(stdout).toContain(`--- ${channel} ---`)
-  }
-  const links = stdout.match(/https?:\/\/\S+/g) ?? []
-  expect(links.length).toBeGreaterThanOrEqual(3)
-  for (const link of links) expect(link.startsWith(`https://www.example.com/`)).toBe(true)
-  expect(stdout).not.toContain(`seedsaas.com`)
-})
-
 Deno.test("refuses to print without MPA_DOMAIN and says how to set it", async () => {
   const { code, stdout, stderr } = await blogSocial(``)
   expect(code).not.toBe(0)

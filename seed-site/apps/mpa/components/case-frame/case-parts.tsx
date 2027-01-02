@@ -1,5 +1,7 @@
 import type { JSX } from "preact"
 import { eventAttrs } from "../../content/analytics.ts"
+import { briefPath, similarWorkLink } from "../../content/catalog.ts"
+import { BRIEF_HREF, BRIEF_LABEL } from "../../content/home.ts"
 import {
   CASE_WORDS,
   heroShot,
@@ -141,6 +143,25 @@ export function CaseBuilt(
   )
 }
 
+/** A "More work" card: title, lead line and period, linking the project's page. */
+export function MoreWorkCard({ project }: { project: Project }): JSX.Element {
+  return (
+    <li>
+      <a
+        href={workHref(project.slug)}
+        data-more-work={project.slug}
+        class="block h-full rounded-xl border border-subtle bg-surface p-6 transition-colors hover:border-strong"
+      >
+        <h3 class="text-lg font-semibold">{project.title}</h3>
+        <p class="mt-2 text-sm text-muted">{projectLead(project)}</p>
+        {project.period && (
+          <p class="mt-3 text-sm text-muted" data-project-period>{formatPeriod(project.period)}</p>
+        )}
+      </a>
+    </li>
+  )
+}
+
 /** "More client work": three cards and a link to every client project. */
 export function CaseMore({ related }: { related: Project[] }): JSX.Element | null {
   if (related.length === 0) return null
@@ -148,19 +169,7 @@ export function CaseMore({ related }: { related: Project[] }): JSX.Element | nul
     <section aria-labelledby="project-more-work">
       <h2 id="project-more-work" class="mb-4 text-2xl font-semibold">{CASE_WORDS.more}</h2>
       <ul class="grid gap-4 sm:grid-cols-3">
-        {related.map((p) => (
-          <li key={p.slug}>
-            <a
-              href={workHref(p.slug)}
-              data-more-work={p.slug}
-              class="block h-full rounded-xl border border-subtle bg-surface p-6 transition-colors hover:border-strong"
-            >
-              <h3 class="text-lg font-semibold">{p.title}</h3>
-              <p class="mt-2 text-sm text-muted">{projectLead(p)}</p>
-              {p.period && <p class="mt-3 text-sm text-muted">{formatPeriod(p.period)}</p>}
-            </a>
-          </li>
-        ))}
+        {related.map((p) => <MoreWorkCard key={p.slug} project={p} />)}
       </ul>
       <a
         href={WORK_PATH}
@@ -177,7 +186,8 @@ export function CaseMore({ related }: { related: Project[] }): JSX.Element | nul
 /**
  * The closing band: "Building something like {name}?" (a project sold as an audit built nothing,
  * so it has no heading), the project's own review above Book, or one promise when it has none,
- * then Book and How I work.
+ * then Book, the matching service's "Similar work today", the written brief with that service chosen
+ * and How I work.
  */
 export function CaseBand(
   { project, review, scheduleUrl }: {
@@ -194,7 +204,15 @@ export function CaseBand(
       scheduleUrl={scheduleUrl}
       item={project.slug}
       promiseIds={review ? [] : [BAND_PROMISE]}
-      links={[{ href: `/how-i-work`, label: CASE_WORDS.howIWork }]}
+      links={[
+        ...(project.catalogSlug ? [similarWorkLink(project.catalogSlug, `band`)] : []),
+        {
+          href: project.catalogSlug ? briefPath(project.catalogSlug) : BRIEF_HREF,
+          label: BRIEF_LABEL,
+          attrs: eventAttrs(`brief`, { place: `band`, item: project.slug }),
+        },
+        { href: `/how-i-work`, label: CASE_WORDS.howIWork },
+      ]}
     >
       {review && <PullQuote project={project} review={review} />}
     </ClosingBand>

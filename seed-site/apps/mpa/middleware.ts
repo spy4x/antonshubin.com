@@ -174,8 +174,9 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/terms/` → `/de/terms`). A renamed tool's old address
- * (`/tools/financy`, `/tools/ringmaster`), with or without the slash, answers 301 to its new one.
+ * same address without it, query kept (`/de/privacy/` → `/de/privacy`). A renamed tool's old address
+ * (`/tools/financy`, `/tools/ringmaster`, `/tools/template`), with or without the slash, answers
+ * 301 to its new one.
  * A missing page under `/tools/` is never kept in a cache.
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
@@ -199,9 +200,9 @@ export function pageMiddleware(
     }
     const { pathname, search } = ctx.url
     // A tool's old name, ahead of the trailing slash rule so both forms take one hop.
-    const renamed = /^\/tools\/(financy|ringmaster)\/?$/.exec(pathname)?.[1]
+    const renamed = /^\/tools\/(financy|ringmaster|template)\/?$/.exec(pathname)?.[1]
     if (renamed && READS.includes(ctx.req.method)) {
-      const now = renamed === `financy` ? `pursekin` : `issuemill`
+      const now = { financy: `pursekin`, ringmaster: `issuemill`, template: `seed` }[renamed]
       return withPageHeaders(ctx.redirect(`/tools/${now}${search}`, 301), pathname)
     }
     if (pathname.endsWith(`/`) && pathname !== `/` && READS.includes(ctx.req.method)) {
@@ -230,7 +231,6 @@ export function pageMiddleware(
     if (ctx.state.newsletter && isPageView(ctx.req)) {
       ctx.state.formTicket = await formTicket(ctx.state.api)
     }
-    ctx.state.notes = config.notes !== false
     ctx.state.analytics = config.analytics
     ctx.state.botCheckSiteKey = config.botCheckSiteKey
     let response: Response
@@ -314,12 +314,12 @@ function withPageHeaders(response: Response, pathname: string): Response {
 /**
  * Guards the language segment of every page's address (`routes/[[lang]]/_middleware.ts`), before
  * the page or anything else reads it: no segment or a served language goes on, the default
- * language's own prefix answers 301 to the same page without it (`/en/terms` → `/terms`, query
+ * language's own prefix answers 301 to the same page without it (`/en/privacy` → `/privacy`, query
  * kept), and anything else is the 404 page.
  */
 export const languageMiddleware = define.middleware((ctx) => {
   // The router hands an address without the segment an empty one. An empty segment in the address
-  // itself never arrives: the server collapses `//terms` to `/terms` before it routes.
+  // itself never arrives: the server collapses `//privacy` to `/privacy` before it routes.
   const asked = segmentLanguage(ctx.params.lang || undefined)
   if (asked.kind === `missing`) throw new HttpError(404)
   if (asked.kind === `redirect`) {

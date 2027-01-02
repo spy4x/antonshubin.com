@@ -185,11 +185,6 @@
       "command": "deno task mpa:build && bun apps/mpa/dist/start.js",
       "description": "Builds the public website and serves it on Bun"
     },
-    // runs before every MPA image build
-    "changelog": {
-      "command": "deno run -R=. -W=apps/mpa/changelog.json -E=CI --allow-run=git apps/mpa/changelog-write.ts",
-      "description": "Reads the git history into apps/mpa/changelog.json for /changelog and the docs' dates"
-    },
     "lighthouse": {
       "command": "bash infra/scripts/heavy.sh apps/mpa/lighthouse/run.sh",
       "description": "Measures the built website against its Lighthouse budget (apps/mpa/lighthouse/run.sh), in a heavy.sh slot when the machine has one"
@@ -240,13 +235,9 @@
       "command": "deno run -R=i18n -W=i18n i18n/stamp.ts",
       "description": "Records which English each translation was made from (i18n/TRANSLATING.md)"
     },
-    "blog:cover": {
-      "command": "deno run -R=libs/server/blog/seed-posts/covers -W=libs/server/blog/seed-posts/covers --allow-run=codex,claude,agy libs/server/blog/seed-posts/covers/blog-cover.ts",
-      "description": "Makes a blog post's SVG cover, hand-written by the Codex CLI, else Claude or Antigravity: <slug> <scene> (libs/server/blog/seed-posts/covers/README.md)"
-    },
     "blog:social": {
       "command": "deno run -R=./libs/server/blog/seed-posts -E=MPA_DOMAIN ./infra/scripts/blog-social.ts",
-      "description": "Prints the LinkedIn, Telegram and X texts of one of Seed's own posts: <slug> (docs/blog.md)"
+      "description": "Prints the LinkedIn, Telegram and X texts of a post kept as a file: <slug> (docs/blog.md)"
     },
     "deps:check": {
       "command": "deno outdated -r",
@@ -332,10 +323,9 @@
       "command": "deno run -R=./infra --allow-run=docker,podman ./infra/scripts/proxy-network.ts --down",
       "description": "Stops Traefik"
     },
-    // the server builds the MPA image from the files sent, so the changelog is written first
     "deploy": {
-      "command": "deno task changelog && deno run -R \"-W=$HOME/.local/state/seed-deploy\" --allow-env=HOME --allow-run=git,rsync,ssh ./infra/scripts/deploy.ts",
-      "description": "Writes the changelog, then copies the production files to the server and starts them"
+      "command": "deno run -R \"-W=$HOME/.local/state/seed-deploy\" --allow-env=HOME --allow-run=git,rsync,ssh ./infra/scripts/deploy.ts",
+      "description": "Copies the production files to the server and starts them"
     },
     "env:encrypt": {
       "command": "deno run --no-prompt -R -W=. @spy4x/server/env-age64/cli encrypt",

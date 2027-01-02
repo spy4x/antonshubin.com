@@ -95,5 +95,5 @@ changing it.
 ## Read more
 
 Google's [Lighthouse overview](https://developer.chrome.com/docs/lighthouse/overview) explains
-every audit and how scores are weighted. The [documentation](/docs) of this website covers how its
-pages are built, and why each one works without JavaScript.
+every audit and how scores are weighted. The [privacy page](/privacy) of this website says what its
+pages collect; each one works without JavaScript.

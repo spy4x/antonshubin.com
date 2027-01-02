@@ -15,6 +15,7 @@ export const TOOL_PAGES = [
   `preact-components`,
   `pursekin`,
   `rostok`,
+  `seed`,
   `toread-today`,
   `ts-libs`,
   `zond`,
@@ -36,6 +37,7 @@ export const MORE_TOOLS = {
   "preact-components": [`ts-libs`, `seed`, `caldav-tasks-web`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
   rostok: [`oko`, `zond`, `seed`],
+  seed: [`issuemill`, `pursekin`, `preact-components`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
   "ts-libs": [`preact-components`, `mig`, `seed`],
   zond: [`oko`, `rostok`, `dotfiles`],
@@ -142,7 +144,15 @@ export interface ToolEntry {
     video?: { duration: string; uploadDate: string }
   }
   screenshots?: readonly ToolShot[]
-  features?: readonly { title: string; text: string; shot?: ToolShot }[]
+  features?: readonly {
+    title: string
+    text: string
+    shot?: ToolShot
+    /** Replaces `shot` below 640px. */
+    phoneShot?: ToolShot
+    /** The card's share of the desktop grid. */
+    size?: `third` | `half` | `wide`
+  }[]
   fits?: readonly { text: string; href: string }[]
   works?: readonly string[]
   notYet?: readonly string[]
@@ -214,6 +224,12 @@ export function toolJsonLd(
       ...(version ? { "version": version } : {}),
       ...(still ? { "image": `${origin}${still.src}` } : {}),
       ...(tool.website ? { "sameAs": [repository, tool.website] } : {}),
+      // A tool with its own `headline` also names the posts about it.
+      ...(tool.headline && tool.posts?.length
+        ? {
+          "subjectOf": tool.posts.map((post) => ({ "@id": `${AUTHOR_URL}${post.href}#article` })),
+        }
+        : {}),
     })
   }
   if (tool.deployable) {

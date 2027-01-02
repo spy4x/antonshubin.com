@@ -182,14 +182,11 @@ admin routes.
 | `libs/server/catalog/catalog-indexnow-job.ts` | The `catalog.indexnow` job ([IndexNow](#indexnow)).             |
 | `apps/api/routes/admin/catalog-posts.ts`      | Post texts: the model's prompt and the token cap.               |
 | `apps/admin/src/modules/catalog/`             | The admin pages.                                                |
-| `apps/mpa/routes/s/[code].ts`                 | The website's `/s/<code>` redirect.                             |
-| `apps/mpa/catalog.ts`                         | The website's reads, addresses, texts and sitemap entries.      |
-| `apps/mpa/components/catalog.tsx`             | The tiles, the category links and the price.                    |
-| `apps/mpa/routes/[[lang]]/catalog/`           | The catalog and category pages.                                 |
-| `apps/mpa/routes/[[lang]]/[category]/`        | The item page.                                                  |
-| `apps/mpa/routes/catalog/photos/`             | The photos, served from the website's host.                     |
 
 ## The website's pages
+
+This website serves none of the catalog's pages and no `/s/<code>` link: its `/catalog` is its own
+list of services. The rest of this section, and the share links above, describe Seed's website.
 
 While the catalog is on, the website (`apps/mpa`) shows it. The pages are rendered on the server and
 work without JavaScript.
@@ -206,7 +203,6 @@ work without JavaScript.
   `features`, `s` and `video` today, in `apps/mpa/routes` and `apps/mpa/routes/[[lang]]`) or a
   language code (`de`) is never reached at that address. Pick category slugs that are none of
   these. A page that is a single file, such as `pricing`, does not block a slug.
-  `apps/mpa/catalog.test.ts` checks which page wins.
 - **Colours and sizes** are links (`?colour=<id>&size=<id>#options`; the `#options` keeps the
   choices in view after the page reloads). Once both are picked, the page says whether that choice
   is in stock. The canonical address stays the item's.

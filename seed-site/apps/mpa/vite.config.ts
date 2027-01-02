@@ -56,19 +56,6 @@ async function repositoryFiles(): Promise<string[]> {
 }
 
 /**
- * What `deno task changelog` wrote (`changelog-write.ts`), as JSON text, or `null` when it has not
- * run: the changelog then shows its empty state and the docs no date.
- */
-async function changelogData(): Promise<string> {
-  try {
-    return await Deno.readTextFile(new URL(`./changelog.json`, import.meta.url))
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return `null`
-    throw error
-  }
-}
-
-/**
  * The build's id: the server's `?__v=` and the stylesheet's font addresses must agree on it. Vite
  * loads this file more than once in a build, so the id is written back to the environment: a
  * time-based fallback would differ between the loads.
@@ -81,15 +68,8 @@ export default defineConfig({
     // The site's proof numbers, counted from the files the build sees (`repo-facts.ts`).
     __SEED_TEST_FILES__: JSON.stringify(countTestFiles(files)),
     __SEED_BROWSER_SUITES__: JSON.stringify(countBrowserSuites(files)),
-    // The changelog and the docs' dates (`changelog.ts`).
-    __SEED_CHANGELOG__: await changelogData(),
   })),
   plugins: [
-    {
-      name: "markdown-text",
-      enforce: "pre",
-      transform: (code, id) => id.endsWith(".md") ? `export default ${JSON.stringify(code)}` : null,
-    },
     // One id per Deno module, so a context loads once (spy4x/preact-components#785); before
     // `deno()`.
     denoModuleIds(),

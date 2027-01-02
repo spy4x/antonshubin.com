@@ -76,7 +76,7 @@ Deno.test("a pull request that changes only a script e2e/mpa and e2e/spa source 
   }
 })
 
-Deno.test("a pull request or title edit that changes the apps, libs, i18n or e2e runs both browser steps, and a guide or the demo video runs browser only", async () => {
+Deno.test("a pull request or title edit that changes the apps, libs, i18n or e2e runs both browser steps, and the demo video runs browser only", async () => {
   const steps = await browserSteps()
   for (const event of [`pull_request`, `pull_request_metadata`]) {
     const both = [
@@ -91,7 +91,7 @@ Deno.test("a pull request or title edit that changes the apps, libs, i18n or e2e
       expect({ event, file, both: [`browser`, `e2e-smoke`].filter((name) => ran.includes(name)) })
         .toEqual({ event, file, both: [`browser`, `e2e-smoke`] })
     }
-    for (const file of [`docs/capacity.md`, `media/demo/demo.mp4`]) {
+    for (const file of [`media/demo/demo.mp4`]) {
       const ran = ranFor(steps, event, file)
       expect({ event, file, browser: ran.includes(`browser`), smoke: ran.includes(`e2e-smoke`) })
         .toEqual({ event, file, browser: true, smoke: false })

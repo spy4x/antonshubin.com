@@ -1,6 +1,5 @@
 import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import { readIndexNowKey } from "@domain/blog"
-import { readNotesSetup } from "@server/notes/setup.ts"
 
 /** What the MPA needs to know about its surroundings. */
 export interface MpaConfig {
@@ -38,12 +37,6 @@ export interface MpaConfig {
    * engines can check the worker's pings. `undefined` serves no key file. The key is public.
    */
   indexNowKey?: string
-  /**
-   * Whether the notes example is on, from `NOTES` as the API reads it (`readNotesSetup`). The API
-   * reference (`/docs/api`) documents the notes endpoints, so `false` takes that page off the
-   * site. Missing counts as on.
-   */
-  notes?: boolean
   /**
    * The bot check's public Turnstile site key, from `TURNSTILE_SITE_KEY` (docs/bot-check.md): the
    * subscribe form shows Cloudflare's widget, and the policy allows its script and frame.
@@ -123,7 +116,6 @@ export function readMpaConfig(env: { get(name: string): string | undefined }): M
     demoOrigin: readDemoOrigin(env.get("DEMO_ORIGIN")),
     scheduleUrl: readScheduleUrl(env.get("SCHEDULE_URL")),
     toolsLiveRefresh: env.get("TOOLS_LIVE_REFRESH") === "1",
-    notes: readNotesSetup(env).on,
     botCheckSiteKey: env.get("TURNSTILE_SITE_KEY")?.trim() || undefined,
   }
 }

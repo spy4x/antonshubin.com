@@ -1,4 +1,3 @@
-import { API_DOCS_HEAD, API_DOCS_PATH } from "./api-docs.ts"
 import { ABOUT_HEAD, ABOUT_UPDATED } from "./routes/[[lang]]/about.tsx"
 import {
   WHY_NOT_JUST_AI_HEAD,
@@ -8,21 +7,17 @@ import { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-wor
 import { INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED } from "./routes/[[lang]]/infrastructure.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { BOOK_PATH, BOOK_UPDATED, bookHead } from "./content/book.ts"
+import { catalogItems, catalogPath } from "./content/catalog.ts"
+import { CATALOG_HEAD, CATALOG_PATH, CATALOG_UPDATED, serviceHead } from "./content/catalog-page.ts"
 import { caseDescription, caseTitle } from "./content/case-page.ts"
 import { requireProject } from "./content/projects.ts"
 import { TOOL_PAGE_UPDATED, TOOL_PAGES, toolHead } from "./content/tool-page.ts"
 import { WORK_UPDATED, workHead, workHref } from "./content/work.ts"
 import { TOOLS_PATH, TOOLS_UPDATED, toolsHead } from "./content/tools-page.ts"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
-import { TERMS_HEAD } from "./routes/[[lang]]/terms.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
-import { CHANGELOG, CHANGELOG_PATH } from "./changelog.ts"
-import { DOC_SLUGS, DOCS_PATH, readDoc } from "./docs-site.ts"
-import { CHANGELOG_HEAD } from "./routes/[[lang]]/changelog.tsx"
-import { DOCS_HEAD } from "./routes/[[lang]]/docs/index.tsx"
-import { docTitle } from "./routes/[[lang]]/docs/[slug].tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
-import { apiDocsOn, FORM_ACTIONS } from "@ui/progressive.tsx"
+import { FORM_ACTIONS } from "@ui/progressive.tsx"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 
 /** A page's title and description. */
@@ -68,28 +63,6 @@ function sitePage(
   return { path, title, description, headIn, updated, oneLanguage }
 }
 
-/**
- * The day the changelog and the docs were first published: their date when the build had no
- * history to read (`deno task changelog` did not run), so the sitemap still dates them.
- */
-export const DOCS_PUBLISHED = `2026-11-01`
-
-/** The day `iso` falls on, `YYYY-MM-DD`, or {@link DOCS_PUBLISHED} without one. */
-function day(iso: string | undefined): string {
-  return iso?.slice(0, 10) ?? DOCS_PUBLISHED
-}
-
-/** Every published guide, each English at every language's address. */
-const DOC_PAGES: readonly SitePage[] = DOC_SLUGS.map((slug) => {
-  const doc = readDoc(slug, (path) => path)!
-  return sitePage(
-    `${DOCS_PATH}/${slug}`,
-    { title: docTitle(doc.title), description: doc.description },
-    day(doc.updated),
-    true,
-  )
-})
-
 /** The head of the case page of the client project `slug`. */
 function caseHead(slug: string): PageHead {
   const project = requireProject(slug)
@@ -125,23 +98,20 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(workHref(`sajari`), caseHead(`sajari`), WORK_UPDATED, true),
   sitePage(workHref(`code-review`), caseHead(`code-review`), WORK_UPDATED, true),
   sitePage(BOOK_PATH, bookHead(true), BOOK_UPDATED, true),
+  sitePage(CATALOG_PATH, CATALOG_HEAD, CATALOG_UPDATED, true),
+  ...catalogItems.map(({ slug }) =>
+    sitePage(catalogPath(slug), serviceHead(slug), CATALOG_UPDATED, true)
+  ),
   sitePage(`/how-i-work`, HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED, true),
   sitePage(`/infrastructure`, INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED, true),
-  sitePage(API_DOCS_PATH, API_DOCS_HEAD, API_DOCS_HEAD.updated, true),
-  sitePage(DOCS_PATH, DOCS_HEAD, day(DOC_PAGES.map(({ updated }) => updated).sort().at(-1)), true),
-  ...DOC_PAGES,
-  sitePage(CHANGELOG_PATH, CHANGELOG_HEAD, day(CHANGELOG.entries[0]?.date), true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
   sitePage(`/privacy`, PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
-  sitePage(`/terms`, TERMS_HEAD, TERMS_HEAD.updated, true),
 ]
 
 /**
  * The pages a visitor can open now: {@link SITE_PAGES} without the newsletter page while
- * subscriptions are off, and without the API reference while it has no content (`apiDocsOn`).
+ * subscriptions are off.
  */
-export function livePages(flags: { newsletter: boolean; notes: boolean }): readonly SitePage[] {
-  return SITE_PAGES
-    .filter(({ path }) => flags.newsletter || path !== FORM_ACTIONS.subscribe)
-    .filter(({ path }) => apiDocsOn(flags.notes) || path !== API_DOCS_PATH)
+export function livePages(flags: { newsletter: boolean }): readonly SitePage[] {
+  return SITE_PAGES.filter(({ path }) => flags.newsletter || path !== FORM_ACTIONS.subscribe)
 }

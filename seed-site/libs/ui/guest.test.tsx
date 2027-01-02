@@ -316,6 +316,15 @@ describe("TryItNow", () => {
     expect(find("[data-e2e=try-it-now]").querySelectorAll("a[href*=terms]").length).toBe(0)
     expect(find("[data-e2e=try-it-now]").textContent).toContain("terms and privacy notice")
   })
+
+  it("links only the privacy notice on a website with no terms page", async () => {
+    await mount(<TryItNow legal={{ privacy: "https://www.example.com/privacy" }} />)
+    const links = [...find("[data-e2e=try-terms]").querySelectorAll("a")]
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["privacy notice", "https://www.example.com/privacy"],
+    ])
+    expect(find("[data-e2e=try-terms]").textContent).toContain("terms and privacy notice")
+  })
 })
 
 describe("GuestBanner", () => {

@@ -1,5 +1,5 @@
-import { type Project, projectShortName, requireProject } from "./projects.ts"
-import { UPWORK_URL } from "./home.ts"
+import { formatPeriod, type Project, projectShortName, requireProject } from "./projects.ts"
+import { type Testimonial as CardTestimonial, UPWORK_URL } from "./home.ts"
 
 /**
  * One client review: a public review on Anton's Upwork profile, copied character for character,
@@ -327,4 +327,22 @@ export function repeatClientsLine(r: RepeatClients = repeatClients()): string {
   return `${count[0].toUpperCase()}${count.slice(1)} of the ${
     numberWord(r.reviewed)
   } clients who reviewed me hired me again: ${list}.`
+}
+
+/** `found` as a testimonial card draws it, with the project it is about. */
+export function cardTestimonial(found: Testimonial): CardTestimonial {
+  const project = requireProject(found.projectSlug)
+  return {
+    id: found.id,
+    rating: found.rating,
+    excerpt: found.excerpt,
+    sourceHref: found.sourceHref ?? UPWORK_URL,
+    project: {
+      slug: project.slug,
+      title: project.title,
+      period: project.period ? formatPeriod(project.period) : ``,
+      client: project.madeForName ?? ``,
+      clientHref: project.madeForURL,
+    },
+  }
 }

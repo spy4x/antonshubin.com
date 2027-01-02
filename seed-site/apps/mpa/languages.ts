@@ -1,7 +1,7 @@
 /**
  * The website's languages: which ones it serves, at which address, and the translator of
- * each. The language comes from the address alone: English (the default) at `/terms`, every
- * other language under its own prefix, `/de/terms`. No cookie, no redirect by the browser's
+ * each. The language comes from the address alone: English (the default) at `/privacy`, every
+ * other language under its own prefix, `/de/privacy`. No cookie, no redirect by the browser's
  * language, so a shared link opens in the language it was shared in and crawlers see every version.
  *
  * A product whose main language is not English, or that adds one, changes `LANGUAGES` and
@@ -85,8 +85,8 @@ const OG_LOCALES: Record<Language, string> = {
 
 /**
  * What the address's language segment asks for: `serve` a language (no segment is the default
- * one), `redirect` for the default language's own prefix (`/en/terms`, which exists once, at
- * `/terms`), or `missing` for anything else, which answers 404. Nothing reads the segment before
+ * one), `redirect` for the default language's own prefix (`/en/privacy`, which exists once, at
+ * `/privacy`), or `missing` for anything else, which answers 404. Nothing reads the segment before
  * this check.
  */
 export function segmentLanguage(
@@ -99,7 +99,7 @@ export function segmentLanguage(
 }
 
 /**
- * The language of an address and the page's path within it: `/de/terms` is German `/terms`.
+ * The language of an address and the page's path within it: `/de/privacy` is German `/privacy`.
  * An address whose first segment is no served language, or is the default language's, is the
  * default language's, path unchanged.
  */
@@ -112,8 +112,8 @@ export function pathLanguage(pathname: string): { language: Language; path: stri
 }
 
 /**
- * The address of the page at `path` in `language`: `/terms` stays `/terms` in the default
- * language and becomes `/de/terms` in German. The home page in German is `/de`. A fragment or a
+ * The address of the page at `path` in `language`: `/privacy` stays `/privacy` in the default
+ * language and becomes `/de/privacy` in German. The home page in German is `/de`. A fragment or a
  * query stays where it is: `/#status` becomes `/de#status`.
  */
 export function localePath(language: Language, path: string): string {

@@ -2,16 +2,18 @@ import type { JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { eventAttrs } from "../content/analytics.ts"
 import { CASE_WORDS } from "../content/case-page.ts"
+import { similarWorkLink } from "../content/catalog.ts"
 import { BOOK_HREF, BOOK_LABEL } from "../content/home.ts"
 import { formatPeriod, type Project } from "../content/projects.ts"
 import { projectStatus } from "../content/work.ts"
 import { Fact, FactCard, FactStatus } from "./fact-card.tsx"
-import { TEXT_LINK } from "./home-section.tsx"
+import { ARROW, TEXT_LINK } from "./home-section.tsx"
 import { NewTabHint } from "./new-tab-hint.tsx"
 
 /**
  * The case page's fact card: who it was for, the role, when, the status as shape plus word and
- * the live link, then the Book action. It sits beside "How it is built", after the story.
+ * the live link, then the Book action and the matching service. It sits beside "How it is built",
+ * after the story.
  * Book shows only with a schedule URL, as in the closing band.
  */
 export function ProjectFactCard(
@@ -19,6 +21,7 @@ export function ProjectFactCard(
 ): JSX.Element {
   const status = projectStatus(project)
   const live = project.externalURL && !project.externalURLDead ? project.externalURL : undefined
+  const similar = project.catalogSlug ? similarWorkLink(project.catalogSlug, `card`) : undefined
   return (
     <FactCard label={CASE_WORDS.facts} data-project-facts>
       <dl class="space-y-2 text-sm">
@@ -72,6 +75,12 @@ export function ProjectFactCard(
             {BOOK_LABEL}
           </Button>
         </div>
+      )}
+      {similar && (
+        <a href={similar.href} {...similar.attrs} class={`mt-3 inline-block text-sm ${TEXT_LINK}`}>
+          {similar.label}
+          {ARROW}
+        </a>
       )}
     </FactCard>
   )

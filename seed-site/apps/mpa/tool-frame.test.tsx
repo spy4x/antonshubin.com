@@ -11,6 +11,7 @@ import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import PreactComponents from "./routes/tools/preact-components.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
+import Seed from "./routes/tools/seed.tsx"
 import TsLibs from "./routes/tools/ts-libs.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
@@ -51,6 +52,7 @@ function site(
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/preact-components", { component: view(PreactComponents) })
     .route("/tools/rostok", { component: view(Rostok) })
+    .route("/tools/seed", { component: view(Seed) })
     .route("/tools/ts-libs", { component: view(TsLibs) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolPage })
@@ -254,6 +256,26 @@ const EXPECTED = {
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/oko", "/tools/zond", "/tools/seed"],
   },
+  seed: {
+    name: "Seed",
+    h1: "The groundwork every SaaS needs, already built.",
+    title: "Seed, my open-source SaaS starter — Anton Shubin",
+    description:
+      "Seed is my MIT-licensed SaaS starter with teams, billing per member and an offline web app. I use it in production for Pursekin, my finance tracker. Seed…",
+    h2: [
+      "See it running",
+      "What you get",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Posts about it",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/issuemill", "/tools/pursekin", "/tools/preact-components"],
+  },
   "toread-today": {
     name: "Toread.Today",
     h1: "Toread.Today: a cloud tool to organise things to read or watch later",
@@ -357,7 +379,7 @@ describe("the tool pages", () => {
       expect(xml.split(`<loc>${url}</loc>`)).toHaveLength(2)
       const list = await (await get("/llms.txt")).text()
       expect(list.split(`](${url})`)).toHaveLength(2)
-      const hrefs = siteSearchEntries({ language: "en", newsletter: true, notes: true })
+      const hrefs = siteSearchEntries({ language: "en", newsletter: true })
         .map((entry) => entry.href)
       expect(hrefs.filter((href) => href === `/tools/${slug}`)).toHaveLength(1)
     })
@@ -535,7 +557,6 @@ describe("the tool pages", () => {
       "PURSEKIN",
       "constructor",
       "__proto__",
-      "seed",
       "%E0%A4%A",
       "financy/extra",
     ]

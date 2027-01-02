@@ -1,6 +1,6 @@
 import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
-import { eventAttrs } from "../content/analytics.ts"
+import { type EventAttrs, eventAttrs } from "../content/analytics.ts"
 import { BOOK_HREF, BOOK_LABEL, BRIEF_HREF, BRIEF_LABEL, promise, WORDS } from "../content/home.ts"
 import { Band } from "./band.tsx"
 import { ARROW, TEXT_LINK } from "./home-section.tsx"
@@ -12,6 +12,8 @@ const BAND_PROMISES = [`refund`, `first-milestone`]
 export interface BandLink {
   href: string
   label: string
+  /** The anchor's own attributes, such as a brief's event, in place of the `cta` event. */
+  attrs?: EventAttrs & { "data-catalog-link"?: string }
 }
 
 /**
@@ -93,7 +95,7 @@ export function ClosingBand(
             <a
               key={link.href}
               href={link.href}
-              {...eventAttrs(`cta`, { place: `band`, target: link.href })}
+              {...(link.attrs ?? eventAttrs(`cta`, { place: `band`, target: link.href }))}
               class={`inline-flex min-h-11 items-center text-sm ${TEXT_LINK}`}
             >
               {link.label}

@@ -11,8 +11,8 @@ import { AppDbBase } from "../../apps/api/services/db-base.ts"
 import { FAKE_COUNTS } from "../../apps/worker/demo/fake-data.ts"
 import { createAdmin, seedDemo } from "../../apps/worker/demo/seed.ts"
 import { KEPT_TABLES, wipeDatabase } from "../../apps/worker/demo/wipe.ts"
-import { readSeedPosts, upsertSeedPosts } from "@server/blog/seed-posts.ts"
-import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
+import { upsertSeedPosts } from "@server/blog/seed-posts.ts"
+import { postFile, videoFiles } from "./post-files.ts"
 import { SAMPLE_CONTACT_LINKS, seedSampleContactLinks } from "@server/contact-links/sample-links.ts"
 import { SAMPLE_CHANNELS, seedSampleSharing } from "@server/blog/sample-sharing.ts"
 import { isDemoSeeded, resetDemo } from "../../apps/worker/demo/run.ts"
@@ -20,6 +20,7 @@ import { uuidV7 } from "@spy4x/platform/universal/uuid"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
 import { isExampleAddress } from "@spy4x/email/address"
 import { SENT_ISSUES } from "../../apps/worker/demo/fake-content.ts"
+import { DEMO_VIDEO_POST_SLUG } from "../../apps/worker/demo/videos.ts"
 import {
   count,
   DAY,
@@ -41,8 +42,8 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
     await seedDemo(new AppDbBase({ sql }), sql, OPTIONS)
     await sql`INSERT INTO backup_status (target, succeeded_at) VALUES ('database', now())`
     const [{ before }] = await sql<{ before: number }[]>`SELECT max(id) AS before FROM users`
-    // The website's real posts, loaded from their files.
-    const seedPosts = await readSeedPosts(denoFileSystem)
+    // The website's own posts, as a load of post files writes them.
+    const seedPosts = [DEMO_VIDEO_POST_SLUG, `second-post`].map(postFile)
     await upsertSeedPosts(sql, seedPosts)
     // A live post moved with "Change URL": its old address is the website's too.
     await sql`
@@ -320,9 +321,9 @@ Deno.test("an existing demo with a real visitor resets again (#1727)", async () 
 
 Deno.test("the reset gives the demo post one video and one Short, and a second reset keeps the same two rows", async () => {
   await withSchema(async (sql) => {
-    await upsertSeedPosts(sql, await readSeedPosts(denoFileSystem))
+    await upsertSeedPosts(sql, [postFile(DEMO_VIDEO_POST_SLUG)])
     const files = fakeFiles()
-    const options = { subscribers: SUBSCRIBERS, admins: null, files, fs: denoFileSystem }
+    const options = { subscribers: SUBSCRIBERS, admins: null, files, fs: videoFiles }
 
     await resetDemo(sql, options, DAY)
     const first = await sql`SELECT id, kind, file_key FROM post_videos ORDER BY kind`

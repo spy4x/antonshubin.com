@@ -50,8 +50,8 @@ Pick the guide that fits. New here? Start with [Get started](get-started.md). Th
 - [Website analytics](analytics.md): count the public website's visits and clicks in a
   self-hosted Umami.
 - [The blog](blog.md): write, schedule and publish posts in the admin app.
-- [Seed's own blog posts](../libs/server/blog/seed-posts/README.md): the Markdown format of the
-  posts the demo loads; a product deletes the posts and keeps the file.
+- [Blog post files](../libs/server/blog/seed-posts/README.md): the Markdown format of posts kept
+  as files, which the demo loads.
 - [The public demo](demo.md): the demo server, its sample data and nightly wipe, and what a
   database change updates.
 - [Search insights](search-insights.md): the daily counts of what people search for in the palette,

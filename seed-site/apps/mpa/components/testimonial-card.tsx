@@ -31,7 +31,8 @@ export function Rating({ value }: { value: number }): JSX.Element {
 
 /**
  * One review excerpt: the rating and who wrote it ("<client> reviewed on Upwork") first, then the
- * excerpt, and the project it is about with its period, linked to its page.
+ * excerpt, and the project it is about with its period, linked to its page. With no client name the
+ * source reads "Reviewed on Upwork".
  */
 export function TestimonialCard({ t }: { t: Testimonial }): JSX.Element {
   const { project } = t
@@ -40,19 +41,25 @@ export function TestimonialCard({ t }: { t: Testimonial }): JSX.Element {
       <p class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
         <Rating value={t.rating} />
         <span data-review-source>
-          {project.clientHref
+          {project.client
             ? (
-              <a
-                href={project.clientHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                class={`${SOURCE_LINK} whitespace-nowrap`}
-              >
-                {project.client}
-                <NewTabHint />
-              </a>
+              <>
+                {project.clientHref
+                  ? (
+                    <a
+                      href={project.clientHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={`${SOURCE_LINK} whitespace-nowrap`}
+                    >
+                      {project.client}
+                      <NewTabHint />
+                    </a>
+                  )
+                  : project.client} {WORDS.reviewedOn}
+              </>
             )
-            : project.client} {WORDS.reviewedOn}{" "}
+            : WORDS.reviewedOnCap}{" "}
           <a href={t.sourceHref} target="_blank" rel="noopener noreferrer" class={SOURCE_LINK}>
             {WORDS.upwork}
             <NewTabHint />

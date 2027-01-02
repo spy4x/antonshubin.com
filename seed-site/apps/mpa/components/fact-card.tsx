@@ -3,10 +3,14 @@ import { StatusMark, type StatusMarkProps } from "@spy4x/preact-ui/status-mark"
 
 /** One `<dt>`/`<dd>` pair of a fact card, wrapped in a `<div>` as `<dl>` allows, on one baseline. */
 export function Fact(
-  { term, children }: { term: string; children: ComponentChildren },
+  { term, children, class: className = "" }: {
+    term: string
+    children: ComponentChildren
+    class?: string
+  },
 ): JSX.Element {
   return (
-    <div class="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-3">
+    <div class={`grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-3 ${className}`}>
       <dt class="text-muted">{term}</dt>
       <dd class="min-w-0 text-foreground">{children}</dd>
     </div>

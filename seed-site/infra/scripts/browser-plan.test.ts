@@ -13,7 +13,7 @@ Deno.test(`the plan runs the jobs whose Woodpecker path lists a changed file mat
   const cases: [string, boolean, boolean, boolean, boolean, boolean][] = [
     [`libs/ui/a.tsx`, true, true, true, true, true],
     [`apps/spa/a.tsx`, false, true, true, true, false],
-    [`docs/capacity.md`, true, true, false, false, false],
+    [`docs/capacity.md`, false, false, false, false, false],
     [`infra/scripts/e2e-local.sh`, false, false, true, true, true],
     [`infra/backup/backup.sh`, false, false, false, true, false],
     [`README.md`, false, false, false, false, false],

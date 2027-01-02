@@ -12,11 +12,10 @@ import { LanguagePicker } from "@spy4x/preact-ui/language-picker"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
 import { Input } from "@spy4x/preact-ui/input"
-import { Notice } from "@spy4x/preact-ui/notice"
 import { SEOHead } from "@spy4x/preact-system/seo-head"
 import { SiteFooter, type SiteFooterGroup } from "@spy4x/preact-system/site-footer"
 import { SiteHeader } from "@spy4x/preact-system/site-header"
-import { OnThisPage, type OnThisPageLink } from "@spy4x/preact-ui/on-this-page"
+import type { OnThisPageLink } from "@spy4x/preact-ui/on-this-page"
 import type { Translator } from "@spy4x/platform/universal/i18n"
 import { breadcrumbListJsonLd } from "@spy4x/platform/universal/seo"
 import { createFormatters, type Formatters } from "@spy4x/time/format"
@@ -24,8 +23,6 @@ import { FORM_ACTIONS, SCREEN_PATHS } from "@ui/progressive.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY } from "./brand.ts"
-import { CHANGELOG_FORMAT, CHANGELOG_PATH } from "./changelog.ts"
-import { DOCS_PATH } from "./docs-site.ts"
 import { contactFooterLinks } from "./contact-links.ts"
 import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
 import { INFRASTRUCTURE_DESCRIPTION, INFRASTRUCTURE_H1 } from "./content/infrastructure.ts"
@@ -225,8 +222,6 @@ export interface SitePageHead {
   ogType?: `website` | `article` | `profile`
   /** Structured data about the page, such as a FAQ or the software, for its JSON-LD graph. */
   jsonLd?: readonly unknown[]
-  /** The path of the page's Markdown twin, linked from the head: `/docs/deploy.md`. */
-  markdown?: string
 }
 
 /**
@@ -283,7 +278,7 @@ export interface SiteFrameProps {
     | "contactLinks"
   >
   /**
-   * The page's path on this website in the default language, such as `/terms`. The frame puts
+   * The page's path on this website in the default language, such as `/privacy`. The frame puts
    * the page's language in front of it for the canonical address and the links.
    */
   path: string
@@ -298,7 +293,6 @@ export interface SiteFrameProps {
 
 /** The header's links, in display order, by catalog key. The Blog link joins them once a post is live. */
 export const NAV_LINKS = [
-  { label: `SiteNav.docs`, href: DOCS_PATH },
   { label: `SiteNav.blog`, href: BLOG_PATH },
   { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
 ] as const
@@ -348,9 +342,6 @@ export function SiteFrame(
           alternates={languageAlternates(origin, path, head)
             .map(({ hreflang, href }) => ({ lang: hreflang, url: href }))}
         />
-        {head.markdown && (
-          <link rel="alternate" type="text/markdown" href={`${origin}${head.markdown}`} />
-        )}
         {blog && (
           <link
             rel="alternate"
@@ -400,7 +391,6 @@ export function SiteFrame(
                 groupOrder={Object.values(searchGroups(t))}
                 links={[
                   { id: `try`, label: t.t(`SiteFrame.tryDemo`), href: spa.try },
-                  { id: `docs`, label: t.t(`SiteSearchCommand.docs`), href: href(DOCS_PATH) },
                   { id: `sign-in`, label: t.t(`SiteFooter.signIn`), href: spa.signIn },
                   { id: `sign-up`, label: t.t(`SiteSearchCommand.signUp`), href: spa.signUp },
                   { id: `star`, label: t.t(`SiteSearchCommand.star`), href: REPOSITORY_URL },
@@ -485,20 +475,6 @@ function siteFormat(language: Language): Formatters {
 
 const SITE_FORMATS = new Map<Language, Formatters>()
 
-/** What a legal page hands {@link LegalPage}: its frame's props, with its title and summary. */
-export interface LegalPageProps extends Omit<SiteFrameProps, "head"> {
-  title: string
-  /** The `<title>` and social title, when it says more than the `h1`. Defaults to `title`. */
-  headTitle?: string
-  description: string
-  /** The day the text last changed, `YYYY-MM-DD`: shown as `16 October 2026` and in the JSON-LD. */
-  updated: string
-  /** The page's `h2` anchors, for its table of contents. */
-  sections: readonly { label: string; href: string }[]
-  /** Shown under the date in place of the legal notice, on a page that is not a legal one. */
-  lead?: ComponentChildren
-}
-
 /**
  * A translated page's `WebPage` entity: its head, the day it last changed and its author, about
  * Seed. `head` is the one the page's `<head>` uses, so the two never differ.
@@ -522,97 +498,6 @@ export function webPageJsonLd(
     author: { "@id": PERSON_JSON_LD["@id"] },
     about: { "@id": softwareId(origin) },
   }
-}
-
-/**
- * A legal page's structured data: the page itself, part of the site the home page declares, and
- * its place under the home page.
- */
-function legalPageJsonLd(
-  origin: string,
-  path: string,
-  crumb: string,
-  name: string,
-  description: string,
-  updated: string,
-): unknown[] {
-  const url = `${origin}${path}`
-  return [
-    {
-      "@type": `WebPage`,
-      "@id": `${url}#webpage`,
-      url,
-      name,
-      description,
-      inLanguage: DEFAULT_LANGUAGE,
-      dateModified: updated,
-      isPartOf: { "@id": `${origin}/#website` },
-    },
-    siteBreadcrumbsJsonLd(origin, path, crumb),
-  ]
-}
-
-/**
- * A page whose text exists in the default language only: a legal page of the demo, or the API
- * reference. Its title, a notice that it is a template a product must adapt (or `lead` in its
- * place), and its text in one reading column, marked as the default language's. At another
- * language's address the frame speaks that language, a line says the text is in English only, and
- * the canonical address is the default language's: a machine translation of a contract is a legal
- * risk. Headings, lists and links inside `children` get the page's prose styles.
- */
-export function LegalPage(
-  { state, path, title, headTitle, description, updated, sections, lead, children }: LegalPageProps,
-): JSX.Element {
-  const { t, language } = useSite()
-  const en = siteEnglishText()
-  return (
-    <SiteFrame
-      state={state}
-      path={path}
-      head={{
-        title: headTitle ?? title,
-        description,
-        oneLanguage: true,
-        jsonLd: legalPageJsonLd(
-          state.webAppOrigin,
-          path,
-          title,
-          headTitle ?? title,
-          description,
-          updated,
-        ),
-      }}
-    >
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        {language !== DEFAULT_LANGUAGE && (
-          <p class="text-sm text-muted" data-e2e="english-only">{t.t(`LegalPage.englishOnly`)}</p>
-        )}
-        {/* A box, not `contents`: the column lays out left to right only if it is its own flex. */}
-        <div lang={DEFAULT_LANGUAGE} dir="ltr" class="flex flex-col gap-8">
-          <header class="flex max-w-3xl flex-col gap-4">
-            <h1 class="text-3xl font-semibold tracking-tight lg:text-4xl">{title}</h1>
-            <p class="font-mono text-sm text-muted">
-              {en.t(`LegalPage.updated`, { date: CHANGELOG_FORMAT.date(updated, `long`) })}
-            </p>
-            {lead ?? (
-              <Notice title={en.t(`LegalPage.noticeTitle`)}>
-                {en.t(`LegalPage.notice`, { site: SITE_NAME })}
-              </Notice>
-            )}
-          </header>
-          <div class="grid gap-8 lg:grid-cols-4">
-            <div class="lg:order-2 lg:sticky lg:top-24 lg:self-start">
-              <OnThisPage links={sectionLinks(sections)} label={en.t(`OnThisPage.title`)} />
-            </div>
-            {/* Links in the text only: a heading's anchor (Prose's `anchors`) and a link inside a heading keep their own style. */}
-            <article class="flex min-w-0 max-w-3xl flex-col gap-4 lg:order-1 lg:col-span-3 [&_a:not([data-prose-anchor],:is(h2,h3,h4)_a)]:text-primary [&_a:not([data-prose-anchor],:is(h2,h3,h4)_a)]:underline [&_h2]:mt-6 [&_h2]:scroll-mt-16 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_li]:text-pretty [&_p]:text-pretty [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6">
-              {children}
-            </article>
-          </div>
-        </div>
-      </div>
-    </SiteFrame>
-  )
 }
 
 /**
@@ -664,8 +549,6 @@ function footerGroups(
         { label: t.t(`SiteFooter.source`), href: REPOSITORY_URL, external: true },
         { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
         { label: t.t(`SiteFooter.quickStart`), href: section(`/`, `quick-start`) },
-        { label: t.t(`SiteFooter.docs`), href: href(DOCS_PATH) },
-        { label: t.t(`SiteFooter.changelog`), href: href(CHANGELOG_PATH) },
       ],
     },
     {
@@ -679,7 +562,6 @@ function footerGroups(
           externalHint: t.t(`SiteNav.hireHint`),
         },
         { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
-        { label: t.t(`SiteFooter.terms`), href: href(`/terms`) },
       ],
     },
     ...contact,

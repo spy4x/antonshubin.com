@@ -260,11 +260,6 @@ Deno.test("counts each test file that ran once, and the ones skipped", () => {
 })
 
 Deno.test("runs a file with the permissions of the group that tests it", () => {
-  const changelog = groupOf(`apps/mpa/changelog-start.test.ts`)!
-  expect(changelog.flags).toContain(`--allow-run=git`)
-  // The website's other files run in the group that leaves this one out.
-  const website = groupOf(`./apps/mpa/routes/index.test.ts`)!
-  expect(website.ignore).toEqual([`apps/mpa/changelog-start.test.ts`])
   expect(groupOf(`libs/ui/notes.test.tsx`)).toBe(GROUPS[0])
   expect(groupOf(`tests/no-uuid-v4.test.ts`)!.flags).toContain(
     `--allow-run=git`,
@@ -298,7 +293,6 @@ Deno.test("runs every group in parallel but the serial one, with its ignored fil
     `--parallel`,
     `--allow-env=DENO_DEPLOYMENT_ID,GITHUB_SHA,CI_COMMIT_SHA`,
     `--allow-read=.`,
-    `--ignore=apps/mpa/changelog-start.test.ts`,
     `--filter=x`,
     `apps/mpa/a.test.ts`,
   ])

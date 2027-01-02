@@ -1,6 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { type } from "arktype"
+import { fromFileUrl } from "@std/path"
 import { renderToString } from "preact-render-to-string"
 import { PLANS, PRO_PLAN_ID } from "@domain/billing"
 import { formatMoney } from "@spy4x/platform/universal/money-core"
@@ -139,11 +140,15 @@ describe(`feedHtml`, () => {
   })
 })
 
-describe(`Seed's own posts`, () => {
+describe(`the fixture posts of the speed check`, () => {
   it(`hold at least one figure, every one draws, and each root is figure[data-live]`, async () => {
     const figures = await postFigures()
+    const posts = await readSeedPosts(
+      denoFileSystem,
+      fromFileUrl(new URL(`./lighthouse/posts/`, import.meta.url)),
+    )
     let drawn = 0
-    for (const { fields } of await readSeedPosts(denoFileSystem)) {
+    for (const { fields } of posts) {
       const body = renderBlogBody(fields.bodyMd)
       const { parts, problems } = resolveBody(body.segments, body.headings, figures)
 

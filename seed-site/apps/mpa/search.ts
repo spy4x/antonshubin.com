@@ -8,6 +8,7 @@
  * @module
  */
 import { type FunctionComponent, h } from "preact"
+import { catalogItems, catalogPath } from "./content/catalog.ts"
 import { renderToString } from "preact-render-to-string"
 import { createIndex, type SearchEntry, type SearchIndex } from "@spy4x/search"
 import type { Language } from "@domain/identity"
@@ -41,7 +42,12 @@ const SKIPPED_HEADINGS: ReadonlySet<string> = new Set([`cta-title`])
  * Words people search by that a page or section does not use, keyed by the page's path or by
  * `<path>#<heading id>`, each on the entry that answers it.
  */
-export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {}
+export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  catalogItems.flatMap(({ slug, searchAliases = [], searchKeywords = [] }) => {
+    const words = [...searchAliases, ...searchKeywords]
+    return words.length > 0 ? [[catalogPath(slug), words]] : []
+  }),
+)
 
 /** One section a page renders: its heading's id and text, and the text up to the next heading. */
 export interface PageSection {
@@ -99,7 +105,6 @@ const RENDER_STATE = {
   webAppOrigin: `https://www.example.com`,
   spaOrigin: `https://app.example.com`,
   newsletter: false,
-  notes: true,
 } as State
 
 /** Each section page's sections, rendered once per language. */
@@ -130,7 +135,6 @@ function sectionPages(language: Language): { page: SectionPage; sections: PageSe
 export interface SiteSearchScope {
   language: Language
   newsletter: boolean
-  notes: boolean
 }
 
 /**
@@ -167,7 +171,7 @@ export function siteSearchEntries(scope: SiteSearchScope): SearchEntry[] {
 }
 
 /**
- * The words of a page's English address as one alias, `/docs/file-uploads` as `docs file uploads`,
+ * The words of a page's English address as one alias, `/work/code-review` as `work code review`,
  * so a page is found by its address in every language: by a reader who types it, and by the 404
  * page, which searches the words of the missing address (`error-page.tsx`). None for the home page.
  */
@@ -185,7 +189,7 @@ const built = new Map<string, { index: SearchIndex; json: string }>()
  * @param scope The visitor's language and the switches the request state holds.
  */
 export function siteSearchIndex(scope: SiteSearchScope): { index: SearchIndex; json: string } {
-  const key = `${scope.language}|${scope.newsletter}|${scope.notes}`
+  const key = `${scope.language}|${scope.newsletter}`
   let found = built.get(key)
   if (!found) {
     const index = createIndex(siteSearchEntries(scope))
