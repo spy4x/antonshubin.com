@@ -34,6 +34,7 @@ export function ToolFrame(
     bandBuildLine,
     bandBuildLinks,
     heroChildren,
+    beside,
     children,
   }: {
     state: State
@@ -46,6 +47,7 @@ export function ToolFrame(
     bandBuildLine?: string
     bandBuildLinks?: ComponentChildren
     heroChildren?: ComponentChildren
+    beside?: ComponentChildren
     children?: ComponentChildren
   },
 ): JSX.Element {
@@ -105,7 +107,7 @@ export function ToolFrame(
           </ToolHero>
           {children ?? <ToolMiddle tool={tool} />}
         </div>
-        <ToolDetails slug={slug} tool={tool} live={live} licence={licence} />
+        <ToolDetails slug={slug} tool={tool} live={live} licence={licence} beside={beside} />
       </Band>
       <ToolBand
         slug={slug}

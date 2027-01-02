@@ -6,6 +6,7 @@
 @import "@spy4x/preact-theme/tokens.css";
 @import "@spy4x/preact-theme/preset.css";
 @import "@spy4x/preact-theme/ink.css";
+@import "@spy4x/preact-theme/theme-preview.css";
 /* libs/ui holds the screens; Tailwind does not scan outside this app on its own. The file says
    why the @source line lives there. */
 @import "../../libs/ui/sources.css";
@@ -364,4 +365,32 @@
 [data-same-file]:has(#ctw-field-order:checked) [data-note]:not([data-note=order]),
 [data-same-file]:has(#ctw-field-reminder:checked) [data-note]:not([data-note=reminder]) {
   display: none;
+}
+
+/* Palette demo on /tools/preact-components (islands/palette-demo.tsx): stage fade, Apple hotkey
+   swap, and reduced-motion override with no inline <style> (CSP style-src 'self'). */
+@keyframes palette-stage-in {
+  from {
+    opacity: 0;
+  }
+}
+.palette-stage-in {
+  animation: palette-stage-in 150ms ease-out;
+}
+[data-keys=cmd] {
+  display: none;
+}
+[data-preview-frame]:has([data-apple=true]) [data-keys=cmd] {
+  display: inline;
+}
+[data-preview-frame]:has([data-apple=true]) [data-keys=ctrl] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-preview-frame] * {
+    transition: none;
+  }
+  .palette-stage-in {
+    animation: none;
+  }
 }

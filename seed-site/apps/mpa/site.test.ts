@@ -30,6 +30,7 @@ import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Issuemill from "./routes/tools/issuemill.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
+import PreactComponents from "./routes/tools/preact-components.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
 import TsLibs from "./routes/tools/ts-libs.tsx"
 import Dotfiles from "./routes/tools/dotfiles.tsx"
@@ -106,6 +107,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/tools/issuemill", { component: view(Issuemill) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
+    .route("/tools/preact-components", { component: view(PreactComponents) })
     .route("/tools/rostok", { component: view(Rostok) })
     .route("/tools/ts-libs", { component: view(TsLibs) })
     .route("/tools/dotfiles", { component: view(Dotfiles) })
@@ -881,6 +883,7 @@ describe("the public website", () => {
         "/tools/issuemill",
         "/tools/mig",
         "/tools/oko",
+        "/tools/preact-components",
         "/tools/pursekin",
         "/tools/rostok",
         "/tools/toread-today",
@@ -946,6 +949,7 @@ describe("the public website", () => {
       "/tools/issuemill": "2026-12-31T00:00:00.000Z",
       "/tools/mig": "2026-12-31T00:00:00.000Z",
       "/tools/oko": "2026-12-31T00:00:00.000Z",
+      "/tools/preact-components": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",
       "/tools/rostok": "2026-12-31T00:00:00.000Z",
       "/tools/toread-today": "2026-12-31T00:00:00.000Z",
