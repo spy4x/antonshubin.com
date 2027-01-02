@@ -562,6 +562,9 @@ export const TOOLS = {
     name: `My AI agent workflow`,
     job: `How I check the code AI agents write and limit what they spend`,
     status: `in-use`,
+    pageTitle: `My AI agent workflow`,
+    summary: `How I check the code AI agents write and limit what they spend.`,
+    kind: `workflow`,
   },
   "air-quality-sensor": {
     name: `Air Quality Sensor`,

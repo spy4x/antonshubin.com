@@ -5,6 +5,7 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
+import Dotfiles from "./routes/tools/dotfiles.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
@@ -42,6 +43,7 @@ function site(
     .layout("*", view(Layout))
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
+    .route("/tools/dotfiles", { component: view(Dotfiles) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/rostok", { component: view(Rostok) })
@@ -122,6 +124,15 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/caldav-mcp", "/tools/mig", "/tools/preact-components"],
+  },
+  dotfiles: {
+    name: "My AI agent workflow",
+    h1: "My AI agent workflow",
+    title: "My AI agent workflow — Anton Shubin",
+    description: "How I check the code AI agents write and limit what they spend.",
+    h2: ["How a change gets through", "Where my rules came from", "What I check every week"],
+    nodes: [],
+    more: [],
   },
   mig: {
     name: "mig",
@@ -269,7 +280,7 @@ describe("the tool pages", () => {
       expect(html).toContain(`property="og:url" content="${url}"`)
       expect(html).toContain(`property="og:type" content="article"`)
       expect(html).toContain(`property="og:image" content="${origin}/img/og/tools/${slug}.png"`)
-      const more = main.split(`id="more"`)[1]
+      const more = main.split(`id="more"`)[1] ?? ""
       expect([...more.matchAll(/href="(\/tools\/[^"]+)"/g)].map((m) => m[1])).toEqual(expected.more)
       expect(main).not.toContain("<video")
     })
@@ -307,6 +318,9 @@ describe("the tool pages", () => {
         .map((entry) => entry.href)
       expect(hrefs.filter((href) => href === `/tools/${slug}`)).toHaveLength(1)
     })
+
+    // A workflow page has no closing band, so no Book.
+    if (slug === "dotfiles") continue
 
     it(`${slug} has one Book only with a booking address, and none without it`, async () => {
       const book = /data-umami-event="book"/g

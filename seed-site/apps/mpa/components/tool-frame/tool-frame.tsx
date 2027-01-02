@@ -12,6 +12,7 @@ import {
 } from "../../content/tool-page.ts"
 import { withLiveVersion } from "../../content/tools-live.ts"
 import ToolZoom from "../../islands/tool-zoom.tsx"
+import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { SITE_NAME, SiteFrame } from "../../site.tsx"
 import type { State } from "../../utils.ts"
 import { Band } from "../band.tsx"
@@ -65,16 +66,32 @@ export function ToolFrame(
       ]),
     ],
   }
+  const back = (
+    <a
+      href="/tools"
+      class="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-foreground"
+    >
+      {TOOL_WORDS.back}
+    </a>
+  )
+  if (tool.kind === `workflow`) {
+    return (
+      <SiteFrame state={state} path={path} head={head}>
+        <Band label={tool.name}>
+          <div class="flex items-center justify-between gap-4 text-sm">
+            <nav aria-label={TOOL_WORDS.crumb}>{back}</nav>
+            <StatusMark status={tool.status} />
+          </div>
+          {children}
+        </Band>
+      </SiteFrame>
+    )
+  }
   return (
     <SiteFrame state={state} path={path} head={head}>
       <Band label={tool.name}>
         <nav aria-label={TOOL_WORDS.crumb} class="mb-4 text-sm">
-          <a
-            href="/tools"
-            class="inline-flex min-h-11 items-center text-muted underline underline-offset-4 hover:text-foreground"
-          >
-            {TOOL_WORDS.back}
-          </a>
+          {back}
         </nav>
         <div data-lightbox class="space-y-16">
           <ToolHero slug={slug} tool={tool} action={heroAction} lineFirst={heroLineFirst}>
