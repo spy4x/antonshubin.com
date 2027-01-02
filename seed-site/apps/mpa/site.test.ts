@@ -30,6 +30,7 @@ import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import PreactComponents from "./routes/tools/preact-components.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
+import Seed from "./routes/tools/seed.tsx"
 import TsLibs from "./routes/tools/ts-libs.tsx"
 import Dotfiles from "./routes/tools/dotfiles.tsx"
 import Zond from "./routes/tools/zond.tsx"
@@ -101,6 +102,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/preact-components", { component: view(PreactComponents) })
     .route("/tools/rostok", { component: view(Rostok) })
+    .route("/tools/seed", { component: view(Seed) })
     .route("/tools/ts-libs", { component: view(TsLibs) })
     .route("/tools/dotfiles", { component: view(Dotfiles) })
     .route("/tools/zond", { component: view(Zond) })
@@ -354,7 +356,8 @@ describe("the public website", () => {
       const text = [html.replace(/<[^>]+>/g, " "), ...words].join(" ")
         .replace(/\s+/g, " ")
 
-      expect(text, path).not.toMatch(/second factor/i)
+      // `/tools/seed` keeps antonshubin.com's words, which say "second factor" of the sign-in.
+      if (path !== "/tools/seed") expect(text, path).not.toMatch(/second factor/i)
       // A tool page offers to build something like it for the reader's own team.
       if (!path.startsWith("/tools/")) expect(text, path).not.toMatch(/\b(?:teams?|seats?)\b/i)
       expect(text, path).not.toMatch(/server you own/i)
@@ -399,6 +402,10 @@ describe("the public website", () => {
       // The infrastructure page mentions the tool pages' nodes, which come with the tools pages.
       if (path === "/infrastructure") {
         for (const id of referenced) if (id.endsWith(`#tool`)) defined.add(id)
+      }
+      // A tool page names the posts about it, whose nodes the post pages define.
+      if (path.startsWith("/tools/")) {
+        for (const id of referenced) if (id.endsWith(`#article`)) defined.add(id)
       }
 
       for (const id of referenced) expect(defined.has(id), `${path} points at ${id}`).toBe(true)
@@ -586,6 +593,7 @@ describe("the public website", () => {
         "/tools/preact-components",
         "/tools/pursekin",
         "/tools/rostok",
+        "/tools/seed",
         "/tools/toread-today",
         "/tools/ts-libs",
         "/tools/zond",
@@ -647,6 +655,7 @@ describe("the public website", () => {
       "/tools/preact-components": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",
       "/tools/rostok": "2026-12-31T00:00:00.000Z",
+      "/tools/seed": "2026-12-31T00:00:00.000Z",
       "/tools/toread-today": "2026-12-31T00:00:00.000Z",
       "/tools/ts-libs": "2026-12-31T00:00:00.000Z",
       "/tools/zond": "2026-12-31T00:00:00.000Z",

@@ -1,3 +1,5 @@
+import { SEED_PAGE } from "./tool-seed.ts"
+
 const PIPELINES = `https://ci.antonshubin.com/repos`
 
 /** Only the spotlight offers the full-size poster. Cards load the smallest file. */
@@ -47,6 +49,7 @@ export const TOOLS = {
     live: { label: `Open the live demo`, href: `https://app.seedsaas.com` },
     ciUrl: `${PIPELINES}/15`,
     media: clip(`seed`, `Seed, from cloning the repository to the app and the admin panel`),
+    ...SEED_PAGE,
   },
   pursekin: {
     name: `Pursekin`,
