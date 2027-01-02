@@ -71,6 +71,8 @@ Deno.test("the wipe empties every table but the kept ones, keeps the blog, its o
         ${uuidV7()}
       FROM blog_posts ORDER BY id LIMIT 1
     `
+    // Which old post files were imported: the website's, like its posts.
+    await sql`INSERT INTO blog_imported_posts (slug) VALUES ('ship-it-today')`
     await seedSampleContactLinks(sql)
     // Where the posts were shared, seeded twice: the second run adds nothing.
     await seedSampleSharing(sql)

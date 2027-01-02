@@ -81,7 +81,6 @@ for (const event of ["pull_request", "pull_request_metadata"]) {
     "a library": ["libs/server/x.ts"],
     "the lockfile": ["deno.lock"],
     "the smoke script": ["tests/runtimes/smoke.sh"],
-    "the website's video": ["media/demo/demo.mp4"],
     "the SPA and the API": ["apps/spa/x.ts", "apps/api/y.ts"],
   }
   for (const [name, changed] of Object.entries(runs)) {

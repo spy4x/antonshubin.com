@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="372"
+  viewBox="0 0 640 372" role="img"
+  aria-label="List input price per million tokens against cost per passed task: Hydrogen $1.50 and $0.68, Neon $3.00 and $1.25, Carbon $4.00 and $5.21, Opus 5.5 $4.00 and $1.28, Fable 5.2 $8.00 and $1.88, Astra $8.00 and $2.51">
+  <rect width="640" height="372" rx="12" fill="#25211d" />
+  <text x="24" y="38"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="19" font-weight="600"
+    fill="#efebe2">The price tag against the bill</text>
+  <text x="24" y="60"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="14"
+    fill="#bcb7af">Ten tasks, every round included, API list prices</text>
+  <text x="120" y="100"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" font-weight="600" fill="#bcb7af"
+    letter-spacing="0.5">INPUT PRICE PER M TOKENS</text>
+  <text x="400" y="100"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" font-weight="600" fill="#bcb7af"
+    letter-spacing="0.5">COST PER PASSED TASK</text>
+  <text x="108" y="132"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Hydrogen</text>
+  <path d="M120 114h30a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-30z" fill="#3593d0" />
+  <text x="162" y="132"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$1.50</text>
+  <path d="M400 114h18a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-18z" fill="#cf7a1f" />
+  <text x="430" y="132"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$0.68</text>
+  <text x="108" y="168"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Neon</text>
+  <path d="M120 150h64a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-64z" fill="#3593d0" />
+  <text x="196" y="168"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$3.00</text>
+  <path d="M400 150h37a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-37z" fill="#cf7a1f" />
+  <text x="449" y="168"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$1.25</text>
+  <text x="108" y="204"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Carbon</text>
+  <path d="M120 186h86a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-86z" fill="#3593d0" />
+  <text x="218" y="204"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$4.00</text>
+  <path d="M400 186h166a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-166z" fill="#cf7a1f" />
+  <text x="578" y="204"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$5.21</text>
+  <text x="108" y="240"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Opus 5.5</text>
+  <path d="M120 222h86a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-86z" fill="#3593d0" />
+  <text x="218" y="240"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$4.00</text>
+  <path d="M400 222h38a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-38z" fill="#cf7a1f" />
+  <text x="450" y="240"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$1.28</text>
+  <text x="108" y="276"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Fable 5.2</text>
+  <path d="M120 258h176a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-176z" fill="#3593d0" />
+  <text x="308" y="276"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$8.00</text>
+  <path d="M400 258h57a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-57z" fill="#cf7a1f" />
+  <text x="469" y="276"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$1.88</text>
+  <text x="108" y="312"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Astra</text>
+  <path d="M120 294h176a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-176z" fill="#3593d0" />
+  <text x="308" y="312"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$8.00</text>
+  <path d="M400 294h78a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-78z" fill="#cf7a1f" />
+  <text x="490" y="312"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">$2.51</text>
+  <line x1="120" y1="84" x2="120" y2="326" stroke="#413c38" stroke-width="1" />
+  <line x1="400" y1="84" x2="400" y2="326" stroke="#413c38" stroke-width="1" />
+  <text x="24" y="352"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Output costs five times the input price on every model here.</text>
+</svg>

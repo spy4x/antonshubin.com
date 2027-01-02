@@ -176,3 +176,9 @@ the traps in this codebase. Read its "Traps in this codebase" before changing th
 A product starts as a copy of Seed and keeps taking Seed's later changes as a patch:
 [docs/products.md](docs/products.md) says how. Keep that recipe working: a change to it, or to
 what a product must record, updates that doc in the same PR.
+
+## This product
+
+This is antonshubin.com, Anton Shubin's website, built on Seed. The repository's root `AGENTS.md`
+adds its rules: "Seed site" and "Content rule". The sections above about the public website and the
+public demo were written for Seed.

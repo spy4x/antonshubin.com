@@ -223,6 +223,10 @@
       "command": "deno run -N -E -R ./apps/worker/user-role.ts",
       "description": "Gives a person a role by their address, such as operator (docs/apps.md)"
     },
+    "blog:import": {
+      "command": "deno run -N -E -R ./apps/worker/blog-import.ts",
+      "description": "Puts the old website's posts into the blog, each file once"
+    },
     "operator:create": {
       "command": "deno run -N -E -R ./apps/worker/operator-create.ts",
       "description": "Creates an administrator with a password typed at a prompt, or makes a person one (docs/operator-access.md)"
@@ -293,10 +297,6 @@
     "video:test": {
       "command": "deno test --no-prompt -R -W --allow-run=deno,ffmpeg,ffprobe --allow-env=PATH infra/scripts/video-cut-flow.test.ts",
       "description": "Runs video:cut end to end on a generated clip with fake whisper-cli and claude; needs ffmpeg (CI step video)"
-    },
-    "demo-video": {
-      "command": "bash infra/scripts/heavy.sh deno run -A media/demo/recipe/record.ts",
-      "description": "Records the README's demo video into media/demo, in a heavy.sh slot when the machine has one; --encode re-encodes the last take (media/demo/recipe/README.md)"
     },
     // reads .volumes to refuse starting the current Postgres beside an older version's unmoved data; binds the host ports the project publishes, for a moment, to refuse a start when one is taken
     "compose": {
@@ -628,11 +628,9 @@
     "node_modules",
     "dist",
     "build",
-    // Only the recording scripts under docs and media/demo are checked; their Markdown and
-    // drawings keep their hand wrapping.
+    // The Markdown and drawings under docs keep their hand wrapping.
     "docs/**/*.md",
     "docs/**/*.svg",
-    "media/demo/**/*.md",
     // Capacitor generates the native project; `deno task android:build` installs its packages here.
     "apps/android/android",
     "apps/android/node_modules",
@@ -656,7 +654,8 @@
     }
   },
   "fmt": {
-    "exclude": ["infra", "!infra/scripts"],
+    // The old website's posts stay as it wrote them.
+    "exclude": ["infra", "!infra/scripts", "libs/server/blog/old-posts", "apps/mpa/figures/data"],
     "useTabs": false,
     "lineWidth": 100,
     "indentWidth": 2,

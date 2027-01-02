@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="330"
+  viewBox="0 0 640 330" role="img"
+  aria-label="My agent setup after the test. Antigravity's default implementer: Hydrogen crossed out, now Helium. Security work, the shared UI component library and articles: reviewer-tier models, unchanged. Claude Code: the Sonnet 5.5 trial, unchanged. New rule for implementers: check every CLI flag and library API against --help or the source.">
+  <rect width="640" height="330" rx="12" fill="#25211d" />
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+    <text x="24" y="38" font-size="19" font-weight="600"
+      fill="#efebe2">Who writes the code now</text>
+    <text x="24" y="60" font-size="14"
+      fill="#bcb7af">My agent setup after 19 December 2026</text>
+
+    <rect x="24" y="80" width="592" height="44" rx="8" fill="#2f2a26" />
+    <text x="40" y="107" font-size="14"
+      fill="#efebe2">Antigravity, default implementer</text>
+    <text x="380" y="107" font-size="14" fill="#8a837a">Hydrogen</text>
+    <path d="M378 102h64" stroke="#8a837a" stroke-width="2" />
+    <rect x="456" y="91" width="76" height="24" rx="6" fill="#3593d0" />
+    <text x="494" y="108" font-size="14" font-weight="600" fill="#25211d"
+      text-anchor="middle">Helium</text>
+
+    <rect x="24" y="134" width="592" height="44" rx="8" fill="#2f2a26" />
+    <text x="40" y="161" font-size="14"
+      fill="#efebe2">Security, shared UI library, articles</text>
+    <text x="380" y="161" font-size="14"
+      fill="#bcb7af">reviewer-tier models, unchanged</text>
+
+    <rect x="24" y="188" width="592" height="44" rx="8" fill="#2f2a26" />
+    <text x="40" y="215" font-size="14" fill="#efebe2">Claude Code</text>
+    <text x="380" y="215" font-size="14"
+      fill="#bcb7af">Sonnet 5.5 trial, unchanged</text>
+
+    <rect x="24" y="242" width="592" height="60" rx="8" fill="#413c38" />
+    <text x="40" y="268" font-size="14" font-weight="600"
+      fill="#8ec5ec">New rule for implementers</text>
+    <text x="40" y="290" font-size="14"
+      fill="#efebe2">Check every CLI flag and library API against <tspan font-family="'DejaVu Sans Mono', 'Liberation Mono', Menlo, Consolas, monospace">--help</tspan> or the source.</text>
+  </g>
+</svg>

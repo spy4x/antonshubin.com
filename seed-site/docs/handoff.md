@@ -10,10 +10,9 @@
 
 ## What this repository is
 
-Seed, a SaaS starter. It ships the public website (seedsaas.com), the product and its admin
-panel, and every new product starts as a copy of it ([products.md](products.md)). What only
-Seed's own site and demo need is listed in `AGENTS.seed.md`; anything specific to one product
-does not belong here. Code any project could reuse lives in the JSR packages of
+antonshubin.com, Anton Shubin's website, built on [Seed](https://github.com/spy4x/seed), a SaaS
+starter, and taking its later changes ([products.md](products.md)). Anything specific to this site
+does not belong in Seed's shared code. Code any project could reuse lives in the JSR packages of
 `spy4x/ts-libs` and `spy4x/preact-components`.
 
 ## Ground rules

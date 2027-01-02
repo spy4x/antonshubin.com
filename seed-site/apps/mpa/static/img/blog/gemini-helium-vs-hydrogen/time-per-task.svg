@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="520"
+  viewBox="0 0 640 520" role="img"
+  aria-label="Time per task, all rounds: the seconds each model ran, summed over its rounds, Helium then Hydrogen: T1 153 and 191, T2 184 and 177, T3 980 and 1779, T4 815 and 1449, T5 565 and 1399, T6 525 and 581, T7 325 and 312, T8 374 and 410, T9 187 and 193, T10 74 and 101">
+  <rect width="640" height="520" rx="12" fill="#25211d" />
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+    <text x="24" y="38" font-size="19" font-weight="600"
+      fill="#efebe2">Time per task, all rounds</text>
+    <text x="24" y="60" font-size="14"
+      fill="#bcb7af">Seconds the model ran, summed over its rounds</text>
+    <rect x="24" y="76" width="12" height="12" rx="2" fill="#3593d0" />
+    <text x="42" y="87" font-size="13" fill="#efebe2">Helium</text>
+    <rect x="104" y="76" width="12" height="12" rx="2" fill="#cf7a1f" />
+    <text x="122" y="87" font-size="13" fill="#efebe2">Hydrogen</text>
+  </g>
+  <g
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13">
+    <g fill="#efebe2" text-anchor="end">
+      <text x="170" y="123">T1 rostok</text>
+      <text x="170" y="163">T2 caldav-tasks-web</text>
+      <text x="170" y="203">T3 dotfiles</text>
+      <text x="170" y="243">T4 preact-components</text>
+      <text x="170" y="283">T5 caldav-tasks-web</text>
+      <text x="170" y="323">T6 seed</text>
+      <text x="170" y="363">T7 mig</text>
+      <text x="170" y="403">T8 ts-libs</text>
+      <text x="170" y="443">T9 private queue</text>
+      <text x="170" y="483">T10 caldav-mcp</text>
+    </g>
+    <g fill="#3593d0">
+      <rect x="180" y="104" width="34.0" height="12" rx="2" />
+      <rect x="180" y="144" width="40.9" height="12" rx="2" />
+      <rect x="180" y="184" width="217.7" height="12" rx="2" />
+      <rect x="180" y="224" width="181.0" height="12" rx="2" />
+      <rect x="180" y="264" width="125.6" height="12" rx="2" />
+      <rect x="180" y="304" width="116.6" height="12" rx="2" />
+      <rect x="180" y="344" width="72.2" height="12" rx="2" />
+      <rect x="180" y="384" width="83.0" height="12" rx="2" />
+      <rect x="180" y="424" width="41.6" height="12" rx="2" />
+      <rect x="180" y="464" width="16.4" height="12" rx="2" />
+    </g>
+    <g fill="#cf7a1f">
+      <rect x="180" y="119" width="42.4" height="12" rx="2" />
+      <rect x="180" y="159" width="39.3" height="12" rx="2" />
+      <rect x="180" y="199" width="395.4" height="12" rx="2" />
+      <rect x="180" y="239" width="322.1" height="12" rx="2" />
+      <rect x="180" y="279" width="311.0" height="12" rx="2" />
+      <rect x="180" y="319" width="129.1" height="12" rx="2" />
+      <rect x="180" y="359" width="69.4" height="12" rx="2" />
+      <rect x="180" y="399" width="91.0" height="12" rx="2" />
+      <rect x="180" y="439" width="42.9" height="12" rx="2" />
+      <rect x="180" y="479" width="22.5" height="12" rx="2" />
+    </g>
+    <g fill="#bcb7af" font-size="13">
+      <text x="220" y="114">153</text>
+      <text x="228" y="129">191</text>
+      <text x="227" y="154">184</text>
+      <text x="225" y="169">177</text>
+      <text x="404" y="194">980</text>
+      <text x="581" y="209">1779</text>
+      <text x="367" y="234">815</text>
+      <text x="508" y="249">1449</text>
+      <text x="312" y="274">565</text>
+      <text x="497" y="289">1399</text>
+      <text x="303" y="314">525</text>
+      <text x="315" y="329">581</text>
+      <text x="258" y="354">325</text>
+      <text x="255" y="369">312</text>
+      <text x="269" y="394">374</text>
+      <text x="277" y="409">410</text>
+      <text x="228" y="434">187</text>
+      <text x="229" y="449">193</text>
+      <text x="202" y="474">74</text>
+      <text x="208" y="489">101</text>
+    </g>
+  </g>
+</svg>

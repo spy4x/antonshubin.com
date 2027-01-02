@@ -52,7 +52,7 @@
 /* A blog cover's pale lavender ground glares on the near-black canvas, so the dark theme dims it to
    a mid-tone panel; the contrast lift keeps the violet from turning muddy. Only `.dark` does, never
    `prefers-color-scheme`: the page itself turns dark through `/theme.js`. */
-.dark :is(.blog-cover, .blog-covers img) {
+.dark :is(.blog-cover, .blog-covers img:not([src^="/img/blog/"])) {
   filter: brightness(0.6) contrast(1.15);
 }
 
@@ -61,6 +61,13 @@
    own frame. */
 .dark [data-e2e="blog-post-body"] > .pc-prose img {
   border: 1px solid var(--color-border-subtle);
+}
+/* The caption under a picture of a post's text. */
+[data-e2e="blog-post-body"] > .pc-prose figcaption {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
 }
 /* A heading a link or the search opens lands below the header, which is
    sticky from `lg` and 69 px tall there. The spacing scale stops at 64 px, so the margin is two
@@ -365,6 +372,17 @@
 [data-same-file]:has(#ctw-field-order:checked) [data-note]:not([data-note=order]),
 [data-same-file]:has(#ctw-field-reminder:checked) [data-note]:not([data-note=reminder]) {
   display: none;
+}
+
+/* A post's calculator pins its result over the page's bottom or top edge; a control focused under
+   it scrolls this far clear. The result is taller than the spacing scale's largest step. At the
+   bottom an option under the result is on screen, so a scroll margin would move nothing: padding
+   on the page's scrollport does not count it as on screen. */
+html:has(#mvp-cost input:focus-visible) {
+  scroll-padding-block-end: 8rem;
+}
+@utility clear-pinned-top {
+  scroll-margin-top: 8rem;
 }
 
 /* Palette demo on /tools/preact-components (islands/palette-demo.tsx): stage fade, Apple hotkey

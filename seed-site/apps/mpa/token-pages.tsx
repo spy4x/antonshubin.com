@@ -16,7 +16,7 @@ import { define, type State } from "./utils.ts"
 /**
  * The newsletter's token pages, the ones a mailed link opens (`/subscribe/confirm`,
  * `/unsubscribe`), as handler factories. The token flow lives here once; a website passes a
- * {@link TokenPageFrame} that draws it. Seed's own site passes its frame in `subscribers.tsx`; a
+ * {@link TokenPageFrame} that draws it. This website passes its frame in `subscribers.tsx`; a
  * product that replaces the site's frame passes its own, so it takes every later fix to the flow.
  *
  * @module

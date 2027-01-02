@@ -5,7 +5,7 @@ website, and how its tracking links count where visitors come from.
 
 An item has a name and texts in each language the catalog keeps, a price, a category, colours,
 sizes with an optional size chart, what is sold out, and photos. The catalog is **off** unless the
-product turns it on. Seed's own site leaves it off.
+product turns it on.
 
 ## Turn it on
 

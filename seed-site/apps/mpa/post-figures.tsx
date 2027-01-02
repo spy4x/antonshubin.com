@@ -38,6 +38,9 @@ export interface PostFigureModule {
   /** What the RSS feed shows instead, from the checked props; a link to the figure when absent. */
   // deno-lint-ignore no-explicit-any
   fallback?: (props: any, t: Translator<string>) => string
+  /** The figure's `id` when not its tag in kebab case, from the checked props. */
+  // deno-lint-ignore no-explicit-any
+  anchor?: string | ((props: any) => string)
 }
 
 /**
@@ -142,7 +145,10 @@ export function resolveBody(
     } else problems.push(check.problem)
   }
   const shown = parts.filter((part) => part.kind === `figure`)
-  const ids = blogFigureIds(shown.map((part) => part.tag), headings.map((heading) => heading.id))
+  const names = shown.map(({ tag, figure: { anchor }, props }) =>
+    typeof anchor === `function` ? anchor(props) : anchor ?? tag
+  )
+  const ids = blogFigureIds(names, headings.map((heading) => heading.id))
   return {
     parts: parts.map((part) =>
       part.kind === `figure` ? { ...part, id: ids[shown.indexOf(part)] } : part

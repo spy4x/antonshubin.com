@@ -13,13 +13,6 @@ would carry someone else's offer and prices, and claims about competitors it nev
 
 ## Find what is left
 
-Every file that can hold a comment marks such a place with `Seed's own site: see
-docs/start-a-product.md`. Images, `LICENSE`, `AGENTS.md` and the env file carry no mark.
-
-```sh
-git grep -n "Seed's own site"
-```
-
 Each row says what to do: **delete** it, **replace** it with the product's own, or **set** a value.
 A file the product deletes or takes over goes into `.seed/skip`, so later syncs leave it out.
 Tests follow the code: `apps/mpa/site.test.ts` and `e2e/mpa/` check some of these values.
@@ -156,8 +149,7 @@ tests read everything from that list and stay Seed's, so the product keeps takin
 and its lines in both deploy lists.
 
 **The newsletter keys** are `NewsletterPage.lead`, `NewsletterPage.subscribeDescription` and
-`NewsletterOff.lead`. Replace the Releases on GitHub button too. Their uses in `subscribers.tsx`
-are marked.
+`NewsletterOff.lead`, used in `subscribers.tsx`. Replace the Releases on GitHub button there too.
 
 **A website frame of its own.** A product that replaces `SiteFrame` keeps Seed's newsletter
 confirm and unsubscribe pages, the ones a mailed link opens, without copying their token flow.

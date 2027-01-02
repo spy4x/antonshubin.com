@@ -1158,6 +1158,13 @@ CREATE TABLE blog_slug_redirects (
 
 CREATE INDEX idx_blog_slug_redirects_post ON blog_slug_redirects (post_id);
 
+-- The old website's post files already imported, by file name. No reference to blog_posts: a
+-- deleted post stays recorded, so the import never writes it again.
+CREATE TABLE blog_imported_posts (
+    slug VARCHAR(100) PRIMARY KEY,
+    imported_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
 CREATE FUNCTION keep_blog_slug_redirect() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN

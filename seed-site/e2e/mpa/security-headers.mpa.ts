@@ -8,16 +8,21 @@ const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
 
 /**
  * Checks the headers of `response`. No answer allows an inline script: a page's islands wake from
- * a script file. Only the blog's list and post pages (`blogPage`) allow `https:` images.
+ * a script file. Only the blog's list and post pages (`blogPage`) allow `https:` images. Only the home
+ * page and the FoodRazor case page (`videoFrame`) frame the video player, as `middleware.ts` does.
  */
-function expectSecurityHeaders(response: APIResponse, blogPage = false) {
+function expectSecurityHeaders(
+  response: APIResponse,
+  { blogPage = false, videoFrame = false } = {},
+) {
   const headers = response.headers()
   expect(headers["content-security-policy"]).toBe(
     `default-src 'self'; script-src 'self' ${UMAMI}; style-src 'self'; ` +
       `img-src 'self' data:${blogPage ? " https:" : ""}; ` +
       `connect-src 'self' ${UMAMI}; object-src 'none'; base-uri 'self'; ` +
       "form-action 'self'; " +
-      "frame-ancestors 'none'",
+      "frame-ancestors 'none'" +
+      (videoFrame ? "; frame-src 'self' https://www.youtube-nocookie.com" : ""),
   )
   expect(headers["x-content-type-options"]).toBe("nosniff")
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin")
@@ -28,7 +33,7 @@ function expectSecurityHeaders(response: APIResponse, blogPage = false) {
 test("the website sends the security headers with a page, its stylesheet and an unknown address", async ({ request }) => {
   const page = await request.get("/")
   expect(page.status()).toBe(200)
-  expectSecurityHeaders(page)
+  expectSecurityHeaders(page, { videoFrame: true })
 
   const stylesheet = (await page.text()).match(/<link rel="stylesheet" href="([^"]+)"/)![1]
   const css = await request.get(stylesheet.replaceAll("&amp;", "&"))
@@ -46,16 +51,16 @@ test("the website sends the security headers with a page, its stylesheet and an 
   // A post's page, here one that is not live, may show the post's https: images.
   const post = await request.get("/blog/no-such-post")
   expect(post.status()).toBe(404)
-  expectSecurityHeaders(post, true)
+  expectSecurityHeaders(post, { blogPage: true })
   // The list draws each post's cover, so it allows https: images too.
-  expectSecurityHeaders(await request.get("/blog"), true)
+  expectSecurityHeaders(await request.get("/blog"), { blogPage: true })
   expectSecurityHeaders(await request.get("/blogs/a-post"))
 })
 
 test("the website lets other origins embed its images and no other answer (#1724)", async ({ request }) => {
-  const image = await request.get("/shots/activity-light-640.webp")
+  const image = await request.get("/og/home.png")
   expect(image.status()).toBe(200)
-  expect(image.headers()["content-type"]).toBe("image/webp")
+  expect(image.headers()["content-type"]).toBe("image/png")
   expect(image.headers()["cross-origin-resource-policy"]).toBe("cross-origin")
 
   const page = await request.get("/")
