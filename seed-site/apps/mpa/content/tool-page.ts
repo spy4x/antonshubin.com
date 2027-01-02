@@ -11,6 +11,7 @@ export const TOOL_PAGES = [
   `mig`,
   `oko`,
   `pursekin`,
+  `rostok`,
   `toread-today`,
   `zond`,
 ] as const
@@ -27,6 +28,7 @@ export const MORE_TOOLS = {
   mig: [`zond`, `caldav-mcp`, `rostok`],
   oko: [`zond`, `rostok`, `dotfiles`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
+  rostok: [`oko`, `zond`, `seed`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
   zond: [`oko`, `rostok`, `dotfiles`],
 } as const satisfies Record<ToolSlug, readonly (keyof typeof TOOLS)[]>

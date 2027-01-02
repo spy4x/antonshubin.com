@@ -7,6 +7,7 @@ import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
+import Rostok from "./routes/tools/rostok.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
@@ -42,6 +43,7 @@ function site(
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
+    .route("/tools/rostok", { component: view(Rostok) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolPage })
     .route("/llms.txt", { handler: llms })
@@ -176,6 +178,25 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/seed", "/tools/issuemill", "/tools/preact-components"],
+  },
+  rostok: {
+    name: "rostok",
+    h1: "Scaffold a self-hosted homelab from a curated catalog.",
+    title: "rostok: one-command self-hosted homelab scaffolder — Anton Shubin",
+    description:
+      "Run rostok in an empty folder and answer a few questions: the server's name, its SSH address, your domain and email. The wizard turns that into a Git…",
+    h2: [
+      "Three commands",
+      "The catalog",
+      "What you get",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode", "SoftwareApplication"],
+    more: ["/tools/oko", "/tools/zond", "/tools/seed"],
   },
   "toread-today": {
     name: "Toread.Today",

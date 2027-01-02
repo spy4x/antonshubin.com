@@ -65,15 +65,27 @@ function HeroPicture({ shot, caption }: { shot: ToolShot; caption?: string }): J
 
 /** The top line, the `<h1>`, the lede, the ways to the running thing and the code, the picture. */
 export function ToolHero(
-  { slug, tool, children }: { slug: ToolSlug; tool: ToolEntry; children?: ComponentChildren },
+  { slug, tool, lineFirst = false, children }: {
+    slug: ToolSlug
+    tool: ToolEntry
+    lineFirst?: boolean
+    children?: ComponentChildren
+  },
 ): JSX.Element {
   const shot = heroShot(tool)
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `hero` })
+  const line = children && (
+    <div class="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+      {children}
+    </div>
+  )
   return (
     <header
       data-tool-hero=""
       class={shot
-        ? `grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:items-center`
+        ? `grid ${
+          lineFirst ? `gap-x-8 gap-y-4 lg:gap-8` : `gap-8`
+        } lg:grid-cols-[minmax(0,1fr)_minmax(0,33rem)] lg:items-center`
         : `max-w-2xl`}
     >
       <div class={`min-w-0 ${children ? `lg:col-start-1 lg:row-start-1 lg:self-start` : ``}`}>
@@ -81,8 +93,14 @@ export function ToolHero(
         <h1 class="mt-4 text-3xl font-semibold text-balance sm:text-4xl">
           {tool.headline ?? `${tool.name}: ${tool.job}`}
         </h1>
-        <p class="mt-6 text-lg leading-relaxed">{toolText(tool).lede}</p>
-        <div class="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <p class={`${lineFirst ? `mt-4 sm:mt-6` : `mt-6`} text-lg leading-relaxed`}>
+          {toolText(tool).lede}
+        </p>
+        <div
+          class={`${
+            lineFirst ? `mt-4 sm:mt-6` : `mt-6`
+          } flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6`}
+        >
           {tool.live && (
             <Button
               href={tool.live.href}
@@ -106,8 +124,12 @@ export function ToolHero(
           )}
         </div>
       </div>
+      {lineFirst && line}
       {shot && (
-        <div class={`min-w-0 ${children ? `lg:col-start-2 lg:row-start-1 lg:row-span-2` : ``}`}>
+        <div
+          data-tool-media
+          class={`min-w-0 ${children ? `lg:col-start-2 lg:row-start-1 lg:row-span-2` : ``}`}
+        >
           {tool.clip?.video
             ? (
               <WindowFrame variant="plain" caption={tool.clip.caption}>
@@ -123,11 +145,7 @@ export function ToolHero(
             : <HeroPicture shot={shot} caption={tool.clip?.caption} />}
         </div>
       )}
-      {children && (
-        <div class="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-          {children}
-        </div>
-      )}
+      {!lineFirst && line}
     </header>
   )
 }
