@@ -567,7 +567,7 @@ Deno.test("ToolHero tab order follows visual reading order at 390px and 1440px a
             if (!hero) return { ok: false, reason: "no hero" }
             const focusable = [
               ...hero.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+                'a[href], button, summary, [tabindex]:not([tabindex="-1"])',
               ),
             ].filter((el) => el.getClientRects().length > 0)
             const rects = focusable.map((el) => ({
