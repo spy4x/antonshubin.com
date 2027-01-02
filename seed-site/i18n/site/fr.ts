@@ -2,26 +2,11 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "Essayer la démo en ligne",
-  "SiteNav.blog": "Blog",
-  "SiteNav.hireHint": "(ouvre antonshubin.com)",
-  "SiteNav.github": "GitHub",
   "SiteFrame.skip": "Aller au contenu",
-  "SiteFrame.tryDemo": "Essayer la démo",
-  "SiteFooter.pitch": "Les fondations de votre SaaS, open source sous licence MIT.",
-  "SiteFooter.builtBy": "Développé en public par <author>{name}</author>. Licence MIT.",
   "SiteFooter.contact": "Contact",
-  "SiteFooter.product": "Produit",
-  "SiteFooter.signIn": "Se connecter",
-  "SiteFooter.openSource": "Open source",
-  "SiteFooter.source": "Code source sur GitHub",
-  "SiteFooter.issue": "Signaler un problème",
-  "SiteFooter.quickStart": "Démarrage rapide",
-  "SiteFooter.company": "Entreprise",
-  "SiteFooter.about": "À propos d’Anton",
-  "SiteFooter.privacy": "Confidentialité",
   "FooterNewsletter.title": "Newsletter",
   "FooterNewsletter.lead":
-    "Un e-mail court quand {site} évolue. Une confirmation par e-mail, un désabonnement en un clic.",
+    "Vous recevrez un e-mail pour chaque nouvel article. J'écris sur les décisions des fondateurs, le métier de développeur, l'IA et MCP, l'auto-hébergement et mes propres erreurs. Désabonnement en un clic.",
   "NewsletterForm.email": "Adresse e-mail",
   "NewsletterForm.placeholder": "vous@exemple.fr",
   "NewsletterForm.submit": "S’abonner",
@@ -93,9 +78,6 @@ export default {
   "NewsletterOff.lead":
     "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
   "NewsletterOff.releases": "Versions sur GitHub",
-  "CtaBand.title": "Voyez-le fonctionner en une minute",
-  "CtaBand.lead":
-    "La démo, c’est l’application que vous obtenez dès le premier jour. Ouvrez-la sans inscription : votre compte invité démarre avec des données d’exemple.",
   "Architecture.webApp": "Application web",
   "Architecture.website": "Site web",
   "Architecture.api": "API",
@@ -118,7 +100,6 @@ export default {
     "Comment Seed s’articule : l’application web et le site web appellent l’API, l’API écrit chaque modification et ses événements dans Postgres, et le worker envoie les e-mails et les notifications push à partir de ces événements. Tout tourne sur un seul serveur.",
   "HomeHero.lead":
     "Seed est le starter SaaS gratuit sur lequel tournent de vrais produits. Inscription, paiements, groupes et espace d’administration fonctionnent déjà : vous ne construisez que ce qui rend votre produit unique.",
-  "HomeHero.github": "Voir sur GitHub",
   "Blog.title": "Blog",
   "Blog.intro": "Ce que nous construisons, et ce que nous apprenons en chemin.",
   "Blog.rssLabel": "S’abonner au flux RSS du blog",
@@ -132,7 +113,6 @@ export default {
   "Blog.emptyNewsletter": "Le premier arrive bientôt. Recevez-le par e-mail :",
   "Blog.notFoundTitle": "Article introuvable",
   "Blog.notFoundLead": "Il a peut-être été déplacé ou dépublié.",
-  "Blog.ctaTitle": "Voyez {site} fonctionner en une minute",
   "Blog.published": "Publié le <time>{date}</time>",
   "Blog.updated": "· Mis à jour le <time>{date}</time>",
   "Blog.alsoIn": "Aussi disponible en : <links></links>",
@@ -205,8 +185,6 @@ export default {
   "SiteIndex.pages": "Pages",
   "SiteIndex.sections": "Sections",
   "SiteIndex.in": "dans {page}",
-  "SiteSearchCommand.signUp": "Créer un compte",
-  "SiteSearchCommand.star": "Mettre une étoile sur GitHub",
   "SiteSearchCommand.theme": "Changer de thème",
   "SearchPage.title": "Recherche",
   "SearchPage.description":

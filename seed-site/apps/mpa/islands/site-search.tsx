@@ -17,6 +17,8 @@ export interface SiteSearchLink {
   id: string
   label: string
   href: string
+  /** Other words a search finds the command by. */
+  aliases?: readonly string[]
 }
 
 /** Props of {@link SiteSearchIsland}: plain data, since the server renders it and sends them. */
@@ -81,13 +83,15 @@ const theme = createThemeStore()
 export default function SiteSearchIsland(props: SiteSearchIslandProps): JSX.Element {
   useEffect(() => theme.attach(), [])
   const dark = theme.actual.value === ThemeValue.DARK
-  const links: SiteSearchCommand[] = props.links.map(({ id, label, href }) => ({
-    id,
-    label,
-    run: () => location.assign(href),
+  // Another site opens in a new tab.
+  const links: SiteSearchCommand[] = props.links.map(({ href, ...command }) => ({
+    ...command,
+    run: () =>
+      href.startsWith(`https:`) ? void open(href, `_blank`, `noopener`) : location.assign(href),
   }))
-  // When nothing matches, the palette offers the demo, as `/search` does.
-  const fallback = links.filter((link) => link.id === `try`)
+  // When nothing matches, the palette offers the way to reach Anton, then his email.
+  const contact = links.find(({ id }) => id === `book`) ?? links.find(({ id }) => id === `brief`)
+  const fallback = [contact, links.find(({ id }) => id === `email`)].filter((link) => !!link)
   const commands: SiteSearchCommand[] = [
     ...links,
     {

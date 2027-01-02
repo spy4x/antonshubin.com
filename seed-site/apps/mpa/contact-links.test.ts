@@ -52,18 +52,25 @@ function contactColumn(html: string): string[] {
   return [...column.matchAll(/<a[^>]*href="([^"]*)"[^>]*>([^<]*)</g)].map((m) => `${m[2]} ${m[1]}`)
 }
 
+/** The links the Contact column holds before any the operator adds. */
+const OWN = [
+  "Send a written brief /book#brief",
+  "Email mailto:hi@antonshubin.com",
+  "Telegram https://t.me/spy4x",
+]
+
 describe("contact links on the website", () => {
   it("lists every link in the footer, in order, with its label or channel", async () => {
     expect(contactColumn(await home(LINKS))).toEqual([
+      ...OWN,
       "Telegram @my_shop https://t.me/my_shop",
       "Order on Zalo https://zalo.me/0912345678",
       "hello@example.com mailto:hello@example.com",
     ])
   })
 
-  it("draws no Contact column while there are no links", async () => {
-    const html = await home([])
-    expect(html.slice(html.lastIndexOf("<footer"))).not.toContain(">Contact<")
+  it("keeps the site's own Contact links while the operator added none", async () => {
+    expect(contactColumn(await home([]))).toEqual(OWN)
   })
 })
 

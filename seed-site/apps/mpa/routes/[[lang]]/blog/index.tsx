@@ -161,6 +161,7 @@ function NoPosts(
   const { t } = useSite()
   return (
     <section
+      id="newsletter-heading"
       aria-labelledby="blog-empty"
       class="flex flex-col gap-4 rounded-card border border-subtle bg-surface p-6"
       data-e2e="blog-empty"

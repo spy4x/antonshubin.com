@@ -3,11 +3,9 @@ import { asset, Head } from "@spy4x/preact-server"
 import type { PublicContactLink } from "@domain/contact-links"
 import type { Language } from "@domain/identity"
 import { DEFAULT_SUBSCRIBER_LIST } from "@domain/subscribers"
-import { IconGitHub } from "@spy4x/preact-icons"
 import { BrandMark } from "@spy4x/preact-ui/brand-mark"
 import { Button } from "@spy4x/preact-ui/button"
 import { FormatContext } from "@spy4x/preact-ui/format"
-import { Rich } from "@spy4x/preact-ui/i18n"
 import { LanguagePicker } from "@spy4x/preact-ui/language-picker"
 import { honeypotField } from "@spy4x/preact-ui/honeypot"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
@@ -24,8 +22,22 @@ import { siteEnglishText } from "@ui/site-text.ts"
 import { BLOG_PATH, RSS_PATH } from "./blog.ts"
 import { AUTHOR_URL, REPOSITORY_URL, SITE_ICON, SITE_NAME, TRY_ENTRY } from "./brand.ts"
 import { contactFooterLinks } from "./contact-links.ts"
+import { INVOICE_NOTE, LOCATION, TIMEZONE_LABEL } from "./content/about.ts"
+import { ROLE } from "./content/home.ts"
+import {
+  contactLink,
+  EMAIL_HREF,
+  FOOTER_MACHINE_LINKS,
+  FOOTER_PROFILE_LINKS,
+  FOOTER_SITE_LINKS,
+  footerContactLinks,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  NAV_LINKS,
+} from "./content/site-nav.ts"
 import { HOW_I_WORK_DESCRIPTION, HOW_I_WORK_NAME } from "./content/how-i-work.ts"
 import { INFRASTRUCTURE_DESCRIPTION, INFRASTRUCTURE_H1 } from "./content/infrastructure.ts"
+import MenuEscape from "./islands/menu-escape.tsx"
 import SiteSearchIsland, { SITE_SEARCH_KEY_PREFIXES } from "./islands/site-search.tsx"
 import { SEARCH_INDEX_PATH, searchGroups } from "./search-paths.ts"
 import {
@@ -291,17 +303,11 @@ export interface SiteFrameProps {
   children: ComponentChildren
 }
 
-/** The header's links, in display order, by catalog key. The Blog link joins them once a post is live. */
-export const NAV_LINKS = [
-  { label: `SiteNav.blog`, href: BLOG_PATH },
-  { label: `SiteNav.github`, href: REPOSITORY_URL, Icon: IconGitHub },
-] as const
-
 /**
  * The frame of every page of the public website: its head tags, a link that skips to the content,
- * the header with the language menu and the way into the demo, the content as full-width bands,
- * and the footer with the legal pages, the language links and, while the API takes subscriptions,
- * the newsletter form.
+ * the header with the old site's navigation and the search, the content as full-width bands, and
+ * the footer with its link columns, the language links and, while the API takes subscriptions, the
+ * newsletter form.
  * Every link and form works with JavaScript turned off, and every link to another page of the site
  * keeps the page's language.
  */
@@ -309,11 +315,35 @@ export function SiteFrame(
   { state, path, head, footerNewsletter = true, children }: SiteFrameProps,
 ): JSX.Element {
   const { t, language, href } = useSite()
-  const spa = spaLinks(state)
   const og = head.og ?? `home`
   const blog = state.blog === true
   const origin = state.webAppOrigin
-  const navLinks = blog ? NAV_LINKS : NAV_LINKS.filter((link) => link.href !== BLOG_PATH)
+  const canBook = Boolean(state.scheduleUrl)
+  const contact = contactLink(canBook)
+  const navLinks = NAV_LINKS.filter((link) => blog || link.href !== BLOG_PATH)
+  const command = (id: string, call: boolean, aliases: string[]) => {
+    const link = contactLink(call)
+    return { id, label: link.label, href: href(link.href), aliases }
+  }
+  // Search's own commands: the old site's actions that open an address.
+  const searchLinks = [
+    ...(canBook ? [command(`book`, true, [`call`, `meeting`])] : []),
+    command(`brief`, false, [`quote`, `hire`]),
+    { id: `email`, label: `Email me`, href: EMAIL_HREF, aliases: [`mail`, `contact`] },
+    ...(blog
+      ? [
+        {
+          id: `newsletter`,
+          label: `Subscribe to the newsletter`,
+          href: href(`${BLOG_PATH}#newsletter-heading`),
+          aliases: [`newsletter`, `subscribe`],
+        },
+        { id: `rss`, label: `Open the RSS feed`, href: RSS_PATH, aliases: [`feed`] },
+      ]
+      : []),
+    { id: `github`, label: `Open GitHub`, href: GITHUB_URL, aliases: [`github`, `code`, `repos`] },
+    { id: `linkedin`, label: `Open LinkedIn`, href: LINKEDIN_URL, aliases: [`linkedin`] },
+  ]
   // This page in another language: its translated version, or where the page says to go instead;
   // the home page in place of another language's blog index while it has no posts.
   const languageHref = (tag: string) => {
@@ -359,18 +389,28 @@ export function SiteFrame(
         {t.t(`SiteFrame.skip`)}
       </a>
       <SiteHeader
-        class="lg:sticky lg:top-0 lg:z-20"
+        class="lg:sticky lg:top-0 lg:z-20 lg:[&_[data-sheet-only]]:hidden"
         currentPath={href(path)}
         brand={
           <a href={href(`/`)} class="rounded-control" data-e2e="site-brand">
             <BrandMark Icon={SITE_ICON} name={SITE_NAME} />
           </a>
         }
-        links={navLinks.map((link) => ({
-          ...link,
-          label: t.t(link.label),
-          href: link.href.startsWith(`/`) ? href(link.href) : link.href,
-        }))}
+        links={[
+          ...navLinks.map((link) => ({
+            label: link.label,
+            // The renderer marks a link to `/` as an ancestor of every page; a `#top` address,
+            // which opens the same place, is left unmarked.
+            href: link.href === `/` && path !== `/` ? `${href(`/`)}#top` : href(link.href),
+            ...(`sheetOnly` in link ? { "data-sheet-only": `` } : {}),
+          })),
+          {
+            label: `Contact`,
+            href: href(contact.href),
+            "data-umami-event": contact.event,
+            "data-umami-event-place": `nav`,
+          },
+        ]}
         actions={
           <>
             {SITE_LANGUAGES.length > 1 && (
@@ -383,39 +423,23 @@ export function SiteFrame(
                 />
               </div>
             )}
-            <div class="flex items-center gap-2">
-              <SiteSearchIsland
-                language={language}
-                messages={componentCatalogSubset(language, SITE_SEARCH_KEY_PREFIXES)}
-                src={href(SEARCH_INDEX_PATH)}
-                groupOrder={Object.values(searchGroups(t))}
-                links={[
-                  { id: `try`, label: t.t(`SiteFrame.tryDemo`), href: spa.try },
-                  { id: `sign-in`, label: t.t(`SiteFooter.signIn`), href: spa.signIn },
-                  { id: `sign-up`, label: t.t(`SiteSearchCommand.signUp`), href: spa.signUp },
-                  { id: `star`, label: t.t(`SiteSearchCommand.star`), href: REPOSITORY_URL },
-                ]}
-                theme={{
-                  label: t.t(`SiteSearchCommand.theme`),
-                  light: t.t(`ThemePreview.light`),
-                  dark: t.t(`ThemePreview.dark`),
-                }}
-                hotkeys={path.replace(/\/$/, ``) === `/tools/preact-components` ? [] : undefined}
-              />
-              <Button
-                href={spa.try}
-                rel={TRY_REL}
-                size="sm"
-                data-e2e="site-try-demo"
-                data-umami-event="try-demo"
-                data-umami-event-from="header"
-              >
-                {t.t(`SiteFrame.tryDemo`)}
-              </Button>
-            </div>
+            <SiteSearchIsland
+              language={language}
+              messages={componentCatalogSubset(language, SITE_SEARCH_KEY_PREFIXES)}
+              src={href(SEARCH_INDEX_PATH)}
+              groupOrder={Object.values(searchGroups(t))}
+              links={searchLinks}
+              theme={{
+                label: t.t(`SiteSearchCommand.theme`),
+                light: t.t(`ThemePreview.light`),
+                dark: t.t(`ThemePreview.dark`),
+              }}
+              hotkeys={path.replace(/\/$/, ``) === `/tools/preact-components` ? [] : undefined}
+            />
           </>
         }
       />
+      <MenuEscape />
       <main id="main" tabIndex={-1} class="outline-none">
         <FormatContext.Provider value={siteFormat(language)}>{children}</FormatContext.Provider>
       </main>
@@ -423,25 +447,20 @@ export function SiteFrame(
         brand={
           <div class="flex max-w-sm flex-col gap-3">
             <BrandMark Icon={SITE_ICON} name={SITE_NAME} />
-            <p class="text-sm text-muted">{t.t(`SiteFooter.pitch`)}</p>
+            <div class="flex flex-col gap-1 text-sm text-muted">
+              <p>{ROLE}</p>
+              <p>{LOCATION} ({TIMEZONE_LABEL})</p>
+              <p class="text-pretty">{INVOICE_NOTE}</p>
+            </div>
           </div>
         }
-        groups={footerGroups(t, href, path, spa, blog, state.contactLinks ?? [])}
+        groups={footerGroups(t, href, path, canBook, blog, state.contactLinks ?? [])}
         aside={state.newsletter && footerNewsletter
           ? <FooterNewsletter ticket={state.formTicket} />
           : undefined}
         bottom={
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <p>
-              <Rich
-                parts={t.parts(`SiteFooter.builtBy`, { name: SITE_AUTHOR.name })}
-                tags={{
-                  author: (text) => (
-                    <a href={AUTHOR_URL} class="underline hover:text-foreground">{text}</a>
-                  ),
-                }}
-              />
-            </p>
+            <p>© {new Date().getUTCFullYear()} {SITE_NAME}</p>
             {SITE_LANGUAGES.length > 1 && (
               <div data-e2e="site-languages">
                 <LanguagePicker
@@ -515,54 +534,43 @@ export function sectionLinks(
 }
 
 /**
- * The footer's link columns: the product, the source, the person and rules behind it, and, once the
- * operator has added any, the contact links. The Blog link is there once a post is live.
+ * The footer's link columns, as the old site words them, with the contact links the operator added
+ * after the site's own. Writing, Subscribe and RSS are there once a post is live.
  */
 function footerGroups(
   t: Translator<string>,
   href: (path: string) => string,
   path: string,
-  spa: { signIn: string; try: string },
+  canBook: boolean,
   blog: boolean,
   contactLinks: readonly PublicContactLink[],
 ): SiteFooterGroup[] {
-  const contact: SiteFooterGroup[] = contactLinks.length > 0
-    ? [{ title: t.t(`SiteFooter.contact`), links: contactFooterLinks(contactLinks) }]
-    : []
   // On the page that holds a section, the link to it is a bare fragment: the renderer marks every
   // root-relative link to the current path as the current page, `#fragment` or not.
-  const section = (page: string, id: string) => path === page ? `#${id}` : href(`${page}#${id}`)
+  const to = (target: string) => {
+    const [page, id] = target.split(`#`)
+    return id && page === path ? `#${id}` : href(target)
+  }
+  const shown = <T extends { href: string }>(links: T[]) =>
+    links.filter((link) => blog || !(link.href === RSS_PATH || link.href.startsWith(BLOG_PATH)))
   return [
     {
-      title: t.t(`SiteFooter.product`),
-      links: [
-        ...(blog ? [{ label: t.t(`SiteNav.blog`), href: href(BLOG_PATH) }] : []),
-        // The library's footer links take no `rel`; the app's robots.txt keeps crawlers off `/try`.
-        { label: t.t(`SiteFrame.tryDemo`), href: spa.try },
-        { label: t.t(`SiteFooter.signIn`), href: spa.signIn },
-      ],
+      title: `Site`,
+      links: shown(FOOTER_SITE_LINKS).map((link) => ({ ...link, href: to(link.href) })),
     },
     {
-      title: t.t(`SiteFooter.openSource`),
+      title: t.t(`SiteFooter.contact`),
       links: [
-        { label: t.t(`SiteFooter.source`), href: REPOSITORY_URL, external: true },
-        { label: t.t(`SiteFooter.issue`), href: `${REPOSITORY_URL}/issues`, external: true },
-        { label: t.t(`SiteFooter.quickStart`), href: section(`/`, `quick-start`) },
+        ...footerContactLinks(canBook).map((link) => ({
+          ...link,
+          href: link.href.startsWith(`/`) ? to(link.href) : link.href,
+        })),
+        ...contactFooterLinks(contactLinks),
       ],
     },
-    {
-      title: t.t(`SiteFooter.company`),
-      links: [
-        {
-          label: t.t(`SiteFooter.about`),
-          href: AUTHOR_URL,
-          external: true,
-          externalHint: t.t(`SiteNav.hireHint`),
-        },
-        { label: t.t(`SiteFooter.privacy`), href: href(`/privacy`) },
-      ],
-    },
-    ...contact,
+    { title: `Elsewhere`, links: FOOTER_PROFILE_LINKS },
+    // Files, the same in every language.
+    { title: `For machines`, links: shown(FOOTER_MACHINE_LINKS) },
   ]
 }
 
@@ -570,9 +578,9 @@ function footerGroups(
 function FooterNewsletter({ ticket }: { ticket?: string }): JSX.Element {
   const { t } = useSite()
   return (
-    <section aria-labelledby="footer-news" class="flex flex-col gap-3">
+    <section id="newsletter-heading" aria-labelledby="footer-news" class="flex flex-col gap-3">
       <h2 id="footer-news" class="text-sm font-semibold">{t.t(`FooterNewsletter.title`)}</h2>
-      <p class="text-sm text-muted">{t.t(`FooterNewsletter.lead`, { site: SITE_NAME })}</p>
+      <p class="text-sm text-muted">{t.t(`FooterNewsletter.lead`)}</p>
       <NewsletterForm id="footer" ticket={ticket} />
     </section>
   )

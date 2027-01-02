@@ -14,6 +14,7 @@ import { requireProject } from "./content/projects.ts"
 import { TOOL_PAGE_UPDATED, TOOL_PAGES, toolHead } from "./content/tool-page.ts"
 import { WORK_UPDATED, workHead, workHref } from "./content/work.ts"
 import { TOOLS_PATH, TOOLS_UPDATED, toolsHead } from "./content/tools-page.ts"
+import { SAAS_GUIDE_HEAD, SAAS_GUIDE_UPDATED } from "./routes/[[lang]]/saas-architecture-guide.tsx"
 import { PRIVACY_HEAD } from "./routes/[[lang]]/privacy.tsx"
 import { SUBSCRIBE_UPDATED, subscribeHead } from "./subscribers.tsx"
 import { siteEnglishText } from "@ui/site-text.ts"
@@ -104,6 +105,7 @@ export const SITE_PAGES: readonly SitePage[] = [
   ),
   sitePage(`/how-i-work`, HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED, true),
   sitePage(`/infrastructure`, INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED, true),
+  sitePage(`/saas-architecture-guide`, SAAS_GUIDE_HEAD, SAAS_GUIDE_UPDATED, true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),
   sitePage(`/privacy`, PRIVACY_HEAD, PRIVACY_HEAD.updated, true),
 ]

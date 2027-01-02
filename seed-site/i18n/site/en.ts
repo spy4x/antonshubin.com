@@ -2,26 +2,11 @@ import type { Catalog } from "@spy4x/platform/universal/i18n"
 
 export default {
   "TryEntry.label": "Try the live demo",
-  "SiteNav.blog": "Blog",
-  "SiteNav.hireHint": "(opens antonshubin.com)",
-  "SiteNav.github": "GitHub",
   "SiteFrame.skip": "Skip to content",
-  "SiteFrame.tryDemo": "Try the live demo",
-  "SiteFooter.pitch": "The groundwork of your SaaS, open source under the MIT licence.",
-  "SiteFooter.builtBy": "Built in public by <author>{name}</author>. MIT licence.",
   "SiteFooter.contact": "Contact",
-  "SiteFooter.product": "Product",
-  "SiteFooter.signIn": "Sign in",
-  "SiteFooter.openSource": "Open source",
-  "SiteFooter.source": "Source on GitHub",
-  "SiteFooter.issue": "Report an issue",
-  "SiteFooter.quickStart": "Quick start",
-  "SiteFooter.company": "Company",
-  "SiteFooter.about": "About Anton",
-  "SiteFooter.privacy": "Privacy",
   "FooterNewsletter.title": "Newsletter",
   "FooterNewsletter.lead":
-    "A short email when {site} changes. Confirm once by email, unsubscribe in one click.",
+    "You'll get one email for each new post. I write about decisions for founders, developer craft, AI and MCP, self-hosting, and my own mistakes. Unsubscribe with one click.",
   "NewsletterForm.email": "Email",
   "NewsletterForm.placeholder": "you@example.com",
   "NewsletterForm.submit": "Subscribe",
@@ -86,9 +71,6 @@ export default {
   "NewsletterOff.lead":
     "To hear when {site} changes, watch its releases on GitHub. Or see what it does today.",
   "NewsletterOff.releases": "Releases on GitHub",
-  "CtaBand.title": "See it working in a minute",
-  "CtaBand.lead":
-    "The demo is the app you get on day one. Open it without signing up: your guest account starts with sample data.",
   "Architecture.webApp": "Web app",
   "Architecture.website": "Website",
   "Architecture.api": "API",
@@ -111,7 +93,6 @@ export default {
     "How Seed fits together: the web app and the website call the API, the API writes every change and its events to Postgres, and the worker sends mail and push from those events. Everything runs on one server.",
   "HomeHero.lead":
     "Seed is the free SaaS starter that real products run on. Sign-up, payments, groups and an admin panel already work, so you build only the part that makes your product yours.",
-  "HomeHero.github": "View on GitHub",
   "Blog.title": "Blog",
   "Blog.intro": "What we are building, and what we learn on the way.",
   "Blog.rssLabel": "Subscribe to the blog's RSS feed",
@@ -125,7 +106,6 @@ export default {
   "Blog.emptyNewsletter": "The first one is on its way. Get it by email:",
   "Blog.notFoundTitle": "This post isn't here",
   "Blog.notFoundLead": "It may have moved or been unpublished.",
-  "Blog.ctaTitle": "See {site} working in a minute",
   "Blog.published": "Published <time>{date}</time>",
   "Blog.updated": "· Updated <time>{date}</time>",
   "Blog.alsoIn": "Also in: <links></links>",
@@ -195,8 +175,6 @@ export default {
   "SiteIndex.pages": "Pages",
   "SiteIndex.sections": "Sections",
   "SiteIndex.in": "in {page}",
-  "SiteSearchCommand.signUp": "Sign up",
-  "SiteSearchCommand.star": "Star on GitHub",
   "SiteSearchCommand.theme": "Toggle theme",
   "SearchPage.title": "Search",
   "SearchPage.description":

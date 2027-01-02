@@ -5,6 +5,7 @@ import { renderToString } from "preact-render-to-string"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import Connectful from "./routes/work/connectful.tsx"
+import TruthOrDare from "./routes/work/truth-or-dare.tsx"
 import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { pageMiddleware } from "./middleware.ts"
 import type { MpaConfig } from "./config.ts"
@@ -46,6 +47,7 @@ async function serve(slug: string, scheduleUrl = `https://cal.example.com/book`)
     .appWrapper(view(AppWrapper))
     .layout("*", view(Layout))
     .route("/work/connectful", { component: view(Connectful) })
+    .route("/work/truth-or-dare", { component: view(TruthOrDare) })
     .route("/work/no-review", { component: view(NoReview) })
     .route("/work/:slug", { handler: caseHandler })
     .handler()
@@ -95,7 +97,35 @@ const OLD_H1: Record<string, string> = {
 }
 const SLUGS = Object.keys(OLD_H1)
 
+/** Words the old website's owner rewrote after these pages were first ported. */
+const NEWER_WORDS: Record<string, string[]> = {
+  connectful: [
+    `When I thought we should build something differently, I told her why.`,
+    `The founder hired me again for her next app.`,
+  ],
+  gopingu: [
+    `I helped the client hire a team and led it through development of GoPingu, a Trello-like app for marketing teams.`,
+    `Marketing teams could pick a project template from a marketplace and work on tasks together in real time.`,
+  ],
+  microwork: [
+    `I led the frontend work on a team that took Microwork from a broken prototype to a working app.`,
+    `The client brought the text classification platform to market and earned revenue.`,
+  ],
+  "truth-or-dare": [
+    `I designed the backend for DareChat, a real-time multiplayer game for Russian speakers.`,
+    `The game checked uploaded pictures automatically.`,
+  ],
+}
+
 describe(`a client case page`, () => {
+  for (const [slug, sentences] of Object.entries(NEWER_WORDS)) {
+    it(`/work/${slug} says the old site's current words`, async () => {
+      const words = strip(await page(slug))
+
+      for (const sentence of sentences) expect(words).toContain(sentence)
+    })
+  }
+
   for (const slug of SLUGS) {
     it(`/work/${slug} has one <h1> equal to the old site's`, async () => {
       const html = await page(slug)

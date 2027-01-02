@@ -171,7 +171,9 @@ describe(`a service page`, () => {
       const briefs = links(html, `href="/book?service=${item.slug}#brief"`)
       expect(briefs.length).toBe(2)
       expect(briefs.every((a) => a.includes(`data-umami-event="brief"`))).toBe(true)
-      expect(links(html, `data-umami-event="book"`).length).toBe(2)
+      // The page's own: the header's Contact is a `book` click too.
+      const body = html.slice(html.indexOf(`<main`), html.indexOf(`</main>`))
+      expect(links(body, `data-umami-event="book"`).length).toBe(2)
     })
   }
 

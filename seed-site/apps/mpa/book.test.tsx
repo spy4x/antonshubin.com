@@ -253,7 +253,8 @@ describe(`the booking page without a scheduler`, () => {
     expect(metaContent(html, `description`)).toBe(
       `Write to Anton Shubin by email or Telegram. Invoices via NeatSoft PTE LTD, Singapore.`,
     )
-    expect(html).not.toContain(`written brief`)
+    // The header and the footer still offer the brief, as the old site's do.
+    expect(html.match(/<main[\s\S]*<\/main>/)![0]).not.toContain(`written brief`)
   })
 
   it(`still ends its breadcrumb in Contact`, async () => {

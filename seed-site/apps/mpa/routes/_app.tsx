@@ -1,5 +1,5 @@
 import type { JSX } from "preact"
-import { REPOSITORY_URL, SITE_NAME } from "../brand.ts"
+import { SITE_NAME } from "../brand.ts"
 import { DARK_MEDIA } from "../components/shot.tsx"
 import { DEFAULT_LANGUAGE, siteTranslator } from "../languages.ts"
 import type { State } from "../utils.ts"
@@ -63,14 +63,7 @@ function AnalyticsScripts({ state, url }: { state: State; url: URL }): JSX.Eleme
         data-performance="true"
       >
       </script>
-      <script
-        defer
-        src="/analytics.js"
-        data-spa-origin={state.spaOrigin}
-        data-demo-origin={state.demoOrigin}
-        data-repository={REPOSITORY_URL}
-      >
-      </script>
+      <script defer src="/analytics.js"></script>
     </>
   )
 }
