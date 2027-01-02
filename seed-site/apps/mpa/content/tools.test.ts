@@ -177,6 +177,7 @@ it(`names each install line's registry and pinned version, and credits the desig
     [`rostok`, `JSR`, `1.37.0`],
     [`caldav-tasks-web`, `Docker Hub`, `v1.10.0`],
     [`ts-libs`, `JSR`, `1.174.0`],
+    [`preact-components`, `JSR`, `19.5.0`],
   ])
   expect(TOOLS[`preact-components`].credit.text).toContain(`by Eirene.`)
   expect(TOOLS[`preact-components`].credit.links.map(({ href }) => href)).toEqual([

@@ -400,6 +400,7 @@ export function SiteFrame(
                   light: t.t(`ThemePreview.light`),
                   dark: t.t(`ThemePreview.dark`),
                 }}
+                hotkeys={path.replace(/\/$/, ``) === `/tools/preact-components` ? [] : undefined}
               />
               <Button
                 href={spa.try}

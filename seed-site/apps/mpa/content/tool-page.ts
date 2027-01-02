@@ -12,6 +12,7 @@ export const TOOL_PAGES = [
   `issuemill`,
   `mig`,
   `oko`,
+  `preact-components`,
   `pursekin`,
   `rostok`,
   `toread-today`,
@@ -32,6 +33,7 @@ export const MORE_TOOLS = {
   issuemill: [`dotfiles`, `seed`, `pursekin`],
   mig: [`zond`, `caldav-mcp`, `rostok`],
   oko: [`zond`, `rostok`, `dotfiles`],
+  "preact-components": [`ts-libs`, `seed`, `caldav-tasks-web`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
   rostok: [`oko`, `zond`, `seed`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
@@ -147,6 +149,8 @@ export interface ToolEntry {
   knownIssue?: { text: string; link: ToolLink }
   useIf?: readonly string[]
   dontUseIf?: readonly string[]
+  packages?: readonly string[]
+  credit?: { text: string; links: readonly ToolLink[] }
   posts?: readonly ToolLink[]
 }
 
