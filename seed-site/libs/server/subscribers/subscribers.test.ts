@@ -14,6 +14,7 @@ import {
   subscriberPagesUrl,
   subscriberUnsubscribeLink,
 } from "./subscribers.ts"
+import { OLD_SITE } from "./testing.ts"
 
 const SECRET = `test-subscribers-secret-${`x`.repeat(32)}`
 const OLD_SECRET = `old-subscribers-secret-${`y`.repeat(32)}`
@@ -100,6 +101,44 @@ describe("subscriber setup", () => {
           SUBSCRIBERS_SECRET: SECRET,
           SUBSCRIBERS_PREVIOUS_SECRETS: OLD_SECRET,
           AUTH_COOKIE_SECRET: OLD_SECRET,
+        }),
+        `prod`,
+      )
+    ).toThrow(`must differ from AUTH_COOKIE_SECRET`)
+  })
+
+  it("reads the old site's secrets beside its own, and holds them to the same rules", () => {
+    const values = { SUBSCRIBERS_SECRET: SECRET }
+    const setup = readSubscribersSetup(
+      env({
+        ...values,
+        SUBSCRIBERS_OLD_SITE_SECRETS: `${OLD_SITE.secret}, ${OLD_SITE.previousSecret}`,
+      }),
+      `prod`,
+    )
+    expect(setup?.oldSiteSecrets).toEqual([OLD_SITE.secret, OLD_SITE.previousSecret])
+    expect(readSubscribersSetup(env({ SUBSCRIBERS_OLD_SITE_SECRETS: OLD_SITE.secret }), `dev`))
+      .toEqual({
+        secret: DEV_SUBSCRIBERS_SECRET,
+        previousSecrets: [],
+        oldSiteSecrets: [OLD_SITE.secret],
+      })
+    let message = ``
+    try {
+      readSubscribersSetup(env({ ...values, SUBSCRIBERS_OLD_SITE_SECRETS: `short-secret` }), `prod`)
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(
+      /^SUBSCRIBERS_OLD_SITE_SECRETS must be at least 32 printable characters/,
+    )
+    expect(message).not.toContain(`short-secret`)
+    expect(() =>
+      readSubscribersSetup(
+        env({
+          ...values,
+          SUBSCRIBERS_OLD_SITE_SECRETS: OLD_SITE.secret,
+          AUTH_COOKIE_SECRET: OLD_SITE.secret,
         }),
         `prod`,
       )

@@ -29,7 +29,7 @@ default, never a value to keep for a secret.
 | `SPA_UMAMI_WEBSITE_ID` | The app's id in the website's Umami, a second website there. The app sends its four events to `MPA_UMAMI_ORIGIN` under it. Empty: none. It is public. | empty | [Analytics](analytics.md#the-apps-events) |
 | `INDEXNOW_KEY`         | The website's IndexNow key, 8 to 128 letters, digits and dashes. Public. Empty turns IndexNow off.           | empty              | [Blog](blog.md#indexnow), [Catalog](catalog.md#indexnow) |
 | `DEMO_ORIGIN` | A demo on its own host, an `https://` origin. Every try link goes to its `/try`. Empty keeps them on the app. | empty | [The public demo](demo.md#a-demo-on-its-own-host) |
-| `SCHEDULE_URL` | The home page shows its Book buttons, which link `/book`, only when this is set; the `/book` page embeds it, `/tools/mig` loads it on a press, and only those two pages may frame its origin. Unset, `/book` offers email and Telegram instead. An `https://` address. | empty | |
+| `SCHEDULE_URL` | The home page shows its Book buttons, which link `/book`, only when this is set; it shows the calendar once a brief is sent, the `/book` page embeds it, `/tools/mig` loads it on a press, and only those three pages may frame its origin. Unset, `/book` offers the brief form, email and Telegram instead. An `https://` address. | empty | |
 | `TOOLS_LIVE_REFRESH` | `1` rereads CI, stars, licences and package versions for `/tools` and its pages at most hourly, from GitHub, the CI server, JSR and Docker Hub. Anything else shows the committed snapshot and sends nothing. | empty | |
 | `DEVTO_API_KEY`        | A Dev.to API key, read by the worker. Secret. Set, it copies each live post to Dev.to once. Empty turns it off. | empty              | [Blog](blog.md#the-devto-cross-post)           |
 | `MASTODON_ACCESS_TOKEN` | A Mastodon access token (`write:statuses`), read by the worker. Secret. Empty keeps Mastodon manual. | empty | [Blog](blog.md#automatic-posts) |
@@ -131,7 +131,7 @@ rules.
 | `VLOGS_PASSWORD`           | Its password.                                                                            | empty    | [The stack](stack.md#monitoring) |
 | `MONITORING_NETWORK`       | The Docker network of a monitoring stack on the same host, which vmagent joins.          | empty    | [The stack](stack.md#shared-stack-on-the-same-host) |
 | `VLOGS_SHIP`               | `false` keeps Vector's metrics but ships no logs. Empty or `true` ships them.            | empty    | [The stack](stack.md#shared-stack-on-the-same-host) |
-| `ALERT_NTFY_URL`           | With `monitoring`: the ntfy server alerts go to. Empty sends alerts nowhere.             | empty    | [The stack](stack.md#alerts)     |
+| `ALERT_NTFY_URL`           | The ntfy server alerts go to: the `monitoring` ones, and a project brief that waits or was lost. Empty sends alerts nowhere. | empty    | [The stack](stack.md#alerts)     |
 | `ALERT_NTFY_TOPIC`         | The ntfy topic.                                                                          | `alerts` | [The stack](stack.md#alerts)     |
 | `ALERT_NTFY_TOKEN`         | An ntfy access token. Empty for a topic anyone may post to.                              | empty    | [The stack](stack.md#alerts)     |
 | `OTEL_DENO`                | `false` stops the API and the worker sending Deno's runtime metrics. Empty or `true` sends them. | empty    | [The stack](stack.md#monitoring) |
@@ -210,6 +210,13 @@ one warning naming the missing ones.
 
 The worker sends the mail, such as sign-in and password reset codes.
 
+The website's project brief form
+([Project briefs](architecture.md#project-briefs)) mails each brief to one address:
+
+| Variable        | What it does                                                                              | Example         |
+| --------------- | ----------------------------------------------------------------------------------------- | --------------- |
+| `CONTACT_EMAIL` | Who gets the briefs. Empty keeps every brief in the database and mails none until it is set. | `hi@example.com` |
+
 ## Billing
 
 | Variable                      | What it does                                                                                                   | Example | Guide                 |
@@ -277,6 +284,7 @@ credentials or query strings. Tokens are secret read-only bearer tokens.
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------- |
 | `SUBSCRIBERS_SECRET`           | Signs every confirm and unsubscribe link. At least 32 printable characters, not the cookie secret: `openssl rand -base64 48`. | empty   | [Architecture](architecture.md) |
 | `SUBSCRIBERS_PREVIOUS_SECRETS` | After a rotation, the earlier secrets, comma-separated. They only check old links.                                            | empty   | [Architecture](architecture.md) |
+| `SUBSCRIBERS_OLD_SITE_SECRETS` | Comma-separated: every secret the website before this one signed unsubscribe links with. Links in mail it sent keep working, for unsubscribing only. | empty | [Architecture](architecture.md) |
 
 Unset in production, the secret turns subscriptions off. With `ENV=dev`, unset signs with a public
 development value.

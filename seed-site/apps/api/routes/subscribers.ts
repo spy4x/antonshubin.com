@@ -19,6 +19,7 @@ import {
   unsubscribeTokenFrom,
 } from "@spy4x/server/subscribers"
 import {
+  DEFAULT_SUBSCRIBER_LIST,
   isSubscriberList,
   SUBSCRIBER_TOKEN_MAX_LENGTH,
   type SubscriberList,
@@ -31,6 +32,7 @@ import type { TurnstileCheck } from "@spy4x/server/http/turnstile"
 import {
   createFormTickets,
   createListCrypto,
+  createOldSiteCrypto,
   type FormTickets,
   isCurrentSubscriberToken,
   subscriberConfirmLink,
@@ -113,6 +115,9 @@ export interface SubscribersRouteDependencies {
  * - `POST /unsubscribe` removes the address: the target of a mail client's one-click POST (RFC
  *   8058), which carries no browser header, and of the page's form.
  *
+ * The three unsubscribe routes also take a link of the site this one replaced, which carries a
+ * token and no `list`, for the default list, while `setup.oldSiteSecrets` is set.
+ *
  * Every response to a token carries `Cache-Control: no-store`.
  */
 export function createSubscribersRoute(deps: SubscribersRouteDependencies): Hono<APIContext> {
@@ -165,6 +170,25 @@ export function createSubscribersRoute(deps: SubscribersRouteDependencies): Hono
     const token = c.req.query(`token`)
     if (!isSubscriberList(list) || !token || token.length > SUBSCRIBER_TOKEN_MAX_LENGTH) return null
     return { list, token }
+  }
+  /**
+   * The flows that check an unsubscribe link, or `null` when it cannot be one of ours. A link with
+   * no `list` is the old site's; one that names a list is never checked with the old secrets.
+   */
+  const unsubscribeFlows = async (
+    setup: SubscribersSetup,
+    list: string | undefined,
+    token: string | null | undefined,
+  ): Promise<{ token: string; flows: FlowDeps } | null> => {
+    if (!token || token.length > SUBSCRIBER_TOKEN_MAX_LENGTH) return null
+    if (list === undefined) {
+      if (!setup.oldSiteSecrets) return null
+      const flows = await flowsFor(setup, DEFAULT_SUBSCRIBER_LIST)
+      const crypto = createOldSiteCrypto(setup.oldSiteSecrets, flows.crypto)
+      return { token, flows: { ...flows, crypto } }
+    }
+    if (!isSubscriberList(list) || !isCurrentSubscriberToken(token)) return null
+    return { token, flows: await flowsFor(setup, list) }
   }
   // Only the cache rule of TOKEN_PAGE_HEADERS: the app's own `Referrer-Policy: no-referrer` is
   // stricter than its `strict-origin`, and stays.
@@ -251,7 +275,10 @@ export function createSubscribersRoute(deps: SubscribersRouteDependencies): Hono
     .get(`/unsubscribe`, (c) => {
       noStore(c)
       const link = linkQuery(c)
-      const query = link ? `?${new URLSearchParams(link)}` : ``
+      const token = c.req.query(`token`) ?? ``
+      const isOldLink = c.req.query(`list`) === undefined && token !== `` &&
+        token.length <= SUBSCRIBER_TOKEN_MAX_LENGTH
+      const query = link || isOldLink ? `?${new URLSearchParams(link ?? { token })}` : ``
       return c.redirect(
         `${subscriberPagesUrl(deps.setup!, deps.webAppUrl)}/unsubscribe${query}`,
         303,
@@ -259,24 +286,16 @@ export function createSubscribersRoute(deps: SubscribersRouteDependencies): Hono
     })
     .get(`/unsubscribe/preview`, deps.rateLimits.tokenByIp, async (c) => {
       noStore(c)
-      const link = linkQuery(c)
-      if (!link || !isCurrentSubscriberToken(link.token)) {
-        return tokenRefusal(c, `not-recognised`)
-      }
-      const preview = await previewUnsubscribe(link.token, await flowsFor(deps.setup!, link.list))
-      return unsubscribeAnswer(c, preview)
+      const link = await unsubscribeFlows(deps.setup!, c.req.query(`list`), c.req.query(`token`))
+      if (!link) return tokenRefusal(c, `not-recognised`)
+      return unsubscribeAnswer(c, await previewUnsubscribe(link.token, link.flows))
     })
     .post(`/unsubscribe`, oneClick, deps.rateLimits.tokenByIp, async (c) => {
       noStore(c)
-      const list = c.req.query(`list`)
       const token = await unsubscribeTokenFrom(c.req.raw, { maxBytes: UNSUBSCRIBE_FORM_MAX_BYTES })
-      if (
-        !isSubscriberList(list) || !token || token.length > SUBSCRIBER_TOKEN_MAX_LENGTH ||
-        !isCurrentSubscriberToken(token)
-      ) {
-        return tokenRefusal(c, `not-recognised`)
-      }
-      return unsubscribeAnswer(c, await unsubscribe(token, await flowsFor(deps.setup!, list)))
+      const link = await unsubscribeFlows(deps.setup!, c.req.query(`list`), token)
+      if (!link) return tokenRefusal(c, `not-recognised`)
+      return unsubscribeAnswer(c, await unsubscribe(link.token, link.flows))
     })
 }
 

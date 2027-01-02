@@ -13,7 +13,7 @@ export const PRIVACY_HEAD = {
   title: `Privacy — Anton Shubin`,
   description:
     `What antonshubin.com collects when you send the brief form, subscribe to the newsletter or just read: what is stored, where, and how to be removed.`,
-  updated: `2026-12-20`,
+  updated: `2027-01-02`,
 } as const
 
 /** One titled section of the policy. */
@@ -49,29 +49,33 @@ export default define.page(function Privacy({ state }) {
           </h1>
           <p>
             This page lists what this site collects and where it goes. It was checked against the
-            site's code on 12 October 2026. How long things are kept is my own rule, stated below.
+            site's code on 2 January 2027. How long things are kept is my own rule, stated below.
           </p>
         </div>
 
         <Section title="The brief form">
           <p>
             The form asks for your name, your email address and a description of your tech stack,
-            and it can carry the service you chose and where you found me, if you say. Sending it
-            emails those answers to me. The site writes no database record for them. If the mail
-            cannot be sent, the brief is appended to a file on the server so it is not lost, and the
-            site's log says that it was kept. If the site's mail is not set up, the whole brief is
-            written to the server's log instead.
+            and it can carry the service you chose and where you found me, if you say. The site
+            first saves them in its database, so a brief is not lost, then emails them to me and
+            deletes that copy once my mail server has accepted the mail. If the mail cannot be sent,
+            the copy stays and the site keeps trying. The site's log does not record your answers.
+          </p>
+          <p>
+            So that one brief does not reach me twice, the site keeps a scrambled fingerprint of it
+            (not your answers) and its time for about two days.
           </p>
         </Section>
 
         <Section title="The newsletter">
           <p>
-            Entering your address sends one email to it with a confirmation link, and stores nothing
-            yet. The link works for three days. Your address and the time you subscribed go into a
-            list file on the server only when you open the link and press the button on the page it
+            Entering your address sends one email to it with a confirmation link. Your address waits
+            in the site's database until that email is sent, and for about two days at most. The
+            link works for three days. Your address and the time you subscribed go on the list, in
+            the same database, only when you open the link and press the button on the page it
             shows, together with a scrambled fingerprint of the address. Your unsubscribe link
             carries that fingerprint, never the address, so the site can find your entry. Then the
-            site emails you a welcome message and emails me a notice. The list is backed up nightly.
+            site emails you a welcome message. The list is backed up nightly.
           </p>
           <p>
             Every newsletter carries an unsubscribe link. Opening it shows a confirmation page, and
@@ -95,10 +99,10 @@ export default define.page(function Privacy({ state }) {
           <p>
             When I announce a post, the server also writes down, for each subscriber the mail server
             accepted the mail for, a scrambled fingerprint of the address (not the address itself)
-            in a file next to the list, and one for everyone who was on the list that day. They let
-            a send that stopped halfway be finished without mailing anyone the same post twice and
-            without sending an old post to someone who joined later. The fingerprints stay in that
-            file; nothing clears them on its own.
+            in the same database, and one for everyone who was on the list that day. They let a send
+            that stopped halfway be finished without mailing anyone the same post twice and without
+            sending an old post to someone who joined later. The fingerprints stay there; nothing
+            clears them on its own.
           </p>
         </Section>
 
@@ -106,9 +110,8 @@ export default define.page(function Privacy({ state }) {
           <p>
             Your address stays on the newsletter list until you unsubscribe. A brief reaches me as
             an email in my own mailbox. I keep it while we talk, and I delete it when you ask,
-            together with any copy kept in the server file above. The nightly backups keep older
-            copies for up to three months, so a deleted address or brief leaves them within that
-            time.
+            together with any copy still in the site's database. The nightly backups keep older
+            copies for about six months, so a deleted address or brief leaves them within that time.
           </p>
           <p>
             The site sends its mail through my own mail server, Stalwart, on a Hetzner server in
@@ -160,7 +163,8 @@ export default define.page(function Privacy({ state }) {
         <Section title="Abuse limits">
           <p>
             To slow down bots, the brief form and the newsletter form each count sends per network
-            address in the server's memory, and accept three an hour.
+            address in the server's memory. The brief form accepts three an hour. The newsletter
+            form sends one email address three confirmation emails an hour at most.
           </p>
         </Section>
 

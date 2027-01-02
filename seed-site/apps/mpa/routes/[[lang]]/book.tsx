@@ -14,12 +14,18 @@ import {
   bookHead,
   BOOKING_FACTS,
   bookTestimonial,
-  CONTACT_HEADING,
   NEW_TAB_LABEL,
   TELEGRAM_URL,
 } from "../../content/book.ts"
-import { promise, ROLE, UPWORK_URL } from "../../content/home.ts"
+import {
+  BRIEF_PROMISE,
+  SESSION_HEADING,
+  sessionPrice,
+  sessionPromise,
+} from "../../content/brief.ts"
+import { BRIEF_LABEL, leadService, promise, ROLE, UPWORK_URL } from "../../content/home.ts"
 import { EMAIL, SITE_JSON_LD } from "../../content/home-json-ld.ts"
+import LeadForm from "../../islands/lead-form.tsx"
 import { MeetEmbed } from "../../islands/meet-embed.tsx"
 import { AUTHOR_URL, siteBreadcrumbsJsonLd, SiteFrame } from "../../site.tsx"
 import { define } from "../../utils.ts"
@@ -54,12 +60,15 @@ const LINK = `${TAP_AREA} ${TEXT_LINK}`
 /**
  * The booking page. Every Book link ends here. With a scheduler (`SCHEDULE_URL`) the heading
  * names the call and the calendar follows it, with a contact card beside it from 1024 px and after
- * it at 390 px, then "After the call" and one client quote. Without one the page says "Get in
- * touch" and offers the contact card alone: the written brief that the old page led with is not
- * on this site yet. Its words are in `content/book.ts`.
+ * it at 390 px, then "After the call", one client quote and the written brief (`#brief`). Without
+ * one the page leads with the brief. `?service=<slug>` starts the brief with that service; any
+ * other value is ignored. Its words are in `content/book.ts` and `content/brief.ts`.
  */
-export default define.page(function Book({ state }) {
+export default define.page(function Book({ state, url }) {
   const scheduleUrl = state.scheduleUrl
+  const service = leadService(url.searchParams.get(`service`))
+  const price = sessionPrice(service?.slug)
+  const briefPromise = price ? sessionPromise(price) : BRIEF_PROMISE
   const head = {
     ...bookHead(Boolean(scheduleUrl)),
     oneLanguage: true,
@@ -93,14 +102,31 @@ export default define.page(function Book({ state }) {
                     {HEADING_AFTER}
                   </>
                 )
-                : CONTACT_HEADING}
+                : price
+                ? SESSION_HEADING
+                : BRIEF_LABEL}
             </h1>
             {scheduleUrl
               ? (
                 <>
                   <p class="mt-3 text-lg text-muted">No pitch, just advice.</p>
+                  <p class="mt-2 text-muted">
+                    Rather write?{" "}
+                    <a href="#brief" {...eventAttrs(`brief`, { place: `top` })} class={LINK}>
+                      {BRIEF_LABEL}
+                    </a>{" "}
+                    <span aria-hidden="true">↓</span>
+                  </p>
+                  {/* Read by a screen reader, and shown while it has the focus. */}
+                  <a
+                    href="#brief"
+                    data-contact-skip
+                    class={`sr-only focus:not-sr-only focus:mt-3 focus:inline-block ${TEXT_LINK}`}
+                  >
+                    Skip the calendar
+                  </a>
                   <section id="book" aria-label="Booking calendar" class="mt-6 scroll-mt-16">
-                    <MeetEmbed scheduleUrl={scheduleUrl} />
+                    <MeetEmbed scheduleUrl={scheduleUrl} briefHref="#brief" />
                     <p class="mt-3 text-sm">
                       <a
                         href={scheduleUrl}
@@ -119,9 +145,17 @@ export default define.page(function Book({ state }) {
                 </>
               )
               : (
-                <p class="mt-3 max-w-2xl text-lg text-pretty">
-                  Write to me by email or on Telegram: both are in the contact details.
-                </p>
+                <>
+                  <p class="mt-3 text-lg text-muted">{briefPromise}</p>
+                  <section id="brief" aria-label="Written brief" class="below-header mt-6">
+                    <LeadForm
+                      emailAddress={EMAIL}
+                      service={service}
+                      sessionPrice={price}
+                      intro={false}
+                    />
+                  </section>
+                </>
               )}
           </div>
 
@@ -205,6 +239,23 @@ export default define.page(function Book({ state }) {
               <div data-contact-quote>
                 <TestimonialCard t={bookTestimonial()} />
               </div>
+              <section id="brief" aria-labelledby="brief-heading" class="below-header">
+                <h2
+                  id="brief-heading"
+                  class="mb-3 scroll-mt-16 text-2xl font-semibold tracking-tight"
+                >
+                  {price ? SESSION_HEADING : `Prefer writing?`}
+                </h2>
+                <p class="mb-6 text-muted">{briefPromise}</p>
+                <LeadForm
+                  emailAddress={EMAIL}
+                  scheduleUrl={price ? undefined : scheduleUrl}
+                  calendarAbove="#book"
+                  service={service}
+                  sessionPrice={price}
+                  intro={false}
+                />
+              </section>
             </div>
           )}
         </div>

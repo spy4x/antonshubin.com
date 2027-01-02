@@ -80,6 +80,24 @@ for (const service of ["api", "worker"]) {
   })
 }
 
+// Without the first, an unsubscribe link in mail the old site sent stops working; without the second,
+// a visitor's project brief is stored and never mailed.
+Deno.test("the containers receive the old site's subscriber secrets and the briefs' address", async () => {
+  expect(await environmentOf("api")).toContain("SUBSCRIBERS_OLD_SITE_SECRETS")
+  expect(await environmentOf("worker")).toContain("CONTACT_EMAIL")
+})
+
+// Without them the owner hears nothing when a project brief waits or is lost.
+for (const service of ["api", "worker"]) {
+  Deno.test(`the ${service} container receives the push settings of the brief alerts`, async () => {
+    const names = await environmentOf(service)
+
+    expect(names).toContain("ALERT_NTFY_URL")
+    expect(names).toContain("ALERT_NTFY_TOPIC")
+    expect(names).toContain("ALERT_NTFY_TOKEN")
+  })
+}
+
 // Without it both would build the mailed newsletter links on the SPA's host, where the confirm
 // and unsubscribe pages need JavaScript.
 for (const service of ["api", "worker"]) {

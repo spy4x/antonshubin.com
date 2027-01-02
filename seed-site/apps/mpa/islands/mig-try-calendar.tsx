@@ -36,7 +36,7 @@ export default function MigTryCalendar({ scheduleUrl }: { scheduleUrl: string })
         class="w-full focus-visible:outline-hidden"
       >
         {MeetEmbed.value
-          ? <MeetEmbed.value scheduleUrl={scheduleUrl} />
+          ? <MeetEmbed.value scheduleUrl={scheduleUrl} briefHref="/book#brief" />
           : (
             <div class="relative w-full max-w-[36rem]">
               <div class="flex h-[760px] flex-col items-center justify-center gap-3 rounded-xl border border-subtle bg-surface p-6 text-center text-muted">

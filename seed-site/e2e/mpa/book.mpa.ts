@@ -77,10 +77,12 @@ test.describe("the booking page with JavaScript", () => {
     const link = embed.getByRole("link", { name: /Open the calendar in a new tab/ })
     await expect(link).toHaveAttribute("href", new URL(SCHEDULE_URL).href)
     await expect(link).toHaveAttribute("target", "_blank")
+    await expect(embed.getByRole("link", { name: "send a written brief" }))
+      .toHaveAttribute("href", "#brief")
   })
 
   test("no other page may frame the scheduler", async ({ request }) => {
-    for (const path of ["/", "/privacy", "/how-i-work"]) {
+    for (const path of ["/privacy", "/how-i-work"]) {
       const csp = (await request.get(path)).headers()["content-security-policy"]
       expect(csp, path).not.toContain(SCHEDULER_ORIGIN)
     }

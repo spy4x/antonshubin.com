@@ -5,15 +5,18 @@ import { uuidV7 } from "@jsr/spy4x__platform/universal/uuid"
 
 /** The stand-in Umami's origin (`e2e/mpa/run.sh`): analytics is on in these tests. */
 const UMAMI = Deno.env.get("MPA_UMAMI_ORIGIN")!
+/** The stand-in calendar's origin. */
+const SCHEDULER = new URL(Deno.env.get("SCHEDULE_URL")!).origin
 
 /**
  * Checks the headers of `response`. No answer allows an inline script: a page's islands wake from
- * a script file. Only the blog's list and post pages (`blogPage`) allow `https:` images. Only the home
- * page and the FoodRazor case page (`videoFrame`) frame the video player, as `middleware.ts` does.
+ * a script file. Only the blog's list and post pages (`blogPage`) allow `https:` images. The home
+ * page (`homeFrames`) frames its video and, once a brief is sent, the calendar, as `middleware.ts`
+ * does.
  */
 function expectSecurityHeaders(
   response: APIResponse,
-  { blogPage = false, videoFrame = false } = {},
+  { blogPage = false, homeFrames = false } = {},
 ) {
   const headers = response.headers()
   expect(headers["content-security-policy"]).toBe(
@@ -22,7 +25,7 @@ function expectSecurityHeaders(
       `connect-src 'self' ${UMAMI}; object-src 'none'; base-uri 'self'; ` +
       "form-action 'self'; " +
       "frame-ancestors 'none'" +
-      (videoFrame ? "; frame-src 'self' https://www.youtube-nocookie.com" : ""),
+      (homeFrames ? `; frame-src 'self' https://www.youtube-nocookie.com ${SCHEDULER}` : ""),
   )
   expect(headers["x-content-type-options"]).toBe("nosniff")
   expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin")
@@ -33,7 +36,7 @@ function expectSecurityHeaders(
 test("the website sends the security headers with a page, its stylesheet and an unknown address", async ({ request }) => {
   const page = await request.get("/")
   expect(page.status()).toBe(200)
-  expectSecurityHeaders(page, { videoFrame: true })
+  expectSecurityHeaders(page, { homeFrames: true })
 
   const stylesheet = (await page.text()).match(/<link rel="stylesheet" href="([^"]+)"/)![1]
   const css = await request.get(stylesheet.replaceAll("&amp;", "&"))

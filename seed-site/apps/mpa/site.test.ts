@@ -761,7 +761,7 @@ describe("the public website", () => {
 
     expect(Object.values(lastmods)).not.toContain(undefined)
     expect(lastmods).toEqual({
-      "/": "2026-12-19T00:00:00.000Z",
+      "/": "2027-01-02T00:00:00.000Z",
       "/about": "2026-12-20T00:00:00.000Z",
       "/saas-architecture-guide": "2027-01-02T00:00:00.000Z",
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
@@ -793,7 +793,7 @@ describe("the public website", () => {
       "/tools/toread-today": "2026-12-31T00:00:00.000Z",
       "/tools/ts-libs": "2026-12-31T00:00:00.000Z",
       "/tools/zond": "2026-12-31T00:00:00.000Z",
-      "/book": "2026-12-20T00:00:00.000Z",
+      "/book": "2027-01-02T00:00:00.000Z",
       "/catalog": "2027-01-02T00:00:00.000Z",
       "/catalog/strategy-call": "2027-01-02T00:00:00.000Z",
       "/catalog/codebase-health-audit": "2027-01-02T00:00:00.000Z",
@@ -802,7 +802,7 @@ describe("the public website", () => {
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",
       "/subscribe": "2027-01-02T00:00:00.000Z",
-      "/privacy": "2026-12-20T00:00:00.000Z",
+      "/privacy": "2027-01-02T00:00:00.000Z",
     })
   })
 

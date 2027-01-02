@@ -233,14 +233,15 @@ describe("securityHeadersMiddleware", () => {
     }
   })
 
-  it("lets /book and /tools/mig, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
+  it("lets /, /book and /tools/mig, and no other page, frame the scheduler while SCHEDULE_URL is set", async () => {
     const app = await securedApp({ ...config, scheduleUrl: "https://meet.example.com/intro" })
     const frameSrc = async (path: string) =>
       (await headerOf(app, path, "content-security-policy"))?.match(/frame-src [^;]*/)?.[0]
 
     expect(await frameSrc("/book")).toBe("frame-src 'self' https://meet.example.com")
     expect(await frameSrc("/tools/mig")).toBe("frame-src 'self' https://meet.example.com")
-    expect(await frameSrc("/")).toBe("frame-src 'self' https://www.youtube-nocookie.com")
+    const both = "frame-src 'self' https://www.youtube-nocookie.com https://meet.example.com"
+    expect(await frameSrc("/")).toBe(both)
     for (
       const path of ["/page", "/blog/a-post", "/about", "/privacy", "/books", "/tools/pursekin"]
     ) {

@@ -3,6 +3,8 @@
  * lives here; the later pages add what they need.
  */
 
+import type { BriefService } from "@domain/briefs"
+
 /** Anton's Upwork profile, where "Hire me there" and "All reviews" go. */
 export const UPWORK_URL = `https://www.upwork.com/freelancers/ashubin`
 
@@ -131,7 +133,7 @@ export const HOME_TEAM_LINK_LABEL = `Ask about a team set-up`
 export const BOOK_LABEL = `Book a free 30-minute call`
 export const BRIEF_LABEL = `Send a written brief`
 
-/** The booking page, and its written brief: where the brief actions go until the home has a form. */
+/** The booking page, and its written brief: where the brief actions of every page but the home go. */
 export const BOOK_HREF = `/book`
 export const BRIEF_HREF = `${BOOK_HREF}#brief`
 
@@ -324,6 +326,15 @@ export function requireOffer(slug: string): HomeOffer {
   const found = OFFERS.find((offer) => offer.slug === slug)
   if (!found) throw new Error(`content/home.ts: no offer "${slug}"`)
   return found
+}
+
+/**
+ * The service a `?service=` value or a posted `service` field names, or `undefined` for anything
+ * else: an unknown value is dropped, never echoed onto the page or into the mail.
+ */
+export function leadService(slug: unknown): BriefService | undefined {
+  const found = OFFERS.find((offer) => offer.slug === slug)
+  return found && { slug: found.slug, shortTitle: found.shortTitle }
 }
 
 /** How the work is priced, once. */

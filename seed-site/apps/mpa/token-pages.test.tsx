@@ -268,3 +268,70 @@ describe(`the confirm handlers' screen props`, () => {
     expect(done).toContain(`Back to the shop`)
   })
 })
+
+describe(`the unsubscribe handlers on a link the old site mailed, which names no list`, () => {
+  const token = `old.token`
+  const done = { status: 200, body: { state: `done` } }
+
+  function setup(answer: ApiAnswer) {
+    const { api, calls } = fakeApi(answer)
+    const { frame, drawn } = fakeFrame()
+    return { app: appOf(createUnsubscribeHandlers(frame), `/unsubscribe`, api), calls, drawn }
+  }
+
+  it(`asks the API about the token alone and asks for a click`, async () => {
+    const { app, calls } = setup({
+      status: 200,
+      body: { state: `confirm`, email: `ada@example.com` },
+    })
+
+    const response = await app(get(`/unsubscribe?token=${token}`))
+
+    expect(calls).toEqual([
+      { method: `GET`, path: `/api/subscribers/unsubscribe/preview?token=${token}` },
+    ])
+    expect(await response.text()).toContain(`ada@example.com`)
+  })
+
+  it(`removes the address when the page's form posts the token with an empty list`, async () => {
+    const { app, calls } = setup(done)
+
+    const response = await app(post(`/unsubscribe`, { list: ``, token }))
+
+    expect(calls).toEqual([
+      { method: `POST`, path: `/api/subscribers/unsubscribe?token=${token}` },
+    ])
+    expect(response.status).toBe(303)
+  })
+
+  for (const body of [`List-Unsubscribe=One-Click`, ``]) {
+    it(`answers a mail client's one-click post with 200 and no redirect (body "${body}")`, async () => {
+      const { app, calls, drawn } = setup(done)
+
+      const response = await app(
+        new Request(`${origin}/unsubscribe?token=${token}`, {
+          method: `POST`,
+          headers: { "content-type": `application/x-www-form-urlencoded` },
+          body,
+        }),
+      )
+
+      expect(calls).toEqual([
+        { method: `POST`, path: `/api/subscribers/unsubscribe?token=${token}` },
+      ])
+      expect(response.status).toBe(200)
+      expect(drawn).toEqual([{ kind: `unsubscribe`, state: `done`, status: 200 }])
+    })
+  }
+
+  it(`passes the API's refusal of a one-click post on`, async () => {
+    const { app } = setup({
+      status: 404,
+      body: { error: { code: `not_found`, message: `No.`, reason: `not-recognised` } },
+    })
+
+    const response = await app(post(`/unsubscribe?token=${token}`, {}))
+
+    expect(response.status).toBe(404)
+  })
+})

@@ -154,6 +154,10 @@ updates the demo in the same PR:
   none: a secret is shown once, so seeded ones could connect nothing.
 - **Search counts** (`search_counts`, [Search insights](search-insights.md)) are wiped like the
   rest and seeded with sample queries over the last days (`apps/worker/demo/search-counts.ts`).
+- **Project briefs survive the wipe** (`briefs`, `brief_receipts`): visitors of the website really
+  wrote them, and a brief whose mail still waits must reach the owner. The wipe empties the job
+  queue, so the nightly cleanup and every worker start queue a waiting brief's mail again. The seed
+  writes none: a seeded brief would be mailed.
 - **The blog survives the wipe.** `blog_posts` is in `KEPT_TABLES`, because the posts on the
   product's website (seedsaas.com for the template) are real, not demo data. So is
   `blog_slug_redirects`, a moved post's old addresses (#418), which references only `blog_posts`

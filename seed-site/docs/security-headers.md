@@ -118,7 +118,7 @@ approving an app ends in a redirect to that app.
 | `img-src`                                               | `'self'`, `data:`     | Always.                                                  |
 | `img-src`                                               | also `https:`         | On the blog's list and a post's page, in any language.   |
 | `frame-src`                                             | `'self'`, `https://www.youtube-nocookie.com` | On the home page and `/work/foodrazor`: their video opens in place. |
-| `frame-src`                                             | `'self'`, the `SCHEDULE_URL` origin | On `/book` and `/tools/mig`, with `SCHEDULE_URL` set: the booking calendar. |
+| `frame-src`                                             | `'self'`, the `SCHEDULE_URL` origin | On the home page (next to YouTube's), `/book` and `/tools/mig`, with `SCHEDULE_URL` set: the booking calendar. |
 | `script-src`, `connect-src`                             | also the Umami origin | With `MPA_UMAMI_ORIGIN` set ([Analytics](analytics.md)). |
 | `script-src`, `frame-src` | also `https://challenges.cloudflare.com` | With `TURNSTILE_SITE_KEY` set ([Bot check](bot-check.md)). |
 | `form-action`                                           | `'self'`              | Always.                                                  |
