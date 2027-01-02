@@ -1,7 +1,14 @@
 [Unit]
 Description=Check changed main on antonshubin.com
+# A GitHub read that came back empty (often its hourly request limit) exits 4. Try again every 15
+# minutes, and fail only after about two hours of it.
+StartLimitIntervalSec=2h
+StartLimitBurst=8
 
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/bash %h/.local/lib/anton-hourly.sh
 TimeoutStartSec=10min
+RestartForceExitStatus=4
+RestartMode=direct
+RestartSec=15min
