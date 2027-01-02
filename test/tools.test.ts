@@ -131,7 +131,10 @@ siteTest(
       const html = await site.html(`/tools/${t.slug}`)
       assert(
         // ts-libs shows one `deno add` line per package, checked in test/tools/ts-libs.test.ts.
-        t.slug === `ts-libs` || html.includes(t.registry!.install),
+        t.slug === `ts-libs` ||
+          html.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "").includes(
+            t.registry!.install,
+          ),
         `${t.slug} shows no install command`,
       )
       const copyButtons = count(html, /aria-label="Copy the install command/g)

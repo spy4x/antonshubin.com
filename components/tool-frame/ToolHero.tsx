@@ -37,7 +37,9 @@ export interface ToolHeroProps {
   children?: ComponentChildren
   /**
    * True puts `children` above the media on a phone, so a one-line install
-   * command is on the first screen (#507). From 1024px nothing moves.
+   * command is on the first screen (#507). From 1024px `lineFirst: true` keeps
+   * `children` in column 1 beside media, while `lineFirst: false` spans
+   * `children` below both columns so Tab order matches visual reading order.
    * Defaults to false, for a page whose first screen shows the clip
    * (preact-components) or whose line is long (mig's compose file).
    */

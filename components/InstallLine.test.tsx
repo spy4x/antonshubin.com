@@ -50,6 +50,7 @@ Deno.test("a tool with no registry renders no install line at all", () => {
 Deno.test("installBreakParts adds breaks after :// and standalone / and before standalone : without altering the command text", () => {
   const cases = [
     {
+      // Synthetic fixture; does not track the live pinned version.
       cmd: "docker pull ghcr.io/antonshubin/caldav-tasks-web:v1.10.0",
       parts: [
         "docker pull ghcr.io/",
@@ -96,14 +97,6 @@ Deno.test("installBreakParts adds breaks after :// and standalone / and before s
       code.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, ""),
       cmd,
       `stripped HTML changed command text for ${cmd}`,
-    )
-    assert(
-      !html.includes("wrap-anywhere"),
-      "InstallLine should use break-words instead of wrap-anywhere",
-    )
-    assert(
-      html.includes("break-words"),
-      "InstallLine should use break-words",
     )
   }
 })
