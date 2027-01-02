@@ -158,16 +158,18 @@ function ToolStanding(
             </p>
           )}
         </div>
-        <p class="border-t border-subtle px-6 py-4 text-muted">
-          {hasNotYet ? TOOL_WORDS.rest : TOOL_WORDS.notYetFooter}{" "}
-          <a
-            href={`https://github.com/${tool.repo}/issues`}
-            {...eventAttrs(`outbound`, { to: `issues`, item: slug, place: `body` })}
-            class={TEXT_LINK}
-          >
-            {TOOL_WORDS.openIssues}
-          </a>.
-        </p>
+        {tool.repo && (
+          <p class="border-t border-subtle px-6 py-4 text-muted">
+            {hasNotYet ? TOOL_WORDS.rest : TOOL_WORDS.notYetFooter}{" "}
+            <a
+              href={`https://github.com/${tool.repo}/issues`}
+              {...eventAttrs(`outbound`, { to: `issues`, item: slug, place: `body` })}
+              class={TEXT_LINK}
+            >
+              {TOOL_WORDS.openIssues}
+            </a>.
+          </p>
+        )}
       </Card>
     </Block>
   )
@@ -187,8 +189,8 @@ function Reasons(
 }
 
 /**
- * "Where it stands" beside the facts card from 1024px, then "Use it if" and "Skip it if". A tool
- * with none of those has the facts card alone, in a narrow column.
+ * "Where it stands" beside the facts card from 1024px, then "Use it if", "Skip it if" and
+ * "Posts about it". A tool with none of those has the facts card alone, in a narrow column.
  */
 export function ToolDetails(props: ToolDetailsProps): JSX.Element {
   const { tool, beside } = props
@@ -240,9 +242,28 @@ export function ToolDetails(props: ToolDetailsProps): JSX.Element {
         <ToolStanding slug={props.slug} tool={tool} />
         <ToolFacts {...props} />
       </div>
-      <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2">
+      <div class={`grid gap-x-8 gap-y-12 sm:grid-cols-2 ${tool.posts ? `lg:grid-cols-3` : ``}`}>
         {tool.useIf && <Reasons id="fit" heading={TOOL_WORDS.useIf} lines={tool.useIf} />}
         {tool.dontUseIf && <Reasons id="skip" heading={TOOL_WORDS.skipIf} lines={tool.dontUseIf} />}
+        {tool.posts && (
+          <Block id="posts" heading={TOOL_WORDS.posts}>
+            <ul class="mt-3 space-y-4">
+              {tool.posts.map((post) => (
+                <li key={post.href}>
+                  <Card data-story class="p-6">
+                    <a
+                      href={post.href}
+                      {...eventAttrs(`cta`, { place: `body`, target: post.href })}
+                      class={LINE_LINK}
+                    >
+                      {post.label}
+                    </a>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        )}
       </div>
     </div>
   )

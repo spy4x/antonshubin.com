@@ -5,6 +5,8 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
+import Dotfiles from "./routes/tools/dotfiles.tsx"
+import Issuemill from "./routes/tools/issuemill.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import PreactComponents from "./routes/tools/preact-components.tsx"
@@ -43,6 +45,8 @@ function site(
     .layout("*", view(Layout))
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
+    .route("/tools/dotfiles", { component: view(Dotfiles) })
+    .route("/tools/issuemill", { component: view(Issuemill) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/preact-components", { component: view(PreactComponents) })
@@ -124,6 +128,35 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/caldav-mcp", "/tools/mig", "/tools/preact-components"],
+  },
+  dotfiles: {
+    name: "My AI agent workflow",
+    h1: "My AI agent workflow",
+    title: "My AI agent workflow — Anton Shubin",
+    description: "How I check the code AI agents write and limit what they spend.",
+    h2: ["How a change gets through", "Where my rules came from", "What I check every week"],
+    nodes: [],
+    more: [],
+  },
+  issuemill: {
+    name: "Issuemill",
+    h1: "AI agents on real GitHub issues, with a reviewer and a daily budget.",
+    title: "Issuemill: AI coding agents on GitHub issues — Anton Shubin",
+    description:
+      "Issuemill runs Claude Code agents on your GitHub issues, on your own Linux machine. A second agent reviews every change before it merges, and a daily…",
+    h2: [
+      "What you get",
+      "How it fits with my other repos",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Posts about it",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareApplication"],
+    more: ["/tools/dotfiles", "/tools/seed", "/tools/pursekin"],
   },
   mig: {
     name: "mig",
@@ -290,7 +323,7 @@ describe("the tool pages", () => {
       expect(html).toContain(`property="og:url" content="${url}"`)
       expect(html).toContain(`property="og:type" content="article"`)
       expect(html).toContain(`property="og:image" content="${origin}/img/og/tools/${slug}.png"`)
-      const more = main.split(`id="more"`)[1]
+      const more = main.split(`id="more"`)[1] ?? ""
       expect([...more.matchAll(/href="(\/tools\/[^"]+)"/g)].map((m) => m[1])).toEqual(expected.more)
       expect(main).not.toContain("<video")
     })
@@ -328,6 +361,9 @@ describe("the tool pages", () => {
         .map((entry) => entry.href)
       expect(hrefs.filter((href) => href === `/tools/${slug}`)).toHaveLength(1)
     })
+
+    // A workflow page has no closing band, so no Book.
+    if (slug === "dotfiles") continue
 
     it(`${slug} has one Book only with a booking address, and none without it`, async () => {
       const book = /data-umami-event="book"/g
@@ -469,13 +505,20 @@ describe("the tool pages", () => {
     expect(text(main)).toContain("LicenceMIT")
   })
 
-  for (const path of ["/tools/financy", "/tools/financy/"]) {
-    it(`${path} moves to pursekin in one permanent hop that keeps the query`, async () => {
+  for (
+    const [path, slug] of [
+      ["/tools/financy", "pursekin"],
+      ["/tools/financy/", "pursekin"],
+      ["/tools/ringmaster", "issuemill"],
+      ["/tools/ringmaster/", "issuemill"],
+    ]
+  ) {
+    it(`${path} moves to ${slug} in one permanent hop that keeps the query`, async () => {
       for (const method of ["GET", "HEAD"]) {
         const response = await get(`${path}?a=1&a=%2F`, method)
         expect(response.status).toBe(301)
         expect(new URL(response.headers.get("location")!, origin).href)
-          .toBe(`${origin}/tools/pursekin?a=1&a=%2F`)
+          .toBe(`${origin}/tools/${slug}?a=1&a=%2F`)
       }
     })
   }

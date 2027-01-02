@@ -27,11 +27,13 @@ import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { handler as toolHandler } from "./routes/tools/[slug].tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
+import Issuemill from "./routes/tools/issuemill.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import PreactComponents from "./routes/tools/preact-components.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
 import TsLibs from "./routes/tools/ts-libs.tsx"
+import Dotfiles from "./routes/tools/dotfiles.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import DocsIndex from "./routes/[[lang]]/docs/index.tsx"
 import { handler as doc } from "./routes/[[lang]]/docs/[slug].tsx"
@@ -102,11 +104,13 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/:slug", { handler: caseHandler })
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
+    .route("/tools/issuemill", { component: view(Issuemill) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/preact-components", { component: view(PreactComponents) })
     .route("/tools/rostok", { component: view(Rostok) })
     .route("/tools/ts-libs", { component: view(TsLibs) })
+    .route("/tools/dotfiles", { component: view(Dotfiles) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolHandler })
     .route("/privacy", { component: view(Privacy) })
@@ -875,6 +879,8 @@ describe("the public website", () => {
         "/tools/air-quality-sensor",
         "/tools/caldav-mcp",
         "/tools/caldav-tasks-web",
+        "/tools/dotfiles",
+        "/tools/issuemill",
         "/tools/mig",
         "/tools/oko",
         "/tools/preact-components",
@@ -939,6 +945,8 @@ describe("the public website", () => {
       "/tools/air-quality-sensor": "2026-12-31T00:00:00.000Z",
       "/tools/caldav-mcp": "2026-12-31T00:00:00.000Z",
       "/tools/caldav-tasks-web": "2026-12-31T00:00:00.000Z",
+      "/tools/dotfiles": "2026-12-31T00:00:00.000Z",
+      "/tools/issuemill": "2026-12-31T00:00:00.000Z",
       "/tools/mig": "2026-12-31T00:00:00.000Z",
       "/tools/oko": "2026-12-31T00:00:00.000Z",
       "/tools/preact-components": "2026-12-31T00:00:00.000Z",

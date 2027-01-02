@@ -117,13 +117,29 @@ function Yourself(
  * catalog item's price or one sentence, then Book and the way to the offer or the services.
  */
 export function ToolBand(
-  { slug, tool, licence, scheduleUrl, installMethod, bandInstall }: {
+  {
+    slug,
+    tool,
+    licence,
+    scheduleUrl,
+    installMethod,
+    bandInstall,
+    yourself,
+    buildLine = TOOL_WORDS.buildLine,
+    buildLinks,
+  }: {
     slug: ToolSlug
     tool: ToolEntry
     licence?: string
     scheduleUrl?: string
     installMethod?: string
     bandInstall?: ComponentChildren
+    /** Replaces the "Use it yourself" column's body. */
+    yourself?: ComponentChildren
+    /** The "Have me build it" sentence of a tool without a catalog offer. */
+    buildLine?: string
+    /** Links after the offer or "Services" link. */
+    buildLinks?: ComponentChildren
   },
 ): JSX.Element {
   const offer = tool.catalogSlug ? requireOffer(tool.catalogSlug) : undefined
@@ -138,13 +154,15 @@ export function ToolBand(
       <div class="mt-6 grid gap-8 sm:grid-cols-2">
         <section aria-labelledby="use-yourself">
           <h3 id="use-yourself" class="text-xl font-semibold">{TOOL_WORDS.yourself}</h3>
-          <Yourself
-            slug={slug}
-            tool={tool}
-            licence={licence}
-            installMethod={installMethod}
-            bandInstall={bandInstall}
-          />
+          {yourself ?? (
+            <Yourself
+              slug={slug}
+              tool={tool}
+              licence={licence}
+              installMethod={installMethod}
+              bandInstall={bandInstall}
+            />
+          )}
         </section>
         <section aria-labelledby="have-me-build">
           <h3 id="have-me-build" class="text-xl font-semibold">{TOOL_WORDS.build}</h3>
@@ -157,7 +175,7 @@ export function ToolBand(
                 </p>
               </>
             )
-            : <p class="mt-2 text-muted">{TOOL_WORDS.buildLine}</p>}
+            : <p class="mt-2 text-muted">{buildLine}</p>}
           <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             {scheduleUrl && (
               <Button
@@ -177,6 +195,7 @@ export function ToolBand(
               {more.label}
               {ARROW}
             </a>
+            {buildLinks}
           </div>
         </section>
       </div>

@@ -177,9 +177,10 @@ describe(`the How I work page`, () => {
 
     expect(html.match(/href="[^"]*dotfiles[^"]*"/g)).toBeNull()
     expect(ai).not.toContain(`rules the agents work to are public`)
-    for (const href of [`/tools/ringmaster`, `/infrastructure`]) {
+    for (const href of [`/tools/issuemill`, `/infrastructure`]) {
       expect(ai, href).toContain(`href="${href}"`)
     }
+    expect(ai).toMatch(/href="\/tools\/issuemill"[^>]*>\s*Issuemill\s*<\/a>/)
     expect(ai).toContain(`data-why-not-just-ai-link`)
     expect(ai).toContain(`href="/why-not-just-ai"`)
     expect(ai).toContain(`I answer for the result`)
@@ -253,7 +254,7 @@ describe(`the How I work page's analytics events`, () => {
       `cta place=card target=/catalog`,
       `cta place=body target=/catalog/zero-to-production-saas-mvp`,
       `cta place=body target=/catalog/cto-advisory-retainer`,
-      `cta place=body target=/tools/ringmaster`,
+      `cta place=body target=/tools/issuemill`,
       `cta place=body target=/infrastructure`,
       `cta place=body target=/why-not-just-ai`,
       `cta place=body target=/why-not-just-ai#faq-hourly-while-ai-works`,

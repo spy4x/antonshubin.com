@@ -122,7 +122,7 @@ export const REVIEW_LINE =
 
 /** Anton's own tool that keeps the agents on task. */
 export const RINGMASTER_LINE =
-  `My own tool, Ringmaster, keeps the agents on task and their cost under control.`
+  `My own tool, Issuemill, keeps the agents on task and their cost under control.`
 
 /** How a change gets made, in order; the last step is the weekly promise. */
 export function processSteps(): string[] {
