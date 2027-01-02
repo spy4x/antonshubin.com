@@ -18,8 +18,26 @@ import {
   launchChromium,
   newPage,
   PARCHMENT,
+  rendered,
   settleTransitions,
 } from "./browser.ts"
+
+/**
+ * Watches the lightbox picture now on screen. The returned call resolves once
+ * that element has loaded or failed and the page has drawn what follows.
+ */
+async function watchPicture(page: Page): Promise<() => Promise<void>> {
+  const picture = (await page.$(".lightbox-image"))!
+  await picture.evaluate((el) => {
+    const end = () => el.setAttribute("data-ended", "")
+    el.addEventListener("load", end)
+    el.addEventListener("error", end)
+  })
+  return async () => {
+    await page.waitForFunction((el) => el.hasAttribute("data-ended"), picture)
+    await rendered(page)
+  }
+}
 
 /** Rule ids and offending markup of every axe-core WCAG 2 A/AA violation on the loaded page. */
 async function axeViolations(
@@ -654,7 +672,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           "auto",
         )
         await page.locator(".lightbox-image").click()
-        await page.waitForTimeout(300)
+        await rendered(page)
         assertEquals(await dialog.isVisible(), true, "the click closed it")
         assertEquals(await dialog.getByRole("region").count(), 0)
         assertEquals(
@@ -671,16 +689,22 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
         const page = await newPage(browser!, {
           viewport: { width: 1440, height: 900 },
         })
+        // Set in the capture phase, so the picture's own load handler has run
+        // by the next frame.
+        await page.addInitScript(() => {
+          document.addEventListener("load", (event) => {
+            if ((event.target as Element).matches?.(".lightbox-image")) {
+              Object.assign(globalThis, { __pictureLoaded: true })
+            }
+          }, true)
+        })
         const dialog = await open(
           page,
           `[data-lightbox]:has(img[src*="no-admin-ui"])`,
         )
-        await page.waitForFunction(() =>
-          document.querySelector<HTMLImageElement>(".lightbox-image")?.complete
-        )
+        await page.waitForFunction(() => "__pictureLoaded" in globalThis)
         assertEquals((await metrics(page)).width, 702)
-        // A fixed pause: the proof is that nothing appears.
-        await page.waitForTimeout(300)
+        await rendered(page)
         assertEquals(await dialog.getByRole("button").count(), 1)
         await page.close()
       },
@@ -706,15 +730,16 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
             document.querySelector(".lightbox-image")
           )
           const zoom = dialog.getByRole("button", { name: "Actual size" })
-          await page.waitForTimeout(300)
+          await rendered(page)
           assertEquals(await zoom.count(), 0, "a toggle before the load")
           assert(held.length, "the lightbox did not request the picture")
+          const ended = await watchPicture(page)
           for (const route of held) {
             await (outcome === "load" ? route.continue() : route.abort())
           }
           if (outcome === "load") await zoom.waitFor({ state: "visible" })
           else {
-            await page.waitForTimeout(300)
+            await ended()
             assertEquals(await zoom.count(), 0, "a toggle after a failed load")
           }
           await page.close()
@@ -740,6 +765,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           document.querySelector(".lightbox-image")
         )
         assert(held.length, "the lightbox did not request the picture")
+        const closedLoaded = await watchPicture(page)
         await page.keyboard.press("Escape")
         await dialog.waitFor({ state: "hidden" })
         await page.locator(`[data-lightbox]:has(img[src*="no-admin-ui"])`)
@@ -748,8 +774,7 @@ Deno.test("the post lightbox zooms a picture to its natural size by button, tap 
           document.querySelector<HTMLImageElement>(".lightbox-image")?.complete
         )
         for (const route of held) await route.continue()
-        // A fixed pause: the proof is that nothing appears.
-        await page.waitForTimeout(500)
+        await closedLoaded()
         assertEquals(
           await dialog.getByRole("button").evaluateAll((bs) =>
             bs.map((b) => b.textContent || b.getAttribute("aria-label"))
@@ -1385,8 +1410,10 @@ Deno.test("/blog keeps chips on one line at 390px, sticks newsletter at 1440px, 
       viewport: { width: 1440, height: 900 },
     })
     await desktop.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
-    await desktop.evaluate(() => globalThis.scrollTo(0, 1200))
-    await desktop.waitForTimeout(100)
+    await desktop.evaluate(() =>
+      globalThis.scrollTo({ top: 1200, behavior: "instant" })
+    )
+    await rendered(desktop)
     const newsletterBox = await desktop.locator(
       'section[aria-labelledby="newsletter-heading"]',
     ).boundingBox()

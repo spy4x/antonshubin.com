@@ -7,6 +7,7 @@ import { startSite } from "./harness.ts"
 import {
   launchChromium,
   newPage,
+  rendered,
   WAIT_MS,
   waitUntilHydrated,
   watchProblems,
@@ -18,6 +19,24 @@ const RAIL = '[data-e2e="rail-shell-top"] a[data-nav-search]'
 const SITE_INPUT = 'dialog[open] input[placeholder="Search the site…"]'
 
 /**
+ * Marks the document once the loader has handed over to the dialog: it drops
+ * its `focusin` listener there, and opens any waiting press in the same task.
+ */
+async function watchHandOn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const remove = document.removeEventListener.bind(document)
+    document.removeEventListener = (
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: boolean | EventListenerOptions,
+    ) => {
+      if (type === "focusin") Object.assign(globalThis, { __handedOn: true })
+      remove(type, listener, options)
+    }
+  })
+}
+
+/**
  * A desktop page that records CSP violations, with the module held back; `end`
  * is what releasing it does.
  */
@@ -26,6 +45,7 @@ async function heldPage(
   end: "continue" | "abort" = "continue",
 ) {
   const page = await newPage(browser, { viewport: DESKTOP })
+  await watchHandOn(page)
   await page.addInitScript(() => {
     const seen: string[] = []
     Object.assign(globalThis, { __csp: seen })
@@ -57,7 +77,10 @@ async function mounted(page: Page): Promise<void> {
     { timeout: WAIT_MS },
   )
   // The hand-on follows the stylesheet's load event.
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 100)))
+  await page.waitForFunction(() => "__handedOn" in globalThis, undefined, {
+    timeout: WAIT_MS,
+  })
+  await rendered(page)
 }
 
 /** Releases the module, then checks that one site search dialog opened. */
@@ -66,6 +89,12 @@ async function opensOnce(page: Page, release: () => void): Promise<void> {
   release()
   await mounted(page)
   await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
+  // The library focuses its field after showing it: keys go there from then on.
+  await page.waitForFunction(
+    (selector) => document.activeElement?.matches(selector),
+    SITE_INPUT,
+    { timeout: WAIT_MS },
+  )
   assertEquals(await page.locator("dialog[open]").count(), 1)
   assertEquals(
     await page.evaluate(() => (globalThis as { __csp?: string[] }).__csp),
@@ -92,6 +121,7 @@ Deno.test("search adds no JavaScript request before a page has loaded", async ()
       assertEquals(preloads, [], `${path}: modulepreload`)
 
       const page = await newPage(browser, { viewport: DESKTOP })
+      await watchHandOn(page)
       // Slow images put `load` well after the parser is done.
       await page.route("**/img/**", async (route) => {
         await new Promise((done) => setTimeout(done, 500))
@@ -250,6 +280,7 @@ Deno.test("pages with islands still hydrate them beside search", async () => {
   const browser = await launchChromium()
   try {
     const page = await newPage(browser, { viewport: DESKTOP })
+    await watchHandOn(page)
     for (
       const [path, island] of [
         ["/", "[data-home-video]"],
@@ -299,7 +330,10 @@ async function fail(page: Page, release: () => void): Promise<void> {
   await page.evaluate(async () => {
     const root = document.querySelector<HTMLElement>("[data-site-search]")!
     await import(root.dataset.module!).catch(() => {})
-    await new Promise((done) => setTimeout(done, 100))
+    // The loader sees the failure in this task, so a task later any page it
+    // asks for is requested, and that request precedes this one.
+    await new Promise((done) => setTimeout(done))
+    await fetch("/robots.txt")
   })
 }
 
@@ -498,7 +532,12 @@ Deno.test("the dialog waits for its stylesheet, but not for ever", () =>
       release()
       await asked.promise
       if (stylesheet === "late") {
-        await page.waitForTimeout(300)
+        // The dialog is rendered, and would be open by now without the wait.
+        await page.locator("[data-site-search] dialog").first().waitFor({
+          state: "attached",
+          timeout: WAIT_MS,
+        })
+        await rendered(page)
         assertEquals(await page.locator("dialog[open]").count(), 0)
         gate.resolve()
       }
@@ -714,10 +753,10 @@ async function opensWithStylesheet(page: Page, release: () => void) {
     timeout: WAIT_MS,
   })
   await page.keyboard.press("Control+k")
-  await page.waitForTimeout(200)
+  await rendered(page)
   assertEquals(await page.locator("dialog[open]").count(), 0, "Ctrl+K")
   await page.locator(RAIL).click()
-  await page.waitForTimeout(200)
+  await rendered(page)
   assertEquals(await page.locator("dialog[open]").count(), 0, "a click")
   release()
   await page.locator(SITE_INPUT).waitFor({ timeout: WAIT_MS })
@@ -747,8 +786,14 @@ Deno.test("a press during the stylesheet wait fetches the dialog's code", () =>
     page.on("request", (request) => requests.push(request.url()))
     await page.goto(`${origin}/about`)
     await stylesheet.asked
-    // Long enough for the render, and for a fetch that nobody asked for.
-    await page.waitForTimeout(1000)
+    // After the render, a fetch nobody asked for would have left the page
+    // before this one.
+    await page.locator("[data-site-search] button").first().waitFor({
+      state: "attached",
+      timeout: WAIT_MS,
+    })
+    await rendered(page)
+    await page.evaluate(() => fetch("/robots.txt"))
     assertEquals(
       requests.filter((url) => url.endsWith(chunk)),
       [],

@@ -7,7 +7,7 @@
 //
 // Runs under `deno task test:browser` (its own -A task).
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
-import type { Browser } from "playwright"
+import type { Browser, Locator } from "playwright"
 import { startSite } from "./harness.ts"
 import {
   launchChromium,
@@ -23,6 +23,22 @@ import { POST_READ_MIN_MS } from "../islands/PostRead.tsx"
 
 /** The privacy page's opt-out toggle, which does nothing until it hydrates. */
 const OPT_OUT_BUTTON = "[data-analytics-opt-out] button"
+
+/**
+ * Returns once the page's observers have seen where `marker` is now. A new
+ * IntersectionObserver reports at the browser's next rendering, which the fake
+ * clock does not drive, and after every observer made before it.
+ */
+const observed = (marker: Locator) =>
+  marker.evaluate((el) =>
+    new Promise<void>((done) => {
+      const observer = new IntersectionObserver(() => {
+        observer.disconnect()
+        done()
+      })
+      observer.observe(el)
+    })
+  )
 
 Deno.test("a post counts as read once, only after its end was on screen and 15 s passed", async () => {
   const slug = blogArticles[0].slug
@@ -67,12 +83,10 @@ Deno.test("a post counts as read once, only after its end was on screen and 15 s
           .length > 0
       )
       // Away from the end and back again is the same view: still one.
-      // The observer reports on the browser's next rendering, which the fake
-      // clock does not drive, so each scroll gets real time.
       await page.evaluate(() => globalThis.scrollTo(0, 0))
-      await page.waitForTimeout(500)
+      await observed(marker)
       await marker.scrollIntoViewIfNeeded()
-      await page.waitForTimeout(500)
+      await observed(marker)
       await page.clock.runFor(POST_READ_MIN_MS)
       assertEquals(await trackedCalls(page), [["post-read", { item: slug }]])
     } finally {
@@ -101,9 +115,7 @@ Deno.test("reaching the end of a post early counts it read only once 15 s have p
       })
       await page.clock.runFor(1000)
       await page.locator("[data-post-end]").scrollIntoViewIfNeeded()
-      // The observer reports on the browser's next rendering, which the fake
-      // clock does not drive: give it real time.
-      await page.waitForTimeout(500)
+      await observed(page.locator("[data-post-end]"))
       await page.clock.runFor(1000)
       assertEquals(await trackedCalls(page), [], "counted before 15 s")
       await page.clock.runFor(POST_READ_MIN_MS)

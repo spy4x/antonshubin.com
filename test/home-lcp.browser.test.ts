@@ -7,7 +7,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium, newPage } from "./browser.ts"
+import { launchChromium, newPage, rendered, WAIT_MS } from "./browser.ts"
 
 for (const width of [390, 1440]) {
   Deno.test(`no element of a home section that skips layout is clipped by its box at ${width}px`, async () => {
@@ -33,7 +33,16 @@ for (const width of [390, 1440]) {
         await page.locator(sel).evaluate((s) =>
           s.scrollIntoView({ block: "start" })
         )
-        await page.waitForTimeout(100)
+        // Skipped content reports itself invisible until the section is drawn.
+        await page.waitForFunction(
+          (selector) =>
+            document.querySelector(`${selector} *`)!.checkVisibility({
+              contentVisibilityAuto: true,
+            }),
+          sel,
+          { timeout: WAIT_MS },
+        )
+        await rendered(page)
         clipped.push(
           ...await page.evaluate((selector) => {
             const section = document.querySelector(selector)!

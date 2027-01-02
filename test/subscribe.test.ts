@@ -54,7 +54,9 @@ Deno.test("refuses a subscribe post without the honeypot field or with it filled
       for (let i = 0; i < 100 && relay.connections() < 1; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      // The server exits only once every send it started has ended, so a
+      // bot's mail is counted by now.
+      await site.stop()
       assertEquals(relay.connections(), 1)
     } finally {
       await site.stop()
