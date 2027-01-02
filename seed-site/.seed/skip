@@ -108,6 +108,15 @@ docs/screenshots/admin-video.ts
 docs/screenshots/screencast.ts
 e2e/mpa/admin.mpa.ts
 e2e/mpa/features.mpa.ts
+apps/mpa/catalog.ts
+apps/mpa/catalog.test.ts
+apps/mpa/tracking-links.test.ts
+apps/mpa/components/catalog.tsx
+apps/mpa/routes/[[lang]]/catalog/index.tsx
+apps/mpa/routes/[[lang]]/catalog/[category].tsx
+apps/mpa/routes/[[lang]]/[category]/[slug].tsx
+apps/mpa/routes/catalog/photos/[id]/[file].ts
+apps/mpa/routes/s/[code].ts
 apps/mpa/media/video/admin-panel.mp4
 apps/mpa/media/video/admin-panel.webm
 apps/mpa/media/video/offline-loop-dark.mp4

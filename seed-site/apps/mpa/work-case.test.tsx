@@ -143,12 +143,19 @@ describe(`a client case page`, () => {
       expect(html.includes(`data-case-status`)).toBe(projectStatus(requireProject(slug)) !== null)
     })
 
-    it(`/work/${slug} offers Book and no catalog or brief link`, async () => {
+    it(`/work/${slug} links the matching service and the brief, as the old site did`, async () => {
       const html = await page(slug)
+      const service = requireProject(slug).catalogSlug
+      const anchors = [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
 
       expect(html).toContain(`data-primary-cta`)
-      expect(strip(html)).not.toContain(`Similar work today`)
-      expect(strip(html)).not.toContain(BRIEF_LABEL)
+      // The fact card and the closing band each link the service; a project without one neither.
+      expect(anchors.filter((a) => a.includes(`data-catalog-link="${service}"`)).length)
+        .toBe(service ? 2 : 0)
+      expect(strip(html).match(/Similar work today: /g)?.length ?? 0).toBe(service ? 2 : 0)
+      const brief = service ? `/book?service=${service}#brief` : `/book#brief`
+      expect(anchors.filter((a) => a.includes(`href="${brief}"`)).length).toBe(1)
+      expect(strip(html)).toContain(BRIEF_LABEL)
     })
   }
 

@@ -1,7 +1,6 @@
 import { COMPANY } from "./about.ts"
-import { BOOK_HREF, BOOK_LABEL, type Testimonial as CardTestimonial, UPWORK_URL } from "./home.ts"
-import { formatPeriod, requireProject } from "./projects.ts"
-import { TESTIMONIALS, visibleTestimonials } from "./testimonials.ts"
+import { BOOK_HREF, BOOK_LABEL, type Testimonial as CardTestimonial } from "./home.ts"
+import { cardTestimonial, TESTIMONIALS, visibleTestimonials } from "./testimonials.ts"
 
 /** The booking page's address. */
 export const BOOK_PATH = BOOK_HREF
@@ -50,18 +49,5 @@ export const BOOK_TESTIMONIAL_ID = `connectful-2`
 export function bookTestimonial(): CardTestimonial {
   const found = visibleTestimonials(TESTIMONIALS.filter(({ id }) => id === BOOK_TESTIMONIAL_ID))[0]
   if (!found) throw new Error(`content/book.ts: no visible testimonial "${BOOK_TESTIMONIAL_ID}"`)
-  const project = requireProject(found.projectSlug)
-  return {
-    id: found.id,
-    rating: found.rating,
-    excerpt: found.excerpt,
-    sourceHref: found.sourceHref ?? UPWORK_URL,
-    project: {
-      slug: project.slug,
-      title: project.title,
-      period: project.period ? formatPeriod(project.period) : ``,
-      client: project.madeForName ?? ``,
-      clientHref: project.madeForURL,
-    },
-  }
+  return cardTestimonial(found)
 }

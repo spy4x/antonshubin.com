@@ -8,6 +8,7 @@
  * @module
  */
 import { type FunctionComponent, h } from "preact"
+import { catalogItems, catalogPath } from "./content/catalog.ts"
 import { renderToString } from "preact-render-to-string"
 import { createIndex, type SearchEntry, type SearchIndex } from "@spy4x/search"
 import type { Language } from "@domain/identity"
@@ -41,7 +42,12 @@ const SKIPPED_HEADINGS: ReadonlySet<string> = new Set([`cta-title`])
  * Words people search by that a page or section does not use, keyed by the page's path or by
  * `<path>#<heading id>`, each on the entry that answers it.
  */
-export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = {}
+export const SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  catalogItems.flatMap(({ slug, searchAliases = [], searchKeywords = [] }) => {
+    const words = [...searchAliases, ...searchKeywords]
+    return words.length > 0 ? [[catalogPath(slug), words]] : []
+  }),
+)
 
 /** One section a page renders: its heading's id and text, and the text up to the next heading. */
 export interface PageSection {

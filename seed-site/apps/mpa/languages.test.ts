@@ -10,7 +10,6 @@ import { isSiteLanguage, LANGUAGES, SITE_LANGUAGES, siteLanguage, sitePath } fro
 import { handler as confirmPage } from "./routes/[[lang]]/subscribe/confirm.ts"
 import type { MpaConfig } from "./config.ts"
 import type { State } from "./utils.ts"
-import { catalogPrice } from "./components/catalog.tsx"
 
 const config: MpaConfig = {
   apiUrl: "http://api:8000",
@@ -221,10 +220,6 @@ describe("a page's head in each language", () => {
     expect(html).toContain(`<link rel="canonical" href="${site}/privacy"`)
     expect(html).toContain(`<meta property="og:locale" content="en_US"`)
     expect(html).toContain(`<title>Privacy — Anton Shubin`)
-  })
-
-  it("ends only a right-to-left price with a left-to-right mark", () => {
-    expect(catalogPrice(8000, `EUR`, `ar`, { decimals: 0 })).toBe(`\u200f8,000\u00a0\u20ac\u200e`)
   })
 })
 

@@ -39,6 +39,8 @@ import { handler as subscribe } from "./routes/[[lang]]/subscribe/index.ts"
 import { handler as theme } from "./routes/theme.js.ts"
 import { handler as sitemap } from "./routes/sitemap.xml.ts"
 import { handler as llms } from "./routes/llms.txt.ts"
+import CatalogIndex from "./routes/catalog/index.tsx"
+import { handler as service } from "./routes/catalog/[slug].tsx"
 import { handler as unsubscribe } from "./routes/[[lang]]/unsubscribe.ts"
 import { pageMiddleware } from "./middleware.ts"
 // Seed's own site: see docs/start-a-product.md
@@ -87,6 +89,8 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/infrastructure", { component: view(Infrastructure) })
     .route("/work", { component: view(Work) })
     .route("/tools", { component: view(Tools) })
+    .route("/catalog", { component: view(CatalogIndex) })
+    .get("/catalog/:slug", service.GET!)
     .route("/work/connectful", { component: view(Connectful) })
     .route("/work/sogroya", { component: view(Sogroya) })
     .route("/work/roley", { component: view(Roley) })
@@ -223,7 +227,7 @@ describe("the public website", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
   })
 
-  it("keeps every title within 60 characters, a tool page within 70, and naming the site once, a case page at most once, and every description within 155", async () => {
+  it("keeps every title within 60 characters, a tool or catalog page within 70, and naming the site once, a case page at most once, and every description within 155", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
       const title = html.match(/<title>([^<]*)<\/title>/)![1].replaceAll("&#39;", "'").replaceAll(
@@ -232,8 +236,9 @@ describe("the public website", () => {
       )
       const description = metaContent(html, "description")!
 
-      // A tool page keeps the live site's title, which search engines already list.
-      const most = path.startsWith("/tools/") ? 70 : 60
+      // A tool or catalog page may run to 70 characters, because the live site's titles are longer.
+      // Two catalog titles are still shortened to fit.
+      const most = /^\/(tools\/|catalog)/.test(path) ? 70 : 60
       expect(title.length, `${path}: ${title}`).toBeLessThanOrEqual(most)
       const names = title.split(SITE_NAME).length - 1
       // A case page whose headline leaves no room for the site's name does without it.
@@ -340,13 +345,14 @@ describe("the public website", () => {
   }
 
   it("calls 2FA, groups and per-member billing by one name, the app's, on every page", async () => {
-    // The home, about, why not just AI, how I work, work and client project pages are the author's
-    // own, about his team and services, not the app.
+    // The home, about, why not just AI, how I work, work, client project and catalog pages are the
+    // author's own, about his team and services, not the app.
     for (
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
         path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
-        path !== "/privacy" && path !== "/book" && path !== "/tools"
+        path !== "/privacy" && path !== "/book" && path !== "/tools" &&
+        !path.startsWith("/catalog")
       )
     ) {
       const { html } = await page(path)
@@ -389,6 +395,11 @@ describe("the public website", () => {
 
   it("describes Seed as one product, with one id that the pages about it point at", async () => {
     const projectIds = new Set<string>()
+    const serviceIds = new Set<string>()
+    for (const { path } of SITE_PAGES.filter(({ path }) => path.startsWith("/catalog/"))) {
+      const { defined } = graphIds(jsonLdGraph((await page(path)).html))
+      for (const id of defined) if (id.endsWith("#service")) serviceIds.add(id)
+    }
     for (const { path } of SITE_PAGES.filter(({ path }) => path.startsWith("/work/"))) {
       const { defined } = graphIds(jsonLdGraph((await page(path)).html))
       for (const id of defined) if (id.endsWith("#project")) projectIds.add(id)
@@ -399,6 +410,8 @@ describe("the public website", () => {
       defined.add(`${site}/#website`)
       // The work page lists the project nodes that the project pages define.
       if (path === "/work") projectIds.forEach((id) => defined.add(id))
+      // The catalog page lists the service nodes that the service pages define.
+      if (path === "/catalog") serviceIds.forEach((id) => defined.add(id))
       // The infrastructure page mentions the tool pages' nodes, which come with the tools pages.
       if (path === "/infrastructure") {
         for (const id of referenced) if (id.endsWith(`#tool`)) defined.add(id)
@@ -610,6 +623,11 @@ describe("the public website", () => {
         "/work/sajari",
         "/work/code-review",
         "/book",
+        "/catalog",
+        "/catalog/strategy-call",
+        "/catalog/codebase-health-audit",
+        "/catalog/zero-to-production-saas-mvp",
+        "/catalog/cto-advisory-retainer",
         "/how-i-work",
         "/infrastructure",
         "/subscribe",
@@ -660,6 +678,11 @@ describe("the public website", () => {
       "/tools/ts-libs": "2026-12-31T00:00:00.000Z",
       "/tools/zond": "2026-12-31T00:00:00.000Z",
       "/book": "2026-12-20T00:00:00.000Z",
+      "/catalog": "2027-01-02T00:00:00.000Z",
+      "/catalog/strategy-call": "2027-01-02T00:00:00.000Z",
+      "/catalog/codebase-health-audit": "2027-01-02T00:00:00.000Z",
+      "/catalog/zero-to-production-saas-mvp": "2027-01-02T00:00:00.000Z",
+      "/catalog/cto-advisory-retainer": "2027-01-02T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",
       "/subscribe": "2026-10-30T00:00:00.000Z",

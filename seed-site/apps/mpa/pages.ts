@@ -7,6 +7,8 @@ import { HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED } from "./routes/[[lang]]/how-i-wor
 import { INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED } from "./routes/[[lang]]/infrastructure.tsx"
 import { HOME_UPDATED, homeHead } from "./routes/index.tsx"
 import { BOOK_PATH, BOOK_UPDATED, bookHead } from "./content/book.ts"
+import { catalogItems, catalogPath } from "./content/catalog.ts"
+import { CATALOG_HEAD, CATALOG_PATH, CATALOG_UPDATED, serviceHead } from "./content/catalog-page.ts"
 import { caseDescription, caseTitle } from "./content/case-page.ts"
 import { requireProject } from "./content/projects.ts"
 import { TOOL_PAGE_UPDATED, TOOL_PAGES, toolHead } from "./content/tool-page.ts"
@@ -96,6 +98,10 @@ export const SITE_PAGES: readonly SitePage[] = [
   sitePage(workHref(`sajari`), caseHead(`sajari`), WORK_UPDATED, true),
   sitePage(workHref(`code-review`), caseHead(`code-review`), WORK_UPDATED, true),
   sitePage(BOOK_PATH, bookHead(true), BOOK_UPDATED, true),
+  sitePage(CATALOG_PATH, CATALOG_HEAD, CATALOG_UPDATED, true),
+  ...catalogItems.map(({ slug }) =>
+    sitePage(catalogPath(slug), serviceHead(slug), CATALOG_UPDATED, true)
+  ),
   sitePage(`/how-i-work`, HOW_I_WORK_HEAD, HOW_I_WORK_UPDATED, true),
   sitePage(`/infrastructure`, INFRASTRUCTURE_HEAD, INFRASTRUCTURE_UPDATED, true),
   sitePage(`/subscribe`, subscribeHead, SUBSCRIBE_UPDATED),

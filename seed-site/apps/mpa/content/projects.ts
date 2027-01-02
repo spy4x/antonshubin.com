@@ -583,3 +583,10 @@ export function projectScreenshots(
     }
   })
 }
+
+/** Up to `count` client projects sold under the service `slug`, highlights first. */
+export function projectsForCatalog(slug: string, count = 3): Project[] {
+  return [...highlightProjects(), ...archiveProjects()]
+    .filter((p) => p.catalogSlug === slug)
+    .slice(0, count)
+}
