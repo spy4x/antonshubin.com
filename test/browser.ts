@@ -148,10 +148,23 @@ export function newPage(
  * a click that must hit its target, a focus move. Playwright's own default is
  * 30 s, but a bare 2-5 s on one call is what failed under CPU load: the page
  * was only slow, and the timeout threw, so the test's `finally` closed the
- * browser mid-wait. Use this for any wait on an expected event; a wait that
- * proves something does NOT happen is a fixed sleep, not a timeout.
+ * browser mid-wait. Use this for any wait on an expected event. A proof that
+ * something does NOT happen waits for a later event instead (`rendered`).
  */
 export const WAIT_MS = 30_000
+
+/**
+ * Returns once the page has drawn two more frames, each followed by a task of
+ * its own: what the last action changed is laid out, and Preact's effects,
+ * which follow a frame, have run. For a check that nothing happens.
+ */
+export function rendered(page: Page): Promise<void> {
+  return page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame++) {
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+    }
+  })
+}
 
 /**
  * Starts recording what can stop a page from hydrating: uncaught script

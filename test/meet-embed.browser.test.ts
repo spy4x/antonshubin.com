@@ -303,13 +303,10 @@ Deno.test("the booking iframe takes the height from mig's first and only message
         'iframe[title="Schedule a call with Anton Shubin"]',
       )
       await frame.waitFor({ state: "attached" })
-      // The stub's single message is posted during its parse, so it is on its
-      // way by the frame's `load`; one more second lets it land before we look.
-      await page.frameLocator(
-        'iframe[title="Schedule a call with Anton Shubin"]',
-      )
-        .locator("body").waitFor()
-      await page.waitForTimeout(1000)
+      // The first valid message makes the frame ready. A frame that missed it
+      // never is, and the assertions below say so.
+      await page.locator('[data-meet-embed="ready"]')
+        .waitFor({ timeout: WAIT_MS }).catch(() => {})
 
       const height = await frame.evaluate((el) =>
         parseInt(getComputedStyle(el).height, 10)

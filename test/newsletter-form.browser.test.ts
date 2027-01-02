@@ -109,6 +109,7 @@ Deno.test("the newsletter form keeps a non-JSON server error until an edit, and 
           route.fulfill(answers[Math.min(posts++, answers.length - 1)]),
       )
       const problems = watchProblems(page, site.origin)
+      await page.clock.install()
       await page.goto(`${site.origin}/blog`, { waitUntil: "networkidle" })
       await waitUntilHydrated(page, "[data-newsletter-ask] form", problems)
       const form = page.locator("[data-newsletter-ask] form")
@@ -123,7 +124,7 @@ Deno.test("the newsletter form keeps a non-JSON server error until an edit, and 
         text,
         "Could not subscribe right now. Please try again later.",
       )
-      await page.waitForTimeout(PAST_OLD_TIMER_MS)
+      await page.clock.runFor(PAST_OLD_TIMER_MS)
       assert(await alert.isVisible(), "the error vanished on its own")
       assertEquals(await field.inputValue(), "reader@example.com")
       assert(await field.isEditable())
@@ -134,7 +135,7 @@ Deno.test("the newsletter form keeps a non-JSON server error until an edit, and 
       await form.getByRole("button", { name: "Subscribe" }).click()
       const done = form.getByText("Check your inbox to confirm your address.")
       await done.waitFor({ timeout: WAIT_MS })
-      await page.waitForTimeout(PAST_OLD_TIMER_MS)
+      await page.clock.runFor(PAST_OLD_TIMER_MS)
       assert(await done.isVisible(), "the success note was wiped")
       assert(
         await form.getByRole("status").getByText("reader@example.org")

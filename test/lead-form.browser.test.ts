@@ -18,6 +18,7 @@ import {
   launchChromium,
   newPage,
   recordUmami,
+  rendered,
   ringSides,
   trackedCalls,
   WAIT_MS,
@@ -34,9 +35,6 @@ import { handler } from "../routes/api/lead.ts"
 import { fakeRelay, fakeSender, recordingLog } from "./fake-mail.ts"
 
 const FOCUS_TIMEOUT_MS = WAIT_MS
-// Longer than the panels' 500ms CSS transition, so the scroll sampler below
-// keeps recording past the point where a scroll jump would show up.
-const SCROLL_SAMPLE_WINDOW_MS = 700
 const SUBMIT_SELECTOR = '[data-lead-form] button[type="submit"]'
 
 /** Opens `url` and waits until the lead form enables submission. */
@@ -92,29 +90,36 @@ async function clickSubmitButtonWithoutScrolling(page: Page): Promise<void> {
 }
 
 /**
- * Starts sampling `window.scrollY` on every animation frame, for
- * `SCROLL_SAMPLE_WINDOW_MS`, into `window.__scrollSamples`. Call right
+ * Starts sampling `window.scrollY` on every animation frame, until
+ * `readScrollSamples()`, into `window.__scrollSamples`. Call right
  * before the click so the very first frames — where an unguarded `.focus()`
  * yanks the page down as the still-collapsed success panel is scrolled into
  * view — are captured.
  */
 function startScrollSampling(page: Page): Promise<void> {
-  return page.evaluate((windowMs) => {
+  return page.evaluate(() => {
     const samples: number[] = []
     ;(globalThis as unknown as { __scrollSamples: number[] }).__scrollSamples =
       samples
-    const start = performance.now()
     const tick = () => {
       samples.push(globalThis.scrollY)
-      if (performance.now() - start < windowMs) {
-        requestAnimationFrame(tick)
-      }
+      requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
-  }, SCROLL_SAMPLE_WINDOW_MS)
+  })
 }
 
-function readScrollSamples(page: Page): Promise<number[]> {
+/**
+ * The samples up to the end of the panels' CSS transitions, past which no
+ * scroll jump can follow.
+ */
+async function readScrollSamples(page: Page): Promise<number[]> {
+  await page.waitForFunction(
+    () => !document.getAnimations().some((a) => a instanceof CSSTransition),
+    undefined,
+    { timeout: WAIT_MS },
+  )
+  await rendered(page)
   return page.evaluate(() =>
     (globalThis as unknown as { __scrollSamples: number[] }).__scrollSamples
   )
@@ -187,7 +192,6 @@ Deno.test("lead form announces success, swaps inert panels, and does not scroll"
       // (mutation: drop preventScroll) at all three sizes the bug was found
       // at — 1280x720, 1280x800, 390x844 — and confirmed silent on main and
       // on the fixed code.
-      await page.waitForTimeout(SCROLL_SAMPLE_WINDOW_MS)
       const scrollSamples = await readScrollSamples(page)
       assert(
         scrollSamples.length > 0,
@@ -776,7 +780,9 @@ Deno.test("a brief posts how long the page was open, whatever the wall clock say
         return route.fulfill({ status: 200, body: "{}" })
       })
       await openLeadForm(page, `${site.origin}/book`)
-      await page.waitForTimeout(500)
+      // The page has been open 500 ms by its own clock, which the fake wall
+      // clock above does not move.
+      await page.waitForFunction(() => performance.now() >= 500)
       await submitBrief(page)
       const elapsed = posted[0]._elapsed as number
       // Under the 60 s a slow machine could take, far under the clock's skew.

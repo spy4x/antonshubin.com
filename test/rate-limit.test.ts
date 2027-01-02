@@ -137,12 +137,14 @@ Deno.test("one address asked for by seven clients is sent three confirmation mai
       assertEquals(answers, Array(7).fill({ status: 200, body: { ok: true } }))
 
       // Another address is still mailed. Mail goes out after the answer, so
-      // this fourth connection also shows the relay has caught up (10 s cap).
+      // wait for this fourth connection (10 s cap).
       assertEquals(await subscribe(8, "reader@example.com"), answers[0])
       for (let i = 0; i < 100 && relay.connections() < 4; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      // The server exits only once every send it started has ended, so a
+      // mail too many is counted by now.
+      await site.stop()
       assertEquals(relay.connections(), 4)
     } finally {
       await site.stop()
@@ -190,11 +192,12 @@ Deno.test("the site sends at most 30 confirmation mails an hour across all addre
       assertEquals(answers, Array(31).fill({ status: 200, body: { ok: true } }))
 
       // Mail goes out after the answer: wait for 30 connections (10 s cap),
-      // then long enough for a 31st to show.
+      // then stop the server, which exits only once every send it started has
+      // ended, so a 31st is counted by now.
       for (let i = 0; i < 100 && relay.connections() < 30; i++) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      await site.stop()
       assertEquals(relay.connections(), 30)
     } finally {
       await site.stop()

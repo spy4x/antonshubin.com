@@ -11,7 +11,7 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0"
 import type { Browser } from "playwright"
 import { startSite } from "./harness.ts"
-import { launchChromium } from "./browser.ts"
+import { launchChromium, rendered } from "./browser.ts"
 import { corePages } from "../lib/pages.ts"
 
 const SETTLE_MS = 2_500
@@ -37,14 +37,38 @@ Deno.test("a first visit never reloads, registers a worker or requests another p
     let loads = 0
     page.on("load", () => loads++)
 
-    const res = await page.goto(`${site.origin}/book`, { waitUntil: "load" })
+    // A call to register() is recorded at once, whenever the worker arrives,
+    // and the fake clock fires any timer that would make that call late.
+    await page.addInitScript(() => {
+      const calls: string[] = []
+      Object.assign(globalThis, { __registered: calls })
+      const container = navigator.serviceWorker
+      const register = container.register.bind(container)
+      container.register = (url, options) => {
+        calls.push(String(url))
+        return register(url, options)
+      }
+    })
+    await page.clock.install()
+
+    const res = await page.goto(`${site.origin}/book`, {
+      waitUntil: "networkidle",
+    })
     // A 404 page would pass every check below, so the visit must land.
     assertEquals(res?.status(), 200, "the booking page did not load")
     await page.evaluate(() => {
       ;(globalThis as unknown as { visitorState: string }).visitorState = "kept"
     })
-    await page.waitForTimeout(SETTLE_MS)
+    await page.clock.runFor(SETTLE_MS)
+    await rendered(page)
 
+    assertEquals(
+      await page.evaluate(() =>
+        (globalThis as unknown as { __registered: string[] }).__registered
+      ),
+      [],
+      "the page registered a service worker",
+    )
     assertEquals(loads, 1, "the first visit reloaded itself")
     assertEquals(documents, ["/book"], "another page was requested")
     assertEquals(scripts, [], "the page asked for a service worker")

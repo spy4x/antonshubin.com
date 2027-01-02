@@ -178,17 +178,31 @@ Deno.test("the /pay copy button says Copy failed and leaves the clipboard alone 
 Deno.test("the /pay copy button holds Copied for the full 3 seconds after the last of two quick presses", async () => {
   await withPage("async-ok", "/pay", async (page) => {
     const button = evmButton(page)
+    const copiedState = button.filter({ hasText: "Copied" })
+    await pauseClock(page)
     await button.click()
-    await page.waitForTimeout(2000)
-    const second = await page.evaluate(() => performance.now())
+    await copiedState.waitFor({ timeout: WAIT_MS })
+    await page.clock.runFor(2000)
     await button.click()
+    await copiedState.waitFor({ timeout: WAIT_MS })
+    await page.clock.runFor(2900)
+    assertEquals(
+      await copiedState.count(),
+      1,
+      "Copied did not last 2900 ms after the second press",
+    )
+    await page.clock.runFor(200)
     await button.filter({ hasText: "Copy EVM address" }).waitFor({
       timeout: WAIT_MS,
     })
-    const held = await page.evaluate((t) => performance.now() - t, second)
-    assert(held >= 2900, `Copied held ${held} ms after the second press`)
   })
 })
+
+/** Stops the page's timers: from here they move only by `page.clock.runFor()`. */
+async function pauseClock(page: Page): Promise<void> {
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 60_000)
+}
 
 /**
  * Presses the copy buttons `selector` matches one by one, and returns those
@@ -346,19 +360,25 @@ Deno.test("a post's code Copy button holds Copied for the full 3 seconds after t
     "/blog/building-mcp-servers-with-deno",
     async (page) => {
       const button = page.locator(".blog-content [data-copy-code]").first()
+      const handle = await button.elementHandle()
+      const reads = (text: string) =>
+        page.waitForFunction(
+          ([b, t]) => (b as Element).textContent === t,
+          [handle, text] as const,
+          { timeout: WAIT_MS },
+        )
+      await pauseClock(page)
       await button.click()
-      await page.waitForTimeout(2000)
-      const second = await page.evaluate(() => performance.now())
+      await reads("Copied")
+      await page.clock.runFor(2000)
       await button.click()
-      // The first click's timer alone would read Copy about 1 s from here.
-      // Measured in the page, so a slow runner only makes the gap longer.
-      await page.waitForFunction(
-        (b) => b?.textContent === "Copy",
-        await button.elementHandle(),
-        { timeout: WAIT_MS },
-      )
-      const held = await page.evaluate((t) => performance.now() - t, second)
-      assert(held >= 2900, `Copied held ${held} ms after the second click`)
+      // Lets the second click's handler restart the timer.
+      await reads("Copied")
+      // The first click's timer alone would read Copy 1 s from here.
+      await page.clock.runFor(2900)
+      assertEquals(await button.textContent(), "Copied")
+      await page.clock.runFor(200)
+      await reads("Copy")
     },
   )
 })

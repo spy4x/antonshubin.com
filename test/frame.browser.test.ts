@@ -17,7 +17,9 @@ import {
   COPY_BUTTONS_READY,
   launchChromium,
   newPage,
+  rendered,
   settleTransitions,
+  WAIT_MS,
   waitUntilHydrated,
   waitUntilReady,
   watchProblems,
@@ -233,20 +235,28 @@ Deno.test("at 390px the footer and its last line clear the tab bar", async () =>
       // The footer's `content-visibility: auto` swaps its placeholder size for
       // its real one once it scrolls into view, which lengthens the page after
       // a scroll; on a long page (the privacy page) one scroll stops short.
-      // Scroll again, with a pause for the layout to settle, until the height
-      // is the same twice in a row.
-      let height = 0
-      let tries = 0
-      for (let steady = 0; steady < 2;) {
-        assert(++tries <= 10, "the page height never settled after 10 scrolls")
-        const now = await page.evaluate(async () => {
-          scrollTo(0, document.body.scrollHeight)
-          await new Promise((done) => setTimeout(done, 150))
-          return document.body.scrollHeight
-        })
-        steady = now === height ? steady + 1 : 0
-        height = now
-      }
+      // Scroll again on every frame until the footer is drawn, the page is at
+      // its end and its height has held for five frames.
+      await page.waitForFunction(
+        () => {
+          scrollTo({ top: document.body.scrollHeight, behavior: "instant" })
+          const state = globalThis as unknown as {
+            __height?: number
+            __steady?: number
+          }
+          const height = document.body.scrollHeight
+          const drawn = document.querySelector("footer p")!.checkVisibility({
+            contentVisibilityAuto: true,
+          })
+          state.__steady = drawn && height === state.__height
+            ? (state.__steady ?? 0) + 1
+            : 0
+          state.__height = height
+          return state.__steady >= 5
+        },
+        undefined,
+        { polling: "raf", timeout: WAIT_MS },
+      )
       const { gap, under } = await page.evaluate(() => {
         const last = [...document.querySelectorAll("footer p")]
           .find((p) => p.textContent!.startsWith("©"))!
@@ -416,7 +426,8 @@ Deno.test("waitUntilHydrated keeps waiting for an element until it or an ancesto
       const waiting = waitUntilHydrated(page, "#root button", []).then(() => {
         done = true
       })
-      await page.waitForTimeout(500)
+      // The wait looks on every frame, so a few frames show what it decides.
+      await rendered(page)
       assert(!done, "it passed with no marker on the button or an ancestor")
       await page.evaluate(() => {
         document.getElementById("root")!.setAttribute("data-hydrated", "")
@@ -445,12 +456,18 @@ Deno.test("watchProblems records a request that failed, not one the page cancell
       )
       const problems = watchProblems(page, site.origin)
       await page.goto(`${site.origin}/privacy`)
-      await page.evaluate(async () => {
+      // The page aborts only once the request is on its way.
+      const asked = page.waitForRequest("**/hang")
+      const abort = await page.evaluateHandle(() => {
         const controller = new AbortController()
         const hung = fetch(`/hang`, { signal: controller.signal })
-        await new Promise((resolve) => setTimeout(resolve, 200))
+          .catch(() => {})
+        return { controller, hung }
+      })
+      await asked
+      await abort.evaluate(async ({ controller, hung }) => {
         controller.abort()
-        await hung.catch(() => {})
+        await hung
         await fetch(`/refused`).catch(() => {})
       })
       assertEquals(problems, [
