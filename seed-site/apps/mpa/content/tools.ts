@@ -476,16 +476,71 @@ export const TOOLS = {
   },
   "ts-libs": {
     name: `ts-libs`,
+    pageTitle: `ts-libs: TypeScript libraries for servers and browsers`,
     job: `TypeScript libraries for servers and browsers`,
+    summary:
+      `Thirteen TypeScript packages for servers and browsers. Install just the part you need, from sign-in and SMTP to bank statement imports and full-text search.`,
+    headline: `Small TypeScript libraries on web standards, for the server and the browser.`,
+    lede:
+      `Pick one of thirteen packages to validate a form, search a site, read a bank statement or handle sign-in. Each has its own install command and example.`,
+    kind: `library`,
     status: `ready`,
+    catalogSlug: `zero-to-production-saas-mvp`,
     proof:
       `Seed, my SaaS starter, imports ten of these packages; mig, my meeting scheduler, seven; and this site seven.`,
+    repo: `spy4x/ts-libs`,
     registry: `JSR`,
+    registryUrl: `https://jsr.io/@spy4x`,
     version: `1.174.0`,
     install: `deno add jsr:@spy4x/server@1.174.0`,
     latestFrom: `https://jsr.io/@spy4x/server/meta.json`,
+    runtime: `Deno tests cover all packages. Node and Bun run a subset of the tests.`,
     ciUrl: `${PIPELINES}/10`,
+    useIf: [
+      `You build on Deno or ship a browser bundle and want small, typed primitives without a framework.`,
+    ],
+    dontUseIf: [
+      `You need every package tested on Node.js or Bun or UI components (those live in preact-components).`,
+    ],
+    works: [
+      `Every package is tested on Deno.`,
+      `Bank statements, CalDAV, search, time and validation also run in browser bundles. The library does not test them in browsers.`,
+    ],
+    notYet: [`Full test coverage across Node.js and Bun.`],
     media: clip(`ts-libs`, `ts-libs: time zones, money and form input`),
+    clip: {
+      title: `ts-libs: time zones, money and form input`,
+      caption:
+        `52\u00a0s, with captions and music: three packages run for real, with one meeting shown in each person's own time zone, money kept in whole cents with each currency's decimals, and what a user typed checked against a schema, with one plain message per field.`,
+      poster: {
+        src: `/video/tools/ts-libs/poster.webp`,
+        srcset: `/video/tools/ts-libs/poster-640.webp 640w, /video/tools/ts-libs/poster.webp 1280w`,
+        alt:
+          `A terminal on part 1/3, @spy4x/time, Dates and time zones: time.ts prints one call on Thursday, 5 November 2026 at 10:00 in New York, 16:00 in Berlin and 23:00 in Singapore.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT52S`, uploadDate: `2026-10-22` },
+    },
+    fits: [
+      {
+        text: `preact-components imports @spy4x/platform, @spy4x/time and @spy4x/validation.`,
+        href: `/tools/preact-components`,
+      },
+      {
+        text: `preact-components publishes under the same @spy4x scope on JSR, as @spy4x/preact-*.`,
+        href: `/tools/preact-components`,
+      },
+      {
+        text: `This site runs its env-file encryption on @spy4x/server.`,
+        href: `https://github.com/spy4x/antonshubin.com`,
+      },
+      {
+        text:
+          `Seed, my SaaS starter, imports @spy4x/validation, @spy4x/platform and @spy4x/server.`,
+        href: `https://github.com/spy4x/seed/blob/main/deno.jsonc`,
+      },
+    ],
   },
   "preact-components": {
     name: `preact-components`,
