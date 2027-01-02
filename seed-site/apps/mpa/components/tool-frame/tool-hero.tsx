@@ -7,6 +7,7 @@ import {
   heroShot,
   TOOL_WORDS,
   type ToolEntry,
+  type ToolLink,
   type ToolShot,
   type ToolSlug,
   toolText,
@@ -65,14 +66,16 @@ function HeroPicture({ shot, caption }: { shot: ToolShot; caption?: string }): J
 
 /** The top line, the `<h1>`, the lede, the ways to the running thing and the code, the picture. */
 export function ToolHero(
-  { slug, tool, lineFirst = false, children }: {
+  { slug, tool, action, lineFirst = false, children }: {
     slug: ToolSlug
     tool: ToolEntry
+    action?: (ToolLink & { to?: string }) | null
     lineFirst?: boolean
     children?: ComponentChildren
   },
 ): JSX.Element {
   const shot = heroShot(tool)
+  const button = action === undefined ? (tool.live ? { ...tool.live, to: `live` } : null) : action
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `hero` })
   const line = children && (
     <div class="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
@@ -101,15 +104,15 @@ export function ToolHero(
             lineFirst ? `mt-4 sm:mt-6` : `mt-6`
           } flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6`}
         >
-          {tool.live && (
+          {button && (
             <Button
-              href={tool.live.href}
+              href={button.href}
               variant="outline"
               size="lg"
               class="w-full justify-center sm:w-auto"
-              {...outbound(`live`)}
+              {...outbound(button.to ?? `live`)}
             >
-              {tool.live.label}
+              {button.label}
             </Button>
           )}
           {tool.demo && (

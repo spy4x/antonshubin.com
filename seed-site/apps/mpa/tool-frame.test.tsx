@@ -8,6 +8,7 @@ import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
+import TsLibs from "./routes/tools/ts-libs.tsx"
 import Zond from "./routes/tools/zond.tsx"
 import { handler as toolPage } from "./routes/tools/[slug].tsx"
 import { handler as llms } from "./routes/llms.txt.ts"
@@ -44,6 +45,7 @@ function site(
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/rostok", { component: view(Rostok) })
+    .route("/tools/ts-libs", { component: view(TsLibs) })
     .route("/tools/zond", { component: view(Zond) })
     .route("/tools/:slug", { handler: toolPage })
     .route("/llms.txt", { handler: llms })
@@ -207,6 +209,26 @@ const EXPECTED = {
     h2: ["What it is", "Screenshots", "Facts", "Two ways to use it", "More tools"],
     nodes: ["SoftwareApplication"],
     more: ["/tools/preact-components", "/tools/ts-libs", "/tools/caldav-tasks-web"],
+  },
+  "ts-libs": {
+    name: "ts-libs",
+    h1: "Small TypeScript libraries on web standards, for the server and the browser.",
+    title: "ts-libs: TypeScript libraries for servers and browsers — Anton Shubin",
+    description:
+      "Pick one of thirteen packages to validate a form, search a site, read a bank statement or handle sign-in. Each has its own install command and example.",
+    h2: [
+      "Pick a package",
+      "Why ts-libs",
+      "Where I use it",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode"],
+    more: ["/tools/preact-components", "/tools/mig", "/tools/seed"],
   },
   zond: {
     name: "zond",

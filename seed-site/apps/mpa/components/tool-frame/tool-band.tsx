@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Button } from "@spy4x/preact-ui/button"
 import { StatusMark } from "@spy4x/preact-ui/status-mark"
 import { eventAttrs } from "../../content/analytics.ts"
@@ -61,11 +61,12 @@ export function ToolInstallLine(
 
 /** The "Use it yourself" body: the paid cloud or your own server, else the licence or archive note. */
 function Yourself(
-  { slug, tool, licence, installMethod }: {
+  { slug, tool, licence, installMethod, bandInstall }: {
     slug: ToolSlug
     tool: ToolEntry
     licence?: string
     installMethod?: string
+    bandInstall?: ComponentChildren
   },
 ): JSX.Element {
   const outbound = (to: string) => eventAttrs(`outbound`, { to, item: slug, place: `band` })
@@ -92,7 +93,14 @@ function Yourself(
               : `The code is on GitHub.`}
           </p>
         )}
-      <ToolInstallLine slug={slug} tool={tool} id={`band-install-${slug}`} method={installMethod} />
+      {bandInstall ?? (
+        <ToolInstallLine
+          slug={slug}
+          tool={tool}
+          id={`band-install-${slug}`}
+          method={installMethod}
+        />
+      )}
       {tool.repo && (
         <p>
           <a href={`https://github.com/${tool.repo}`} {...outbound(`github`)} class={LINE_LINK}>
@@ -109,12 +117,13 @@ function Yourself(
  * catalog item's price or one sentence, then Book and the way to the offer or the services.
  */
 export function ToolBand(
-  { slug, tool, licence, scheduleUrl, installMethod }: {
+  { slug, tool, licence, scheduleUrl, installMethod, bandInstall }: {
     slug: ToolSlug
     tool: ToolEntry
     licence?: string
     scheduleUrl?: string
     installMethod?: string
+    bandInstall?: ComponentChildren
   },
 ): JSX.Element {
   const offer = tool.catalogSlug ? requireOffer(tool.catalogSlug) : undefined
@@ -129,7 +138,13 @@ export function ToolBand(
       <div class="mt-6 grid gap-8 sm:grid-cols-2">
         <section aria-labelledby="use-yourself">
           <h3 id="use-yourself" class="text-xl font-semibold">{TOOL_WORDS.yourself}</h3>
-          <Yourself slug={slug} tool={tool} licence={licence} installMethod={installMethod} />
+          <Yourself
+            slug={slug}
+            tool={tool}
+            licence={licence}
+            installMethod={installMethod}
+            bandInstall={bandInstall}
+          />
         </section>
         <section aria-labelledby="have-me-build">
           <h3 id="have-me-build" class="text-xl font-semibold">{TOOL_WORDS.build}</h3>

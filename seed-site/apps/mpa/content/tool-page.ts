@@ -13,6 +13,7 @@ export const TOOL_PAGES = [
   `pursekin`,
   `rostok`,
   `toread-today`,
+  `ts-libs`,
   `zond`,
 ] as const
 export type ToolSlug = typeof TOOL_PAGES[number]
@@ -30,6 +31,7 @@ export const MORE_TOOLS = {
   pursekin: [`seed`, `issuemill`, `preact-components`],
   rostok: [`oko`, `zond`, `seed`],
   "toread-today": [`preact-components`, `ts-libs`, `caldav-tasks-web`],
+  "ts-libs": [`preact-components`, `mig`, `seed`],
   zond: [`oko`, `rostok`, `dotfiles`],
 } as const satisfies Record<ToolSlug, readonly (keyof typeof TOOLS)[]>
 
