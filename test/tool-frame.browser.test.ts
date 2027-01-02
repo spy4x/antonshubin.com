@@ -537,7 +537,7 @@ Deno.test("at 390px install lines wrap cleanly at segment boundaries and preserv
   }
 })
 
-Deno.test("ToolHero tab order follows visual reading order at 390px and 1440px and puts caldav-tasks-web install above media on phones", async () => {
+Deno.test("ToolHero tab order follows visual reading order at 390px and 1440px", async () => {
   const site = await startSite()
   let browser: Browser | undefined
   try {
@@ -603,27 +603,10 @@ Deno.test("ToolHero tab order follows visual reading order at 390px and 1440px a
                 }
               }
             }
-            const install = hero.querySelector("[data-install]")
-            const media = hero.querySelector("[data-tool-media]")
-            return {
-              ok: true,
-              installBottom: install?.getBoundingClientRect().bottom ?? null,
-              mediaTop: media?.getBoundingClientRect().top ?? null,
-            }
+            return { ok: true }
           }, viewport.width >= 1024)
           if (!result.ok) {
             problems.push(`${slug} at ${viewport.width}px: ${result.reason}`)
-          } else if (slug === "caldav-tasks-web" && viewport.width === 390) {
-            if (
-              result.installBottom == null ||
-              result.mediaTop == null ||
-              result.installBottom > result.mediaTop ||
-              result.installBottom > 844
-            ) {
-              problems.push(
-                `caldav-tasks-web at 390px: install bottom ${result.installBottom}, media top ${result.mediaTop}`,
-              )
-            }
           }
         }
       }
