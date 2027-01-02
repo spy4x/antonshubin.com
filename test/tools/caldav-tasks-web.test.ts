@@ -136,7 +136,11 @@ Deno.test("the caldav-tasks-web hero offers the pinned docker pull under an Inst
     const hero = page.slice(start, page.indexOf("</header>", start))
     const install = tool("caldav-tasks-web").registry!.install
     assert(
-      visibleText(`<x ${hero}`).includes(`Install ${install}`),
+      visibleText(
+        `<x ${hero.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "")}`,
+      ).includes(
+        `Install ${install}`,
+      ),
       "the hero has no labelled install line",
     )
   } finally {

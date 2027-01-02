@@ -12,10 +12,11 @@ Deno.test("the hub's install lines show the live registry version, not the commi
     versions: { "ts-libs": "42.0.0" },
   }
   const html = render(<HubTools live={live} />)
-  assert(html.includes("jsr:@spy4x/server@42.0.0"), "no live install line")
+  const plain = html.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "")
+  assert(plain.includes("jsr:@spy4x/server@42.0.0"), "no live install line")
   assert(html.includes("pinned to 42.0.0"), "no live pinned version")
   assert(
-    !html.includes(`jsr:@spy4x/server@${committed}`),
+    !plain.includes(`jsr:@spy4x/server@${committed}`),
     "the committed version is still shown",
   )
 })

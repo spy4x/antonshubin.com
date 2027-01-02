@@ -21,7 +21,7 @@ import {
   watchProblems,
 } from "./browser.ts"
 import { heroOverdraw, toolPageProblems } from "./tool-frame-browser.ts"
-import { tools } from "../lib/tools.ts"
+import { tool, tools } from "../lib/tools.ts"
 
 /**
  * An image ToolZoom has made zoomable. The library marks it in the same
@@ -443,6 +443,173 @@ Deno.test("at 1440px the three More tools status marks share one top, and a lone
         lone.card < lone.column / 2,
         `lone facts card ${lone.card}px in a ${lone.column}px column`,
       )
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("at 390px install lines wrap cleanly at segment boundaries and preserve exact command text", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      const slugs = [
+        "caldav-tasks-web",
+        "rostok",
+        "preact-components",
+        "mig",
+      ]
+      const problems: string[] = []
+      let checked = 0
+      for (const slug of slugs) {
+        const registry = tool(slug).registry
+        await page.goto(`${site.origin}/tools/${slug}`)
+        const found = await page.evaluate(() => {
+          return [...document.querySelectorAll<HTMLElement>(
+            "[data-install] code",
+          )].map((code) => {
+            const broken: string[] = []
+            const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT)
+            const range = document.createRange()
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+              const text = n.textContent ?? ""
+              for (const m of text.matchAll(/[^\s/:]+/g)) {
+                const tops = new Set<number>()
+                for (let i = m.index; i < m.index + m[0].length; i++) {
+                  range.setStart(n, i)
+                  range.setEnd(n, i + 1)
+                  tops.add(Math.round(range.getBoundingClientRect().top))
+                }
+                if (tops.size > 1) broken.push(m[0])
+              }
+            }
+            return {
+              id: code.id,
+              text: code.textContent ?? "",
+              overflow: code.scrollWidth > code.clientWidth + 1,
+              broken,
+            }
+          })
+        })
+        for (const item of found) {
+          checked++
+          if (item.overflow) {
+            problems.push(`${slug} #${item.id}: overflows horizontally`)
+          }
+          if (item.broken.length > 0) {
+            problems.push(
+              `${slug} #${item.id}: broke inside ${item.broken.join(", ")}`,
+            )
+          }
+          const expectedInstall =
+            slug === "rostok" && item.id === "install-rostok"
+              ? `curl -fsSL https://raw.githubusercontent.com/spy4x/rostok/main/install.sh | sh -s -- ${registry?.version}`
+              : registry?.install
+          if (expectedInstall && item.text !== expectedInstall) {
+            problems.push(
+              `${slug} #${item.id}: textContent ${
+                JSON.stringify(item.text)
+              } != ${JSON.stringify(expectedInstall)}`,
+            )
+          }
+        }
+      }
+      assert(
+        checked >= 3,
+        `expected at least 3 install lines, checked ${checked}`,
+      )
+      assertEquals(problems, [])
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
+
+Deno.test("ToolHero tab order follows visual reading order at 390px and 1440px", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser)
+    try {
+      const slugs = [
+        "caldav-tasks-web",
+        "preact-components",
+        "rostok",
+        "mig",
+        "seed",
+        "ts-libs",
+      ]
+      const problems: string[] = []
+      for (
+        const viewport of [
+          { width: 390, height: 844 },
+          { width: 1440, height: 900 },
+        ]
+      ) {
+        await page.setViewportSize(viewport)
+        for (const slug of slugs) {
+          await page.goto(`${site.origin}/tools/${slug}`)
+          const result = await page.evaluate((isDesktop) => {
+            const hero = document.querySelector("[data-tool-hero]")
+            if (!hero) return { ok: false, reason: "no hero" }
+            const focusable = [
+              ...hero.querySelectorAll<HTMLElement>(
+                'a[href], button, summary, [tabindex]:not([tabindex="-1"])',
+              ),
+            ].filter((el) => el.getClientRects().length > 0)
+            const rects = focusable.map((el) => ({
+              label: el.textContent?.trim().slice(0, 30) || el.tagName,
+              r: el.getBoundingClientRect(),
+              inMedia: Boolean(el.closest("[data-tool-media]")),
+            }))
+            for (let i = 1; i < rects.length; i++) {
+              const prev = rects[i - 1]
+              const curr = rects[i]
+              if (isDesktop && curr.r.left > prev.r.right + 8) {
+                // Moving from left column to right column (media).
+                continue
+              }
+              if (isDesktop && prev.inMedia && !curr.inMedia) {
+                // Moving from media back to a full-width row 3 below both.
+                if (curr.r.top < prev.r.bottom - 2) {
+                  return {
+                    ok: false,
+                    reason: `jumped from media "${prev.label}" (bottom ${
+                      Math.round(prev.r.bottom)
+                    }) up to "${curr.label}" (top ${Math.round(curr.r.top)})`,
+                  }
+                }
+                continue
+              }
+              if (curr.r.top < prev.r.top - 4) {
+                return {
+                  ok: false,
+                  reason: `jumped backwards from "${prev.label}" (top ${
+                    Math.round(prev.r.top)
+                  }) to "${curr.label}" (top ${Math.round(curr.r.top)})`,
+                }
+              }
+            }
+            return { ok: true }
+          }, viewport.width >= 1024)
+          if (!result.ok) {
+            problems.push(`${slug} at ${viewport.width}px: ${result.reason}`)
+          }
+        }
+      }
       assertEquals(problems, [])
     } finally {
       await page.close()

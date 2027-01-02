@@ -1,3 +1,4 @@
+import { IconChevronRight } from "@spy4x/preact-icons"
 import { define } from "../../lib/utils.ts"
 import { NotFound } from "../../components/NotFound.tsx"
 import { ToolFrame } from "../../components/tool-frame/ToolFrame.tsx"
@@ -15,13 +16,15 @@ import { ANSWER_SHAPE } from "../../components/tools/caldav-mcp/data.ts"
 /** "Answers an assistant can use": the `query_todos` answer, closed by default. */
 function AnswerShape() {
   return (
-    <details data-mcp-answer class="max-w-2xl">
-      {
-        /* The same "show more" summary as preact-components' "Show the
-        code" (#507). */
-      }
-      <summary class="cursor-pointer text-parchment underline decoration-rule-strong underline-offset-4 hover:decoration-parchment">
-        Answers an assistant can use
+    <details data-mcp-answer class="group max-w-2xl">
+      <summary class="-mx-2 flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 text-left text-parchment focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-parchment [&::-webkit-details-marker]:hidden">
+        <IconChevronRight
+          class="size-5 shrink-0 text-graphite group-hover:text-parchment motion-safe:transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        />
+        <span class="font-heading text-xl sm:text-2xl text-parchment">
+          Answers an assistant can use
+        </span>
       </summary>
       <div class="mt-4 space-y-4 text-graphite">
         <p>

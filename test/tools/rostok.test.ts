@@ -60,14 +60,19 @@ Deno.test("the rostok hero labels its command Install and both copy buttons name
     const start = page.indexOf("data-tool-hero")
     const hero = page.slice(start, page.indexOf("</header>", start))
     assert(
-      hero.includes(
+      hero.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "").includes(
         `curl -fsSL https://raw.githubusercontent.com/spy4x/rostok/main/install.sh | sh -s -- ${rostokCatalog.version}`,
       ),
       "binary installer",
     )
     assert(/Linux.*macOS.*no Deno/i.test(visibleText(hero)), "platforms")
     const band = page.slice(page.indexOf("data-closing-band"))
-    assert(band.includes(rostok.registry!.install), "Deno alternative")
+    assert(
+      band.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "").includes(
+        rostok.registry!.install,
+      ),
+      "Deno alternative",
+    )
     assertEquals(copyButtonNames(hero), [
       "Copy the install command for rostok using the binary installer",
     ])

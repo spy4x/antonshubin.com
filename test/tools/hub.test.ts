@@ -221,7 +221,12 @@ siteTest(
         assert(card.includes(`href="${t.live.href}"`), `${slug}: live link`)
         assertEquals(count(card, /data-install=/g), 0, `${slug}: install`)
       } else if (t.registry) {
-        assert(card.includes(t.registry.install), `${slug}: install line`)
+        assert(
+          card.replaceAll(/<wbr\s*\/?>|<\/?span[^>]*>/g, "").includes(
+            t.registry.install,
+          ),
+          `${slug}: install line`,
+        )
         assert(card.includes("Copy the install command"), `${slug}: Copy`)
       } else if (slug === "dotfiles") {
         assert(

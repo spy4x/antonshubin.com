@@ -197,3 +197,41 @@ Deno.test("the permission switch is one tab stop and the arrow keys move the cho
     await site.stop()
   }
 })
+
+Deno.test("at 390px Answers an assistant can use is a 44px heading-font summary with a chevron", async () => {
+  const site = await startSite()
+  let browser: Browser | undefined
+  try {
+    browser = await launchChromium()
+    const page = await newPage(browser, {
+      viewport: { width: 390, height: 844 },
+    })
+    try {
+      await page.goto(`${site.origin}/tools/caldav-mcp`)
+      await page.evaluate(() => document.fonts.ready)
+      const info = await page.locator("details[data-mcp-answer] summary")
+        .evaluate((summary) => {
+          const span = summary.querySelector("span")
+          const svg = summary.querySelector("svg")
+          return {
+            open: (summary.parentElement as HTMLDetailsElement).open,
+            height: summary.getBoundingClientRect().height,
+            fontFamily: span ? getComputedStyle(span).fontFamily : "",
+            hasSvg: Boolean(svg),
+          }
+        })
+      assertEquals(info.open, false, "should stay closed by default")
+      assert(info.height >= 44, `summary height ${info.height}px < 44px`)
+      assert(
+        info.fontFamily.includes("Literata"),
+        `summary fontFamily ${info.fontFamily} does not include Literata`,
+      )
+      assert(info.hasSvg, "summary is missing chevron icon")
+    } finally {
+      await page.close()
+    }
+  } finally {
+    await browser?.close()
+    await site.stop()
+  }
+})
