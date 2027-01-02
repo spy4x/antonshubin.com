@@ -1,5 +1,6 @@
 [Unit]
 Description=Release the latest tested version of antonshubin.com
+OnFailure=notify-failed@%n.service
 
 [Service]
 Type=oneshot
