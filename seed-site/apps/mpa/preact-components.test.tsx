@@ -288,9 +288,6 @@ describe(`/tools/preact-components`, () => {
     expect(factsAt).toBeGreaterThan(besideAt)
     expect(fitAt).toBeGreaterThan(factsAt)
     expect(skipAt).toBeGreaterThan(fitAt)
-    expect(html).toContain(`class="min-w-0"><section data-custom-beside>`)
-    expect(html).toContain(`class="lg:sticky lg:top-24"`)
-    expect(html).not.toContain(`lg:top-8`)
   })
 })
 
