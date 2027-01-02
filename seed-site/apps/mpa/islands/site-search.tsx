@@ -32,6 +32,8 @@ export interface SiteSearchIslandProps {
   links: readonly SiteSearchLink[]
   /** The theme command's name and the words of its state badge. */
   theme: { label: string; light: string; dark: string }
+  /** Keyboard shortcuts that open the search. Pass `[]` to disable them on a page with its own palette. */
+  hotkeys?: readonly string[]
 }
 
 /** The part of Umami's tracker, `window.umami`, the search uses. */
@@ -106,6 +108,7 @@ export default function SiteSearchIsland(props: SiteSearchIslandProps): JSX.Elem
         commands={commands}
         fallback={fallback}
         groupOrder={props.groupOrder}
+        hotkeys={props.hotkeys}
         onSearched={(event) => reportSearch(event, (globalThis as { umami?: UmamiTracker }).umami)}
         dataE2E="site-search"
         // A magnifier on a phone, the field with its hint from `sm`. Below it the hint goes and the

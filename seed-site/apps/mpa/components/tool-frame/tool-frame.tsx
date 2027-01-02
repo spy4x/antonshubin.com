@@ -30,6 +30,7 @@ export function ToolFrame(
     bandInstallMethod,
     bandInstall,
     heroChildren,
+    beside,
     children,
   }: {
     state: State
@@ -39,6 +40,7 @@ export function ToolFrame(
     bandInstallMethod?: string
     bandInstall?: ComponentChildren
     heroChildren?: ComponentChildren
+    beside?: ComponentChildren
     children?: ComponentChildren
   },
 ): JSX.Element {
@@ -82,7 +84,7 @@ export function ToolFrame(
           </ToolHero>
           {children ?? <ToolMiddle tool={tool} />}
         </div>
-        <ToolDetails slug={slug} tool={tool} live={live} licence={licence} />
+        <ToolDetails slug={slug} tool={tool} live={live} licence={licence} beside={beside} />
       </Band>
       <ToolBand
         slug={slug}

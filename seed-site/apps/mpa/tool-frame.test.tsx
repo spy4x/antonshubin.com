@@ -7,6 +7,7 @@ import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
+import PreactComponents from "./routes/tools/preact-components.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
 import TsLibs from "./routes/tools/ts-libs.tsx"
 import Zond from "./routes/tools/zond.tsx"
@@ -44,6 +45,7 @@ function site(
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
+    .route("/tools/preact-components", { component: view(PreactComponents) })
     .route("/tools/rostok", { component: view(Rostok) })
     .route("/tools/ts-libs", { component: view(TsLibs) })
     .route("/tools/zond", { component: view(Zond) })
@@ -160,6 +162,25 @@ const EXPECTED = {
     ],
     nodes: ["SoftwareSourceCode", "SoftwareApplication"],
     more: ["/tools/zond", "/tools/rostok", "/tools/dotfiles"],
+  },
+  "preact-components": {
+    name: "preact-components",
+    h1: "Server-rendered Preact and Tailwind components, with a live guide that runs every one.",
+    title: "preact-components: Preact and Tailwind UI components — Anton Shubin",
+    description:
+      "Start with @spy4x/preact-ui for buttons, tables and forms. Add charts, routing or browser layout checks from separate packages.",
+    h2: [
+      "Search the library from the keyboard",
+      "Twelve packages, one version",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareSourceCode"],
+    more: ["/tools/ts-libs", "/tools/seed", "/tools/caldav-tasks-web"],
   },
   pursekin: {
     name: "Pursekin",

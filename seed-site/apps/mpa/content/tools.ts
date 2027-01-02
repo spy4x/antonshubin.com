@@ -544,10 +544,68 @@ export const TOOLS = {
   },
   "preact-components": {
     name: `preact-components`,
+    pageTitle: `preact-components: Preact and Tailwind UI components`,
     job: `server-rendered Preact and Tailwind components`,
+    summary:
+      `A Preact port of Eirene's design system: twelve packages for building and testing Preact apps. The components render on the server and hydrate in the browser. Try them in the live guide.`,
+    kind: `component-library`,
     status: `beta`,
+    catalogSlug: `zero-to-production-saas-mvp`,
+    repo: `spy4x/preact-components`,
+    registry: `JSR`,
+    registryUrl: `https://jsr.io/@spy4x`,
+    version: `19.5.0`,
+    install: `deno add jsr:@spy4x/preact-ui@19.5.0`,
+    runtime:
+      `Standard ES modules that render on the server and hydrate in the browser; tested on Deno`,
     proof: `Every component runs in the live UI guide, with its code beside it.`,
+    proofLinks: [
+      { label: `Open the live UI guide`, href: `https://ui.antonshubin.com` },
+    ],
+    headline:
+      `Server-rendered Preact and Tailwind components, with a live guide that runs every one.`,
+    lede:
+      `Start with @spy4x/preact-ui for buttons, tables and forms. Add charts, routing or browser layout checks from separate packages.`,
+    clip: {
+      title: `A tour of the preact-components live guide`,
+      caption:
+        `1\u00a0min, with captions and music: the live guide, with Orbit, a dashboard built only from the library, a filter on its table, light and dark, the accent colour, / to search, arrow keys between tabs, and a component's code to copy.`,
+      poster: {
+        src: `/video/tools/preact-components/poster.webp`,
+        srcset:
+          `/video/tools/preact-components/poster-640.webp 640w, /video/tools/preact-components/poster.webp 1280w`,
+        alt:
+          `The live UI guide's overview in dark with the purple accent, at version 9.0.0: the headline Preact components that render on the server and work from the keyboard, with the Browse components and Star on GitHub buttons.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT1M`, uploadDate: `2026-10-22` },
+    },
     live: { label: `Open the live UI guide`, href: `https://ui.antonshubin.com` },
+    packages: [
+      `@spy4x/preact-cn`,
+      `@spy4x/preact-icons`,
+      `@spy4x/preact-signals`,
+      `@spy4x/preact-theme`,
+      `@spy4x/preact-charts`,
+      `@spy4x/preact-system`,
+      `@spy4x/preact-ui`,
+      `@spy4x/preact-crud`,
+      `@spy4x/preact-map`,
+      `@spy4x/preact-ui-guide`,
+      `@spy4x/preact-server`,
+      `@spy4x/preact-playwright`,
+    ],
+    useIf: [
+      `You build a Preact app with Tailwind and want components that render on the server and hydrate in the browser.`,
+      `You want charts rendered as SVG on the server.`,
+      `You want to see every component running, with its code, in a live guide before you pick it.`,
+    ],
+    dontUseIf: [
+      `Your app is React: these are Preact components.`,
+      `You need components checked with a screen reader: none has been run against them yet.`,
+      `You do not use Tailwind: every component renders Tailwind classes.`,
+    ],
     credit: {
       text: `The design system, the component styling and the original markup are by Eirene.`,
       links: [

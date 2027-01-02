@@ -1,4 +1,4 @@
-import type { JSX } from "preact"
+import type { ComponentChildren, JSX } from "preact"
 import { Card } from "@spy4x/preact-ui/card"
 import { IconCheck } from "@spy4x/preact-icons"
 import { StatusMark, type StatusMarkStatus } from "@spy4x/preact-ui/status-mark"
@@ -36,6 +36,7 @@ interface ToolDetailsProps {
   tool: ToolEntry
   live: ToolsLive
   licence?: string
+  beside?: ComponentChildren
 }
 
 /** The facts card. A row without a value is left out. */
@@ -190,7 +191,27 @@ function Reasons(
  * with none of those has the facts card alone, in a narrow column.
  */
 export function ToolDetails(props: ToolDetailsProps): JSX.Element {
-  const { tool } = props
+  const { tool, beside } = props
+  if (beside) {
+    return (
+      <div class="mt-16 space-y-12">
+        <div class="grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <div>{beside}</div>
+          <div class="lg:sticky lg:top-8">
+            <ToolFacts {...props} />
+          </div>
+        </div>
+        {(tool.useIf?.length || tool.dontUseIf?.length) && (
+          <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2">
+            {tool.useIf && <Reasons id="fit" heading={TOOL_WORDS.useIf} lines={tool.useIf} />}
+            {tool.dontUseIf && (
+              <Reasons id="skip" heading={TOOL_WORDS.skipIf} lines={tool.dontUseIf} />
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
   if (!tool.works) {
     if (!tool.useIf?.length && !tool.dontUseIf?.length) {
       return (
