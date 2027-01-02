@@ -65,6 +65,7 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | **Operate**                  |                                                                                                 |
 | `deploy`                     | Copies the production files to the server and starts them ([deploy](deploy.md))                 |
 | `user:role`                  | Gives a person a role by their address ([apps](apps.md#the-admin-app))                          |
+| `blog:import`                | Puts the old website's posts into the blog, each file once ([blog](blog.md))                    |
 | `operator:create`            | Creates an administrator without mail ([access](operator-access.md#the-first-operator))         |
 | `signals`                    | Writes the day's scrubbed signals to `.signals/<date>/` ([guide](self-improving.md))            |
 | `signals:notify`             | Sends one notice, `--title` and `--body`, through `SIGNALS_NOTIFY` ([guide](self-improving.md#tell-the-owner)) |

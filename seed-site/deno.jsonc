@@ -223,6 +223,10 @@
       "command": "deno run -N -E -R ./apps/worker/user-role.ts",
       "description": "Gives a person a role by their address, such as operator (docs/apps.md)"
     },
+    "blog:import": {
+      "command": "deno run -N -E -R ./apps/worker/blog-import.ts",
+      "description": "Puts the old website's posts into the blog, each file once"
+    },
     "operator:create": {
       "command": "deno run -N -E -R ./apps/worker/operator-create.ts",
       "description": "Creates an administrator with a password typed at a prompt, or makes a person one (docs/operator-access.md)"
@@ -650,7 +654,8 @@
     }
   },
   "fmt": {
-    "exclude": ["infra", "!infra/scripts"],
+    // The old website's posts stay as it wrote them.
+    "exclude": ["infra", "!infra/scripts", "libs/server/blog/old-posts", "apps/mpa/figures/data"],
     "useTabs": false,
     "lineWidth": 100,
     "indentWidth": 2,

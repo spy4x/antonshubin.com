@@ -17,6 +17,8 @@ export const KEPT_TABLES: readonly string[] = [
   `backup_status`,
   `blog_posts`,
   `blog_slug_redirects`,
+  // Which old post files were imported, so a run after the wipe brings no deleted post back.
+  `blog_imported_posts`,
   `blog_post_revisions`,
   `blog_channels`,
   `blog_post_shares`,

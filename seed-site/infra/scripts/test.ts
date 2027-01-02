@@ -54,7 +54,7 @@ const TIMING_SENSITIVE = [
  */
 const APP_FLAGS = [
   `--allow-env=WS_NO_BUFFER_UTIL,WS_NO_UTF_8_VALIDATE`,
-  `--allow-read=libs/server/blog/seed-posts`,
+  `--allow-read=libs/server/blog/seed-posts,libs/server/blog/old-posts`,
   `--preload=infra/scripts/test-locks.ts`,
 ]
 
@@ -401,6 +401,7 @@ export const RUN_ALL = [
   `libs/server/db/migrations`,
   `libs/server/db/schema.sql`,
   `libs/server/blog/seed-posts`,
+  `libs/server/blog/old-posts`,
   `e2e/fixtures`,
   `apps/mpa/testdata`,
   `infra/scripts/db-migrate.ts`, // The migration test launches this in a subprocess.

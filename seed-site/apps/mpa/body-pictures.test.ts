@@ -192,3 +192,28 @@ describe("shotSizes", () => {
     })
   })
 })
+
+describe("a picture of an old post", () => {
+  const src = "/img/blog/ship-it-today/not-perfect.webp"
+  const img = (title: string) => `<img src="${src}" alt="a"${title} loading="lazy">`
+  const linked = (inner: string) => `<p><a href="${src}">${inner}</a></p>`
+  const none = () => undefined
+
+  it("gets the size of its file", () => {
+    expect(sizePictures(img(""), none)).toMatch(/ width="\d+" height="\d+">$/)
+  })
+
+  it("draws its title as a caption under it", () => {
+    const html = sizePictures(linked(img(` title="Not &lt;perfect&gt;"`)), none)
+
+    expect(html).toMatch(
+      /^<figure><a href="[^"]+"><img [^>]+><\/a><figcaption>Not &lt;perfect&gt;<\/figcaption><\/figure>$/,
+    )
+  })
+
+  it("draws no caption for a picture without a title, or for another site's", () => {
+    expect(sizePictures(linked(img("")), none)).not.toContain("figcaption")
+    const other = `<p><img src="https://example.com/a.webp" title="T"></p>`
+    expect(sizePictures(other, none)).toBe(other)
+  })
+})

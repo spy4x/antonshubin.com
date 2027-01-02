@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680"
+  height="280">
+  <rect width="680" height="280" rx="18" fill="#25211d" />
+  <g stroke="#15120f" stroke-width="6" stroke-linejoin="round">
+    <path fill="#efebe2" d="M41 28h185v205H41zM330 46h295v195H330z" />
+    <path fill="#8ec5ec" d="M82 120h36l14-19h49l15 19h31v87H82z" />
+    <circle cx="156" cy="163" r="32" fill="#413c38" />
+    <circle cx="163" cy="155" r="10" fill="#efebe2" stroke="none" />
+    <path stroke="#fb923c" d="M249 128l36-25m-32 55h47m-51 27 36 25" />
+    <path fill="#fb923c" d="M595 189l-28 13 2-31 60-81 26 19z" />
+    <path fill="#efebe2" d="M569 171l26 18-28 13z" />
+  </g>
+  <g font-family="Geist, sans-serif" font-size="36" font-weight="600"
+    fill="#15120f">
+    <text x="84" y="81">Mine</text>
+    <text x="357" y="108">Mine</text>
+    <text x="357" y="173">Still typing</text>
+  </g>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="396"
+  viewBox="0 0 560 396" role="img" aria-labelledby="title desc">
+  <title id="title">API dollars per finished task, by model</title>
+  <desc
+    id="desc">What one finished task cost at each vendor's own API list prices, fix rounds and subagents included: Gemini 4 Hydrogen $0.68; Gemini 4 Neon $1.25; Claude Opus 5.5 $1.28; Claude Fable 5.2 $1.88; GPT-6.3 Astra $2.51; Gemini 4 Carbon $5.21.</desc>
+  <rect width="560" height="396" rx="12" fill="#25211d" />
+  <text x="24" y="36"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="20" fill="#efebe2"
+    font-weight="600">API dollars per finished task</text>
+  <text x="24" y="60"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15"
+    fill="#bcb7af">Each vendor's own list prices, fix rounds included</text>
+
+  <text x="150" y="102"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Hydrogen</text>
+  <text x="150" y="119"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Antigravity</text>
+  <rect x="162" y="90" width="39.2" height="22" rx="3" fill="#cf7a1f" />
+  <text x="209.2" y="107"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$0.68</text>
+
+  <text x="150" y="146"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Neon</text>
+  <text x="150" y="163"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Antigravity</text>
+  <rect x="162" y="134" width="72.0" height="22" rx="3" fill="#cf7a1f" />
+  <text x="242.0" y="151"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$1.25</text>
+
+  <text x="150" y="190"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Opus 5.5</text>
+  <text x="150" y="207"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Claude Code</text>
+  <rect x="162" y="178" width="73.7" height="22" rx="3" fill="#cf7a1f" />
+  <text x="243.7" y="195"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$1.28</text>
+
+  <text x="150" y="234"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Fable 5.2</text>
+  <text x="150" y="251"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Claude Code</text>
+  <rect x="162" y="222" width="108.3" height="22" rx="3" fill="#cf7a1f" />
+  <text x="278.3" y="239"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$1.88</text>
+
+  <text x="150" y="278"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Astra</text>
+  <text x="150" y="295"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Codex</text>
+  <rect x="162" y="266" width="144.5" height="22" rx="3" fill="#cf7a1f" />
+  <text x="314.5" y="283"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$2.51</text>
+
+  <text x="150" y="322"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" text-anchor="end">Carbon</text>
+  <text x="150" y="339"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13" fill="#bcb7af" text-anchor="end">Antigravity</text>
+  <rect x="162" y="310" width="300.0" height="22" rx="3" fill="#cf7a1f" />
+  <text x="470.0" y="327"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="17" fill="#efebe2" font-weight="600">$5.21</text>
+
+  <text x="24" y="370"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">What the work would cost you on each vendor's API.</text>
+  <text x="24" y="387"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Ten tasks per model, medium effort, all ten passed.</text>
+</svg>

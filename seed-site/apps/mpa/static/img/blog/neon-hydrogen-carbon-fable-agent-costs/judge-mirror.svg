@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="384"
+  viewBox="0 0 640 384" role="img"
+  aria-label="Carbon High's quality score minus Fable High's, out of 10, on the same blind diffs: Hydrogen +0.65, Neon +0.63, Carbon +0.40, Opus 5.5 −0.29, Fable 5.2 −0.63, Astra −0.65">
+  <rect width="640" height="384" rx="12" fill="#25211d" />
+  <text x="24" y="38"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="19" font-weight="600"
+    fill="#efebe2">Two judges, one set of blind diffs</text>
+  <text x="24" y="60"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="14"
+    fill="#bcb7af">Carbon High's mean quality score minus Fable High's, out of 10</text>
+  <text x="372" y="104"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="12" font-weight="600" fill="#bcb7af" text-anchor="end"
+    letter-spacing="0.5">← FABLE HIGH LIKES IT MORE</text>
+  <text x="388" y="104"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="12" font-weight="600" fill="#bcb7af"
+    letter-spacing="0.5">CARBON HIGH LIKES IT MORE →</text>
+  <text x="108" y="144"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Hydrogen</text>
+  <path d="M380 126h196a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-196z" fill="#3593d0" />
+  <text x="588" y="144"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">+0.65</text>
+  <text x="108" y="180"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Neon</text>
+  <path d="M380 162h190a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-190z" fill="#3593d0" />
+  <text x="582" y="180"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">+0.63</text>
+  <text x="108" y="216"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Carbon</text>
+  <path d="M380 198h119a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-119z" fill="#3593d0" />
+  <text x="511" y="216"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" fill="#efebe2">+0.40</text>
+  <text x="108" y="252"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Opus 5.5</text>
+  <path d="M380 234h-85a4 4 0 0 0 -4 4v18a4 4 0 0 0 4 4h85z" fill="#cf7a1f" />
+  <text x="283" y="252"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" text-anchor="end"
+    fill="#efebe2">−0.29</text>
+  <text x="108" y="288"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Fable 5.2</text>
+  <path d="M380 270h-190a4 4 0 0 0 -4 4v18a4 4 0 0 0 4 4h190z" fill="#cf7a1f" />
+  <text x="178" y="288"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" text-anchor="end"
+    fill="#efebe2">−0.63</text>
+  <text x="108" y="324"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" text-anchor="end" fill="#efebe2">Astra</text>
+  <path d="M380 306h-196a4 4 0 0 0 -4 4v18a4 4 0 0 0 4 4h196z" fill="#cf7a1f" />
+  <text x="172" y="324"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="15" font-weight="600" text-anchor="end"
+    fill="#efebe2">−0.65</text>
+  <line x1="380" y1="116" x2="380" y2="342" stroke="#413c38" stroke-width="1" />
+  <text x="24" y="368"
+    font-family="Geist, Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif"
+    font-size="13"
+    fill="#bcb7af">Each judge scored all six Round-1 diffs of a task side by side, labels hidden.</text>
+</svg>

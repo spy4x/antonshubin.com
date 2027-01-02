@@ -89,6 +89,15 @@ answer 301 to the post's current address, in its own language.
   answers `{ moved: { language, slug } }`), so a post's own address costs no extra read. The
   sitemap, the RSS feed and `llms.txt` list current addresses only.
 
+## The old website's posts
+
+The posts of the old website are files in `libs/server/blog/old-posts/`. `deno task blog:import`,
+run in the worker container, puts them into the blog at their old addresses and dates, with their
+"updated" dates. It queues no newsletter, Dev.to copy or social post. Each file is imported once:
+running it again takes only new files, and a post already imported stays as it is, even one since
+edited, unpublished, renamed or deleted. Their pictures stay at `/img/blog/<slug>/` and their
+link-preview cards at `/img/og/blog/<slug>.png` (`apps/mpa/old-pictures.ts`).
+
 ## IndexNow
 
 With `INDEXNOW_KEY` set (8 to 128 letters, digits and dashes) and `MPA_DOMAIN` set, Seed tells
