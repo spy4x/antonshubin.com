@@ -23,6 +23,10 @@ apps/mpa/static/anton/photo-big.webp
 apps/mpa/static/anton/photo-mobile.webp
 apps/mpa/static/og/compare.png
 apps/mpa/static/og/founders.png
+apps/mpa/site.tsx
+apps/mpa/components/cta-band.tsx
+apps/mpa/static/analytics.js
+apps/mpa/islands/site-search.tsx
 e2e/mpa/compare.mpa.ts
 e2e/mpa/founders.mpa.ts
 e2e/mpa/launch-checklist.mpa.ts

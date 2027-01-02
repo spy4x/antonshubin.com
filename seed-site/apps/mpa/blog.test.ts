@@ -354,6 +354,8 @@ describe("the blog index", () => {
     expect(textOf(body)).toContain(`No posts yet`)
     expect(textOf(body)).toContain(`The first one is on its way. Get it by email:`)
     expect(body).toContain(`data-e2e="blog-subscribe-email"`)
+    // The address "Subscribe" leads to is on the page before the first post too.
+    expect(body).toMatch(/<section id="newsletter-heading"[^>]*aria-labelledby="blog-empty"/)
     // The footer's form steps aside for the one in the page.
     expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
     expect(metaContent(body, "robots")).toBe("noindex, nofollow")
@@ -733,7 +735,7 @@ describe("a blog post", () => {
     // A post's text links to the block by this id.
     expect(body).toContain(`<h2 id="post-news"`)
     expect(body).not.toContain(`data-e2e="footer-subscribe-email"`)
-    expect(body).not.toContain(`data-e2e="cta-github"`)
+    expect(body).not.toContain(`data-e2e="blog-post-author"`)
   })
 
   it("puts the page view's form ticket in the post's newsletter form and in the footer's", async () => {
@@ -768,11 +770,20 @@ describe("a blog post", () => {
     expect(heading).not.toMatch(/text-[3-9]xl/)
   })
 
-  it("ends with the demo's call to action while the newsletter is off", async () => {
+  it("ends with the author and an invitation to reply while the newsletter is off", async () => {
     const { get } = await blogSite(answers(FULL), { newsletter: false })
     const { body } = await get("/blog/cron-jobs")
+    const main = body.slice(body.indexOf(`<main`), body.indexOf(`</main>`))
+    const box = main.match(/<section\b[^>]*data-e2e="blog-post-author"[\s\S]*?<\/section>/)?.[0]
 
-    expect(body).toContain(`data-e2e="cta-github"`)
+    expect(textOf(box ?? ``)).toContain(
+      `Anton Shubin Senior Full-Stack Engineer &amp; Tech Lead I build greenfield SaaS`,
+    )
+    expect(textOf(box ?? ``)).toContain(`Questions, or a different result? Reply by email:`)
+    expect(box).toMatch(
+      /<a href="mailto:hi@antonshubin\.com"[^>]*data-umami-event="outbound"[^>]*data-umami-event-item="cron-jobs"/,
+    )
+    expect(main).not.toMatch(/data-umami-event="(try-demo|github)"/)
     expect(body).not.toContain(`<form`)
   })
 

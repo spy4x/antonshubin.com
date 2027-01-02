@@ -1,7 +1,8 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { HONEYPOT_FIELD_NAME } from "@spy4x/platform/universal/honeypot"
-import { App, asset } from "@spy4x/preact-server"
+import { App, asset, registerIslands } from "@spy4x/preact-server"
+import SiteSearchIsland from "./islands/site-search.tsx"
 import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
@@ -64,7 +65,6 @@ const config = {
   apiOrigin: "https://app.example.com",
 }
 const site = config.webAppOrigin
-const spa = config.apiOrigin
 const info = {
   remoteAddr: { transport: "tcp", hostname: "192.0.2.7", port: 4000 },
   completed: Promise.resolve(),
@@ -75,6 +75,9 @@ const neverCalled = (input: URL | Request | string) =>
   String(input).endsWith("/api/blog/posts")
     ? Promise.resolve(Response.json({ posts: [] }))
     : Promise.reject(new Error("the website called the API"))
+
+// The build registers every island; this test registers the one whose props it reads.
+registerIslands({ "./islands/site-search.tsx": { default: SiteSearchIsland } })
 
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
@@ -260,15 +263,6 @@ describe("the public website", () => {
     }
   })
 
-  it("fills the header's demo button on every page, since the home page's hero has none", async () => {
-    for (const path of ["/", "/privacy"]) {
-      const { html } = await page(path)
-      const button = html.match(/<a\b[^>]*data-e2e="site-try-demo"[^>]*>/)?.[0]
-
-      expect(button, path).toContain("bg-primary-fill")
-    }
-  })
-
   it("points every page's canonical address at the path pages.ts lists", async () => {
     for (const { path } of SITE_PAGES) {
       const { html } = await page(path)
@@ -308,20 +302,141 @@ describe("the public website", () => {
     }
   })
 
-  it("leads the header to every section of the site and the demo, and keeps sign-in in the footer", async () => {
-    const { html } = await page("/")
-    const header = element(html, "header")!
-    const footer = element(html, "footer")!
+  /** Every link in `html`: its text, its address, and `sheet` for one only the phone menu shows. */
+  const linksIn = (html: string) =>
+    [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((match) =>
+      [linkText(match[1]), hrefOf(match[0])].concat(
+        match[0].includes("data-sheet-only") ? ["sheet"] : [],
+      )
+    )
 
-    const nav = [...header.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)]
-      .map((match) => [linkText(match[1]), hrefOf(match[0])])
-    expect(nav).toEqual(expect.arrayContaining([
-      ["GitHub", REPOSITORY_URL],
-      ["Try the live demo", `${spa}/try`],
-    ]))
-    expect(linkNamed(header, "Sign in")).toBeUndefined()
-    expect(hrefOf(linkNamed(footer, "Sign in"))).toBe(`${spa}/sign-in`)
-    expect(header).not.toContain(`href="${site}/sign-`)
+  /** The website of a blog with a live post, whose header and footer lead to Writing. */
+  const withBlog = new App<State>()
+    .use(pageMiddleware(config, neverCalled, () => true))
+    .use((ctx) => {
+      ctx.state.blog = true
+      return ctx.next()
+    })
+    .appWrapper(view(AppWrapper))
+    .layout("*", view(Layout))
+    .route("/", { component: view(Home) })
+    .handler()
+
+  it("marks the header's Home link as the current page on the home page alone", async () => {
+    const homeLinks = async (path: string) =>
+      element((await page(path)).html, "header")!.match(/<a\b[^>]*>Home<\/a>/g)!
+
+    for (const link of await homeLinks("/")) expect(link).toContain(`aria-current="page"`)
+    for (const link of await homeLinks("/about")) expect(link).not.toContain("aria-current")
+  })
+
+  it("gives the footer's signup the id that Subscribe leads to", async () => {
+    const footer = element((await page("/", withBlog)).html, "footer")!
+
+    expect(footer).toMatch(/<section\b[^>]*\bid="newsletter-heading"/)
+  })
+
+  it("offers the newsletter and RSS in the search palette only once a post is live", async () => {
+    const withPost = (await page("/", withBlog)).html
+    const without = (await page("/")).html
+
+    for (const command of ["Subscribe to the newsletter", "Open the RSS feed"]) {
+      expect(withPost).toContain(command)
+      expect(without).not.toContain(command)
+    }
+  })
+
+  it("leads the header to today's pages, Home, About and Infrastructure only in the phone menu", async () => {
+    const header = element((await page("/", withBlog)).html, "header")!
+    const panel = element(header, "details")!
+
+    expect(linksIn(panel)).toEqual([
+      ["Home", "/", "sheet"],
+      ["About", "/about", "sheet"],
+      ["Work", "/work"],
+      ["Services", "/catalog"],
+      ["Writing", "/blog"],
+      ["Tools", "/tools"],
+      ["How I work", "/how-i-work"],
+      ["Infrastructure", "/infrastructure", "sheet"],
+      ["Contact", "/book#brief"],
+    ])
+    // The wide screen's row draws the same list, and hides the phone menu's own entries.
+    expect(linksIn(element(header, "nav")!)).toEqual(linksIn(panel))
+    expect(header.match(/<header\b[^>]*>/)![0]).toContain("[data-sheet-only]]:hidden")
+    expect(header).not.toContain("github.com")
+    expect(header).not.toContain("/try")
+  })
+
+  it("counts the header's Contact as today's book or brief click", async () => {
+    for (
+      const [app, event, to] of [
+        [withSchedule, "book", "/book"],
+        [handler, "brief", "/book#brief"],
+      ] as const
+    ) {
+      const header = element((await page("/", app)).html, "header")!
+      const contact = linkNamed(header, "Contact")!
+
+      expect(hrefOf(contact), event).toBe(to)
+      expect(contact, event).toContain(`data-umami-event="${event}"`)
+      expect(contact, event).toContain(`data-umami-event-place="nav"`)
+    }
+  })
+
+  it("ends every page with today's footer columns", async () => {
+    const footer = element((await page("/", withBlog)).html, "footer")!
+    const columns = [...footer.matchAll(/<h2[^>]*>([^<]*)<\/h2>\s*<ul[^>]*>([\s\S]*?)<\/ul>/g)]
+      .map((match) => [match[1], linksIn(match[2])])
+
+    expect(columns).toEqual([
+      ["Site", [
+        ["Work", "/work"],
+        ["Services", "/catalog"],
+        ["Writing", "/blog"],
+        ["Subscribe", "/blog#newsletter-heading"],
+        ["Tools", "/tools"],
+        ["How I work", "/how-i-work"],
+        ["Infrastructure", "/infrastructure"],
+        ["About", "/about"],
+        ["Why not just AI?", "/why-not-just-ai"],
+        ["Privacy", "/privacy"],
+      ]],
+      ["Contact", [
+        ["Send a written brief", "/book#brief"],
+        ["Email", "mailto:hi@antonshubin.com"],
+        ["Telegram", "https://t.me/spy4x"],
+      ]],
+      ["Elsewhere", [
+        ["GitHub", "https://github.com/spy4x"],
+        ["LinkedIn", "https://www.linkedin.com/in/anton-shubin"],
+        ["Dev.to", "https://dev.to/anton_shubin_f26b3cb5a572"],
+        ["YouTube", "https://www.youtube.com/@anton-shubin"],
+        ["Upwork", "https://www.upwork.com/freelancers/ashubin"],
+        ["X", "https://x.com/spy4x"],
+      ]],
+      ["For machines", [
+        ["RSS", "/rss.xml"],
+        ["llms.txt", "/llms.txt"],
+        ["sitemap.xml", "/sitemap.xml"],
+      ]],
+    ])
+    const scheduled = element((await page("/", withSchedule)).html, "footer")!
+    expect(hrefOf(linkNamed(scheduled, "Book a free 30-minute call"))).toBe("/book")
+  })
+
+  it("says under every page who he is, where, who invoices and whose copyright it is", async () => {
+    const footer = element((await page("/")).html, "footer")!
+    const text = footer.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+      .replaceAll("&amp;", "&").replaceAll("&#39;", "'")
+
+    expect(text).toContain("Anton Shubin")
+    expect(text).toContain("Senior Full-Stack Engineer & Tech Lead")
+    expect(text).toContain("Singapore (UTC+8)")
+    expect(text).toContain(
+      "Invoices are issued by NeatSoft PTE LTD, Singapore (UEN 202300222R), where I'm co-founder and CEO.",
+    )
+    expect(text).toContain(`© ${new Date().getUTCFullYear()} Anton Shubin`)
   })
 
   const ogCards: [string, OgImageKey][] = [
@@ -390,15 +505,6 @@ describe("the public website", () => {
 
       expect(names.filter((name) => generic.test(name)), path).toEqual([])
     }
-  })
-
-  it("says where About Anton goes from the footer", async () => {
-    const footer = element((await page("/")).html, "footer")!
-
-    expect(hrefOf(linkNamed(footer, "About Anton (opens antonshubin.com)"))).toBe(
-      "https://antonshubin.com",
-    )
-    expect(linkNamed(footer, "Hire me")).toBeUndefined()
   })
 
   it("describes Seed as one product, with one id that the pages about it point at", async () => {
@@ -519,11 +625,11 @@ describe("the public website", () => {
   })
 
   it("never announces a footer link to a part of a page as the current page", async () => {
-    for (const [path, prefix] of [[`/`, `#`], [`/privacy`, `/#`]]) {
+    for (const [path, href] of [[`/privacy`, `/book#brief`], [`/book`, `#brief`]]) {
       const { html } = await page(path)
       const footer = element(html, `footer`)!
       const anchors = [...footer.matchAll(/<a\b[^>]*href="[^"]*#[^"]*"[^>]*>/g)].map((m) => m[0])
-      expect(anchors.map(hrefOf), path).toEqual([`${prefix}quick-start`])
+      expect(anchors.map(hrefOf), path).toEqual([href])
       for (const anchor of anchors) expect(anchor, path).not.toContain(`aria-current="page"`)
     }
   })
@@ -700,17 +806,6 @@ describe("the public website", () => {
     })
   })
 
-  it("marks every link to the app's /try outside the footer nofollow, since opening it makes an account", async () => {
-    for (const path of ["/", "/privacy"]) {
-      const { html } = await page(path)
-      const outsideFooter = html.slice(0, html.indexOf("<footer"))
-      const links = [...outsideFooter.matchAll(/<a\b[^>]*>/g)].map((match) => match[0])
-        .filter((tag) => hrefOf(tag) === `${spa}/try`)
-      expect(links.length, path).toBeGreaterThan(0)
-      for (const tag of links) expect(tag, path).toMatch(/\brel="nofollow"/)
-    }
-  })
-
   it("draws no dated line on the home page", async () => {
     const { html: home } = await page("/")
 
@@ -793,8 +888,8 @@ describe("the public website", () => {
     expect(tracker).toContain(`data-do-not-track="true"`)
     expect(tracker).toContain("defer")
     const own = html.match(/<script[^>]*src="\/analytics\.js"[^>]*>/)?.[0]
-    expect(own).toContain(`data-spa-origin="${spa}"`)
-    expect(own).toContain(`data-repository="${REPOSITORY_URL}"`)
+    // It is told nothing about an app or a repository: it counts no demo and no star.
+    expect(own).not.toContain(`data-`)
     // Umami runs first: the website's events call the tracker it defines.
     expect(html.indexOf("stats.example.com/script.js")).toBeLessThan(html.indexOf("/analytics.js"))
   })
@@ -815,12 +910,8 @@ describe("the public website", () => {
     expect((await page("/privacy", withAnalytics)).html).toContain("stats.example.com/script.js")
   })
 
-  it("names the demo link of the header, the home page's Book buttons and the newsletter form for Umami", async () => {
+  it("names the home page's Book buttons and the newsletter form for Umami", async () => {
     const { html } = await page("/", withAnalytics)
-
-    const tryDemo = html.match(/<a[^>]*data-e2e="site-try-demo"[^>]*>/)?.[0]
-    expect(tryDemo).toContain(`data-umami-event="try-demo"`)
-    expect(tryDemo).toContain(`data-umami-event-from="header"`)
     const book = html.match(/<a[^>]*data-e2e="hero-book-call"[^>]*>/)?.[0]
     expect(book).toContain(`data-umami-event="book"`)
     expect(book).toContain(`data-umami-event-place="hero"`)
@@ -968,53 +1059,5 @@ describe("the privacy page", () => {
       { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${site}/` },
       { "@type": "ListItem", position: 2, name: "Privacy", item: `${site}/privacy` },
     ])
-  })
-})
-
-describe("a demo on its own host (DEMO_ORIGIN)", () => {
-  const demo = "https://demo.example.com"
-  const withDemo = siteWith(() => true, { ...config, demoOrigin: demo })
-
-  /** Every link to a `/try`, on any host, of the home page. */
-  async function tryLinks(app: typeof handler): Promise<string[]> {
-    const hrefs: string[] = []
-    for (const path of ["/"]) {
-      const { html } = await page(path, app)
-      for (const [tag] of html.matchAll(/<a\b[^>]*>/g)) {
-        const href = hrefOf(tag)?.replaceAll("&amp;", "&")
-        if (href && new URL(href, site).pathname === "/try") hrefs.push(href)
-      }
-    }
-    return hrefs
-  }
-
-  it("sends the header's and the footer's try links to the demo", async () => {
-    const { html } = await page("/", withDemo)
-    expect(hrefOf(html.match(/<a[^>]*data-e2e="site-try-demo"[^>]*>/)?.[0])).toBe(`${demo}/try`)
-    const footer = html.slice(html.indexOf("<footer"))
-    expect(hrefOf(linkNamed(footer, "Try the live demo"))).toBe(`${demo}/try`)
-
-    const links = await tryLinks(withDemo)
-    for (const href of links) expect(href).toMatch(new RegExp(`^${demo}/try(\\?|$)`))
-  })
-
-  it("keeps sign-in and sign-up on the app, since accounts live there", async () => {
-    const { html } = await page("/", withDemo)
-    expect(html).toContain(`href="${spa}/sign-in"`)
-    expect(html).not.toContain(`href="${demo}/sign-in"`)
-  })
-
-  it("keeps every try link on the app's own /try while DEMO_ORIGIN is empty", async () => {
-    const links = await tryLinks(handler)
-    expect(links).toContain(`${spa}/try`)
-    for (const href of links) expect(href).toMatch(new RegExp(`^${spa}/try(\\?|$)`))
-  })
-
-  it("tells the analytics script the demo's origin, so a click on a try link counts as try-demo", async () => {
-    const app = siteWith(() => true, { ...config, demoOrigin: demo, analytics: UMAMI })
-    const { html } = await page("/", app)
-    expect(html.match(/<script[^>]*src="\/analytics\.js"[^>]*>/)?.[0]).toContain(
-      `data-demo-origin="${demo}"`,
-    )
   })
 })

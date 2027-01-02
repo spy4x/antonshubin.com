@@ -66,12 +66,22 @@ test.describe(`the search palette`, () => {
     await expect(page.locator(PALETTE).getByRole(`combobox`)).toHaveValue(`stripe`)
   })
 
-  test(`offers the demo when nothing matches`, async ({ page }) => {
+  for (const [word, command] of [[`github`, `Open GitHub`], [`linkedin`, `Open LinkedIn`]]) {
+    test(`finds "${command}" when ${word} is typed`, async ({ page }) => {
+      await ready(page)
+      await page.keyboard.press(`ControlOrMeta+k`)
+      const palette = page.locator(PALETTE)
+      await palette.getByRole(`combobox`).fill(word)
+      await expect(palette.getByRole(`option`, { name: command })).toBeVisible()
+    })
+  }
+
+  test(`offers the way to reach Anton, then his email, when nothing matches`, async ({ page }) => {
     await ready(page)
     await page.keyboard.press(`ControlOrMeta+k`)
     const palette = page.locator(PALETTE)
     await palette.getByRole(`combobox`).fill(`zzqqxx`)
-    await expect(palette.getByRole(`option`)).toHaveText([`Try the live demo`])
+    await expect(palette.getByRole(`option`)).toHaveText([`Book a free 30-minute call`, `Email me`])
   })
 
   for (const colorScheme of [`light`, `dark`] as const) {

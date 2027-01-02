@@ -37,8 +37,9 @@ token, and is counted.
 
 - **Clicks on links and buttons the website draws**: Umami's own `data-umami-event` attribute,
   with properties as `data-umami-event-<name>`. Umami sends them; no code of ours runs.
-- **Links the shared header and footer draw**, which take no attributes: `/analytics.js` names a
-  click on a link without `data-umami-event` from where it goes (the list below).
+- **Links to another site that name no event**, such as the footer's, which the shared component
+  draws: `/analytics.js` sends `outbound` for a click on one. A link within the website that names
+  no event sends nothing.
 - **Forms, a page shown, and the video**: `/analytics.js`, from the markers
   `data-analytics-submit` (with `data-analytics-field`), `data-analytics-view` and
   `data-analytics-video`. A page shown counts once, on the visit that arrived there, not on a
@@ -56,13 +57,8 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 
 | Event                     | Properties                    | When                                                                                 |
 | ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
-| `try-demo`                | `from`                        | A link to the demo's sign-up: header, hero, closing band, 404 page, footer           |
-| `sign-in`                 | `from`                        | The footer's link to the demo's sign-in                                              |
-| `github`                  | `from`                        | A link into the GitHub repository that names no other event                          |
-| `read-code`               | `from`                        | A link to a part of the code or its docs ("Read the code", the deploy guide)         |
-| `on-this-page`            | `section`                     | A link of the "On this page" list (`/terms`)                       |
-| `outbound-link`           | `url`, `from`                 | Any other link to another site                                                       |
-| `internal-link`           | `to`, `from`                  | A link within the website that names no event (header, footer, cards, text links)    |
+| `on-this-page`            | `section`                     | A link of the "On this page" list (a blog post)                    |
+| `outbound`                | `to`                          | Any other link to another site or to email, by a short name (`github`, `email`)      |
 | `newsletter-subscribe`    |                               | A newsletter form submitted (home page, footer, `/subscribe`). The bot check's second step is not counted again |
 | `newsletter-sent`         | `path`                        | The page that says the confirm mail is on its way                                    |
 | `newsletter-confirmed`    | `path`                        | The page after the confirm link worked                                               |
@@ -73,7 +69,7 @@ Event names are kebab-case. Umami stores the page of every event, so a name neve
 | `search-no-results`       | `query`, `count` (0)          | A header search that found nothing and offered the fallback commands                 |
 
 `from` names the place on the page: `header`, `footer`, `hero`, `cta` (the closing band), or a
-section's own name. For a link `/analytics.js` names, it is `header`, `footer`, or the `id` of the
+section's own name. For a press `/analytics.js` names, it is `header`, `footer`, or the `id` of the
 nearest element that has one.
 
 ## Goals and funnels
@@ -180,7 +176,7 @@ The admin Stats page will show each event as a share of `signed-up`
 | The two env values, read and checked          | `apps/mpa/config.ts`                     |
 | The policy's extra origin                     | `apps/mpa/middleware.ts`                 |
 | The two script tags                           | `apps/mpa/routes/_app.tsx`               |
-| Forms, pages shown, the video, unnamed links  | `apps/mpa/static/analytics.js`           |
+| Forms, pages shown, the video, outbound links | `apps/mpa/static/analytics.js`           |
 | The header search's events                    | `apps/mpa/islands/site-search.tsx`       |
 | The app's events: the sender                  | `apps/spa/src/analytics.ts`              |
 | The app's events: where they fire             | `apps/spa/src/state/auth.ts`, `apps/spa/src/state/auth-codes.ts`, `apps/spa/src/state/onboarding.ts`, `apps/spa/src/views/BillingViews.tsx`, `apps/spa/src/views/GuestViews.tsx` |

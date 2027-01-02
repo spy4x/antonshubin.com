@@ -24,7 +24,7 @@ import {
 } from "../../../blog.ts"
 import { coverImage, listCoverImage, ogCard } from "../../../blog-covers.ts"
 import { postShotSizes, sizePictures } from "../../../body-pictures.ts"
-import { CtaBand } from "../../../components/cta-band.tsx"
+import { AuthorBox } from "../../../components/author-box.tsx"
 import {
   AUTHOR_URL,
   NewsletterForm,
@@ -34,7 +34,6 @@ import {
   SITE_NAME,
   SiteFrame,
   type SitePageHead,
-  spaLinks,
 } from "../../../site.tsx"
 import { define, type State } from "../../../utils.ts"
 import { figureCatalog, localePath, pathLanguage, siteTranslator } from "../../../languages.ts"
@@ -61,7 +60,7 @@ export const POST_NOT_FOUND = postNotFound(siteEnglishText())
 
 /**
  * One live post: its trail, title, dates and reading time, cover, key points and body, then one
- * call to action (the newsletter while it is on, else the demo) and up to three posts to read next.
+ * call to action (the newsletter while it is on, else its author) and up to three posts to read next.
  * A draft, a scheduled post and an unknown address answer 404 with {@link POST_NOT_FOUND}.
  *
  * A post is written in one language and lives at that language's address (`/de/blog/<slug>` for
@@ -120,12 +119,9 @@ export const handler = define.handlers({
           gutter={GUTTER}
           column={COLUMN}
         />
-        {ctx.state.newsletter ? <NewsletterBand ticket={ctx.state.formTicket} /> : (
-          <CtaBand
-            title={t.t(`Blog.ctaTitle`, { site: SITE_NAME })}
-            demoHref={spaLinks(ctx.state).try}
-          />
-        )}
+        {ctx.state.newsletter
+          ? <NewsletterBand ticket={ctx.state.formTicket} />
+          : <AuthorBox slug={post.slug} gutter={GUTTER} column={COLUMN} />}
         <ReadNext posts={readNext} />
       </SiteFrame>,
     )

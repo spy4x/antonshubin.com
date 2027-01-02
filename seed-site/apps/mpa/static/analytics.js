@@ -2,10 +2,6 @@
 // this file after the tracker, only when analytics is on. Without the tracker it sends nothing, and
 // the page never depends on it: every link, form and video works without JavaScript.
 ;(() => {
-  const script = document.currentScript
-  const spaOrigin = script?.dataset.spaOrigin ?? ""
-  const demoOrigin = script?.dataset.demoOrigin ?? spaOrigin
-  const repository = script?.dataset.repository ?? ""
   const track = (name, data) => {
     try {
       globalThis.umami?.track(name, data)
@@ -43,21 +39,39 @@
     if (event.key === " " && !event.repeat) pressed(event.target)
   }, true)
 
-  // A link that names no event of its own, such as the header's and the footer's, which the shared
-  // components draw. Links inside `data-umami-event` are Umami's to count, and links inside
+  // The name `outbound` gives a site: a readable one for the profiles, a subdomain of this site by
+  // its own label, any other host without `www.`. Null for a link that stays on this site.
+  const names = {
+    "github.com": "github",
+    "upwork.com": "upwork",
+    "youtube.com": "youtube",
+    "youtu.be": "youtube",
+    "t.me": "telegram",
+    "neatsoft.dev": "neatsoft",
+    "linkedin.com": "linkedin",
+    "x.com": "x",
+    "twitter.com": "x",
+    "dev.to": "devto",
+    "jsr.io": "jsr",
+    "npmjs.com": "npm",
+  }
+  const outboundTo = (url) => {
+    if (url.protocol === "mailto:") return "email"
+    if (!/^https?:$/.test(url.protocol) || url.origin === location.origin) return null
+    const host = url.hostname.replace(/^www\./, "")
+    if (host === "antonshubin.com") return null
+    return host.endsWith(".antonshubin.com") ? host.split(".")[0] : names[host] ?? host
+  }
+
+  // A link to another site that names no event of its own, such as the footer's, which the shared
+  // component draws. Links inside `data-umami-event` are Umami's to count, and links inside
   // `data-analytics-own` send their own event from code.
   document.addEventListener("click", (event) => {
     if (pressed(event.target)) return
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null
     if (!link || link.closest("[data-umami-event], [data-analytics-own]")) return
-    const url = new URL(link.href, location.href)
-    const place = from(link)
-    if (url.origin === location.origin) {
-      track("internal-link", { to: `${url.pathname}${url.hash}`, from: place })
-    } else if (repository && url.href.startsWith(repository)) track("github", { from: place })
-    else if (url.origin === spaOrigin || url.origin === demoOrigin) {
-      track(url.pathname === "/sign-in" ? "sign-in" : "try-demo", { from: place })
-    } else track("outbound-link", { url: url.href, from: place })
+    const to = outboundTo(new URL(link.href, location.href))
+    if (to) track("outbound", { to })
   }, true)
 
   // A form the shared components draw: the event names the wrapper, the property one field.
