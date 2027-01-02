@@ -280,10 +280,17 @@ describe(`/tools/preact-components`, () => {
         beside={<section data-custom-beside>Custom beside</section>}
       />,
     )
-    expect(html).toContain(`data-custom-beside`)
-    expect(html).toContain(`Tool facts`)
-    expect(html).toContain(`id="fit"`)
-    expect(html).toContain(`id="skip"`)
+    const besideAt = html.indexOf(`data-custom-beside`)
+    const factsAt = html.indexOf(`Tool facts`)
+    const fitAt = html.indexOf(`id="fit"`)
+    const skipAt = html.indexOf(`id="skip"`)
+    expect(besideAt).toBeGreaterThanOrEqual(0)
+    expect(factsAt).toBeGreaterThan(besideAt)
+    expect(fitAt).toBeGreaterThan(factsAt)
+    expect(skipAt).toBeGreaterThan(fitAt)
+    expect(html).toContain(`class="min-w-0"><section data-custom-beside>`)
+    expect(html).toContain(`class="lg:sticky lg:top-24"`)
+    expect(html).not.toContain(`lg:top-8`)
   })
 })
 

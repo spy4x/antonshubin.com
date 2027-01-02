@@ -196,8 +196,8 @@ export function ToolDetails(props: ToolDetailsProps): JSX.Element {
     return (
       <div class="mt-16 space-y-12">
         <div class="grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-          <div>{beside}</div>
-          <div class="lg:sticky lg:top-8">
+          <div class="min-w-0">{beside}</div>
+          <div class="lg:sticky lg:top-24">
             <ToolFacts {...props} />
           </div>
         </div>

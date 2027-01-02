@@ -143,5 +143,14 @@ test(`Ctrl+K and / open the palette demo (not site search), Escape restores focu
   await page.keyboard.press(`Enter`)
   await expect(page.locator(`input[name="pc-theme"][value="light"]`)).toBeChecked()
 
+  // Sticky Facts card clears the 69 px sticky top header when scrolled at 1440 px
+  await page.evaluate(() => globalThis.scrollTo(0, 1530))
+  const clearance = await page.evaluate(() => {
+    const header = document.querySelector(`header`)!.getBoundingClientRect()
+    const facts = document.querySelector(`aside[aria-label="Tool facts"]`)!.getBoundingClientRect()
+    return { headerBottom: header.bottom, factsTop: facts.top }
+  })
+  expect(clearance.factsTop).toBeGreaterThanOrEqual(clearance.headerBottom)
+
   expect(violations).toEqual([])
 })
