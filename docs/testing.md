@@ -192,6 +192,10 @@ or updates one p1-critical issue. A passing main closes it. An interrupted POST
 may have started a run. Check Woodpecker for that SHA before any manual retry.
 The timer never repeats that POST.
 
+An empty answer, such as when GitHub's hourly request limit is used up, exits 4.
+systemd then runs the check again every 15 minutes, and marks the service failed
+after about two hours of it.
+
 From a checkout with a freshly fetched `origin/main`, run
 `bash ~/.local/lib/anton-hourly.sh --latest` to find the first saved pass
 walking main's first parents from newest to oldest. Use `--verify FULL_SHA` to
