@@ -247,7 +247,7 @@ export const TOOLS = {
           alt:
             `The guest's confirmation email: subject "Booking confirmed", the meeting's date and time in Berlin time, the meeting link, a note about the attached calendar invite, and a cancel link.`,
           width: 1200,
-          height: 987,
+          height: 985,
         },
       },
       {
