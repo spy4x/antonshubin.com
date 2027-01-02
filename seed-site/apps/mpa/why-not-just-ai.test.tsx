@@ -314,7 +314,7 @@ describe(`the why-not-just-ai page`, () => {
     expect(text).toContain(WEEKLY_AUDIT)
   })
 
-  it(`puts the weekly audit and Ringmaster before the weekly software, the last step`, () => {
+  it(`puts the weekly audit and Issuemill before the weekly software, the last step`, () => {
     const steps = processSteps()
 
     expect(steps.slice(-3)).toEqual([
@@ -322,6 +322,9 @@ describe(`the why-not-just-ai page`, () => {
       RINGMASTER_LINE,
       `You see working software every week, with a short written update.`,
     ])
+    expect(RINGMASTER_LINE).toBe(
+      `My own tool, Issuemill, keeps the agents on task and their cost under control.`,
+    )
   })
 
   it(`says each promise's full text at most once, so the band does not repeat the last answer`, async () => {

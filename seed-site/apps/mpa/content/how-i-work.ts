@@ -70,9 +70,9 @@ export const NOT_A_FIT: readonly string[] = [
 const HOURLY_WORK_RULE =
   `On hourly work I bill only the hours I spend on your project, never the time an AI agent runs on its own.`
 
-/** Where the page links, as plain paths: those pages are not on this site yet. */
+/** Where the page links, as plain paths. */
 export const WHY_NOT_JUST_AI_PATH = `/why-not-just-ai`
-export const RINGMASTER_PATH = `/tools/ringmaster`
+export const RINGMASTER_PATH = `/tools/issuemill`
 
 /** The sentences of "How I use AI" that carry the page's claims about review. */
 export const REVIEW_LINE =

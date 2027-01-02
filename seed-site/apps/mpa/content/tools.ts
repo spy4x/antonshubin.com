@@ -149,6 +149,77 @@ export const TOOLS = {
     proof: `Runs the agent work on my own projects.`,
     live: { label: `See issuemill.com`, href: `https://issuemill.com` },
     media: clip(`issuemill`, `Issuemill: a second agent reviews the change before it merges`),
+    kind: `app`,
+    summary:
+      `Runs Claude Code agents on GitHub issues, on your own Linux machine. It takes the next issue by priority, a second agent reviews every change against written rules, and a daily limit caps the spend. I use it every day on my own projects, and I can set it up and run it for your team.`,
+    deployable: true,
+    appCategory: `DeveloperApplication`,
+    runtime: `Your own Linux machine, on your own Claude Code subscription`,
+    builtOn: `seed`,
+    headline: `AI agents on real GitHub issues, with a reviewer and a daily budget.`,
+    lede:
+      `Issuemill runs Claude Code agents on your GitHub issues, on your own Linux machine. A second agent reviews every change before it merges, and a daily limit caps the spend.`,
+    pageTitle: `Issuemill: AI coding agents on GitHub issues`,
+    website: `https://issuemill.com`,
+    clip: {
+      title: `Issuemill: a second agent reviews the change before it merges`,
+      caption:
+        `50\u00a0s, with captions and music: the reviewer finds a missing case, the first agent fixes it and adds a test, the checks pass and the change merges. The run is sample data.`,
+      poster: {
+        src: `/video/tools/issuemill/poster.webp`,
+        srcset:
+          `/video/tools/issuemill/poster-640.webp 640w, /video/tools/issuemill/poster.webp 1280w`,
+        alt:
+          `A finished run's page in Issuemill's panel in the dark theme, on sample data: Done, its pull request merged, then what happened, the pull request and the progress notes, with the reviewer asking for a fix.`,
+        width: 1280,
+        height: 800,
+      },
+      video: { duration: `PT50S`, uploadDate: `2026-12-10` },
+    },
+    features: [
+      {
+        title: `Takes the next issue`,
+        text:
+          `It picks the next issue by priority from the projects you register and opens a pull request for it.`,
+      },
+      {
+        title: `A reviewer before every merge`,
+        text: `A second agent checks every change against your written rules before it merges.`,
+      },
+      {
+        title: `A daily limit`,
+        text:
+          `A daily limit caps the spend, and the panel shows what runs, what waits for you and what it cost.`,
+      },
+    ],
+    fits: [{ text: `Built on Seed, my SaaS starter.`, href: `/tools/seed` }],
+    works: [
+      `The next issue picked by priority, one per run`,
+      `A reviewer agent before every merge`,
+      `A daily limit that caps the spend`,
+      `A run's page that follows a working agent live`,
+      `Questions for you in one place, answered in the panel, on a computer or a phone`,
+      `A daily digest: what merged and what waits for you`,
+      `A read-only MCP server over the same data`,
+    ],
+    notYet: [
+      `Sign-ups: today I set it up for you`,
+      `Its source, which will open under AGPL-3.0, free to run on your own server`,
+    ],
+    useIf: [
+      `Your team works from GitHub issues and wants AI agents to take some of them, with a reviewer and a daily budget.`,
+      `You want me to set up the same workflow on your repositories, with your rules and your budget.`,
+    ],
+    dontUseIf: [
+      `You want to install it yourself today: its source is not public yet.`,
+      `Your team's work is not tracked in GitHub issues: each run starts from one.`,
+    ],
+    posts: [
+      {
+        label: `How I run my development with a background lead`,
+        href: `/blog/background-lead-ai-agents`,
+      },
+    ],
   },
   "caldav-mcp": {
     name: `caldav-mcp`,
@@ -562,6 +633,9 @@ export const TOOLS = {
     name: `My AI agent workflow`,
     job: `How I check the code AI agents write and limit what they spend`,
     status: `in-use`,
+    pageTitle: `My AI agent workflow`,
+    summary: `How I check the code AI agents write and limit what they spend.`,
+    kind: `workflow`,
   },
   "air-quality-sensor": {
     name: `Air Quality Sensor`,
