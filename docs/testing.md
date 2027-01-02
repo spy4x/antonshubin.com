@@ -22,7 +22,9 @@ redacts findings and suppresses scanner output. A failure blocks the PR. Run
 - Full checks add four browser shards, `video-cut` and Lighthouse. They run for
   migrations, payments, sign-in and other sensitive root paths, unknown paths,
   mixed Seed and root changes, deletions, renames and empty or malformed change
-  lists. A failed Git comparison blocks the PR.
+  lists. A pull request from a `snapshot/` branch always runs them, because it
+  carries an hour of work from `trunk` that no pull request tested. A failed Git
+  comparison blocks the PR.
 
 The required `browser` job always checks that `changes` and `unit` passed. All
 three slow jobs must pass for full checks or all skip for quick checks. To
@@ -287,6 +289,11 @@ then `await site.stop()` in a `finally`. Consume or cancel every response body
 whole site, with no build or browser. Whole-site tests that need a build
 (`startSite()`) stay in `test:unit` only. Add a new whole-site test that needs
 no build to the `guards` list in `deno.json`.
+
+**The `trunk:check` task.** `deno task trunk:check` installs the locked
+dependencies, then runs the format, lint and type checks and `guards`. It is the
+quick check for work that lands on `trunk` without a pull request, so it must
+pass in a clean checkout and stay near a minute.
 
 ## Browser-driven tests
 

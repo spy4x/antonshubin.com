@@ -58,4 +58,6 @@ if __name__ == "__main__":
     )
     # Include every commit unique to the PR and the merge result.
     scan("HEAD^1..HEAD")
-    print("mode=" + mode(diff))
+    # An hourly snapshot of `trunk` holds work no pull request tested.
+    snapshot = os.environ.get("GITHUB_HEAD_REF", "").startswith("snapshot/")
+    print("mode=" + ("full" if snapshot else mode(diff)))

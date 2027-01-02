@@ -69,6 +69,7 @@ deno task check                 # fmt --check + lint + type check + test + test:
 deno task test                  # build, then test:unit (see docs/testing.md)
 deno task test:unit             # deno test without the browser tests; needs a built site
 deno task guards                # the fast checks that read the whole site; no build or browser
+deno task trunk:check           # install, fmt, lint, types and guards: the check before work lands on `trunk`
 deno task test:browser          # every **/*.browser.test.ts (Playwright, scripts/browser-shard.ts); needs a built site and Chromium
 deno task dev                   # dev server (Vite, HMR)
 deno task build                 # production build (Vite)

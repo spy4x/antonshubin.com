@@ -2,6 +2,7 @@
 
 import contextlib
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -62,10 +63,16 @@ class Changes(unittest.TestCase):
 
 class Scanner(unittest.TestCase):
     def test_merge_result_selects_checks_and_blocks_merge_only_findings(self):
-        for path, expected in (("README.md", b"mode=quick\n"), ("unknown", b"mode=full\n"),
-                               ("README.md", b"")):
-            with (self.subTest(expected=expected), tempfile.TemporaryDirectory() as folder,
-                  contextlib.chdir(folder)):
+        for branch, path, expected in (
+            ("", "README.md", b"mode=quick\n"),
+            ("docs/a", "README.md", b"mode=quick\n"),
+            ("docs/snapshot/a", "README.md", b"mode=quick\n"),
+            ("docs/a", "unknown", b"mode=full\n"),
+            ("snapshot/a", "README.md", b"mode=full\n"),
+            ("snapshot/a", "README.md", b""),
+        ):
+            with (self.subTest(branch=branch, expected=expected),
+                  tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder)):
                 git("init", "-q")
                 git("commit", "--allow-empty", "-m", "base")
                 git("checkout", "-qb", "change")
@@ -77,7 +84,10 @@ class Scanner(unittest.TestCase):
                 if not expected:
                     Path(path).write_text(FINDING)
                 git("commit", "-am", "merge")
-                result = subprocess.run(["python3", CHECKS], capture_output=True)
+                result = subprocess.run(
+                    ["python3", CHECKS], capture_output=True,
+                    env={**os.environ, "GITHUB_HEAD_REF": branch},
+                )
                 self.assertEqual(result.stdout, expected)
                 self.assertEqual(result.returncode == 0, bool(expected))
                 self.assertNotIn(FINDING.strip().encode(), result.stderr)
