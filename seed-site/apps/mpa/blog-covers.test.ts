@@ -1,7 +1,7 @@
 import { expect } from "@std/expect"
 import { describe, it } from "@std/testing/bdd"
 import { App } from "@spy4x/preact-server"
-import { COVERS, handler } from "./routes/blog/covers/[file].ts"
+import { handler } from "./routes/blog/covers/[file].ts"
 import { coverImage } from "./blog-covers.ts"
 import type { State } from "./utils.ts"
 
@@ -15,28 +15,6 @@ const get = (name: string) =>
   serve(new Request(`https://www.example.com/blog/covers/${name}`), info)
 
 describe("the blog's cover files (#733)", () => {
-  it("serves each cover as SVG that may run no script, with a month in caches and an ETag", async () => {
-    const name = [...COVERS.names].find((name) => name.endsWith(`.svg`))!
-    expect(name).toBeDefined()
-    const response = await get(name)
-    expect(response.status).toBe(200)
-    expect(response.headers.get(`content-type`)).toBe(`image/svg+xml`)
-    expect(response.headers.get(`content-security-policy`)).toBe(
-      `default-src 'none'; style-src 'unsafe-inline'`,
-    )
-    expect(response.headers.get(`cache-control`)).toBe(`public, max-age=2592000, must-revalidate`)
-    expect(response.headers.get(`etag`)).toBeTruthy()
-    await response.body?.cancel()
-  })
-
-  it("still serves a WebP picture, without the SVG's policy, for a product that has not redrawn its covers", async () => {
-    const response = await get(`webp-route-fixture.webp`)
-    expect(response.status).toBe(200)
-    expect(response.headers.get(`content-type`)).toBe(`image/webp`)
-    expect(response.headers.get(`content-security-policy`)).toBeNull()
-    await response.body?.cancel()
-  })
-
   it("draws an SVG cover once at the cover size, without srcset", () => {
     expect(coverImage({ coverFile: `welcome-to-the-seed-blog.svg`, coverUrl: null })).toEqual({
       src: `/blog/covers/welcome-to-the-seed-blog.svg`,

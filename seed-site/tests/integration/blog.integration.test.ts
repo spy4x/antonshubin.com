@@ -33,13 +33,8 @@ import {
   readMovedPost,
   readPublicPost,
 } from "@server/blog/public-blog.ts"
-import {
-  loadDemoBlogPosts,
-  readSeedPosts,
-  type SeedPost,
-  upsertSeedPosts,
-} from "@server/blog/seed-posts.ts"
-import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
+import { loadDemoBlogPosts, type SeedPost, upsertSeedPosts } from "@server/blog/seed-posts.ts"
+import { postFolder } from "./post-files.ts"
 import { SUBSCRIBER_SEND_ISSUE_JOB } from "@server/jobs/subscriber-mail.ts"
 import { createOutboxProcessor } from "@server/jobs/wiring.ts"
 import {
@@ -1229,7 +1224,7 @@ Deno.test(`blog: lost jobs come back once`, async () => {
   })
 })
 
-Deno.test(`blog: Seed's post files load only in demo mode, and loading twice writes nothing (#621)`, async (t) => {
+Deno.test(`blog: post files load only in demo mode, and loading twice writes nothing (#621)`, async (t) => {
   await withSchema(async (sql) => {
     await t.step(`demo off reads no file and loads nothing`, async () => {
       const untouchable = {
@@ -1243,23 +1238,24 @@ Deno.test(`blog: Seed's post files load only in demo mode, and loading twice wri
       expect(posts).toBe(0)
     })
 
-    const files = await readSeedPosts(denoFileSystem)
+    const slugs = [`first-post`, `second-post`]
+    const load = { demo: true, fs: postFolder(slugs), dir: `/posts` }
     await t.step(`demo on loads every file, with its author and no account`, async () => {
-      expect(await loadDemoBlogPosts(sql, { demo: true, fs: denoFileSystem })).toBe(files.length)
-      const welcome = await bySlug(sql, `welcome-to-the-seed-blog`)
-      expect(welcome).toMatchObject({
+      expect(await loadDemoBlogPosts(sql, load)).toBe(slugs.length)
+      const first = await bySlug(sql, `first-post`)
+      expect(first).toMatchObject({
         status: `published`,
         authorName: `Anton Shubin`,
-        authorUrl: `https://antonshubin.com/about`,
+        authorUrl: `https://example.com/about`,
       })
       expect((await listPublicPosts(sql, null)).map((post) => post.slug)).toContain(
-        `welcome-to-the-seed-blog`,
+        `first-post`,
       )
     })
 
     await t.step(`a second load writes nothing`, async () => {
       const before = await sql`SELECT * FROM blog_posts ORDER BY id`
-      expect(await loadDemoBlogPosts(sql, { demo: true, fs: denoFileSystem })).toBe(0)
+      expect(await loadDemoBlogPosts(sql, load)).toBe(0)
       expect(await sql`SELECT * FROM blog_posts ORDER BY id`).toEqual(before)
     })
   })

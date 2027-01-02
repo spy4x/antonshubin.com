@@ -38,11 +38,10 @@ export interface SeedPostFiles {
  * The files with one of `extensions` in `libs/server/blog/seed-posts/<folder>/`. `root` is that
  * folder's parent seen from the calling route, which must sit at the same depth in the source and
  * the build. Any other name is a 404, so no request reaches a path the folder does not hold; a
- * missing folder stops the server, as a missing video does. An SVG gets {@link SVG_POLICY}.
+ * missing folder holds no file, as Git keeps no empty one. An SVG gets {@link SVG_POLICY}.
  */
 export async function seedPostFiles(folder: URL, ...extensions: string[]): Promise<SeedPostFiles> {
   const path = fromFileUrl(folder)
-  if (!await runtimeFileSystem.exists(path)) throw new Error(`${path} is missing`)
   const pattern = FILE_NAME(extensions)
   const names = new Set(
     (await runtimeFileSystem.readDir(path))

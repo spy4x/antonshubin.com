@@ -460,14 +460,7 @@ describe("a blog post", () => {
     expect(preview.body).not.toContain(`<!--island:`)
   })
 
-  it("sizes the real palette picture that all nine translations of its post name", async () => {
-    const dir = new URL(`../../libs/server/blog/seed-posts/`, import.meta.url)
-    let found = 0
-    for await (const file of Deno.readDir(dir)) {
-      const text = file.isFile ? await Deno.readTextFile(new URL(file.name, dir)) : ``
-      if (text.includes(`](/shots/palette-dark-800.webp)`)) found++
-    }
-    expect(found).toBe(9)
+  it("sizes a real picture of the shots folder", async () => {
     expect(sizePictures(`<img src="/shots/palette-dark-800.webp" alt="">`, await postShotSizes()))
       .toContain(`width="800" height="605"`)
   })

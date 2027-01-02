@@ -2,10 +2,10 @@
 import { expect } from "@std/expect"
 import type postgres from "postgres"
 import { postVideoDraftTextSchema, PostVideoKind, PostVideoStatus } from "@domain/blog"
-import { readSeedPosts, SEED_POSTS_DIR, upsertSeedPosts } from "@server/blog/seed-posts.ts"
-import { denoFileSystem } from "@spy4x/platform/server/deno-fs"
+import { SEED_POSTS_DIR, upsertSeedPosts } from "@server/blog/seed-posts.ts"
 import { DEMO_VIDEO_POST_SLUG, seedDemoVideos } from "../../apps/worker/demo/videos.ts"
 import { fakeFiles, withSchema } from "./demo.ts"
+import { postFile, videoFiles } from "./post-files.ts"
 
 /** The demo post's video and Short (docs/demo.md), against a real Postgres. */
 
@@ -24,7 +24,7 @@ interface Row {
 const UUID = `[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}`
 
 async function loadPosts(sql: postgres.Sql): Promise<string> {
-  await upsertSeedPosts(sql, await readSeedPosts(denoFileSystem))
+  await upsertSeedPosts(sql, [postFile(DEMO_VIDEO_POST_SLUG)])
   const [post] = await sql<{ id: string }[]>`
     SELECT id FROM blog_posts WHERE slug = ${DEMO_VIDEO_POST_SLUG}
   `
@@ -36,7 +36,7 @@ function rows(sql: postgres.Sql): Promise<Row[]> {
 }
 
 const seed = (sql: postgres.Sql, files: ReturnType<typeof fakeFiles> | null) =>
-  seedDemoVideos(sql, files, denoFileSystem)
+  seedDemoVideos(sql, files, videoFiles)
 
 Deno.test("without a file store the demo post gets no video and nothing is read", async () => {
   await withSchema(async (sql) => {
@@ -75,11 +75,11 @@ Deno.test("a demo post without cuts gets a draft video and Short, stored under t
       expect(row.fileKey).toMatch(new RegExp(`^blog/videos/${postId}/${UUID}\\.mp4$`))
       expect(row.status).toBe(PostVideoStatus.DRAFT)
       expect(row.cutVersion).toBe(1)
-      const bytes = await Deno.readFile(
+      const bytes = await videoFiles.readBytes(
         `${SEED_POSTS_DIR}videos/${names[row.kind as PostVideoKind]}`,
       )
-      expect(Number(row.size)).toBe(bytes.length)
-      expect(files.stored.get(row.fileKey)).toBe(String(bytes.length))
+      expect(Number(row.size)).toBe(bytes!.length)
+      expect(files.stored.get(row.fileKey)).toBe(String(bytes!.length))
       expect(postVideoDraftTextSchema({
         title: row.title,
         description: row.description,

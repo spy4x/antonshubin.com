@@ -80,8 +80,7 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | `video:cut`                  | Cuts a talking-head recording into a long cut, one Short and drafts ([guide](video.md))         |
 | `video:test`                 | Runs `video:cut` end to end on a generated clip; needs ffmpeg ([guide](video.md))               |
 | `video:send`                 | Sends a `video:cut` folder to a blog post as a draft ([guide](video.md))                        |
-| `blog:cover`                 | Makes the SVG cover of one of Seed's own posts with an AI command-line tool ([guide](../libs/server/blog/seed-posts/README.md)) |
-| `blog:social`                | Prints the LinkedIn, Telegram and X texts of one of Seed's own posts ([guide](../libs/server/blog/seed-posts/README.md)) |
+| `blog:social`                | Prints the LinkedIn, Telegram and X texts of a post kept as a file ([guide](../libs/server/blog/seed-posts/README.md)) |
 | `agent-bench`                | Runs a standard task with a fresh Claude Code agent and records its cost ([guide](../bench/README.md)) |
 | `deps:check`, `deps:update`  | Lists outdated dependencies, or updates them one by one                                         |
 

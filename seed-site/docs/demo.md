@@ -184,13 +184,9 @@ updates the demo in the same PR:
   in progress, `post_video_uploads`, reference only `blog_posts`, and name the approver and the
   upload token without a foreign key. The upload tokens themselves (`blog_upload_tokens`) belong
   to operators and are wiped with them, so a script's token stops working after the night. The
-  demo seeds no token. It gives one post, "Seed is out: a tour of the free SaaS starter, screen
-  by screen" (`welcome-to-the-seed-blog`), a video and a Short (`apps/worker/demo/videos.ts`), as
-  drafts, from `demo-video.mp4` and `demo-short.mp4` in `libs/server/blog/seed-posts/videos/` (its
-  `README.md` says how they were made). The reset stores both in the file store, so without one
-  (`FILES` off) the demo has no video and the screen shows its empty state. A kind that already has
-  a cut, such as one an operator sent or approved, is left alone; a missing one is added at the next
-  reset.
+  demo seeds no token. A post whose slug is `welcome-to-the-seed-blog` gets a draft video and Short
+  (`apps/worker/demo/videos.ts`) from `demo-video.mp4` and `demo-short.mp4` in
+  `libs/server/blog/seed-posts/videos/`. This site has neither that post nor those files.
 - **The contact links survive the wipe** for the same reason: `contact_links` holds the
   website's real contact channels, and the demo seeds none. `deno task db:seed` in development
   adds three sample links (`libs/server/contact-links/sample-links.ts`).
@@ -259,10 +255,9 @@ updates the demo in the same PR:
 
 ## Seed's own blog posts
 
-seedsaas.com's posts are Markdown files in `libs/server/blog/seed-posts/`, one per post and
-language, named `<slug>.md`, with YAML front matter; the folder's `README.md` shows every field.
-They are reviewed in pull requests like code, and a product built on Seed deletes them
-([start-a-product.md](start-a-product.md)).
+Posts kept as files are Markdown in `libs/server/blog/seed-posts/`, one per post and language,
+named `<slug>.md`, with YAML front matter; the folder's `README.md` shows every field. This site
+has none of Seed's: the folder holds only that file ([start-a-product.md](start-a-product.md)).
 
 - **Loaded only in demo mode.** The worker loads them at every start when `DEMO_MODE=true`
   (`loadDemoBlogPosts` in `libs/server/blog/seed-posts.ts`), so a deploy brings their latest

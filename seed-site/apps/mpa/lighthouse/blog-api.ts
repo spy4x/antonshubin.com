@@ -35,7 +35,8 @@ const posts: PublicBlogPost[] = published
       seoTitle: fields.seoTitle,
       tldr: fields.tldr,
       coverUrl: null,
-      coverFile: seed.coverFile,
+      // The fixtures name a cover that no folder holds, and a cover that answers 404 fails the run.
+      coverFile: null,
       coverAlt: fields.coverAlt,
       relatedFeature: fields.relatedFeature,
       segments: body.segments,

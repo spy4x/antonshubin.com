@@ -62,9 +62,9 @@ export function coverImage(
 export const OG_CARDS_PATH = `/blog/og`
 
 /**
- * The link-preview card of `post`, `<slug>.jpg` (made by `deno task og:blog`), or `null` for a
- * post that has none. Every Seed post has one, which `og-cards.test.ts` checks; a product's post,
- * written in the admin, shares its own cover or the site's image instead.
+ * The link-preview card of `post`, `<slug>.jpg`, or `null` for a post with no cover file: one
+ * written in the admin shares its own cover or the site's image instead. A post with a cover file
+ * needs its card in `seed-posts/og/`.
  */
 export function ogCard(
   post: Pick<PublicBlogPostSummary, `coverFile` | `slug`>,

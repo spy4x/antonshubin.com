@@ -138,6 +138,11 @@ e2e/mpa/not-found.mpa.ts
 apps/mpa/feature-tiers.tsx
 apps/mpa/compare-posts.test.ts
 apps/mpa/post-links.test.ts
+libs/server/blog/seed-posts
+apps/mpa/screenshots/blog-og.ts
+apps/mpa/screenshots/blog-og.html
+apps/mpa/screenshots/blog-og-card.ts
+e2e/mpa/og-card.mpa.ts
 apps/mpa/static/video/admin-panel-poster-960.webp
 apps/mpa/static/video/admin-panel-users-1280.webp
 docs/screenshots/admin-video-addresses.ts
