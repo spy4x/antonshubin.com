@@ -883,12 +883,12 @@
       ]
     },
     "@jsr/deno__loader@0.5.0": {
-      "integrity": "sha512-sf/YBwnyAsbyeYYB71Zdj2Ca2Q9tt25EZpAiZdDA9W7Mm3GcpjA2WMeqj19xPIurZK12G3OAsa5yrtPB7E+gvA==",
-      "tarball": "https://npm.jsr.io/~/11/@jsr/deno__loader/0.5.0.tgz"
+      "integrity": "sha512-V2UEJOXuJUbUFIhRh/VV0Hh1G+b5i38MC3NsG8maAFW21pWKWlh+P1dL397OF1KHKCqKjeboSN0Dcd1mMx3f2Q==",
+      "tarball": "https://npm.jsr.io/@jsr/deno__loader/-/deno__loader-0.5.0.tgz"
     },
     "@jsr/hono__hono@4.13.8": {
-      "integrity": "sha512-juxDlmpoejeDYSNwuNU+N6/J8aIppFAhds+DD5zoTk3VYUof2ZRly11O2jolZLs9AUezX3JLrOMweuHbRowtRg==",
-      "tarball": "https://npm.jsr.io/~/11/@jsr/hono__hono/4.13.8.tgz"
+      "integrity": "sha512-NDcQrUA81sKAXAYHoKeMvhqFJcTqheNQ+cgCDi4A+8rHHVDi85dwOflP0kci6XvhhMQZtmo1nPVhjDbu4hMOaw==",
+      "tarball": "https://npm.jsr.io/@jsr/hono__hono/-/hono__hono-4.13.8.tgz"
     },
     "@jsr/spy4x__email@1.175.0": {
       "integrity": "sha512-JtuQMSxQX31jj60xyxlhiKnIB9Fo24dt684yZ+9+lX9Z5VPqD9sTSISqHE7JRp9H/Uy2o53dJNFGAsHSzsz7Qw==",
@@ -906,7 +906,7 @@
       "tarball": "https://npm.jsr.io/@jsr/spy4x__net/-/spy4x__net-1.175.0.tgz"
     },
     "@jsr/spy4x__platform@1.175.0": {
-      "integrity": "sha512-IXoKys0NVwYP7GG2brAFeFSB1VmAlt6Hn33XAqIOO6TjGk2n6rtCIlqYvPTKDu9xCRukd797cjE08OPG7Ot/wQ==",
+      "integrity": "sha512-lHmpRcFiXMDujwjRuATesEkn1/och1CWjgDj1LWWI1a6XXegqIQsXADw5nvcMr2xazyAXT0QlvzQkhN5KlfogA==",
       "dependencies": [
         "@jsr/hono__hono",
         "@jsr/spy4x__email",
@@ -1037,11 +1037,11 @@
       "tarball": "https://npm.jsr.io/~/11/@jsr/std__json/1.1.0.tgz"
     },
     "@jsr/std__jsonc@1.0.3": {
-      "integrity": "sha512-NALyuVr8/MJsdKnVFCXKNyWzCJTbLlXASTF/4YyfQN2evCRWaZoTeQ17estdejU5a/xhdPfJ4aDv6MP0b17UHQ==",
+      "integrity": "sha512-9g38dxbFomZxX/SoJl5hjDj5J1uhP1dqx6hEFhTHi4v5Y68eb6dwLde1NH+9bJBIjlo2mipHCQow0/D0XlyRLg==",
       "dependencies": [
         "@jsr/std__json"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/std__jsonc/1.0.3.tgz"
+      "tarball": "https://npm.jsr.io/@jsr/std__jsonc/-/std__jsonc-1.0.3.tgz"
     },
     "@jsr/std__path@1.1.6": {
       "integrity": "sha512-pV8Hs8dYZOJL3QhcivOkMn61pPuN0+1nRFDtjhTGOq7e2z325xAWeUlSWVJW40HhN30iibhGGQ3WgC9VHkkxjg==",
