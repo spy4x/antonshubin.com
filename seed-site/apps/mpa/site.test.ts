@@ -6,6 +6,7 @@ import AppWrapper from "./routes/_app.tsx"
 import Layout from "./routes/_layout.tsx"
 import About from "./routes/[[lang]]/about.tsx"
 import WhyNotJustAi from "./routes/[[lang]]/why-not-just-ai.tsx"
+import { handler as saasGuide } from "./routes/[[lang]]/saas-architecture-guide.tsx"
 import HowIWork from "./routes/[[lang]]/how-i-work.tsx"
 import Infrastructure from "./routes/[[lang]]/infrastructure.tsx"
 import Book from "./routes/[[lang]]/book.tsx"
@@ -69,7 +70,11 @@ const info = {
   completed: Promise.resolve(),
 } as Deno.ServeHandlerInfo<Deno.NetAddr>
 
-const neverCalled = () => Promise.reject(new Error("the website called the API"))
+/** The API the website's pages may ask: the SaaS guide reads the blog's posts, none here. */
+const neverCalled = (input: URL | Request | string) =>
+  String(input).endsWith("/api/blog/posts")
+    ? Promise.resolve(Response.json({ posts: [] }))
+    : Promise.reject(new Error("the website called the API"))
 
 /** A page component, typed for `App.route`: `define.page` types its props for one handler. */
 const view = (component: unknown) => component as Parameters<App<State>["appWrapper"]>[0]
@@ -85,6 +90,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("{/:lang}?/why-not-just-ai", { component: view(WhyNotJustAi) })
     .route("{/:lang}?/how-i-work", { component: view(HowIWork) })
     .route("{/:lang}?/infrastructure", { component: view(Infrastructure) })
+    .get("/saas-architecture-guide", saasGuide.GET!)
     .route("/work", { component: view(Work) })
     .route("/tools", { component: view(Tools) })
     .route("/catalog", { component: view(CatalogIndex) })
@@ -352,6 +358,7 @@ describe("the public website", () => {
       const { path } of SITE_PAGES.filter(({ path }) =>
         path !== "/" && path !== "/about" && path !== "/why-not-just-ai" &&
         path !== "/how-i-work" && !path.startsWith("/work") && path !== "/infrastructure" &&
+        path !== "/saas-architecture-guide" &&
         path !== "/privacy" && path !== "/book" && path !== "/tools" &&
         !path.startsWith("/catalog")
       )
@@ -631,6 +638,7 @@ describe("the public website", () => {
         "/catalog/cto-advisory-retainer",
         "/how-i-work",
         "/infrastructure",
+        "/saas-architecture-guide",
         "/subscribe",
         "/privacy",
       ]
@@ -649,6 +657,7 @@ describe("the public website", () => {
     expect(lastmods).toEqual({
       "/": "2026-12-19T00:00:00.000Z",
       "/about": "2026-12-20T00:00:00.000Z",
+      "/saas-architecture-guide": "2027-01-02T00:00:00.000Z",
       "/why-not-just-ai": "2026-12-20T00:00:00.000Z",
       "/work": "2026-12-20T00:00:00.000Z",
       "/tools": "2026-12-31T00:00:00.000Z",
