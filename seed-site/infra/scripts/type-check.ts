@@ -1,6 +1,5 @@
 import { isSkipped } from "./skipped-paths.ts"
 
-// The recording scripts of docs and media/demo too, so a break shows before the next recording.
 const sourceRoots = [
   "apps",
   "bench",
@@ -9,8 +8,6 @@ const sourceRoots = [
   "infra/scripts",
   "libs",
   "tests",
-  "docs/screenshots",
-  "media/demo/recipe",
 ]
 const sourceFiles: string[] = []
 

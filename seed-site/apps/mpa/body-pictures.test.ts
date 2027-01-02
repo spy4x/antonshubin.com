@@ -82,14 +82,14 @@ describe("sizePictures", () => {
 
 describe("shotSizes", () => {
   it("reads a real picture's size from the folder", async () => {
-    const sizes = await shotSizes([`./static/shots/`], import.meta.url)()
+    const sizes = await shotSizes([`./testdata/shots/`], import.meta.url)()
     expect(sizes(`palette-dark-800.webp`)).toEqual({ width: 800, height: 605 })
     expect(sizes(`../deno.json`)).toBeUndefined()
     expect(sizes(`unknown.webp`)).toBeUndefined()
   })
 
   it("takes the first folder that exists", async () => {
-    const sizes = await shotSizes([`./nope/`, `./static/shots/`], import.meta.url)()
+    const sizes = await shotSizes([`./nope/`, `./testdata/shots/`], import.meta.url)()
     expect(sizes(`palette-dark-800.webp`)?.width).toBe(800)
   })
 
@@ -141,7 +141,7 @@ describe("shotSizes", () => {
 
   it("sizes the other pictures and warns once when one picture cannot be read", async () => {
     await withStubs({ read: () => true }, async (warnings) => {
-      const sizes = await shotSizes([`./static/shots/`], import.meta.url)()
+      const sizes = await shotSizes([`./testdata/shots/`], import.meta.url)()
       expect(sizes(GOOD)).toEqual({ width: 800, height: 605 })
       expect(sizes(BAD)).toBeUndefined()
       expect(warnings.length).toBe(1)
@@ -152,7 +152,7 @@ describe("shotSizes", () => {
   it("scans again after a failed scan and sizes the picture that failed", async () => {
     let failing = true
     await withStubs({ read: () => failing }, async () => {
-      const lookup = shotSizes([`./static/shots/`], import.meta.url)
+      const lookup = shotSizes([`./testdata/shots/`], import.meta.url)
       expect((await lookup())(BAD)).toBeUndefined()
       failing = false
       expect((await lookup())(BAD)).toBeDefined()
@@ -161,7 +161,7 @@ describe("shotSizes", () => {
 
   it("reads each picture once when the scan was clean", async () => {
     await withStubs({}, async () => {
-      const lookup = shotSizes([`./static/shots/`], import.meta.url)
+      const lookup = shotSizes([`./testdata/shots/`], import.meta.url)
       await lookup()
       const reads = fsCalls.readBytes
       expect(reads).toBeGreaterThan(1)
@@ -173,7 +173,7 @@ describe("shotSizes", () => {
   it("resolves to an empty lookup and retries when the folder cannot be listed", async () => {
     let failing = true
     await withStubs({ readDir: () => failing }, async (warnings) => {
-      const lookup = shotSizes([`./static/shots/`], import.meta.url)
+      const lookup = shotSizes([`./testdata/shots/`], import.meta.url)
       expect((await lookup())(GOOD)).toBeUndefined()
       expect(warnings.length).toBe(1)
       failing = false
@@ -183,11 +183,11 @@ describe("shotSizes", () => {
 
   it("shares one scan between concurrent calls", async () => {
     await withStubs({}, async () => {
-      const lookup = shotSizes([`./static/shots/`], import.meta.url)
+      const lookup = shotSizes([`./testdata/shots/`], import.meta.url)
       await Promise.all([lookup(), lookup()])
       const once = fsCalls.readBytes
       fsCalls.readBytes = 0
-      await shotSizes([`./static/shots/`], import.meta.url)()
+      await shotSizes([`./testdata/shots/`], import.meta.url)()
       expect(once).toBe(fsCalls.readBytes)
     })
   })

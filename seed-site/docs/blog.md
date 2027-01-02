@@ -15,7 +15,7 @@ Operators write posts in the admin app; the public website shows the published o
 | `libs/domain/blog/sharing.ts`, `libs/domain/blog/share-jobs.ts`, `libs/server/blog/postgres-sharing-repository.ts` | Sharing channels, each post's checklist and its results ([below](#sharing-channels)). |
 | `libs/server/blog/blog-share-results-job.ts` | The hourly `blog.share-results` job, which reads each posted copy's numbers, and the one-off `blog.share-read` ([below](#sharing-results)). |
 | `libs/server/blog/social-texts.ts`         | The LinkedIn, Telegram and X texts of a post, printed by `deno task blog:social` ([below](#channel-texts)). |
-| `apps/mpa/blog-covers.ts`                    | Covers as the pages draw them, and the link-preview cards of post files ([below](#covers-and-link-previews)). |
+| `apps/mpa/blog-covers.ts`                  | Covers as the pages draw them, and the link-preview cards of post files ([below](#covers-and-link-previews)).       |
 | `libs/server/blog/blog-indexnow-job.ts`    | The `blog.indexnow` job, which tells search engines about a post ([below](#indexnow)). |
 | `libs/server/blog/render.ts`               | Markdown to safe HTML and the reading time. The only place a body is rendered.        |
 | `libs/domain/blog/figures.ts`              | The check of a figure tag against the figures that exist, and the figures' ids.       |

@@ -56,12 +56,12 @@ export type OgImageKey =
  */
 export const OG_IMAGES: Record<OgImageKey, { headline: string; line: string }> = {
   home: {
-    headline: `Everything your app needs before its first feature`,
-    line: `Seed · sign-up, payments, groups and an admin panel that already work`,
+    headline: `Anton Shubin`,
+    line: `Senior Full-Stack Engineer & Tech Lead`,
   },
   subscribe: {
-    headline: `What shipped in Seed, briefly.`,
-    line: `A short email when Seed has news`,
+    headline: `Anton Shubin`,
+    line: `Senior Full-Stack Engineer & Tech Lead`,
   },
   about: {
     headline: `About Anton Shubin`,
@@ -433,7 +433,6 @@ export function SiteFrame(
         bottom={
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <p>
-              {/* Seed's own site: see docs/start-a-product.md */}
               <Rich
                 parts={t.parts(`SiteFooter.builtBy`, { name: SITE_AUTHOR.name })}
                 tags={{
@@ -552,7 +551,6 @@ function footerGroups(
       ],
     },
     {
-      // Seed's own site: see docs/start-a-product.md
       title: t.t(`SiteFooter.company`),
       links: [
         {

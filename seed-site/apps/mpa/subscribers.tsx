@@ -61,7 +61,6 @@ const BOT_CHECK_CALLBACK = "sendAfterBotCheck"
 export function subscribeHead(t: Translator<string>): SitePageHead {
   return {
     title: t.t(`NewsletterPage.subscribeTitle`, { site: SITE_NAME }),
-    // Seed's own site: see docs/start-a-product.md
     description: t.t(`NewsletterPage.subscribeDescription`, { site: SITE_NAME }),
     og: `subscribe`,
   }
@@ -203,7 +202,6 @@ function renderSubscribe(
               <p class="text-2xl font-semibold tracking-tight text-balance">
                 {t.t(`NewsletterPage.heading`, { site: SITE_NAME })}
               </p>
-              {/* Seed's own site: see docs/start-a-product.md */}
               <p class="text-lg text-muted text-pretty">{t.t(`NewsletterPage.lead`)}</p>
               <ul class="flex flex-col gap-2">
                 {NEWSLETTER_PROMISES.map((promise) => (
@@ -320,12 +318,10 @@ function renderOff(
               {t.t(`NewsletterOff.title`, { site: SITE_NAME })}
             </h1>
             <Notice title={t.t(`NewsletterOff.noticeTitle`)}>{t.t(`NewsletterOff.notice`)}</Notice>
-            {/* Seed's own site: see docs/start-a-product.md */}
             <p class="text-muted text-pretty">
               {t.t(`NewsletterOff.lead`, { site: SITE_NAME })}
             </p>
             <div class="flex flex-col gap-4 sm:flex-row">
-              {/* Seed's own site: see docs/start-a-product.md */}
               <Button href={`${REPOSITORY_URL}/releases`} data-e2e="newsletter-off-releases">
                 <IconGitHub class="size-5" /> {t.t(`NewsletterOff.releases`)}
               </Button>
@@ -341,7 +337,7 @@ function renderOff(
   )
 }
 
-/** Seed's own site draws the token pages in its frame, in the request's language. */
+/** This website draws the token pages in its frame, in the request's language. */
 const SITE_TOKEN_FRAME: TokenPageFrame = {
   screen: (ctx) => ({ localize: speech(ctx).href, language: ctx.state.language }),
   render(ctx, page, init) {
@@ -367,10 +363,10 @@ const DONE_VIEWS = {
   unsubscribe: "newsletter-unsubscribed",
 } as const
 
-/** The confirm page of Seed's own site: {@link createSubscriptionConfirmHandlers}. */
+/** The confirm page of this website: {@link createSubscriptionConfirmHandlers}. */
 export const subscriptionConfirmHandlers = createSubscriptionConfirmHandlers(SITE_TOKEN_FRAME)
 
-/** The unsubscribe page of Seed's own site: {@link createUnsubscribeHandlers}. */
+/** The unsubscribe page of this website: {@link createUnsubscribeHandlers}. */
 export const unsubscribeHandlers = createUnsubscribeHandlers(SITE_TOKEN_FRAME)
 
 /**

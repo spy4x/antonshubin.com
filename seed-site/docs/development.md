@@ -76,7 +76,6 @@ To run the stack for the first time, follow [Run the local stack](local-stack.md
 | **Other**                    |                                                                                                 |
 | `approval:css`               | Rebuilds the styles of the page that approves an app, after its markup or the theme changes     |
 | `i18n:stamp`                 | Records which English each translation was made from ([i18n](../i18n/TRANSLATING.md))           |
-| `demo-video`                 | Records the README's demo video into `media/demo`                                               |
 | `video:cut`                  | Cuts a talking-head recording into a long cut, one Short and drafts ([guide](video.md))         |
 | `video:test`                 | Runs `video:cut` end to end on a generated clip; needs ffmpeg ([guide](video.md))               |
 | `video:send`                 | Sends a `video:cut` folder to a blog post as a draft ([guide](video.md))                        |
@@ -94,8 +93,6 @@ and `GLITCHTIP_ADMIN_PASSWORD`.
 their `heavy.sh`, so parallel sessions cannot overload the machine; `HEAVY_SH` names another
 limiter. Elsewhere, CI included, the command runs plainly. A call inside a slot, such as the
 pre-push hook under `ship.sh`, runs at once, and a limiter that finds no slot in time exits 75.
-
-The video recorders, `video:admin` and `demo-video`, take a slot the same way.
 
 `deno.lock` is frozen (`lock.frozen` in `deno.jsonc`), so no command rewrites it unasked. A command
 that needs a package the lock lacks fails with "The lockfile is out of date". So does every
@@ -173,10 +170,9 @@ integration tests, which need services.
 A push that changes only internal Markdown runs `deno task fmt:check` instead: root `*.md`, any
 `README.md`, `docs/**/*.md` and `i18n/*.md`, the Markdown part of `markdown_only` in
 `.woodpecker/ci.yml`. Other Markdown, such as a blog post, counts as code because tests parse it.
-`deno fmt` leaves out the Markdown of `docs/` and `media/demo/`, so the format check does not cover
-it: a push that changes only `docs/` Markdown passes whatever that Markdown's wrapping. Their
-recording scripts (`docs/screenshots`, `media/demo/recipe`) are formatted, linted and type-checked
-like any other code. The hook skips a branch deletion, a branch with no change against
+`deno fmt` leaves out the Markdown of `docs/`, so the format check does not cover
+it: a push that changes only `docs/` Markdown passes whatever that Markdown's wrapping. The hook
+skips a branch deletion, a branch with no change against
 `origin/main`, and a commit whose tree already passed the full check. It records such a tree only
 when the working tree matched the commit before and after the check, in `pre-push-passed/` inside
 the git directory, and a later green full check deletes records older than 14 days. A green scoped
@@ -189,8 +185,7 @@ header says what it needs. Their arguments go to `playwright test` as they are:
 `e2e/spa/run.sh --repeat-each 5 preferences` runs the preferences spec five times.
 
 Each app also has tasks of its own, in its `deno.json`. Run one from the root with
-`deno task --cwd apps/<app> <task>`. The website's `screenshots` and `loops` tasks record its
-pictures and videos.
+`deno task --cwd apps/<app> <task>`.
 
 ## Profiling integration tests
 
