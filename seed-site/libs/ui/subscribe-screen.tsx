@@ -368,7 +368,7 @@ export function UnsubscribeScreen(
   if (state === "not-recognised" || !list || !token) {
     return (
       <Outcome
-        title={t("SubscriptionConfirm.invalidTitle")}
+        title={t("Unsubscribe.invalidTitle")}
         text={t("Unsubscribe.invalidText")}
         statusRef={status}
         e2e="unsubscribe-not-recognised"

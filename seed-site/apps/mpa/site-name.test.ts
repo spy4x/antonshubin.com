@@ -109,6 +109,29 @@ describe("the newsletter under another product's name", () => {
     expect(page).toMatch(new RegExp(`<h1\\b[^>]*>The ${SITE_NAME} newsletter</h1>`))
   })
 
+  it("says on the subscribe page what arrives and from whom (#999)", async () => {
+    const page = await html("/subscribe")
+    const promise =
+      "You'll get one email for each new post. I write about decisions for founders, developer craft, AI and MCP, self-hosting, and my own mistakes."
+
+    const main = page.match(/<main[\s\S]*<\/main>/)?.[0] ?? ""
+    expect(text(main)).toContain(promise)
+    expect(
+      text(page.match(/<meta name="description" content="[^"]*"/)?.[0].split(`content=`)[1] ?? ""),
+    ).toContain(
+      "one email for each new post",
+    )
+  })
+
+  it("promises the next post by email in the subscribe page's title, heading and card (#999)", async () => {
+    const page = await html("/subscribe")
+    const main = text(page.match(/<main[\s\S]*<\/main>/)?.[0] ?? "")
+
+    expect(page).toContain(`<title>${SITE_NAME} newsletter: new posts by email</title>`)
+    expect(main.match(/Get the next post by email/g)).toHaveLength(2)
+    expect(main).not.toMatch(/\bnews\b/)
+  })
+
   it("fills the product's name into the footer's newsletter line on the home page", async () => {
     const page = await html("/")
 

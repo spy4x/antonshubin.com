@@ -1,9 +1,9 @@
 # Translating
 
-Every word Seed's own screens show lives in a catalog: `i18n/<namespace>/<language>.ts`, with
+Every word this site's own screens show lives in a catalog: `i18n/<namespace>/<language>.ts`, with
 `en.ts` as the source. Each catalog is a TypeScript module, `export default { … } satisfies
 Catalog`, with its keys and messages in double quotes. The components of preact-components bring
-their own catalogs; this folder holds only Seed's words.
+their own catalogs; this folder holds only this site's words.
 
 | Namespace | What it holds                                                   | Loaded by      |
 | --------- | --------------------------------------------------------------- | -------------- |
@@ -171,7 +171,7 @@ The operator area (`admin`) speaks of the person whose account it shows in the t
 
 ## Terms kept in English
 
-- The product's name (Seed), brand names, and file formats.
+- The product's name (Anton Shubin), brand names, and file formats.
 - Key names on the keyboard: Enter, Tab, Esc, Shift, Ctrl, Alt, Command. German writes Ctrl as
   "Strg", as German keyboards print it.
 - Offsets such as `GMT+2`.

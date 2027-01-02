@@ -801,7 +801,7 @@ describe("the public website", () => {
       "/catalog/cto-advisory-retainer": "2027-01-02T00:00:00.000Z",
       "/how-i-work": "2026-12-20T00:00:00.000Z",
       "/infrastructure": "2026-12-20T00:00:00.000Z",
-      "/subscribe": "2026-10-30T00:00:00.000Z",
+      "/subscribe": "2027-01-02T00:00:00.000Z",
       "/privacy": "2026-12-20T00:00:00.000Z",
     })
   })

@@ -11,7 +11,7 @@ export default {
   "NewsletterForm.placeholder": "du@example.com",
   "NewsletterForm.submit": "Abonnieren",
   "NewsletterForm.honeypot": "Lass dieses Feld leer",
-  "Blog.name": "{site}-Blog",
+  "Blog.name": "{site} — Beiträge",
   "SubscribeFailure.subscribe": "Der Link konnte nicht gesendet werden",
   "SubscribeFailure.confirm":
     "Dein Abo konnte nicht bestätigt werden. Versuche es in einer Minute noch einmal.",
@@ -20,7 +20,7 @@ export default {
   "SubscribeForm.sentTitle": "Schau in dein Postfach",
   "SubscribeForm.sentText":
     "Wir haben dir einen Link geschickt, mit dem du dein Abo bestätigst. Er gilt drei Tage.",
-  "SubscribeForm.title": "Neuigkeiten per E-Mail",
+  "SubscribeForm.title": "Den nächsten Beitrag per E-Mail bekommen",
   "SubscribeForm.intro":
     "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link zur Bestätigung, und in jeder E-Mail findest du einen Link zum Abbestellen.",
   "SubscribeForm.email": "E-Mail-Adresse",
@@ -43,29 +43,30 @@ export default {
   "SubscriptionConfirm.invalidText":
     "Öffne den Link aus der E-Mail noch einmal oder fordere einen neuen an.",
   "SubscriptionConfirm.title": "Abo bestätigen",
-  "SubscriptionConfirm.question": "Neuigkeiten an {email} schicken?",
-  "SubscriptionConfirm.questionNoEmail": "Neuigkeiten an deine E-Mail-Adresse schicken?",
+  "SubscriptionConfirm.question": "Neue Beiträge an {email} schicken?",
+  "SubscriptionConfirm.questionNoEmail": "Neue Beiträge an deine E-Mail-Adresse schicken?",
   "SubscriptionConfirm.confirming": "Wird bestätigt …",
   "SubscriptionConfirm.submit": "Bestätigen",
   "Unsubscribe.doneTitle": "Du hast den Newsletter abbestellt",
-  "Unsubscribe.doneText": "Wir schicken keine Neuigkeiten mehr an diese E-Mail-Adresse.",
+  "Unsubscribe.doneText": "Ich schicke keine Beiträge mehr an diese E-Mail-Adresse.",
   "Unsubscribe.again": "Wieder abonnieren",
+  "Unsubscribe.invalidTitle": "Link nicht erkannt",
   "Unsubscribe.invalidText":
-    "Vielleicht ist diese E-Mail-Adresse schon abgemeldet. Öffne den Link aus der neuesten E-Mail.",
+    "Dieser Link ist ungültig oder wurde schon benutzt. Wenn du dich bereits abgemeldet hast, musst du nichts weiter tun.",
   "Unsubscribe.title": "Newsletter abbestellen",
-  "Unsubscribe.question": "Keine Neuigkeiten mehr an {email} schicken?",
-  "Unsubscribe.questionNoEmail": "Keine Neuigkeiten mehr an deine E-Mail-Adresse schicken?",
+  "Unsubscribe.question": "Keine neuen Beiträge mehr an {email} schicken?",
+  "Unsubscribe.questionNoEmail": "Keine neuen Beiträge mehr an deine E-Mail-Adresse schicken?",
   "Unsubscribe.unsubscribing": "Wird abbestellt …",
   "Unsubscribe.submit": "Abbestellen",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Bestätige oder beende dein Abo des {site}-Newsletters.",
-  "NewsletterPage.subscribeTitle": "Newsletter von {site}: kurze Neuigkeiten per E-Mail",
+  "NewsletterPage.subscribeTitle": "Newsletter von {site}: neue Beiträge per E-Mail",
   "NewsletterPage.subscribeDescription":
-    "Eine kurze E-Mail, wenn sich bei {site} etwas tut: was neu ist, was kaputtging und was ich beim Bauen gelernt habe. Mit Double-Opt-in, Abbestellen mit einem Klick.",
+    "Du bekommst eine E-Mail zu jedem neuen Beitrag. Ich schreibe über Entscheidungen für Gründer, das Entwicklerhandwerk, KI und MCP, Self-Hosting und meine eigenen Fehler.",
   "NewsletterPage.about": "Über den Newsletter",
-  "NewsletterPage.heading": "Eine kurze E-Mail, wenn es bei {site} Neuigkeiten gibt",
+  "NewsletterPage.heading": "Den nächsten Beitrag per E-Mail bekommen",
   "NewsletterPage.lead":
-    "Was neu ist, was kaputtging und was ich beim Bauen gelernt habe, von mir selbst geschrieben. Sonst nichts.",
+    "Du bekommst eine E-Mail zu jedem neuen Beitrag. Ich schreibe über Entscheidungen für Gründer, das Entwicklerhandwerk, KI und MCP, Self-Hosting und meine eigenen Fehler.",
   "NewsletterPage.promiseConfirm":
     "Du bestätigst zuerst über einen Link, damit niemand sonst dich anmelden kann.",
   "NewsletterPage.promiseUnsubscribe":
@@ -76,9 +77,7 @@ export default {
   "NewsletterOff.noticeTitle": "Der Newsletter ist pausiert",
   "NewsletterOff.notice":
     "Diese Website nimmt gerade keine Anmeldungen an und verschickt keinen Newsletter. Links zum Bestätigen und Abbestellen funktionieren wieder, sobald er zurück ist.",
-  "NewsletterOff.lead":
-    "Wenn du wissen willst, was sich bei {site} tut, folge den Releases auf GitHub. Oder schau dir an, was es heute schon kann.",
-  "NewsletterOff.releases": "Releases auf GitHub",
+  "NewsletterOff.lead": "Folge den Beiträgen, ohne eine E-Mail-Adresse anzugeben.",
   "Architecture.webApp": "Web-App",
   "Architecture.website": "Website",
   "Architecture.api": "API",
@@ -101,10 +100,13 @@ export default {
     "So hängt Seed zusammen: Die Web-App und die Website rufen die API auf, die API schreibt jede Änderung samt ihren Events in Postgres, und der Worker verschickt daraus Mails und Push-Nachrichten. Alles läuft auf einem Server.",
   "HomeHero.lead":
     "Seed ist der kostenlose SaaS-Starter, auf dem echte Produkte laufen. Registrierung, Zahlungen, Gruppen und ein Adminbereich funktionieren schon, also baust du nur den Teil, der dein Produkt ausmacht.",
-  "Blog.title": "Blog",
-  "Blog.intro": "Was wir bauen und was wir dabei lernen.",
+  "Blog.title": "Texte",
+  "Blog.intro":
+    "Anton Shubin, Senior Full-Stack Engineer & Tech Lead. Notizen aus der Kundenarbeit und zu den Tools, die ich baue.",
   "Blog.rssLabel": "RSS-Feed des Blogs abonnieren",
   "Blog.rss": "RSS-Feed",
+  "Blog.youtube": "Videos auf YouTube",
+  "Blog.devto": "Auf Dev.to folgen",
   "Blog.topicEmpty": "Zu diesem Thema gibt es noch keine Beiträge",
   "Blog.allPosts": "Alle Beiträge",
   "Blog.allTopics": "Alle Themen",
@@ -123,7 +125,7 @@ export default {
   },
   "Blog.newsTitle": "Den nächsten Beitrag per E-Mail bekommen",
   "Blog.newsLead":
-    "Eine kurze E-Mail, wenn ein neuer Beitrag erscheint oder etwas Neues fertig ist. Einmal per E-Mail bestätigen, mit einem Klick abbestellen.",
+    "Du bekommst eine E-Mail zu jedem neuen Beitrag. Ich schreibe über Entscheidungen für Gründer, das Entwicklerhandwerk, KI und MCP, Self-Hosting und meine eigenen Fehler. Abmelden mit einem Klick.",
   "Blog.readNext": "Weiterlesen",
   "Blog.morePosts": "Weitere Beiträge",
   "Blog.comments": "Kommentare",

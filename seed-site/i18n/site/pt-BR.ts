@@ -11,7 +11,7 @@ export default {
   "NewsletterForm.placeholder": "voce@exemplo.com",
   "NewsletterForm.submit": "Inscrever-se",
   "NewsletterForm.honeypot": "Deixe este campo em branco",
-  "Blog.name": "Blog de {site}",
+  "Blog.name": "{site} — Artigos",
   "SubscribeFailure.subscribe": "Não conseguimos enviar o link",
   "SubscribeFailure.confirm":
     "Não conseguimos confirmar sua inscrição. Tente de novo daqui a pouco.",
@@ -20,7 +20,7 @@ export default {
   "SubscribeForm.sentTitle": "Confira sua caixa de entrada",
   "SubscribeForm.sentText":
     "Enviamos um link para você confirmar a inscrição. Ele vale por três dias.",
-  "SubscribeForm.title": "Receba as novidades por e-mail",
+  "SubscribeForm.title": "Receba o próximo post por e-mail",
   "SubscribeForm.intro":
     "Digite seu e-mail. Vamos mandar um link para confirmar, e todo e-mail traz um link para cancelar.",
   "SubscribeForm.email": "E-mail",
@@ -40,29 +40,30 @@ export default {
   "SubscriptionConfirm.invalidTitle": "Este link não funciona",
   "SubscriptionConfirm.invalidText": "Abra de novo o link do e-mail, ou peça um novo.",
   "SubscriptionConfirm.title": "Confirme sua inscrição",
-  "SubscriptionConfirm.question": "Enviar as novidades para {email}?",
-  "SubscriptionConfirm.questionNoEmail": "Enviar as novidades para o seu e-mail?",
+  "SubscriptionConfirm.question": "Enviar os posts novos para {email}?",
+  "SubscriptionConfirm.questionNoEmail": "Enviar os posts novos para o seu e-mail?",
   "SubscriptionConfirm.confirming": "Confirmando…",
   "SubscriptionConfirm.submit": "Confirmar",
   "Unsubscribe.doneTitle": "Inscrição cancelada",
-  "Unsubscribe.doneText": "Não vamos mais mandar novidades para este e-mail.",
+  "Unsubscribe.doneText": "Não vou mais mandar posts para este e-mail.",
   "Unsubscribe.again": "Inscrever-se de novo",
+  "Unsubscribe.invalidTitle": "Link não reconhecido",
   "Unsubscribe.invalidText":
-    "Talvez este e-mail já tenha saído da lista. Abra o link do e-mail mais recente.",
+    "Este link não é válido ou já foi usado. Se você já cancelou a inscrição, não precisa fazer mais nada.",
   "Unsubscribe.title": "Cancelar inscrição",
-  "Unsubscribe.question": "Parar de enviar as novidades para {email}?",
-  "Unsubscribe.questionNoEmail": "Parar de enviar as novidades para o seu e-mail?",
+  "Unsubscribe.question": "Parar de enviar os posts novos para {email}?",
+  "Unsubscribe.questionNoEmail": "Parar de enviar os posts novos para o seu e-mail?",
   "Unsubscribe.unsubscribing": "Cancelando…",
   "Unsubscribe.submit": "Cancelar inscrição",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description": "Confirme ou cancele sua inscrição na newsletter de {site}.",
-  "NewsletterPage.subscribeTitle": "Newsletter de {site}: novidades curtas por e-mail",
+  "NewsletterPage.subscribeTitle": "Newsletter de {site}: posts novos por e-mail",
   "NewsletterPage.subscribeDescription":
-    "Um e-mail curto quando {site} muda: o que saiu, o que quebrou e o que aprendi construindo. Confirmação por e-mail e saída com um clique.",
+    "Você receberá um e-mail a cada novo post. Escrevo sobre decisões para fundadores, o ofício de desenvolver, IA e MCP, self-hosting e meus próprios erros.",
   "NewsletterPage.about": "Sobre a newsletter",
-  "NewsletterPage.heading": "Receba um e-mail curto quando {site} tiver novidades",
+  "NewsletterPage.heading": "Receba o próximo post por e-mail",
   "NewsletterPage.lead":
-    "O que saiu, o que quebrou e o que aprendi construindo, escrito por mim. Nenhum outro e-mail.",
+    "Você receberá um e-mail a cada novo post. Escrevo sobre decisões para fundadores, o ofício de desenvolver, IA e MCP, self-hosting e meus próprios erros.",
   "NewsletterPage.promiseConfirm":
     "Primeiro você confirma por um link, então ninguém consegue inscrever você no seu lugar.",
   "NewsletterPage.promiseUnsubscribe":
@@ -72,9 +73,7 @@ export default {
   "NewsletterOff.noticeTitle": "A newsletter está pausada",
   "NewsletterOff.notice":
     "No momento, este site não está aceitando inscrições nem enviando a newsletter. Os links de confirmação e de cancelamento voltam a funcionar quando ela for reativada.",
-  "NewsletterOff.lead":
-    "Para saber quando {site} mudar, acompanhe as releases no GitHub. Ou veja o que {site} já faz hoje.",
-  "NewsletterOff.releases": "Releases no GitHub",
+  "NewsletterOff.lead": "Acompanhe os posts sem informar seu e-mail.",
   "Architecture.webApp": "App web",
   "Architecture.website": "Site",
   "Architecture.api": "API",
@@ -97,10 +96,13 @@ export default {
     "Como as peças do Seed se encaixam: o app web e o site chamam a API, a API grava cada alteração e seus eventos no Postgres, e o worker envia e-mails e notificações push a partir desses eventos. Tudo roda num só servidor.",
   "HomeHero.lead":
     "O Seed é o starter kit de SaaS gratuito que já roda produtos reais. Cadastro, pagamentos, grupos e painel de administração já funcionam, então você só constrói a parte que torna o produto seu.",
-  "Blog.title": "Blog",
-  "Blog.intro": "O que estamos construindo e o que aprendemos no caminho.",
+  "Blog.title": "Artigos",
+  "Blog.intro":
+    "Anton Shubin, Senior Full-Stack Engineer & Tech Lead. Notas do trabalho com clientes e das ferramentas que construo.",
   "Blog.rssLabel": "Assinar o feed RSS do blog",
   "Blog.rss": "Feed RSS",
+  "Blog.youtube": "Vídeos no YouTube",
+  "Blog.devto": "Seguir no Dev.to",
   "Blog.topicEmpty": "Ainda não há posts sobre este tópico",
   "Blog.allPosts": "Todos os posts",
   "Blog.allTopics": "Todos os tópicos",
@@ -120,7 +122,7 @@ export default {
   },
   "Blog.newsTitle": "Receba o próximo post por e-mail",
   "Blog.newsLead":
-    "Um e-mail curto quando sai um post novo ou alguma coisa é lançada. Você confirma uma vez por e-mail e sai com um clique.",
+    "Você receberá um e-mail a cada novo post. Escrevo sobre decisões para fundadores, o ofício de desenvolver, IA e MCP, self-hosting e meus próprios erros. Cancele a inscrição com um clique.",
   "Blog.readNext": "Leia também",
   "Blog.morePosts": "Mais posts",
   "Blog.comments": "Comentários",

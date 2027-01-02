@@ -11,7 +11,7 @@ export default {
   "NewsletterForm.placeholder": "vous@exemple.fr",
   "NewsletterForm.submit": "S’abonner",
   "NewsletterForm.honeypot": "Laissez ce champ vide",
-  "Blog.name": "Blog de {site}",
+  "Blog.name": "{site} — Articles",
   "SubscribeFailure.subscribe": "Impossible d’envoyer le lien",
   "SubscribeFailure.confirm":
     "Impossible de confirmer votre abonnement. Réessayez dans une minute.",
@@ -19,7 +19,7 @@ export default {
   "SubscribeForm.sentTitle": "Consultez votre boîte de réception",
   "SubscribeForm.sentText":
     "Nous vous avons envoyé un lien pour confirmer votre abonnement. Il reste valable trois jours.",
-  "SubscribeForm.title": "Recevez les nouvelles par e-mail",
+  "SubscribeForm.title": "Recevez le prochain article par e-mail",
   "SubscribeForm.intro":
     "Saisissez votre adresse e-mail. Nous vous enverrons un lien pour la confirmer, et chaque e-mail contient un lien de désabonnement.",
   "SubscribeForm.email": "Adresse e-mail",
@@ -41,30 +41,31 @@ export default {
   "SubscriptionConfirm.invalidText":
     "Ouvrez à nouveau le lien depuis l’e-mail, ou demandez-en un nouveau.",
   "SubscriptionConfirm.title": "Confirmez votre abonnement",
-  "SubscriptionConfirm.question": "Envoyer les nouvelles à {email} ?",
-  "SubscriptionConfirm.questionNoEmail": "Envoyer les nouvelles à votre adresse e-mail ?",
+  "SubscriptionConfirm.question": "Envoyer les nouveaux articles à {email} ?",
+  "SubscriptionConfirm.questionNoEmail": "Envoyer les nouveaux articles à votre adresse e-mail ?",
   "SubscriptionConfirm.confirming": "Confirmation…",
   "SubscriptionConfirm.submit": "Confirmer",
   "Unsubscribe.doneTitle": "Vous êtes désabonné",
-  "Unsubscribe.doneText": "Nous n’enverrons plus de nouvelles à cette adresse e-mail.",
+  "Unsubscribe.doneText": "Je n’enverrai plus d’articles à cette adresse e-mail.",
   "Unsubscribe.again": "Se réabonner",
+  "Unsubscribe.invalidTitle": "Lien non reconnu",
   "Unsubscribe.invalidText":
-    "Cette adresse est peut-être déjà désabonnée. Ouvrez le lien du dernier e-mail reçu.",
+    "Ce lien n’est pas valide ou a déjà été utilisé. Si vous vous êtes déjà désabonné, il n’y a plus rien à faire.",
   "Unsubscribe.title": "Se désabonner",
-  "Unsubscribe.question": "Ne plus envoyer les nouvelles à {email} ?",
-  "Unsubscribe.questionNoEmail": "Ne plus envoyer les nouvelles à votre adresse e-mail ?",
+  "Unsubscribe.question": "Ne plus envoyer les nouveaux articles à {email} ?",
+  "Unsubscribe.questionNoEmail": "Ne plus envoyer les nouveaux articles à votre adresse e-mail ?",
   "Unsubscribe.unsubscribing": "Désabonnement…",
   "Unsubscribe.submit": "Se désabonner",
   "NewsletterPage.title": "Newsletter",
   "NewsletterPage.description":
     "Confirmez ou mettez fin à votre abonnement à la newsletter de {site}.",
-  "NewsletterPage.subscribeTitle": "Newsletter de {site} : des nouvelles courtes par e-mail",
+  "NewsletterPage.subscribeTitle": "Newsletter de {site} : les nouveaux articles par e-mail",
   "NewsletterPage.subscribeDescription":
-    "Un e-mail court quand {site} évolue : ce qui est sorti, ce qui a cassé, ce que j’ai appris en le construisant. Double confirmation, désabonnement en un clic.",
+    "Vous recevrez un e-mail à chaque nouvel article. J'écris sur les décisions des fondateurs, le métier de développeur, l'IA et MCP, l'auto-hébergement et mes propres erreurs.",
   "NewsletterPage.about": "À propos de la newsletter",
-  "NewsletterPage.heading": "Recevez un e-mail court quand {site} a du nouveau",
+  "NewsletterPage.heading": "Recevez le prochain article par e-mail",
   "NewsletterPage.lead":
-    "Ce qui est sorti, ce qui a cassé et ce que j’ai appris en le construisant, écrit par moi. Aucun autre e-mail.",
+    "Vous recevrez un e-mail à chaque nouvel article. J'écris sur les décisions des fondateurs, le métier de développeur, l'IA et MCP, l'auto-hébergement et mes propres erreurs.",
   "NewsletterPage.promiseConfirm":
     "Vous confirmez d’abord par un lien : personne d’autre ne peut vous inscrire.",
   "NewsletterPage.promiseUnsubscribe":
@@ -75,9 +76,7 @@ export default {
   "NewsletterOff.noticeTitle": "La newsletter est désactivée",
   "NewsletterOff.notice":
     "Ce site ne prend pas d’abonnements pour le moment et n’envoie pas la newsletter. Les liens de confirmation et de désabonnement fonctionneront à nouveau dès sa réactivation.",
-  "NewsletterOff.lead":
-    "Pour savoir quand {site} évolue, suivez ses versions sur GitHub. Ou découvrez ce qu’il fait aujourd’hui.",
-  "NewsletterOff.releases": "Versions sur GitHub",
+  "NewsletterOff.lead": "Suivez les articles sans donner votre adresse e-mail.",
   "Architecture.webApp": "Application web",
   "Architecture.website": "Site web",
   "Architecture.api": "API",
@@ -100,10 +99,13 @@ export default {
     "Comment Seed s’articule : l’application web et le site web appellent l’API, l’API écrit chaque modification et ses événements dans Postgres, et le worker envoie les e-mails et les notifications push à partir de ces événements. Tout tourne sur un seul serveur.",
   "HomeHero.lead":
     "Seed est le starter SaaS gratuit sur lequel tournent de vrais produits. Inscription, paiements, groupes et espace d’administration fonctionnent déjà : vous ne construisez que ce qui rend votre produit unique.",
-  "Blog.title": "Blog",
-  "Blog.intro": "Ce que nous construisons, et ce que nous apprenons en chemin.",
+  "Blog.title": "Articles",
+  "Blog.intro":
+    "Anton Shubin, Senior Full-Stack Engineer & Tech Lead. Notes tirées de missions clients et des outils que je construis.",
   "Blog.rssLabel": "S’abonner au flux RSS du blog",
   "Blog.rss": "Flux RSS",
+  "Blog.youtube": "Vidéos sur YouTube",
+  "Blog.devto": "Suivre sur Dev.to",
   "Blog.topicEmpty": "Aucun article sur ce thème pour l’instant",
   "Blog.allPosts": "Tous les articles",
   "Blog.allTopics": "Tous les thèmes",
@@ -123,7 +125,7 @@ export default {
   },
   "Blog.newsTitle": "Recevez le prochain article par e-mail",
   "Blog.newsLead":
-    "Un e-mail court quand un nouvel article sort ou qu’une nouveauté est livrée. Une confirmation par e-mail, un désabonnement en un clic.",
+    "Vous recevrez un e-mail à chaque nouvel article. J'écris sur les décisions des fondateurs, le métier de développeur, l'IA et MCP, l'auto-hébergement et mes propres erreurs. Désabonnement en un clic.",
   "Blog.readNext": "À lire ensuite",
   "Blog.morePosts": "Plus d’articles",
   "Blog.comments": "Commentaires",
