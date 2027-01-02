@@ -408,7 +408,7 @@ export default function PaletteDemo(
                 {shown.component.name}
               </h3>
               <p class="mt-2">{shown.component.line}</p>
-              <div class="mt-4 flex items-center gap-2 rounded-lg border border-subtle bg-canvas py-1 pl-3 pr-1">
+              <div class="mt-4 flex items-center gap-2 rounded-lg border border-subtle bg-canvas py-1 ps-3 pe-1">
                 <code
                   ref={importCode}
                   tabIndex={-1}
