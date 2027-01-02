@@ -174,9 +174,9 @@ export async function securityHeadersMiddleware(config: MpaConfig) {
  *    (`no-store`), since the newsletter pages carry a token in their address.
  *
  * Between steps 1 and 2, a `GET` or `HEAD` of an address that ends in a slash answers 301 to the
- * same address without it, query kept (`/de/terms/` → `/de/terms`). `/tools/financy`, with or
- * without the slash, answers 301 to `/tools/pursekin`. A missing page under `/tools/` is never
- * kept in a cache.
+ * same address without it, query kept (`/de/terms/` → `/de/terms`). A renamed tool's old address
+ * (`/tools/financy`, `/tools/ringmaster`), with or without the slash, answers 301 to its new one.
+ * A missing page under `/tools/` is never kept in a cache.
  *
  * Framing is forbidden by {@link securityHeadersMiddleware}, which runs before this one.
  */
@@ -198,9 +198,11 @@ export function pageMiddleware(
       )
     }
     const { pathname, search } = ctx.url
-    // Pursekin's old name, ahead of the trailing slash rule so both forms take one hop.
-    if (/^\/tools\/financy\/?$/.test(pathname) && READS.includes(ctx.req.method)) {
-      return withPageHeaders(ctx.redirect(`/tools/pursekin${search}`, 301), pathname)
+    // A tool's old name, ahead of the trailing slash rule so both forms take one hop.
+    const renamed = /^\/tools\/(financy|ringmaster)\/?$/.exec(pathname)?.[1]
+    if (renamed && READS.includes(ctx.req.method)) {
+      const now = renamed === `financy` ? `pursekin` : `issuemill`
+      return withPageHeaders(ctx.redirect(`/tools/${now}${search}`, 301), pathname)
     }
     if (pathname.endsWith(`/`) && pathname !== `/` && READS.includes(ctx.req.method)) {
       // `ctx.url` and `ctx.redirect` both collapse repeated slashes, so `//evil.com/` stays here.

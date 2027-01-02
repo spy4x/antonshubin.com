@@ -27,6 +27,7 @@ import { handler as caseHandler } from "./routes/work/[slug].tsx"
 import { handler as toolHandler } from "./routes/tools/[slug].tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
+import Issuemill from "./routes/tools/issuemill.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
@@ -102,6 +103,7 @@ function siteWith(newsletter: () => boolean, siteConfig: MpaConfig = config) {
     .route("/work/:slug", { handler: caseHandler })
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
+    .route("/tools/issuemill", { component: view(Issuemill) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/rostok", { component: view(Rostok) })
@@ -876,6 +878,7 @@ describe("the public website", () => {
         "/tools/caldav-mcp",
         "/tools/caldav-tasks-web",
         "/tools/dotfiles",
+        "/tools/issuemill",
         "/tools/mig",
         "/tools/oko",
         "/tools/pursekin",
@@ -940,6 +943,7 @@ describe("the public website", () => {
       "/tools/caldav-mcp": "2026-12-31T00:00:00.000Z",
       "/tools/caldav-tasks-web": "2026-12-31T00:00:00.000Z",
       "/tools/dotfiles": "2026-12-31T00:00:00.000Z",
+      "/tools/issuemill": "2026-12-31T00:00:00.000Z",
       "/tools/mig": "2026-12-31T00:00:00.000Z",
       "/tools/oko": "2026-12-31T00:00:00.000Z",
       "/tools/pursekin": "2026-12-31T00:00:00.000Z",

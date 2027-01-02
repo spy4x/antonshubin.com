@@ -30,6 +30,9 @@ export function ToolFrame(
     heroLineFirst,
     bandInstallMethod,
     bandInstall,
+    bandYourself,
+    bandBuildLine,
+    bandBuildLinks,
     heroChildren,
     children,
   }: {
@@ -39,6 +42,9 @@ export function ToolFrame(
     heroLineFirst?: boolean
     bandInstallMethod?: string
     bandInstall?: ComponentChildren
+    bandYourself?: ComponentChildren
+    bandBuildLine?: string
+    bandBuildLinks?: ComponentChildren
     heroChildren?: ComponentChildren
     children?: ComponentChildren
   },
@@ -108,6 +114,9 @@ export function ToolFrame(
         scheduleUrl={state.scheduleUrl}
         installMethod={bandInstallMethod}
         bandInstall={bandInstall}
+        yourself={bandYourself}
+        buildLine={bandBuildLine}
+        buildLinks={bandBuildLinks}
       />
       <Band labelledBy="more">
         <ToolMore slug={slug} />

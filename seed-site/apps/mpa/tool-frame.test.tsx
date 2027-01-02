@@ -6,6 +6,7 @@ import Layout from "./routes/_layout.tsx"
 import CaldavMcp from "./routes/tools/caldav-mcp.tsx"
 import CaldavTasksWeb from "./routes/tools/caldav-tasks-web.tsx"
 import Dotfiles from "./routes/tools/dotfiles.tsx"
+import Issuemill from "./routes/tools/issuemill.tsx"
 import Mig from "./routes/tools/mig.tsx"
 import Oko from "./routes/tools/oko.tsx"
 import Rostok from "./routes/tools/rostok.tsx"
@@ -44,6 +45,7 @@ function site(
     .route("/tools/caldav-mcp", { component: view(CaldavMcp) })
     .route("/tools/caldav-tasks-web", { component: view(CaldavTasksWeb) })
     .route("/tools/dotfiles", { component: view(Dotfiles) })
+    .route("/tools/issuemill", { component: view(Issuemill) })
     .route("/tools/mig", { component: view(Mig) })
     .route("/tools/oko", { component: view(Oko) })
     .route("/tools/rostok", { component: view(Rostok) })
@@ -133,6 +135,26 @@ const EXPECTED = {
     h2: ["How a change gets through", "Where my rules came from", "What I check every week"],
     nodes: [],
     more: [],
+  },
+  issuemill: {
+    name: "Issuemill",
+    h1: "AI agents on real GitHub issues, with a reviewer and a daily budget.",
+    title: "Issuemill: AI coding agents on GitHub issues — Anton Shubin",
+    description:
+      "Issuemill runs Claude Code agents on your GitHub issues, on your own Linux machine. A second agent reviews every change before it merges, and a daily…",
+    h2: [
+      "What you get",
+      "How it fits with my other repos",
+      "Where it stands",
+      "Facts",
+      "Use it if",
+      "Skip it if",
+      "Posts about it",
+      "Two ways to use it",
+      "More tools",
+    ],
+    nodes: ["SoftwareApplication"],
+    more: ["/tools/dotfiles", "/tools/seed", "/tools/pursekin"],
   },
   mig: {
     name: "mig",
@@ -462,13 +484,20 @@ describe("the tool pages", () => {
     expect(text(main)).toContain("LicenceMIT")
   })
 
-  for (const path of ["/tools/financy", "/tools/financy/"]) {
-    it(`${path} moves to pursekin in one permanent hop that keeps the query`, async () => {
+  for (
+    const [path, slug] of [
+      ["/tools/financy", "pursekin"],
+      ["/tools/financy/", "pursekin"],
+      ["/tools/ringmaster", "issuemill"],
+      ["/tools/ringmaster/", "issuemill"],
+    ]
+  ) {
+    it(`${path} moves to ${slug} in one permanent hop that keeps the query`, async () => {
       for (const method of ["GET", "HEAD"]) {
         const response = await get(`${path}?a=1&a=%2F`, method)
         expect(response.status).toBe(301)
         expect(new URL(response.headers.get("location")!, origin).href)
-          .toBe(`${origin}/tools/pursekin?a=1&a=%2F`)
+          .toBe(`${origin}/tools/${slug}?a=1&a=%2F`)
       }
     })
   }

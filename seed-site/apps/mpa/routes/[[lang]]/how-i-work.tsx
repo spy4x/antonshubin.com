@@ -212,7 +212,7 @@ export default define.page(function HowIWork({ state }) {
                     {...eventAttrs(`cta`, { place: `body`, target: RINGMASTER_PATH })}
                     class={TEXT_LINK}
                   >
-                    Ringmaster
+                    Issuemill
                   </a>
                   {RINGMASTER_LINE_AFTER}
                 </p>

@@ -9,6 +9,7 @@ export const TOOL_PAGES = [
   `caldav-mcp`,
   `caldav-tasks-web`,
   `dotfiles`,
+  `issuemill`,
   `mig`,
   `oko`,
   `pursekin`,
@@ -28,6 +29,7 @@ export const MORE_TOOLS = {
   "caldav-mcp": [`caldav-tasks-web`, `mig`, `dotfiles`],
   "caldav-tasks-web": [`caldav-mcp`, `mig`, `preact-components`],
   dotfiles: [], // a workflow page shows no "More tools"
+  issuemill: [`dotfiles`, `seed`, `pursekin`],
   mig: [`zond`, `caldav-mcp`, `rostok`],
   oko: [`zond`, `rostok`, `dotfiles`],
   pursekin: [`seed`, `issuemill`, `preact-components`],
@@ -57,6 +59,7 @@ export const TOOL_WORDS = {
   openIssues: `open issues`,
   useIf: `Use it if`,
   skipIf: `Skip it if`,
+  posts: `Posts about it`,
   factsLabel: `Tool facts`,
   facts: `Facts`,
   status: `Status`,
@@ -144,6 +147,7 @@ export interface ToolEntry {
   knownIssue?: { text: string; link: ToolLink }
   useIf?: readonly string[]
   dontUseIf?: readonly string[]
+  posts?: readonly ToolLink[]
 }
 
 export const toolEntry = (slug: ToolSlug): ToolEntry => TOOLS[slug]
